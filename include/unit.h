@@ -328,7 +328,6 @@ struct Unit {
 
 	/* CHAX */
 	/* 47 */ i8 mag;
-	/* 48 */ // end
 };
 
 // UnitInfo is used for constructing new units

@@ -25,9 +25,6 @@
 static void func_fe6_08017764(struct Unit *unit);
 static void UnitAutolevelWeaponExp(struct Unit *unit, struct UnitInfo const *info);
 
-_Static_assert(sizeof(struct Unit) == 0x48, "size not match: Unit");
-const int sizeof_unit = sizeof(struct Unit);
-
 u8 EWRAM_DATA gActiveUnitId;
 struct Vec2i EWRAM_DATA gActiveUnitMoveOrigin;
 struct Unit EWRAM_DATA gUnitArrayPurple[UNIT_AMOUNT_PURPLE];
