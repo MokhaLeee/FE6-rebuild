@@ -197,26 +197,10 @@ void StartHelpDialogue(int x, int y, int msg, ProcPtr parent)
 {
     struct HelpDialogueProc * proc = NULL;
 
-    // BUG: this function uses proc where it should use parent
-#if BUGFIX
     if (parent == NULL)
-    {
         proc = SpawnProc(ProcScr_HelpDialogue, PROC_TREE_3);
-    }
     else
-    {
         proc = SpawnProcLocking(ProcScr_HelpDialogue, parent);
-    }
-#else
-    if (proc == NULL)
-    {
-        proc = SpawnProc(ProcScr_HelpDialogue, PROC_TREE_3);
-    }
-    else
-    {
-        proc = SpawnProcLocking(ProcScr_HelpDialogue, proc);
-    }
-#endif
 
     proc->x = x;
     proc->y = y;
@@ -229,26 +213,10 @@ void StartHelpDialogueExt(int x, int y, int msg, ProcPtr parent, u8 pal)
 {
     struct HelpDialogueProc * proc = NULL;
 
-    // BUG: this function uses proc where it should use parent
-#if BUGFIX
     if (parent == NULL)
-    {
         proc = SpawnProc(ProcScr_HelpDialogue, PROC_TREE_3);
-    }
     else
-    {
         proc = SpawnProcLocking(ProcScr_HelpDialogue, parent);
-    }
-#else
-    if (proc == NULL)
-    {
-        proc = SpawnProc(ProcScr_HelpDialogue, PROC_TREE_3);
-    }
-    else
-    {
-        proc = SpawnProcLocking(ProcScr_HelpDialogue, proc);
-    }
-#endif
 
     proc->x = x;
     proc->y = y;

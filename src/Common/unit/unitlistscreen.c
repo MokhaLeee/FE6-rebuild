@@ -33,8 +33,6 @@
 
 #include "constants/videoalloc_global.h"
 
-// TODO: fix nonmatches
-
 EWRAM_OVERLAY(0) struct SortedUnitEnt gSortedUnitsBuf[0x40] = {};
 EWRAM_OVERLAY(0) struct SortedUnitEnt *gSortedUnits[0x40] = {};
 EWRAM_OVERLAY(0) u8 gUnitListCount = 0;

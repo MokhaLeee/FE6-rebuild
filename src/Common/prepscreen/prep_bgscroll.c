@@ -57,15 +57,9 @@ void PrepBgScrolling_Loop(struct Proc_0867968C *proc)
 
 	if ((proc->pos % 8) == 0) {
 		fu16 ix;
-
 		u16 const *src = Tsa_MonologueScrollingBG;
 		u32 dst_row_off = TM_OFFSET(0, (proc->pos / 8 - 1) & 0x1F);
-		/* BUG: the rewritten row next shows 31 rows down, so TSA row 30 repeats on the first pass */
-#if BUGFIX
 		fu8 src_row = k_umod(proc->pos / 8 - 1 + 32, MONOLOGUE_BG_HEIGHT);
-#else
-		fu8 src_row = k_umod(proc->pos / 8 + 30, MONOLOGUE_BG_HEIGHT);
-#endif
 
 		for (ix = 0; ix < MONOLOGUE_BG_WIDTH; ix++)
 			(gBg3Tm + dst_row_off)[ix] = (src + (MONOLOGUE_BG_HEIGHT - (src_row + 1)) * MONOLOGUE_BG_WIDTH)[ix] + TILEREF(0, BGPAL_PREP_BGSCROLL);

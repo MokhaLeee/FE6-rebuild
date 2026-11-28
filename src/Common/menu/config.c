@@ -680,10 +680,7 @@ void SetGameOption(u8 item_index, u8 option_value)
             return;
         }
 
-#if BUGFIX
-        // lol
         break;
-#endif
 
         /* fall through */
 

@@ -1509,16 +1509,16 @@ void func_fe6_0807B5A0(struct PrepMenuProc *proc)
 	}
 
 	scroll_timer = (proc->scroll_timer += 0x10 - (proc->scroll_timer / 0xC)) / 8;
-	r8 = 14 - scroll_timer;
+	r8 = 13 - scroll_timer;
 
 	for (i = 0; i < 7; i++)
 	{
 		for (j = 0; j < 13; j++)
 		{
-			if (i < r8)
+			if (j < r8)
 			{
-				gBg1Tm[TM_OFFSET(j, i)] = gPrepTsaBuf[TM_OFFSET(scroll_timer, i)];
-				gBg0Tm[TM_OFFSET(j, i)] = gPrepTsaBuf[TM_OFFSET(scroll_timer, i + 10)];
+				gBg1Tm[TM_OFFSET(j, i)] = gPrepTsaBuf[TM_OFFSET(scroll_timer + j, i + 10)];
+				gBg0Tm[TM_OFFSET(j, i)] = gPrepTsaBuf[TM_OFFSET(scroll_timer + j, i)];
 			}
 			else
 			{

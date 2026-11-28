@@ -248,9 +248,6 @@ int EvtListCmd_Door(struct EventInfo * info)
     if (x == info->x_location && y == info->y_location)
     {
         info->script = (void const *) info->list_script[1];
-#if !NONMATCHING
-        asm("":::"memory");
-#endif
         info->flag = EVT_CMD_HI(info->list_script[0]);
         info->tile_command = tile_command;
         info->given_money = money;
@@ -271,9 +268,6 @@ int EvtListCmd_Drawbridge(struct EventInfo * info)
     if (x == info->x_location && y == info->y_location)
     {
         info->script = (void const *) info->list_script[1];
-#if !NONMATCHING
-        asm("":::"memory");
-#endif
         info->flag = EVT_CMD_HI(info->list_script[0]);
         info->tile_command = tile_command;
         info->given_money = money;
