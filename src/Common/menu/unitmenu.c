@@ -4,6 +4,7 @@
 
 #include "menuinfo.h"
 #include "mapmenu.h"
+#include "gaiden-magic-menu.h"
 
 #include "skill-sys.h"
 
@@ -25,6 +26,15 @@ static const struct MenuEntInfo MenuEntInfo_UnitAction[] =
 		.on_select = UnitActionMenu_Attack_Select,
 		.on_switch_in = UnitActionMenu_Attack_SwitchIn,
 		.on_switch_out = UnitActionMenu_Attack_SwitchOut,
+	},
+
+	{
+		.label = TEXT("　黒魔法", " B.Mag"),
+		.msg_help = MSG_638, // TODO: dedicated help text
+		.available = UnitActionMenu_GaidenBMag_Available,
+		.on_select = UnitActionMenu_GaidenBMag_Select,
+		.on_switch_in = UnitActionMenu_GaidenBMag_SwitchIn,
+		.on_switch_out = UnitActionMenu_GaidenBMag_SwitchOut,
 	},
 
 	{

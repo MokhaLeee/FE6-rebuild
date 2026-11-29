@@ -87,6 +87,13 @@ static int battle_actor_slot(void)
 {
 	int slot = gAction.item_slot;
 
+	/*
+	 * Consume the selection: the slot describes this battle only.  A value
+	 * left behind would be picked up by an unrelated battle, and the AI
+	 * never writes item_slot itself.
+	 */
+	gAction.item_slot = 0;
+
 	if (slot >= ITEMSLOT_GAIDEN_BMAG1 && slot <= ITEMSLOT_GAIDEN_WMAG7)
 		return slot;
 

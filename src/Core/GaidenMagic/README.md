@@ -4,8 +4,8 @@
 塞进 `BattleUnit` 的 weapon slot 号空间，让战斗与杖的两条既有流程原样复用，
 只在「由 slot 取 item」这一个入口做重定向。
 
-本目录只放**列表层**。slot 解析、射程、菜单等消费方分散在各自模块，
-契约见下文各节。
+本目录放**列表层**和 B.Mag 菜单（`gaiden-magic-menu.c`）。slot 解析、射程等
+消费方分散在各自模块，契约见下文各节。
 
 ## 1. 现状
 
@@ -17,13 +17,14 @@
 | `UpdateEquipInfoWindow` | 已实现 | `src/Common/map/bmfx.c` |
 | 全局范围显示 | 已实现 | `range-getter.c`、`range-display.c`、`commandflags.c` |
 | `GetUnitUseBits` | 已实现 | `src/Core/UnitHooks/source/unit.c` |
-| 攻击菜单选书 | **未接**，见 §7 | — |
+| B.Mag 顶层命令 | 已实现，见 §7 | `src/Core/GaidenMagic/gaiden-magic-menu.c`，`unitmenu.c` 挂一行 |
 | HP 消耗扣血 | 未实现 | — |
 | W.Mag 菜单 | 未实现 | — |
 | AI 使用 | 未实现 | — |
 | `gGaidenChaxConfigs` ext 表 | 未实现 | — |
 
-对外 API 见 `include/hacks/gaiden-magic.h`。
+对外 API 见 `include/hacks/gaiden-magic.h`（列表层）与
+`include/hacks/gaiden-magic-menu.h`（B.Mag 菜单）。
 
 ## 2. slot 编号
 
@@ -97,6 +98,10 @@ extern u8 const gGaidenWeaponCostList[0x100];
 **B 与 W 互斥**：一本书只会进其中一个列表。`GetGaidenMagicAutoEquipSlot()`
 只遍历 bmags 也正因为 wmags 里全是杖，不能当武器自动装备。
 
+菜单层**不再二次过滤**：B.Mag 菜单原样显示 `bmags`。是否把普通武器纳入列表由
+`CONFIG_GAIDEN_MAGIC_MUST_BE_MAGIC` 决定（为 0 时铁剑也会出现在菜单里；调试表的
+Roy 就是这种用例）。菜单自己再筛一遍会让配置允许的列表变成空菜单。
+
 ### 3.4 可用性两层
 
 ```c
@@ -155,6 +160,8 @@ u32 GetGaidenMagicStaffReach(struct Unit *unit);    /* wmags */
 | `BuildUnitCompleteStaffRange()` | 杖版 | 同上 |
 | `ListAttackPositions()` | 武器版 | 全局攻击位置枚举 |
 | `UnitAttackItemMenu_Entry_SwitchIn()` | 否 | 传具体 slot，靠 `GetItemFromSlot()` 解析 |
+| `UnitActionMenu_GaidenBMag_SwitchIn()` | 黑魔法版 | 命令 hover 的射程并集 |
+| `UnitGaidenBMagMenu_Entry_SwitchIn()` | 否，传具体 slot | 单本书的射程 |
 | `UnitActionMenu_Staff_SwitchIn()` | 否 | 杖菜单尚未接 W.Mag |
 | `UnitStaffItemMenu_Entry_SwitchIn()` | 否 | 同上 |
 
@@ -176,31 +183,53 @@ int GetGaidenMagicAutoEquipSlot(struct Unit *unit);   /* 第一个能付得起�
 - 背包有武器的单位**行为完全不变**（循环先返回）；
 - 背包空、但有书的单位会自动用书战斗，敌方 AI 与自动战斗同样适用。
 
-这是 gaiden magic 的预期行为，也是目前唯一能让书真正参与战斗的路径
-（攻击菜单尚未接，见 §7）。
+这是 gaiden magic 的预期行为，也是背包里没有武器时的兜底路径
+（玩家手动选书见 §7）。
 
 `GetUnitEquippedWeapon()` 也必须走 `GetItemFromSlot()`，否则它会返回 0 而
 `GetUnitEquippedWeaponSlot()` 返回 gaiden slot，两者不一致会让
 `BattleUnitTargetSetEquippedWeapon()` 把 `weapon_before` 留成 0。
 
-## 7. 攻击菜单方案（已回退）
+## 7. B.Mag 顶层命令
 
-曾尝试把书直接列进 `MenuInfo_UnitAttackItem`（背包 5 项 + 书若干项），
-让「攻击 → 选武器 → 选目标」这条两步流程直接复用。方案本身可行，
-`AttackMapSelect_SwitchIn()` 本来就用 `gAction.item_slot` 做预测，
-`BattleGenerateRealInternal()` 也留了 `battle_actor_slot()` 采信该值。
+按 fe8u cskillsys 的做法，B.Mag 是行动菜单里的**一级命令**（`MenuEntInfo_UnitAction`，
+排在「攻撃」之后），不是攻击菜单里的一行：
 
-回退的原因是**菜单空间**：
+```
+黒魔法 → [ 书0 | 书1 | ... | 书6 ] → 选目标
+```
 
-- `MENU_MAX_ENTRIES = 11`（`include/menu.h`），超出会静默截断；
-- 菜单每项占 2 tile，`rect.h` 由项数自适应（`menu.c`），
-  11 项算出 23 tile = 184px，超出 160px 屏幕；
-- 折中成 5 背包 + 4 书 = 9 项（152px）刚好放下，但 `GAIDEN_MAGIC_LIST_LEN`
-  是 7，后 3 本书在菜单里选不到。
+实现在 `src/Core/GaidenMagic/gaiden-magic-menu.c`：`unitmenu.c` 只挂一行条目
+（`.available` / `.on_select` / hover），`mapmenu.c` 只留一个
+`AttackMapSelect_Cancel()` 挂钩用来重开书列表。
 
-当前状态：`battle_actor_slot()` 与 `UpdateEquipInfoWindow()` 的 gaiden 分支
-已经预留，但**没有调用方**会给 `gAction.item_slot` 赋 gaiden 值。
-要重做需要先解决菜单空间（扩大 `MENU_MAX_ENTRIES` 并改行高，或做分页）。
+- 命令只在「有能用的黑魔法、且射程内有目标」时出现：`CanUnitUseGaidenMagicNow()`
+  + `ListAttackTargetsForWeapon()` / `CountTargets()`。有书但一本都用不了时不显示
+  （与 fe8u 的 `GaidenBMagActionCommandUsability` 一致）。
+- 书列表 7 项（`ent->id` 就是 bmag 下标），每项 icon + 名字；不可用的行画灰，
+  选中时弹 `MSG_C3D`（复用「使用できません」）。
+- 列表原样显示 `bmags`，不再按属性二次过滤；要只留魔法书，把
+  `CONFIG_GAIDEN_MAGIC_MUST_BE_MAGIC` 改成 1（`is_bmag()` 在列表层过滤）。
+  默认 0，所以 Roy 调试表里的铁剑也会出现在 B.Mag 菜单里。
+- 选中可用书：`gAction.item_slot = ITEMSLOT_GAIDEN_BMAG1 + id`，之后完全复用
+  `MapSelectInfo_Attack`——战场预览、`BattleGenerateRealInternal()` 的
+  `battle_actor_slot()`、战后结算都不变。
+- 取消：目标选择按 B 重开书列表；书列表按 B 回行动菜单。
+- 命令 hover 用黑魔法射程并集（`MMAP_BLUE | RMAP_RED`）；单本书的 hover 用
+  `GetUnitWeaponReach(unit, slot)`。
+
+**为什么不塞进攻击菜单**：5 背包 + 7 书 = 12 项，`rect.h` 到 26 tile（208px），
+`MENU_MAX_ENTRIES` 还会静默截断；而且 `攻撃` 命令的可用性只认背包武器，
+书塞进去还得改 `UnitActionMenu_Attack_Available()`。一级命令各管各的，边界最清楚。
+
+**菜单高度**：Action 菜单 `2N+2` tile、`StartCenteredMenu` 最多上移 3 tile，
+9 项正好 160px。B.Mag 让理论上限多一格，拥挤的章节要留意底部裁切（见 §8.4）。
+
+**`gAction.item_slot` 生命周期**：`battle_actor_slot()` 读完立刻清 0，
+`AttackMapSelect_Cancel()` 也清。`gAction` 不随动作整体清零（`playerphase.c`
+只清 `gAction.id`），而 `AiStartCombatAction()` 从不写 `item_slot`；不清的话，
+玩家放完书再取消，下一次敌方 AI 战斗会采信残留的 gaiden slot，用 AI 自己的
+第 N 本书（或空槽）当武器。
 
 ## 8. FE6 特有的坑
 
@@ -211,7 +240,8 @@ int GetGaidenMagicAutoEquipSlot(struct Unit *unit);   /* 第一个能付得起�
 3. **没有 `CA_PROMOTED`**。`struct JInfo` 只有 `jid_promote`，没有 FE8 的
    `attributes`。cskillsys 表里的 `level & 0x80`（仅上级职业）这一位在 FE6
    没有对应判定，当前直接不支持。
-4. **`MENU_MAX_ENTRIES = 11`**，见 §7。
+4. **菜单高度是硬约束**：`MENU_MAX_ENTRIES = 11`，但 9 项就已经占满 160px，
+   见 §7。
 5. **类型枚举叫 `ITEM_KIND_*`**，属性位叫 `ITEM_ATTR_*`，物品索引用
    `GetItemIid()` 而不是 FE8 的 `GetItemIndex()`。
 6. **除法走 klib**。如果要实现 cskillsys 的 `PutGaidenMagicCostNumber()`
@@ -221,12 +251,13 @@ int GetGaidenMagicAutoEquipSlot(struct Unit *unit);   /* 第一个能付得起�
 
 | 项 | 说明 |
 |---|---|
-| HP 消耗扣血 | 现在选书不扣 HP。需要在 `BattleGenerateHit()` 里登记 `ExtBattleHit`，并把 `struct BattleHitExpa` 扩出 `hp_cost`；表现（专用扣血动画）可后置 |
+| HP 消耗扣血 | 现在选书不扣 HP，书列表也还不画消耗数字（`PutGaidenMagicCostNumber()` 未移植）。需要在 `BattleGenerateHit()` 里登记 `ExtBattleHit`，并把 `struct BattleHitExpa` 扩出 `hp_cost` |
 | W.Mag | 列表层和 `CanUnitUseGaidenMagic()` 已支持，缺菜单入口与 `DoItemAction` 的 slot 直达 |
 | AI | AI 决策的候选武器槽还没收录书；`AiStartCombatAction()` 也还没有 gaiden slot 分支 |
 | ext 表 | `gGaidenChaxConfigs`（按 pid/jid/level/faction/skill/evflag 发放）未实现；它依赖 skill 与 event flag，而这两者不在缓存签名里，需要额外脏位机制 |
-| 攻击菜单 | 见 §7 |
 
 ## 10. 变更记录
 
 - `61a98af` 列表层与两张表
+- 未提交：B.Mag 顶层命令（`gaiden-magic-menu.c` 单独成文件，`unitmenu.c`
+  挂一行），`battle_actor_slot()` 读完清槽
