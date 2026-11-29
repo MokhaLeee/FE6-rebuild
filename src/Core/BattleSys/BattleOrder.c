@@ -2,6 +2,50 @@
 #include "unit.h"
 #include "item.h"
 #include "battle.h"
+#include "gaiden-magic.h"
+#include "str-mag.h"
+
+#define BATTLE_FOLLOWUP_SPEED_THRESHOLD 4
+
+/*
+ * Battle order, after the fe8u cskillsys BattleOrder.c.
+ *
+ * Instead of the vanilla "actor round, target round, follow-up" nest, the
+ * whole exchange is a four slot table: each slot is one round, ACT for the
+ * actor and TAR for the target.  A mask (vantage / desperation / either
+ * side doubling) selects the row.
+ */
+enum {
+	NOP_ATTACK = 0,
+	ACT_ATTACK = 1,
+	TAR_ATTACK = 2,
+};
+
+enum {
+	UNWIND_VANTAGE = 1 << 0,
+	UNWIND_DESPERA = 1 << 1,
+	UNWIND_DOUBLE_ACT = 1 << 2,
+	UNWIND_DOUBLE_TAR = 1 << 3,
+};
+
+static u8 const BattleUnwindConfig[16][4] = {
+	[0b0000] = { ACT_ATTACK, TAR_ATTACK, NOP_ATTACK, NOP_ATTACK },
+	[0b0001] = { TAR_ATTACK, ACT_ATTACK, NOP_ATTACK, NOP_ATTACK },
+	[0b0010] = { ACT_ATTACK, TAR_ATTACK, NOP_ATTACK, NOP_ATTACK },
+	[0b0011] = { TAR_ATTACK, ACT_ATTACK, NOP_ATTACK, NOP_ATTACK },
+	[0b0100] = { ACT_ATTACK, TAR_ATTACK, ACT_ATTACK, NOP_ATTACK },
+	[0b0101] = { TAR_ATTACK, ACT_ATTACK, ACT_ATTACK, NOP_ATTACK },
+	[0b0110] = { ACT_ATTACK, ACT_ATTACK, TAR_ATTACK, NOP_ATTACK },
+	[0b0111] = { TAR_ATTACK, ACT_ATTACK, ACT_ATTACK, NOP_ATTACK },
+	[0b1000] = { ACT_ATTACK, TAR_ATTACK, TAR_ATTACK, NOP_ATTACK },
+	[0b1001] = { TAR_ATTACK, ACT_ATTACK, TAR_ATTACK, NOP_ATTACK },
+	[0b1010] = { ACT_ATTACK, TAR_ATTACK, TAR_ATTACK, NOP_ATTACK },
+	[0b1011] = { TAR_ATTACK, ACT_ATTACK, TAR_ATTACK, NOP_ATTACK },
+	[0b1100] = { ACT_ATTACK, TAR_ATTACK, ACT_ATTACK, TAR_ATTACK },
+	[0b1101] = { TAR_ATTACK, ACT_ATTACK, TAR_ATTACK, ACT_ATTACK },
+	[0b1110] = { ACT_ATTACK, ACT_ATTACK, TAR_ATTACK, TAR_ATTACK },
+	[0b1111] = { TAR_ATTACK, ACT_ATTACK, ACT_ATTACK, TAR_ATTACK },
+};
 
 static int BattleCheckBraveEffect(struct BattleUnit *attacker)
 {
@@ -21,12 +65,35 @@ static int GetBattleUnitHitCount(struct BattleUnit *attacker)
 	return result;
 }
 
+/*
+ * Whether the unit may throw the next round.  Mirrors the fe8u cskillsys
+ * CheckCanContinueAttack(): a gaiden book is paid in HP, so it may never be
+ * cast with the last HP, and a silenced unit cannot keep casting magic.
+ * Sleeping units already lost their weapon in SetBattleUnitWeapon().
+ */
+static bool CheckCanContinueAttack(struct BattleUnit *bu)
+{
+	if (!bu->weapon)
+		return false;
+
+	if (bu->weapon_inventory_slot >= ITEMSLOT_GAIDEN_BMAG1 &&
+	    bu->weapon_inventory_slot <= ITEMSLOT_GAIDEN_WMAG7) {
+		if (bu->unit.hp <= GetGaidenWeaponHpCost(&bu->unit, bu->weapon))
+			return false;
+	}
+
+	if (bu->unit.status == UNIT_STATUS_SILENCED && IsMagicAttack(bu))
+		return false;
+
+	return true;
+}
+
 static bool BattleGenerateRoundHits(struct BattleUnit *attacker, struct BattleUnit *defender)
 {
 	int i, count;
 	u16 attrs;
 
-	if (!attacker->weapon)
+	if (!CheckCanContinueAttack(attacker))
 		return FALSE;
 
 	attrs = gBattleHitIt->attributes;
@@ -37,54 +104,95 @@ static bool BattleGenerateRoundHits(struct BattleUnit *attacker, struct BattleUn
 
 		if (BattleGenerateHit(attacker, defender))
 			return TRUE;
+
+		/* A gaiden caster may run out of HP mid-round. */
+		if (!CheckCanContinueAttack(attacker))
+			return FALSE;
 	}
 
 	return FALSE;
 }
 
-static void BattleGetBattleUnitOrder(struct BattleUnit ** attacker, struct BattleUnit ** defender)
+/*
+ * Can actor take one more round against target?  fe8u cskillsys hangs its
+ * double attack skills (Bold Fighter, Quick Riposte, ...) off this function;
+ * the FE6 skill list has none of them yet, so only the speed rule is here.
+ */
+static bool CheckCanTwiceAttackOrder(struct BattleUnit *actor, struct BattleUnit *target)
 {
-	*attacker = &gBattleUnitA;
-	*defender = &gBattleUnitB;
+	if (target->battle_speed > 250)
+		return false;
+
+	if (!actor->weapon)
+		return false;
+
+	if (GetItemWeaponEffect(actor->weapon_before) == WEAPON_EFFECT_ECLIPSE)
+		return false;
+
+	return (actor->battle_speed - target->battle_speed) >= BATTLE_FOLLOWUP_SPEED_THRESHOLD;
 }
 
-bool BattleGetFollowUpOrder(struct BattleUnit ** attacker, struct BattleUnit ** defender)
+bool BattleGetFollowUpOrder(struct BattleUnit **attacker, struct BattleUnit **defender)
 {
-	if (gBattleUnitB.battle_speed > 250)
-		return FALSE;
-
-	if (ABS(gBattleUnitA.battle_speed - gBattleUnitB.battle_speed) < 4)
-		return FALSE;
-
-	if (gBattleUnitA.battle_speed > gBattleUnitB.battle_speed) {
+	if (CheckCanTwiceAttackOrder(&gBattleUnitA, &gBattleUnitB)) {
 		*attacker = &gBattleUnitA;
 		*defender = &gBattleUnitB;
-	} else {
-		*attacker = &gBattleUnitB;
-		*defender = &gBattleUnitA;
+		return true;
 	}
 
-	if (GetItemWeaponEffect((*attacker)->weapon_before) == WEAPON_EFFECT_ECLIPSE)
-		return FALSE;
+	if (CheckCanTwiceAttackOrder(&gBattleUnitB, &gBattleUnitA)) {
+		*attacker = &gBattleUnitB;
+		*defender = &gBattleUnitA;
+		return true;
+	}
 
-	return TRUE;
+	return false;
 }
 
 void BattleUnwind(void)
 {
-	struct BattleUnit *attacker, *defender;
+	int i, ret;
+	u8 round_mask = 0;
+	u8 const *config;
 
 	ClearBattleHits();
-	BattleGetBattleUnitOrder(&attacker, &defender);
 	gBattleHitIt->info |= BATTLE_HIT_INFO_BEGIN;
 
-	if (!BattleGenerateRoundHits(attacker, defender)) {
-		gBattleHitIt->attributes |= BATTLE_HIT_ATTR_RETALIATE;
+	/*
+	 * Vantage (UNWIND_VANTAGE) and Desperation (UNWIND_DESPERA) are skill
+	 * driven in fe8u cskillsys; neither skill is in the FE6 list yet, so
+	 * only the two double attack bits are set for now.
+	 */
+	if (CheckCanTwiceAttackOrder(&gBattleUnitA, &gBattleUnitB))
+		round_mask |= UNWIND_DOUBLE_ACT;
 
-		if (!BattleGenerateRoundHits(defender, attacker) && BattleGetFollowUpOrder(&attacker, &defender)) {
-			gBattleHitIt->attributes = BATTLE_HIT_ATTR_FOLLOWUP;
-			BattleGenerateRoundHits(attacker, defender);
+	if (CheckCanTwiceAttackOrder(&gBattleUnitB, &gBattleUnitA))
+		round_mask |= UNWIND_DOUBLE_TAR;
+
+	config = BattleUnwindConfig[round_mask];
+
+	for (i = 0; i < 4; i++) {
+		if (config[i] == ACT_ATTACK) {
+			if (!CheckCanContinueAttack(&gBattleUnitA))
+				continue;
+
+			ret = BattleGenerateRoundHits(&gBattleUnitA, &gBattleUnitB);
+		} else if (config[i] == TAR_ATTACK) {
+			if (!CheckCanContinueAttack(&gBattleUnitB))
+				continue;
+
+			gBattleHitIt->attributes |= BATTLE_HIT_ATTR_RETALIATE;
+
+			ret = BattleGenerateRoundHits(&gBattleUnitB, &gBattleUnitA);
+		} else {
+			break;
 		}
+
+		if (i != 0 && config[i - 1] == config[i])
+			gBattleHitIt->attributes = BATTLE_HIT_ATTR_FOLLOWUP;
+
+		if (ret)
+			break;
 	}
 
 	gBattleHitIt->info |= BATTLE_HIT_INFO_END;

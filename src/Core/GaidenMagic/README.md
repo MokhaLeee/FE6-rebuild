@@ -251,7 +251,7 @@ int GetGaidenMagicAutoEquipSlot(struct Unit *unit);   /* 第一个能付得起�
 
 | 项 | 说明 |
 |---|---|
-| HP 消耗扣血 | 现在选书不扣 HP，书列表也还不画消耗数字（`PutGaidenMagicCostNumber()` 未移植）。需要在 `BattleGenerateHit()` 里登记 `ExtBattleHit`，并把 `struct BattleHitExpa` 扩出 `hp_cost` |
+| HP 消耗扣血 | 现在选书不扣 HP，书列表也还不画消耗数字（`PutGaidenMagicCostNumber()` 未移植）。`BattleOrder.c` 的 `CheckCanContinueAttack()` 已按同一门槛拦住「HP ≤ cost 还继续出手」，但扣血本身仍需在 `BattleGenerateHit()` 里登记 `ExtBattleHit`，并把 `struct BattleHitExpa` 扩出 `hp_cost` |
 | W.Mag | 列表层和 `CanUnitUseGaidenMagic()` 已支持，缺菜单入口与 `DoItemAction` 的 slot 直达 |
 | AI | AI 决策的候选武器槽还没收录书；`AiStartCombatAction()` 也还没有 gaiden slot 分支 |
 | ext 表 | `gGaidenChaxConfigs`（按 pid/jid/level/faction/skill/evflag 发放）未实现；它依赖 skill 与 event flag，而这两者不在缓存签名里，需要额外脏位机制 |
