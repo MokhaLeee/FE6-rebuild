@@ -5,6 +5,7 @@
 #include "unit.h"
 #include "item.h"
 #include "action.h"
+#include "gaiden-magic.h"
 #include "trap.h"
 #include "faction.h"
 #include "save.h"
@@ -133,8 +134,10 @@ static void unpack_msa_unit(const struct MsaPackedUnit *pack, struct Unit *unit)
 	for (i = 0; i < UNIT_DYNAMIC_SKILLS_COUNT; i++)
 		unit->skills[i] = pack->skills[i];
 
-	/* Game saves do not store current HP; units resume at full HP. */
+	/* Game saves do not store current HP; units resume at full HP.  The
+	 * MP pool works the same way: a chapter save is a chapter start. */
 	SetUnitHp(unit, GetUnitMaxHp(unit));
+	unit->mp = GAIDEN_MAGIC_MP_MAX;
 }
 
 static void Msa_SaveUnit_Ally(u8 *buf, int size)
@@ -252,7 +255,7 @@ struct MsuPackedUnitAlly {
 			 u8 debuff_mov : 3;
 
 	/* 2B */ u8 torch : 4;
-	/* 2B */ u8 unused_27 : 4;
+	/* 2B */ u8 mp : 4;
 	/* 2C */ u16 skills[4];
 	/* 34 */
 };
@@ -298,7 +301,8 @@ struct MsuPackedUnitAI {
 			 u8 debuff_mov : 3;
 
 	/* 32 */ u16 skills[4];
-	/* 3A */ u8 _pad_3A[2];
+	/* 3A */ u8 mp;
+	/* 3B */ u8 _pad_3B[1];
 };
 
 _Static_assert(sizeof(struct MsuPackedUnitAI) == 0x3C, "size not match: MsuPackedUnitAI");
@@ -363,6 +367,7 @@ static void pack_msu_unit_ally(const struct Unit *unit, struct MsuPackedUnitAlly
 	pack->debuff_res_sign = unit->debuff_res_sign;
 	pack->debuff_mov_sign = unit->debuff_mov_sign;
 	pack->torch = unit->torch;
+	pack->mp = unit->mp;
 
 	for (i = 0; i < UNIT_DYNAMIC_SKILLS_COUNT; i++)
 		pack->skills[i] = unit->skills[i];
@@ -422,6 +427,7 @@ static void unpack_msu_unit_ally(const struct MsuPackedUnitAlly *pack, struct Un
 	unit->debuff_res_sign = pack->debuff_res_sign;
 	unit->debuff_mov_sign = pack->debuff_mov_sign;
 	unit->torch = pack->torch;
+	unit->mp = pack->mp;
 
 	for (i = 0; i < UNIT_DYNAMIC_SKILLS_COUNT; i++)
 		unit->skills[i] = pack->skills[i];
@@ -474,6 +480,7 @@ static void pack_msu_unit_ai(const struct Unit *unit, struct MsuPackedUnitAI *pa
 	pack->ai_config = unit->ai_config;
 	pack->ai_counter = unit->ai_counter;
 	pack->ai_flags = unit->ai_flags;
+	pack->mp = unit->mp;
 
 	pack->debuff_pow = unit->debuff_pow;
 	pack->debuff_mag = unit->debuff_mag;
@@ -538,6 +545,10 @@ static void unpack_msu_unit_ai(const struct MsuPackedUnitAI *pack, struct Unit *
 	unit->ai_config = pack->ai_config;
 	unit->ai_counter = pack->ai_counter;
 	unit->ai_flags = pack->ai_flags;
+
+	unit->mp = pack->mp;
+	if (unit->mp > GAIDEN_MAGIC_MP_MAX)
+		unit->mp = GAIDEN_MAGIC_MP_MAX;
 
 	unit->debuff_pow = pack->debuff_pow;
 	unit->debuff_mag = pack->debuff_mag;

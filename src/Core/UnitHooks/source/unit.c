@@ -461,6 +461,7 @@ struct Unit *CreateUnit(struct UnitInfo const *info)
 	UnitCheckStatOverflow(unit);
 
 	unit->hp = GetUnitMaxHp(unit);
+	unit->mp = GAIDEN_MAGIC_MP_MAX;
 
 	return unit;
 }

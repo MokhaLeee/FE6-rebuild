@@ -18,7 +18,7 @@
 | 全局范围显示 | 已实现 | `range-getter.c`、`range-display.c`、`commandflags.c` |
 | `GetUnitUseBits` | 已实现 | `src/Core/UnitHooks/source/unit.c` |
 | B.Mag 顶层命令 | 已实现，见 §7 | `src/Core/GaidenMagic/gaiden-magic-menu.c`，`unitmenu.c` 挂一行 |
-| HP 消耗扣血 | 未实现 | — |
+| MP 消耗 | 已实现，见 §3.5 | `gaiden-magic.c`、`BattleHit.c`、`BattleOrder.c` |
 | W.Mag 菜单 | 未实现 | — |
 | AI 使用 | 未实现 | — |
 | `gGaidenChaxConfigs` ext 表 | 未实现 | — |
@@ -80,7 +80,7 @@ extern u8 const gGaidenWeaponCostList[0x100];
 
 - `gGaidenPinfoConfigList`：按 `pinfo->id` 索引，每项是一个 `{level, iid}`
   数组，`iid == IID_NONE` 终止；只有 `unit->level >= level` 才生效；
-- `gGaidenWeaponCostList`：按 iid 索引的 HP 消耗，未配置即 0（免费）。
+- `gGaidenWeaponCostList`：按 iid 索引的 MP 消耗（每次命中），未配置即 0（免费）。
 
 表的顺序就是槽位顺序，重复条目在装载时按顺序去重。
 
@@ -106,14 +106,32 @@ Roy 就是这种用例）。菜单自己再筛一遍会让配置允许的列表�
 
 ```c
 bool CanUnitUseGaidenMagic(struct Unit *unit, int item);      /* 静态：rank */
-bool CanUnitUseGaidenMagicNow(struct Unit *unit, int item);   /* + 封印 + HP */
+bool CanUnitUseGaidenMagicNow(struct Unit *unit, int item);   /* + 封印 + MP */
 ```
 
 `CONFIG_GAIDEN_MAGIC_REQUIRES_WRANK` 为 0（默认）时，`CanUnitUseGaidenMagic()`
 恒真，即「不检查武器等级」；这与 cskillsys 的默认一致。
 
-`CanUnitUseGaidenMagicNow()` 的 HP 判断用 `unit->hp <= cost`，即 HP 必须
-**严格大于**消耗，施法永远不会致死。这一点必须与将来的 HP 扣血逻辑保持一致。
+`CanUnitUseGaidenMagicNow()` 的 MP 判断用 `unit->mp < cost`，刚好够可以放
+（和 HP 时代的 `<=` 不同）。每个 hit 在 `BattleGenerateHit()` 里扣一次，见 §3.5。
+
+### 3.5 法力值（MP）
+
+- **存储**：`Unit::mp`（原 `_pad_33`，0x33 的 1 字节空位），结构体布局不变。
+- **上限**：`GAIDEN_MAGIC_MP_MAX`（15），没有 max 字段，也不需要——上限只用于回满。
+- **回满**：每章开始统一置满——`CreateUnit()` 管新建单位，
+  `CleanupUnitsBeforeChapter()` 的 `unit_cleanup_hooks()` 管跨章存活单位，
+  SAV 读档时 `unpack_msa_unit()` 也直接置满（SAV 本来就不存当前 HP）。
+- **消耗**：每次**命中**扣一次（cskillsys 的 HP 消耗语义）。`BattleGenerateHit()`
+  开头扣；不够就标 `FINISHES` 结束这次交锋。`CheckCanContinueAttack()` 每轮
+  开打前也查一次，所以勇者书/追击会在 MP 不够时提前中断。
+- **写回**：扣的是 `BattleUnit::unit.mp`，战后由 `UpdateUnitFromBattle()` 的
+  `battle_to_unit_hook()` 写回真单位，和 `mag` 走同一条路。
+- **存档**：SUS 里我方用 `MsuPackedUnitAlly::mp:4`、敌/友军用
+  `MsuPackedUnitAI::mp`（`_pad_3A` 的空位），都不改 packed 结构体尺寸；
+  上限 15 正是为了塞进那 4 bit。SAV 不存 MP，读档回满。
+
+完整的设计取舍、存档格式和改动记录见 `docs/gaiden-magic-mp.md`。
 
 ## 4. 解析层
 
@@ -207,7 +225,8 @@ int GetGaidenMagicAutoEquipSlot(struct Unit *unit);   /* 第一个能付得起�
   + `ListAttackTargetsForWeapon()` / `CountTargets()`。有书但一本都用不了时不显示
   （与 fe8u 的 `GaidenBMagActionCommandUsability` 一致）。
 - 书列表 7 项（`ent->id` 就是 bmag 下标），每项 icon + 名字；不可用的行画灰，
-  选中时弹 `MSG_C3D`（复用「使用できません」）。
+  选中时弹 `MSG_C3D`（复用「使用できません」）。右列画每击的 MP 消耗
+  （`GetGaidenWeaponMpCost()`，可用蓝色 / 不可用灰色）。
 - 列表原样显示 `bmags`，不再按属性二次过滤；要只留魔法书，把
   `CONFIG_GAIDEN_MAGIC_MUST_BE_MAGIC` 改成 1（`is_bmag()` 在列表层过滤）。
   默认 0，所以 Roy 调试表里的铁剑也会出现在 B.Mag 菜单里。
@@ -251,7 +270,7 @@ int GetGaidenMagicAutoEquipSlot(struct Unit *unit);   /* 第一个能付得起�
 
 | 项 | 说明 |
 |---|---|
-| HP 消耗扣血 | 现在选书不扣 HP，书列表也还不画消耗数字（`PutGaidenMagicCostNumber()` 未移植）。`BattleOrder.c` 的 `CheckCanContinueAttack()` 已按同一门槛拦住「HP ≤ cost 还继续出手」，但扣血本身仍需在 `BattleGenerateHit()` 里登记 `ExtBattleHit`，并把 `struct BattleHitExpa` 扩出 `hp_cost` |
+| MP 显示 | 机制已完成，但状态栏、战斗预测里还看不到 MP；目前只有 B.Mag 列表右列显示每击消耗 |
 | W.Mag | 列表层和 `CanUnitUseGaidenMagic()` 已支持，缺菜单入口与 `DoItemAction` 的 slot 直达 |
 | AI | AI 决策的候选武器槽还没收录书；`AiStartCombatAction()` 也还没有 gaiden slot 分支 |
 | ext 表 | `gGaidenChaxConfigs`（按 pid/jid/level/faction/skill/evflag 发放）未实现；它依赖 skill 与 event flag，而这两者不在缓存签名里，需要额外脏位机制 |
@@ -261,3 +280,5 @@ int GetGaidenMagicAutoEquipSlot(struct Unit *unit);   /* 第一个能付得起�
 - `61a98af` 列表层与两张表
 - 未提交：B.Mag 顶层命令（`gaiden-magic-menu.c` 单独成文件，`unitmenu.c`
   挂一行），`battle_actor_slot()` 读完清槽
+- 未提交：费用从 HP 改为 MP（`Unit::mp` 原 `_pad_33`，上限 15、每击扣、
+  每章回满、SUS 用打包空位存）

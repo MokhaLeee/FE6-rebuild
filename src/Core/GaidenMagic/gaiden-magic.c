@@ -137,9 +137,21 @@ int GetGaidenMagicItem(struct Unit *unit, int slot)
 	return idx < list->wmag_cnt ? list->wmags[idx] : IID_NONE;
 }
 
-int GetGaidenWeaponHpCost(struct Unit *unit, int item)
+int GetGaidenWeaponMpCost(struct Unit *unit, int item)
 {
 	return gGaidenWeaponCostList[GetItemIid(item)];
+}
+
+bool TryPayGaidenWeaponMpCost(struct Unit *unit, int item)
+{
+	int cost = GetGaidenWeaponMpCost(unit, item);
+
+	if (unit->mp < cost)
+		return false;
+
+	unit->mp -= cost;
+
+	return true;
 }
 
 int GetGaidenMagicAutoEquipSlot(struct Unit *unit)
@@ -182,13 +194,13 @@ bool CanUnitUseGaidenMagicNow(struct Unit *unit, int item)
 	u32 sealed_attr = ITEM_ATTR_MAGIC | ITEM_ATTR_STAFF;
 
 	/*
-	 * A silenced unit cannot cast at all, and the HP cost has to stay
-	 * strictly below the current HP so that casting is never lethal.
+	 * A silenced unit cannot cast at all, and one hit may not cost more
+	 * MP than the unit has left (an exact payment is fine).
 	 */
 	if ((GetItemAttributes(item) & sealed_attr) && unit->status == UNIT_STATUS_SILENCED)
 		return false;
 
-	if (unit->hp <= GetGaidenWeaponHpCost(unit, item))
+	if (unit->mp < GetGaidenWeaponMpCost(unit, item))
 		return false;
 
 	return CanUnitUseGaidenMagic(unit, item);

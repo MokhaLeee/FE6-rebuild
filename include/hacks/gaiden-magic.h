@@ -26,10 +26,17 @@ struct GaidenPinfoConfig {
 
 #define GAIDEN_MAGIC_LIST_LEN 7
 
+/*
+ * Mana.  The current value lives in Unit::mp (a former pad byte), so it is
+ * part of the unit and of the save data; there is no max field.  The pool
+ * refills to this value at the start of every chapter.
+ */
+#define GAIDEN_MAGIC_MP_MAX 15
+
 /* Each entry is terminated by an iid of IID_NONE. */
 extern struct GaidenPinfoConfig const gGaidenPinfoConfigList[0x100];
 
-/* HP spent per cast, indexed by iid.  0 means the item is free. */
+/* MP spent per hit, indexed by iid.  0 means the item is free. */
 extern u8 const gGaidenWeaponCostList[0x100];
 
 /*
@@ -59,6 +66,12 @@ struct GaidenMagicList *GetGaidenMagicList(struct Unit *unit);
 /* Resolve an ITEMSLOT_GAIDEN_* slot to its iid, or IID_NONE. */
 int GetGaidenMagicItem(struct Unit *unit, int slot);
 
+/* True for an ITEMSLOT_GAIDEN_* slot. */
+static inline bool IsGaidenMagicSlot(int slot)
+{
+	return slot >= ITEMSLOT_GAIDEN_BMAG1 && slot <= ITEMSLOT_GAIDEN_WMAG7;
+}
+
 /*
  * First B.Mag book the unit can pay for, as an ITEMSLOT_GAIDEN_BMAG* slot,
  * or -1.  The fallback auto-equip, used when the inventory holds no usable
@@ -66,10 +79,13 @@ int GetGaidenMagicItem(struct Unit *unit, int slot);
  */
 int GetGaidenMagicAutoEquipSlot(struct Unit *unit);
 
-int GetGaidenWeaponHpCost(struct Unit *unit, int item);
+int GetGaidenWeaponMpCost(struct Unit *unit, int item);
+
+/* Spend one hit's MP.  False when the unit cannot pay. */
+bool TryPayGaidenWeaponMpCost(struct Unit *unit, int item);
 
 /* Static usability: rank and magic seal are not considered here. */
 bool CanUnitUseGaidenMagic(struct Unit *unit, int item);
 
-/* Usability right now: adds the magic seal and the HP cost check. */
+/* Usability right now: adds the magic seal and the MP cost check. */
 bool CanUnitUseGaidenMagicNow(struct Unit *unit, int item);

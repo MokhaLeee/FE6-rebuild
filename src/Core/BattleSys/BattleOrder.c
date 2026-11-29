@@ -67,18 +67,17 @@ static int GetBattleUnitHitCount(struct BattleUnit *attacker)
 
 /*
  * Whether the unit may throw the next round.  Mirrors the fe8u cskillsys
- * CheckCanContinueAttack(): a gaiden book is paid in HP, so it may never be
- * cast with the last HP, and a silenced unit cannot keep casting magic.
- * Sleeping units already lost their weapon in SetBattleUnitWeapon().
+ * CheckCanContinueAttack(): a gaiden book is paid in MP, and a silenced
+ * unit cannot keep casting magic.  Sleeping units already lost their
+ * weapon in SetBattleUnitWeapon().
  */
 static bool CheckCanContinueAttack(struct BattleUnit *bu)
 {
 	if (!bu->weapon)
 		return false;
 
-	if (bu->weapon_inventory_slot >= ITEMSLOT_GAIDEN_BMAG1 &&
-	    bu->weapon_inventory_slot <= ITEMSLOT_GAIDEN_WMAG7) {
-		if (bu->unit.hp <= GetGaidenWeaponHpCost(&bu->unit, bu->weapon))
+	if (IsGaidenMagicSlot(bu->weapon_inventory_slot)) {
+		if (bu->unit.mp < GetGaidenWeaponMpCost(&bu->unit, bu->weapon))
 			return false;
 	}
 
@@ -105,7 +104,7 @@ static bool BattleGenerateRoundHits(struct BattleUnit *attacker, struct BattleUn
 		if (BattleGenerateHit(attacker, defender))
 			return TRUE;
 
-		/* A gaiden caster may run out of HP mid-round. */
+		/* A gaiden caster may run out of MP mid-round. */
 		if (!CheckCanContinueAttack(attacker))
 			return FALSE;
 	}

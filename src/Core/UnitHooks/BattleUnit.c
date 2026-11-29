@@ -14,6 +14,7 @@ static void unit_to_battle_hook(struct BattleUnit * bu, struct Unit * unit)
 static void battle_to_unit_hook(struct Unit *unit, struct BattleUnit *bu)
 {
 	unit->mag += bu->change_mag;
+	unit->mp = bu->unit.mp;
 }
 
 /**

@@ -312,8 +312,7 @@ struct Unit {
 	/* 32 */ u8 torch : 4;
 			 u8 _unused_32 : 4;
 
-	/* PAD */
-	/* 33 */ u8 _pad_33;
+	/* 33 */ u8 mp;
 
 	/* CHAX */
 	/* 34 */ u16 skills[UNIT_DYNAMIC_SKILLS_COUNT];

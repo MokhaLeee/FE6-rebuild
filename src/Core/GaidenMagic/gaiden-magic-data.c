@@ -7,10 +7,10 @@
 #include "constants/pids.h"
 
 /*
- * HP cost per cast, indexed by iid.  An unlisted item costs nothing.
+ * MP cost per hit, indexed by iid.  An unlisted item costs nothing.
  *
- * The values are placeholders for the port; tune them once the battle side
- * can actually spend the HP.
+ * The pool is GAIDEN_MAGIC_MP_MAX (15) and refills every chapter, so the
+ * numbers stay small on purpose.
  */
 const u8 gGaidenWeaponCostList[0x100] = {
 	[IID_IRONSWORD] = 2,

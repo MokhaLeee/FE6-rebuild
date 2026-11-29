@@ -173,6 +173,7 @@ static u32 UnitGaidenBMagMenu_Entry_Display(struct MenuProc *menu, struct MenuEn
 {
 	int slot = ITEMSLOT_GAIDEN_BMAG1 + ent->id;
 	int item = GetGaidenMagicItem(gActiveUnit, slot);
+	int cost = GetGaidenWeaponMpCost(gActiveUnit, item);
 	int color = (ent->availability == MENU_ENTRY_DISABLED)
 		? TEXT_COLOR_SYSTEM_GRAY
 		: TEXT_COLOR_SYSTEM_WHITE;
@@ -182,6 +183,12 @@ static u32 UnitGaidenBMagMenu_Entry_Display(struct MenuProc *menu, struct MenuEn
 
 	PutText(&ent->text, gBg0Tm + TM_OFFSET(ent->x, ent->y) + 2);
 	PutIcon(gBg0Tm + TM_OFFSET(ent->x, ent->y), GetItemIcon(item), TILEREF(0, BGPAL_ICONS));
+
+	/* Right column: the MP this book costs per hit (free books stay blank). */
+	if (cost != 0)
+		PutNumberOrBlank(gBg0Tm + TM_OFFSET(ent->x, ent->y) + 11,
+			(ent->availability == MENU_ENTRY_DISABLED) ? TEXT_COLOR_SYSTEM_GRAY : TEXT_COLOR_SYSTEM_BLUE,
+			cost);
 
 	return 0;
 }

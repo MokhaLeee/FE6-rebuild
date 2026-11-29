@@ -5,6 +5,7 @@
 #include "random.h"
 #include "battle.h"
 #include "battle-damage.h"
+#include "gaiden-magic.h"
 
 static bool BattleRandRoll2Rn(u16 threshold, bool simulationResult)
 {
@@ -187,6 +188,18 @@ bool BattleGenerateHit(struct BattleUnit *attacker, struct BattleUnit *defender)
 {
 	if (attacker == &gBattleUnitB)
 		gBattleHitIt->info |= BATTLE_HIT_INFO_ACTORB;
+
+	/*
+	 * Gaiden magic is paid in MP, one hit at a time.  A unit that cannot
+	 * pay never lands the hit and the exchange ends here, the same way the
+	 * fe8u cskillsys HP cost does.
+	 */
+	if (IsGaidenMagicSlot(attacker->weapon_inventory_slot) &&
+	    !TryPayGaidenWeaponMpCost(&attacker->unit, attacker->weapon)) {
+		gBattleHitIt->info |= BATTLE_HIT_INFO_FINISHES;
+		gBattleHitIt++;
+		return TRUE;
+	}
 
 	BattleUpdateBattleStats(attacker, defender);
 
