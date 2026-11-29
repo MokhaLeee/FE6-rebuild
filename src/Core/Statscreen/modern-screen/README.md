@@ -498,19 +498,11 @@ CpuCopy16(
   装备中的物品在 x=17 显示白色 `E`，该行文字底部有一条金色下划线（末端收细）。
 - 物品少于 5 件时只画 4 行，最后一行（y=16）让给装备武器摘要 `Rank / Wgt / Rng`；
   满 5 件时 5 行全画，不显示摘要（上图是"4 件 + 摘要"的情况）。
-- 空槽显示灰色 `---` 和 `--/--`。
-- Right：`Attack/Hit/Crit/Avoid/Dodge/Silencer/Range/AS`，y=2,4,...,16，数值右对齐到 x=28。
-- 帮助框（R）：物品行按槽位索引取物品说明；光标带 `redirect`，会跳过空槽——沿移动方向
-  找下一个有物品的槽，找不到再往回找，整包空物品就跳到战斗列（`Attack`），所以光标不会停在
-  空白行或装备摘要行上（`populate` 里仍有 `MSG_66D` 兜底）。左右跨列按屏幕高度对齐：
-  物品行 ↔ 同一高度的战斗数值（`ITEM0↔Avoid`、`ITEM1↔Dodge`、`ITEM2↔Silencer`、
-  `ITEM3↔Range`、`ITEM4↔AS`），战斗列上方三行（Attack/Hit/Crit）向左落到 `ITEM0`，
-  所以从任意一侧按左右都能换列。右栏战斗数值用
-  `MSG_597/598/59A/59B/599`，`Dodge`、`Silencer`、`AS` 三条是新加的
-  （`MSG_MSS_HELP_DODGE` / `_SILENCER` / `_AS`，见 `texts/misc/mss_helpbox.txt`）。
-  上方共用的 Lv/Exp/HP/名字/职业也在表里；装备摘要行（`Rank / Wgt / Rng`）暂时没有帮助项。
-  > `Silencer` 是 8 个字符，而它的 text slot 只有 5 格，会溢出到数值列（已知问题，
-  > 待改成 `Silence` / `Silenc` 或加宽 slot）。
+- 空槽显示灰色 `---` 和 `--/--`。E
+- Right：`Attack/Hit/Crit/Avoid/Dodge/Silenc/Range/AS`，y=2,4,...,16，数值右对齐到 x=28。
+  > 数值个位落在 x=8、十位在 x=7，标签最多只能占到 x=6，所以 `Silencer` 缩成 6 格的
+  > `Silenc`。slot 宽度仍是 5 格，多出的 1 个字形会落进后面 `Range` 槽、被它的绘制覆盖
+  > （和 `Attack` 6 字符 / 4 格、`Crit` 4 字符 / 3 格的现状一致）。
 
 ### 5.4 Page 3（WEXP）
 
