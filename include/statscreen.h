@@ -233,8 +233,16 @@ enum videoalloc_mss {
 	BGPAL_MSS_TEXT = 0,
 	BGPAL_MSS_UI = 1, // .. 2
 	BGPAL_MSS_FACE = 3,
-	BGPAL_MSS_ICON0 = 4,
-	BGPAL_MSS_ICON1 = 5,
+	/*
+	 * Icons only get one bank. The page decides which of the two icon
+	 * palettes (gpPal_Icons[0]: items / skills, gpPal_Icons[1]: affinity /
+	 * weapon types) is loaded into it, see mss_page_uses_icon_pal1().
+	 * Bank 5 is left unused on purpose.
+	 *
+	 * Keep it equal to BGPAL_ICONS: DrawItemStatScreenLine() puts item icons
+	 * in that bank.
+	 */
+	BGPAL_MSS_ICON = 4,
 	BGPAL_MSS_TILESET = 6, // .. 15
 
 	BGPAL_MSS_STATBAR = BGPAL_MSS_UI + 1,

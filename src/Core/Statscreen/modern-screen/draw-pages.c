@@ -124,10 +124,10 @@ static void put_dual_card(void)
 		GetUnitStatusName(unit));
 
 	if (unit->pinfo->affinity != 0) {
-		/* affinity icons live in the second icon palette bank, like the
-		 * support list on page 3 and the vanilla personal page */
+		/* affinity icons need icon palette 1, which page 0 loads into the
+		 * shared icon bank (see mss_page_uses_icon_pal1()) */
 		PutIcon(tm + TM_OFFSET(13, 7),
-			GetUnitAffinityIcon(unit), TILEREF(0, BGPAL_MSS_ICON1));
+			GetUnitAffinityIcon(unit), TILEREF(0, BGPAL_MSS_ICON));
 
 		PutDrawText(&gMssSt.texts[MSS_TEXT_DUAL_AFFIN],
 			tm + TM_OFFSET(15, 7), TEXT_COLOR_SYSTEM_BLUE, 0, 0,
@@ -215,7 +215,7 @@ static void put_lpage1(void)
 			char *name = GetSkillNameStr(sid);
 
 			PutIcon(TmBuff_MssL0 + TM_OFFSET(1, y),
-				SKILL_ICON(sid), TILEREF(0, BGPAL_MSS_ICON0));
+				SKILL_ICON(sid), TILEREF(0, BGPAL_MSS_ICON));
 
 			/*
 			 * A name wider than its slot would be drawn into the next one's
@@ -244,7 +244,7 @@ static void put_lpage1(void)
 		}
 
 		PutIcon(TmBuff_MssL0 + TM_OFFSET(1 + col * 2, 3 + row * 2),
-			SKILL_ICON(slist->sid[i]), TILEREF(0, BGPAL_MSS_ICON0));
+			SKILL_ICON(slist->sid[i]), TILEREF(0, BGPAL_MSS_ICON));
 	}
 }
 
@@ -523,7 +523,7 @@ static void put_lpage3(void)
 		affin_icon = GetAffinityIconByPid(pid);
 		if (affin_icon >= 0) {
 			PutIcon(TmBuff_MssL0 + TM_OFFSET(1, y),
-				affin_icon, TILEREF(0, BGPAL_MSS_ICON1));
+				affin_icon, TILEREF(0, BGPAL_MSS_ICON));
 		}
 
 		ClearText(&gMssSt.texts[MSS_TEXT_SUPPORT1 + line]);
@@ -580,7 +580,7 @@ static void put_wexp_bar(int num, int x, int y, int kind)
 
 	PutIcon(TmBuff_MssR0 + TM_OFFSET(x, y),
 		WTYPE_ICON(kind),
-		TILEREF(0, BGPAL_MSS_ICON1));
+		TILEREF(0, BGPAL_MSS_ICON));
 
 	PutSpecialChar(
 		TmBuff_MssR0 + TM_OFFSET(x + 5, y),
@@ -704,9 +704,27 @@ static void put_default_frames(void)
 	TmApplyTsa(TmBuff_MssL2, gBuf, TILEREF(BGCHR_MSS_UI, BGPAL_MSS_UI));
 }
 
+/*
+ * Icons share one BG palette bank, so the page decides which of the two icon
+ * palettes is loaded into it: page 0 (affinity icon on the dual card) and
+ * page 3 (affinity icons in the support list, weapon-type icons on the weapon
+ * page) need icon palette 1; pages 1 and 2 (skills, items) need palette 0.
+ *
+ * No page shows both, and the panels that stay on screen during a page change
+ * (right panel on 0 <-> 1, upper panel on 1 <-> 2 <-> 3) carry no icons, so
+ * switching here -- after the old panels have slid out and before the new ones
+ * are drawn -- cannot recolour anything that is still visible. Keep that
+ * property in mind before putting an icon on a shared panel.
+ */
+static bool mss_page_uses_icon_pal1(int page)
+{
+	return page == 0 || page == 3;
+}
+
 void Mss_PreparePage(struct ProcMss *proc)
 {
 	ClearIcons();
+	ApplyIconPalette(mss_page_uses_icon_pal1(proc->page) ? 1 : 0, BGPAL_MSS_ICON);
 	Mss_InitPageText(proc->page);
 
 	/*

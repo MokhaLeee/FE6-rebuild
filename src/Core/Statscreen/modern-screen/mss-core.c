@@ -261,7 +261,9 @@ static void mss_load_gfx(struct ProcMss *proc)
 	 * the blue text colours instead of blending into the HP bar.
 	 */
 	ApplyPalette(Pal_Text, BGPAL_MSS_TEXT);
-	ApplyIconPalettes(BGPAL_MSS_ICON0);
+	/* page 0 comes first and needs icon palette 1; Mss_PreparePage() picks
+	 * the right one for every page after that */
+	ApplyIconPalette(1, BGPAL_MSS_ICON);
 	ApplyPalette(Pal_MssUI, BGPAL_MSS_UI);
 	ApplyPalette(Pal_MssUI2, BGPAL_MSS_STATBAR);
 	Decompress(Img_MssUI, (u8 *)BG_VRAM + BGCHR_MSS_UI * CHR_SIZE);

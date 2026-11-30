@@ -386,8 +386,9 @@ CpuCopy16(
 - 相框右侧竖条 `x=13..18` 放 page 1 没有的字段，**标签和值要隔 2 个 tile**（8x16 文字占两行，
   只隔 1 格会上下重叠成一团）：`Cond` + 状态名（y=1/3）、`Affin` + 属性图标/名字（y=5/7）、
   `Sup` + 已达成的最高支援等级（y=9，用 `GetSupportLevelSpecialChar()`）。
-  属性图标用 `BGPAL_MSS_ICON1`（icon palette 1），和 page 3 支援列表、武器经验图标同一组；
-  用 `BGPAL_MSS_ICON0` 会串色。
+  属性图标属于 icon palette 1（`gpPal_Icons[1]`）。mss 的图标只占 `BGPAL_MSS_ICON` 一个 bank，
+  里面装哪套 palette 由 `mss_page_uses_icon_pal1()` 按页决定（page 0/3 装 1，page 1/2 装 0），
+  画图标时统一用 `BGPAL_MSS_ICON`。
   `PutIcon()` 画的是 **16x16（2x2 格）**，不是 8x8，所以图标在 x=13..14，属性名必须从 x=15 起
   （slot 4 格），否则字会压到图标右半边。
 - 相框下方是左/右分栏的三行：
