@@ -403,15 +403,15 @@ CpuCopy16(
 - **MP 是法力值的预留位**：目前没有数据源，先把 `--/--` 画出来（两处
   `PutNumberOrBlank(..., 0xFF)`），等 `GetUnitCurrentMp()` / `GetUnitMaxMp()` 之类落地后
   直接替换这两行即可；槽位 `MSS_TEXT_DUAL_MP_LBL` 宽度 2，改标签文字时注意别超出。
-- **帮助框（R）**：`mss-help.c` 里按上面的坐标排了一张 `HelpBoxInfo` 表，R 打开、方向键在
-  各字段间移动、B/R 关闭；打开时 `StartMovingHelpBox()` 会锁住 mss 主 proc，所以框没收起之前
-  不会翻页/换人。手型光标和框都是 OAM：进 R 时先 `ApplySystemObjectsGraphics()`
+- **帮助框（R）**：`mss-help.c` 里按页各排了一张 `HelpBoxInfo` 表（page 0 / 2 / 3，page 1 还没做），
+  R 打开、方向键在各字段间移动、B/R 关闭；打开时 `StartMovingHelpBox()` 会锁住 mss 主 proc，
+  所以框没收起之前不会翻页/换人。手型光标和框都是 OAM：进 R 时先 `ApplySystemObjectsGraphics()`
   （OBJ chr 0 / palette 0..1，手）再 `LoadHelpBoxGfx()`（OBJ chr 0x180 / palette 5，框 + 文字），
   和 mss 的 0x2C0 / 0x340 精灵图不冲突。名字和职业各占 10 格 slot、文字居中，所以两者的帮助项
   都把光标点放在槽位中心 `x=112`，而不是槽位左边缘。`Name` 的帮助内容是角色描述
   （`pinfo->msg_desc`），`character_desc.txt` 写实之前会是占位文本；立绘单独没有项。
   `Sup` 和 `MP` 的说明是新加的消息（`MSG_MSS_HELP_SUPPORT` / `MSG_MSS_HELP_MP`，
-  见 `texts/misc/mss_helpbox.txt`）。
+  见 `texts/misc/mss_helpbox.txt`）。其他页的帮助项见 5.3 / 5.4。
 - 这些内容全部画进 `TmBuff_MssD0`，翻页/换人时跟 `slide_dual_left()` 整块滑，不单独动。
 - 角色描述（`pinfo->msg_desc`）**暂时不显示**：`texts/gamedata/character_desc.txt` 还是占位符，
   代码里留了 `MSS_TEXT_DUAL_*` 的槽位，等文本写好再决定往哪儿塞。
@@ -498,6 +498,12 @@ CpuCopy16(
   满 5 件时 5 行全画，不显示摘要（上图是"4 件 + 摘要"的情况）。
 - 空槽显示灰色 `---` 和 `--/--`。
 - Right：`Attack/Hit/Crit/Avoid/Dodge/Silencer/Range/AS`，y=2,4,...,16，数值右对齐到 x=28。
+- 帮助框（R）：物品行按槽位索引取物品说明；光标带 `redirect`，会跳过空槽——沿移动方向
+  找下一个有物品的槽，找不到再往回找，整包空物品就跳到战斗列（`Attack`），所以光标不会停在
+  空白行或装备摘要行上（`populate` 里仍有 `MSG_66D` 兜底）。右栏战斗数值用
+  `MSG_597/598/59A/59B/599`，`Dodge`、`Silencer`、`AS` 三条是新加的
+  （`MSG_MSS_HELP_DODGE` / `_SILENCER` / `_AS`，见 `texts/misc/mss_helpbox.txt`）。
+  上方共用的 Lv/Exp/HP/名字/职业也在表里；装备摘要行（`Rank / Wgt / Rng`）暂时没有帮助项。
   > `Silencer` 是 8 个字符，而它的 text slot 只有 5 格，会溢出到数值列（已知问题，
   > 待改成 `Silence` / `Silenc` 或加宽 slot）。
 
@@ -532,6 +538,11 @@ CpuCopy16(
   没有支援信息时显示 `No supports`。
 - Right：8 个武器经验条，行从 y=2 起、步进 2；武器图标 16x16 在 x=21，等级字母在 x=26，
   经验条在 x=24 起、宽 5 格、画在下一行（y+1）。
+- 帮助框（R）：5 个支援行共用支援等级说明（`MSG_MSS_HELP_SUPPORT`）；光标带 `redirect`，
+  按实际画出的行数（有对象的候选数，上限 5）跳过不存在的行，落在最后一个有效行上；一个支援
+  都没有时跳到武器列（`剑`）。右栏 8 个武器行用 vanilla 的熟练度文本 `MSG_62D..634`
+  （`ITEM_KIND_STAFF` ↔ `MSG_631`、`ITEM_KIND_ELDER` ↔ `MSG_634`，按 FE6 文本内容映射，
+  不要抄 vanilla 那张 FE8 的表）；上方共用的 Lv/Exp/HP/名字/职业同样在表里。
 
 标题 sprite 的 y 比内容高（Left 44、Right 4），只压面板顶部边框/接缝，不占内容行。
 
@@ -803,8 +814,8 @@ frames[0].save('/tmp/slide.gif', save_all=True, append_images=frames[1:], durati
 - 标题会压 `Skills:` / `Str` 顶部约 4px（用户确认可接受）。
 - 没有做 vanilla 那种 Y 轴压扁/展开；当前是跟随面板水平滑入 + vanilla 11 色循环渐变。
 - Page 2 在物品满 5 件时不显示 `Rank / Wgt / Rng` 摘要，因为 5 行物品已经占满内容区。
-- 帮助框只接了 page 0，page 1..3 的 R 仍然没有绑定；`Name` 的帮助内容（角色描述）目前还是
-  `character_desc.txt` 里的占位文本，立绘本身没有独立的帮助项。
+- 帮助框接了 page 0 / 2 / 3，page 1（PERSONAL）的 R 仍然没有绑定；`Name` 的帮助内容（角色描述）
+  目前还是 `character_desc.txt` 里的占位文本，立绘本身没有独立的帮助项。
 - 快速连按翻页时，标题/页码的视觉同步还没有专门测过（单次翻页已修好）。
 - 双面板页（page 0）没有左侧标题，左右两侧的视觉重量略不对称。
 - 相框外框是直角，不是圆角；8px 带填满整圈 tile，塞不进角花，四角是干净直角。

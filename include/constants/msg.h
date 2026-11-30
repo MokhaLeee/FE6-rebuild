@@ -3372,7 +3372,10 @@
 #define MSG_SKILL_MysticBoost 0x0D26
 #define MSG_MSS_HELP_SUPPORT 0x0D27
 #define MSG_MSS_HELP_MP 0x0D28
+#define MSG_MSS_HELP_DODGE 0x0D29
+#define MSG_MSS_HELP_SILENCER 0x0D2A
+#define MSG_MSS_HELP_AS 0x0D2B
 
-#define MSG_COUNT 0x0D29
+#define MSG_COUNT 0x0D2C
 
 #endif /* MSG_H */

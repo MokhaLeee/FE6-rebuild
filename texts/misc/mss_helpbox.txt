@@ -5,3 +5,15 @@ unlock support conversations.[X]
 ## MSG_MSS_HELP_MP
 Magic points. Spent on[LF]
 magic and magic skills.[X]
+
+## MSG_MSS_HELP_DODGE
+Dodge. Lowers the enemy's[LF]
+critical hit chance.[X]
+
+## MSG_MSS_HELP_SILENCER
+Silencer. Chance to silence[LF]
+the target with a staff.[X]
+
+## MSG_MSS_HELP_AS
+Attack speed. A higher value[LF]
+grants a follow-up attack.[X]
