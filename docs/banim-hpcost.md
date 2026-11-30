@@ -1,7 +1,8 @@
 # Banim HP cost：C07Handler_HpCost 移植方案
 
-> 状态：设计 / 实施文档。按用户要求，先只写文档；曾临时写过的代码改动已全部回退，
-> 仓库代码保持干净，本文只记录方案，尚未实施。
+> 状态：接口、banim 表现和第一个消费方（**武器 HP 消耗**，见 §10）都已实施。
+> gaiden magic 仍按 MP 计费（`docs/gaiden-magic-mp.md`），HP 费用走武器表；
+> 通用接口 `AddBattleHpCost()` 保留给将来的技能/法术。
 >
 > 参考实现：`~/fe8u-cskillsys-kernel`
 > - `Kernel/Wizardry/Common/BanimHack/Source/C07.c`（`C07Handler_HpCost`）
@@ -24,10 +25,11 @@
    - C07 handler 在每轮攻击动画开头读到 `hp_cost > 0`，播放 `EfxHpCost`；
    - `EfxHpCost` 把血条从当前值降到 cost 后的值，结束时 `gEfxHpLutOff++`，后续伤害血条从扣后的值继续。
 
-2. **触发源是 gaiden magic**。FE6-rebuild 已经有 `GetGaidenWeaponHpCost()`、
-   `gGaidenWeaponCostList[]`、`SetBattleUnitWeapon()` 里的 `ITEMSLOT_GAIDEN_*`
-   支持，但战斗流程还没真正扣 HP、也没有表现。补齐这条链路后，gaiden 书攻击
-   就能在攻击动画开头看到血条下降。
+2. **第一个消费方是武器 HP 消耗**。写本文时打算让 gaiden magic 按 HP 计费，
+   但它后来改成了 MP（`docs/gaiden-magic-mp.md`），所以 HP 费用改由
+   「特定武器」承担：`gWeaponHpCostList[]` 按 iid 配置每命中扣多少 HP
+   （见 §10）。通用接口 `AddBattleHpCost(attacker, round, cost)` 仍然公开，
+   将来的技能/法术可以照同样方式挂进来。
 
 3. **FE6 没有浮动伤害数字**。cskillsys 的 `EfxHpCost` 会调用
    `NewEfxAnimNumber()` 显示 `-N`；FE6 原版没有这套数字资源，
@@ -37,8 +39,10 @@
 4. **每轮只记一个 `hp_cost`**，属于本轮攻击者。反击轮、追击轮各自写在对应的
    round 上；`ParseBattleHitToBanimCmd()` 只对当前 round 的攻击者位置插节点。
 
-5. 本文是待评审的方案；代码改动已回退，仓库代码干净。
-   §4 的修改清单是实施草案，不是已落地代码。
+5. 落地顺序：先移植**接口 + banim 表现**（§4.1 / 4.4 / 4.5 / 4.6 / 4.7），
+   再接消费方——武器 HP 消耗（§4.3 / §10）。gaiden 专用的
+   `BattleGenerateHitHpCost()` 不落，`ForceAddBattleHpCost()` 也没有调用方。
+   实施状态见 §9。
 
 ---
 
@@ -279,33 +283,34 @@ BeginBattleAnimations()
 
 ## 4. 修改清单
 
-### 4.1 `include/battle.h`（草案，未落地）
+### 4.1 `include/battle.h`（已落地）
 
 ```c
 struct BattleHitExpa {
 	u16 sid_actor;
 	u16 sid_target;
-	u8 hp_cost;		/* HP paid by this round's attacker, for banim */
+	u8 hp_cost;		/* HP paid by this hit's attacker, for banim */
 };
 
 bool TryBattleHpCost(struct BattleUnit *bu, int hp_cost);
 bool AddBattleHpCost(struct BattleUnit *bu, int round, int hp_cost);
-void BattleGenerateHitHpCost(struct BattleUnit *attacker, struct BattleUnit *defender);
 ```
 
-### 4.2 新增 `src/Core/BattleSys/HpCost.c`（草案，未落地）
+`BattleGenerateHitHpCost()` 是消费方接口，本次不落。
+
+### 4.2 新增 `src/Core/BattleSys/HpCost.c`（已落地）
 
 要点：
 
-- `CheckGaidenMagicAttack()`：`weapon_inventory_slot` 落在
-  `ITEMSLOT_GAIDEN_BMAG1 ... ITEMSLOT_GAIDEN_WMAG7` 才算 gaiden 攻击。
-- `TryBattleHpCost()`：cost 必须严格小于当前 HP，保证施法不致死；
-  与 `CanUnitUseGaidenMagicNow()` 的判定一致。
+- `TryBattleHpCost()`：cost 必须严格小于当前 HP，保证施法不致死
+  （与 gaiden 菜单侧 MP 版本的「刚好够可以放」不同：HP 花光会死，所以是严格小于）。
 - `AddBattleHpCost()`：检查 round 范围、cost 正数、Try 通过后，
   `bu->unit.hp -= hp_cost` 并累加 `gBattleHitExpa[round].hp_cost`。
-- `BattleGenerateHitHpCost()`：只在 gaiden 攻击时取 cost 并登记到当前轮。
+- **未落地**：`CheckGaidenMagicAttack()` / `BattleGenerateHitHpCost()`
+  属于消费方（gaiden 已改用 MP，没有调用方），`ForceAddBattleHpCost()`
+  也没有调用方。
 
-### 4.3 `src/Core/BattleSys/BattleHit.c`（草案，未落地）
+### 4.3 `src/Core/BattleSys/BattleHit.c`（已落地）
 
 在 `BattleGenerateHit()` 里，`BattleUpdateBattleStats()` 之后、
 `BattleGenerateHitTriangleAttack()` 之前调用：
@@ -313,8 +318,12 @@ void BattleGenerateHitHpCost(struct BattleUnit *attacker, struct BattleUnit *def
 ```c
 	BattleUpdateBattleStats(attacker, defender);
 
-	/* Gaiden magic pays its HP cost before the hit is resolved. */
-	BattleGenerateHitHpCost(attacker, defender);
+	/*
+	 * A weapon may charge its wielder HP for the hit.  Pay it before the
+	 * hit is rolled (a miss still pays) and record it for the banim, which
+	 * shows the bar drop first and then continues with the hit damage.
+	 */
+	BattleHit_CalcWeaponHpCost(attacker);
 
 	BattleGenerateHitTriangleAttack(attacker, defender);
 ```
@@ -322,27 +331,28 @@ void BattleGenerateHitHpCost(struct BattleUnit *attacker, struct BattleUnit *def
 放在伤害计算之前，与 kernel 的顺序一致。cost 不会影响伤害公式
 （伤害只看 battle_attack / battle_defense），但会先反映到 `unit.hp`。
 
-### 4.4 新增 `src/Common/banim/hacks/EfxHpCost.c`（草案，未落地）
+### 4.4 新增 `src/Common/banim/hacks/EfxHpCost.c`（已落地）
 
 - `struct ProcEfxHpCost`：`hpcur / hpend / diff / timer / step / anim`。
-- `EfxHpCost_Start()`：空。
+- `EfxHpCost_Start()`：空（与 kernel 一致，直接省掉）。
 - `EfxHpCost_Loop()`：与 kernel 相同的每 5 帧 -1；更新 `gEkrGaugeHp[pos]`，
   播 `SONG_75`。
 - `EfxHpCost_End()`：`gEfxHpLutOff[GetAnimPosition(proc->anim)]++`。
-- `NewEfxHpCost()`：从 `gEfxHpLut` 取当前 / 下一节点，`step = 4`、`diff = -1`。
+- `NewEfxHpCost()`：从 `gEfxHpLut` 取当前 / 下一节点，`step = 4`、`diff = -1`；
+  另加一条防御：`hpcur <= hpend` 时不启动（见 §6.5）。
 - `EfxHpCostExists()`：`Proc_Exists(ProcScr_EfxHpCost)`。
 - 不调用 `NewEfxAnimNumber()`（FE6 无此项）。
 
-### 4.5 `include/banim.h`（待改）
+### 4.5 `include/banim.h`（已改）
 
 在 `NewEfxHpBarLive()` / `EfxHpBarLive_Loop()` 附近补原型：
 
 ```c
-void NewEfxHpCost(struct BaSprite *anim);
+void NewEfxHpCost(struct Anim *anim);
 bool EfxHpCostExists(void);
 ```
 
-### 4.6 `src/Common/banim/C07/c07.c`（待改）
+### 4.6 `src/Common/banim/C07/c07.c`（已改）
 
 include 区加 `#include "battle.h"`。
 
@@ -397,7 +407,7 @@ proc 脚本插在 `C07Handler_Init` 之后、`C07Handler_EkrSkill` 之前：
 虽然 `SpawnProc` 后 `EfxHpCostExists()` 立刻为真，但保留 kernel 的节奏
 更稳妥。
 
-### 4.7 `src/Common/banim/source/banim_ekrcmd.c`（待改）
+### 4.7 `src/Common/banim/source/banim_ekrcmd.c`（已改）
 
 在 `ParseBattleHitToBanimCmd()` 的每轮循环里，`gAnimRoundData` 赋值之后、
 `if ((hit->attributes & BATTLE_HIT_ATTR_MISS) == 0)` 之前，插入：
@@ -434,7 +444,7 @@ proc 脚本插在 `C07Handler_Init` 之后、`C07Handler_EkrSkill` 之前：
 注意变量名冲突：后面原有的 `if` 块里还有一个 `i16 new_hp`，但它在更内层
 作用域，不冲突。如果不想依赖这一点，可以把这段抽成一个小 helper。
 
-### 4.8 文档（待改）
+### 4.8 文档（部分已改）
 
 - `src/Common/banim/C07/README.md`
   - §1.4 表格里 `BanimC07_UpdateHpCost()` / `EfxHpCostExists()` 这一行
@@ -454,15 +464,16 @@ proc 脚本插在 `C07Handler_Init` 之后、`C07Handler_EkrSkill` 之前：
    HP steal、devil 等既有逻辑，而且 banim 只能看到一条 HP 曲线。
    单独记 `hp_cost` 与 kernel 一致，也让 C07 能明确判断「本轮要不要播」。
 
-2. **`TryBattleHpCost()` 要求 cost 严格小于当前 HP**。
-   施法不能自杀。`CanUnitUseGaidenMagicNow()` 在菜单侧已经有同样的检查，
-   这里是战斗侧的最后一道保护。
+2. **`TryBattleHpCost()` 要求 cost 严格小于当前 HP**——施法不能自杀。
+   武器路径用同一条规则（`CanUnitPayWeaponHpCost()` 即 `cost < hp`）：
+   HP 不够时武器从攻击菜单消失，战斗中途付不起则本轮/追击停下。
+   `BattleHit_CalcWeaponHpCost()` 里的钳制只是绕过门槛的兜底。
 
-3. **`AddBattleHpCost()` 返回 bool，调用方目前忽略返回值**。
-   kernel 在 `BattleGenerateHit()` 里对 Try 失败会直接结束本轮战斗；
-   FE6 的 gaiden 入口还不完整（见 §8），先保持「不扣、不记录、战斗继续」，
-   避免在入口未接通的阶段引入难以追踪的战斗提前结束。
-   等菜单入口补齐后，可以再决定是否对齐 kernel 的提前结束行为。
+3. **`AddBattleHpCost()` 返回 bool；武器路径靠门槛而不是失败**。
+   kernel 在 `BattleGenerateHit()` 里对 Try 失败会直接结束本轮战斗；FE6 的
+   武器路径把判定提前到 `CheckCanContinueAttack()`（以及攻击菜单），付不起的
+   那一轮根本不会开始，命中里不会出现「扣费失败」。`AddBattleHpCost()` 的
+   失败分支保留给将来的技能/法术。
 
 4. **仿真（`BATTLE_FLAG_SIMULATE`）也会走这条路径**。
    `BattleGenerateSimulation()` 会扣 `gBattleUnitA/B` 副本的 HP、写
@@ -472,8 +483,9 @@ proc 脚本插在 `C07Handler_Init` 之后、`C07Handler_EkrSkill` 之前：
 
 5. **剧情战斗 `ClearBattleHits()` 会清掉 `hp_cost`**。
    `vanilla/event.c` 的剧情战斗在 `BattleGenerateReal()` 之后重新写入
-   剧本 hits，`gBattleHitExpa` 被整体清零。剧情战斗没有 gaiden，
-   所以 `hp_cost = 0`、C07 不播 cost，符合预期。
+   剧本 hits，`gBattleHitExpa` 被整体清零，所以 banim 侧不会播 cost。
+   注意：武器 HP 费用本身已经在战斗计算里付掉了，剧情战斗里如果用了
+   带费用的武器，HP 仍会减少，只是没有那段血条表现。
 
 6. **不移植浮动伤害数字**。
    FE6 原版战斗动画没有 `-N` 数字，kernel 的 `NewEfxAnimNumber()` 依赖
@@ -520,8 +532,8 @@ proc 脚本插在 `C07Handler_Init` 之后、`C07Handler_EkrSkill` 之前：
    `diff = -1` 只在血条下降时能收敛。如果 lut 写入顺序或值异常，
    可能永远到不了 `hpend`。`ParseBattleHitToBanimCmd()` 的 cost 节点
    写入和 `TryBattleHpCost()` 的约定保证正常情况下 `hpcur > hpend`。
-   后续可以在 `NewEfxHpCost()` 里加一个「`hpcur <= hpend` 就直接结束」
-   的防御分支。
+   已落地：`NewEfxHpCost()` 在 `hpcur <= hpend` 时不启动效果，避免
+   `EfxHpCost_Loop()` 永远收敛不到终点。
 
 6. **与 EfxSkill / EfxSkillBox 的时序**。
    C07 handler 现在是 HpCost 在前、EkrSkill 在后。HP 条下降结束后
@@ -559,11 +571,15 @@ proc 脚本插在 `C07Handler_Init` 之后、`C07Handler_EkrSkill` 之前：
    - 反击轮 / 追击轮各自只扣一次。
 
 4. **触发场景**
-   目前 gaiden 攻击菜单入口还没接通（`src/Core/GaidenMagic/README.md` §7），
-   正常流程选不到书。可以先：
-   - 在 testmenu 里直接构造 `gAction.item_slot = ITEMSLOT_GAIDEN_BMAG1` 后调用
-     `BattleGenerateReal()`；
-   - 或临时在 debug 里给 `gBattleHitExpa[0].hp_cost` 赋值来单独验证 EfxHpCost。
+   武器 HP 消耗已经接上（§10），最直接的验证方式是让一个持 Devil Axe
+   （`gWeaponHpCostList` 的示例条目）的单位攻击：
+   - 战斗动画开头血条先降 20；
+   - HP 不足以支付时该武器从攻击菜单消失（门槛是 `cost < 当前 HP`）；
+   - 战斗中途付不起时本轮/追击停止，不会播 cost 也不会扣；
+   - 勇者/追击时每命中各扣一次。
+   gaiden 书的路径（MP 版）仍可复用 `gAction.item_slot = ITEMSLOT_GAIDEN_BMAG1`
+   构造；只想单独验证 EfxHpCost 时，也可以临时给 `gBattleHitExpa[0].hp_cost`
+   赋值。
 
 ---
 
@@ -571,7 +587,7 @@ proc 脚本插在 `C07Handler_Init` 之后、`C07Handler_EkrSkill` 之前：
 
 | 项 | 说明 |
 | --- | --- |
-| gaiden 攻击菜单入口 | `gAction.item_slot` 目前没有调用方赋 gaiden 值，正常游戏选不到书；需要先解决菜单空间（`MENU_MAX_ENTRIES` 与行高），本方案不自带入口 |
+| 消费方 | 已接武器 HP 消耗（§10）；技能/法术版的 `BattleGenerateHitHpCost()` 仍未接 |
 | 浮动伤害数字 | FE6 没有数字资源；如要做，需要从 FE8 搬 `Img_EfxAnimNumber` / `Pal_EfxAnimNumber` / `AnimScr_AnimNumber` 并分配 OBJ VRAM |
 | `MapAnimHpCost` | 地图动画的 HP cost 表现，等战斗动画侧稳定后单独评估 |
 | `ForceAddBattleHpCost()` | 无调用方，暂不移植 |
@@ -580,21 +596,92 @@ proc 脚本插在 `C07Handler_Init` 之后、`C07Handler_EkrSkill` 之前：
 
 ---
 
-## 9. 当前仓库状态
+## 9. 实施现状
 
-用户要求「先别改代码」，随后要求回退代码改动，因此：
+分两步落地：先接口 + banim 表现，再接第一个消费方（武器 HP 消耗，§10）。
 
-- **代码改动已全部回退**
-  - `include/battle.h`、`src/Core/BattleSys/BattleHit.c`：
-    已用 `git checkout --` 还原；
-  - `src/Core/BattleSys/HpCost.c`、`src/Common/banim/hacks/EfxHpCost.c`：
-    两个新文件已删除。
-- 当前代码目录与 HEAD 一致，没有未跟踪的代码文件。
+| 文件 | 改动 |
+| --- | --- |
+| `include/battle.h` | `BattleHitExpa::hp_cost`；`TryBattleHpCost()` / `AddBattleHpCost()` / `BattleHit_CalcWeaponHpCost()` / `CanUnitPayWeaponHpCost()` / `GetBattleUnitWeaponHpCost()` 原型；`gWeaponHpCostList[]` 声明 |
+| `src/Core/BattleSys/HpCost.c`（新） | `TryBattleHpCost()` / `AddBattleHpCost()` / `BattleHit_CalcWeaponHpCost()` / `CanUnitPayWeaponHpCost()` / `GetBattleUnitWeaponHpCost()`（gaiden 槽返回 0） |
+| `src/Core/BattleSys/hp-cost-data.c`（新） | `gWeaponHpCostList[0x100]`：iid → 每命中 HP（示例：Devil Axe = 20） |
+| `src/Core/BattleSys/BattleHit.c` | `BattleGenerateHit()` 在伤害判定前调用 `BattleHit_CalcWeaponHpCost()` |
+| `src/Core/BattleSys/BattleOrder.c` | `CheckCanContinueAttack()` 增加武器 HP 门槛（付不起就停轮；gaiden 槽走 MP，不参与） |
+| `src/Common/menu/mapmenu.c` | 攻击命令与武器条目按 `CanUnitPayWeaponHpCost()` 隐藏 |
+| `src/Common/banim/hacks/EfxHpCost.c`（新） | `NewEfxHpCost()` / `EfxHpCostExists()`；只做血条 + `SONG_75`，无飘字 |
+| `include/banim.h` | `NewEfxHpCost()` / `EfxHpCostExists()` 原型 |
+| `src/Common/banim/C07/c07.c` | HpCost 段：`C07Handler_HpCost()` + `C07Handler_WaitHpCost()`，插在 Init 与 EkrSkill 之间 |
+| `src/Common/banim/source/banim_ekrcmd.c` | 有 `hp_cost` 的 hit 在伤害节点之前多写一个 HP 节点 |
 
-- **当前 `git status --short`**
-  ```
-  ?? docs/banim-hpcost.md
-  ```
+- `hp_cost` 跟着 `ClearBattleHits()` 的 `memset(gBattleHitExpa, ...)` 一起清零；
+  没有配置 HP 费用的武器时恒为 0，C07 的 HpCost 段第一帧就 `Proc_Break()`，
+  不会拖慢动画。
+- 未接：`BattleGenerateHitHpCost()`（技能/法术版）、`ForceAddBattleHpCost()`、
+  `MapAnimHpCost`、浮动伤害数字（见 §8）。
 
-- 下一步：先评审本文档。确认方案后，再按 §4 落地代码，
-  然后跑 §7 的构建验证。
+验证：
+
+- `make all` 通过，0 warning；
+- `arm-none-eabi-nm fe6re.elf` 能看到 `TryBattleHpCost` / `AddBattleHpCost` /
+  `BattleHit_CalcWeaponHpCost` / `gWeaponHpCostList` / `NewEfxHpCost` /
+  `EfxHpCostExists` / `C07Handler_HpCost`；
+- `arm-none-eabi-nm fe6re.elf | grep '__aeabi_.*div'` 无输出；
+- 运行期验证（§7）尚未进行。
+
+---
+
+## 10. 武器 HP 消耗（第一个消费方）
+
+### 10.1 配置
+
+`src/Core/BattleSys/hp-cost-data.c`：
+
+```c
+const u8 gWeaponHpCostList[0x100] = {
+	[IID_DEVILAXE] = 20,
+};
+```
+
+- 按 **iid** 索引，未列出的武器免费；数值是**每命中**要付的 HP。
+- 只对**背包武器**生效：同一个 iid 如果是通过 `ITEMSLOT_GAIDEN_*` 槽使出的
+  （B.Mag 菜单、自动装备兜底），按 gaiden 规则只扣 MP，不扣 HP（见 10.2）。
+- 示例条目对齐 kernel 的 `WeaponHpCostConfig`（Devil Axe = 20）；
+  换成目标武器/数值即可，改成 0 就等于关闭。
+- 表是 `const`，改完重新 `make all` 生效。
+
+### 10.2 语义
+
+- **按命中扣**：`BattleGenerateHit()` 在伤害判定之前调用
+  `BattleHit_CalcWeaponHpCost()`，所以勇者武器、追击、反击各自按命中付费。
+- **miss 也扣**：和 gaiden 的 MP 费用一致，费用在命中判定之前付。
+- **付不起就不出手**：`CanUnitPayWeaponHpCost()`（即 `cost < 当前 HP`）同时挡在
+  攻击菜单（`UnitActionMenu_Attack_Available()` / `UnitAttackItemMenu_Entry_Available()`）
+  和 `CheckCanContinueAttack()` 里。HP 不够时该武器从攻击菜单消失；战斗中途
+  付不起（勇者、追击）时本轮/追击停下，既不会白嫖攻击，也不会把自己扣死。
+  门槛放在「每轮开打前」，和 gaiden 的 MP 检查同一位置。
+- **兜底钳制**：`BattleHit_CalcWeaponHpCost()` 仍把费用钳到 `当前 HP - 1`，
+  只给绕过门槛的路径（剧情战斗、强制攻击）兜底。
+- **gaiden 书不扣 HP**：账面费用按**槽位**决定，而不是按 iid。
+  `GetBattleUnitWeaponHpCost()` 在 `weapon_inventory_slot` 落在
+  `ITEMSLOT_GAIDEN_*` 时直接返回 0，所以同一本书（甚至同一把铁剑）通过
+  B.Mag 菜单/自动装备使出时只扣 MP；只有当它作为背包武器使用时才走 HP 表。
+  这也意味着给某武器配 HP 费用不会影响它作为 gaiden 书的用途。
+- **不占伤害**：`hp_cost` 单独记进 `gBattleHitExpa[]`，不改 `BattleHit::damage`，
+  所以伤害数字、吸血、devil 判定都不受影响。
+- **战后写回**：扣的是 `BattleUnit::unit.hp` 副本，`BattleApplyUnitUpdates()` →
+  `UpdateUnitFromBattle()` 会写回真单位。
+
+### 10.3 表现
+
+- banim：`ParseBattleHitToBanimCmd()` 先写「扣费后」的 HP 节点，C07 的
+  `C07Handler_HpCost()` 播 `EfxHpCost`（血条 + `SONG_75`，无飘字）。
+- 地图动画：**没有表现**（`MapAnimHpCost` 未移植），战斗结束时 HP 会直接少一截。
+- 无 C07 的 banim 脚本：不播血条下降，且 `gEfxHpLutOff` 会错位一个节点
+  （见 §6.1），属于已知限制。
+
+### 10.4 与战斗预览的关系
+
+`BattleGenerateSimulation()` 也会走这条路径（扣的是副本），预览的命中数
+来自武器耐久与追击判定，不因 HP 费用变化；但实际战斗里 HP 见底时
+`CheckCanContinueAttack()` 会提前停掉后续命中，所以低 HP 时预览可能偏乐观
+（和 gaiden 的 MP 限制相同）。

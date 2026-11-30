@@ -197,6 +197,9 @@ struct MsuPackedUnitAI {
   只需要在杖的使用路径里加扣费。
 - **扣费在命中判定之前**：施法未命中也扣 MP（和 cskillsys 一致）；如果希望
   「miss 不扣」，把扣费挪到 `BattleGenerateHitAttributes()` 之后即可。
+- **和武器 HP 消耗互不干扰**：同一本书（或同一个 iid）如果作为**背包武器**使用，
+  走的是武器 HP 消耗表（`docs/banim-hpcost.md` §10），扣 HP 不扣 MP；
+  只有通过 `ITEMSLOT_GAIDEN_*` 槽使出的才走这里。判定看槽位，不看 iid。
 - 旧 SUS 存档的 MP 是随机值（见 §6），测试时最好从新存档开始。
 
 ## 10. 修改过程
