@@ -4,7 +4,7 @@
 #include "unit.h"
 #include "klib.h"
 
-#if 0
+/* effective growth: person growth + job growth */
 int GetUnitHpGrowth(struct Unit *unit);
 int GetUnitPowGrowth(struct Unit *unit);
 int GetUnitMagGrowth(struct Unit *unit);
@@ -14,6 +14,7 @@ int GetUnitLckGrowth(struct Unit *unit);
 int GetUnitDefGrowth(struct Unit *unit);
 int GetUnitResGrowth(struct Unit *unit);
 
+#if 0
 int GetUnitJobBasedHpGrowth(struct Unit *unit);
 int GetUnitJobBasedPowGrowth(struct Unit *unit);
 int GetUnitJobBasedMagGrowth(struct Unit *unit);

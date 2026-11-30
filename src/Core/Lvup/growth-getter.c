@@ -68,14 +68,14 @@ static int GetUnitResGrowthBonus(int status, struct Unit *unit)
 }
 
 /* Person based growth */
-static int GetUnitHpGrowth(struct Unit *unit)  { return GetUnitHpGrowthBonus(unit->pinfo->growth_hp, unit); }
-static int GetUnitPowGrowth(struct Unit *unit) { return GetUnitPowGrowthBonus(unit->pinfo->growth_pow, unit); }
-static int GetUnitMagGrowth(struct Unit *unit) { return GetUnitMagGrowthBonus(unit->pinfo->growth_mag, unit); }
-static int GetUnitSklGrowth(struct Unit *unit) { return GetUnitSklGrowthBonus(unit->pinfo->growth_skl, unit); }
-static int GetUnitSpdGrowth(struct Unit *unit) { return GetUnitSpdGrowthBonus(unit->pinfo->growth_spd, unit); }
-static int GetUnitLckGrowth(struct Unit *unit) { return GetUnitLckGrowthBonus(unit->pinfo->growth_lck, unit); }
-static int GetUnitDefGrowth(struct Unit *unit) { return GetUnitDefGrowthBonus(unit->pinfo->growth_def, unit); }
-static int GetUnitResGrowth(struct Unit *unit) { return GetUnitResGrowthBonus(unit->pinfo->growth_res, unit); }
+int GetUnitHpGrowth(struct Unit *unit)  { return GetUnitHpGrowthBonus(unit->pinfo->growth_hp, unit); }
+int GetUnitPowGrowth(struct Unit *unit) { return GetUnitPowGrowthBonus(unit->pinfo->growth_pow, unit); }
+int GetUnitMagGrowth(struct Unit *unit) { return GetUnitMagGrowthBonus(unit->pinfo->growth_mag, unit); }
+int GetUnitSklGrowth(struct Unit *unit) { return GetUnitSklGrowthBonus(unit->pinfo->growth_skl, unit); }
+int GetUnitSpdGrowth(struct Unit *unit) { return GetUnitSpdGrowthBonus(unit->pinfo->growth_spd, unit); }
+int GetUnitLckGrowth(struct Unit *unit) { return GetUnitLckGrowthBonus(unit->pinfo->growth_lck, unit); }
+int GetUnitDefGrowth(struct Unit *unit) { return GetUnitDefGrowthBonus(unit->pinfo->growth_def, unit); }
+int GetUnitResGrowth(struct Unit *unit) { return GetUnitResGrowthBonus(unit->pinfo->growth_res, unit); }
 
 /* Job based growth */
 static int GetUnitJobBasedHpGrowth(struct Unit *unit)  { return GetUnitHpGrowthBonus(unit->jinfo->growth_hp, unit); }
