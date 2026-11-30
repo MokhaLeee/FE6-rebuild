@@ -45,7 +45,7 @@ int GetUnitMaxStatusSkl(struct Unit *unit)
 	int status = UNIT_SKL_CAP(unit);
 	u8 pid = UNIT_PID(unit);
 
-	status += gpUnitMaxStatusConfigTable[pid].mag;
+	status += gpUnitMaxStatusConfigTable[pid].skl;
 	LIMIT_AREA(status, 0, UNIT_STATUS_MAX);
 	return status;
 }

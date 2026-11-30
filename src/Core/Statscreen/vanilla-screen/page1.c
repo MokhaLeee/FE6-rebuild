@@ -42,23 +42,27 @@ static struct StatScreenTextInfo const gStatScreenPersonalInfoLabelsInfo[] = {
 static void PutStatScreenStatWithBar(int num, int x, int y, int base, int total, int max)
 {
 	int bonus = total - base;
+	int scale = (max > 30) ? max : 30;
 
 	PutNumberOrBlank(gUiTmScratchA + TM_OFFSET(x, y),
 		(base == max) ? TEXT_COLOR_SYSTEM_GREEN : TEXT_COLOR_SYSTEM_BLUE, base);
 
 	PutNumberBonus(bonus, gUiTmScratchA + TM_OFFSET(x + 1, y));
 
-	if (total > 30) {
-		total = 30;
+	/* The gauge used to be normalized to a hard-coded 30-point cap. Keep
+	 * that scale for the usual 20..30 caps, and follow the per-unit cap
+	 * once a max status modifier pushes it higher. */
+	if (total > scale) {
+		total = scale;
 		bonus = total - base;
 	}
 
 	PutDrawUiGauge(BGCHR_STATSCREEN_STATBAR + 1 + num*6, 6,
 		gUiTmScratchC + TM_OFFSET(x - 2, y + 1),
 		TILEREF(0, BGPAL_STATSCREEN_STATBAR),
-		k_udiv(max * 41, 30),
-		k_udiv(base * 41, 30),
-		bonus > 0 ? k_udiv(bonus * 41, 30) : -k_udiv(-bonus * 41, 30));
+		k_udiv(max * 41, scale),
+		k_udiv(base * 41, scale),
+		bonus > 0 ? k_udiv(bonus * 41, scale) : -k_udiv(-bonus * 41, scale));
 }
 
 void PutStatScreenPersonalInfoPage(void)

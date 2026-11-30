@@ -250,34 +250,43 @@ static void put_lpage1(void)
 
 static void mss_PutNumberBonus(int number, u16 *tm)
 {
+	int value, digits;
+
 	if (number == 0)
 		return;
+
+	value = (number < 0) ? -number : number;
+	digits = (value >= 100) ? 3 : (value >= 10) ? 2 : 1;
 
 	if (number < 0) {
 		u16 tileref = gActiveFont->tileref;
 
 		gActiveFont->tileref |= BGPAL_MSS_STATBAR << 0xC;
 		PutSpecialChar(tm, 3, TEXT_SPECIAL_DASH);
-		PutNumberSmall(tm + ((number >= 10) ? 2 : 1), 3, -number);
+		PutNumberSmall(tm + digits, 3, value);
 		gActiveFont->tileref = tileref;
 		return;
 	}
 
 	PutSpecialChar(tm, TEXT_COLOR_SYSTEM_GREEN, TEXT_SPECIAL_PLUS);
-	PutNumberSmall(tm + ((number >= 10) ? 2 : 1), TEXT_COLOR_SYSTEM_GREEN, number);
+	PutNumberSmall(tm + digits, TEXT_COLOR_SYSTEM_GREEN, number);
 }
 
 static void mss_put_stat(int num, int x, int y, int base, int total, int max)
 {
 	int bonus = total - base;
+	int scale = (max > 30) ? max : 30;
 
 	PutNumberOrBlank(TmBuff_MssR0 + TM_OFFSET(x, y),
 		(base == max) ? TEXT_COLOR_SYSTEM_GREEN : TEXT_COLOR_SYSTEM_BLUE, base);
 
 	mss_PutNumberBonus(bonus, TmBuff_MssR0 + TM_OFFSET(x + 1, y));
 
-	if (total > 30) {
-		total = 30;
+	/* Same 30-point scale as the vanilla page while caps stay in their
+	 * original range, but do not let a raised cap draw the gauge past its
+	 * six tiles. */
+	if (total > scale) {
+		total = scale;
 		bonus = total - base;
 	}
 
@@ -285,9 +294,9 @@ static void mss_put_stat(int num, int x, int y, int base, int total, int max)
 		BGCHR_MSS_STATBAR + 1 + num * 6, 6,
 		TmBuff_MssR1 + TM_OFFSET(x - 2, y + 1),
 		TILEREF(0, BGPAL_MSS_STATBAR),
-		k_udiv(max * 41, 30),
-		k_udiv(base * 41, 30),
-		bonus > 0 ? k_udiv(bonus * 41, 30) : -k_udiv(-bonus * 41, 30));
+		k_udiv(max * 41, scale),
+		k_udiv(base * 41, scale),
+		bonus > 0 ? k_udiv(bonus * 41, scale) : -k_udiv(-bonus * 41, scale));
 }
 
 static struct StatScreenTextInfo const textinfo_rpage1[] = {
