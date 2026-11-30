@@ -253,6 +253,29 @@ static void mss_main(struct ProcMss *proc)
 	}
 }
 
+/*
+ * Growth colours for the stat labels on the right panel (pages 0 and 1): five
+ * shades, green for a stat that grows quickly down to red for a slow one, all
+ * in one palette in BGPAL_MSS_GROWTH_TEXT.
+ *
+ * The layout is the text palette one: entry 0 is never drawn (transparent),
+ * then five groups of { secondary fill, main fill, outline } addressed by text
+ * colour 0..4, see GetGrowthTextColor(). Groups are ordered fastest growth
+ * first, so colour 0 is the green end. Retune the RGB values here if the ramp
+ * needs work; keep 3 colours per group.
+ */
+#define RGB2HEX(red, green, blue) RGB((red) >> 3, (green) >> 3, (blue) >> 3)
+
+static u16 const s_mss_growth_text_pal[] = {
+	0,
+
+	RGB2HEX(86, 156, 73),	RGB2HEX(24, 200, 24),	RGB2HEX(24, 88, 24),
+	RGB2HEX(112, 160, 72),	RGB2HEX(160, 226, 96),	RGB2HEX(24, 88, 24),
+	RGB2HEX(150, 130, 60),	RGB2HEX(245, 226, 96),	RGB2HEX(72, 64, 8),
+	RGB2HEX(170, 100, 50),	RGB2HEX(255, 168, 64),	RGB2HEX(92, 40, 20),
+	RGB2HEX(155, 74, 97),	RGB2HEX(255, 64, 69),	RGB2HEX(85, 28, 33),
+};
+
 static void mss_load_gfx(struct ProcMss *proc)
 {
 	/*
@@ -261,6 +284,7 @@ static void mss_load_gfx(struct ProcMss *proc)
 	 * the blue text colours instead of blending into the HP bar.
 	 */
 	ApplyPalette(Pal_Text, BGPAL_MSS_TEXT);
+	ApplyPalette(s_mss_growth_text_pal, BGPAL_MSS_GROWTH_TEXT);
 	/* page 0 comes first and needs icon palette 1; Mss_PreparePage() picks
 	 * the right one for every page after that */
 	ApplyIconPalette(1, BGPAL_MSS_ICON);

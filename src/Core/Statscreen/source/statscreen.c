@@ -116,6 +116,62 @@ void PutStatScreenText(struct StatScreenTextInfo const * list)
 	}
 }
 
+/*
+ * Draw text into a BG palette bank of the caller's choice. Only the tilemap
+ * entry changes: the glyph pixels keep the colour LUT of `color` (0..4), so the
+ * same five text colours can be given a different set of actual colours by
+ * loading another palette into the bank.
+ *
+ * gActiveFont->tileref is left pointing at `bank`, because PutSpecialChar() and
+ * PutText() both compose their tilemap entries from it. Call
+ * ResetActiveFontPal() once the run of re-coloured draws is over, before any
+ * other text is drawn into the same frame.
+ */
+void PutDrawTextInBank(struct Text *text, u16 *tm, int color, int bank, int x, int tile_width, char const *str)
+{
+	gActiveFont->tileref = TILEREF(gActiveFont->tileref & 0xFFF, bank);
+	PutDrawText(text, tm, color, x, tile_width, str);
+}
+
+/*
+ * Put the active font back on the default text bank, keeping its tile.
+ *
+ * Everything that draws text from the font's tilerref -- PutText(),
+ * PutSpecialChar(), PutNumber*() -- keeps using the last bank set through
+ * PutDrawTextInBank() until this is called, so a stale growth bank would tint
+ * every number drawn afterwards.
+ */
+void ResetActiveFontPal(void)
+{
+	gActiveFont->tileref = gActiveFont->tileref & 0xFFF;
+}
+
+/*
+ * Growth colour buckets, tuned to the distribution of the growth values in
+ * gameinfo/pinfo.c rather than to even 20-point bands: their median is 25, so
+ * fixed 20-point bands would paint most labels red or orange. These four cuts
+ * split the values into five roughly equal groups.
+ *
+ * The result is a colour index for the growth text palette
+ * (BGPAL_MSS_GROWTH_TEXT: 0 green .. 4 red); draw with PutDrawTextInBank().
+ */
+int GetGrowthTextColor(int growth)
+{
+	if (growth < 10)
+		return 4; /* red */
+
+	if (growth < 20)
+		return 3; /* orange */
+
+	if (growth < 30)
+		return 2; /* yellow */
+
+	if (growth < 45)
+		return 1; /* light green */
+
+	return 0; /* green */
+}
+
 struct Unit *FindNextStatScreenUnit(struct Unit *current_unit, int iter_step)
 {
 	int faction = UNIT_FACTION(current_unit);

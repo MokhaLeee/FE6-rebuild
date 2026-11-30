@@ -14,6 +14,7 @@
 #include "klib.h"
 #include "statscreen.h"
 #include "skill-sys.h"
+#include "lvup.h"
 
 /**
  * upper
@@ -299,21 +300,63 @@ static void mss_put_stat(int num, int x, int y, int base, int total, int max)
 		bonus > 0 ? k_udiv(bonus * 41, scale) : -k_udiv(-bonus * 41, scale));
 }
 
-static struct StatScreenTextInfo const textinfo_rpage1[] = {
-	{ gMssSt.texts + MSS_TEXT_POW, TmBuff_MssR0 + TM_OFFSET(1, 2),  TEXT_COLOR_SYSTEM_GOLD, 0, "Str" },
-	{ gMssSt.texts + MSS_TEXT_MAG, TmBuff_MssR0 + TM_OFFSET(1, 4),  TEXT_COLOR_SYSTEM_GOLD, 0, "Mag" },
-	{ gMssSt.texts + MSS_TEXT_SKL, TmBuff_MssR0 + TM_OFFSET(1, 6),  TEXT_COLOR_SYSTEM_GOLD, 0, "Skl" },
-	{ gMssSt.texts + MSS_TEXT_SPD, TmBuff_MssR0 + TM_OFFSET(1, 8),  TEXT_COLOR_SYSTEM_GOLD, 0, "Spd" },
-	{ gMssSt.texts + MSS_TEXT_DEF, TmBuff_MssR0 + TM_OFFSET(1, 10), TEXT_COLOR_SYSTEM_GOLD, 0, "Def" },
-	{ gMssSt.texts + MSS_TEXT_RES, TmBuff_MssR0 + TM_OFFSET(1, 12), TEXT_COLOR_SYSTEM_GOLD, 0, "Res" },
-	{ gMssSt.texts + MSS_TEXT_LCK, TmBuff_MssR0 + TM_OFFSET(1, 14), TEXT_COLOR_SYSTEM_GOLD, 0, "Lck" },
-	{ gMssSt.texts + MSS_TEXT_MOV, TmBuff_MssR0 + TM_OFFSET(1, 16), TEXT_COLOR_SYSTEM_GOLD, 0, "Mov" },
-	{ 0 }, // end
+/*
+ * Right panel labels of pages 0 and 1. The colour follows the unit's growth
+ * rate so a stat that grows quickly stands out; Mov has no growth value and
+ * keeps the gold every label used to have.
+ */
+struct MssGrowthLabel {
+	u8 text; /* MSS_TEXT_* */
+	u8 x, y;
+	int (*growth)(struct Unit *unit);
+	char const *str;
+};
+
+static struct MssGrowthLabel const s_growth_labels[] = {
+	{ MSS_TEXT_POW, 1, 2,  GetUnitPowGrowth, "Str" },
+	{ MSS_TEXT_MAG, 1, 4,  GetUnitMagGrowth, "Mag" },
+	{ MSS_TEXT_SKL, 1, 6,  GetUnitSklGrowth, "Skl" },
+	{ MSS_TEXT_SPD, 1, 8,  GetUnitSpdGrowth, "Spd" },
+	{ MSS_TEXT_DEF, 1, 10, GetUnitDefGrowth, "Def" },
+	{ MSS_TEXT_RES, 1, 12, GetUnitResGrowth, "Res" },
+	{ MSS_TEXT_LCK, 1, 14, GetUnitLckGrowth, "Lck" },
+	{ MSS_TEXT_MOV, 1, 16, NULL,             "Mov" },
 };
 
 static void put_rpage1_labels(void)
 {
-	PutStatScreenText(textinfo_rpage1);
+	struct Unit *unit = gMssSt.unit;
+	int i;
+
+	for (i = 0; i < (int)ARRAY_COUNT(s_growth_labels); i++) {
+		struct MssGrowthLabel const *label = &s_growth_labels[i];
+
+		if (label->growth == NULL)
+			continue;
+
+		PutDrawTextInBank(&gMssSt.texts[label->text],
+			TmBuff_MssR0 + TM_OFFSET(label->x, label->y),
+			GetGrowthTextColor(label->growth(unit)),
+			BGPAL_MSS_GROWTH_TEXT, 0, 0, label->str);
+	}
+
+	/*
+	 * The labels above left the font on the growth bank. Put it back before
+	 * the gold Mov label below and before put_rpage1_stats() draws the values,
+	 * since digits and special chars take their bank from the font too.
+	 */
+	ResetActiveFontPal();
+
+	for (i = 0; i < (int)ARRAY_COUNT(s_growth_labels); i++) {
+		struct MssGrowthLabel const *label = &s_growth_labels[i];
+
+		if (label->growth != NULL)
+			continue;
+
+		PutDrawText(&gMssSt.texts[label->text],
+			TmBuff_MssR0 + TM_OFFSET(label->x, label->y),
+			TEXT_COLOR_SYSTEM_GOLD, 0, 0, label->str);
+	}
 }
 
 static void put_rpage1_stats(void)
@@ -725,6 +768,11 @@ void Mss_PreparePage(struct ProcMss *proc)
 {
 	ClearIcons();
 	ApplyIconPalette(mss_page_uses_icon_pal1(proc->page) ? 1 : 0, BGPAL_MSS_ICON);
+
+	/* every page starts on the default text bank; a page that recolours text
+	 * puts this back itself, see put_rpage1_labels() */
+	ResetActiveFontPal();
+
 	Mss_InitPageText(proc->page);
 
 	/*

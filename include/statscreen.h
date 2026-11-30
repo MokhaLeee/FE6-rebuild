@@ -157,6 +157,9 @@ int GetLastStatScreenUnitId(void);
 void SetStatScreenLastUnitId(int unit_id);
 void SetStatScreenExcludedUnitFlags(int flags);
 void PutStatScreenText(struct StatScreenTextInfo const * list);
+void PutDrawTextInBank(struct Text * text, u16 * tm, int color, int bank, int x, int tile_width, char const * str);
+void ResetActiveFontPal(void);
+int GetGrowthTextColor(int growth);
 void PutStatScreenLeftPanelInfo(void);
 void PutStatScreenPersonalInfoPage(void);
 void PutStatScreenItemsPage(void);
@@ -237,12 +240,14 @@ enum videoalloc_mss {
 	 * Icons only get one bank. The page decides which of the two icon
 	 * palettes (gpPal_Icons[0]: items / skills, gpPal_Icons[1]: affinity /
 	 * weapon types) is loaded into it, see mss_page_uses_icon_pal1().
-	 * Bank 5 is left unused on purpose.
 	 *
 	 * Keep it equal to BGPAL_ICONS: DrawItemStatScreenLine() puts item icons
 	 * in that bank.
 	 */
 	BGPAL_MSS_ICON = 4,
+
+	/* growth colours: 5 shades, green (fast growth) .. red (slow) */
+	BGPAL_MSS_GROWTH_TEXT = 5,
 	BGPAL_MSS_TILESET = 6, // .. 15
 
 	BGPAL_MSS_STATBAR = BGPAL_MSS_UI + 1,

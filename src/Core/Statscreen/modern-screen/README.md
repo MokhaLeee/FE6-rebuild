@@ -401,6 +401,15 @@ CpuCopy16(
 - 角色描述（`pinfo->msg_desc`）**暂时不显示**：`texts/gamedata/character_desc.txt` 还是占位符，
   代码里留了 `MSS_TEXT_DUAL_*` 的槽位，等文本写好再决定往哪儿塞。
 - Right：`Str/Mag/Skl/Spd/Def/Res/Lck/Mov`，y=2,4,...,16（与 PERSONAL 页共用同一段绘制）。
+  标签颜色跟随角色成长率：`GetGrowthTextColor()` 把成长率分成 5 段
+  （<10 红、10..19 橙、20..29 黄、30..44 浅绿、45+ 绿；阈值按 `gameinfo/pinfo.c`
+  的成长率分布取的，中位数只有 25，等分 20 一档会让绝大多数标签都是红/橙），
+  画在 `BGPAL_MSS_GROWTH_TEXT`（bank 5）里的专用 5 档调色板 `s_mss_growth_text_pal[]` 上；
+  `Mov` 没有成长率，保持金色。绘制走 `PutDrawTextInBank()`，它只把 `gActiveFont->tileref`
+  的 bank 位换成目标 bank（`PutText()` / `PutSpecialChar()` 都从这个 tilerref 组 tilemap 条目），
+  所以画完成长标签必须紧跟一句 `ResetActiveFontPal()` 把字体还原到普通文字 bank，
+  否则同一页随后画的数值（`put_rpage1_stats()`）会跟着染成成长色。
+  `Mss_PreparePage()` 开头也会重置一次，保证每页都从普通 bank 开始。
 - 这一页**不放左侧标题**：左面板顶到画面最上沿，标题会压内容；只有右侧 `STATS`。
 
 ### 5.2 Page 1（PERSONAL，三面板）
@@ -440,7 +449,7 @@ CpuCopy16(
 - **`B.Magic` 这栏暂时不显示**：它的语义属于 cskillsys 移植（还没做），没有数据源，
   画出来只会是一个永远空的标签。等移植落地后，在 `put_lpage1()` 里加列表并重新分配
   `y` 区间（面板共 6 个文字行位）即可。
-- Right：`Str/Mag/Skl/Spd/Def/Res/Lck/Mov`，y=2,4,...,16。
+- Right：`Str/Mag/Skl/Spd/Def/Res/Lck/Mov`，y=2,4,...,16；标签按成长率着色，见 page 0 的说明。
 
 ### 5.3 Page 2（ITEMS）
 
