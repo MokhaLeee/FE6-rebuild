@@ -5,6 +5,12 @@
 > 相关实现：`src/Core/UnitHooks/UnitMaxStatus.c`、
 > `gameinfo/lvup/maxstatus.c`、`include/unit.h`（`struct UnitMaxStatusConfig`）。
 
+> 注：本文提到的 `src/Core/Statscreen/vanilla-screen/` 下的单位 statscreen 文件
+> （`page1.c`、`page2.c`、`pageleft.c`、`misc.c` 等）已在
+> `2d7915c statscreen: drop the vanilla unit stat screen` 中删除。下面这些条目保留原文作为
+> 当时的分析记录，对应改动现在只需要落在 `src/Core/Statscreen/modern-screen/` 和
+> `src/Common/unit/`。
+
 ---
 
 ## 1. 背景
@@ -58,7 +64,7 @@ k_udiv(max * 41, scale)
 
 改动位置：
 
-- `src/Core/Statscreen/vanilla-screen/page1.c`：`PutStatScreenStatWithBar()`
+- `src/Core/Statscreen/vanilla-screen/page1.c`（已删除）：`PutStatScreenStatWithBar()`
 - `src/Core/Statscreen/modern-screen/draw-pages.c`：`mss_put_stat()`
 
 ### 2.3 P1：升级加减值支持 3 位数
@@ -95,11 +101,11 @@ digits = (value >= 100) ? 3 : (value >= 10) ? 2 : 1;
 
 | 位置 | 冲突点 | 建议 |
 | --- | --- | --- |
-| `src/Core/Statscreen/vanilla-screen/page1.c`：`PutStatScreenStatWithBar()` | 数值右端 `x = 5`，3 位占 3~5，与 `Str` 等 3 字母标签（1~3）重叠 | 数值右端右移，或标签缩到 2 字母 |
+| `src/Core/Statscreen/vanilla-screen/page1.c`（已删除）：`PutStatScreenStatWithBar()` | 数值右端 `x = 5`，3 位占 3~5，与 `Str` 等 3 字母标签（1~3）重叠 | 数值右端右移，或标签缩到 2 字母 |
 | `src/Core/Statscreen/modern-screen/draw-pages.c`：`mss_put_stat()` | 同上 | 同上 |
 | `src/Core/Statscreen/modern-screen/draw-pages.c`：`put_upage()` HP | current 右端 `+3`（3 位占 `+1..+3`）撞 HP 图标；max 右端 `+6` 撞 `/`（`+4`） | HP 区整体右移或加宽 |
-| `src/Core/Statscreen/vanilla-screen/pageleft.c`：HP 行 | max 右端 `x = 7`，3 位占 5~7，撞 `/`（`x = 5`） | 同上 |
-| `src/Core/Statscreen/vanilla-screen/page2.c`：Atk/Hit/Crit/Avoid | Crit/Avoid 右端 `x = 15`，3 位占 13~15，与 4/5 字母标签尾部重叠 | 数值右移或标签缩写 |
+| `src/Core/Statscreen/vanilla-screen/pageleft.c`（已删除）：HP 行 | max 右端 `x = 7`，3 位占 5~7，撞 `/`（`x = 5`） | 同上 |
+| `src/Core/Statscreen/vanilla-screen/page2.c`（已删除）：Atk/Hit/Crit/Avoid | Crit/Avoid 右端 `x = 15`，3 位占 13~15，与 4/5 字母标签尾部重叠 | 数值右移或标签缩写 |
 | `src/Core/Statscreen/modern-screen/draw-pages.c`：`put_rpage2()` | Atk 右端 `x = 8`，3 位占 6~8，撞 `Attack` 末字母 | 同上 |
 | `src/Common/unit/unitlistscreen.c`：HP 行 | max 右端 26，3 位占 24~26，撞 `/`（24） | 与部队列表其它改动一起处理 |
 | `src/Common/unit/unitpanel.c`：`DrawUnitHpText()` | current 右端 32px、max 右端 56px，3 位分别撞 `ＨＰ` 和 `／` | 调整 `Text_InsertDrawNumber*` 的 x |
@@ -154,6 +160,6 @@ digits = (value >= 100) ? 3 : (value >= 10) ? 2 : 1;
 - 实现：`src/Core/UnitHooks/UnitMaxStatus.c`
 - 数据：`gameinfo/lvup/maxstatus.c`
 - 上限夹取：`src/Core/Lvup/checkcap.c`
-- 状态画面：`src/Core/Statscreen/vanilla-screen/page1.c`、
+- 状态画面：`src/Core/Statscreen/vanilla-screen/page1.c`（已删除）、
   `src/Core/Statscreen/modern-screen/draw-pages.c`
 - 部队列表：`src/Common/unit/unitlistscreen.c`
