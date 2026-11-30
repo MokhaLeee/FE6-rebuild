@@ -4,7 +4,6 @@
 #include "util.h"
 
 enum statbar_palettes {
-#if CONFIG_USE_MODERN_STATSCREEN
 	STATBAR_PAL_1 = 1,
 	STATBAR_PAL_3 = 3,
 	STATBAR_PAL_4 = 4,
@@ -12,23 +11,11 @@ enum statbar_palettes {
 	STATBAR_PAL_7 = 7,
 	STATBAR_PAL_8 = 8,
 
+	/* the modern statscreen loads its own BG palettes, so the three gauge
+	 * colours live in its UI banks instead of the vanilla 12..14 */
 	STATBAR_PAL_12 = 2,
 	STATBAR_PAL_13 = 6,
 	STATBAR_PAL_14 = 9,
-
-	/* 10-15 is free */
-#else
-	STATBAR_PAL_1 = 1,
-	STATBAR_PAL_3 = 3,
-	STATBAR_PAL_4 = 4,
-	STATBAR_PAL_5 = 5,
-	STATBAR_PAL_7 = 7,
-	STATBAR_PAL_8 = 8,
-
-	STATBAR_PAL_12 = 12,
-	STATBAR_PAL_13 = 13,
-	STATBAR_PAL_14 = 14,
-#endif
 };
 
 static void DrawUiGaugeBitmapEdgeColumn(u8 *bitmap, int pixels_per_line, int column)

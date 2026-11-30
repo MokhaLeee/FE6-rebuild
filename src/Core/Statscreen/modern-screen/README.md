@@ -1,6 +1,8 @@
 # Modern Statscreen (mss) 工作笔记
 
-本目录是 `CONFIG_USE_MODERN_STATSCREEN = 1` 时使用的重写版 statscreen。
+本目录是 statscreen 的唯一实现：vanilla 版（`Statscreen/vanilla-screen/page*.c`、`misc.c`、
+`source/pagetitle.c`、`statscreenfx.c` 及其 TSA）已经删除，只剩 `vanilla-screen/statusscreen.c`
+（地图菜单里的「状态」画面，和 statscreen 是两个东西）。
 这份文档记录当前实现、测试方法、用户需求、已完成与待办，方便后续 agent 接手。
 
 ---
@@ -581,7 +583,7 @@ PNG → `.4bpp` / `.gbapal` / `.lz` 由 Makefile 自动生成，不要提交这�
 
 ### 7.1 关键点
 
-- `CONFIG_USE_MODERN_STATSCREEN = 1` 时有两个顶层脚本，区别只在「谁拥有这块屏幕」：
+- 有两个顶层脚本，区别只在「谁拥有这块屏幕」：
   - **`ProcScr_modern_statscreen`**（`StartModernStatScreen`）：playerphase / prep map 按 R。
     地图已经提供显示状态和背景；换人时滑出后跟随地图相机和光标，再重新进 `PL_MSS_START`；
     退场由调用方重建地图。
