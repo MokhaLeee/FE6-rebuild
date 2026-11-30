@@ -1,8 +1,8 @@
 # Modern Statscreen (mss) 工作笔记
 
-本目录是 statscreen 的唯一实现：vanilla 版（`Statscreen/vanilla-screen/page*.c`、`misc.c`、
-`source/pagetitle.c`、`statscreenfx.c` 及其 TSA）已经删除，只剩 `vanilla-screen/statusscreen.c`
-（地图菜单里的「状态」画面，和 statscreen 是两个东西）。
+本目录是 statscreen 的唯一实现：vanilla 版（`vanilla-screen/page*.c`、`misc.c`、
+`source/pagetitle.c`、`statscreenfx.c` 及其 TSA）已经整个删除。地图菜单里的「状态」画面
+（`statusscreen.c`）本来就不是 statscreen，已移到 `src/Common/menu/statusscreen.c`。
 这份文档记录当前实现、测试方法、用户需求、已完成与待办，方便后续 agent 接手。
 
 ---
