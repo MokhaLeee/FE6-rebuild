@@ -403,6 +403,15 @@ CpuCopy16(
 - **MP 是法力值的预留位**：目前没有数据源，先把 `--/--` 画出来（两处
   `PutNumberOrBlank(..., 0xFF)`），等 `GetUnitCurrentMp()` / `GetUnitMaxMp()` 之类落地后
   直接替换这两行即可；槽位 `MSS_TEXT_DUAL_MP_LBL` 宽度 2，改标签文字时注意别超出。
+- **帮助框（R）**：`mss-help.c` 里按上面的坐标排了一张 `HelpBoxInfo` 表，R 打开、方向键在
+  各字段间移动、B/R 关闭；打开时 `StartMovingHelpBox()` 会锁住 mss 主 proc，所以框没收起之前
+  不会翻页/换人。手型光标和框都是 OAM：进 R 时先 `ApplySystemObjectsGraphics()`
+  （OBJ chr 0 / palette 0..1，手）再 `LoadHelpBoxGfx()`（OBJ chr 0x180 / palette 5，框 + 文字），
+  和 mss 的 0x2C0 / 0x340 精灵图不冲突。名字和职业各占 10 格 slot、文字居中，所以两者的帮助项
+  都把光标点放在槽位中心 `x=112`，而不是槽位左边缘。`Name` 的帮助内容是角色描述
+  （`pinfo->msg_desc`），`character_desc.txt` 写实之前会是占位文本；立绘单独没有项。
+  `Sup` 和 `MP` 的说明是新加的消息（`MSG_MSS_HELP_SUPPORT` / `MSG_MSS_HELP_MP`，
+  见 `texts/misc/mss_helpbox.txt`）。
 - 这些内容全部画进 `TmBuff_MssD0`，翻页/换人时跟 `slide_dual_left()` 整块滑，不单独动。
 - 角色描述（`pinfo->msg_desc`）**暂时不显示**：`texts/gamedata/character_desc.txt` 还是占位符，
   代码里留了 `MSS_TEXT_DUAL_*` 的槽位，等文本写好再决定往哪儿塞。
@@ -786,7 +795,7 @@ frames[0].save('/tmp/slide.gif', save_all=True, append_images=frames[1:], durati
 - 背景壁纸（复用 `StartMuralBackground` 或静态纹理）。
 - 大立绘（现在只有 chibi）。
 - 物品页装备框、支援页完整布局。
-- 帮助框（接 `HelpInfo_*` 或新做一份）。
+- 帮助框（page 0 已接，见 5.1；page 1..3 待接）。
 
 ### 已知问题
 
@@ -794,7 +803,8 @@ frames[0].save('/tmp/slide.gif', save_all=True, append_images=frames[1:], durati
 - 标题会压 `Skills:` / `Str` 顶部约 4px（用户确认可接受）。
 - 没有做 vanilla 那种 Y 轴压扁/展开；当前是跟随面板水平滑入 + vanilla 11 色循环渐变。
 - Page 2 在物品满 5 件时不显示 `Rank / Wgt / Rng` 摘要，因为 5 行物品已经占满内容区。
-- 没有帮助框；R 在 statscreen 内没有绑定。
+- 帮助框只接了 page 0，page 1..3 的 R 仍然没有绑定；`Name` 的帮助内容（角色描述）目前还是
+  `character_desc.txt` 里的占位文本，立绘本身没有独立的帮助项。
 - 快速连按翻页时，标题/页码的视觉同步还没有专门测过（单次翻页已修好）。
 - 双面板页（page 0）没有左侧标题，左右两侧的视觉重量略不对称。
 - 相框外框是直角，不是圆角；8px 带填满整圈 tile，塞不进角花，四角是干净直角。

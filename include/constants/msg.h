@@ -3370,7 +3370,9 @@
 #define MSG_SKILL_EndlessVitality 0x0D24
 #define MSG_SKILL_SorceryBlade 0x0D25
 #define MSG_SKILL_MysticBoost 0x0D26
+#define MSG_MSS_HELP_SUPPORT 0x0D27
+#define MSG_MSS_HELP_MP 0x0D28
 
-#define MSG_COUNT 0x0D27
+#define MSG_COUNT 0x0D29
 
 #endif /* MSG_H */

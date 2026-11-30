@@ -221,6 +221,15 @@ static void mss_main(struct ProcMss *proc)
 		return;
 	}
 
+	/*
+	 * R opens the help box on page 0. StartMovingHelpBox() blocks this proc
+	 * until the box is closed, so every other key is handled after that.
+	 */
+	if ((gKeySt->pressed & KEY_BUTTON_R) && proc->page == 0) {
+		Mss_StartHelpBox(proc);
+		return;
+	}
+
 	if (gKeySt->repeated & KEY_DPAD_LEFT) {
 		proc->page_to_change = proc->page - 1;
 		if (proc->page_to_change < 0)

@@ -1,0 +1,7 @@
+## MSG_MSS_HELP_SUPPORT
+Support level. Higher ranks[LF]
+unlock support conversations.[X]
+
+## MSG_MSS_HELP_MP
+Magic points. Spent on[LF]
+magic and magic skills.[X]

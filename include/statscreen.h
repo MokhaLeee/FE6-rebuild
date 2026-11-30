@@ -319,6 +319,7 @@ void Mss_Prep_ScreenEnd(void);
 
 void Mss_InitPageText(int page);
 void Mss_PreparePage(struct ProcMss *proc);
+void Mss_StartHelpBox(struct ProcMss *proc);
 
 enum mss_text_index {
 	MSS_TEXT_PNAME,
