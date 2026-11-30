@@ -420,9 +420,27 @@ extern struct Unit EWRAM_DATA gUnitArrayPurple[UNIT_AMOUNT_PURPLE];
 #define UNIT_JID(unit) ((unit)->jinfo->id)
 #define UNIT_ATTRIBUTES(unit) (((unit)->pinfo->attributes) | ((unit)->jinfo->attributes))
 
+/*
+ * Per-class MP cap, kept outside JInfo so the vanilla job layout stays
+ * untouched. Look it up through the reloc cell, never directly.
+ */
+struct ClassMaxMpConfig {
+	i8 mp;
+};
+
+extern const struct ClassMaxMpConfig gClassMaxMpConfigTable[0x100];
+extern struct ClassMaxMpConfig const *const gpClassMaxMpConfigTable;
+
 #define UNIT_HP_CAP(unit)  (UNIT_FACTION(unit) == FACTION_RED ? 80 : 60)
 #define UNIT_POW_CAP(unit) ((unit)->jinfo->max_pow)
 #define UNIT_MAG_CAP(unit) ((unit)->jinfo->max_mag)
+#define UNIT_MP_CAP(unit)  (gpClassMaxMpConfigTable[UNIT_JID(unit)].mp)
+
+/*
+ * Absolute MP ceiling.  MsuPackedUnitAlly keeps the current pool in 4 bits,
+ * so the max status getter must not return more than 15 for now.
+ */
+#define UNIT_MP_MAX (15)
 #define UNIT_SKL_CAP(unit) ((unit)->jinfo->max_skl)
 #define UNIT_SPD_CAP(unit) ((unit)->jinfo->max_spd)
 #define UNIT_DEF_CAP(unit) ((unit)->jinfo->max_def)
@@ -468,6 +486,8 @@ extern struct Unit EWRAM_DATA gUnitArrayPurple[UNIT_AMOUNT_PURPLE];
 /* status-getter */
 int GetUnitCurrentHp(struct Unit *unit);
 int GetUnitMaxHp(struct Unit *unit);
+int GetUnitCurrentMp(struct Unit *unit);
+int GetUnitMaxMp(struct Unit *unit);
 int GetUnitMagic(struct Unit *unit);
 int GetUnitPower(struct Unit *unit);
 int GetUnitSkill(struct Unit *unit);
@@ -483,7 +503,7 @@ int GetUnitCon(struct Unit *unit);
  * in replace of UNIT_HP_CAP
  */
 struct UnitMaxStatusConfig {
-	i8 hp, mag, pow, skl, spd, def, res, lck, con, mov;
+	i8 hp, mag, mp, pow, skl, spd, def, res, lck, con, mov;
 	u8 _pad_[2];
 };
 
@@ -493,6 +513,7 @@ extern struct UnitMaxStatusConfig const *const gpUnitMaxStatusConfigTable;
 int GetUnitMaxStatusHp(struct Unit *unit);
 int GetUnitMaxStatusPow(struct Unit *unit);
 int GetUnitMaxStatusMag(struct Unit *unit);
+int GetUnitMaxStatusMp(struct Unit *unit);
 int GetUnitMaxStatusSkl(struct Unit *unit);
 int GetUnitMaxStatusSpd(struct Unit *unit);
 int GetUnitMaxStatusLck(struct Unit *unit);

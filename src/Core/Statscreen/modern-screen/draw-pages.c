@@ -152,17 +152,16 @@ static void put_dual_card(void)
 	PutNumberOrBlank(tm + TM_OFFSET(8, 14), TEXT_COLOR_SYSTEM_BLUE, GetUnitMaxHp(unit));
 
 	/*
-	 * MP is the placeholder for the mana stat: there is no data source yet, so
-	 * the line takes the same --/-- shape HP falls back to. Replace the two
-	 * PutNumberOrBlank() calls with the current/max getters once they exist.
-	 * The 2-tile label slot keeps "MP" in the same columns as the LV/HP logos.
+	 * MP shares HP's two-digit layout: label at x=2..3, current's ones digit
+	 * at x=5, slash at x=6 and max's ones digit at x=8. The ceiling is 15 for
+	 * now, so two digits are enough.
 	 */
 	PutDrawText(&gMssSt.texts[MSS_TEXT_DUAL_MP_LBL],
 		tm + TM_OFFSET(2, 16), TEXT_COLOR_SYSTEM_GOLD, 0, 0, "MP");
 
-	PutNumberOrBlank(tm + TM_OFFSET(5, 16), TEXT_COLOR_SYSTEM_BLUE, 0xFF);
+	PutNumberOrBlank(tm + TM_OFFSET(5, 16), TEXT_COLOR_SYSTEM_BLUE, GetUnitCurrentMp(unit));
 	PutSpecialChar(tm + TM_OFFSET(6, 16), TEXT_COLOR_SYSTEM_GOLD, TEXT_SPECIAL_SLASH);
-	PutNumberOrBlank(tm + TM_OFFSET(8, 16), TEXT_COLOR_SYSTEM_BLUE, 0xFF);
+	PutNumberOrBlank(tm + TM_OFFSET(8, 16), TEXT_COLOR_SYSTEM_BLUE, GetUnitMaxMp(unit));
 
 	/*
 	 * Name and class are centred inside their own 10-tile region, x=9..18.

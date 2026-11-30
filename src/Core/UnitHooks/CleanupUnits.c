@@ -2,14 +2,13 @@
 #include "unit.h"
 #include "bm.h"
 #include "faction.h"
-#include "gaiden-magic.h"
 #include "constants/chapters.h"
 
 static void unit_cleanup_hooks(struct Unit *unit)
 {
 	unit->torch = 0;
 	unit->rescue = 0;
-	unit->mp = GAIDEN_MAGIC_MP_MAX;
+	unit->mp = GetUnitMaxStatusMp(unit);
 	SetUnitHp(unit, GetUnitMaxHp(unit));
 	SetUnitStatus(unit, UNIT_STATUS_NONE);
 

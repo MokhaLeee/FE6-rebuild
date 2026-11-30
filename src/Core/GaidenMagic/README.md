@@ -117,8 +117,10 @@ bool CanUnitUseGaidenMagicNow(struct Unit *unit, int item);   /* + 封印 + MP *
 
 ### 3.5 法力值（MP）
 
-- **存储**：`Unit::mp`（原 `_pad_33`，0x33 的 1 字节空位），结构体布局不变。
-- **上限**：`GAIDEN_MAGIC_MP_MAX`（15），没有 max 字段，也不需要——上限只用于回满。
+- **存储**：`Unit::mp`（原 `_pad_33`，0x33 的 1 字节空位）。
+- **上限**：`GetUnitMaxStatusMp()` = 职业 `gClassMaxMpConfigTable[jid].mp` + 角色
+  `gUnitMaxStatusConfigTable[pid].mp`，夹在 0..`UNIT_MP_MAX`（15）。MP 只是
+  法力池上限，没有成长，也不参与升级判上限。
 - **回满**：每章开始统一置满——`CreateUnit()` 管新建单位，
   `CleanupUnitsBeforeChapter()` 的 `unit_cleanup_hooks()` 管跨章存活单位，
   SAV 读档时 `unpack_msa_unit()` 也直接置满（SAV 本来就不存当前 HP）。
@@ -127,9 +129,9 @@ bool CanUnitUseGaidenMagicNow(struct Unit *unit, int item);   /* + 封印 + MP *
   开打前也查一次，所以勇者书/追击会在 MP 不够时提前中断。
 - **写回**：扣的是 `BattleUnit::unit.mp`，战后由 `UpdateUnitFromBattle()` 的
   `battle_to_unit_hook()` 写回真单位，和 `mag` 走同一条路。
-- **存档**：SUS 里我方用 `MsuPackedUnitAlly::mp:4`、敌/友军用
-  `MsuPackedUnitAI::mp`（`_pad_3A` 的空位），都不改 packed 结构体尺寸；
-  上限 15 正是为了塞进那 4 bit。SAV 不存 MP，读档回满。
+- **存档**：SUS 里我方用 `MsuPackedUnitAlly::mp : 4`（记录 0x34）、
+  敌/友军用 `MsuPackedUnitAI::mp`；SAV 不存 MP，读档回满。上限 15 正好塞进
+  4 bit，打包尺寸不变，旧的中断存档仍可读。
 
 完整的设计取舍、存档格式和改动记录见 `docs/gaiden-magic-mp.md`。
 
@@ -270,7 +272,7 @@ int GetGaidenMagicAutoEquipSlot(struct Unit *unit);   /* 第一个能付得起�
 
 | 项 | 说明 |
 |---|---|
-| MP 显示 | 机制已完成，但状态栏、战斗预测里还看不到 MP；目前只有 B.Mag 列表右列显示每击消耗 |
+| MP 显示 | DUAL 页已显示 `MP 当前/上限`；战斗预测里还没有 |
 | W.Mag | 列表层和 `CanUnitUseGaidenMagic()` 已支持，缺菜单入口与 `DoItemAction` 的 slot 直达 |
 | AI | AI 决策的候选武器槽还没收录书；`AiStartCombatAction()` 也还没有 gaiden slot 分支 |
 | ext 表 | `gGaidenChaxConfigs`（按 pid/jid/level/faction/skill/evflag 发放）未实现；它依赖 skill 与 event flag，而这两者不在缓存签名里，需要额外脏位机制 |
@@ -280,5 +282,7 @@ int GetGaidenMagicAutoEquipSlot(struct Unit *unit);   /* 第一个能付得起�
 - `61a98af` 列表层与两张表
 - 未提交：B.Mag 顶层命令（`gaiden-magic-menu.c` 单独成文件，`unitmenu.c`
   挂一行），`battle_actor_slot()` 读完清槽
-- 未提交：费用从 HP 改为 MP（`Unit::mp` 原 `_pad_33`，上限 15、每击扣、
-  每章回满、SUS 用打包空位存）
+- 未提交：费用从 HP 改为 MP（`Unit::mp` 原 `_pad_33`、每击扣、每章回满）
+- 未提交：MP 上限改为按职业 `gClassMaxMpConfigTable[jid].mp` + 角色修正 `UnitMaxStatusConfig::mp`，
+  由 `GetUnitMaxStatusMp()` 夹 0..15；SUS 我方仍用 `mp : 4`（记录 0x34 不变）；
+  DUAL 页接上当前/上限显示

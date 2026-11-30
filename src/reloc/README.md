@@ -168,6 +168,7 @@ arm-none-eabi-nm fe6re.elf | grep ' FooTable$'
 | `0x50` | `gpSysConfig` | `gSysConfig` | user |
 | `0x54` | `gpImg_MapAnimSKILL` | `Img_MapAnimSKILL` | user |
 | `0x58` | `gpWeaponHpCostList` | `gWeaponHpCostList` | user |
+| `0x5C` | `gpClassMaxMpConfigTable` | `gClassMaxMpConfigTable` | user |
 
 `0x48` / `0x4C` 的目标落在 kdata，因为定义处漏了 `GAMEINFO_DATA`；
 评估文档的 P0 清单里有这两项。

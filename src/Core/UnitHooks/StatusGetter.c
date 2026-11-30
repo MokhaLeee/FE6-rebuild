@@ -21,6 +21,19 @@ int GetUnitCurrentHp(struct Unit *unit)
 	return unit->hp;
 }
 
+int GetUnitMaxMp(struct Unit *unit)
+{
+	return GetUnitMaxStatusMp(unit);
+}
+
+int GetUnitCurrentMp(struct Unit *unit)
+{
+	if (unit->mp > GetUnitMaxMp(unit))
+		unit->mp = GetUnitMaxMp(unit);
+
+	return unit->mp;
+}
+
 int GetUnitMagic(struct Unit *unit)
 {
 	int status = unit->mag;

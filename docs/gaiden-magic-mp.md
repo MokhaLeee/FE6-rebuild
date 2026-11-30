@@ -1,9 +1,13 @@
 # Gaiden Magic 法力值（MP）设计与改动记录
 
 > 结论先说：gaiden magic 的费用从「HP 消耗」换成了独立的 **MP 池**，存在
-> `Unit::mp`（原来的 `_pad_33` 空位）。上限 `GAIDEN_MAGIC_MP_MAX = 15`，每章开始
-> 回满，**每次命中**扣一次；三种存档打包结构体的尺寸都没有变（SUS 我方用 4 bit、
-> 敌/友军用 1 字节空位，SAV 读档直接回满）。
+> `Unit::mp`（原来的 `_pad_33` 空位）。每章开始回满，**每次命中**扣一次。
+>
+> 2026-11-30 更新：上限仍是 15，但改为按职业/角色派生：职业上限放在独立的
+> `gClassMaxMpConfigTable[jid].mp`（`gameinfo/lvup/class-max-mp.c`），角色修正放在
+> `gUnitMaxStatusConfigTable[pid].mp`，由 `GetUnitMaxStatusMp()` 夹到
+> `UNIT_MP_MAX`（15）。MP 只是法力池上限，没有成长。SUS 我方记录继续用 4 bit
+> 存 MP，记录尺寸保持 0x34。
 >
 > 状态：已实现，`make all` 通过（0 warning、无 `__aeabi` 除法）。
 
@@ -28,19 +32,20 @@
 | 项 | 结论 | 原因 |
 |---|---|---|
 | 存储 | `Unit::mp`（0x33，原 `_pad_33`） | `struct Unit` 里唯一的整字节空位，结构体大小仍是 0x48 |
-| 上限 | 15 | 方案 1：SUS 我方打包结构体只剩 4 bit 空位 |
+| 上限 | `gClassMaxMpConfigTable[jid].mp` + 角色修正，夹 0..15 | 按职业/角色派生；MP 没有成长 |
 | 回复 | 每章开始回满 | 和 HP「新章节满血」一致，不需要额外的战中回复逻辑 |
 | 扣费时机 | 每次命中 | 对齐 cskillsys 的 `TryBattleHpCost()`；这样 `CheckCanContinueAttack()` 的检查才有意义 |
-| 存档 | 方案 1（复用打包空位） | 三种 packed 结构体尺寸不变，旧 SAV 仍可读 |
+| 存档 | 方案 1（复用打包空位） | 4 bit 足够放 0..15，三种 packed 结构体尺寸不变 |
 
 考虑过但**没有**采用：
 
-- **上限 20 / 30 + 给 `MsuPackedUnitAlly` 加 1 字节**：尺寸从 0x34 变成 0x36，
-  旧 SUS 存档按新尺寸切块会错位（存档系统没有版本号校验）。
+- **给 `MsuPackedUnitAlly` 加 1 字节、把上限放到 15 以上**：尺寸会从 0x34 变成
+  0x36，旧 SUS 存档按新尺寸切块会错位（存档系统没有版本号校验）。上限 15 可以
+  继续塞进 4 bit，所以先维持 15。
 - **每次战斗扣一次**：实现更简单，但 `CheckCanContinueAttack()` 里的 MP 检查会
   退化成冗余，勇者书/追击的截断也失去意义。
-- **再加一个 max 字段**：`_pad_33` 只有一个字节，上限用常量即可；以后要按职业/
-  魔力派生时，把 `GAIDEN_MAGIC_MP_MAX` 换成一个 getter 即可。
+- **继续用固定常量做上限**：现在上限由 `gClassMaxMpConfigTable[jid].mp` + 角色修正
+  派生的 `GetUnitMaxStatusMp()` 给出，但结果仍夹在 `UNIT_MP_MAX = 15`。
 
 ## 3. 数据结构
 
@@ -57,8 +62,8 @@ struct Unit {
 ```
 
 ```c
-/* include/hacks/gaiden-magic.h */
-#define GAIDEN_MAGIC_MP_MAX 15
+/* include/unit.h */
+int GetUnitMaxStatusMp(struct Unit *unit);   /* 职业 + 角色修正，夹 0..15 */
 
 extern u8 const gGaidenWeaponCostList[0x100];   /* 按 iid，单位是 MP/命中 */
 
@@ -114,10 +119,10 @@ static inline bool IsGaidenMagicSlot(int slot)
 
 | 场景 | 位置 | 行为 |
 |---|---|---|
-| 新建单位（含增援、敌方） | `CreateUnit()` | `unit->mp = GAIDEN_MAGIC_MP_MAX` |
+| 新建单位（含增援、敌方） | `CreateUnit()` | `unit->mp = GetUnitMaxStatusMp(unit)` |
 | 跨章存活的我方单位 | `CleanupUnitsBeforeChapter()` → `unit_cleanup_hooks()` | 同上 |
 | 读章节存档（SAV） | `unpack_msa_unit()` | 直接回满（SAV 本来就不存当前 HP，读档满血） |
-| 读中断存档（SUS） | `unpack_msu_unit_ally()` / `unpack_msu_unit_ai()` | 保留存档里的值 |
+| 读中断存档（SUS） | `unpack_msu_unit_ally()` / `unpack_msu_unit_ai()` | 保留存档里的值，并按当前上限 clamp |
 
 `CleanupUnitsBeforeChapter()` 在 `GC_InitNextChapter()`（进入下一章）和
 `GC_InitTrialChapter()` 时调用，是「每章回满」的落点。
@@ -138,7 +143,8 @@ struct MsuPackedUnitAlly {
     ...
     /* 2B */ u8 torch : 4;
     /* 2B */ u8 mp : 4;
-    ...
+    /* 2C */ u16 skills[4];
+    /* 34 */
 };
 
 struct MsuPackedUnitAI {
@@ -149,28 +155,33 @@ struct MsuPackedUnitAI {
 };
 ```
 
-- 两个 `_Static_assert(sizeof(...) == ...)` 都仍然通过，说明打包尺寸没变，
-  SAV/SUS 的 chunk 大小（`UNIT_SAVE_AMOUNT_* * sizeof(...)`）也不变。
-- 旧 SUS 存档里这几个位置原本是未初始化内存：敌方读出来会 clamp 到
-  `GAIDEN_MAGIC_MP_MAX`，我方按 4 bit 解释成 0–15。旧 SAV 读档直接回满，
-  不受影响。
+- 我方记录的 `_Static_assert` 仍是 0x34，`MsuPackedUnitAI` 仍是 0x3C；
+  4 bit 正好放 0..15，和 `UNIT_MP_MAX` 一致。
+- 三种 packed 结构体尺寸都没变，chunk 切块不变，旧 SAV/SUS 存档仍可读。
+  读档时仍按 `GetUnitMaxStatusMp()` clamp，超出上限的值会被压回去。
 
 ## 7. 改动清单
 
 | 文件 | 改动 |
 |---|---|
-| `include/unit.h` | `_pad_33` → `u8 mp` |
-| `include/hacks/gaiden-magic.h` | `GAIDEN_MAGIC_MP_MAX`、`IsGaidenMagicSlot()`、`GetGaidenWeaponMpCost()`、`TryPayGaidenWeaponMpCost()` |
+| `include/unit.h` | `_pad_33` → `u8 mp`; `ClassMaxMpConfig`; `UnitMaxStatusConfig::mp`; `UNIT_MP_CAP()` 与 getter 声明 |
+| `src/reloc/Reloc.S` | `gpClassMaxMpConfigTable` 指针单元格 |
+| `gameinfo/lvup/class-max-mp.c` | 每个职业的 MP 上限 |
+| `include/hacks/gaiden-magic.h` | `IsGaidenMagicSlot()`、`GetGaidenWeaponMpCost()`、`TryPayGaidenWeaponMpCost()`；去掉固定上限宏 |
+| `src/Core/UnitHooks/UnitMaxStatus.c` | 新增 `GetUnitMaxStatusMp()` |
+| `src/Core/UnitHooks/StatusGetter.c` | 新增 `GetUnitMaxMp()` / `GetUnitCurrentMp()` |
 | `src/Core/GaidenMagic/gaiden-magic.c` | HP 费用函数改名、扣费函数、`CanUnitUseGaidenMagicNow()` 改判 MP |
 | `src/Core/GaidenMagic/gaiden-magic-data.c` | 费用表注释改为 MP/命中 |
 | `src/Core/BattleSys/BattleHit.c` | `BattleGenerateHit()` 开头逐 hit 扣 MP，付不起则结束 |
 | `src/Core/BattleSys/BattleOrder.c` | `CheckCanContinueAttack()` 改判 `mp < cost`，用 `IsGaidenMagicSlot()` |
 | `src/Core/UnitHooks/BattleUnit.c` | `battle_to_unit_hook()` 写回 `unit->mp` |
-| `src/Core/UnitHooks/source/unit.c` | `CreateUnit()` 置满 |
-| `src/Core/UnitHooks/CleanupUnits.c` | `unit_cleanup_hooks()` 每章置满 |
-| `src/Core/SaveData/modular-save/EmsFuncs.c` | SAV 读档回满；SUS 我方/AI 打包与解包、clamp |
+| `src/Core/UnitHooks/source/unit.c` | `CreateUnit()` 按上限置满 |
+| `src/Core/UnitHooks/CleanupUnits.c` | `unit_cleanup_hooks()` 每章按上限置满 |
+| `gameinfo/lvup/maxstatus.c` | 角色修正 `.mp`（Lilina +5） |
+| `src/Core/SaveData/modular-save/EmsFuncs.c` | SAV 读档回满；SUS 我方 `mp : 4`、AI clamp |
 | `src/Core/GaidenMagic/gaiden-magic-menu.c` | B.Mag 列表右列显示每击 MP 消耗 |
-| `src/Core/GaidenMagic/README.md` | §3.2/§3.4 改 MP，新增 §3.5「法力值（MP）」 |
+| `src/Core/Statscreen/modern-screen/draw-pages.c` | DUAL 页显示 `MP 当前/上限` |
+| `src/Core/GaidenMagic/README.md` | §3.2/§3.4 改 MP，§3.5「法力值（MP）」 |
 
 ## 8. 验证
 
@@ -188,11 +199,9 @@ struct MsuPackedUnitAI {
 
 ## 9. 已知限制 / 后续
 
-- **状态栏还没有显示 MP**：目前只有 B.Mag 列表右列显示每击消耗。mss 的候选方案
-  是放到 page 1 左栏 B.Mag 段的标题（`B.Mag 12/15`），见
-  `src/Core/Statscreen/modern-screen/README.md`。
-- **上限固定 15**：没有按职业/魔力派生，也没有战中回复。要改只需把
-  `GAIDEN_MAGIC_MP_MAX` 换成 getter，再决定是否加回复 hook。
+- **状态栏已显示 MP**：现代状态栏 DUAL 页左栏 `MP 当前/上限`，用
+  `GetUnitCurrentMp()` / `GetUnitMaxMp()`；帮助框也有 MP 条目。
+- **没有战中回复**：上限已经按职业/角色派生，但 MP 仍只在章节开始/读 SAV 时回满。
 - **W.Mag 未接**：以后接杖菜单时，`TryPayGaidenWeaponMpCost()` 对 staff 槽同样适用，
   只需要在杖的使用路径里加扣费。
 - **扣费在命中判定之前**：施法未命中也扣 MP（和 cskillsys 一致）；如果希望
@@ -200,11 +209,12 @@ struct MsuPackedUnitAI {
 - **和武器 HP 消耗互不干扰**：同一本书（或同一个 iid）如果作为**背包武器**使用，
   走的是武器 HP 消耗表（`docs/banim-hpcost.md` §10），扣 HP 不扣 MP；
   只有通过 `ITEMSLOT_GAIDEN_*` 槽使出的才走这里。判定看槽位，不看 iid。
-- 旧 SUS 存档的 MP 是随机值（见 §6），测试时最好从新存档开始。
+- 旧 SAV/SUS 存档仍可读；读档时 MP 会按当前上限 clamp。
 
 ## 10. 修改过程
 
-按实际顺序记一遍，方便以后 review：
+按实际顺序记一遍，方便以后 review。以下是 2026-11 初次把 HP 费用改成 MP 时的过程；
+MP 上限后来改为按职业/角色派生，以本文顶部说明和 §2/§6 的当前状态为准。
 
 1. **读 cskillsys**：确认 `CheckCanContinueAttack()` 里的 HP 检查是逐轮门槛，
    `BattleGenerateHit()` 里的 `TryBattleHpCost()` 是逐 hit 扣费；HP 费用由

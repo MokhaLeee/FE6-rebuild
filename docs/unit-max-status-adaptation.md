@@ -15,13 +15,17 @@
 
 ## 1. 背景
 
-`GetUnitMaxStatusHp/Pow/Mag/Skl/Spd/Lck/Def/Res/Mov/Con()` 取代了原来的
+`GetUnitMaxStatusHp/Pow/Mag/Mp/Skl/Spd/Lck/Def/Res/Mov/Con()` 取代了原来的
 `UNIT_*_CAP` 宏，在职业上限（`jinfo->max_*` / 固定 20·25·30·15）之上叠加
-`gUnitMaxStatusConfigTable[pid]` 的每角色修正，并统一夹到
-`UNIT_STATUS_MAX = 120`。
+`gUnitMaxStatusConfigTable[pid]` 的每角色修正，其余属性统一夹到
+`UNIT_STATUS_MAX = 120`；MP 例外，夹到 `UNIT_MP_MAX = 15`（SUS 打包只有 4 bit）。
 
-目前表里只有 Lilina 的修正，实际上限仍在 20~30；但代码需要为「上限配到
-100+」做好准备。
+`Mp` 是后来补上的：职业上限放在独立数据 `gClassMaxMpConfigTable[jid].mp`，
+角色修正放在 `UnitMaxStatusConfig::mp`。MP 只是法力池上限，**没有成长**，
+不参与升级判上限（`checkcap.c` 不处理它），也不进 `growth_mag` 之类的成长表。
+
+目前表里只有 Lilina 的修正；其他属性实际上限仍在 20~30，MP 已按职业配到
+0~15，代码继续为「上限配到 100+」做好准备。
 
 ---
 

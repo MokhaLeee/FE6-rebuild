@@ -40,6 +40,16 @@ int GetUnitMaxStatusMag(struct Unit *unit)
 	return status;
 }
 
+int GetUnitMaxStatusMp(struct Unit *unit)
+{
+	int status = UNIT_MP_CAP(unit);
+	u8 pid = UNIT_PID(unit);
+
+	status += gpUnitMaxStatusConfigTable[pid].mp;
+	LIMIT_AREA(status, 0, UNIT_MP_MAX);
+	return status;
+}
+
 int GetUnitMaxStatusSkl(struct Unit *unit)
 {
 	int status = UNIT_SKL_CAP(unit);

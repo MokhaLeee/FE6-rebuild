@@ -9,7 +9,7 @@
 /*
  * MP cost per hit, indexed by iid.  An unlisted item costs nothing.
  *
- * The pool is GAIDEN_MAGIC_MP_MAX (15) and refills every chapter, so the
+ * The pool is the unit's max status MP and refills every chapter, so the
  * numbers stay small on purpose.
  */
 const u8 gGaidenWeaponCostList[0x100] = {

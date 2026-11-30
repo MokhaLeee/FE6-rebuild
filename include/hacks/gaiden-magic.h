@@ -28,10 +28,11 @@ struct GaidenPinfoConfig {
 
 /*
  * Mana.  The current value lives in Unit::mp (a former pad byte), so it is
- * part of the unit and of the save data; there is no max field.  The pool
- * refills to this value at the start of every chapter.
+ * part of the unit and of the save data.  The maximum is a status value:
+ * GetUnitMaxStatusMp() adds the character modifier to the per-class cap and
+ * clamps to UNIT_MP_MAX (15), which keeps the 4-bit suspend record valid.
+ * The pool refills at the start of every chapter.
  */
-#define GAIDEN_MAGIC_MP_MAX 15
 
 /* Each entry is terminated by an iid of IID_NONE. */
 extern struct GaidenPinfoConfig const gGaidenPinfoConfigList[0x100];

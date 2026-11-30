@@ -70,3 +70,6 @@ gpImg_MapAnimSKILL: .word Img_MapAnimSKILL
 
 .global gpWeaponHpCostList
 gpWeaponHpCostList: .word gWeaponHpCostList
+
+.global gpClassMaxMpConfigTable
+gpClassMaxMpConfigTable: .word gClassMaxMpConfigTable
