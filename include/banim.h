@@ -474,6 +474,8 @@ void NewEfxHpBarLive(struct BaSprite *anim);
 void EfxHpBarLive_Loop(struct ProcEfxHpBar *proc);
 void NewEfxHpCost(struct Anim *anim);
 bool EfxHpCostExists(void);
+void NewEfxAnimNumber(struct Anim *anim, int number);
+bool EfxAnimNumberExists(void);
 void NewEfxNoDamage(struct BaSprite *anim1, struct BaSprite *anim2, int death);
 void EfxNoDmage_Loop(struct ProcEfxHpBar *proc);
 void NewEfxNoDamageYure(struct BaSprite *anim1, struct BaSprite *anim2);

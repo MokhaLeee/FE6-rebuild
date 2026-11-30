@@ -31,10 +31,12 @@
    （见 §10）。通用接口 `AddBattleHpCost(attacker, round, cost)` 仍然公开，
    将来的技能/法术可以照同样方式挂进来。
 
-3. **FE6 没有浮动伤害数字**。cskillsys 的 `EfxHpCost` 会调用
-   `NewEfxAnimNumber()` 显示 `-N`；FE6 原版没有这套数字资源，
-   本次只移植血条下降 + `SONG_75`，不移植飘字。
-   因此 C07 的等待条件只等 `EfxHpCostExists()`，不等 `EfxAnimNumberExists()`。
+3. **浮动伤害数字已移植**。cskillsys 的 `EfxHpCost` 会调用
+   `NewEfxAnimNumber()` 显示 `-N`；FE6 原版没有这套资源，本移植从 kernel
+   搬入 `Img_EfxAnimNumber.png`（十位数字 + 符号，绿/红两套），在
+   `gamedata/animnumber` 生成 4bpp 与调色板，由 `EfxAnimNumber.c` 画进
+   OBJ VRAM 的两个槽位。因此 C07 的等待条件同时等 `EfxHpCostExists()`
+   和 `EfxAnimNumberExists()`。
 
 4. **每轮只记一个 `hp_cost`**，属于本轮攻击者。反击轮、追击轮各自写在对应的
    round 上；`ParseBattleHitToBanimCmd()` 只对当前 round 的攻击者位置插节点。
@@ -230,7 +232,7 @@ kernel 的 `MapAnimHpCost.c` 让地图动画也在每轮开始时先扣 cost、
 | `PROC_NAME("...")` | `PROC_NAME_DEBUG("...")` | 实际展开为 `PROC_19` |
 | `NEW_BATTLE_HIT_MAX` | `BATTLE_HIT_MAX` | 同为 20 |
 | `GetExtBattleHit(round)` | `gBattleHitExpa[round]` | 结构体名 `BattleHitExpa` |
-| `NewEfxAnimNumber()` | 无 | FE6 没有浮动伤害数字 |
+| `NewEfxAnimNumber()` | 本次新增（§4.9） | 数字美术/动画脚本自带 |
 | `EfxHpCostExists()` | 本次新增 | |
 | `TryBattleHpCost()` | 本次新增 | `bu->unit.curHP` → `bu->unit.hp` |
 | `AddBattleHpCost()` | 本次新增 | |
@@ -341,7 +343,8 @@ bool AddBattleHpCost(struct BattleUnit *bu, int round, int hp_cost);
 - `NewEfxHpCost()`：从 `gEfxHpLut` 取当前 / 下一节点，`step = 4`、`diff = -1`；
   另加一条防御：`hpcur <= hpend` 时不启动（见 §6.5）。
 - `EfxHpCostExists()`：`Proc_Exists(ProcScr_EfxHpCost)`。
-- 不调用 `NewEfxAnimNumber()`（FE6 无此项）。
+- 末尾调用 `NewEfxAnimNumber(anim, -gBattleHitExpa[round].hp_cost)`，
+  飘字与血条并行（见 §4.9）。
 
 ### 4.5 `include/banim.h`（已改）
 
@@ -350,6 +353,8 @@ bool AddBattleHpCost(struct BattleUnit *bu, int round, int hp_cost);
 ```c
 void NewEfxHpCost(struct Anim *anim);
 bool EfxHpCostExists(void);
+void NewEfxAnimNumber(struct Anim *anim, int number);
+bool EfxAnimNumberExists(void);
 ```
 
 ### 4.6 `src/Common/banim/C07/c07.c`（已改）
@@ -373,8 +378,8 @@ static void C07Handler_HpCost(struct ProcC07Handler *proc)
 
 static void C07Handler_WaitHpCost(struct ProcC07Handler *proc)
 {
-	/* FE6 has no floating damage number, so only the HP bar is awaited. */
-	if (!EfxHpCostExists())
+	/* The bar drop and the floating number run as separate procs. */
+	if (!EfxHpCostExists() && !EfxAnimNumberExists())
 		Proc_Break(proc);
 }
 ```
@@ -403,8 +408,8 @@ proc 脚本插在 `C07Handler_Init` 之后、`C07Handler_EkrSkill` 之前：
 ```
 
 注意：`C07Handler_HpCost()` 和 `C07Handler_WaitHpCost()` 之间必须隔一个
-`PROC_YIELD`，否则 Handler 会在同一帧里刚启动 `EfxHpCost` 就检查存在性；
-虽然 `SpawnProc` 后 `EfxHpCostExists()` 立刻为真，但保留 kernel 的节奏
+`PROC_YIELD`，否则 Handler 会在同一帧里刚启动 `EfxHpCost` / `EfxAnimNumber`
+就检查存在性；虽然 `SpawnProc` 后 `*Exists()` 立刻为真，但保留 kernel 的节奏
 更稳妥。
 
 ### 4.7 `src/Common/banim/source/banim_ekrcmd.c`（已改）
@@ -448,12 +453,37 @@ proc 脚本插在 `C07Handler_Init` 之后、`C07Handler_EkrSkill` 之前：
 
 - `src/Common/banim/C07/README.md`
   - §1.4 表格里 `BanimC07_UpdateHpCost()` / `EfxHpCostExists()` 这一行
-    从「FE6 暂无 HP cost 系统，Phase 1 先删除该段」改为「已移植，
-    无飘字」；
+    从「FE6 暂无 HP cost 系统，Phase 1 先删除该段」改为「已移植（血条 +
+    `EfxAnimNumber` 飘字）」；
   - 文末加一小节记录本次实现与验证结果。
 - `src/Core/GaidenMagic/README.md`
   - §9 未完成表里的「HP 消耗扣血」改为已完成（战斗侧 + banim 表现），
     注明「无浮动数字」。
+
+### 4.9 新增 `src/Common/banim/hacks/EfxAnimNumber.c` + `gamedata/animnumber/`（已落地）
+
+kernel 的 `AnimNumber` 模块由四块组成，移植时保留数据流、重写渲染细节：
+
+| 部分 | 本仓库实现 |
+|---|---|
+| 数字美术 | `gamedata/animnumber/Img_EfxAnimNumber.png`（176x32，绿/橙各 11 格：0-9 与符号），由 `tools/animnumber/gen_anim_number.py` 生成：7x6 像素字 2 倍化 → 14x12 字形 + 1px 描边正好占满 16px 格宽（两位数之间只隔两条描边），符号（14px 宽横杠/十字）下移到字面光心偏下；白面渐变 + 彩色 2px 立体阴影（`STYLE = "C"`；A=3D 挤出、B=贴纸双描边可一键切换）；构建期由 gbagfx 生成 `.4bpp` / `.gbapal` |
+| 数字 VRAM | `EfxAnimNumber.c`：每个槽位 8 CHR（4 格 × 2 CHR），两个槽位轮流用，落在 OBJ VRAM `0x2000`（tile 0x100 起；攻击轮次期间空闲，升级特效在战斗之后才用这段） |
+| 数字拼装 | 符号 + 最多三位数字（左对齐，短的补空格子）。banim 的 OAM 是 **2D 映射**：16x16 sprite 的下半截在 `+0x400`（+32 tile），所以每格 2 CHR，`VramCopyAnimNumber()` 把图片里 16x8 的下半截写到 `dst + 0x400` |
+| 动画 | `AnimScr_AnimNumber`（`gamedata/animnumber/anim_number.s`）：**直接移植 kernel 的 `animscr_num.s`** —— 15 组帧表（1~4 个 sprite，符号先出现、数字逐格揭示，每格带回弹地落下），`WAIT 0x1A` 后反向播放收回；tile 偏移保持 kernel 的 0/2/4/6 |
+| 驱动 | `NewEfxAnimNumber()` 用 `BasCreate2()` 接管 sprite；`EfxAnimNumber_Loop()` 每帧查 `BAS_IS_DISABLED()` **和 sprite 的 `script`** 判断结束（`BasCreate2()` 会复用第一个 disabled 槽位，只看 flags 会误判成「还活着」而永久阻塞 C07）；`EfxAnimNumberExists()` 供 C07 等待 |
+
+三种风格的成品图都保存在 `gamedata/animnumber/`：`Img_EfxAnimNumber_A.png`
+（3D 挤出）、`_B.png`（贴纸双描边）、`_C.png`（白面 + 彩色投影）。游戏读的是
+`Img_EfxAnimNumber.png`（当前 = C）。换风格有两种方式：把目标变体复制成
+`Img_EfxAnimNumber.png`，或改生成脚本顶部的 `STYLE` 后重跑
+`python3 tools/animnumber/gen_anim_number.py`；`--all` 会一次性重写四个文件。
+
+与 kernel 的差异：kernel 的 15 组 frame 表用 `AnimCreate()`（FE8 专属）驱动，
+本移植用 FE6 已有的 `BasCreate2()` + `BaSprite` 脚本，帧表逐字对齐 kernel。
+数字用 OBJ palette 15（banim 布局里唯一空着的一个），血条/单位/仪表都不受影响。
+
+C07 的 HP 消耗等待另有 240 帧上限（`C07_HPCOST_TIMEOUT`）：数字本体只有约
+62 帧，万一有特效 proc 没结束，也只多等最多 4 秒，不会把整场 banim 锁死。
 
 ---
 
@@ -487,11 +517,21 @@ proc 脚本插在 `C07Handler_Init` 之后、`C07Handler_EkrSkill` 之前：
    注意：武器 HP 费用本身已经在战斗计算里付掉了，剧情战斗里如果用了
    带费用的武器，HP 仍会减少，只是没有那段血条表现。
 
-6. **不移植浮动伤害数字**。
-   FE6 原版战斗动画没有 `-N` 数字，kernel 的 `NewEfxAnimNumber()` 依赖
-   FE8 的 `Img_EfxAnimNumber` / `Pal_EfxAnimNumber` / `AnimScr_AnimNumber`
-   资源，仓库里没有对应美术。先只做血条 + SE，避免为了一个数字引入
-   一整套数字图形和 OAM 槽位。后续如果做，再单独评估资源与 VRAM 分配。
+6. **浮动伤害数字沿用 kernel 的格子布局，美术重画、动画简化**。
+   图片仍是 176x32、绿/橙两套 11 格（布局和 kernel 一致，所以
+   `VramCopyAnimNumber()` 的取址不用改），但字形重画成艺术字：7x6 像素字
+   2 倍化，深色描边、白→米色渐变面和彩色 2px 立体阴影；字形占满格宽，
+   符号压到光心偏下（生成脚本 `tools/animnumber/gen_anim_number.py`，
+   `STYLE` 可切三种风格；字形内孔会被显式清空，避免阴影从洞里透出来）。
+   动画直接照搬 kernel 的 `animscr_num.s`（15 组帧表 + WAIT + 反向），
+   tile 偏移也是 kernel 的 0/2/4/6；数字逐格揭示、逐格落下/收回。
+   注意 banim 的 OAM 是 2D 映射：一个 16x16 sprite 的下半截在 `+0x400`
+   （+32 tile），所以每格只占 2 CHR，`VramCopyAnimNumber()` 把图片里
+   16x8 的下半截写到 `dst + 0x400`，不能当成 4 个连续 CHR。驱动换成 FE6 的 `BasCreate2()` + BaSprite 脚本
+   （kernel 用 FE8 专属的 `AnimCreate()`），动画从 kernel 的逐帧尺寸变化简化
+   为上浮。
+   OBJ VRAM 用 `0x2000` 起的两个槽位；这个区间在攻击轮次期间不被使用
+   （升级特效在战斗结束后才占这段），与 HP 仪表（`0x3800` 起）也不重叠。
 
 7. **不移植 `ForceAddBattleHpCost()`**。
    kernel 里它给 combat art 等「强制扣血」用；FE6 没有 combat art，
@@ -561,6 +601,7 @@ proc 脚本插在 `C07Handler_Init` 之后、`C07Handler_EkrSkill` 之前：
    - `Banim_C07` 断点命中；
    - `C07Handler_HpCost` 命中，且 `gBattleHitExpa[round].hp_cost > 0`；
    - `NewEfxHpCost` 命中，`hpcur` / `hpend` 差值与 cost 相等；
+   - `NewEfxAnimNumber` 命中，数字等于本轮 cost；
    - `EfxHpCost_End` 后 `gEfxHpLutOff` 前进 1；
    - 后续 `NewEfxHpBar` 从扣后的 HP 开始下降。
 
@@ -588,7 +629,7 @@ proc 脚本插在 `C07Handler_Init` 之后、`C07Handler_EkrSkill` 之前：
 | 项 | 说明 |
 | --- | --- |
 | 消费方 | 已接武器 HP 消耗（§10）；技能/法术版的 `BattleGenerateHitHpCost()` 仍未接 |
-| 浮动伤害数字 | FE6 没有数字资源；如要做，需要从 FE8 搬 `Img_EfxAnimNumber` / `Pal_EfxAnimNumber` / `AnimScr_AnimNumber` 并分配 OBJ VRAM |
+| 浮动伤害数字 | HP cost 的 `-N` 已移植（§4.9）；普通命中/吸血的伤害数字（kernel 的 `EfxMoji` 路径）还没接 |
 | `MapAnimHpCost` | 地图动画的 HP cost 表现，等战斗动画侧稳定后单独评估 |
 | `ForceAddBattleHpCost()` | 无调用方，暂不移植 |
 | 无 C07 脚本的兜底 | 见 §6.1，避免 `gEfxHpLutOff` 错位 |
@@ -608,7 +649,9 @@ proc 脚本插在 `C07Handler_Init` 之后、`C07Handler_EkrSkill` 之前：
 | `src/Core/BattleSys/BattleHit.c` | `BattleGenerateHit()` 在伤害判定前调用 `BattleHit_CalcWeaponHpCost()` |
 | `src/Core/BattleSys/BattleOrder.c` | `CheckCanContinueAttack()` 增加武器 HP 门槛（付不起就停轮；gaiden 槽走 MP，不参与） |
 | `src/Common/menu/mapmenu.c` | 攻击命令与武器条目按 `CanUnitPayWeaponHpCost()` 隐藏 |
-| `src/Common/banim/hacks/EfxHpCost.c`（新） | `NewEfxHpCost()` / `EfxHpCostExists()`；只做血条 + `SONG_75`，无飘字 |
+| `src/Common/banim/hacks/EfxHpCost.c`（新） | `NewEfxHpCost()` / `EfxHpCostExists()`；血条 + `SONG_75`，并触发飘字 |
+| `src/Common/banim/hacks/EfxAnimNumber.c`（新） | `NewEfxAnimNumber()` / `EfxAnimNumberExists()`；数字拼装 + `BasCreate2()` 驱动 |
+| `gamedata/animnumber/`（新） | `Img_EfxAnimNumber.png`（kernel 美术）与 `anim_number.s`（图片 incbin + `AnimScr_AnimNumber`） |
 | `include/banim.h` | `NewEfxHpCost()` / `EfxHpCostExists()` 原型 |
 | `src/Common/banim/C07/c07.c` | HpCost 段：`C07Handler_HpCost()` + `C07Handler_WaitHpCost()`，插在 Init 与 EkrSkill 之间 |
 | `src/Common/banim/source/banim_ekrcmd.c` | 有 `hp_cost` 的 hit 在伤害节点之前多写一个 HP 节点 |
@@ -624,7 +667,8 @@ proc 脚本插在 `C07Handler_Init` 之后、`C07Handler_EkrSkill` 之前：
 - `make all` 通过，0 warning；
 - `arm-none-eabi-nm fe6re.elf` 能看到 `TryBattleHpCost` / `AddBattleHpCost` /
   `BattleHit_CalcWeaponHpCost` / `gWeaponHpCostList` / `NewEfxHpCost` /
-  `EfxHpCostExists` / `C07Handler_HpCost`；
+  `EfxHpCostExists` / `NewEfxAnimNumber` / `EfxAnimNumberExists` /
+  `AnimScr_AnimNumber` / `Img_EfxAnimNumber` / `C07Handler_HpCost`；
 - `arm-none-eabi-nm fe6re.elf | grep '__aeabi_.*div'` 无输出；
 - 运行期验证（§7）尚未进行。
 
@@ -675,7 +719,7 @@ const u8 gWeaponHpCostList[0x100] = {
 ### 10.3 表现
 
 - banim：`ParseBattleHitToBanimCmd()` 先写「扣费后」的 HP 节点，C07 的
-  `C07Handler_HpCost()` 播 `EfxHpCost`（血条 + `SONG_75`，无飘字）。
+  `C07Handler_HpCost()` 播 `EfxHpCost`（血条 + `SONG_75` + 浮动 `-N` 数字）。
 - 地图动画：**没有表现**（`MapAnimHpCost` 未移植），战斗结束时 HP 会直接少一截。
 - 无 C07 的 banim 脚本：不播血条下降，且 `gEfxHpLutOff` 会错位一个节点
   （见 §6.1），属于已知限制。

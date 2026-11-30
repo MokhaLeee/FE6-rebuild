@@ -23,9 +23,14 @@ extern bool CritCutinExists(void);
  *   ~/fe8u-cskillsys-kernel/Kernel/Wizardry/Common/BanimHack/Source/C07.c
  */
 
+/* A stuck HpCost effect must never freeze the whole banim; the floating
+ * number runs for well under two seconds, so this is only a safety net. */
+#define C07_HPCOST_TIMEOUT 240
+
 struct ProcC07Handler {
 	PROC_HEADER;
 	struct Anim *anim;
+	int hpcost_timer;
 };
 
 static void LockSetAnimState(struct Anim *anim)
@@ -78,6 +83,7 @@ static void UnlockAnimState(struct Anim *anim)
 
 static void C07Handler_Init(struct ProcC07Handler *proc)
 {
+	proc->hpcost_timer = 0;
 	LockSetAnimState(proc->anim);
 }
 
@@ -95,9 +101,14 @@ static void C07Handler_HpCost(struct ProcC07Handler *proc)
 
 static void C07Handler_WaitHpCost(struct ProcC07Handler *proc)
 {
-	/* FE6 has no floating damage number, so only the bar is awaited. */
-	if (!EfxHpCostExists())
+	/* The bar drop and the floating number are separate procs; the kernel
+	 * waits for both.  FE6 has no damage number from the vanilla side, but
+	 * EfxAnimNumber is ours. */
+	if (!EfxHpCostExists() && !EfxAnimNumberExists()) {
 		Proc_Break(proc);
+	} else if (proc->hpcost_timer++ > C07_HPCOST_TIMEOUT) {
+		Proc_Break(proc);
+	}
 }
 
 static void C07Handler_EkrSkill(struct ProcC07Handler *proc)
@@ -258,6 +269,12 @@ bool Banim_C07(struct Anim *anim)
 		if (anim->flags3 & ANIM_BIT3_BLOCKEND) {
 			anim->flags3 &= ~ANIM_BIT3_BLOCKING;
 			anim->flags3 &= ~ANIM_BIT3_BLOCKEND;
+			anim->scrCur++;
+		} else if (!Proc_Exists(ProcScr_BanimC07Handler)) {
+			/* Safety net: the handler is torn down without clearing the
+			 * block (skip, round reset), so the script would stay stuck
+			 * forever.  Never leave the anim blocked without a handler. */
+			anim->flags3 &= ~ANIM_BIT3_BLOCKING;
 			anim->scrCur++;
 		}
 	}

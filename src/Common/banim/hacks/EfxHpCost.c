@@ -1,6 +1,7 @@
 #include "prelude.h"
 #include "proc.h"
 #include "banim.h"
+#include "battle.h"
 #include "constants/songs.h"
 
 /*
@@ -13,8 +14,9 @@
  * then advances gEfxHpLutOff so that the hit's own damage bar continues from
  * the paid value.
  *
- * FE6 has no floating damage number, so the -N EfxAnimNumber of the kernel is
- * not ported: only the bar and the tick SE are.
+ * The floating -N of the kernel is ported as EfxAnimNumber (see
+ * EfxAnimNumber.c): NewEfxHpCost() starts it together with the bar and the
+ * C07 handler waits for both.
  */
 
 struct ProcEfxHpCost {
@@ -88,4 +90,8 @@ void NewEfxHpCost(struct Anim *anim)
 	proc->hpend = hpend;
 	proc->diff = -1;
 	proc->anim = anim;
+
+	/* Floating "-cost" above the caster.  FE6 has no damage number art, so
+	 * EfxAnimNumber brings its own and the C07 handler waits for both. */
+	NewEfxAnimNumber(anim, -gBattleHitExpa[anim->nextRoundId - 1].hp_cost);
 }

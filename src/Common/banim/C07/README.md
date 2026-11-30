@@ -109,7 +109,7 @@ kernel 的 `Kernel/Wizardry/Common/BanimHack/Source/C07.c`：
 | `anim1 = gAnims[GetAnimPosition(anim) * 2]` | 同 |
 | `anim2 = gAnims[GetAnimPosition(anim) * 2 + 1]` | 同 |
 | `PROC_WHILE(EkrSkillExists)` | 同 |
-| `C07Handler_HpCost()` / `C07Handler_WaitHpCost()` | 已移植：按 `gBattleHitExpa[round].hp_cost` 启动 `EfxHpCost`；FE6 无飘字，只等血条 |
+| `C07Handler_HpCost()` / `C07Handler_WaitHpCost()` | 已移植：按 `gBattleHitExpa[round].hp_cost` 启动 `EfxHpCost` 与 `EfxAnimNumber`，等血条和飘字都结束 |
 
 C07 handler 的核心逻辑：
 
