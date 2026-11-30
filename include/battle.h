@@ -211,6 +211,7 @@ struct BattleHit {
 struct BattleHitExpa {
 	u16 sid_actor;
 	u16 sid_target;
+	u8 hp_cost;	/* HP paid by this hit's attacker, shown by the banim */
 };
 
 extern struct BattleHit gBattleHits[];
@@ -219,6 +220,31 @@ extern struct BattleHit *gBattleHitIt;
 
 void BattleHitAdvance(void);
 void BattleHitTerminate(void);
+
+/*
+ * HP cost: an attacker may pay HP for a hit (fe8u cskillsys charges gaiden
+ * magic this way).  The cost is paid before the hit is rolled and recorded
+ * in gBattleHitExpa[] so that the banim can drop the HP bar by the cost
+ * before the hit's own damage.
+ */
+bool TryBattleHpCost(struct BattleUnit *bu, int hp_cost);
+bool AddBattleHpCost(struct BattleUnit *bu, int round, int hp_cost);
+
+/* HP paid per hit when attacking with a listed weapon, indexed by iid.
+ * 0 means the weapon is free. */
+extern u8 const gWeaponHpCostList[0x100];
+
+/* Charge the attacker's weapon HP cost for the current hit, if any. */
+void BattleHit_CalcWeaponHpCost(struct BattleUnit *attacker);
+
+/* True when the unit can pay one hit of the weapon's HP cost, i.e. the cost
+ * stays strictly below the current HP.  Used to gate the attack menu and each
+ * battle round, the same way gaiden magic gates on its MP. */
+bool CanUnitPayWeaponHpCost(struct Unit *unit, int item);
+
+/* HP cost of the weapon this battle unit is holding, or 0.  A gaiden book pays
+ * MP instead, so it never reports an HP cost. */
+int GetBattleUnitWeaponHpCost(struct BattleUnit *bu);
 
 static inline int GetBattleHitRound(struct BattleHit *it)
 {

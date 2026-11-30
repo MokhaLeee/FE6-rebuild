@@ -67,12 +67,15 @@ static int GetBattleUnitHitCount(struct BattleUnit *attacker)
 
 /*
  * Whether the unit may throw the next round.  Mirrors the fe8u cskillsys
- * CheckCanContinueAttack(): a gaiden book is paid in MP, and a silenced
- * unit cannot keep casting magic.  Sleeping units already lost their
- * weapon in SetBattleUnitWeapon().
+ * CheckCanContinueAttack(): a gaiden book is paid in MP, an inventory weapon
+ * with an HP cost may not be paid with the last HP, and a silenced unit
+ * cannot keep casting magic.  Sleeping units already lost their weapon in
+ * SetBattleUnitWeapon().
  */
 static bool CheckCanContinueAttack(struct BattleUnit *bu)
 {
+	int hp_cost;
+
 	if (!bu->weapon)
 		return false;
 
@@ -80,6 +83,13 @@ static bool CheckCanContinueAttack(struct BattleUnit *bu)
 		if (bu->unit.mp < GetGaidenWeaponMpCost(&bu->unit, bu->weapon))
 			return false;
 	}
+
+	/* An inventory weapon may charge HP on every hit (a gaiden book pays MP
+	 * instead and is covered above).  Stop the round, and with it the
+	 * follow-up, once the payment would take the last HP. */
+	hp_cost = GetBattleUnitWeaponHpCost(bu);
+	if (hp_cost > 0 && bu->unit.hp <= hp_cost)
+		return false;
 
 	if (bu->unit.status == UNIT_STATUS_SILENCED && IsMagicAttack(bu))
 		return false;

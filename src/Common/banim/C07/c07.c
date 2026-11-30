@@ -1,6 +1,7 @@
 #include "prelude.h"
 #include "proc.h"
 #include "banim.h"
+#include "battle.h"
 #include "skill-sys.h"
 
 extern void NewCritCutin(struct Anim *anim);
@@ -80,6 +81,25 @@ static void C07Handler_Init(struct ProcC07Handler *proc)
 	LockSetAnimState(proc->anim);
 }
 
+static void C07Handler_HpCost(struct ProcC07Handler *proc)
+{
+	int round;
+
+	round = proc->anim->nextRoundId - 1;
+	if (round < 0 || round >= BATTLE_HIT_MAX)
+		return;
+
+	if (gBattleHitExpa[round].hp_cost > 0)
+		NewEfxHpCost(proc->anim);
+}
+
+static void C07Handler_WaitHpCost(struct ProcC07Handler *proc)
+{
+	/* FE6 has no floating damage number, so only the bar is awaited. */
+	if (!EfxHpCostExists())
+		Proc_Break(proc);
+}
+
 static void C07Handler_EkrSkill(struct ProcC07Handler *proc)
 {
 	NewEkrSkill(proc->anim);
@@ -99,6 +119,14 @@ static const struct ProcScr ProcScr_BanimC07Handler[] = {
 	PROC_NAME_DEBUG("C07Handler"),
 	PROC_YIELD,
 	PROC_CALL(C07Handler_Init),
+
+	/**
+	 * Hp cost
+	 */
+	PROC_YIELD,
+	PROC_CALL(C07Handler_HpCost),
+	PROC_YIELD,
+	PROC_REPEAT(C07Handler_WaitHpCost),
 
 	/**
 	 * Ekr-skill

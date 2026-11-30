@@ -338,6 +338,34 @@ void ParseBattleHitToBanimCmd(void)
 		tar_round = round_info;
 		gAnimRoundData[ANIM_REF_OFFSET(round, POS_R)] = tar_round[round_info - tar_round + POS_R];
 
+		/*
+		 * HP cost: the attacker's bar drops by the cost before the hit's
+		 * own HP bar, so C07Handler_HpCost() can play EfxHpCost() and the
+		 * damage bar then continues from the paid value.
+		 */
+		if (gBattleHitExpa[round].hp_cost > 0) {
+			i16 new_hp;
+			int hp_cost = gBattleHitExpa[round].hp_cost;
+
+			if (gBanimPosIsTarget[POS_L] == is_target) {
+				new_hp = GetEfxHp(ANIM_REF_OFFSET(hpoff_l, POS_L)) - hp_cost;
+
+				if (new_hp < 0)
+					new_hp = 0;
+
+				hpoff_l++;
+				gEfxHpLut[ANIM_REF_OFFSET(hpoff_l, POS_L)] = new_hp;
+			} else {
+				new_hp = GetEfxHp(ANIM_REF_OFFSET(hpoff_r, POS_R)) - hp_cost;
+
+				if (new_hp < 0)
+					new_hp = 0;
+
+				hpoff_r++;
+				gEfxHpLut[ANIM_REF_OFFSET(hpoff_r, POS_R)] = new_hp;
+			}
+		}
+
 		if ((hit->attributes & BATTLE_HIT_ATTR_MISS) == 0) {
 			i16 new_hp;
 			if (hit->attributes & BATTLE_HIT_ATTR_DEVIL) {

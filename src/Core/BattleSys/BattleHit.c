@@ -203,6 +203,13 @@ bool BattleGenerateHit(struct BattleUnit *attacker, struct BattleUnit *defender)
 
 	BattleUpdateBattleStats(attacker, defender);
 
+	/*
+	 * A weapon may charge its wielder HP for the hit.  Pay it before the
+	 * hit is rolled (a miss still pays) and record it for the banim, which
+	 * shows the bar drop first and then continues with the hit damage.
+	 */
+	BattleHit_CalcWeaponHpCost(attacker);
+
 	BattleGenerateHitTriangleAttack(attacker, defender);
 	BattleGenerateHitAttributes(attacker, defender);
 	BattleGenerateHitEffects(attacker, defender);

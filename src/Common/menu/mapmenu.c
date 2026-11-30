@@ -436,6 +436,9 @@ fu8 UnitActionMenu_Attack_Available(struct MenuEntInfo const * info, int id)
         if (!CanUnitUseWeapon(gActiveUnit, item))
             continue;
 
+        if (!CanUnitPayWeaponHpCost(gActiveUnit, item))
+            continue;
+
         ListAttackTargetsForWeapon(gActiveUnit, item);
 
         if (CountTargets() != 0)
@@ -553,6 +556,11 @@ fu8 UnitAttackItemMenu_Entry_Available(struct MenuEntInfo const * info, int id)
         return MENU_ENTRY_HIDDEN;
 
     if (!CanUnitUseWeapon(gActiveUnit, item))
+        return MENU_ENTRY_HIDDEN;
+
+    /* A weapon whose HP cost cannot be paid would only get the unit countered
+     * for nothing, so it is hidden like any other unusable weapon. */
+    if (!CanUnitPayWeaponHpCost(gActiveUnit, item))
         return MENU_ENTRY_HIDDEN;
 
     ListAttackTargetsForWeapon(gActiveUnit, item);
