@@ -502,7 +502,10 @@ CpuCopy16(
 - Right：`Attack/Hit/Crit/Avoid/Dodge/Silencer/Range/AS`，y=2,4,...,16，数值右对齐到 x=28。
 - 帮助框（R）：物品行按槽位索引取物品说明；光标带 `redirect`，会跳过空槽——沿移动方向
   找下一个有物品的槽，找不到再往回找，整包空物品就跳到战斗列（`Attack`），所以光标不会停在
-  空白行或装备摘要行上（`populate` 里仍有 `MSG_66D` 兜底）。右栏战斗数值用
+  空白行或装备摘要行上（`populate` 里仍有 `MSG_66D` 兜底）。左右跨列按屏幕高度对齐：
+  物品行 ↔ 同一高度的战斗数值（`ITEM0↔Avoid`、`ITEM1↔Dodge`、`ITEM2↔Silencer`、
+  `ITEM3↔Range`、`ITEM4↔AS`），战斗列上方三行（Attack/Hit/Crit）向左落到 `ITEM0`，
+  所以从任意一侧按左右都能换列。右栏战斗数值用
   `MSG_597/598/59A/59B/599`，`Dodge`、`Silencer`、`AS` 三条是新加的
   （`MSG_MSS_HELP_DODGE` / `_SILENCER` / `_AS`，见 `texts/misc/mss_helpbox.txt`）。
   上方共用的 Lv/Exp/HP/名字/职业也在表里；装备摘要行（`Rank / Wgt / Rng`）暂时没有帮助项。
@@ -542,7 +545,9 @@ CpuCopy16(
   经验条在 x=24 起、宽 5 格、画在下一行（y+1）。
 - 帮助框（R）：5 个支援行共用支援等级说明（`MSG_MSS_HELP_SUPPORT`）；光标带 `redirect`，
   按实际画出的行数（有对象的候选数，上限 5）跳过不存在的行，落在最后一个有效行上；一个支援
-  都没有时跳到武器列（`剑`）。右栏 8 个武器行用 vanilla 的熟练度文本 `MSG_62D..634`
+  都没有时跳到武器列（`剑`）。左右跨列同样按屏幕高度对齐：支援行 ↔ 同高度的武器行
+  （`SUP0↔弓`、`SUP1↔理`、`SUP2↔光`、`SUP3↔闇`、`SUP4↔杖`），武器列上方三行
+  （剑/枪/斧）向左落到 `SUP0`。右栏 8 个武器行用 vanilla 的熟练度文本 `MSG_62D..634`
   （`ITEM_KIND_STAFF` ↔ `MSG_631`、`ITEM_KIND_ELDER` ↔ `MSG_634`，按 FE6 文本内容映射，
   不要抄 vanilla 那张 FE8 的表）；上方共用的 Lv/Exp/HP/名字/职业同样在表里。
 

@@ -401,7 +401,7 @@ static struct HelpBoxInfo const s_mss_help_page2[MH2_COUNT] = {
 		.redirect = mss_help_redirect_item,
 		.adjacent_up = MH2(MH2_HP),
 		.adjacent_down = MH2(MH2_ITEM1),
-		.adjacent_right = MH2(MH2_ATK),
+		.adjacent_right = MH2(MH2_AVO),
 	},
 
 	[MH2_ITEM1] = {
@@ -410,6 +410,7 @@ static struct HelpBoxInfo const s_mss_help_page2[MH2_COUNT] = {
 		.redirect = mss_help_redirect_item,
 		.adjacent_up = MH2(MH2_ITEM0),
 		.adjacent_down = MH2(MH2_ITEM2),
+		.adjacent_right = MH2(MH2_DDG),
 	},
 
 	[MH2_ITEM2] = {
@@ -418,6 +419,7 @@ static struct HelpBoxInfo const s_mss_help_page2[MH2_COUNT] = {
 		.redirect = mss_help_redirect_item,
 		.adjacent_up = MH2(MH2_ITEM1),
 		.adjacent_down = MH2(MH2_ITEM3),
+		.adjacent_right = MH2(MH2_SIL),
 	},
 
 	[MH2_ITEM3] = {
@@ -426,6 +428,7 @@ static struct HelpBoxInfo const s_mss_help_page2[MH2_COUNT] = {
 		.redirect = mss_help_redirect_item,
 		.adjacent_up = MH2(MH2_ITEM2),
 		.adjacent_down = MH2(MH2_ITEM4),
+		.adjacent_right = MH2(MH2_RNG),
 	},
 
 	/* with a free slot the last row holds the equipped weapon summary instead
@@ -452,6 +455,7 @@ static struct HelpBoxInfo const s_mss_help_page2[MH2_COUNT] = {
 		.msg = MSG_598,
 		.adjacent_up = MH2(MH2_ATK),
 		.adjacent_down = MH2(MH2_CRT),
+		.adjacent_left = MH2(MH2_ITEM0),
 	},
 
 	[MH2_CRT] = {
@@ -459,6 +463,7 @@ static struct HelpBoxInfo const s_mss_help_page2[MH2_COUNT] = {
 		.msg = MSG_59A,
 		.adjacent_up = MH2(MH2_HIT),
 		.adjacent_down = MH2(MH2_AVO),
+		.adjacent_left = MH2(MH2_ITEM0),
 	},
 
 	[MH2_AVO] = {
@@ -466,6 +471,7 @@ static struct HelpBoxInfo const s_mss_help_page2[MH2_COUNT] = {
 		.msg = MSG_59B,
 		.adjacent_up = MH2(MH2_CRT),
 		.adjacent_down = MH2(MH2_DDG),
+		.adjacent_left = MH2(MH2_ITEM0),
 	},
 
 	[MH2_DDG] = {
@@ -473,6 +479,7 @@ static struct HelpBoxInfo const s_mss_help_page2[MH2_COUNT] = {
 		.msg = MSG_MSS_HELP_DODGE,
 		.adjacent_up = MH2(MH2_AVO),
 		.adjacent_down = MH2(MH2_SIL),
+		.adjacent_left = MH2(MH2_ITEM1),
 	},
 
 	[MH2_SIL] = {
@@ -480,6 +487,7 @@ static struct HelpBoxInfo const s_mss_help_page2[MH2_COUNT] = {
 		.msg = MSG_MSS_HELP_SILENCER,
 		.adjacent_up = MH2(MH2_DDG),
 		.adjacent_down = MH2(MH2_RNG),
+		.adjacent_left = MH2(MH2_ITEM2),
 	},
 
 	[MH2_RNG] = {
@@ -487,6 +495,7 @@ static struct HelpBoxInfo const s_mss_help_page2[MH2_COUNT] = {
 		.msg = MSG_599,
 		.adjacent_up = MH2(MH2_SIL),
 		.adjacent_down = MH2(MH2_AS),
+		.adjacent_left = MH2(MH2_ITEM3),
 	},
 
 	[MH2_AS] = {
@@ -596,7 +605,7 @@ static struct HelpBoxInfo const s_mss_help_page3[MH3_COUNT] = {
 		.redirect = mss_help_redirect_support,
 		.adjacent_up = MH3(MH3_HP),
 		.adjacent_down = MH3(MH3_SUP1),
-		.adjacent_right = MH3(MH3_WEXP_SWORD),
+		.adjacent_right = MH3(MH3_WEXP_BOW),
 	},
 
 	[MH3_SUP1] = {
@@ -605,6 +614,7 @@ static struct HelpBoxInfo const s_mss_help_page3[MH3_COUNT] = {
 		.redirect = mss_help_redirect_support,
 		.adjacent_up = MH3(MH3_SUP0),
 		.adjacent_down = MH3(MH3_SUP2),
+		.adjacent_right = MH3(MH3_WEXP_ANIMA),
 	},
 
 	[MH3_SUP2] = {
@@ -613,6 +623,7 @@ static struct HelpBoxInfo const s_mss_help_page3[MH3_COUNT] = {
 		.redirect = mss_help_redirect_support,
 		.adjacent_up = MH3(MH3_SUP1),
 		.adjacent_down = MH3(MH3_SUP3),
+		.adjacent_right = MH3(MH3_WEXP_LIGHT),
 	},
 
 	[MH3_SUP3] = {
@@ -621,6 +632,7 @@ static struct HelpBoxInfo const s_mss_help_page3[MH3_COUNT] = {
 		.redirect = mss_help_redirect_support,
 		.adjacent_up = MH3(MH3_SUP2),
 		.adjacent_down = MH3(MH3_SUP4),
+		.adjacent_right = MH3(MH3_WEXP_ELDER),
 	},
 
 	[MH3_SUP4] = {
@@ -628,6 +640,7 @@ static struct HelpBoxInfo const s_mss_help_page3[MH3_COUNT] = {
 		.populate = mss_help_populate_support,
 		.redirect = mss_help_redirect_support,
 		.adjacent_up = MH3(MH3_SUP3),
+		.adjacent_right = MH3(MH3_WEXP_STAFF),
 	},
 
 	/* weapon rank rows, right panel: x=168, y=16 + 16 * row */
@@ -643,6 +656,7 @@ static struct HelpBoxInfo const s_mss_help_page3[MH3_COUNT] = {
 		.populate = mss_help_populate_wexp,
 		.adjacent_up = MH3(MH3_WEXP_SWORD),
 		.adjacent_down = MH3(MH3_WEXP_AXE),
+		.adjacent_left = MH3(MH3_SUP0),
 	},
 
 	[MH3_WEXP_AXE] = {
@@ -650,6 +664,7 @@ static struct HelpBoxInfo const s_mss_help_page3[MH3_COUNT] = {
 		.populate = mss_help_populate_wexp,
 		.adjacent_up = MH3(MH3_WEXP_LANCE),
 		.adjacent_down = MH3(MH3_WEXP_BOW),
+		.adjacent_left = MH3(MH3_SUP0),
 	},
 
 	[MH3_WEXP_BOW] = {
@@ -657,6 +672,7 @@ static struct HelpBoxInfo const s_mss_help_page3[MH3_COUNT] = {
 		.populate = mss_help_populate_wexp,
 		.adjacent_up = MH3(MH3_WEXP_AXE),
 		.adjacent_down = MH3(MH3_WEXP_ANIMA),
+		.adjacent_left = MH3(MH3_SUP0),
 	},
 
 	[MH3_WEXP_ANIMA] = {
@@ -664,6 +680,7 @@ static struct HelpBoxInfo const s_mss_help_page3[MH3_COUNT] = {
 		.populate = mss_help_populate_wexp,
 		.adjacent_up = MH3(MH3_WEXP_BOW),
 		.adjacent_down = MH3(MH3_WEXP_LIGHT),
+		.adjacent_left = MH3(MH3_SUP1),
 	},
 
 	[MH3_WEXP_LIGHT] = {
@@ -671,6 +688,7 @@ static struct HelpBoxInfo const s_mss_help_page3[MH3_COUNT] = {
 		.populate = mss_help_populate_wexp,
 		.adjacent_up = MH3(MH3_WEXP_ANIMA),
 		.adjacent_down = MH3(MH3_WEXP_ELDER),
+		.adjacent_left = MH3(MH3_SUP2),
 	},
 
 	[MH3_WEXP_ELDER] = {
@@ -678,12 +696,14 @@ static struct HelpBoxInfo const s_mss_help_page3[MH3_COUNT] = {
 		.populate = mss_help_populate_wexp,
 		.adjacent_up = MH3(MH3_WEXP_LIGHT),
 		.adjacent_down = MH3(MH3_WEXP_STAFF),
+		.adjacent_left = MH3(MH3_SUP3),
 	},
 
 	[MH3_WEXP_STAFF] = {
 		.x = 168, .y = 128, .msg = ITEM_KIND_STAFF,
 		.populate = mss_help_populate_wexp,
 		.adjacent_up = MH3(MH3_WEXP_ELDER),
+		.adjacent_left = MH3(MH3_SUP4),
 	},
 };
 
