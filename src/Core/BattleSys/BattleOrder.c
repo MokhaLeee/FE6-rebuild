@@ -152,6 +152,7 @@ void BattleUnwind(void)
 {
 	int i, ret;
 	u8 round_mask = 0;
+	u8 attacked = 0;
 	u8 const *config;
 
 	ClearBattleHits();
@@ -174,21 +175,33 @@ void BattleUnwind(void)
 		if (config[i] == ACT_ATTACK) {
 			if (!CheckCanContinueAttack(&gBattleUnitA))
 				continue;
-
-			ret = BattleGenerateRoundHits(&gBattleUnitA, &gBattleUnitB);
 		} else if (config[i] == TAR_ATTACK) {
 			if (!CheckCanContinueAttack(&gBattleUnitB))
 				continue;
-
-			gBattleHitIt->attributes |= BATTLE_HIT_ATTR_RETALIATE;
-
-			ret = BattleGenerateRoundHits(&gBattleUnitB, &gBattleUnitA);
 		} else {
 			break;
 		}
 
-		if (i != 0 && config[i - 1] == config[i])
-			gBattleHitIt->attributes = BATTLE_HIT_ATTR_FOLLOWUP;
+		/*
+		 * ACT_ATTACK / TAR_ATTACK are 1 / 2, so config[i] doubles as the
+		 * "this side has already fought" bit of `attacked`.
+		 *
+		 * A side's second round is its follow-up round; the target's
+		 * first round is the retaliate round.  Set the flag before the
+		 * round is generated so that it lands on that round's first
+		 * hit, the way the vanilla rounds were marked.
+		 */
+		if (attacked & config[i])
+			gBattleHitIt->attributes |= BATTLE_HIT_ATTR_FOLLOWUP;
+		else if (config[i] == TAR_ATTACK)
+			gBattleHitIt->attributes |= BATTLE_HIT_ATTR_RETALIATE;
+
+		attacked |= config[i];
+
+		if (config[i] == TAR_ATTACK)
+			ret = BattleGenerateRoundHits(&gBattleUnitB, &gBattleUnitA);
+		else
+			ret = BattleGenerateRoundHits(&gBattleUnitA, &gBattleUnitB);
 
 		if (ret)
 			break;
