@@ -4,6 +4,7 @@
 #include "unit.h"
 #include "battle.h"
 #include "faction.h"
+#include "hacks/str-mag.h"
 #include "constants/iids.h"
 #include "constants/banims.h"
 
@@ -168,90 +169,102 @@ const u16 BanimLeftDefaultPos[5] = {
 	[EKR_DISTANCE_PROMOTION]  = 0x00
 };
 
-void ParseBattleHitToBanimCmd(void)
+static const u16 s_forced_far_attack_anim_items[] = {
+	IID_RUNESWORD,
+	IID_HANDAXE,
+	IID_TOMAHAWK,
+	IID_FIRESTONE
+};
+
+static bool is_forced_far_attack_anim_item(u16 item)
 {
 	u32 i;
-	u16 hpoff_l; // r7
-	u16 hpoff_r; // r8
-	u16 round_info[2]; // sp00
-	struct BattleHit *hit; // sp04
-	struct BattleUnit *bul_sp08;
-	struct BattleUnit *bur_sp0C;
-	i32 round; // sp10
-	i32 is_target; // sp14
-	i32 distance_sp18;
-	i32 distance_sp1C;
-	i32 is_dark_breath; // sp20
+
+	for (i = 0; i < ARRAY_COUNT(s_forced_far_attack_anim_items); i++) {
+		if (GetItemIid(item) == s_forced_far_attack_anim_items[i])
+			return true;
+	}
+
+	return false;
+}
+
+/*
+ * Write the next HP node of one side, cap < 0 means no upper bound.
+ * Used both for damage and for HP drain healing.
+ */
+static void efx_hp_lut_advance(int pos, u16 *off, int delta, int cap)
+{
+	i16 new_hp;
+
+	new_hp = GetEfxHp(ANIM_REF_OFFSET(*off, pos)) + delta;
+
+	if (new_hp < 0)
+		new_hp = 0;
+
+	if (cap >= 0 && new_hp > cap)
+		new_hp = cap;
+
+	(*off)++;
+	gEfxHpLut[ANIM_REF_OFFSET(*off, pos)] = new_hp;
+}
+
+void ParseBattleHitToBanimCmd(void)
+{
+	u16 hp_off[2];
+	i16 *anim_round;
+	struct BattleHit *hit;
+	struct BattleUnit *actor;
+	i32 round;
+	i32 is_target;
+	i32 distance[2];
+	i32 attacker_pos;
+	i32 defender_pos;
+	bool dark_breath[2];
+	u32 i;
 
 	hit = gBattleHits;
 	gpEkrTriangleUnits[POS_L] = gpEkrTriangleUnits[POS_R] = NULL;
 
+	for (i = 0; i < ARRAY_COUNT(gAnimRoundData); i++)
+		gAnimRoundData[i] = 0xFFFF;
+
+	for (i = 2; i < ARRAY_COUNT(gEfxHpLut); i++)
+		gEfxHpLut[i] = 0xFFFF;
+
 	if (gEkrDistanceType == EKR_DISTANCE_PROMOTION) {
 		gAnimRoundData[POS_L] = ANIM_ROUND_TAKING_MISS_CLOSE;
 		gAnimRoundData[POS_R] = ANIM_ROUND_TAKING_MISS_CLOSE;
-
-		gAnimRoundData[2 + POS_L] = 0xFFFF;
-		gAnimRoundData[2 + POS_R] = 0xFFFF;
 		return;
 	}
 
 	if (gBattleSt.flags & BATTLE_FLAG_REFRESH) {
 		gAnimRoundData[POS_L] = ANIM_ROUND_TAKING_HIT_CLOSE;
-		gAnimRoundData[POS_R] = 0;
-
-		gAnimRoundData[2 + POS_L] = 0xFFFF;
-		gAnimRoundData[2 + POS_R] = 0xFFFF;
+		gAnimRoundData[POS_R] = ANIM_ROUND_HIT_CLOSE;
 		return;
 	}
 
-	distance_sp18 = (u16)gEkrDistanceType;
-	distance_sp1C = distance_sp18;
+	distance[POS_L] = distance[POS_R] = gEkrDistanceType;
 
-	is_dark_breath = false;
+	if (gEkrDistanceType == EKR_DISTANCE_CLOSE) {
+		if (is_forced_far_attack_anim_item(gpEkrBattleUnitLeft->weapon_before))
+			distance[POS_L] = EKR_DISTANCE_FAR;
 
-	bul_sp08 = gpEkrBattleUnitLeft;
-	bur_sp0C = gpEkrBattleUnitRight;
+		if (is_forced_far_attack_anim_item(gpEkrBattleUnitRight->weapon_before))
+			distance[POS_R] = EKR_DISTANCE_FAR;
+	}
 
-	if (GetItemIid(bul_sp08->weapon_before) == IID_RUNESWORD  && distance_sp18 == ANIM_ROUND_HIT_CLOSE)
-		distance_sp18 = EKR_DISTANCE_FAR;
-	if (GetItemIid(bur_sp0C->weapon_before) == IID_RUNESWORD  && distance_sp1C == ANIM_ROUND_HIT_CLOSE)
-		distance_sp1C = EKR_DISTANCE_FAR;
+	/* FE6 keeps the Idunn random dragon animation, left side only. */
+	dark_breath[POS_L] = GetItemIid(gpEkrBattleUnitLeft->weapon_before) == IID_DARKBREATH;
+	dark_breath[POS_R] = false;
 
-	if (GetItemIid(bul_sp08->weapon_before) == IID_HANDAXE    && distance_sp18 == ANIM_ROUND_HIT_CLOSE)
-		distance_sp18 = EKR_DISTANCE_FAR;
-	if (GetItemIid(bur_sp0C->weapon_before) == IID_HANDAXE    && distance_sp1C == ANIM_ROUND_HIT_CLOSE)
-		distance_sp1C = EKR_DISTANCE_FAR;
+	gEfxHpLut[POS_L] = gEkrGaugeHp[POS_L];
+	gEfxHpLut[POS_R] = gEkrGaugeHp[POS_R];
 
-	if (GetItemIid(bul_sp08->weapon_before) == IID_TOMAHAWK   && distance_sp18 == ANIM_ROUND_HIT_CLOSE)
-		distance_sp18 = EKR_DISTANCE_FAR;
-	if (GetItemIid(bur_sp0C->weapon_before) == IID_TOMAHAWK   && distance_sp1C == ANIM_ROUND_HIT_CLOSE)
-		distance_sp1C = EKR_DISTANCE_FAR;
-
-	if (GetItemIid(bul_sp08->weapon_before) == IID_FIRESTONE  && distance_sp18 == ANIM_ROUND_HIT_CLOSE)
-		distance_sp18 = EKR_DISTANCE_FAR;
-
-	if (GetItemIid(bul_sp08->weapon_before) == IID_DARKBREATH)
-		is_dark_breath = true;
-
-	for (i = 0; i < 20; i++)
-		gAnimRoundData[i] = 0xFFFF;
-
-	for (i = 0; i < 20; i++)
-		gEfxHpLut[2 + i] = 0xFFFF;
-
-	gEfxHpLut[0] = gEkrGaugeHp[0];
-	gEfxHpLut[1] = gEkrGaugeHp[1];
-
+	hp_off[POS_L] = hp_off[POS_R] = 0;
 	round = 0;
-	hpoff_l = hpoff_r = 0;
 
 	for (; (hit->info & BATTLE_HIT_INFO_END) == 0; hit++, round++) {
-		i32 cur_is_dark_breath; // r3
-		i16 act_distance; // r4
-		u16 *act_round; // r5
-		struct Unit *actor_unit; // r6
-		u16 *tar_round; // r9
-		i16 tar_distance; // sl
+		bool magic_attack;
 
 		if (hit->info & BATTLE_HIT_INFO_ACTORB)
 			is_target = true;
@@ -259,56 +272,51 @@ void ParseBattleHitToBanimCmd(void)
 			is_target = false;
 
 		if (gBanimPosIsTarget[POS_L] == is_target) {
-			act_round = &round_info[POS_L];
-			tar_round = &round_info[POS_R];
-			act_distance = distance_sp18;
-			tar_distance = distance_sp1C;
-			actor_unit = &bul_sp08->unit;
-			cur_is_dark_breath = is_dark_breath;
-
-			if (round == 0)
-				gEkrInitialHitSide = POS_L;
+			attacker_pos = POS_L;
+			defender_pos = POS_R;
+			actor = gpEkrBattleUnitLeft;
 		} else {
-			act_round = &round_info[POS_R];
-			tar_round = &round_info[POS_L];
-			act_distance = distance_sp1C;
-			tar_distance = distance_sp18;
-			actor_unit = &bur_sp0C->unit;
-			cur_is_dark_breath = 0;
-
-			if (round == 0)
-				gEkrInitialHitSide = POS_R;
+			attacker_pos = POS_R;
+			defender_pos = POS_L;
+			actor = gpEkrBattleUnitRight;
 		}
+
+		anim_round = &gAnimRoundData[ANIM_REF_OFFSET(round, 0)];
+
+		if (round == 0)
+			gEkrInitialHitSide = attacker_pos;
 
 		if (hit->attributes & BATTLE_HIT_ATTR_TRIANGLE_ATTACK) {
 			gpEkrTriangleUnits[0] = gBattleSt.extra_unit_a;
 			gpEkrTriangleUnits[1] = gBattleSt.extra_unit_b;
 		}
 
-		/* Check for attacker */
+		magic_attack = IsMagicAttack(actor);
+
+		/* Attacker round type. */
 		if (hit->attributes & BATTLE_HIT_ATTR_CRIT) {
-			if (!UnitKnowsMagic(actor_unit))
-				*act_round = RoundTypes_CriticalPhy[act_distance];
+			if (!magic_attack)
+				anim_round[attacker_pos] = RoundTypes_CriticalPhy[distance[attacker_pos]];
 			else
-				*act_round = RoundTypes_CriticalMag[act_distance];
-		} else if (cur_is_dark_breath == 0) {
-			if (!UnitKnowsMagic(actor_unit))
-				*act_round = RoundTypes_NormalPhy[act_distance];
+				anim_round[attacker_pos] = RoundTypes_CriticalMag[distance[attacker_pos]];
+		} else if (!dark_breath[attacker_pos]) {
+			if (!magic_attack)
+				anim_round[attacker_pos] = RoundTypes_NormalPhy[distance[attacker_pos]];
 			else
-				*act_round = RoundTypes_NormalMag[act_distance];
+				anim_round[attacker_pos] = RoundTypes_NormalMag[distance[attacker_pos]];
 		} else {
-			// Idunn!
+			/* Idunn! */
 			switch (BanimSpawnRandB(2)) {
 			case 0:
-				*act_round = RoundTypes_Dragon1[act_distance];
+				anim_round[attacker_pos] = RoundTypes_Dragon1[distance[attacker_pos]];
 				break;
 
 			case 1:
-				*act_round = RoundTypes_Dragon2[act_distance];
+				anim_round[attacker_pos] = RoundTypes_Dragon2[distance[attacker_pos]];
 				break;
 
 			case 2:
-				*act_round = RoundTypes_Dragon3[act_distance];
+				anim_round[attacker_pos] = RoundTypes_Dragon3[distance[attacker_pos]];
 				break;
 
 			default:
@@ -316,113 +324,33 @@ void ParseBattleHitToBanimCmd(void)
 			}
 		}
 
-		/* Check for defender */
-		if (hit->attributes & BATTLE_HIT_ATTR_MISS)
-		{
-			/**
-			 * Make sure to ignore critical anim?
-			 */
-			if (!UnitKnowsMagic(actor_unit))
-				*act_round = RoundTypes_MissedPhy[act_distance];
+		/* Defender round type. */
+		if (hit->attributes & BATTLE_HIT_ATTR_MISS) {
+			if (!magic_attack)
+				anim_round[attacker_pos] = RoundTypes_MissedPhy[distance[attacker_pos]];
 			else
-				*act_round = RoundTypes_NormalMag[act_distance];
+				anim_round[attacker_pos] = RoundTypes_NormalMag[distance[attacker_pos]];
 
-			*tar_round = RoundTypes_TargetMiss[tar_distance];
+			anim_round[defender_pos] = RoundTypes_TargetMiss[distance[defender_pos]];
+		} else {
+			anim_round[defender_pos] = RoundTypes_TargetHitted[distance[defender_pos]];
 		}
-		else
-		{
-			*tar_round = RoundTypes_TargetHitted[tar_distance];
-		}
-
-		gAnimRoundData[ANIM_REF_OFFSET(round, POS_L)] = round_info[POS_L];
-		tar_round = round_info;
-		gAnimRoundData[ANIM_REF_OFFSET(round, POS_R)] = tar_round[round_info - tar_round + POS_R];
 
 		if ((hit->attributes & BATTLE_HIT_ATTR_MISS) == 0) {
-			i16 new_hp;
 			if (hit->attributes & BATTLE_HIT_ATTR_DEVIL) {
-				/* devil */
-				if (gBanimPosIsTarget[POS_L] == is_target) {
-					new_hp = GetEfxHp(ANIM_REF_OFFSET(hpoff_l, POS_L)) - hit->damage;
+				efx_hp_lut_advance(attacker_pos, &hp_off[attacker_pos], -hit->damage, -1);
+				anim_round[attacker_pos] |= ANIM_ROUND_DEVIL;
+				continue;
+			}
 
-					if (new_hp < 0)
-						new_hp = 0;
-
-					hpoff_l++;
-					gEfxHpLut[ANIM_REF_OFFSET(hpoff_l, POS_L)] = new_hp;
-					gAnimRoundData[ANIM_REF_OFFSET(round, POS_L)] |= ANIM_ROUND_DEVIL;
-				} else {
-					new_hp = GetEfxHp(ANIM_REF_OFFSET(hpoff_r, POS_R)) - hit->damage;
-
-					if (new_hp < 0)
-						new_hp = 0;
-
-					hpoff_r++;
-					gEfxHpLut[ANIM_REF_OFFSET(hpoff_r, POS_R)] = new_hp;
-					gAnimRoundData[ANIM_REF_OFFSET(round, POS_R)] |= ANIM_ROUND_DEVIL;
-				}
-			} else if (hit->attributes & BATTLE_HIT_ATTR_HPSTEAL) {
-				/* nosferatu */
-				if (gBanimPosIsTarget[POS_L] == is_target) {
-
-					/* target */
-					new_hp = GetEfxHp(ANIM_REF_OFFSET(hpoff_r, POS_R)) - hit->damage;
-					if (new_hp < 0)
-						new_hp = 0;
-
-					hpoff_r++;
-					gEfxHpLut[ANIM_REF_OFFSET(hpoff_r, POS_R)] = new_hp;
-
-					/* actor */
-					new_hp = GetEfxHp(ANIM_REF_OFFSET(hpoff_l, POS_L)) + hit->damage;
-					if (new_hp > gBanimMaxHP[POS_L])
-						new_hp = gBanimMaxHP[POS_L];
-
-					hpoff_l++;
-					gEfxHpLut[ANIM_REF_OFFSET(hpoff_l, POS_L)] = new_hp;
-				} else {
-					/* target */
-					new_hp = GetEfxHp(ANIM_REF_OFFSET(hpoff_l, POS_L)) - hit->damage;
-					if (new_hp < 0)
-						new_hp = 0;
-
-					hpoff_l++;
-					gEfxHpLut[ANIM_REF_OFFSET(hpoff_l, POS_L)] = new_hp;
-
-					/* actor */
-					new_hp = GetEfxHp(ANIM_REF_OFFSET(hpoff_r, POS_R)) + hit->damage;
-					if (new_hp > gBanimMaxHP[POS_R])
-						new_hp = gBanimMaxHP[POS_R];
-
-					hpoff_r++;
-					gEfxHpLut[ANIM_REF_OFFSET(hpoff_r, POS_R)] = new_hp;
-				}
+			if (hit->attributes & BATTLE_HIT_ATTR_HPSTEAL) {
+				efx_hp_lut_advance(defender_pos, &hp_off[defender_pos], -hit->damage, -1);
+				efx_hp_lut_advance(attacker_pos, &hp_off[attacker_pos], hit->damage, gBanimMaxHP[attacker_pos]);
 			} else {
-				/* normal */
-				if (gBanimPosIsTarget[POS_L] == is_target) {
-					new_hp = GetEfxHp(ANIM_REF_OFFSET(hpoff_r, POS_R)) - hit->damage;
+				efx_hp_lut_advance(defender_pos, &hp_off[defender_pos], -hit->damage, -1);
 
-					if (new_hp < 0)
-						new_hp = 0;
-
-					hpoff_r++;
-					gEfxHpLut[ANIM_REF_OFFSET(hpoff_r, POS_R)] = new_hp;
-
-					if (hit->attributes & BATTLE_HIT_ATTR_POISON)
-						gAnimRoundData[ANIM_REF_OFFSET(round, POS_R)] |= ANIM_ROUND_POISON;
-
-				} else {
-					new_hp = GetEfxHp(ANIM_REF_OFFSET(hpoff_l, POS_L)) - hit->damage;
-
-					if (new_hp < 0)
-						new_hp = 0;
-
-					hpoff_l++;
-					gEfxHpLut[ANIM_REF_OFFSET(hpoff_l, POS_L)] = new_hp;
-
-					if (hit->attributes & BATTLE_HIT_ATTR_POISON)
-						gAnimRoundData[ANIM_REF_OFFSET(round, POS_L)] |= ANIM_ROUND_POISON;
-				}
+				if (hit->attributes & BATTLE_HIT_ATTR_POISON)
+					anim_round[defender_pos] |= ANIM_ROUND_POISON;
 			}
 		}
 	}
