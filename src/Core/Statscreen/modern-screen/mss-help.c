@@ -169,6 +169,10 @@ static void mss_help_populate_class(struct HelpBoxProc *proc)
 
 /*
  * page 2: the info of the inventory slot in proc->info->msg
+ *
+ * proc->item is set as well so the help box shows the weapon block above the
+ * description (rank/range/weight on its first line, might/hit/crit on the
+ * second), which is what makes the item help useful for weapons.
  */
 static void mss_help_populate_item(struct HelpBoxProc *proc)
 {

@@ -26,8 +26,14 @@ void LoadHelpBoxGfx(void * vram, int pal)
     InitSpriteTextFont(&gHelpBoxSt.font, vram, pal);
     InitSpriteText(&gHelpBoxSt.text[0]);
     InitSpriteText(&gHelpBoxSt.text[1]);
-    /* 这里原本是 LoadHelpBoxGfxTwoLines 的写法：不给第三行预留 tile */
-    gHelpBoxSt.text[2].tile_width = 0;
+    InitSpriteText(&gHelpBoxSt.text[2]);
+    /*
+     * Keep the tile width on the third row as well. InitSpriteText() already
+     * reserved its tiles, so leaving the width at zero only makes
+     * ClearHelpBoxText() skip it: every help box that draws a description on
+     * line 2 would then OR its glyphs on top of whatever the previous box left
+     * there, and the row turns into garbage after a few openings.
+     */
     SetTextFont(NULL);
 
     ApplyPalette(Pal_HelpBox, pal);
