@@ -375,7 +375,7 @@ enum mss_text_index {
 	MSS_TEXT_DUAL_SKILL2,
 	MSS_TEXT_DUAL_SKILL3,
 
-	/* page 0 unit card: names, status, affinity and support rank */
+	/* page 0 unit card: names, status, affinity, support rank and the MP line */
 	MSS_TEXT_DUAL_NAME,
 	MSS_TEXT_DUAL_JNAME,
 	MSS_TEXT_DUAL_COND_LBL,
@@ -383,8 +383,7 @@ enum mss_text_index {
 	MSS_TEXT_DUAL_AFFIN_LBL,
 	MSS_TEXT_DUAL_AFFIN,
 	MSS_TEXT_DUAL_SUP_LBL,
-	MSS_TEXT_DUAL_CON_LBL,
-	MSS_TEXT_DUAL_AID_LBL,
+	MSS_TEXT_DUAL_MP_LBL,
 
 	/* unused text slot, only reserved to line up page 0/1 glyph positions */
 	MSS_TEXT_PAD,

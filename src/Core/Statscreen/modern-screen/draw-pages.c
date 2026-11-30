@@ -82,12 +82,6 @@ static struct StatScreenTextInfo const textinfo_dual_side[] = {
 	{ 0 }, // end
 };
 
-static struct StatScreenTextInfo const textinfo_dual_footer[] = {
-	{ gMssSt.texts + MSS_TEXT_DUAL_CON_LBL, TmBuff_MssD0 + TM_OFFSET(2, 16),  TEXT_COLOR_SYSTEM_GOLD, 0, "Con" },
-	{ gMssSt.texts + MSS_TEXT_DUAL_AID_LBL, TmBuff_MssD0 + TM_OFFSET(10, 16), TEXT_COLOR_SYSTEM_GOLD, 0, "Aid" },
-	{ 0 }, // end
-};
-
 static int dual_best_support_level(struct Unit *unit)
 {
 	int count = GetUnitSupportCount(unit);
@@ -109,7 +103,9 @@ static int dual_best_support_level(struct Unit *unit)
 
 /*
  * The portrait takes the top left, so the identity and the fields page 1 does
- * not show (Cond, Affin, support rank, Con, Aid) sit beside and under it.
+ * not show (status, affinity, support rank) sit beside it, and the bottom rows
+ * carry Lv/Exp, HP and the reserved MP line on the left with the centred name
+ * and class on the right.
  * Everything lands in the D0 buffer, which slide_dual_left() moves as one block.
  */
 static void put_dual_card(void)
@@ -138,38 +134,50 @@ static void put_dual_card(void)
 	PutSpecialChar(tm + TM_OFFSET(17, 9), TEXT_COLOR_SYSTEM_BLUE,
 		GetSupportLevelSpecialChar(dual_best_support_level(unit)));
 
-	/* level / exp on the name row, hp on the class row: PutNumber() writes
-	 * leftwards from the ones digit */
-	PutTwoSpecialChar(tm + TM_OFFSET(12, 12), TEXT_COLOR_SYSTEM_GOLD,
+	/*
+	 * Bottom rows: Lv/Exp (y=12), HP (y=14) and MP (y=16) stack on the left,
+	 * x=2..8. The label glyphs take x=2..3, so a value's ones digit sits at
+	 * x=5; PutNumber() writes leftwards from there.
+	 */
+	PutTwoSpecialChar(tm + TM_OFFSET(2, 12), TEXT_COLOR_SYSTEM_GOLD,
 		TEXT_SPECIAL_LV_A, TEXT_SPECIAL_LV_B);
-	PutNumberOrBlank(tm + TM_OFFSET(15, 12), TEXT_COLOR_SYSTEM_BLUE, unit->level);
-	PutSpecialChar(tm + TM_OFFSET(16, 12), TEXT_COLOR_SYSTEM_GOLD, TEXT_SPECIAL_EXP_E);
-	PutNumberOrBlank(tm + TM_OFFSET(18, 12), TEXT_COLOR_SYSTEM_BLUE, unit->exp);
+	PutNumberOrBlank(tm + TM_OFFSET(5, 12), TEXT_COLOR_SYSTEM_BLUE, unit->level);
+	PutSpecialChar(tm + TM_OFFSET(6, 12), TEXT_COLOR_SYSTEM_GOLD, TEXT_SPECIAL_EXP_E);
+	PutNumberOrBlank(tm + TM_OFFSET(8, 12), TEXT_COLOR_SYSTEM_BLUE, unit->exp);
 
-	PutTwoSpecialChar(tm + TM_OFFSET(12, 14), TEXT_COLOR_SYSTEM_GOLD,
+	PutTwoSpecialChar(tm + TM_OFFSET(2, 14), TEXT_COLOR_SYSTEM_GOLD,
 		TEXT_SPECIAL_HP_A, TEXT_SPECIAL_HP_B);
-	PutNumberOrBlank(tm + TM_OFFSET(15, 14), TEXT_COLOR_SYSTEM_BLUE, GetUnitCurrentHp(unit));
-	PutSpecialChar(tm + TM_OFFSET(16, 14), TEXT_COLOR_SYSTEM_GOLD, TEXT_SPECIAL_SLASH);
-	PutNumberOrBlank(tm + TM_OFFSET(18, 14), TEXT_COLOR_SYSTEM_BLUE, GetUnitMaxHp(unit));
+	PutNumberOrBlank(tm + TM_OFFSET(5, 14), TEXT_COLOR_SYSTEM_BLUE, GetUnitCurrentHp(unit));
+	PutSpecialChar(tm + TM_OFFSET(6, 14), TEXT_COLOR_SYSTEM_GOLD, TEXT_SPECIAL_SLASH);
+	PutNumberOrBlank(tm + TM_OFFSET(8, 14), TEXT_COLOR_SYSTEM_BLUE, GetUnitMaxHp(unit));
 
 	/*
-	 * Name and class are left aligned in the left column, level/exp and hp sit
-	 * to their right. PutText() writes the whole slot, so each needs its own
-	 * tilemap base; both start at x=2 like the Con/Aid labels below them.
+	 * MP is the placeholder for the mana stat: there is no data source yet, so
+	 * the line takes the same --/-- shape HP falls back to. Replace the two
+	 * PutNumberOrBlank() calls with the current/max getters once they exist.
+	 * The 2-tile label slot keeps "MP" in the same columns as the LV/HP logos.
+	 */
+	PutDrawText(&gMssSt.texts[MSS_TEXT_DUAL_MP_LBL],
+		tm + TM_OFFSET(2, 16), TEXT_COLOR_SYSTEM_GOLD, 0, 0, "MP");
+
+	PutNumberOrBlank(tm + TM_OFFSET(5, 16), TEXT_COLOR_SYSTEM_BLUE, 0xFF);
+	PutSpecialChar(tm + TM_OFFSET(6, 16), TEXT_COLOR_SYSTEM_GOLD, TEXT_SPECIAL_SLASH);
+	PutNumberOrBlank(tm + TM_OFFSET(8, 16), TEXT_COLOR_SYSTEM_BLUE, 0xFF);
+
+	/*
+	 * Name and class are centred inside their own 10-tile region, x=9..18.
+	 * PutText() writes the whole slot, so the slot base is the left edge of
+	 * that region and the centring is a pixel offset within it.
 	 */
 	str = DecodeMsg(unit->pinfo->msg_name);
 	PutDrawText(&gMssSt.texts[MSS_TEXT_DUAL_NAME],
-		tm + TM_OFFSET(2, 12), TEXT_COLOR_SYSTEM_WHITE, 0, 0, str);
+		tm + TM_OFFSET(9, 12), TEXT_COLOR_SYSTEM_WHITE,
+		GetStringTextCenteredPos(8 * 10, str), 0, str);
 
 	str = DecodeMsg(unit->jinfo->msg_name);
 	PutDrawText(&gMssSt.texts[MSS_TEXT_DUAL_JNAME],
-		tm + TM_OFFSET(2, 14), TEXT_COLOR_SYSTEM_WHITE, 0, 0, str);
-
-	/* footer: con / aid */
-	PutStatScreenText(textinfo_dual_footer);
-
-	PutNumberOrBlank(tm + TM_OFFSET(7, 16), TEXT_COLOR_SYSTEM_BLUE, GetUnitCon(unit));
-	PutNumberOrBlank(tm + TM_OFFSET(15, 16), TEXT_COLOR_SYSTEM_BLUE, GetUnitAid(unit));
+		tm + TM_OFFSET(9, 14), TEXT_COLOR_SYSTEM_WHITE,
+		GetStringTextCenteredPos(8 * 10, str), 0, str);
 }
 
 /*

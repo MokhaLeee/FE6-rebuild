@@ -190,10 +190,9 @@ static const struct TextInitInfo mss_text_init_info_dual[] = {
 	{ &gMssSt.texts[MSS_TEXT_DUAL_AFFIN_LBL], 6 },
 	{ &gMssSt.texts[MSS_TEXT_DUAL_AFFIN], 4 },
 	{ &gMssSt.texts[MSS_TEXT_DUAL_SUP_LBL], 4 },
-	{ &gMssSt.texts[MSS_TEXT_DUAL_CON_LBL], 4 },
-	{ &gMssSt.texts[MSS_TEXT_DUAL_AID_LBL], 4 },
+	{ &gMssSt.texts[MSS_TEXT_DUAL_MP_LBL], 2 },
 
-	{ &gMssSt.texts[MSS_TEXT_PAD], MSS_TEXT_PAGE_SLOTS - (26 + 53) },
+	{ &gMssSt.texts[MSS_TEXT_PAD], MSS_TEXT_PAGE_SLOTS - (26 + 47) },
 
 	{}
 };
