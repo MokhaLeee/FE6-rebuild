@@ -21,4 +21,9 @@
  */
 GAMEINFO_DATA const u8 gWeaponHpCostList[0x100] = {
 	[IID_DEVILAXE] = 20,
+	/* Test entry for the floating number: enable it to make every iron
+	 * sword hit cost 5 HP. */
+#if 0
+	[IID_IRONSWORD] = 5,
+#endif
 };
