@@ -231,8 +231,9 @@ bool TryBattleHpCost(struct BattleUnit *bu, int hp_cost);
 bool AddBattleHpCost(struct BattleUnit *bu, int round, int hp_cost);
 
 /* HP paid per hit when attacking with a listed weapon, indexed by iid.
- * 0 means the weapon is free. */
-extern u8 const gWeaponHpCostList[0x100];
+ * 0 means the weapon is free.  The table itself lives in the user data area,
+ * so read it through the reloc cell and never take the table's address. */
+extern u8 const *const gpWeaponHpCostList;
 
 /* Charge the attacker's weapon HP cost for the current hit, if any. */
 void BattleHit_CalcWeaponHpCost(struct BattleUnit *attacker);

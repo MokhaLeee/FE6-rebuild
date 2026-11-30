@@ -12,10 +12,13 @@
  * clamps the cost to "current HP - 1" at payment time, so it can never kill
  * the wielder.
  *
+ * The table lives in the user data area (`GAMEINFO_DATA`) and is reached
+ * through the gpWeaponHpCostList cell in src/reloc/Reloc.S, so it can be
+ * moved or resized without touching the kernel code.
+ *
  * Devil Axe is the demo entry, matching the fe8u cskillsys WeaponHpCostConfig;
  * retune the numbers or move the cost to another weapon here.
  */
-const u8 gWeaponHpCostList[0x100] = {
+GAMEINFO_DATA const u8 gWeaponHpCostList[0x100] = {
 	[IID_DEVILAXE] = 20,
-	[IID_IRONSWORD] = 5,
 };

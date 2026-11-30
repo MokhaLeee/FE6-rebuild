@@ -604,7 +604,7 @@ proc 脚本插在 `C07Handler_Init` 之后、`C07Handler_EkrSkill` 之前：
 | --- | --- |
 | `include/battle.h` | `BattleHitExpa::hp_cost`；`TryBattleHpCost()` / `AddBattleHpCost()` / `BattleHit_CalcWeaponHpCost()` / `CanUnitPayWeaponHpCost()` / `GetBattleUnitWeaponHpCost()` 原型；`gWeaponHpCostList[]` 声明 |
 | `src/Core/BattleSys/HpCost.c`（新） | `TryBattleHpCost()` / `AddBattleHpCost()` / `BattleHit_CalcWeaponHpCost()` / `CanUnitPayWeaponHpCost()` / `GetBattleUnitWeaponHpCost()`（gaiden 槽返回 0） |
-| `src/Core/BattleSys/hp-cost-data.c`（新） | `gWeaponHpCostList[0x100]`：iid → 每命中 HP（示例：Devil Axe = 20） |
+| `gameinfo/battlesys/hp-cost-data.c`（新，用户区） | `gWeaponHpCostList[0x100]`：iid → 每命中 HP（示例：Devil Axe = 20）；经 `src/reloc/Reloc.S` 的 `gpWeaponHpCostList` 单元格访问 |
 | `src/Core/BattleSys/BattleHit.c` | `BattleGenerateHit()` 在伤害判定前调用 `BattleHit_CalcWeaponHpCost()` |
 | `src/Core/BattleSys/BattleOrder.c` | `CheckCanContinueAttack()` 增加武器 HP 门槛（付不起就停轮；gaiden 槽走 MP，不参与） |
 | `src/Common/menu/mapmenu.c` | 攻击命令与武器条目按 `CanUnitPayWeaponHpCost()` 隐藏 |
@@ -634,7 +634,8 @@ proc 脚本插在 `C07Handler_Init` 之后、`C07Handler_EkrSkill` 之前：
 
 ### 10.1 配置
 
-`src/Core/BattleSys/hp-cost-data.c`：
+`gameinfo/battlesys/hp-cost-data.c`（`GAMEINFO_DATA`，用户区；内核经
+`src/reloc/Reloc.S` 的 `gpWeaponHpCostList` 单元格访问）：
 
 ```c
 const u8 gWeaponHpCostList[0x100] = {

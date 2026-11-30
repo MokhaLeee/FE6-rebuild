@@ -10,7 +10,7 @@
  * rolled, and the amount is recorded per hit in gBattleHitExpa[] so that the
  * banim can drop the HP bar by the cost ahead of the hit's own damage.
  *
- * The consumer is a weapon HP cost: weapons listed in gWeaponHpCostList[]
+ * The consumer is a weapon HP cost: weapons listed in gpWeaponHpCostList[]
  * charge their wielder HP on every hit (see BattleHit_CalcWeaponHpCost()).
  * CheckCanContinueAttack() and the attack menu refuse a hit the wielder cannot
  * pay for without dying.  The generic AddBattleHpCost() stays public, so a
@@ -29,7 +29,7 @@ bool TryBattleHpCost(struct BattleUnit *bu, int hp_cost)
 
 bool CanUnitPayWeaponHpCost(struct Unit *unit, int item)
 {
-	int cost = gWeaponHpCostList[GetItemIid(item)];
+	int cost = gpWeaponHpCostList[GetItemIid(item)];
 
 	/* Paying the whole pool would kill the wielder. */
 	return cost < unit->hp;
@@ -40,14 +40,14 @@ bool CanUnitPayWeaponHpCost(struct Unit *unit, int item)
  *
  * The slot decides which resource a hit spends: a gaiden book is paid in MP
  * (see BattleGenerateHit()), so it never has an HP cost even when the same
- * iid is listed in gWeaponHpCostList[]; only an inventory weapon pays HP.
+ * iid is listed in gpWeaponHpCostList[]; only an inventory weapon pays HP.
  */
 int GetBattleUnitWeaponHpCost(struct BattleUnit *bu)
 {
 	if (!bu->weapon || IsGaidenMagicSlot(bu->weapon_inventory_slot))
 		return 0;
 
-	return gWeaponHpCostList[GetItemIid(bu->weapon)];
+	return gpWeaponHpCostList[GetItemIid(bu->weapon)];
 }
 
 bool AddBattleHpCost(struct BattleUnit *bu, int round, int hp_cost)
