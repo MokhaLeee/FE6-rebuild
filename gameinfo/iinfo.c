@@ -19,7 +19,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x11,
 		.cost_per_use = 10,
 		.required_wexp = WEXP_E,
-		.icon = ICON_ITEM_00,
+		.icon = ICON_ITEM_IRONSWORD,
 	},
 
 	[IID_IRONBLADE] = {
@@ -35,7 +35,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x11,
 		.cost_per_use = 28,
 		.required_wexp = WEXP_D,
-		.icon = ICON_ITEM_01,
+		.icon = ICON_ITEM_IRONBLADE,
 	},
 
 	[IID_STEELSWORD] = {
@@ -51,7 +51,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x11,
 		.cost_per_use = 20,
 		.required_wexp = WEXP_D,
-		.icon = ICON_ITEM_02,
+		.icon = ICON_ITEM_STEELSWORD,
 	},
 
 	[IID_SILVERSWORD] = {
@@ -67,7 +67,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x11,
 		.cost_per_use = 75,
 		.required_wexp = WEXP_A,
-		.icon = ICON_ITEM_03,
+		.icon = ICON_ITEM_SILVERSWORD,
 	},
 
 	[IID_SLIMSWORD] = {
@@ -84,7 +84,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x11,
 		.cost_per_use = 16,
 		.required_wexp = WEXP_E,
-		.icon = ICON_ITEM_04,
+		.icon = ICON_ITEM_SLIMSWORD,
 	},
 
 	[IID_POISONSWORD] = {
@@ -99,7 +99,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.weight = 6,
 		.encoded_range = 0x11,
 		.required_wexp = WEXP_D,
-		.icon = ICON_ITEM_05,
+		.icon = ICON_ITEM_POISONSWORD,
 		.weapon_effect = WEAPON_EFFECT_POISON,
 	},
 
@@ -116,7 +116,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x11,
 		.cost_per_use = 100,
 		.required_wexp = WEXP_B,
-		.icon = ICON_ITEM_06,
+		.icon = ICON_ITEM_BRAVESWORD,
 	},
 
 	[IID_LIGHTBRAND] = {
@@ -132,7 +132,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x12,
 		.cost_per_use = 50,
 		.required_wexp = WEXP_C,
-		.icon = ICON_ITEM_07,
+		.icon = ICON_ITEM_LIGHTBRAND,
 	},
 
 	[IID_DURANDAL] = {
@@ -149,7 +149,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.weight = 12,
 		.encoded_range = 0x11,
 		.required_wexp = WEXP_S,
-		.icon = ICON_ITEM_08,
+		.icon = ICON_ITEM_DURANDAL,
 	},
 
 	[IID_ARMORSLAYER] = {
@@ -166,7 +166,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x11,
 		.cost_per_use = 70,
 		.required_wexp = WEXP_D,
-		.icon = ICON_ITEM_09,
+		.icon = ICON_ITEM_ARMORSLAYER,
 	},
 
 	[IID_RAPIER] = {
@@ -184,7 +184,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x11,
 		.cost_per_use = 80,
 		.required_wexp = WEXP_E,
-		.icon = ICON_ITEM_0A,
+		.icon = ICON_ITEM_RAPIER,
 	},
 
 	[IID_KILLINGEDGE] = {
@@ -201,7 +201,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x11,
 		.cost_per_use = 65,
 		.required_wexp = WEXP_C,
-		.icon = ICON_ITEM_0B,
+		.icon = ICON_ITEM_KILLINGEDGE,
 	},
 
 	[IID_LANCEREAVER] = {
@@ -218,7 +218,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x11,
 		.cost_per_use = 120,
 		.required_wexp = WEXP_C,
-		.icon = ICON_ITEM_0C,
+		.icon = ICON_ITEM_LANCEREAVER,
 	},
 
 	[IID_WODAO] = {
@@ -235,7 +235,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x11,
 		.cost_per_use = 60,
 		.required_wexp = WEXP_D,
-		.icon = ICON_ITEM_0D,
+		.icon = ICON_ITEM_WODAO,
 	},
 
 	[IID_BINDINGBLADE] = {
@@ -252,7 +252,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.weight = 8,
 		.crit = 10,
 		.encoded_range = 0x12,
-		.icon = ICON_ITEM_0E,
+		.icon = ICON_ITEM_BINDINGBLADE,
 		.item_effect = ITEM_EFFECT_01,
 	},
 
@@ -269,7 +269,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x11,
 		.cost_per_use = 8,
 		.required_wexp = WEXP_E,
-		.icon = ICON_ITEM_0F,
+		.icon = ICON_ITEM_IRONLANCE,
 	},
 
 	[IID_STEELLANCE] = {
@@ -285,7 +285,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x11,
 		.cost_per_use = 16,
 		.required_wexp = WEXP_D,
-		.icon = ICON_ITEM_10,
+		.icon = ICON_ITEM_STEELLANCE,
 	},
 
 	[IID_SILVERLANCE] = {
@@ -301,7 +301,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x11,
 		.cost_per_use = 60,
 		.required_wexp = WEXP_A,
-		.icon = ICON_ITEM_11,
+		.icon = ICON_ITEM_SILVERLANCE,
 	},
 
 	[IID_SLIMLANCE] = {
@@ -318,7 +318,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x11,
 		.cost_per_use = 15,
 		.required_wexp = WEXP_E,
-		.icon = ICON_ITEM_12,
+		.icon = ICON_ITEM_SLIMLANCE,
 	},
 
 	[IID_POISONLANCE] = {
@@ -333,7 +333,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.weight = 8,
 		.encoded_range = 0x11,
 		.required_wexp = WEXP_E,
-		.icon = ICON_ITEM_13,
+		.icon = ICON_ITEM_POISONLANCE,
 		.weapon_effect = WEAPON_EFFECT_POISON,
 	},
 
@@ -350,7 +350,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x11,
 		.cost_per_use = 80,
 		.required_wexp = WEXP_B,
-		.icon = ICON_ITEM_14,
+		.icon = ICON_ITEM_BRAVELANCE,
 	},
 
 	[IID_JAVELIN] = {
@@ -366,7 +366,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x12,
 		.cost_per_use = 20,
 		.required_wexp = WEXP_E,
-		.icon = ICON_ITEM_15,
+		.icon = ICON_ITEM_JAVELIN,
 	},
 
 	[IID_MALTET] = {
@@ -383,7 +383,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.weight = 11,
 		.encoded_range = 0x11,
 		.required_wexp = WEXP_S,
-		.icon = ICON_ITEM_16,
+		.icon = ICON_ITEM_MALTET,
 	},
 
 	[IID_HORSESLAYER] = {
@@ -400,7 +400,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x11,
 		.cost_per_use = 65,
 		.required_wexp = WEXP_D,
-		.icon = ICON_ITEM_17,
+		.icon = ICON_ITEM_HORSESLAYER,
 	},
 
 	[IID_KILLERLANCE] = {
@@ -417,7 +417,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x11,
 		.cost_per_use = 60,
 		.required_wexp = WEXP_C,
-		.icon = ICON_ITEM_18,
+		.icon = ICON_ITEM_KILLERLANCE,
 	},
 
 	[IID_AXEREAVER] = {
@@ -434,7 +434,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x11,
 		.cost_per_use = 130,
 		.required_wexp = WEXP_C,
-		.icon = ICON_ITEM_19,
+		.icon = ICON_ITEM_AXEREAVER,
 	},
 
 	[IID_IRONAXE] = {
@@ -450,7 +450,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x11,
 		.cost_per_use = 6,
 		.required_wexp = WEXP_E,
-		.icon = ICON_ITEM_1A,
+		.icon = ICON_ITEM_IRONAXE,
 	},
 
 	[IID_STEELAXE] = {
@@ -466,7 +466,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x11,
 		.cost_per_use = 12,
 		.required_wexp = WEXP_E,
-		.icon = ICON_ITEM_1B,
+		.icon = ICON_ITEM_STEELAXE,
 	},
 
 	[IID_SILVERAXE] = {
@@ -482,7 +482,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x11,
 		.cost_per_use = 50,
 		.required_wexp = WEXP_A,
-		.icon = ICON_ITEM_1C,
+		.icon = ICON_ITEM_SILVERAXE,
 	},
 
 	[IID_POISONAXE] = {
@@ -497,7 +497,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.weight = 10,
 		.encoded_range = 0x11,
 		.required_wexp = WEXP_D,
-		.icon = ICON_ITEM_1D,
+		.icon = ICON_ITEM_POISONAXE,
 		.weapon_effect = WEAPON_EFFECT_POISON,
 	},
 
@@ -514,7 +514,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x11,
 		.cost_per_use = 75,
 		.required_wexp = WEXP_B,
-		.icon = ICON_ITEM_1E,
+		.icon = ICON_ITEM_BRAVEAXE,
 	},
 
 	[IID_HANDAXE] = {
@@ -530,7 +530,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x12,
 		.cost_per_use = 15,
 		.required_wexp = WEXP_E,
-		.icon = ICON_ITEM_1F,
+		.icon = ICON_ITEM_HANDAXE,
 	},
 
 	[IID_ARMADS] = {
@@ -547,7 +547,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.weight = 13,
 		.encoded_range = 0x11,
 		.required_wexp = WEXP_S,
-		.icon = ICON_ITEM_20,
+		.icon = ICON_ITEM_ARMADS,
 	},
 
 	[IID_HAMMER] = {
@@ -564,7 +564,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x11,
 		.cost_per_use = 40,
 		.required_wexp = WEXP_D,
-		.icon = ICON_ITEM_21,
+		.icon = ICON_ITEM_HAMMER,
 	},
 
 	[IID_KILLERAXE] = {
@@ -581,7 +581,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x11,
 		.cost_per_use = 50,
 		.required_wexp = WEXP_C,
-		.icon = ICON_ITEM_22,
+		.icon = ICON_ITEM_KILLERAXE,
 	},
 
 	[IID_SWORDREAVER] = {
@@ -598,7 +598,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x11,
 		.cost_per_use = 140,
 		.required_wexp = WEXP_C,
-		.icon = ICON_ITEM_23,
+		.icon = ICON_ITEM_SWORDREAVER,
 	},
 
 	[IID_DEVILAXE] = {
@@ -614,7 +614,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x11,
 		.cost_per_use = 45,
 		.required_wexp = WEXP_E,
-		.icon = ICON_ITEM_24,
+		.icon = ICON_ITEM_DEVILAXE,
 		.weapon_effect = WEAPON_EFFECT_DEVIL,
 	},
 
@@ -632,7 +632,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x11,
 		.cost_per_use = 45,
 		.required_wexp = WEXP_D,
-		.icon = ICON_ITEM_25,
+		.icon = ICON_ITEM_HALBERD,
 	},
 
 	[IID_IRONBOW] = {
@@ -649,7 +649,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x12,
 		.cost_per_use = 12,
 		.required_wexp = WEXP_E,
-		.icon = ICON_ITEM_26,
+		.icon = ICON_ITEM_IRONBOW,
 	},
 
 	[IID_STEELBOW] = {
@@ -666,7 +666,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x22,
 		.cost_per_use = 24,
 		.required_wexp = WEXP_D,
-		.icon = ICON_ITEM_27,
+		.icon = ICON_ITEM_STEELBOW,
 	},
 
 	[IID_SILVERBOW] = {
@@ -683,7 +683,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x22,
 		.cost_per_use = 80,
 		.required_wexp = WEXP_A,
-		.icon = ICON_ITEM_28,
+		.icon = ICON_ITEM_SILVERBOW,
 	},
 
 	[IID_POISONBOW] = {
@@ -699,7 +699,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.weight = 5,
 		.encoded_range = 0x22,
 		.required_wexp = WEXP_D,
-		.icon = ICON_ITEM_29,
+		.icon = ICON_ITEM_POISONBOW,
 	},
 
 	[IID_KILLERBOW] = {
@@ -717,7 +717,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x22,
 		.cost_per_use = 70,
 		.required_wexp = WEXP_C,
-		.icon = ICON_ITEM_2A,
+		.icon = ICON_ITEM_KILLERBOW,
 	},
 
 	[IID_BRAVEBOW] = {
@@ -734,7 +734,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x22,
 		.cost_per_use = 120,
 		.required_wexp = WEXP_B,
-		.icon = ICON_ITEM_2B,
+		.icon = ICON_ITEM_BRAVEBOW,
 	},
 
 	[IID_SHORTBOW] = {
@@ -752,7 +752,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x22,
 		.cost_per_use = 80,
 		.required_wexp = WEXP_D,
-		.icon = ICON_ITEM_8D,
+		.icon = ICON_ITEM_SHORTBOW,
 	},
 
 	[IID_LONGBOW] = {
@@ -769,7 +769,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x23,
 		.cost_per_use = 100,
 		.required_wexp = WEXP_D,
-		.icon = ICON_ITEM_2C,
+		.icon = ICON_ITEM_LONGBOW,
 	},
 
 	[IID_MULAGIR] = {
@@ -786,7 +786,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.weight = 9,
 		.encoded_range = 0x22,
 		.required_wexp = WEXP_S,
-		.icon = ICON_ITEM_2D,
+		.icon = ICON_ITEM_MULAGIR,
 	},
 
 	[IID_BALLISTA] = {
@@ -802,7 +802,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.weight = 20,
 		.encoded_range = 0x3A,
 		.required_wexp = WEXP_E,
-		.icon = ICON_ITEM_2E,
+		.icon = ICON_ITEM_BALLISTA,
 	},
 
 	[IID_LONGBALLISTA] = {
@@ -818,7 +818,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.weight = 20,
 		.encoded_range = 0x3F,
 		.required_wexp = WEXP_E,
-		.icon = ICON_ITEM_2F,
+		.icon = ICON_ITEM_LONGBALLISTA,
 	},
 
 	[IID_KILLERBALLISTA] = {
@@ -835,7 +835,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.crit = 10,
 		.encoded_range = 0x3A,
 		.required_wexp = WEXP_E,
-		.icon = ICON_ITEM_30,
+		.icon = ICON_ITEM_KILLERBALLISTA,
 	},
 
 	[IID_FIRE] = {
@@ -851,7 +851,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x12,
 		.cost_per_use = 14,
 		.required_wexp = WEXP_E,
-		.icon = ICON_ITEM_31,
+		.icon = ICON_ITEM_FIRE,
 	},
 
 	[IID_THUNDER] = {
@@ -868,7 +868,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x12,
 		.cost_per_use = 20,
 		.required_wexp = WEXP_D,
-		.icon = ICON_ITEM_32,
+		.icon = ICON_ITEM_THUNDER,
 	},
 
 	[IID_FIMBULVETR] = {
@@ -884,7 +884,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x12,
 		.cost_per_use = 260,
 		.required_wexp = WEXP_A,
-		.icon = ICON_ITEM_33,
+		.icon = ICON_ITEM_FIMBULVETR,
 	},
 
 	[IID_ELFIRE] = {
@@ -900,7 +900,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x12,
 		.cost_per_use = 40,
 		.required_wexp = WEXP_C,
-		.icon = ICON_ITEM_34,
+		.icon = ICON_ITEM_ELFIRE,
 	},
 
 	[IID_AIRCALIBUR] = {
@@ -917,7 +917,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x12,
 		.cost_per_use = 55,
 		.required_wexp = WEXP_B,
-		.icon = ICON_ITEM_35,
+		.icon = ICON_ITEM_AIRCALIBUR,
 	},
 
 	[IID_FENRIR] = {
@@ -933,7 +933,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x12,
 		.cost_per_use = 600,
 		.required_wexp = WEXP_A,
-		.icon = ICON_ITEM_36,
+		.icon = ICON_ITEM_FENRIR,
 	},
 
 	[IID_BOLTING] = {
@@ -949,7 +949,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x3A,
 		.cost_per_use = 600,
 		.required_wexp = WEXP_A,
-		.icon = ICON_ITEM_37,
+		.icon = ICON_ITEM_BOLTING,
 	},
 
 	[IID_FORBLAZE] = {
@@ -967,7 +967,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.crit = 5,
 		.encoded_range = 0x12,
 		.required_wexp = WEXP_S,
-		.icon = ICON_ITEM_38,
+		.icon = ICON_ITEM_FORBLAZE,
 	},
 
 	[IID_LIGHTNING] = {
@@ -983,7 +983,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x12,
 		.cost_per_use = 18,
 		.required_wexp = WEXP_E,
-		.icon = ICON_ITEM_39,
+		.icon = ICON_ITEM_LIGHTNING,
 	},
 
 	[IID_DIVINE] = {
@@ -999,7 +999,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x12,
 		.cost_per_use = 50,
 		.required_wexp = WEXP_C,
-		.icon = ICON_ITEM_3A,
+		.icon = ICON_ITEM_DIVINE,
 	},
 
 	[IID_PURGE] = {
@@ -1015,7 +1015,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x3A,
 		.cost_per_use = 700,
 		.required_wexp = WEXP_A,
-		.icon = ICON_ITEM_3B,
+		.icon = ICON_ITEM_PURGE,
 	},
 
 	[IID_AUREOLA] = {
@@ -1033,7 +1033,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.crit = 5,
 		.encoded_range = 0x12,
 		.required_wexp = WEXP_S,
-		.icon = ICON_ITEM_3C,
+		.icon = ICON_ITEM_AUREOLA,
 	},
 
 	[IID_FLUX] = {
@@ -1049,7 +1049,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x12,
 		.cost_per_use = 26,
 		.required_wexp = WEXP_D,
-		.icon = ICON_ITEM_3D,
+		.icon = ICON_ITEM_FLUX,
 	},
 
 	[IID_NOSFERATU] = {
@@ -1065,7 +1065,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x12,
 		.cost_per_use = 150,
 		.required_wexp = WEXP_C,
-		.icon = ICON_ITEM_3E,
+		.icon = ICON_ITEM_NOSFERATU,
 		.weapon_effect = WEAPON_EFFECT_NOSFERATU,
 	},
 
@@ -1082,7 +1082,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x3A,
 		.cost_per_use = 800,
 		.required_wexp = WEXP_B,
-		.icon = ICON_ITEM_3F,
+		.icon = ICON_ITEM_ECLIPSE,
 		.weapon_effect = WEAPON_EFFECT_ECLIPSE,
 	},
 
@@ -1101,7 +1101,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.crit = 5,
 		.encoded_range = 0x12,
 		.required_wexp = WEXP_S,
-		.icon = ICON_ITEM_40,
+		.icon = ICON_ITEM_APOCALYPSE,
 	},
 
 	[IID_HEALSTAFF] = {
@@ -1117,7 +1117,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x11,
 		.cost_per_use = 20,
 		.required_wexp = WEXP_E,
-		.icon = ICON_ITEM_41,
+		.icon = ICON_ITEM_HEALSTAFF,
 		.item_effect = ITEM_EFFECT_02,
 	},
 
@@ -1134,7 +1134,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x11,
 		.cost_per_use = 50,
 		.required_wexp = WEXP_D,
-		.icon = ICON_ITEM_42,
+		.icon = ICON_ITEM_MENDSTAFF,
 		.item_effect = ITEM_EFFECT_03,
 	},
 
@@ -1151,7 +1151,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x11,
 		.cost_per_use = 150,
 		.required_wexp = WEXP_C,
-		.icon = ICON_ITEM_43,
+		.icon = ICON_ITEM_RECOVERSTAFF,
 		.item_effect = ITEM_EFFECT_04,
 	},
 
@@ -1168,7 +1168,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x10,
 		.cost_per_use = 250,
 		.required_wexp = WEXP_B,
-		.icon = ICON_ITEM_44,
+		.icon = ICON_ITEM_PHYSICSTAFF,
 		.item_effect = ITEM_EFFECT_05,
 	},
 
@@ -1185,7 +1185,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x10,
 		.cost_per_use = 1000,
 		.required_wexp = WEXP_A,
-		.icon = ICON_ITEM_45,
+		.icon = ICON_ITEM_FORTIFYSTAFF,
 		.item_effect = ITEM_EFFECT_06,
 	},
 
@@ -1202,7 +1202,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x11,
 		.cost_per_use = 1500,
 		.required_wexp = WEXP_A,
-		.icon = ICON_ITEM_46,
+		.icon = ICON_ITEM_WARPSTAFF,
 		.item_effect = ITEM_EFFECT_07,
 	},
 
@@ -1219,7 +1219,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x10,
 		.cost_per_use = 600,
 		.required_wexp = WEXP_B,
-		.icon = ICON_ITEM_47,
+		.icon = ICON_ITEM_RESCUESTAFF,
 		.item_effect = ITEM_EFFECT_08,
 	},
 
@@ -1236,7 +1236,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x11,
 		.cost_per_use = 200,
 		.required_wexp = WEXP_C,
-		.icon = ICON_ITEM_48,
+		.icon = ICON_ITEM_RESTORESTAFF,
 		.item_effect = ITEM_EFFECT_09,
 	},
 
@@ -1253,7 +1253,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x10,
 		.cost_per_use = 400,
 		.required_wexp = WEXP_B,
-		.icon = ICON_ITEM_49,
+		.icon = ICON_ITEM_SILENCESTAFF,
 		.item_effect = ITEM_EFFECT_0A,
 	},
 
@@ -1270,7 +1270,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x10,
 		.cost_per_use = 500,
 		.required_wexp = WEXP_B,
-		.icon = ICON_ITEM_4A,
+		.icon = ICON_ITEM_SLEEPSTAFF,
 		.item_effect = ITEM_EFFECT_0B,
 	},
 
@@ -1287,7 +1287,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x11,
 		.cost_per_use = 100,
 		.required_wexp = WEXP_D,
-		.icon = ICON_ITEM_4B,
+		.icon = ICON_ITEM_TORCHSTAFF,
 		.item_effect = ITEM_EFFECT_0C,
 	},
 
@@ -1304,7 +1304,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x11,
 		.cost_per_use = 600,
 		.required_wexp = WEXP_C,
-		.icon = ICON_ITEM_4C,
+		.icon = ICON_ITEM_HAMMERNESTAFF,
 		.item_effect = ITEM_EFFECT_0D,
 	},
 
@@ -1321,7 +1321,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x10,
 		.cost_per_use = 400,
 		.required_wexp = WEXP_C,
-		.icon = ICON_ITEM_4D,
+		.icon = ICON_ITEM_WATCHSTAFF,
 		.item_effect = ITEM_EFFECT_0E,
 	},
 
@@ -1338,7 +1338,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x10,
 		.cost_per_use = 600,
 		.required_wexp = WEXP_B,
-		.icon = ICON_ITEM_4E,
+		.icon = ICON_ITEM_BERSERKSTAFF,
 		.item_effect = ITEM_EFFECT_0F,
 	},
 
@@ -1355,7 +1355,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x12,
 		.cost_per_use = 400,
 		.required_wexp = WEXP_D,
-		.icon = ICON_ITEM_4F,
+		.icon = ICON_ITEM_UNLOCKSTAFF,
 		.item_effect = ITEM_EFFECT_10,
 	},
 
@@ -1372,7 +1372,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x11,
 		.cost_per_use = 150,
 		.required_wexp = WEXP_C,
-		.icon = ICON_ITEM_50,
+		.icon = ICON_ITEM_BARRIERSTAFF,
 		.item_effect = ITEM_EFFECT_11,
 	},
 
@@ -1388,7 +1388,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.hit = 100,
 		.crit = 5,
 		.encoded_range = 0x11,
-		.icon = ICON_ITEM_51,
+		.icon = ICON_ITEM_FIRESTONE,
 	},
 
 	[IID_DIVINESTONE] = {
@@ -1405,7 +1405,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.hit = 100,
 		.crit = 15,
 		.encoded_range = 0x11,
-		.icon = ICON_ITEM_52,
+		.icon = ICON_ITEM_DIVINESTONE,
 	},
 
 	[IID_DEMONSTONE] = {
@@ -1420,7 +1420,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.hit = 100,
 		.crit = 10,
 		.encoded_range = 0x11,
-		.icon = ICON_ITEM_53,
+		.icon = ICON_ITEM_DEMONSTONE,
 	},
 
 	[IID_SECRETBOOK] = {
@@ -1434,7 +1434,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.uses = 1,
 		.encoded_range = 0x11,
 		.cost_per_use = 8000,
-		.icon = ICON_ITEM_54,
+		.icon = ICON_ITEM_SECRETBOOK,
 		.item_effect = ITEM_EFFECT_12,
 	},
 
@@ -1449,7 +1449,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.uses = 1,
 		.encoded_range = 0x11,
 		.cost_per_use = 8000,
-		.icon = ICON_ITEM_55,
+		.icon = ICON_ITEM_GODDESSICON,
 		.item_effect = ITEM_EFFECT_13,
 	},
 
@@ -1464,7 +1464,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.uses = 1,
 		.encoded_range = 0x11,
 		.cost_per_use = 8000,
-		.icon = ICON_ITEM_56,
+		.icon = ICON_ITEM_SERAPHROBE,
 		.item_effect = ITEM_EFFECT_14,
 	},
 
@@ -1479,7 +1479,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.uses = 1,
 		.encoded_range = 0x11,
 		.cost_per_use = 8000,
-		.icon = ICON_ITEM_57,
+		.icon = ICON_ITEM_DRACOSHIELD,
 		.item_effect = ITEM_EFFECT_15,
 	},
 
@@ -1494,7 +1494,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.uses = 1,
 		.encoded_range = 0x11,
 		.cost_per_use = 8000,
-		.icon = ICON_ITEM_58,
+		.icon = ICON_ITEM_ENERGYRING,
 		.item_effect = ITEM_EFFECT_16,
 	},
 
@@ -1509,7 +1509,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.uses = 1,
 		.encoded_range = 0x11,
 		.cost_per_use = 8000,
-		.icon = ICON_ITEM_59,
+		.icon = ICON_ITEM_SPEEDWING,
 		.item_effect = ITEM_EFFECT_17,
 	},
 
@@ -1524,7 +1524,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.uses = 1,
 		.encoded_range = 0x11,
 		.cost_per_use = 8000,
-		.icon = ICON_ITEM_5A,
+		.icon = ICON_ITEM_TALISMAN,
 		.item_effect = ITEM_EFFECT_18,
 	},
 
@@ -1539,7 +1539,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.uses = 1,
 		.encoded_range = 0x11,
 		.cost_per_use = 8000,
-		.icon = ICON_ITEM_5B,
+		.icon = ICON_ITEM_BOOTS,
 		.item_effect = ITEM_EFFECT_19,
 	},
 
@@ -1554,7 +1554,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.uses = 1,
 		.encoded_range = 0x11,
 		.cost_per_use = 8000,
-		.icon = ICON_ITEM_5C,
+		.icon = ICON_ITEM_BODYRING,
 		.item_effect = ITEM_EFFECT_1A,
 	},
 
@@ -1568,7 +1568,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.uses = 1,
 		.encoded_range = 0x11,
 		.cost_per_use = 10000,
-		.icon = ICON_ITEM_5D,
+		.icon = ICON_ITEM_HEROCREST,
 		.item_effect = ITEM_EFFECT_1B,
 	},
 
@@ -1582,7 +1582,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.uses = 1,
 		.encoded_range = 0x11,
 		.cost_per_use = 10000,
-		.icon = ICON_ITEM_5E,
+		.icon = ICON_ITEM_KNIGHTCREST,
 		.item_effect = ITEM_EFFECT_1C,
 	},
 
@@ -1596,7 +1596,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.uses = 1,
 		.encoded_range = 0x11,
 		.cost_per_use = 10000,
-		.icon = ICON_ITEM_5F,
+		.icon = ICON_ITEM_ORIONSBOLT,
 		.item_effect = ITEM_EFFECT_1D,
 	},
 
@@ -1610,7 +1610,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.uses = 1,
 		.encoded_range = 0x11,
 		.cost_per_use = 10000,
-		.icon = ICON_ITEM_60,
+		.icon = ICON_ITEM_ELYSIANWHIP,
 		.item_effect = ITEM_EFFECT_1E,
 	},
 
@@ -1624,7 +1624,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.uses = 1,
 		.encoded_range = 0x11,
 		.cost_per_use = 10000,
-		.icon = ICON_ITEM_61,
+		.icon = ICON_ITEM_GUIDINGRING,
 		.item_effect = ITEM_EFFECT_1F,
 	},
 
@@ -1638,7 +1638,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.uses = 5,
 		.encoded_range = 0x11,
 		.cost_per_use = 300,
-		.icon = ICON_ITEM_62,
+		.icon = ICON_ITEM_CHESTKEY,
 		.item_effect = ITEM_EFFECT_20,
 	},
 
@@ -1652,7 +1652,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.uses = 1,
 		.encoded_range = 0x11,
 		.cost_per_use = 50,
-		.icon = ICON_ITEM_63,
+		.icon = ICON_ITEM_DOORKEY,
 		.item_effect = ITEM_EFFECT_21,
 	},
 
@@ -1666,7 +1666,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.uses = 1,
 		.encoded_range = 0x11,
 		.cost_per_use = 50,
-		.icon = ICON_ITEM_64,
+		.icon = ICON_ITEM_BRIDGEKEY,
 		.item_effect = ITEM_EFFECT_22,
 	},
 
@@ -1680,7 +1680,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.uses = 30,
 		.encoded_range = 0x11,
 		.cost_per_use = 80,
-		.icon = ICON_ITEM_65,
+		.icon = ICON_ITEM_LOCKPICK,
 		.item_effect = ITEM_EFFECT_23,
 	},
 
@@ -1694,7 +1694,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.uses = 3,
 		.encoded_range = 0x11,
 		.cost_per_use = 100,
-		.icon = ICON_ITEM_66,
+		.icon = ICON_ITEM_VULNERARY,
 		.item_effect = ITEM_EFFECT_24,
 	},
 
@@ -1708,7 +1708,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.uses = 3,
 		.encoded_range = 0x11,
 		.cost_per_use = 1000,
-		.icon = ICON_ITEM_67,
+		.icon = ICON_ITEM_ELIXIR,
 		.item_effect = ITEM_EFFECT_25,
 	},
 
@@ -1722,7 +1722,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.uses = 3,
 		.encoded_range = 0x11,
 		.cost_per_use = 300,
-		.icon = ICON_ITEM_68,
+		.icon = ICON_ITEM_PUREWATER,
 		.item_effect = ITEM_EFFECT_26,
 	},
 
@@ -1736,7 +1736,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.uses = 5,
 		.encoded_range = 0x11,
 		.cost_per_use = 100,
-		.icon = ICON_ITEM_69,
+		.icon = ICON_ITEM_TORCH,
 		.item_effect = ITEM_EFFECT_27,
 	},
 
@@ -1750,7 +1750,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.uses = 3,
 		.encoded_range = 0x11,
 		.cost_per_use = 150,
-		.icon = ICON_ITEM_6A,
+		.icon = ICON_ITEM_ANTITOXIN,
 		.item_effect = ITEM_EFFECT_28,
 	},
 
@@ -1764,7 +1764,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.uses = 1,
 		.encoded_range = 0x11,
 		.cost_per_use = 4000,
-		.icon = ICON_ITEM_6B,
+		.icon = ICON_ITEM_MEMBERCARD,
 	},
 
 	[IID_SILVERCARD] = {
@@ -1777,7 +1777,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.uses = 1,
 		.encoded_range = 0x11,
 		.cost_per_use = 4000,
-		.icon = ICON_ITEM_6C,
+		.icon = ICON_ITEM_SILVERCARD,
 	},
 
 	[IID_GOLD] = {
@@ -1789,7 +1789,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.attributes = 0,
 		.uses = 1,
 		.encoded_range = 0x11,
-		.icon = ICON_ITEM_6D,
+		.icon = ICON_ITEM_GOLD,
 	},
 
 	[IID_DARKBREATH] = {
@@ -1802,7 +1802,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.hit = 100,
 		.crit = 10,
 		.encoded_range = 0x11,
-		.icon = ICON_ITEM_79,
+		.icon = ICON_ITEM_DARKBREATH,
 	},
 
 	[IID_ECKESACHS] = {
@@ -1816,7 +1816,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.weight = 15,
 		.crit = 5,
 		.encoded_range = 0x12,
-		.icon = ICON_ITEM_78,
+		.icon = ICON_ITEM_ECKESACHS,
 	},
 
 	[IID_STEELBLADE] = {
@@ -1832,7 +1832,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x11,
 		.cost_per_use = 50,
 		.required_wexp = WEXP_C,
-		.icon = ICON_ITEM_6E,
+		.icon = ICON_ITEM_STEELBLADE,
 	},
 
 	[IID_SILVERBLADE] = {
@@ -1848,7 +1848,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x11,
 		.cost_per_use = 120,
 		.required_wexp = WEXP_A,
-		.icon = ICON_ITEM_6F,
+		.icon = ICON_ITEM_SILVERBLADE,
 	},
 
 	[IID_ALSSWORD] = {
@@ -1864,7 +1864,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x11,
 		.cost_per_use = 20,
 		.required_wexp = WEXP_D,
-		.icon = ICON_ITEM_84,
+		.icon = ICON_ITEM_ALSSWORD,
 	},
 
 	[IID_GANTSLANCE] = {
@@ -1880,7 +1880,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x11,
 		.cost_per_use = 16,
 		.required_wexp = WEXP_D,
-		.icon = ICON_ITEM_85,
+		.icon = ICON_ITEM_GANTSLANCE,
 	},
 
 	[IID_TINASSTAFF] = {
@@ -1896,7 +1896,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x11,
 		.cost_per_use = 60,
 		.required_wexp = WEXP_E,
-		.icon = ICON_ITEM_86,
+		.icon = ICON_ITEM_TINASSTAFF,
 		.item_effect = ITEM_EFFECT_29,
 	},
 
@@ -1912,7 +1912,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.weight = 5,
 		.encoded_range = 0xFF,
 		.required_wexp = WEXP_S,
-		.icon = ICON_ITEM_88,
+		.icon = ICON_ITEM_SAINTSSTAFF,
 	},
 
 	[IID_WYRMSLAYER] = {
@@ -1929,7 +1929,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x11,
 		.cost_per_use = 150,
 		.required_wexp = WEXP_C,
-		.icon = ICON_ITEM_87,
+		.icon = ICON_ITEM_WYRMSLAYER,
 	},
 
 	[IID_WHITEGEM] = {
@@ -1941,7 +1941,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.uses = 1,
 		.encoded_range = 0x11,
 		.cost_per_use = 20000,
-		.icon = ICON_ITEM_8B,
+		.icon = ICON_ITEM_WHITEGEM,
 	},
 
 	[IID_BLUEGEM] = {
@@ -1953,7 +1953,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.uses = 1,
 		.encoded_range = 0x11,
 		.cost_per_use = 10000,
-		.icon = ICON_ITEM_8A,
+		.icon = ICON_ITEM_BLUEGEM,
 	},
 
 	[IID_REDGEM] = {
@@ -1965,7 +1965,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.uses = 1,
 		.encoded_range = 0x11,
 		.cost_per_use = 6000,
-		.icon = ICON_ITEM_89,
+		.icon = ICON_ITEM_REDGEM,
 	},
 
 	[IID_DELPHISHIELD] = {
@@ -1978,7 +1978,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.uses = 1,
 		.encoded_range = 0x11,
 		.cost_per_use = 5000,
-		.icon = ICON_ITEM_8C,
+		.icon = ICON_ITEM_DELPHISHIELD,
 	},
 
 	[IID_RUNESWORD] = {
@@ -1994,7 +1994,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x12,
 		.cost_per_use = 220,
 		.required_wexp = WEXP_A,
-		.icon = ICON_ITEM_8E,
+		.icon = ICON_ITEM_RUNESWORD,
 		.weapon_effect = WEAPON_EFFECT_NOSFERATU,
 	},
 
@@ -2012,7 +2012,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x12,
 		.cost_per_use = 100,
 		.required_wexp = WEXP_B,
-		.icon = ICON_ITEM_90,
+		.icon = ICON_ITEM_SPEAR,
 	},
 
 	[IID_TOMAHAWK] = {
@@ -2028,6 +2028,6 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.encoded_range = 0x12,
 		.cost_per_use = 200,
 		.required_wexp = WEXP_A,
-		.icon = ICON_ITEM_8F,
+		.icon = ICON_ITEM_TOMAHAWK,
 	},
 };
