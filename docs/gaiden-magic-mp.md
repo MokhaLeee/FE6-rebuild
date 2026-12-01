@@ -197,7 +197,8 @@ struct MsuPackedUnitAI {
 | `src/Core/UnitHooks/MpRecovery.c` | 新增 `RecoverUnitMp()`（每阵营 phase 按职业表回 MP） |
 | `src/Core/Debuff/StatusTick.c` | `TickActiveFactionTurnAndListStatusHeals()` 里对当前阵营单位调用 `RecoverUnitMp()` |
 | `src/Core/GaidenMagic/gaiden-magic.c` | HP 费用函数改名、扣费函数、`CanUnitUseGaidenMagicNow()` 改判 MP |
-| `src/Core/GaidenMagic/gaiden-magic-data.c` | 费用表注释改为 MP/命中 |
+| `src/Core/GaidenMagic/gaiden-magic.c` | 列表层实现 |
+| `gameinfo/gaidensys/gaiden-magic-data.c` | 两张表（`GAMEINFO_DATA` + reloc）；费用表单位为 MP/命中 |
 | `src/Core/BattleSys/BattleHit.c` | `BattleGenerateHit()` 开头逐 hit 扣 MP，付不起则结束 |
 | `src/Core/BattleSys/BattleOrder.c` | `CheckCanContinueAttack()` 改判 `mp < cost`，用 `IsGaidenMagicSlot()` |
 | `src/Core/UnitHooks/BattleUnit.c` | `battle_to_unit_hook()` 写回 `unit->mp` |

@@ -79,7 +79,7 @@ void UpdateGaidenMagicList(struct Unit *unit, struct GaidenMagicList *list)
 
 	ResetGaidenMagicList(list);
 
-	ent = gGaidenPinfoConfigList[unit->pinfo->id].ent;
+	ent = gpGaidenPinfoConfigList[unit->pinfo->id].ent;
 
 	if (!ent)
 		return;
@@ -214,7 +214,7 @@ static int get_mp_cost_reduction(struct Unit *unit)
 
 int GetGaidenWeaponMpCost(struct Unit *unit, int item)
 {
-	int cost = gGaidenWeaponCostList[GetItemIid(item)];
+	int cost = gpGaidenWeaponCostList[GetItemIid(item)];
 
 	/* An unlisted item is free and stays free. */
 	if (cost <= 0)

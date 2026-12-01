@@ -35,11 +35,14 @@ struct GaidenPinfoConfig {
  * The pool refills at the start of every chapter.
  */
 
-/* Each entry is terminated by an iid of IID_NONE. */
+/* Each entry is terminated by an iid of IID_NONE.  Reached through the reloc
+ * cell, never directly — the table lives in the gameinfo data area. */
 extern struct GaidenPinfoConfig const gGaidenPinfoConfigList[0x100];
+extern struct GaidenPinfoConfig const *const gpGaidenPinfoConfigList;
 
 /* MP spent per hit, indexed by iid.  0 means the item is free. */
 extern u8 const gGaidenWeaponCostList[0x100];
+extern u8 const *const gpGaidenWeaponCostList;
 
 /*
  * The cache signature snapshots every input the tables read.  Unit::id is

@@ -76,3 +76,9 @@ gpClassMaxMpConfigTable: .word gClassMaxMpConfigTable
 
 .global gpClassMpRecoveryConfigTable
 gpClassMpRecoveryConfigTable: .word gClassMpRecoveryConfigTable
+
+.global gpGaidenPinfoConfigList
+gpGaidenPinfoConfigList: .word gGaidenPinfoConfigList
+
+.global gpGaidenWeaponCostList
+gpGaidenWeaponCostList: .word gGaidenWeaponCostList

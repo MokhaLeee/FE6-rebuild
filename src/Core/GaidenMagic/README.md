@@ -11,7 +11,7 @@
 
 | 部分 | 状态 | 位置 |
 |---|---|---|
-| 列表层（表 / 缓存 / 可用性） | 已实现 | `gaiden-magic.c`、`gaiden-magic-data.c` |
+| 列表层（表 / 缓存 / 可用性） | 已实现 | `gaiden-magic.c`、`gameinfo/gaidensys/gaiden-magic-data.c` |
 | slot 解析 | 已实现 | `src/Core/BattleSys/BattleWeapon.c` |
 | 自动装备兜底 | 已实现 | `src/Common/item-sys/source/item.c` |
 | `UpdateEquipInfoWindow` | 已实现 | `src/Common/map/bmfx.c` |
@@ -76,9 +76,17 @@ struct GaidenPinfoConfigEnt { u8 level; u8 iid; };
 struct GaidenPinfoConfig    { const struct GaidenPinfoConfigEnt *ent; };
 
 extern struct GaidenPinfoConfig const gGaidenPinfoConfigList[0x100];
+extern struct GaidenPinfoConfig const *const gpGaidenPinfoConfigList;
+
 extern u8 const gGaidenWeaponCostList[0x100];
+extern u8 const *const gpGaidenWeaponCostList;
 ```
 
+- 两张表本体在 `gameinfo/gaidensys/gaiden-magic-data.c`，放在用户数据区
+  （`GAMEINFO_DATA`），通过 `src/reloc/Reloc.S` 的 `gpGaiden*` 单元格访问——
+  和 `gWeaponHpCostList` / `gClassMaxMpConfigTable` 同一套「reloc + 数据表」
+  做法，表可以整体搬动/扩容而不用动内核代码。**读表一律走 `gp*`，不要直接引用
+  数组符号**，否则就把表焊死在编译期地址上。
 - `gGaidenPinfoConfigList`：按 `pinfo->id` 索引，每项是一个 `{level, iid}`
   数组，`iid == IID_NONE` 终止；只有 `unit->level >= level` 才生效；
 - `gGaidenWeaponCostList`：按 iid 索引的 MP 消耗（每次命中），未配置即 0（免费）。
