@@ -7,6 +7,9 @@
 #include "battle-damage.h"
 #include "gaiden-magic.h"
 
+#include "skill-sys.h"
+#include "constants/skills.h"
+
 static bool BattleRandRoll2Rn(u16 threshold, bool simulationResult)
 {
 	if (gBattleSt.flags & BATTLE_FLAG_SIMULATE)
@@ -114,6 +117,30 @@ static void BattleGenerateHitTriangleAttack(struct BattleUnit *attacker, struct 
 	gBattleSt.hit  = 100;
 }
 
+/*
+ * ManaBurn: every landed hit drains MP from the defender.  The drain goes into
+ * the battle snapshot, so it already bites during the rest of the exchange (a
+ * counter spell that cannot pay never lands); the usual battle-to-unit hook
+ * writes the drained value back afterwards.  A miss drains nothing.
+ */
+static void BattleApplyManaBurn(struct BattleUnit *attacker, struct BattleUnit *defender)
+{
+	int amount;
+
+	if (!BattleSkillTester(attacker, SID_ManaBurn))
+		return;
+
+	amount = SKILL_EFF0(SID_ManaBurn);
+
+	if (amount <= 0)
+		return;
+
+	if (defender->unit.mp < amount)
+		amount = defender->unit.mp;
+
+	defender->unit.mp -= amount;
+}
+
 static void BattleGenerateHitEffects(struct BattleUnit *attacker, struct BattleUnit *defender)
 {
 	int devil_chance;
@@ -160,6 +187,8 @@ static void BattleGenerateHitEffects(struct BattleUnit *attacker, struct BattleU
 
 			gBattleHitIt->attributes |= BATTLE_HIT_ATTR_HPSTEAL;
 		}
+
+		BattleApplyManaBurn(attacker, defender);
 	}
 
 	gBattleHitIt->damage = gBattleSt.damage;

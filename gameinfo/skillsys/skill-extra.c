@@ -38,4 +38,6 @@ struct SkillExtraInfo const gSkillExtraInfo[MAX_SKILL_NUM] = {
 	[SID_MpCostAuraMax] = {{ 3, 1 }},
 	[SID_MpRegenAura] = {{ 1, 3 }},
 	[SID_MpRegen] = {{ 2 }},
+	/* ManaBurn: EFF0 = MP drained from the target per landed hit. */
+	[SID_ManaBurn] = {{ 3 }},
 };

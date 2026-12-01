@@ -6,7 +6,7 @@
 
 GAMEINFO_DATA
 struct SkillTable const gSkillPTable[0x100] = {
-	[PID_ROY] = {{ SID_MpHunter, SID_MovePass }},
+	[PID_ROY] = {{ SID_MpHunter, SID_ManaBurn }},
 	[PID_LILINA] = {{ SID_MagBonus, 0 }},
 	[PID_MARCUS] = {{ SID_Lifetaker, 0 }},
 };

@@ -67,6 +67,9 @@ enum skills {
 
 	/* Extra MP for the unit itself, every turn. */
 	SID_MpRegen,
+
+	/* Enemy interference: drain MP from the target on every landed hit. */
+	SID_ManaBurn,
 }; 
 
 #endif

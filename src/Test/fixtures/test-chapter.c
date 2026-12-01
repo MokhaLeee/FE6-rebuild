@@ -14,6 +14,7 @@
 #include "constants/iids.h"
 #include "constants/jids.h"
 #include "constants/pids.h"
+#include "constants/skills.h"
 
 #include "test_chapter.h"
 #include "test_cases.h"
@@ -117,6 +118,24 @@ static struct UnitInfo const UnitInfo_Test_Red[] = {
 		.items = { IID_IRONBOW },
 		.ai = { 0 },
 	},
+	/* ManaBurn test dummy: deep HP/MP pool two tiles from Roy, carrying the
+	 * skill so both directions can be exercised -- Roy's hit drains the
+	 * dummy's MP, the dummy's counter drains Roy's.  It stays out of Roy's
+	 * melee range on turn 1 so the level-cap case 17 still auto-targets the
+	 * 1-HP bandit. */
+	{
+		.pid = PID_CHAPTER2_4B,
+		.jid = JID_SHAMAN,
+		.autolevel = false,
+		.faction_id = FACTION_ID_RED,
+		.level = 1,
+		.x_load = 8,
+		.y_load = 5,
+		.x_move = 8,
+		.y_move = 5,
+		.items = { IID_FLUX },
+		.ai = { 0 },
+	},
 	{ 0 }, /* end */
 };
 
@@ -125,6 +144,7 @@ static void TestLevelCap_SetupBattle(struct EventProc *proc)
 	struct Unit *roy = GetUnitByPid(PID_ROY);
 	struct Unit *alen = GetUnitByPid(PID_ALEN);
 	struct Unit *enemy = GetUnitByPid(PID_CHAPTER1_BANDIT);
+	struct Unit *mage = GetUnitByPid(PID_CHAPTER2_4B);
 	u16 flags = 0;
 
 	if (roy == NULL || enemy == NULL)
@@ -141,6 +161,9 @@ static void TestLevelCap_SetupBattle(struct EventProc *proc)
 	roy->res = 20;
 	roy->lck = 20;
 
+	/* ManaBurn on the player side: Roy's hits drain the dummy's MP. */
+	roy->skills[0] = SID_ManaBurn;
+
 	SetMapCursorPosition(roy->x, roy->y);
 
 	enemy->level = 99;
@@ -152,6 +175,22 @@ static void TestLevelCap_SetupBattle(struct EventProc *proc)
 	enemy->def = 0;
 	enemy->res = 0;
 	enemy->lck = 0;
+
+	/* The MP dummy: 80 HP is the red faction's cap, and a full shaman pool
+	 * (24 MP) makes every 3-point drain visible.  Its own ManaBurn means the
+	 * counterattack also drains Roy. */
+	if (mage != NULL) {
+		mage->max_hp = 80;
+		mage->hp = 80;
+		mage->pow = 0;
+		mage->skl = 20;
+		mage->spd = 0;
+		mage->def = 10;
+		mage->res = 0;
+		mage->lck = 0;
+		mage->mp = GetUnitMaxStatusMp(mage);
+		mage->skills[0] = SID_ManaBurn;
+	}
 
 	/* Promotion on a real map unit: level 20 should stay 20. */
 	if (alen != NULL) {

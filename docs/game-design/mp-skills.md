@@ -10,6 +10,9 @@
 > 上限 3”，因为新增了 3/2/1 格 −1/−2/−3 的三个光环；光环框架抽成
 > `src/SkillEffects/MapSkills/MpAura.c` 的一张表，加技能只要加一行。
 >
+> 2026-12-01 v1.3 更新：`ManaBurn` 已实现（敌人干扰类，保留 `SID_ManaBurn`
+> 原名，不套 `SID_Mp*` 前缀）；命中结算时直接扣战斗快照的 MP。
+>
 > 依赖与背景：
 > - MP 的存储、上限、消耗、每回合回复见 `docs/gaiden-magic-mp.md`；
 > - 技能框架与“技能 = 触发器 + 决策”的原则见 `docs/game-design/技能分配.md`；
@@ -180,6 +183,11 @@
   干扰/反制技能：普通术士带 `ManaBurn`，Boss 带 `AuraBreak`。
 - 敌人技能遵守“可读、可反制”：图标和名字可见，效果有提示；普通敌人
   1 个、精英 2 个、Boss 3 个，沿用 `技能分配.md` 的约定。
+- `ManaBurn` 落在命中结算（`src/Core/BattleSys/BattleHit.c` 的
+  `BattleApplyManaBurn()`）：每次命中的 `BattleUnit` 拷贝扣 `SKILL_EFF0`
+  MP，反手时也生效；目标在本次交战中剩余 MP 变少，付不起 gaiden 法术就
+  打不出反手。战后由 `battle_to_unit_hook()` 写回真单位，Nihil 通过战斗
+  快照封住。未实现的是 `AuraBreak`。
 
 ### 2.7 分配建议
 
@@ -286,6 +294,7 @@
 | 减费（自身 + 阶梯光环） | `src/Core/GaidenMagic/gaiden-magic.c` 的 `GetGaidenWeaponMpCost()` | 已实现 |
 | 光环框架 | `src/SkillEffects/MapSkills/MpAura.c` 的 `GetMpAuraBonus()` | 已实现（两种 kind） |
 | 每回合回蓝 | `src/Core/UnitHooks/StatusGetter.c` 的 `GetUnitMpRecovery()` + `MpRecovery.c` | 已实现（职业 + 光环） |
+| 燃魔 | `src/Core/BattleSys/BattleHit.c` 的 `BattleApplyManaBurn()` | 已实现 |
 | 战前邻域扫描 | `src/SkillEffects/BattleSkills/AuraEffect.c` | 框架已移植，技能块未做 |
 | 每回合一次/冷却 | 需要 EWRAM 表（按 `unit->id`） | 未实现 |
 | 血祭 / 汲魂 / 溢出护盾 | 见 §2.5 | 未实现 |
@@ -299,7 +308,7 @@
 | M2 | `MpRefresh` + `MpCostDown` + 减费阶梯 + `MpRegen` | 已实现 |
 | M3 | 光环框架 + `MpRegenAura` + `MpCostAura` | 已实现（表驱动，扫描按需） |
 | M4 | 冷却/每回合一次框架 + `BloodPact` | 未实现 |
-| M5 | `MpSiphon` + `MpOverflow` + 敌人技能 | 未实现 |
+| M5 | `MpSiphon` + `MpOverflow` + 敌人技能 | 部分实现（`ManaBurn`；其余未实现） |
 
 每个里程碑都保持 `make all` 可编译、无 `__aeabi` 除法；运行期验证按仓库
 约定需要用户同意后才跑。
