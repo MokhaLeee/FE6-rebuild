@@ -163,13 +163,18 @@ struct MsuPackedUnitAI {
 
 - 我方记录的 `_Static_assert` 是 0x38，`MsuPackedUnitAI` 仍是 0x3C；两份记录现在
   都用整字节存 MP，和 `UNIT_MP_MAX`（99）不冲突。
-- SUS chunk 总长 8101 → 8309 字节，`EMS_SIZE_SUS` 是 0x2B00（11008），仍有余量；
-  但跨过了 8192，4K 分扇区写从 2 段变 3 段（最后一段从 0x2100 起 117 字节），仍在
-  SUS 槽内。
+- SUS chunk 总长 8101 → 8283 字节（顺手删掉了表里重复的 `struct Action` 项）。4K 分
+  块写要求每个 chunk 完整落在 4K 块内，而 SUS 槽 [0x100, 0x2C00) 切出的三块是
+  **4096 / 4096 / 2816**，所以 `gMsuChunk` 重排成「PlaySt, PidStats, 我方单位 /
+  敌军, 友军, 陷阱, 补给品 / 章节统计, 章节 flag, 永久 flag, Action」：三块实际用
+  0xFE0 / 0xFD8 / 0xA3，最后一块离槽尾还有 0xA5D。`ems_write_loop()` 和
+  `ems_read_loop()` 现在带槽大小参数并断言每块不越过槽尾 —— 顺序排错会在开发时
+  当场 hang，而不是静默写进下一个槽。
 - SAV（`MsaPackedUnit`）没变，仍不存 MP；`gMsaChunk` 尺寸不受影响。
 - 读档时仍按 `GetUnitMaxStatusMp()` clamp，超出上限的值会被压回去。
-- 旧 SUS 存档（0x34 步长）不能再读：没有版本号校验，会按新步长错位解析，表现为
-  单位数据错乱。中断存档清一次即可；SAV 不受影响。
+- 旧 SUS 存档不能再读：记录步长 0x34 → 0x38、chunk 顺序也重排了，而存档系统没有
+  版本号校验，会按新布局错位解析，表现为单位数据错乱。中断存档清一次即可；SAV
+  不受影响。
 
 ## 7. 改动清单
 
