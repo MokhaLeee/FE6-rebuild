@@ -133,7 +133,7 @@ OBJ 1 是升级特效 OAM。`EfxTmCpyBG(..., OBPAL_EFX_SPELL_BG, ...)` 里的
 ### 4.3 `gEkrGaugeBuf` 不是调色板
 
 `gEkrGaugeBuf[0x800]` 是 HP 条**填充图块的数据缓冲**，由
-`func_fe6_080435EC()` 用 `Pal_08113224` 的颜色池拼出来，最后
+`EkrGauge_BuildFillTiles()` 用 `Pal_08113224` 的颜色池拼出来，最后
 `RegisterDataMove(..., OBJ_VRAM0 + 0x3000, 0x800)` 送进 OBJ VRAM。
 它和调色板槽是两回事，别把它当 palette。
 

@@ -485,7 +485,7 @@ void EfxMagicQUAKE_Loop(struct ProcEfxMagicQuake *proc)
 	SetBgOffset(BG_2, gEkrBg2QuakeVec.x, gEkrBg2QuakeVec.y);
 	SetBgOffset(BG_0, gEkrBg2QuakeVec.x + gEkrBg0QuakeVec.x, gEkrBg2QuakeVec.y + gEkrBg0QuakeVec.y);
 
-	EkrGauge_Setxy323A(-(gEkrBg2QuakeVec.x + gEkrBg0QuakeVec.x), -(gEkrBg2QuakeVec.y + gEkrBg0QuakeVec.y));
+	EkrGauge_SetPositionBattle(-(gEkrBg2QuakeVec.x + gEkrBg0QuakeVec.x), -(gEkrBg2QuakeVec.y + gEkrBg0QuakeVec.y));
 	EkrDispUP_SetPositionSync(-(gEkrBg2QuakeVec.x + gEkrBg0QuakeVec.x), -(gEkrBg2QuakeVec.y + gEkrBg0QuakeVec.y));
 
 	if (GetEkrDragonStateType() != 0)
@@ -512,7 +512,7 @@ void EfxMagicQUAKE_Loop(struct ProcEfxMagicQuake *proc)
 		SetBgOffset(BG_2, 0, 0);
 		SetBgOffset(BG_0, gEkrBg0QuakeVec.x, gEkrBg0QuakeVec.y);
 
-		EkrGauge_Setxy323A(-gEkrBg0QuakeVec.x, -gEkrBg0QuakeVec.y);
+		EkrGauge_SetPositionBattle(-gEkrBg0QuakeVec.x, -gEkrBg0QuakeVec.y);
 		EkrDispUP_SetPositionSync(-gEkrBg0QuakeVec.x, -gEkrBg0QuakeVec.y);
 
 		if (GetEkrDragonStateType() != 0)

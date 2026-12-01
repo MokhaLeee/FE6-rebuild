@@ -9,32 +9,37 @@
 
 EWRAM_OVERLAY(banim) struct ProcEkrGauge *gpProcEkrGauge = NULL;
 
-EWRAM_DATA i16 gEkrGaugeHp[2] = {};
-EWRAM_DATA i16 gBanimMaxHP[2] = {};
-EWRAM_DATA i16 gEkrGaugeHpBak[2] = {};
-EWRAM_DATA i16 gEkrGaugeHit[2] = {};
-EWRAM_DATA i16 gEkrGaugeDmg[2] = {};
-EWRAM_DATA i16 gEkrGaugeCrt[2] = {};
+EWRAM_DATA i16 gEkrGaugeHp[2];
+EWRAM_DATA i16 gBanimMaxHP[2];
+EWRAM_DATA i16 gEkrGaugeHpBak[2];
+EWRAM_DATA i16 gEkrGaugeHit[2];
+EWRAM_DATA i16 gEkrGaugeDmg[2];
+EWRAM_DATA i16 gEkrGaugeCrt[2];
 
-EWRAM_OVERLAY(banim) u16 Buf_EkrGaugeNumImg[0x200] = {};
-EWRAM_OVERLAY(banim) u16 gEkrGaugeHpNumImgBuf[0x40] = {};
-EWRAM_OVERLAY(banim) u8 gEkrGaugeBuf[0x800] = {};
-EWRAM_OVERLAY(banim) u16 gEkrGaugeDecoder[18] = {};
+EWRAM_OVERLAY(banim) u16 Buf_EkrGaugeNumImg[0x200];
+EWRAM_OVERLAY(banim) u16 gEkrGaugeHpNumImgBuf[0x40];
+EWRAM_OVERLAY(banim) u8 gEkrGaugeBuf[0x800];
+EWRAM_OVERLAY(banim) u16 gEkrGaugeDecoder[18];
 
-void func_fe6_080435EC(void *_src, void *_dst)
+/*
+ * Convert an 11-entry fill pattern (tile indices produced by
+ * EkrGauge_BuildHpBarTm) into tile data for gEkrGaugeBuf.  Tile 0xFF
+ * means "empty" and maps to the last color-pool entry.
+ */
+void EkrGauge_BuildFillTiles(void *src, void *dst)
 {
-    u16 *src = _src;
-    u16 *dst = _dst;
-    u32 i;
+	u16 *tm = src;
+	u16 *tiles = dst;
+	u32 i;
 
-    for (i = 0; i < 11; i++) {
-        u32 val = *src == 0xFF ? 0xF : *src;
+	for (i = 0; i < 11; i++) {
+		u32 val = tm[i] == 0xFF ? 0xF : tm[i];
 
-        CpuFastCopy(Pal_08113224 + BGPAL_OFFSET(val), dst + BGPAL_OFFSET(i), 0x20);
-        src++;
-    }
+		CpuFastCopy(Pal_08113224 + BGPAL_OFFSET(val),
+			    tiles + BGPAL_OFFSET(i), 0x20);
+	}
 
-    CpuFastFill(0, dst + BGPAL_OFFSET(12), 0x20);
+	CpuFastFill(0, tiles + BGPAL_OFFSET(12), 0x20);
 }
 
 void EkrGaugeModDec(i16 val, u16 buf[])
@@ -72,11 +77,11 @@ void NewEkrGauge(void)
 
     gpProcEkrGauge = SpawnProc(ProcScr_EkrGauge, PROC_TREE_1);
 
-    EkrGauge_Setup44(0);
-    EkrGauge_Clr4C50();
+    EkrGauge_SetOam2Layer(0);
+    EkrGauge_ShowBoth();
     DisableEkrGauge();
     EkrGauge_ClrInitFlag();
-    EkrGauge_Clr323A(gEkrBg0QuakeVec.x, gEkrBg0QuakeVec.y);
+    EkrGauge_SetPositionIntro(gEkrBg0QuakeVec.x, gEkrBg0QuakeVec.y);
 
     CpuCopy16(gPalEfxHpBarPurple + PAL_OFFSET(gBanimFactionPal[POS_L]), gPal + OBPAL_OFFSET(OBPAL_EFXHPBAR_L), 0x10 * sizeof(u16));
     CpuCopy16(gPalEfxHpBarPurple + PAL_OFFSET(gBanimFactionPal[POS_R]), gPal + OBPAL_OFFSET(OBPAL_EFXHPBAR_R), 0x10 * sizeof(u16));
@@ -131,44 +136,44 @@ void EndEkrGauge(void)
     Proc_End(gpProcEkrGauge);
 }
 
-void EkrGauge_Clr4C50(void)
+void EkrGauge_ShowBoth(void)
 {
-    gpProcEkrGauge->unk4C = 0;
-    gpProcEkrGauge->unk50 = 0;
+    gpProcEkrGauge->hide_left = 0;
+    gpProcEkrGauge->hide_right = 0;
 }
 
-void EkrGauge_Set4C50(void)
+void EkrGauge_HideBoth(void)
 {
-    gpProcEkrGauge->unk4C = 1;
-    gpProcEkrGauge->unk50 = 1;
+    gpProcEkrGauge->hide_left = 1;
+    gpProcEkrGauge->hide_right = 1;
 }
 
-void EkrGauge_Set4C(void)
+void EkrGauge_HideLeft(void)
 {
-    gpProcEkrGauge->unk4C = 1;
+    gpProcEkrGauge->hide_left = 1;
 }
 
-void EkrGauge_Set50(void)
+void EkrGauge_HideRight(void)
 {
-    gpProcEkrGauge->unk50 = 1;
+    gpProcEkrGauge->hide_right = 1;
 }
 
-void EkrGauge_Setup44(u16 val)
+void EkrGauge_SetOam2Layer(u16 layer)
 {
-    gpProcEkrGauge->unk44 = val * 0x400;
+    gpProcEkrGauge->oam2_layer = layer * 0x400;
 }
 
-void EkrGauge_Clr323A(i16 x, i16 y)
+void EkrGauge_SetPositionIntro(i16 x, i16 y)
 {
-    gpProcEkrGauge->unk32 = x;
-    gpProcEkrGauge->unk3A = y;
+    gpProcEkrGauge->x = x;
+    gpProcEkrGauge->y = y;
     gpProcEkrGauge->battle_init = false;
 }
 
-void EkrGauge_Setxy323A(i16 x, i16 y)
+void EkrGauge_SetPositionBattle(i16 x, i16 y)
 {
-    gpProcEkrGauge->unk32 = x;
-    gpProcEkrGauge->unk3A = y;
+    gpProcEkrGauge->x = x;
+    gpProcEkrGauge->y = y;
     gpProcEkrGauge->battle_init = true;
 }
 
@@ -192,471 +197,403 @@ void DisableEkrGauge(void)
     gpProcEkrGauge->valid = false;
 }
 
-void func_fe6_08043980(struct Anim * anim, int a, int b)
+/* Pick the WTA icon sprite for one side from the bonus sign and frame. */
+void EkrGauge_SetWtaIconSprite(struct Anim *anim, int bonus, int frame)
 {
-    if (a > 0)
-    {
-        if (b != 1)
-        {
-            int temp = 1;
-
-            if (b < temp)
-            {
-                anim->sprData = AnimSprite_EkrGauge_7;
-                return;
-            }
-        }
-        else
-        {
-            anim->sprData = AnimSprite_EkrGauge_8;
-            return;
-        }
-
-        anim->sprData = AnimSprite_EkrGauge_9;
-    }
-    else
-    {
-        if (b != 1)
-        {
-            int temp = 1;
-
-            if (b < temp)
-            {
-                anim->sprData = AnimSprite_EkrGauge_10;
-                return;
-            }
-        }
-        else
-        {
-            anim->sprData = AnimSprite_EkrGauge_11;
-            return;
-        }
-
-        anim->sprData = AnimSprite_EkrGauge_12;
-    }
+	if (bonus > 0) {
+		if (frame == 1)
+			anim->sprData = AnimSprite_EkrGauge_8;
+		else if (frame < 1)
+			anim->sprData = AnimSprite_EkrGauge_7;
+		else
+			anim->sprData = AnimSprite_EkrGauge_9;
+	} else {
+		if (frame == 1)
+			anim->sprData = AnimSprite_EkrGauge_11;
+		else if (frame < 1)
+			anim->sprData = AnimSprite_EkrGauge_10;
+		else
+			anim->sprData = AnimSprite_EkrGauge_12;
+	}
 }
 
-void EkrGauge_Loop(struct ProcEkrGauge * proc)
+/*
+ * Gauge state kept in ProcEkrGauge:
+ *
+ *   x / y           : anchor position of the whole gauge
+ *   oam2_layer      : OAM2 layer bits added to every gauge OAM
+ *   hide_left/right : hide the left / right half of the gauge
+ *
+ * A full HP bar is 40 HP long; anything above that is drawn in a small
+ * overflow panel above the main bar.
+ */
+#define EKRGAUGE_HP_BAR_LEN 40
+
+/* Placement of the gauge BG frame in the BG0 tilemap. */
+#define EKRGAUGE_BG_TOP 0x1A0
+#define EKRGAUGE_BG_WIDTH 30
+#define EKRGAUGE_BG_HEIGHT 8
+
+/* Layout of gEkrGaugeBuf: four 0x200-byte tile data blocks. */
+enum {
+	EKRGAUGE_BUF_OVER_L = 0x000,
+	EKRGAUGE_BUF_OVER_R = 0x200,
+	EKRGAUGE_BUF_MAIN_L = 0x400,
+	EKRGAUGE_BUF_MAIN_R = 0x600,
+};
+
+/* OBJ VRAM offsets used by the HP numbers and by the bar tile data. */
+enum {
+	EKRGAUGE_HPNUM_VRAM_L = 0x39C0,
+	EKRGAUGE_HPNUM_VRAM_R = 0x3DC0,
+	EKRGAUGE_FILL_VRAM = 0x3000,
+};
+
+/* OAM2 bases for the gauge pieces: character number plus palette bank. */
+#define EKRGAUGE_HIT_OAM2_L (OAM2_CHR(0x1CE) | OAM2_PAL(OBPAL_EFX_5))
+#define EKRGAUGE_HIT_OAM2_R (OAM2_CHR(0x1EE) | OAM2_PAL(OBPAL_EFX_BG))
+
+#define EKRGAUGE_FRAME_OAM2_L (OAM2_CHR(0x1D0) | OAM2_PAL(OBPAL_EFX_5))
+#define EKRGAUGE_FRAME_OAM2_R (OAM2_CHR(0x1F0) | OAM2_PAL(OBPAL_EFX_BG))
+#define EKRGAUGE_ICON_OAM2_L (OAM2_CHR(0x1C0) | OAM2_PAL(OBPAL_EFX_5))
+#define EKRGAUGE_ICON_OAM2_R (OAM2_CHR(0x1C0) | OAM2_PAL(OBPAL_EFX_BG))
+
+#define EKRGAUGE_WTA_OAM2 (OAM2_CHR(0x1CA))
+#define EKRGAUGE_ITEM_OAM2_L (OAM2_CHR(0x1DC) | OAM2_PAL(OBPAL_EFX_ITEM_L))
+#define EKRGAUGE_ITEM_OAM2_R (OAM2_CHR(0x1DE) | OAM2_PAL(OBPAL_EFX_ITEM_R))
+
+/*
+ * Draw the hit flash for one side.  While the side is being hit, the sprite
+ * is emitted with a 2x affine scale; otherwise the normal 16x8 sprite is used.
+ */
+static void EkrGauge_PutHitSprite(struct ProcEkrGauge *proc, struct Anim *sprite,
+				  int pos, int x, int y, u16 oam2_base,
+				  bool hidden)
 {
-    struct Anim AStack_130;
-    u16 auStack_e8[12];
-    u16 local_d0[4];
-    struct BaSpriteData auStack_c8[8];
-    i16 r4;
-    i32 r6;
-    i32 r7;
-    i32 r8;
-    i32 r9;
-    i16 r7_;
-    i16 r6_;
-    i16 r8_;
-    i16 sp_d4;
-    i32 hp_changed;
-    i32 spDC;
-    i32 x;
-    i32 y;
-    i32 clk;
-    i16 uVar8;
-    i16 sVar16;
-    i16 sVar5;
-    i16 uVar15;
-
-    hp_changed = 0;
-    clk = DivRem(GetGameTime() / 8, 3);
-
-    if (proc->valid == 1)
-        return;
-
-    if (proc->battle_init == 0) {
-        r4 = proc->unk3A >> 3;
-        r7 = (r4 << 5) + 0x1A0;
-
-        if (r7 < 0)
-            r7 = 0;
-
-        r6 = r4 + 7;
-        if (r6 > 7)
-            r6 = 7;
-
-        r8 = (7 - r6) * 30;
-
-        switch (gEkrDistanceType) {
-            case 0:
-            case 1:
-            case 2:
-                r9 = 0;
-                spDC = 15;
-
-                break;
-
-            case 3:
-            case 4:
-            default:
-                spDC = 8;
-                r9 = 8;
-
-                break;
-        }
-
-        FillBGRect(gBg0Tm + 0x1A0, 30, 8, 0, 0x9f);
-
-        if (0 == proc->unk4C) {
-            EfxTmCpyBG(gUnk_08112AD0 + r8, &gBg0Tm[r7 + r9], 15, r6, -1, -1);
-            FillBGSafelyRect(&gBg0Tm[r7 + r9], 15, r6, 2, 0x80);
-        }
-
-        if (0 == proc->unk50) {
-            void *ptr;
-
-            ptr = (u8 *)gUnk_08112BA4 + r8;
-
-            EfxTmCpyBG(ptr, &gBg0Tm[r7 + spDC], 16, r6, -1, -1);
-            FillBGSafelyRect(&gBg0Tm[r7 + spDC], 16, r6, 3, 128);
-        }
-
-        EnableBgSync(1);
-    }
-
-    if (gEkrGaugeHpBak[0] != gEkrGaugeHp[0])
-        hp_changed = 1;
-
-    if (gEkrGaugeHpBak[1] != gEkrGaugeHp[1])
-        hp_changed = 1;
-
-    gEkrGaugeHpBak[0] = gEkrGaugeHp[0];
-    gEkrGaugeHpBak[1] = gEkrGaugeHp[1];
-
-    r7_ = gEkrGaugeHp[0];
-    r6_ = gBanimMaxHP[0];
-    r8_ = gEkrGaugeHp[1];
-    sp_d4 = gBanimMaxHP[1];
-
-    switch (gEkrDistanceType) {
-        case 3:
-            if (gBanimValid[POS_L] == 1) {
-                x = proc->unk32 + 0x38;
-            } else {
-                x = proc->unk32 - 0x38;
-            }
-            break;
-
-        case 0:
-        case 1:
-        case 2:
-            x = proc->unk32;
-            break;
-
-        case 4:
-        default:
-            x = proc->unk32 - 0x38;
-            break;
-    }
-
-
-    if (proc->battle_init == 0) {
-        y = proc->unk3A & 0xFFF8;
-    } else {
-        y = proc->unk3A;
-    }
-
-    local_d0[0] = Div(gEkrGaugeHp[0], 10);
-    local_d0[1] = gEkrGaugeHp[0] - local_d0[0] * 10;
-
-    if (local_d0[0] == 0) {
-        local_d0[0] = 0xb;
-    }
-
-    local_d0[2] = Div(gEkrGaugeHp[1], 10);
-    local_d0[3] = gEkrGaugeHp[1] - local_d0[2] * 10;
-
-    if (local_d0[2] == 0) {
-        local_d0[2] = 0xb;
-    }
-
-    if (hp_changed == 1) {
-        i32 i;
-        i32 j;
-
-        CpuFastFill(0, gEkrGaugeHpNumImgBuf, 0x80);
-
-        for (i = 0; i < 2; i++) {
-            for (j = 0; j < 2; j++) {
-                CpuCopy16(
-                    Img_EkrGaugeNumber + local_d0[i * 2 + j] * 0x10,
-                    (u16 *)gEkrGaugeHpNumImgBuf + ((i * 0x20) + (j * 0x10)),
-                    0x20
-                );
-            }
-        }
-
-        RegisterDataMove(gEkrGaugeHpNumImgBuf + 0x00, OBJ_VRAM0 + 0x39C0, 0x40);
-        RegisterDataMove((u16 *)gEkrGaugeHpNumImgBuf + 0x20, OBJ_VRAM0 + 0x3DC0, 0x40);
-    }
-
-    AStack_130.oam2 = 0x000051CE;
-    AStack_130.oam2 |= proc->unk44;
-
-    AStack_130.xPosition = x + 9;
-    AStack_130.yPosition = y + 0x91;
-    AStack_130.flags2 = 0;
-
-    if (CheckEkrHitNow(POS_L) != 1) {
-        AStack_130.sprData = AnimSprite_EkrGauge_2;
-        AStack_130.oam01 = 0;
-    } else {
-        AStack_130.sprData = auStack_c8;
-        AStack_130.oam01 = 0x200;
-        AStack_130.xPosition = AStack_130.xPosition - 8;
-        AStack_130.yPosition = AStack_130.yPosition - 8;
-        BanimUpdateSpriteRotScale(AnimSprite_EkrGauge_2, auStack_c8, 0x100, 0x80, 1);
-    }
-
-    if (proc->unk4C == 0) {
-        BasPutOam(&AStack_130);
-    }
-
-    AStack_130.oam01 = 0;
-
-    AStack_130.oam2 = 0x000061EE;
-    AStack_130.oam2 |= proc->unk44;
-
-    AStack_130.xPosition = x + 0x81;
-    AStack_130.yPosition = y + 0x91;
-    AStack_130.flags2 = 0;
-
-    if (CheckEkrHitNow(POS_R) != 1) {
-        AStack_130.sprData = AnimSprite_EkrGauge_2;
-        AStack_130.oam01 = 0;
-    } else {
-        AStack_130.sprData = auStack_c8;
-        AStack_130.oam01 = 0x200;
-        AStack_130.xPosition = AStack_130.xPosition - 8;
-        AStack_130.yPosition = AStack_130.yPosition - 8;
-        BanimUpdateSpriteRotScale(AnimSprite_EkrGauge_2, auStack_c8, 0x100, 0x80, 1);
-    }
-
-    if (proc->unk50 == 0) {
-        BasPutOam(&AStack_130);
-    }
-
-    uVar15 = (r7_ - 0x28);
-    uVar8 = (r6_ - 0x28);
-    sVar16 = (r7_);
-    sVar5 = (r6_);
-
-    if ((uVar15) < 0) {
-        uVar15 = 0;
-    }
-
-    if ((uVar8) < 0) {
-        uVar8 = 0;
-    }
-
-    if ((sVar16) > 0x28) {
-        sVar16 = 0x28;
-    }
-
-    if (sVar5 > 0x28) {
-        sVar5 = 0x28;
-    }
-
-    AStack_130.oam2 = 0xb000;
-    AStack_130.oam2 |= proc->unk44;
-
-    AStack_130.oam01 = 0;
-    AStack_130.xPosition = x + 0x1d;
-    AStack_130.sprData = AnimSprite_EkrGauge_1;
-
-    if (proc->unk4C == 0) {
-        if (uVar8 != 0) {
-            func_fe6_0805B380(auStack_e8, uVar15, uVar8);
-            if (hp_changed == 1) {
-                func_fe6_080435EC(auStack_e8, gEkrGaugeBuf);
-            }
-
-            AStack_130.yPosition = y + 0x8e;
-            AStack_130.oam2 &= 0xfc00;
-            AStack_130.oam2 |= 0;
-            AStack_130.flags2 = 0;
-
-            BasPutOam(&AStack_130);
-        }
-
-        func_fe6_0805B380(auStack_e8, sVar16, sVar5);
-
-        if (hp_changed == 1) {
-            func_fe6_080435EC(auStack_e8, gEkrGaugeBuf + 0x400);
-        }
-
-        if (uVar8 != 0) {
-            AStack_130.yPosition = y + 0x95;
-        } else {
-            AStack_130.yPosition = y + 0x91;
-        }
-
-        AStack_130.oam2 &= 0xfc00;
-        AStack_130.oam2 |= 0x20;
-        AStack_130.flags2 = 0;
-
-        BasPutOam(&AStack_130);
-    }
-
-    uVar15 = (r8_ - 0x28);
-    uVar8 = (sp_d4 - 0x28);
-    sVar16 = (r8_);
-    sVar5 = (sp_d4);
-
-    if ((uVar15) < 0) {
-        uVar15 = 0;
-    }
-
-    if ((uVar8) < 0) {
-        uVar8 = 0;
-    }
-
-    if (sVar16 > 0x28) {
-        sVar16 = 0x28;
-    }
-
-    if (sVar5 > 0x28) {
-        sVar5 = 0x28;
-    }
-
-    AStack_130.oam2 = 0xc000;
-    AStack_130.oam2 |= proc->unk44;
-
-    AStack_130.oam01 = 0;
-    AStack_130.xPosition = x + 0x95;
-    AStack_130.sprData = AnimSprite_EkrGauge_1;
-
-    if (proc->unk50 == 0) {
-        if (uVar8 != 0) {
-            func_fe6_0805B380(auStack_e8, uVar15, uVar8);
-            if (hp_changed == 1) {
-                func_fe6_080435EC(auStack_e8, gEkrGaugeBuf + 0x200);
-            }
-
-            AStack_130.yPosition = y + 0x8e;
-            AStack_130.oam2 &= 0xfc00;
-            AStack_130.oam2 |= 0x10;
-            AStack_130.flags2 = 0;
-
-            BasPutOam(&AStack_130);
-        }
-
-        func_fe6_0805B380(auStack_e8, sVar16, sVar5);
-
-        if (hp_changed == 1) {
-            func_fe6_080435EC(auStack_e8, gEkrGaugeBuf + 0x600);
-        }
-
-        if (uVar8 != 0) {
-            AStack_130.yPosition = y + 0x95;
-        } else {
-            AStack_130.yPosition = y + 0x91;
-        }
-
-        AStack_130.oam2 &= 0xfc00;
-        AStack_130.oam2 |= 0x30;
-        AStack_130.flags2 = 0;
-
-        BasPutOam(&AStack_130);
-    }
-
-    if (hp_changed == 1) {
-        RegisterDataMove((void *)gEkrGaugeBuf, OBJ_VRAM0 + 0x3000, 0x800);
-    }
-
-    if (proc->unk4C == 0) {
-        AStack_130.oam01 = 0;
-        AStack_130.sprData = AnimSprite_EkrGauge_3;
-        AStack_130.oam2 = 0x000051D0;
-        AStack_130.oam2 |= proc->unk44;
-
-        AStack_130.xPosition = x + 0xf;
-        AStack_130.yPosition = y + 0x70;
-        AStack_130.flags2 = 0;
-        BasPutOam(&AStack_130);
-        AStack_130.oam01 = 0;
-
-        AStack_130.sprData = AnimSprite_EkrGauge_4;
-        AStack_130.oam2 = 0x000051C0;
-        AStack_130.oam2 |= proc->unk44;
-
-        AStack_130.xPosition = x + 0x65;
-        AStack_130.yPosition = y + 0x78;
-        AStack_130.flags2 = 0;
-        BasPutOam(&AStack_130);
-    }
-
-    if (proc->unk50 == 0) {
-        AStack_130.oam01 = 0;
-        AStack_130.sprData = AnimSprite_EkrGauge_3;
-        AStack_130.oam2 = 0x000061F0;
-        AStack_130.oam2 |= proc->unk44;
-
-        AStack_130.xPosition = x + 0xd7;
-        AStack_130.yPosition = y + 0x70;
-        AStack_130.flags2 = 0;
-        BasPutOam(&AStack_130);
-
-        AStack_130.oam01 = 0;
-        AStack_130.sprData = AnimSprite_EkrGauge_5;
-        AStack_130.oam2 = 0x000061C0;
-        AStack_130.oam2 |= proc->unk44;
-
-        AStack_130.xPosition = x + 0x87;
-        AStack_130.yPosition = y + 0x78;
-        AStack_130.flags2 = 0;
-        BasPutOam(&AStack_130);
-    }
-
-    if (proc->unk4C == 0) {
-        AStack_130.oam01 = 0;
-        if (gBanimWtaBonus[0] != 0) {
-            func_fe6_08043980((void*)&AStack_130, gBanimWtaBonus[0], clk);
-            AStack_130.oam2 = 0x1ca;
-            AStack_130.oam2 |= proc->unk44;
-
-            AStack_130.xPosition = x + 0x36;
-            AStack_130.yPosition = y + 0x7a;
-            AStack_130.flags2 = 0;
-            BasPutOam(&AStack_130);
-        }
-
-        AStack_130.sprData = AnimSprite_EkrGauge_6;
-        AStack_130.oam2 = 0x0000D1DC;
-        AStack_130.oam2 |= proc->unk44;
-
-        AStack_130.xPosition = x + 0x2c;
-        AStack_130.yPosition = y + 0x7a;
-        AStack_130.flags2 = 0;
-        BasPutOam(&AStack_130);
-    }
-
-    if (proc->unk50 == 0) {
-        AStack_130.oam01 = 0;
-        if (gBanimWtaBonus[1] != 0) {
-
-            func_fe6_08043980((void*)&AStack_130, gBanimWtaBonus[1], clk);
-            AStack_130.oam2 = 0x1ca;
-            AStack_130.oam2 |= proc->unk44;
-
-            AStack_130.xPosition = x + 0x85;
-            AStack_130.yPosition = y + 0x7a;
-            AStack_130.flags2 = 0;
-            BasPutOam(&AStack_130);
-        }
-
-        AStack_130.sprData = AnimSprite_EkrGauge_6;
-        AStack_130.oam2 = 0x0000E1DE;
-        AStack_130.oam2 |= proc->unk44;
-
-        AStack_130.xPosition = x + 0x7b;
-        AStack_130.yPosition = y + 0x7a;
-        AStack_130.flags2 = 0;
-        BasPutOam(&AStack_130);
-    }
-
-    return;
+	struct BaSpriteData spr_data[8];
+
+	sprite->oam2 = oam2_base | proc->oam2_layer;
+	sprite->xPosition = x;
+	sprite->yPosition = y;
+	sprite->flags2 = 0;
+
+	if (CheckEkrHitNow(pos) != 1) {
+		sprite->sprData = AnimSprite_EkrGauge_2;
+		sprite->oam01 = 0;
+	} else {
+		sprite->sprData = spr_data;
+		sprite->oam01 = 0x200;
+		sprite->xPosition -= 8;
+		sprite->yPosition -= 8;
+		BanimUpdateSpriteRotScale(AnimSprite_EkrGauge_2, spr_data,
+					  0x100, 0x80, 1);
+	}
+
+	if (!hidden)
+		BasPutOam(sprite);
+}
+
+/*
+ * Draw one HP bar.  The bar consists of a main 40 HP panel plus an overflow
+ * panel that is only shown when max_hp is above 40.  The fill pattern is
+ * converted into tile data only when HP actually changed.
+ */
+static void EkrGauge_PutHpBar(struct ProcEkrGauge *proc, struct Anim *sprite,
+			      u16 *fill_tm, i16 hp, i16 max_hp, int x, int y,
+			      bool hidden, u16 oam2_base, u16 over_chr,
+			      u16 main_chr, u8 *buf_over, u8 *buf_main,
+			      bool hp_changed)
+{
+	i16 hp_over = hp - EKRGAUGE_HP_BAR_LEN;
+	i16 max_hp_over = max_hp - EKRGAUGE_HP_BAR_LEN;
+	i16 hp_main = hp;
+	i16 max_hp_main = max_hp;
+
+	if (hp_over < 0)
+		hp_over = 0;
+	if (max_hp_over < 0)
+		max_hp_over = 0;
+	if (hp_main > EKRGAUGE_HP_BAR_LEN)
+		hp_main = EKRGAUGE_HP_BAR_LEN;
+	if (max_hp_main > EKRGAUGE_HP_BAR_LEN)
+		max_hp_main = EKRGAUGE_HP_BAR_LEN;
+
+	sprite->oam2 = oam2_base | proc->oam2_layer;
+	sprite->oam01 = 0;
+	sprite->xPosition = x;
+	sprite->sprData = AnimSprite_EkrGauge_1;
+
+	if (hidden)
+		return;
+
+	if (max_hp_over != 0) {
+		EkrGauge_BuildHpBarTm(fill_tm, hp_over, max_hp_over);
+		if (hp_changed)
+			EkrGauge_BuildFillTiles(fill_tm, buf_over);
+
+		sprite->yPosition = y + 0x8E;
+		sprite->oam2 &= ~OAM2_CHR_MASK;
+		sprite->oam2 |= over_chr;
+		sprite->flags2 = 0;
+		BasPutOam(sprite);
+	}
+
+	/* Main bar: 40 HP panel, clamped above. */
+	EkrGauge_BuildHpBarTm(fill_tm, hp_main, max_hp_main);
+	if (hp_changed)
+		EkrGauge_BuildFillTiles(fill_tm, buf_main);
+
+	if (max_hp_over != 0)
+		sprite->yPosition = y + 0x95;
+	else
+		sprite->yPosition = y + 0x91;
+
+	sprite->oam2 &= ~OAM2_CHR_MASK;
+	sprite->oam2 |= main_chr;
+	sprite->flags2 = 0;
+	BasPutOam(sprite);
+}
+
+/*
+ * Draw the WTA icon and the equipped item icon for one side.  The WTA icon
+ * animation is driven by the current game time.
+ */
+static void EkrGauge_PutWtaIcon(struct ProcEkrGauge *proc, struct Anim *sprite,
+				int pos, int icon_x, int item_x, int y,
+				u16 item_oam2, int frame, bool hidden)
+{
+	if (hidden)
+		return;
+
+	sprite->oam01 = 0;
+
+	if (gBanimWtaBonus[pos] != 0) {
+		EkrGauge_SetWtaIconSprite(sprite, gBanimWtaBonus[pos], frame);
+		sprite->oam2 = EKRGAUGE_WTA_OAM2 | proc->oam2_layer;
+		sprite->xPosition = icon_x;
+		sprite->yPosition = y;
+		sprite->flags2 = 0;
+		BasPutOam(sprite);
+	}
+
+	sprite->sprData = AnimSprite_EkrGauge_6;
+	sprite->oam2 = item_oam2 | proc->oam2_layer;
+	sprite->xPosition = item_x;
+	sprite->yPosition = y;
+	sprite->flags2 = 0;
+	BasPutOam(sprite);
+}
+
+/* Draw the static frame around one HP bar. */
+static void EkrGauge_PutFrame(struct ProcEkrGauge *proc, struct Anim *sprite,
+			      int x, int y, bool is_left)
+{
+	u16 frame_oam2, icon_oam2;
+	const void *icon_spr;
+	int frame_x, icon_x;
+
+	if (is_left) {
+		frame_oam2 = EKRGAUGE_FRAME_OAM2_L;
+		icon_oam2 = EKRGAUGE_ICON_OAM2_L;
+		icon_spr = AnimSprite_EkrGauge_4;
+		frame_x = x + 0x0F;
+		icon_x = x + 0x65;
+	} else {
+		frame_oam2 = EKRGAUGE_FRAME_OAM2_R;
+		icon_oam2 = EKRGAUGE_ICON_OAM2_R;
+		icon_spr = AnimSprite_EkrGauge_5;
+		frame_x = x + 0xD7;
+		icon_x = x + 0x87;
+	}
+
+	sprite->oam01 = 0;
+	sprite->sprData = AnimSprite_EkrGauge_3;
+	sprite->oam2 = frame_oam2 | proc->oam2_layer;
+	sprite->xPosition = frame_x;
+	sprite->yPosition = y + 0x70;
+	sprite->flags2 = 0;
+	BasPutOam(sprite);
+
+	sprite->oam01 = 0;
+	sprite->sprData = icon_spr;
+	sprite->oam2 = icon_oam2 | proc->oam2_layer;
+	sprite->xPosition = icon_x;
+	sprite->yPosition = y + 0x78;
+	sprite->flags2 = 0;
+	BasPutOam(sprite);
+}
+
+void EkrGauge_Loop(struct ProcEkrGauge *proc)
+{
+	struct Anim sprite;
+	u16 fill_tm[12];
+	u16 hp_digits[4];
+	i16 hp_l, max_hp_l, hp_r, max_hp_r;
+	i32 wta_frame;
+	i32 bg_row, tm_top, rows, tsa_off;
+	i32 left_col, right_col;
+	i32 x, y;
+	bool hp_changed = FALSE;
+
+	wta_frame = DivRem(GetGameTime() / 8, 3);
+
+	if (proc->valid == 1)
+		return;
+
+	/*
+	 * During the battle-start intro, proc->y is still moving and the
+	 * frame is clipped to the rows that are currently visible.
+	 */
+	if (proc->battle_init == 0) {
+		bg_row = proc->y >> 3;
+		tm_top = (bg_row << 5) + EKRGAUGE_BG_TOP;
+
+		if (tm_top < 0)
+			tm_top = 0;
+
+		rows = bg_row + 7;
+		if (rows > 7)
+			rows = 7;
+
+		tsa_off = (7 - rows) * EKRGAUGE_BG_WIDTH;
+
+		switch (gEkrDistanceType) {
+		case EKR_DISTANCE_CLOSE:
+		case EKR_DISTANCE_FAR:
+		case EKR_DISTANCE_FARFAR:
+			left_col = 0;
+			right_col = 15;
+			break;
+
+		case EKR_DISTANCE_MONOCOMBAT:
+		case EKR_DISTANCE_PROMOTION:
+		default:
+			left_col = 8;
+			right_col = 8;
+			break;
+		}
+
+		FillBGRect(gBg0Tm + EKRGAUGE_BG_TOP, EKRGAUGE_BG_WIDTH,
+			   EKRGAUGE_BG_HEIGHT, 0, 0x9F);
+
+		if (proc->hide_left == 0) {
+			EfxTmCpyBG(gUnk_08112AD0 + tsa_off,
+				   &gBg0Tm[tm_top + left_col], 15, rows, -1, -1);
+			FillBGSafelyRect(&gBg0Tm[tm_top + left_col], 15, rows,
+					 2, 0x80);
+		}
+
+		if (proc->hide_right == 0) {
+			void *ptr = (u8 *)gUnk_08112BA4 + tsa_off;
+
+			EfxTmCpyBG(ptr, &gBg0Tm[tm_top + right_col], 16, rows,
+				   -1, -1);
+			FillBGSafelyRect(&gBg0Tm[tm_top + right_col], 16, rows,
+					 3, 128);
+		}
+
+		EnableBgSync(1);
+	}
+
+	/* Detect HP changes once per frame and cache both sides' HP. */
+	if (gEkrGaugeHpBak[POS_L] != gEkrGaugeHp[POS_L])
+		hp_changed = TRUE;
+
+	if (gEkrGaugeHpBak[POS_R] != gEkrGaugeHp[POS_R])
+		hp_changed = TRUE;
+
+	gEkrGaugeHpBak[POS_L] = gEkrGaugeHp[POS_L];
+	gEkrGaugeHpBak[POS_R] = gEkrGaugeHp[POS_R];
+
+	hp_l = gEkrGaugeHp[POS_L];
+	max_hp_l = gBanimMaxHP[POS_L];
+	hp_r = gEkrGaugeHp[POS_R];
+	max_hp_r = gBanimMaxHP[POS_R];
+
+	switch (gEkrDistanceType) {
+	case EKR_DISTANCE_MONOCOMBAT:
+		if (gBanimValid[POS_L] == 1)
+			x = proc->x + 0x38;
+		else
+			x = proc->x - 0x38;
+		break;
+
+	case EKR_DISTANCE_CLOSE:
+	case EKR_DISTANCE_FAR:
+	case EKR_DISTANCE_FARFAR:
+		x = proc->x;
+		break;
+
+	case EKR_DISTANCE_PROMOTION:
+	default:
+		x = proc->x - 0x38;
+		break;
+	}
+
+	if (proc->battle_init == 0)
+		y = proc->y & 0xFFF8;
+	else
+		y = proc->y;
+
+	/* Two decimal digits per side; 0xB is the blank glyph. */
+	hp_digits[0] = Div(gEkrGaugeHp[POS_L], 10);
+	hp_digits[1] = gEkrGaugeHp[POS_L] - hp_digits[0] * 10;
+	if (hp_digits[0] == 0)
+		hp_digits[0] = 0xB;
+
+	hp_digits[2] = Div(gEkrGaugeHp[POS_R], 10);
+	hp_digits[3] = gEkrGaugeHp[POS_R] - hp_digits[2] * 10;
+	if (hp_digits[2] == 0)
+		hp_digits[2] = 0xB;
+
+	if (hp_changed) {
+		i32 i, j;
+
+		CpuFastFill(0, gEkrGaugeHpNumImgBuf, 0x80);
+
+		for (i = 0; i < 2; i++) {
+			for (j = 0; j < 2; j++) {
+				CpuCopy16(
+					Img_EkrGaugeNumber + hp_digits[i * 2 + j] * 0x10,
+					(u16 *)gEkrGaugeHpNumImgBuf + (i * 0x20) + (j * 0x10),
+					0x20);
+			}
+		}
+
+		RegisterDataMove(gEkrGaugeHpNumImgBuf + 0x00, OBJ_VRAM0 + EKRGAUGE_HPNUM_VRAM_L, 0x40);
+		RegisterDataMove((u16 *)gEkrGaugeHpNumImgBuf + 0x20, OBJ_VRAM0 + EKRGAUGE_HPNUM_VRAM_R, 0x40);
+	}
+
+	EkrGauge_PutHitSprite(proc, &sprite, POS_L, x + 0x09, y + 0x91, EKRGAUGE_HIT_OAM2_L, proc->hide_left != 0);
+	EkrGauge_PutHitSprite(proc, &sprite, POS_R, x + 0x81, y + 0x91, EKRGAUGE_HIT_OAM2_R, proc->hide_right != 0);
+
+	EkrGauge_PutHpBar(proc, &sprite, fill_tm, hp_l, max_hp_l,
+			  x + 0x1D, y, proc->hide_left != 0,
+			  OAM2_PAL(OBPAL_EFXHPBAR_L), 0, 0x20,
+			  gEkrGaugeBuf + EKRGAUGE_BUF_OVER_L,
+			  gEkrGaugeBuf + EKRGAUGE_BUF_MAIN_L, hp_changed);
+
+	EkrGauge_PutHpBar(proc, &sprite, fill_tm, hp_r, max_hp_r,
+			  x + 0x95, y, proc->hide_right != 0,
+			  OAM2_PAL(OBPAL_EFXHPBAR_R), 0x10, 0x30,
+			  gEkrGaugeBuf + EKRGAUGE_BUF_OVER_R,
+			  gEkrGaugeBuf + EKRGAUGE_BUF_MAIN_R, hp_changed);
+
+	if (hp_changed)
+		RegisterDataMove(gEkrGaugeBuf, OBJ_VRAM0 + EKRGAUGE_FILL_VRAM,
+				 0x800);
+
+	if (proc->hide_left == 0)
+		EkrGauge_PutFrame(proc, &sprite, x, y, TRUE);
+
+	if (proc->hide_right == 0)
+		EkrGauge_PutFrame(proc, &sprite, x, y, FALSE);
+
+	EkrGauge_PutWtaIcon(proc, &sprite, POS_L, x + 0x36, x + 0x2C,
+			    y + 0x7A, EKRGAUGE_ITEM_OAM2_L, wta_frame,
+			    proc->hide_left != 0);
+
+	EkrGauge_PutWtaIcon(proc, &sprite, POS_R, x + 0x85, x + 0x7B,
+			    y + 0x7A, EKRGAUGE_ITEM_OAM2_R, wta_frame,
+			    proc->hide_right != 0);
 }

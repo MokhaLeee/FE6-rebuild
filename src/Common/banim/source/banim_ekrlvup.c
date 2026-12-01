@@ -220,7 +220,7 @@ void EkrLvup_Init(struct ProcEkrlvup *proc)
 	gpProcEfxleveluphb = NewEfxleveluphb();
 
 	EfxPartsofScroll_LoopExt();
-	EkrGauge_Setup44(2);
+	EkrGauge_SetOam2Layer(2);
 	DisableEfxStatusUnits(proc->anim_this);
 	DisableEfxStatusUnits(proc->anim_other);
 	DisableEfxWeaponIcon();
@@ -566,7 +566,7 @@ void EkrLvup_ResetScreen(struct ProcEkrlvup *proc)
 
 	CpuFastFill(0, gBg1Tm, 0x800);
 	EnableBgSync(BG1_SYNC_BIT);
-	EkrGauge_Setup44(0);
+	EkrGauge_SetOam2Layer(0);
 
 	if (*GetEkrDragonWeapon(POS_L) == IID_FIRESTONE) {
 		gDispIo.bg0_ct.priority = 0;

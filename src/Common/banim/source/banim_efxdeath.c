@@ -86,7 +86,7 @@ void EfxDeathEvent_CallEvent(struct ProcEfxDead * proc)
         SetBgOffset(BG_1, 0, 0);
         EnableBgSync(BG0_SYNC_BIT);
 
-        EkrGauge_Set4C50();
+        EkrGauge_HideBoth();
 
         if (gEkrPids[GetAnimPosition(proc->anim1)] == PID_IDUNN_DRAGON)
             StartEkrDragonDeath();
@@ -110,7 +110,7 @@ void EfxDeathEvent_WaitEvent(struct ProcEfxDead * proc)
 
         DisableEkrGauge();
         UnAsyncEkrDispUP();
-        EkrGauge_Clr4C50();
+        EkrGauge_ShowBoth();
         Proc_Break(proc);
     }
 }

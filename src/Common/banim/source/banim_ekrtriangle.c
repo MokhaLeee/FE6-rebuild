@@ -689,7 +689,7 @@ void EfxTriangleQUAKE_Loop(struct ProcEfx2 *proc)
 		gEkrBg2QuakeVec.x + gEkrBg0QuakeVec.x,
 		gEkrBg2QuakeVec.y + gEkrBg0QuakeVec.y);
 
-	EkrGauge_Setxy323A(
+	EkrGauge_SetPositionBattle(
 		-(gEkrBg2QuakeVec.x + gEkrBg0QuakeVec.x),
 		-(gEkrBg2QuakeVec.y + gEkrBg0QuakeVec.y));
 
@@ -712,7 +712,7 @@ void EfxTriangleQUAKE_Loop(struct ProcEfx2 *proc)
 		gEfxBgSemaphore = gEfxBgSemaphore - 1;
 		SetBgOffset(BG_2, 0, 0);
 		SetBgOffset(BG_0, gEkrBg0QuakeVec.x, gEkrBg0QuakeVec.y);
-		EkrGauge_Setxy323A(-gEkrBg0QuakeVec.x, -gEkrBg0QuakeVec.y);
+		EkrGauge_SetPositionBattle(-gEkrBg0QuakeVec.x, -gEkrBg0QuakeVec.y);
 		EkrDispUP_SetPositionSync(-gEkrBg0QuakeVec.x, -gEkrBg0QuakeVec.y);
 
 		if (GetEkrDragonStateType() != 0)

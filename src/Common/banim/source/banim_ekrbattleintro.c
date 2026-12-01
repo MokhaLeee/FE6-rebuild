@@ -103,18 +103,18 @@ void EkrBaStart_InitBattleScreen(struct ProcEkrBattleStarting *proc)
 
 		case EKR_DISTANCE_MONOCOMBAT:
 			if (gBanimValid[POS_L] == false) {
-				EkrGauge_Set4C();
+				EkrGauge_HideLeft();
 				EkrDispUpSet4C();
 			}
 
 			if (gBanimValid[POS_R] == false) {
-				EkrGauge_Set50();
+				EkrGauge_HideRight();
 				EkrDispUpSet50();
 			}
 			break;
 
 		case EKR_DISTANCE_PROMOTION:
-			EkrGauge_Set4C();
+			EkrGauge_HideLeft();
 			EkrDispUpSet4C();
 			break;
 

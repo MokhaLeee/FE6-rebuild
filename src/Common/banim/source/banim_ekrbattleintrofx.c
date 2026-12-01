@@ -546,7 +546,7 @@ void NewEkrWindowAppear(int identifier, int duration)
 	else
 		iy = 0x00;
 
-	EkrGauge_Clr323A(gEkrBg0QuakeVec.x, gEkrBg0QuakeVec.y + iy);
+	EkrGauge_SetPositionIntro(gEkrBg0QuakeVec.x, gEkrBg0QuakeVec.y + iy);
 	gEkrWindowAppearUnexist = true;
 	EkrGauge_ClrInitFlag();
 }
@@ -576,7 +576,7 @@ void EkrWindowAppear_Main(struct ProcEkrIntroWindow *proc)
 	else
 		iy = Interpolate(4, 0, proc->ymax, proc->timer, proc->terminator);
 
-	EkrGauge_Clr323A(gEkrBg0QuakeVec.x, gEkrBg0QuakeVec.y + iy);
+	EkrGauge_SetPositionIntro(gEkrBg0QuakeVec.x, gEkrBg0QuakeVec.y + iy);
 }
 
 struct ProcScr CONST_DATA ProcScr_EkrNamewinAppear[] = {

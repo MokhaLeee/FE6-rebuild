@@ -357,7 +357,7 @@ extern i16 gBanimExpPrevious[2];
 
 void NewEkrLvlupFan(void);
 void EkrLvupFanMain(struct ProcEfx *proc);
-// func_fe6_080435EC
+void EkrGauge_BuildFillTiles(void *src, void *dst);
 
 struct ProcEkrGauge {
     PROC_HEADER;
@@ -365,14 +365,14 @@ struct ProcEkrGauge {
     /* 29 */ u8 battle_init;           /* 1 in battle-starting and 0 after battle started */
     /* 2A */ u8 valid;
     /* 2B */ u8 _pad_2B[0x32 - 0x2B];
-    /* 32 */ i16 unk32;
+    /* 32 */ i16 x;
     /* 34 */ u8 _pad_34[0x3A - 0x34];
-    /* 3A */ i16 unk3A;
+    /* 3A */ i16 y;
     /* 3C */ u8 _pad_3C[0x44 - 0x3C];
-    /* 44 */ int unk44;
-    /* 48 */ int unk48;
-    /* 4C */ int unk4C;
-    /* 50 */ int unk50;
+    /* 44 */ int oam2_layer;
+    /* 48 */ int unused_48;
+    /* 4C */ int hide_left;
+    /* 50 */ int hide_right;
     /* 54 */
 };
 
@@ -384,18 +384,18 @@ extern u16 gEkrGaugeDecoder[18];
 void EkrGaugeModDec(i16 val, u16 buf[]);
 void NewEkrGauge(void);
 void EndEkrGauge(void);
-void EkrGauge_Clr4C50(void);
-void EkrGauge_Set4C50(void);
-void EkrGauge_Set4C(void);
-void EkrGauge_Set50(void);
-void EkrGauge_Setup44(u16 val);
-void EkrGauge_Clr323A(i16 x, i16 y);
-void EkrGauge_Setxy323A(i16 x, i16 y);
+void EkrGauge_ShowBoth(void);
+void EkrGauge_HideBoth(void);
+void EkrGauge_HideLeft(void);
+void EkrGauge_HideRight(void);
+void EkrGauge_SetOam2Layer(u16 layer);
+void EkrGauge_SetPositionIntro(i16 x, i16 y);
+void EkrGauge_SetPositionBattle(i16 x, i16 y);
 void EkrGauge_SetInitFlag(void);
 void EkrGauge_ClrInitFlag(void);
 void EnableEkrGauge(void);
 void DisableEkrGauge(void);
-void func_fe6_08043980(struct Anim * anim, int a, int b);
+void EkrGauge_SetWtaIconSprite(struct Anim *anim, int bonus, int frame);
 void EkrGauge_Loop(struct ProcEkrGauge *proc);
 
 struct ProcEkrDispUP {
@@ -1884,7 +1884,7 @@ void EfxTmCpyBG(const void * ptr1, void * ptr2, u16 width, u16 height, int pal, 
 void EfxTmCpyBgHFlip(const u16 * tsa, u16 * tm, u16 width, u16 height, int pal, int chr);
 void EfxTmCpyExt(const u16 * src, i16 src_width, u16 * dst, i16 dst_width, u16 width, u16 hight, int pal, int chr);
 void EfxTmCpyExtHFlip(const u16 * src, i16 src_width, u16 * dst, i16 dst_width, u16 width, u16 hight, int pal, int chr);
-void func_fe6_0805B380(u16 * tm, int arg1, int arg2);
+void EkrGauge_BuildHpBarTm(u16 *tm, int hp, int max_hp);
 void EkrModifyBarfx(u16 * tm, int);
 // func_fe6_0805B4D8
 void EfxPalBlackInOut(u16 * pal_buf, int line, int length, int ref);
