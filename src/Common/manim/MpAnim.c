@@ -19,21 +19,21 @@
  * Map MP animation, the MP twin of HealAnim.c.
  *
  * Same three layers as the heal act, but the gauge and the value are the MP
- * pool instead of HP:
+ * pool instead of HP, and the effect is the pure water act instead of the heal
+ * glow:
  * - StartMapMpAnim() is the outer "use item" act with the mp gauge.
  * - StartMapSkillMpAnim() puts the shared skill activation in front and runs
  *   the gauge from its callback.
- * - StartMapMpEffect() is the gauge itself: add to Unit::mp, clamp to
- *   GetUnitMaxMp(), bloom the glow and count the bar up.
+ * - StartMapMpEffect() is the gauge itself: count the pool up to
+ *   GetUnitMaxMp() with the bar and play the pure water fx.
  *
  * The HP path lives in HealAnim.c and does not know about this file; the two
  * only meet through the declarations in map-anim.h.
  */
 
 enum {
-	MP_ANIM_POSE_FRAMES = 30,	/* the "use item" pose before the glow */
+	MP_ANIM_POSE_FRAMES = 30,	/* the "use item" pose before the effect */
 	MP_ANIM_BAR_HOLD = 10,		/* full gauge, before it goes away */
-	MP_ANIM_ALPHA_MAX = 16,
 
 	MP_BAR_DIGITS = 3,		/* mp number in front of the gauge */
 	MP_BAR_SEGMENTS = 6,		/* gauge tiles, see gManimHpBarTilesBaseInfo */
@@ -92,9 +92,10 @@ struct ProcMapMpAnim {
 	/* 30 */ int amount;
 
 	/* 34 */ int mp_shown_q4;	/* displayed mp, manim keeps 4 fractional bits */
-	/* 38 */ int bar_x;		/* BG0 tilemap spot of the number block */
-	/* 3C */ int bar_y;
-	/* 40 */ bool mu_generated;	/* we hid the sprite, so we put it back */
+	/* 38 */ int mp_target;	/* clamped mp the gauge counts up to */
+	/* 3C */ int bar_x;		/* BG0 tilemap spot of the number block */
+	/* 40 */ int bar_y;
+	/* 44 */ bool mu_generated;	/* we hid the sprite, so we put it back */
 };
 
 static void map_mp_bar_put(struct ProcMapMpAnim *proc)
@@ -168,6 +169,9 @@ static void map_mp_effect_apply(struct ProcMapMpAnim *proc)
 	int value = GetUnitCurrentMp(proc->unit);
 	int max = GetUnitMaxMp(proc->unit);
 
+	/* The gauge starts at the current pool and counts up to the target; the
+	 * pool itself follows the gauge in map_mp_effect_loop(), so the recovery
+	 * is visible instead of the mp jumping to the new value up front. */
 	proc->mp_shown_q4 = value << 4;
 
 	value += proc->amount;
@@ -175,7 +179,7 @@ static void map_mp_effect_apply(struct ProcMapMpAnim *proc)
 	if (value > max)
 		value = max;
 
-	proc->unit->mp = value;
+	proc->mp_target = value;
 }
 
 static void map_mp_effect_start_bar(struct ProcMapMpAnim *proc)
@@ -225,24 +229,16 @@ static void map_mp_effect_start_bar(struct ProcMapMpAnim *proc)
 static void map_mp_effect_start_fx(struct ProcMapMpAnim *proc)
 {
 	/*
-	 * The vanilla fx proc draws its tiles one frame before it starts the
-	 * blend, so preload the palette and start it fully transparent; otherwise
-	 * that frame would show the glow with whatever palette slot 4 held.
+	 * The pure water act: its own proc applies Pal_ManimPureWater to the effect
+	 * slot, so there is no one-frame palette flash to preload for, unlike the
+	 * heal glow.  It also plays its own SE.
 	 */
-	ApplyPalette(Pal_ManimHeal, BGPAL_MANIM_EFFECT);
-
-	SetBlendAlpha(0, MP_ANIM_ALPHA_MAX);
-	SetBlendTargetA(0, 0, 1, 0, 0);
-	SetBlendBackdropA(0);
-	SetBlendTargetB(0, 0, 0, 1, 1);
-	SetBlendBackdropB(1);
-
-	StartManimHealFx(proc->unit, Img_ManimHeal, Pal_ManimHeal, SONG_89);
+	StartManimAntitoxinFx(proc->unit, Img_ManimAntitoxin, Pal_ManimPureWater);
 }
 
 static void map_mp_effect_loop(struct ProcMapMpAnim *proc)
 {
-	int target_q4 = GetUnitCurrentMp(proc->unit) << 4;
+	int target_q4 = proc->mp_target << 4;
 	int val = proc->mp_shown_q4;
 
 	/*
@@ -260,10 +256,14 @@ static void map_mp_effect_loop(struct ProcMapMpAnim *proc)
 
 	if (val != proc->mp_shown_q4) {
 		proc->mp_shown_q4 = val;
+
+		/* The pool rises with the gauge, which is the whole point of the act. */
+		proc->unit->mp = val >> 4;
+
 		map_mp_bar_put(proc);
 	}
 
-	if (val == target_q4 && !Proc_Exists(ProcScr_ManimHealFx))
+	if (val == target_q4 && !Proc_Exists(ProcScr_ManimAntitoxinFx))
 		Proc_Break(proc);
 }
 

@@ -21,6 +21,21 @@
  * heal act), so the hook only decides who gets how much and starts the act.
  */
 
+/*
+ * How much of `amount` the pool can still take, or 0 when it is already full.
+ * A full pool skips the act: playing it would only show a bar that is full from
+ * the first frame and never counts, which reads as "no recovery happened".
+ */
+static int mp_recoverable(struct Unit *unit, int amount)
+{
+	int room = GetUnitMaxMp(unit) - GetUnitCurrentMp(unit);
+
+	if (amount > room)
+		amount = room;
+
+	return amount > 0 ? amount : 0;
+}
+
 bool PostActionSkill_Mp(ProcPtr parent)
 {
 	struct Unit *unit = gActiveUnit;
@@ -42,6 +57,11 @@ bool PostActionSkill_Mp(ProcPtr parent)
 		amount = SKILL_EFF0(SID_MpRefresh);
 		sid = SID_MpRefresh;
 	}
+
+	if (amount <= 0)
+		return false;
+
+	amount = mp_recoverable(unit, amount);
 
 	if (amount <= 0)
 		return false;
@@ -72,6 +92,11 @@ bool PostActionSkill_MpTarget(ProcPtr parent)
 	if (unit->hp * 100 <=
 	    unit->max_hp * SKILL_EFF2(SID_MpVengeance))
 		amount = SKILL_EFF1(SID_MpVengeance);
+
+	amount = mp_recoverable(unit, amount);
+
+	if (amount <= 0)
+		return false;
 
 	StartMapSkillMpAnim(parent, unit, amount, SID_MpVengeance);
 

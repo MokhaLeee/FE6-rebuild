@@ -195,7 +195,7 @@ void StartManimFortifyShine(int x, int y, int square_size, int freeze_duration, 
 // ManimFortifyShine_FadeIn
 // ManimFortifyShine_Wait
 // ManimFortifyShine_FadeOut
-// StartManimAntitoxinFx
+void StartManimAntitoxinFx(struct Unit *unit, void const *img, void const *pal);
 // ManimAntitoxinFx_Init
 // ManimAntitoxinFx_Loop
 // StartManimStatusHealSe
