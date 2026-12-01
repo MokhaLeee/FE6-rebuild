@@ -12,3 +12,28 @@ or 20 MP at low HP.[X]
 Mana Refresh:[NL]
 Restore 2 MP after a battle[NL]
 that did not defeat a foe.[X]
+
+## MSG_SKILL_MpCostDown
+Mana Saving:[NL]
+Gaiden magic costs 1 less MP[NL]
+per hit, never below 1.[X]
+
+## MSG_SKILL_MpCostAura
+Mana Resonance:[NL]
+Allies within 3 tiles pay 1[NL]
+less MP per hit.[X]
+
+## MSG_SKILL_MpRegenAura
+Mana Echo:[NL]
+Allies within 3 tiles recover[NL]
+1 extra MP each turn.[X]
+
+## MSG_SKILL_MpCostAuraPlus
+Mana Resonance+:[NL]
+Allies within 2 tiles pay 2[NL]
+less MP per hit.[X]
+
+## MSG_SKILL_MpCostAuraMax
+Mana Resonance++:[NL]
+Allies within 1 tile pay 3[NL]
+less MP per hit.[X]

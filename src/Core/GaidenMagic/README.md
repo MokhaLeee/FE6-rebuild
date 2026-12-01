@@ -134,6 +134,28 @@ bool CanUnitUseGaidenMagicNow(struct Unit *unit, int item);   /* + 封印 + MP *
   开打前也查一次，所以勇者书/追击会在 MP 不够时提前中断。
 - **写回**：扣的是 `BattleUnit::unit.mp`，战后由 `UpdateUnitFromBattle()` 的
   `battle_to_unit_hook()` 写回真单位，和 `mag` 走同一条路。
+- **减费**：`GetGaidenWeaponMpCost()` 是唯一的定价入口，代价 = 表里的基础值
+  减去「自身 `SID_MpCostDown`」再减去「`GetMpAuraBonus(unit, MP_AURA_COST_DOWN)`」，
+  总量夹到 `MP_COST_REDUCTION_MAX`（2），有价的物品最低 `MP_COST_MIN`（1）；
+  表里没有的物品保持免费。
+- **光环框架**：`src/SkillEffects/MapSkills/MpAura.c` 用一张 `{sid, kind, 数值槽, 范围槽}`
+  的表描述所有 MP 光环，扫描逻辑与技能无关——新增「1 格内友军回 2 MP」只要加一行
+  表项和一个 SID。规则：同一技能多人持有**取高不叠**；同类不同技能按 kind 决定是
+  「取高」还是「相加」。
+- **减费阶梯**：`MpCostAura`（3 格 −1）、`MpCostAuraPlus`（2 格 −2）、
+  `MpCostAuraMax`（1 格 −3）是同一条阶梯，**只取最强的那一个**（取高，不相加），
+  否则站在两个持有者旁边会变成 −6。所以 `mp_aura_takes_best(MP_AURA_COST_DOWN)`
+  为真，而回复类光环仍然是不同技能相加。
+- **热路径**：`GetGaidenWeaponMpCost()` 在 B.Mag 菜单里每行每帧都会调，战斗里每次
+  命中、每轮门槛也调，所以光环扫描只做「距离 → 取格子 → 阵营 → `SkillFastTester`」。
+  注意**不能**用 `SkillTester()`：它走 `GetSkillList()`，列表缓存只有几个槽，扫 24 个
+  邻居会把缓存洗穿，每格都要重建一次技能表。
+- **Nihil 与减费**：战斗里施法者就是 `gBattleUnitA/B.unit` 那份拷贝，对方带
+  `SID_Nihil` 时 `SetupBattleSkillList()` 已经把它的技能位图清空，所以自身
+  `MpCostDown` 必须查**战斗快照**（`BattleSkillTester()`）而不是地图态，否则虚无
+  形同虚设——`mp_cost_skill_active()` 用指针身份区分这两种上下文。
+  邻军的光环则按上游 `PreBattleCalcAuraEffect()` 的语义处理：技能属于**邻军**，
+  不受施法者对手的 Nihil 影响，所以那部分仍走 `SkillFastTester()`。
 - **存档**：SUS 里我方 `MsuPackedUnitAlly::mp` 是整字节（记录 0x34 → 0x38，0x35
   起补位）、敌/友军用 `MsuPackedUnitAI::mp`；SAV 不存 MP，读档回满。尺寸变化后
   旧的中断存档不能再读（没有版本号校验，会按新步长错位），清一次即可。

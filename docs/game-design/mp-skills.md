@@ -113,7 +113,15 @@
 | SID | 中文名 | 效果 | 参数 | 实现落点 |
 |---|---|---|---|---|
 | `SID_MpCostDown` | 魔力节约 | 自身 gaiden 魔法每击消耗 -1，最低 1 | EFF0=减量 | `GetGaidenWeaponMpCost()` |
-| `SID_MpCostAura` | 魔力共鸣 | 3 格内友军魔法每击消耗 -1，取高不叠 | EFF0=减量、EFF1=范围 | 战前光环缓存 |
+| `SID_MpCostAura` | 魔力共鸣 | 3 格内友军每击消耗 -1 | EFF0=减量、EFF1=范围(3) | `GetMpAuraBonus()` |
+| `SID_MpCostAuraPlus` | 魔力共鸣+ | 2 格内友军每击消耗 -2 | EFF0=2、EFF1=2 | 同上 |
+| `SID_MpCostAuraMax` | 魔力共鸣++ | 1 格内友军每击消耗 -3 | EFF0=3、EFF1=1 | 同上 |
+
+- 三个光环是**一条阶梯**：越近越强，只取最强的那一个（取高，不相加），否则站在两个
+  持有者旁边会叠成 -6。总减费上限 3、有价物品最低 1（`MP_COST_REDUCTION_MAX` /
+  `MP_COST_MIN`）。
+- 光环注册在 `src/SkillEffects/MapSkills/MpAura.c` 的表里：`{sid, kind, 数值槽, 范围槽}`，
+  加新光环 = 加一行 + 一个 SID，扫描代码不动。
 
 - `GetGaidenWeaponMpCost()` 是菜单可用性、战斗扣费、`CheckCanContinueAttack()`
   共用的唯一入口，改这一处全链路生效。

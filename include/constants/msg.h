@@ -3375,12 +3375,17 @@
 #define MSG_SKILL_MpHunter 0x0D29
 #define MSG_SKILL_MpVengeance 0x0D2A
 #define MSG_SKILL_MpRefresh 0x0D2B
-#define MSG_MSS_HELP_SUPPORT 0x0D2C
-#define MSG_MSS_HELP_MP 0x0D2D
-#define MSG_MSS_HELP_DODGE 0x0D2E
-#define MSG_MSS_HELP_SILENCER 0x0D2F
-#define MSG_MSS_HELP_AS 0x0D30
+#define MSG_SKILL_MpCostDown 0x0D2C
+#define MSG_SKILL_MpCostAura 0x0D2D
+#define MSG_SKILL_MpRegenAura 0x0D2E
+#define MSG_SKILL_MpCostAuraPlus 0x0D2F
+#define MSG_SKILL_MpCostAuraMax 0x0D30
+#define MSG_MSS_HELP_SUPPORT 0x0D31
+#define MSG_MSS_HELP_MP 0x0D32
+#define MSG_MSS_HELP_DODGE 0x0D33
+#define MSG_MSS_HELP_SILENCER 0x0D34
+#define MSG_MSS_HELP_AS 0x0D35
 
-#define MSG_COUNT 0x0D31
+#define MSG_COUNT 0x0D36
 
 #endif /* MSG_H */

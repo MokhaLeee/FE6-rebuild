@@ -1,15 +1,22 @@
 #include "prelude.h"
 #include "unit.h"
 #include "item.h"
+#include "battle.h"
 #include "targetlist.h"
 #include "mapselect.h"
 #include "text.h"
 #include "icon.h"
 #include "hardware.h"
+#include "faction.h"
 
 #include "gaiden-magic.h"
 
+#include "klib.h"
+#include "skill-sys.h"
+#include "skill-effects.h"
+
 #include "constants/iids.h"
+#include "constants/skills.h"
 #include "constants/videoalloc_global.h"
 
 /*
@@ -137,9 +144,90 @@ int GetGaidenMagicItem(struct Unit *unit, int slot)
 	return idx < list->wmag_cnt ? list->wmags[idx] : IID_NONE;
 }
 
+/*
+ * MP cost modifiers.
+ *
+ * SID_MpCostDown is the caster's own discount; SID_MpCostAura is what an ally
+ * within its range grants.  The two kinds add up, but several auras do not:
+ * only the best one counts, so two mages standing next to each other cannot
+ * make a book free.  The total is capped as well, and a book that costs
+ * something never drops below MP_COST_MIN.
+ *
+ * This runs on the hot paths: the B.Mag list asks for a price for every visible
+ * row on every redraw, and battle asks once per hit and once per round.  So
+ * three rules keep it cheap:
+ *
+ * - the skill test is SkillFastTester(), which reads the person/job tables and
+ *   Unit::skills[] directly.  SkillTester() would go through GetSkillList(),
+ *   whose cache holds a handful of lists, so asking 24 different neighbours
+ *   would rebuild a list on nearly every tile;
+ * - the range test happens before the map lookup, and a caller with a book that
+ *   already costs MP_COST_MIN never reaches this at all (see the caller);
+ * - every aura grants the same SKILL_EFF0, so the first one found is the best
+ *   one and ends the scan.
+ */
+
+#define MP_COST_MIN 1
+
+/* The ladder's top step is -3, so the cap has to allow it; the floor keeps a
+ * paid book from ever becoming free. */
+#define MP_COST_REDUCTION_MAX 3
+
+/*
+ * Whether the unit owns the given MP-cost skill right now.
+ *
+ * In battle the caster is one of the two battle copies, and the opponent's
+ * Nihil has already emptied its skill bitfile in SetupBattleSkillList(), so the
+ * battle snapshot — not the map state — is the authority there.  Out of battle
+ * (the B.Mag list, auto-equip) there is no snapshot and no opponent, so the
+ * person/job tables and Unit::skills[] are read directly.
+ */
+static bool mp_cost_skill_active(struct Unit *unit, u16 sid)
+{
+	if (unit == &gBattleUnitA.unit)
+		return BattleSkillTester(&gBattleUnitA, sid);
+
+	if (unit == &gBattleUnitB.unit)
+		return BattleSkillTester(&gBattleUnitB, sid);
+
+	return SkillFastTester(unit, sid);
+}
+
+static int get_mp_cost_reduction(struct Unit *unit)
+{
+	int reduction = 0;
+
+	if (mp_cost_skill_active(unit, SID_MpCostDown))
+		reduction += SKILL_EFF0(SID_MpCostDown);
+
+	/* Every aura that reaches this tile contributes; the scan itself keeps
+	 * the same skill from stacking, see GetMpAuraBonus(). */
+	reduction += GetMpAuraBonus(unit, MP_AURA_COST_DOWN);
+
+	if (reduction > MP_COST_REDUCTION_MAX)
+		reduction = MP_COST_REDUCTION_MAX;
+
+	return reduction;
+}
+
 int GetGaidenWeaponMpCost(struct Unit *unit, int item)
 {
-	return gGaidenWeaponCostList[GetItemIid(item)];
+	int cost = gGaidenWeaponCostList[GetItemIid(item)];
+
+	/* An unlisted item is free and stays free. */
+	if (cost <= 0)
+		return 0;
+
+	/* Nothing can make a one-point book cheaper, so do not even scan. */
+	if (cost <= MP_COST_MIN)
+		return cost;
+
+	cost -= get_mp_cost_reduction(unit);
+
+	if (cost < MP_COST_MIN)
+		cost = MP_COST_MIN;
+
+	return cost;
 }
 
 bool TryPayGaidenWeaponMpCost(struct Unit *unit, int item)

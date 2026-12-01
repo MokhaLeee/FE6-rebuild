@@ -29,4 +29,12 @@ struct SkillExtraInfo const gSkillExtraInfo[MAX_SKILL_NUM] = {
 	[SID_MpHunter] = {{ 8 }},
 	[SID_MpVengeance] = {{ 10, 20, 50 }},
 	[SID_MpRefresh] = {{ 2 }},
+	/* MpCostDown: EFF0 = points off.  MpCostAura* / MpRegenAura: EFF0 = amount,
+	 * EFF1 = range in tiles.  The cost auras are a ladder: 3 tiles -1, 2 tiles
+	 * -2, 1 tile -3. */
+	[SID_MpCostDown] = {{ 1 }},
+	[SID_MpCostAura] = {{ 1, 3 }},
+	[SID_MpCostAuraPlus] = {{ 2, 2 }},
+	[SID_MpCostAuraMax] = {{ 3, 1 }},
+	[SID_MpRegenAura] = {{ 1, 3 }},
 };

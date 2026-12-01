@@ -144,4 +144,29 @@ struct SkillInfo const gSkillInfo[0x400] = {
 		.msg_desc = MSG_SKILL_MpRefresh,
 		.icon = Gfx_SkillIcon_MpRefresh,
 	},
+
+	[SID_MpCostDown] = {
+		.msg_desc = MSG_SKILL_MpCostDown,
+		.icon = Gfx_SkillIcon_MpCostDown,
+	},
+
+	[SID_MpCostAura] = {
+		.msg_desc = MSG_SKILL_MpCostAura,
+		.icon = Gfx_SkillIcon_MpCostAura,
+	},
+
+	[SID_MpRegenAura] = {
+		.msg_desc = MSG_SKILL_MpRegenAura,
+		.icon = Gfx_SkillIcon_MpRegenAura,
+	},
+
+	[SID_MpCostAuraPlus] = {
+		.msg_desc = MSG_SKILL_MpCostAuraPlus,
+		.icon = Gfx_SkillIcon_MpCostAura,
+	},
+
+	[SID_MpCostAuraMax] = {
+		.msg_desc = MSG_SKILL_MpCostAuraMax,
+		.icon = Gfx_SkillIcon_MpCostAura,
+	},
 };

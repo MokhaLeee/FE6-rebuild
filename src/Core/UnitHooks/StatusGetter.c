@@ -3,6 +3,7 @@
 #include "item.h"
 
 #include "skill-sys.h"
+#include "skill-effects.h"
 #include "constants/skills.h"
 
 int GetUnitMaxHp(struct Unit *unit)
@@ -36,7 +37,10 @@ int GetUnitCurrentMp(struct Unit *unit)
 
 int GetUnitMpRecovery(struct Unit *unit)
 {
-	return gpClassMpRecoveryConfigTable[UNIT_JID(unit)].mp;
+	/* The class table is the baseline; the auras that reach this unit add
+	 * to it.  RecoverUnitMp() clamps the result to the pool. */
+	return gpClassMpRecoveryConfigTable[UNIT_JID(unit)].mp
+		+ GetMpAuraBonus(unit, MP_AURA_RECOVER);
 }
 
 int GetUnitMagic(struct Unit *unit)

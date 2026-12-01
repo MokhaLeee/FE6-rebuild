@@ -56,6 +56,14 @@ enum skills {
 	SID_MpHunter,
 	SID_MpVengeance,
 	SID_MpRefresh,
+	SID_MpCostDown,
+	SID_MpCostAura,
+	SID_MpRegenAura,
+
+	/* The tiered cost auras: same skill family, closer is stronger.  Only the
+	 * best one applies, see GetMpAuraBonus(). */
+	SID_MpCostAuraPlus,
+	SID_MpCostAuraMax,
 }; 
 
 #endif

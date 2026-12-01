@@ -134,3 +134,18 @@ Gfx_SkillIcon_MpVengeance:
 .global Gfx_SkillIcon_MpRefresh
 Gfx_SkillIcon_MpRefresh:
 	.incbin "contents/skillsys/SkillIcon/MpRefresh.4bpp"
+
+.align 2, 0
+.global Gfx_SkillIcon_MpCostDown
+Gfx_SkillIcon_MpCostDown:
+	.incbin "contents/skillsys/SkillIcon/MpCostDown.4bpp"
+
+.align 2, 0
+.global Gfx_SkillIcon_MpCostAura
+Gfx_SkillIcon_MpCostAura:
+	.incbin "contents/skillsys/SkillIcon/MpCostAura.4bpp"
+
+.align 2, 0
+.global Gfx_SkillIcon_MpRegenAura
+Gfx_SkillIcon_MpRegenAura:
+	.incbin "contents/skillsys/SkillIcon/MpRegenAura.4bpp"

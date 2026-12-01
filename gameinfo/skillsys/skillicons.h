@@ -25,3 +25,6 @@ extern const unsigned char Gfx_SkillIcon_Vantage[];
 extern const unsigned char Gfx_SkillIcon_Wrath[];
 extern const unsigned char Gfx_SkillIcon_MpVengeance[];
 extern const unsigned char Gfx_SkillIcon_MpRefresh[];
+extern const unsigned char Gfx_SkillIcon_MpCostDown[];
+extern const unsigned char Gfx_SkillIcon_MpCostAura[];
+extern const unsigned char Gfx_SkillIcon_MpRegenAura[];
