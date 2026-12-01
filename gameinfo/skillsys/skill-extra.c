@@ -37,4 +37,5 @@ struct SkillExtraInfo const gSkillExtraInfo[MAX_SKILL_NUM] = {
 	[SID_MpCostAuraPlus] = {{ 2, 2 }},
 	[SID_MpCostAuraMax] = {{ 3, 1 }},
 	[SID_MpRegenAura] = {{ 1, 3 }},
+	[SID_MpRegen] = {{ 2 }},
 };

@@ -64,6 +64,9 @@ enum skills {
 	 * best one applies, see GetMpAuraBonus(). */
 	SID_MpCostAuraPlus,
 	SID_MpCostAuraMax,
+
+	/* Extra MP for the unit itself, every turn. */
+	SID_MpRegen,
 }; 
 
 #endif

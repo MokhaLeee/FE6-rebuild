@@ -37,10 +37,16 @@ int GetUnitCurrentMp(struct Unit *unit)
 
 int GetUnitMpRecovery(struct Unit *unit)
 {
-	/* The class table is the baseline; the auras that reach this unit add
-	 * to it.  RecoverUnitMp() clamps the result to the pool. */
-	return gpClassMpRecoveryConfigTable[UNIT_JID(unit)].mp
-		+ GetMpAuraBonus(unit, MP_AURA_RECOVER);
+	/*
+	 * Class baseline, then the unit's own SID_MpRegen, then the recovery
+	 * auras that reach it.  RecoverUnitMp() clamps the total to the pool.
+	 */
+	int recovery = gpClassMpRecoveryConfigTable[UNIT_JID(unit)].mp;
+
+	if (SkillTester(unit, SID_MpRegen))
+		recovery += SKILL_EFF0(SID_MpRegen);
+
+	return recovery + GetMpAuraBonus(unit, MP_AURA_RECOVER);
 }
 
 int GetUnitMagic(struct Unit *unit)

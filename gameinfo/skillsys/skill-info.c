@@ -169,4 +169,9 @@ struct SkillInfo const gSkillInfo[0x400] = {
 		.msg_desc = MSG_SKILL_MpCostAuraMax,
 		.icon = Gfx_SkillIcon_MpCostAura,
 	},
+
+	[SID_MpRegen] = {
+		.msg_desc = MSG_SKILL_MpRegen,
+		.icon = Gfx_SkillIcon_MpRegen,
+	},
 };

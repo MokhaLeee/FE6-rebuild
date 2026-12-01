@@ -147,24 +147,23 @@ int GetGaidenMagicItem(struct Unit *unit, int slot)
 /*
  * MP cost modifiers.
  *
- * SID_MpCostDown is the caster's own discount; SID_MpCostAura is what an ally
- * within its range grants.  The two kinds add up, but several auras do not:
- * only the best one counts, so two mages standing next to each other cannot
- * make a book free.  The total is capped as well, and a book that costs
- * something never drops below MP_COST_MIN.
+ * SID_MpCostDown is the caster's own discount; the SID_MpCostAura* ladder (and
+ * any aura sharing its kind) is what allies grant.  The own discount adds to the
+ * aura, the auras do not add to each other, and a book that costs something
+ * never drops below MP_COST_MIN.
  *
  * This runs on the hot paths: the B.Mag list asks for a price for every visible
- * row on every redraw, and battle asks once per hit and once per round.  So
- * three rules keep it cheap:
+ * row on every redraw, and battle asks once per hit and once per round.  Three
+ * rules keep it cheap:
  *
- * - the skill test is SkillFastTester(), which reads the person/job tables and
+ * - the aura scan uses SkillFastTester(), which reads the person/job tables and
  *   Unit::skills[] directly.  SkillTester() would go through GetSkillList(),
  *   whose cache holds a handful of lists, so asking 24 different neighbours
  *   would rebuild a list on nearly every tile;
  * - the range test happens before the map lookup, and a caller with a book that
  *   already costs MP_COST_MIN never reaches this at all (see the caller);
- * - every aura grants the same SKILL_EFF0, so the first one found is the best
- *   one and ends the scan.
+ * - the scan keeps the best value per skill and only walks the tiles that some
+ *   aura of this kind can reach, so it is at most 24 cheap iterations.
  */
 
 #define MP_COST_MIN 1
@@ -179,8 +178,11 @@ int GetGaidenMagicItem(struct Unit *unit, int slot)
  * In battle the caster is one of the two battle copies, and the opponent's
  * Nihil has already emptied its skill bitfile in SetupBattleSkillList(), so the
  * battle snapshot — not the map state — is the authority there.  Out of battle
- * (the B.Mag list, auto-equip) there is no snapshot and no opponent, so the
- * person/job tables and Unit::skills[] are read directly.
+ * (the B.Mag list, auto-equip) there is no snapshot and no opponent, so this is
+ * a plain skill-list lookup.
+ *
+ * This is one lookup per price, so the list-based SkillTester() is fine here:
+ * the aura scan below is what must stay away from it.
  */
 static bool mp_cost_skill_active(struct Unit *unit, u16 sid)
 {
@@ -190,7 +192,7 @@ static bool mp_cost_skill_active(struct Unit *unit, u16 sid)
 	if (unit == &gBattleUnitB.unit)
 		return BattleSkillTester(&gBattleUnitB, sid);
 
-	return SkillFastTester(unit, sid);
+	return SkillTester(unit, sid);
 }
 
 static int get_mp_cost_reduction(struct Unit *unit)

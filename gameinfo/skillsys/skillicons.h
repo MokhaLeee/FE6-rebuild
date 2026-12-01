@@ -28,3 +28,4 @@ extern const unsigned char Gfx_SkillIcon_MpRefresh[];
 extern const unsigned char Gfx_SkillIcon_MpCostDown[];
 extern const unsigned char Gfx_SkillIcon_MpCostAura[];
 extern const unsigned char Gfx_SkillIcon_MpRegenAura[];
+extern const unsigned char Gfx_SkillIcon_MpRegen[];

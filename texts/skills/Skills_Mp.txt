@@ -37,3 +37,8 @@ less MP per hit.[X]
 Mana Resonance++:[NL]
 Allies within 1 tile pay 3[NL]
 less MP per hit.[X]
+
+## MSG_SKILL_MpRegen
+Mana Spring:[NL]
+Recover 2 extra MP at the[NL]
+start of every turn.[X]

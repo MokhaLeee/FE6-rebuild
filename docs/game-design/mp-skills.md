@@ -6,10 +6,14 @@
 > phase 开始时算好；`MpOverflow` 定为“吸收伤害”；敌人不参与“高达”构筑；
 > 新 SID 统一 `SID_Mp*` 前缀。
 >
+> 2026-12-01 v1.2 更新：§0 增加实现进度；阀门 1 改成“减费是取高阶梯、
+> 上限 3”，因为新增了 3/2/1 格 −1/−2/−3 的三个光环；光环框架抽成
+> `src/SkillEffects/MapSkills/MpAura.c` 的一张表，加技能只要加一行。
+>
 > 依赖与背景：
 > - MP 的存储、上限、消耗、每回合回复见 `docs/gaiden-magic-mp.md`；
 > - 技能框架与“技能 = 触发器 + 决策”的原则见 `docs/game-design/技能分配.md`；
-> - 当前 MP 只由 `GetUnitMpRecovery()` 按职业回复，消耗只走
+> - 当前 MP 只由 `GetUnitMpRecovery()` 按职业回复（外加光环），消耗只走
 >   `GetGaidenWeaponMpCost()`，每阵营 phase 开始调用一次 `RecoverUnitMp()`。
 >
 > 目标：**单个技能只是零件；玩家把多个零件拼起来，在条件满足时把 MP
@@ -17,16 +21,17 @@
 
 ## 0. 现状与设计前提
 
-| 项 | 现状 |
-|---|---|
-| 池上限 | 职业 6~30，角色修正，`UNIT_MP_MAX` 99 只作安全钳 |
-| 每击消耗 | 2~5 MP，按 iid 查 `gGaidenWeaponCostList` |
-| 每回合回复 | 职业表 1~3，每阵营 phase 开始时回自己阵营 |
-| 每章 | 新建/跨章单位置满；SAV 不存 MP，SUS 存 |
-| 减费 | 无；`GetGaidenWeaponMpCost()` 是唯一入口 |
-| 击杀/战后回复 | 无 |
-| 光环 | 无框架 |
-| 冷却/每回合一次 | 无框架 |
+| 项 | 现状 | 实现 |
+|---|---|---|
+| 池上限 | 职业 6~30，角色修正，`UNIT_MP_MAX` 99 只作安全钳 | 已有 |
+| 每击消耗 | 2~5 MP，按 iid 查 `gGaidenWeaponCostList` | 已有 |
+| 每回合回复 | 职业表 1~3 + 光环，每阵营 phase 开始时回自己阵营 | 已有 |
+| 每章 | 新建/跨章单位置满；SAV 不存 MP，SUS 存 | 已有 |
+| 减费 | 自身 + 阶梯光环，`GetGaidenWeaponMpCost()` 是唯一入口 | §2.3 已实现 |
+| 击杀/战后回复 | `MpHunter` / `MpVengeance` / `MpRefresh` | §2.1 已实现 |
+| 低血联动 | `Vantage` / `Wrath` | §2.2 已实现 |
+| 光环 | `{sid, kind, 数值槽, 范围槽}` 表，扫描与技能无关 | §2.3/§2.4 已实现 |
+| 冷却/每回合一次 | 无框架 | 未实现 |
 
 按现在的收支，一个 30 上限的贤者每回合打两发 Fire/Thunder 约花 4~6，
 职业表回 3，净消耗 1~3，十来个回合就会见底。这就是“MP 紧俏”的来源，
@@ -49,17 +54,20 @@
 
 ### 1.2 五条阀门（系统层先定死，防止叠乘爆炸）
 
-1. **同类加法，异类不乘**：减费只做加法（上限 -2），回复只做加法；
-   不允许“回复量 × 减费”这种乘法。
-2. **光环取高不叠加**：同一种光环多个来源只取最高值；不同光环可叠，
-   但每回合总回复封顶为 MP 上限的 50%。
+1. **减费走阶梯、回复只相加，异类不乘**：减费光环是 3 格 −1 / 2 格 −2 /
+   1 格 −3 的阶梯，**只取最强的那一个**（相加会在两个持有者之间叠成 −6），
+   再叠加自身减费，总量上限 3；回复只做加法；不允许“回复量 × 减费”这种乘法。
+2. **同一技能取高不叠加**：同一个光环两个持有者只算一次；不同光环按 kind
+   决定取高（减费）还是相加（回复），每回合总回复封顶为 MP 上限的 50%。
 3. **再动/免死/免费施法每回合一次**：用 EWRAM 表按 `unit->id` 记标志，
    章节开始和读档清零。`struct Unit` 已满（只剩 `0x32` 高 4 bit），不放
    单位结构里。击杀回蓝不按次数，而受“每回合总回复封顶 50%”约束。
-4. **减费后最低 1**：`cost = max(1, base - reduction)`。
-5. **光环先算后读**：消耗光环在战斗初始化（战前）算好缓存，恢复光环在
-   每阵营 phase 开始时算好；每击扣费和回蓝 getter 只读缓存，不在热路径
-   里遍历全图友军。
+4. **减费后最低 1**：`cost = max(1, base - reduction)`，表里没有的物品
+   （0 费）保持免费。
+5. **光环先算后读**：`GetMpAuraBonus(unit, kind)` 是唯一入口——消耗光环在
+   定价时算（菜单每行每帧都会问价，所以扫描只做「距离 → 取格 → 阵营 →
+   `SkillFastTester`」，绝不用会洗穿缓存池的 `SkillTester`），恢复光环在
+   每阵营 phase 开始时算；施法者自己的技能在战斗里查战斗快照，受 Nihil 影响。
 
 ### 1.3 模块角色（拼高达的零件分类）
 
@@ -82,15 +90,15 @@
 
 | SID | 中文名 | 效果 | 参数 | 触发/条件 | 实现落点 |
 |---|---|---|---|---|---|
-| `SID_MpHunter` | 夺魔 | 主动攻击击杀敌人时回复 8 MP | EFF0=回复量 | 正手、`gBattleUnitA.result.foe_defeated` | post-action hook（正手） |
-| `SID_MpVengeance` | 血偿 | 反手击杀回复 10 MP；自身 HP ≤ 50% 时改为 20 | EFF0=基础、EFF1=低血、EFF2=阈值 | 反手、`gBattleUnitB.result.foe_defeated` | post-action hook（目标侧） |
-| `SID_MpRefresh` | 冥想 | 战斗后回复 2 MP；本场击杀时不触发（与击杀回蓝互斥） | EFF0=回复量 | 任意战斗后 | post-action hook |
+| `SID_MpHunter` | 夺魔 | 主动攻击击杀敌人时回复 8 MP | EFF0=回复量 | 正手、`gBattleUnitA.result.foe_defeated` | `PostActionSkill_Mp` |
+| `SID_MpVengeance` | 血偿 | 反手击杀回复 10 MP；自身 HP ≤ 50% 时改为 20 | EFF0=基础、EFF1=低血、EFF2=阈值 | 反手、`gBattleUnitB.result.foe_defeated` | `PostActionSkill_MpTarget` |
+| `SID_MpRefresh` | 冥想 | 战斗后回复 2 MP；本场击杀时不触发（与击杀回蓝互斥） | EFF0=回复量 | 任意战斗后 | `PostActionSkill_Mp` |
 
-- 正手/反手都在 `gPostActionFuncs` 里做，复用
-  `src/SkillEffects/PostActionSkills/HealAfterAction.c` 的模式：
-  `gAction.id == ACTION_COMBAT`，正手看 `gBattleUnitA.result.foe_defeated`，
-  反手看 `gBattleUnitB.result.foe_defeated` 并用 `GetUnit(gAction.target)`
-  取防守方。
+- 两个 hook 都挂在 `gPostActionFuncs`（`src/SkillEffects/PostActionSkills/MpRecover.c`）：
+  正手看 `gBattleUnitA.result.foe_defeated`、反手看 `gBattleUnitB.result.foe_defeated`
+  并用 `GetUnit(gAction.target)` 取防守方。
+- 回复由 MP 版地图动画应用（`src/Common/manim/MpAnim.c`，圣水特效 + 蓝色仪表 +
+  `MP` 标记），`unit->mp` 随条逐点上浮；池已满时整个 hook 直接跳过，不播空动画。
 - `MpRefresh` 与击杀回蓝互斥，是“稳定小回”对“击杀大回”的取舍，避免两者
   无条件叠加。
 - 击杀回蓝不设次数限制（击杀本身有门槛），但受总回复封顶约束；冷却框架
@@ -100,12 +108,12 @@
 
 | SID | 中文名 | 效果 | 参数 | 实现落点 |
 |---|---|---|---|---|
-| `SID_Vantage` | 埋伏 | HP ≤ 50% 被攻击时先制 | EFF0=阈值(50) | `BattleOrder.c` 的 `BattleUnwind()` 设 `UNWIND_VANTAGE` |
-| `SID_Wrath` | 怒 | HP ≤ 50% 时必杀 +30 | EFF0=暴击、EFF1=阈值(50) | `PreBattleCalc.c` 的暴击计算 |
+| `SID_Vantage` | 埋伏 | HP ≤ 50% 被攻击时先制 | EFF0=阈值(50) | `BattleOrder.c` 的 `CheckVantageOrder()` |
+| `SID_Wrath` | 怒 | HP ≤ 50% 时必杀 +30 | EFF0=暴击、EFF1=阈值(50) | `SkillEffects/BattleSkills/AttackerSkills.c` |
 
-- `BattleOrder.c` 里 `UNWIND_VANTAGE` 位和 4 槽表已经留好，注释明确说
-  “fe8u 是技能驱动，FE6 列表还没有这个技能”，接上即可。
-- 埋伏只对防守方 B 生效（被攻击方）；`Wrath` 对 A/B 都按各自 HP 判定。
+- 埋伏接在 `BattleUnwind()` 的 `UNWIND_VANTAGE` 位上，只对防守方 B 生效。
+- `Wrath` 放在 `PreBattleCalc_AttackerSkills()`——`ComputeBattleUnitStats()` 每侧
+  各跑一次，所以 A/B 都会判到；不能同时塞进 `DefenderSkills`，否则同一侧会加两次。
 - 这两个技能本身不碰 MP，但和 `MpVengeance` 一起构成“低血反杀回蓝”的闭环。
 
 ### 2.3 减费（P1）
@@ -122,29 +130,29 @@
   `MP_COST_MIN`）。
 - 光环注册在 `src/SkillEffects/MapSkills/MpAura.c` 的表里：`{sid, kind, 数值槽, 范围槽}`，
   加新光环 = 加一行 + 一个 SID，扫描代码不动。
-
 - `GetGaidenWeaponMpCost()` 是菜单可用性、战斗扣费、`CheckCanContinueAttack()`
   共用的唯一入口，改这一处全链路生效。
-- **消耗光环在战前算好**：`SetupBattleSkillList()` 之后遍历攻击者/防守者
-  ±N 格友军，把 `mp_cost_reduction` 缓存进 `BattleUnit`（或按单位 id 的
-  EWRAM 表）；战斗内 `GetGaidenWeaponMpCost()` 只读缓存，不在每击热路径
-  里遍历。
-- 菜单和战斗预览没有 `BattleUnit`：打开菜单时实时算一次，或在单位移动
-  结束时刷新该单位的 EWRAM 缓存；反正菜单不是热路径。
+- **光环按需扫描，不落缓存**：菜单每行每帧都会问价、战斗每次命中也会问，所以
+  `GetMpAuraBonus()` 只做「距离过滤 → 取格子 → 阵营 → `SkillFastTester`」，
+  最多 24 次很便宜的循环；用 `SkillTester()` 反而更慢（`GetSkillList()` 的缓存池
+  只有几个槽，扫 24 个邻居会把缓存洗穿）。
+- **Nihil**：战斗里施法者是 `gBattleUnitA/B.unit` 拷贝，自身 `MpCostDown` 查
+  `BattleSkillTester()`（战斗快照），否则对方的虚无封不住它；邻军光环按上游
+  `PreBattleCalcAuraEffect()` 的语义不受影响。
 
 ### 2.4 回蓝（P1/P2）
 
 | SID | 中文名 | 效果 | 参数 | 实现落点 |
 |---|---|---|---|---|
 | `SID_MpRegen` | 灵脉 | 每回合自身额外回复 2 MP | EFF0=回复量 | `GetUnitMpRecovery()` |
-| `SID_MpRegenAura` | 回响 | 3 格内友军每回合额外回复 1 MP，取高不叠 | EFF0=回复量、EFF1=范围 | phase tick 缓存 + `GetUnitMpRecovery()` |
+| `SID_MpRegenAura` | 回响 | 3 格内友军每回合额外回复 1 MP | EFF0=回复量、EFF1=范围(3) | `GetMpAuraBonus(MP_AURA_RECOVER)` |
 
-- 恢复光环在每阵营 phase 开始时算一次
-  （`TickActiveFactionTurnAndListStatusHeals()` 里），给当前阵营单位写
-  `mp_regen_bonus` 到 EWRAM 表；`GetUnitMpRecovery()` 只读缓存 + 自身技能，
-  不实时遍历。
-- 总回复封顶为上限的 50%，需要在 `RecoverUnitMp()` 里新增封顶逻辑
-  （当前只 clamp 到上限）。
+- 已实现的做法：`GetUnitMpRecovery()` = 职业表基础值 + 自身 `SID_MpRegen` 的
+  `SKILL_EFF0` + `GetMpAuraBonus(unit, MP_AURA_RECOVER)`，由 `RecoverUnitMp()`
+  在每阵营 phase 开始时按上限 clamp。
+- 自身技能与光环**相加**（2 + 2 + 1 = 5）；恢复类光环彼此也相加（不同技能可以叠，
+  比如一个 +1、一个 +2），只有同一技能多人持有取高——与减费阶梯相反，见 §1.2。
+- “每回合总回复封顶为上限的 50%”还没做，当前只 clamp 到上限。
 
 ### 2.5 转化与溢出（P2）
 
@@ -253,12 +261,13 @@
 
 | 项 | 建议起始值 | 备注 |
 |---|---|---|
-| 击杀回蓝 | 8~15 | 约半管，30 上限下 2~4 杀回满 |
-| 反手低血击杀 | 20 | 高条件高回报 |
-| 战后回蓝 | 2 | 与击杀回蓝互斥 |
+| 击杀回蓝 | 8~15 | 约半管，30 上限下 2~4 杀回满；已实现 8 |
+| 反手低血击杀 | 20 | 高条件高回报；已实现 10 / 低血 20 |
+| 战后回蓝 | 2 | 与击杀回蓝互斥；已实现 2 |
 | 自身每回合回蓝 | +2 | 与职业表叠加 |
-| 光环回蓝 | +1 | 取高不叠 |
-| 光环减费 | -1 | 取高不叠 |
+| 光环回蓝 | +1 | 同一技能取高，不同技能相加 |
+| 光环减费 | −1 / −2 / −3 | 3 格 / 2 格 / 1 格，阶梯取最强 |
+| 减费总量上限 | 3 | `MP_COST_REDUCTION_MAX` |
 | 减费下限 | 1 | `max(1, base - reduction)` |
 | 每回合回复封顶 | 上限的 50% | 需要新增，当前只 clamp 到上限 |
 | 低血阈值 | HP ≤ 50% | 与现有 FE 习惯一致 |
@@ -268,31 +277,29 @@
 
 ## 5. 实现落点与依赖
 
-| 能力 | 代码位置 | 依赖/新增 |
+| 能力 | 代码位置 | 状态 |
 |---|---|---|
-| 击杀回蓝（正/反手） | `src/SkillEffects/PostActionSkills/` 新增文件，挂 `gPostActionFuncs` | 无，复用 `HealAfterAction.c` 模式 |
-| 战后回蓝 | 同上 | 无 |
-| 埋伏 | `src/Core/BattleSys/BattleOrder.c` 的 `BattleUnwind()` | `UNWIND_VANTAGE` 位已存在 |
-| 怒 | `src/Core/BattleSys/PreBattleCalc.c` 暴击计算 | 无 |
-| 减费 | `src/Core/GaidenMagic/gaiden-magic.c` 的 `GetGaidenWeaponMpCost()` | 战前缓存光环减费；菜单实时算 |
-| 每回合回蓝 | `src/Core/UnitHooks/StatusGetter.c` / `MpRecovery.c` | 光环缓存 |
-| 光环框架 | 战前/phase tick 算好 EWRAM 缓存，getter 只读 | M3 统一做 |
-| 每回合一次/冷却 | 新增 EWRAM 表（按 `unit->id`） | M4 统一做，章节开始/读档清零 |
-| 血祭 | phase tick 或菜单技能 | 冷却框架 |
-| 汲魂 | 战后/战斗内写 `bu->unit.mp` | 注意 `battle_to_unit_hook()` 写回 |
-| 溢出护盾 | `RecoverUnitMp()` 溢出分支 + 命中伤害结算先扣护盾 | 新增护盾存储；预览显示可选 |
-| 技能数据 | `include/constants/skills.h`（SID）、`gameinfo/skillsys/skill-extra.c`（参数）、`skill-jtable.c` / `skill-ptable.c`（分配） | 按表分配 |
-| MP 上限提升 | `src/Core/UnitHooks/UnitMaxStatus.c` | 无 |
+| 击杀/战后回蓝 | `src/SkillEffects/PostActionSkills/MpRecover.c`（`PostActionSkill_Mp` / `_MpTarget`） | 已实现 |
+| MP 动画 | `src/Common/manim/MpAnim.c`（圣水特效 + 蓝色仪表 + `MP` 标记） | 已实现 |
+| 埋伏 | `src/Core/BattleSys/BattleOrder.c` 的 `CheckVantageOrder()` | 已实现 |
+| 怒 | `src/SkillEffects/BattleSkills/AttackerSkills.c` | 已实现 |
+| 减费（自身 + 阶梯光环） | `src/Core/GaidenMagic/gaiden-magic.c` 的 `GetGaidenWeaponMpCost()` | 已实现 |
+| 光环框架 | `src/SkillEffects/MapSkills/MpAura.c` 的 `GetMpAuraBonus()` | 已实现（两种 kind） |
+| 每回合回蓝 | `src/Core/UnitHooks/StatusGetter.c` 的 `GetUnitMpRecovery()` + `MpRecovery.c` | 已实现（职业 + 光环） |
+| 战前邻域扫描 | `src/SkillEffects/BattleSkills/AuraEffect.c` | 框架已移植，技能块未做 |
+| 每回合一次/冷却 | 需要 EWRAM 表（按 `unit->id`） | 未实现 |
+| 血祭 / 汲魂 / 溢出护盾 | 见 §2.5 | 未实现 |
+| 技能数据 | `include/constants/skills.h`、`gameinfo/skillsys/skill-extra.c`、`skill-info.c` | 按表分配 |
 
 ## 6. 实现顺序（里程碑）
 
-| 里程碑 | 内容 | 产出 |
+| 里程碑 | 内容 | 状态 |
 |---|---|---|
-| M1 | `Vantage` + `Wrath` + `MpHunter` + `MpVengeance` | 最小闭环：低血反杀回蓝 |
-| M2 | `MpRefresh` + `MpCostDown` + `MpRegen` | 续航与减费，单体可用 |
-| M3 | 光环框架（战前/phase tick 缓存）+ `MpRegenAura` + `MpCostAura` | 辅助角色参与构筑 |
-| M4 | 冷却/每回合一次框架 + `BloodPact` | 转化流可用 |
-| M5 | `MpSiphon` + `MpOverflow` + 敌人技能 | 完整体系与反制 |
+| M1 | `Vantage` + `Wrath` + `MpHunter` + `MpVengeance` | 已实现 |
+| M2 | `MpRefresh` + `MpCostDown` + 减费阶梯 + `MpRegen` | 已实现 |
+| M3 | 光环框架 + `MpRegenAura` + `MpCostAura` | 已实现（表驱动，扫描按需） |
+| M4 | 冷却/每回合一次框架 + `BloodPact` | 未实现 |
+| M5 | `MpSiphon` + `MpOverflow` + 敌人技能 | 未实现 |
 
 每个里程碑都保持 `make all` 可编译、无 `__aeabi` 除法；运行期验证按仓库
 约定需要用户同意后才跑。
@@ -303,21 +310,25 @@
 
 1. **无限循环**：击杀回蓝 + 再动 + 减费叠满可能一回合清场。靠“每回合一次 +
    回复封顶 + 减费最低 1”压住。
-2. **光环叠乘**：多个辅助叠光环会让主 C 完全无消耗。靠“同类取高 + 总回复
-   封顶”压住。
-3. **存档**：冷却/光环 buff/护盾都在 EWRAM，不落存档；章节开始和读档必须
-   清零，否则会跨章残留。
-4. **性能**：光环判定不要放每击热路径，放 phase tick 或战斗初始化缓存。
+2. **光环叠乘**：多个辅助叠光环会让主 C 完全无消耗。减费靠“阶梯取高 + 总量
+   上限 3”，回复靠“同一技能取高 + 上限 clamp”。
+3. **存档**：冷却/护盾这类跨回合状态一旦引入，都放 EWRAM，不落存档；章节开始
+   和读档必须清零，否则会跨章残留。
+4. **性能**：`GetGaidenWeaponMpCost()` 在菜单每行每帧、战斗每次命中都会被调用，
+   光环扫描必须保持廉价（`SkillFastTester` + 距离前置判断），不要改成
+   `SkillTester`、也不要在里面做全图遍历。
 5. **AI**：敌人也会走 `gPostActionFuncs`（`ai_perform.c`），但设计上不给
    敌人击杀回蓝/光环叠加，避免 AI 滚雪球变得不可读或过强。
 
 **已定**
 
-- 消耗光环在战前算好并缓存；恢复光环在每阵营 phase 开始时算好；getter
-  只读缓存。
+- 光环按需扫描（`GetMpAuraBonus`），不落 EWRAM 缓存：扫描本身足够廉价，省掉
+  一份跨回合状态和它的清零逻辑。
+- 减费是阶梯（3/2/1 格 −1/−2/−3），只取最强的一个；回复光环是不同技能相加。
+- 施法者自身技能在战斗里查战斗快照，受 Nihil 影响；邻军光环不受影响。
 - `MpOverflow` 的护盾吸收伤害，命中时先于 HP 扣除。
 - 敌人只做干扰/反制技能，不参与构筑。
-- 新 SID 统一 `SID_Mp*` 前缀，放在 `skills.h` 新增的“MP skills”组。
+- 新 SID 统一 `SID_Mp*` 前缀，放在 `skills.h` 的“MP skills”组。
 
 **待决**
 

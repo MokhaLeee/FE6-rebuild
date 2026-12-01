@@ -149,3 +149,8 @@ Gfx_SkillIcon_MpCostAura:
 .global Gfx_SkillIcon_MpRegenAura
 Gfx_SkillIcon_MpRegenAura:
 	.incbin "contents/skillsys/SkillIcon/MpRegenAura.4bpp"
+
+.align 2, 0
+.global Gfx_SkillIcon_MpRegen
+Gfx_SkillIcon_MpRegen:
+	.incbin "contents/skillsys/SkillIcon/MpRegen.4bpp"
