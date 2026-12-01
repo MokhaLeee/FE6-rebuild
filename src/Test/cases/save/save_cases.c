@@ -1,6 +1,7 @@
 #include "prelude.h"
 
 #include "bm.h"
+#include "action.h"
 #include "item.h"
 #include "menu.h"
 #include "ui.h"
@@ -29,6 +30,7 @@ static fu8 save_on_select_write_load(struct MenuProc *menu, struct MenuEntProc *
 static fu8 save_on_select_write(struct MenuProc *menu, struct MenuEntProc *ent);
 static fu8 save_on_select_load(struct MenuProc *menu, struct MenuEntProc *ent);
 static fu8 save_on_select_corrupt(struct MenuProc *menu, struct MenuEntProc *ent);
+static fu8 save_on_select_suspend(struct MenuProc *menu, struct MenuEntProc *ent);
 static fu8 save_on_select_corrupt(struct MenuProc *menu,
 				  struct MenuEntProc *ent)
 {
@@ -81,6 +83,11 @@ static struct MenuEntInfo CONST_DATA save_entries[] = {
 		.label = " Corrupt Check",
 		.available = MenuEntryEnabled,
 		.on_select = save_on_select_corrupt,
+	},
+	{
+		.label = " Suspend",
+		.available = MenuEntryEnabled,
+		.on_select = save_on_select_suspend,
 	},
 	{
 		.label = " Back",
@@ -201,6 +208,40 @@ static fu8 save_on_select_load(struct MenuProc *menu, struct MenuEntProc *ent)
 	save_load_and_verify(TEST_CASE_SAVE_LOAD, true);
 
 	return MENU_ACTION_NOCURSOR | MENU_ACTION_END | MENU_ACTION_SE_6A;
+}
+
+/*
+ * Write a suspend save, invalidate it, then read it back.  SUS uses a different
+ * chunk table (and, on flash, a different layout) than the chapter save, so it
+ * needs its own round trip.
+ */
+static fu8 save_on_select_suspend(struct MenuProc *menu, struct MenuEntProc *ent)
+{
+	bool valid;
+	bool pass;
+
+	test_probe_set_case(TEST_CATEGORY_SAVE, TEST_CASE_SAVE_SUSPEND);
+
+	/* A chapter save first, to get gPlaySt and the units into shape. */
+	test_scene_write_chapter_save(SAVE_GAME0, CHAPTER_1);
+	gAction.suspend_point = SUSPEND_POINT_PLAYER_PHASE;
+
+	WriteSuspendSave(SAVE_SUSPEND);
+	valid = IsValidSuspendSave(SAVE_SUSPEND);
+
+	/* Clobber RAM so the load has to restore the saved values. */
+	gPlaySt.turn = 0;
+	if (valid)
+		ReadSuspendSave(SAVE_SUSPEND);
+
+	pass = valid && gPlaySt.turn == TEST_SCENE_SAVE_TURN;
+
+	test_probe_set_value(0, valid);
+	test_probe_set_value(1, gPlaySt.turn);
+	test_probe_set_flags(0);
+	test_probe_finish(pass);
+
+	return 0;
 }
 
 static fu8 save_on_select_back(struct MenuProc *menu, struct MenuEntProc *ent)
