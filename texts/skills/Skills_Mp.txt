@@ -47,3 +47,8 @@ start of every turn.[X]
 Mana Burn:[NL]
 Drain 3 MP from the foe[NL]
 with every hit.[X]
+
+## MSG_SKILL_MpSiphon
+Mana Siphon:[NL]
+Gain 25% of the damage dealt,[NL]
+up to 5 MP per hit.[X]

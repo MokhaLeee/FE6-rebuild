@@ -30,3 +30,4 @@ extern const unsigned char Gfx_SkillIcon_MpCostAura[];
 extern const unsigned char Gfx_SkillIcon_MpRegenAura[];
 extern const unsigned char Gfx_SkillIcon_MpRegen[];
 extern const unsigned char Gfx_SkillIcon_ManaBurn[];
+extern const unsigned char Gfx_SkillIcon_MpSiphon[];

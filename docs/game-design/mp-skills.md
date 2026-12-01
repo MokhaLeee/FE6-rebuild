@@ -13,6 +13,9 @@
 > 2026-12-01 v1.3 更新：`ManaBurn` 已实现（敌人干扰类，保留 `SID_ManaBurn`
 > 原名，不套 `SID_Mp*` 前缀）；命中结算时直接扣战斗快照的 MP。
 >
+> 2026-12-01 v1.4 更新：`MpSiphon` 已实现，走战斗内结算（每击按伤害的
+> 25% 回 MP，单次上限 5，clamp 到池上限）。
+>
 > 依赖与背景：
 > - MP 的存储、上限、消耗、每回合回复见 `docs/gaiden-magic-mp.md`；
 > - 技能框架与“技能 = 触发器 + 决策”的原则见 `docs/game-design/技能分配.md`；
@@ -162,12 +165,14 @@
 | SID | 中文名 | 效果 | 参数 | 实现落点 |
 |---|---|---|---|---|
 | `SID_BloodPact` | 血祭 | 每回合一次，支付 3 HP 换 2 MP，不能致死 | EFF0=HP、EFF1=MP | phase tick 或菜单技能 |
-| `SID_MpSiphon` | 汲魂 | 造成伤害的 25% 转 MP，每次最多 5 | EFF0=比例、EFF1=上限 | 战后/战斗内写 `bu->unit.mp` |
+| `SID_MpSiphon` | 汲魂 | 造成伤害的 25% 转 MP，每次最多 5 | EFF0=比例、EFF1=上限 | `BattleHit.c` 的 `BattleApplyMpSiphon()` |
 | `SID_MpOverflow` | 魔力溢出 | 回复超过上限的部分转伤害吸收护盾，上限 10，持续一场战斗 | EFF0=上限 | `RecoverUnitMp()` 溢出分支 + 命中伤害结算 |
 
 - `BloodPact` 需要“每回合一次”标志，是 M4 冷却框架的第一个用户。
-- `MpSiphon` 如果在战斗内结算，操作 `bu->unit.mp`，靠
-  `battle_to_unit_hook()` 写回真单位；如果在战后结算，直接操作真单位。
+- `MpSiphon` 在战斗内结算：命中伤害结算时按**实际造成伤害**的
+  `SKILL_EFF0`% 给攻击者回 MP，单次最多 `SKILL_EFF1`，并 clamp 到池上限；
+  写的是 `bu->unit.mp`，战后由 `battle_to_unit_hook()` 写回真单位。Devil
+  反噬（打自己）不算“造成伤害”，不触发；Nihil 通过战斗快照封住。
 - `MpOverflow` 的护盾**吸收伤害**：命中伤害结算时先扣护盾、护盾空了再扣
   HP；护盾量进 `BattleUnit` 或按单位 id 的 EWRAM 表，战后清空。它让
   “回复 > 上限”不再是浪费，给另一条构筑路线。
@@ -295,9 +300,10 @@
 | 光环框架 | `src/SkillEffects/MapSkills/MpAura.c` 的 `GetMpAuraBonus()` | 已实现（两种 kind） |
 | 每回合回蓝 | `src/Core/UnitHooks/StatusGetter.c` 的 `GetUnitMpRecovery()` + `MpRecovery.c` | 已实现（职业 + 光环） |
 | 燃魔 | `src/Core/BattleSys/BattleHit.c` 的 `BattleApplyManaBurn()` | 已实现 |
+| 汲魂 | `src/Core/BattleSys/BattleHit.c` 的 `BattleApplyMpSiphon()` | 已实现 |
 | 战前邻域扫描 | `src/SkillEffects/BattleSkills/AuraEffect.c` | 框架已移植，技能块未做 |
 | 每回合一次/冷却 | 需要 EWRAM 表（按 `unit->id`） | 未实现 |
-| 血祭 / 汲魂 / 溢出护盾 | 见 §2.5 | 未实现 |
+| 血祭 / 溢出护盾 | 见 §2.5 | 未实现 |
 | 技能数据 | `include/constants/skills.h`、`gameinfo/skillsys/skill-extra.c`、`skill-info.c` | 按表分配 |
 
 ## 6. 实现顺序（里程碑）
@@ -308,7 +314,7 @@
 | M2 | `MpRefresh` + `MpCostDown` + 减费阶梯 + `MpRegen` | 已实现 |
 | M3 | 光环框架 + `MpRegenAura` + `MpCostAura` | 已实现（表驱动，扫描按需） |
 | M4 | 冷却/每回合一次框架 + `BloodPact` | 未实现 |
-| M5 | `MpSiphon` + `MpOverflow` + 敌人技能 | 部分实现（`ManaBurn`；其余未实现） |
+| M5 | `MpSiphon` + `MpOverflow` + 敌人技能 | 部分实现（`ManaBurn`、`MpSiphon`；其余未实现） |
 
 每个里程碑都保持 `make all` 可编译、无 `__aeabi` 除法；运行期验证按仓库
 约定需要用户同意后才跑。

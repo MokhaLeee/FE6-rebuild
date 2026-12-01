@@ -8,6 +8,7 @@
 #include "gaiden-magic.h"
 
 #include "skill-sys.h"
+#include "klib.h"
 #include "constants/skills.h"
 
 static bool BattleRandRoll2Rn(u16 threshold, bool simulationResult)
@@ -141,6 +142,40 @@ static void BattleApplyManaBurn(struct BattleUnit *attacker, struct BattleUnit *
 	defender->unit.mp -= amount;
 }
 
+/*
+ * MpSiphon: a landed hit pays the attacker EFF0 percent of the damage it dealt,
+ * capped at EFF1 points per hit.  The pool is the battle snapshot, so the gain
+ * is already usable for the rest of the exchange and the battle-to-unit hook
+ * carries it back; only damage actually dealt counts, so a Devil reversal pays
+ * nothing.  The gain is clamped to the unit's MP cap like any other recovery.
+ */
+static void BattleApplyMpSiphon(struct BattleUnit *attacker, int damage)
+{
+	int amount, max;
+
+	if (!BattleSkillTester(attacker, SID_MpSiphon))
+		return;
+
+	if (damage <= 0)
+		return;
+
+	amount = perc_of(damage, SKILL_EFF0(SID_MpSiphon));
+
+	if (amount > SKILL_EFF1(SID_MpSiphon))
+		amount = SKILL_EFF1(SID_MpSiphon);
+
+	if (amount <= 0)
+		return;
+
+	max = GetUnitMaxMp(&attacker->unit);
+
+	if (attacker->unit.mp + amount > max)
+		amount = max - attacker->unit.mp;
+
+	if (amount > 0)
+		attacker->unit.mp += amount;
+}
+
 static void BattleGenerateHitEffects(struct BattleUnit *attacker, struct BattleUnit *defender)
 {
 	int devil_chance;
@@ -177,6 +212,8 @@ static void BattleGenerateHitEffects(struct BattleUnit *attacker, struct BattleU
 
 			if (defender->unit.hp < 0)
 				defender->unit.hp = 0;
+
+			BattleApplyMpSiphon(attacker, gBattleSt.damage);
 		}
 
 		if (GetItemWeaponEffect(attacker->weapon) == WEAPON_EFFECT_NOSFERATU) {

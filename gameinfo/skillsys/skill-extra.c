@@ -40,4 +40,6 @@ struct SkillExtraInfo const gSkillExtraInfo[MAX_SKILL_NUM] = {
 	[SID_MpRegen] = {{ 2 }},
 	/* ManaBurn: EFF0 = MP drained from the target per landed hit. */
 	[SID_ManaBurn] = {{ 3 }},
+	/* MpSiphon: EFF0 = percent of damage dealt, EFF1 = cap per hit. */
+	[SID_MpSiphon] = {{ 25, 5 }},
 };

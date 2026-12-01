@@ -179,4 +179,9 @@ struct SkillInfo const gSkillInfo[0x400] = {
 		.msg_desc = MSG_SKILL_ManaBurn,
 		.icon = Gfx_SkillIcon_ManaBurn,
 	},
+
+	[SID_MpSiphon] = {
+		.msg_desc = MSG_SKILL_MpSiphon,
+		.icon = Gfx_SkillIcon_MpSiphon,
+	},
 };

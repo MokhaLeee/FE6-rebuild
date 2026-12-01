@@ -70,6 +70,9 @@ enum skills {
 
 	/* Enemy interference: drain MP from the target on every landed hit. */
 	SID_ManaBurn,
+
+	/* Damage-to-MP conversion: steal a share of the damage dealt. */
+	SID_MpSiphon,
 }; 
 
 #endif

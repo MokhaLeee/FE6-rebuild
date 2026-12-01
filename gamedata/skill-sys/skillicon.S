@@ -159,3 +159,8 @@ Gfx_SkillIcon_MpRegen:
 .global Gfx_SkillIcon_ManaBurn
 Gfx_SkillIcon_ManaBurn:
 	.incbin "contents/skillsys/SkillIcon/ManaBurn.4bpp"
+
+.align 2, 0
+.global Gfx_SkillIcon_MpSiphon
+Gfx_SkillIcon_MpSiphon:
+	.incbin "contents/skillsys/SkillIcon/MpSiphon.4bpp"
