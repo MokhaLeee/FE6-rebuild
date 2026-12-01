@@ -11,8 +11,8 @@ pr_JInfoTable: .word JInfoTable
 .global pr_IInfoTable
 pr_IInfoTable: .word IInfoTable
 
-.global gpImg_Icons
-gpImg_Icons: .word Img_Icons
+.global gpItemIcons
+gpItemIcons: .word gItemIcons
 
 .global gpPal_Icons
 gpPal_Icons: .word Pal_Icons

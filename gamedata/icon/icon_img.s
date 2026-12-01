@@ -1,8 +1,6 @@
 	.section .content_data
 
 .align 2,0
-.global Img_Icons
-Img_Icons: @ 080F9D80
 	@ 160 icons, 16x16 4bpp (2x2 tiles), 0x80 bytes each
 .global GFX_ItemIcon_IronSword
 GFX_ItemIcon_IronSword: @ 080F9D80

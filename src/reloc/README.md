@@ -148,7 +148,7 @@ arm-none-eabi-nm fe6re.elf | grep ' FooTable$'
 | `0x00` | `pr_PInfoTable` | `PInfoTable` | user |
 | `0x04` | `pr_JInfoTable` | `JInfoTable` | user |
 | `0x08` | `pr_IInfoTable` | `IInfoTable` | user |
-| `0x0C` | `gpImg_Icons` | `Img_Icons` | user |
+| `0x0C` | `gpItemIcons` | `gItemIcons` | user |
 | `0x10` | `gpPal_Icons` | `Pal_Icons` | user |
 | `0x14` | `gpAffinIcons` | `gAffinIcons` | user |
 | `0x18` | `gpMountIcons` | `gMountIcons` | user |

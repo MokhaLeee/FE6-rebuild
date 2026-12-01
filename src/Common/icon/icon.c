@@ -16,7 +16,7 @@ static EWRAM_DATA u16 IconReSts[MAX_SIMULTANEOUS_ICONS];
  */
 typedef const u8 *(* IconGetterFunc)(const u8 index);
 
-extern u8 const *const gpImg_Icons;
+extern u8 const *const *const gpItemIcons;
 extern u16 const *const gpPal_Icons;
 extern u8 const *const *const gpAffinIcons;
 extern u8 const *const *const gpMountIcons;
@@ -24,7 +24,7 @@ extern u8 const *const *const gpWTypeIcons;
 
 static const u8 *IconGetterVanilla(const u8 index)
 {
-	return gpImg_Icons + (index * CHR_SIZE * 4);
+	return gpItemIcons[index];
 }
 
 static const u8 *GetAffinIcon(const u8 index)
