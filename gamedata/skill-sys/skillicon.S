@@ -124,3 +124,13 @@ Gfx_SkillIcon_Vantage:
 .global Gfx_SkillIcon_Wrath
 Gfx_SkillIcon_Wrath:
 	.incbin "contents/skillsys/SkillIcon/Wrath.4bpp"
+
+.align 2, 0
+.global Gfx_SkillIcon_MpVengeance
+Gfx_SkillIcon_MpVengeance:
+	.incbin "contents/skillsys/SkillIcon/MpVengeance.4bpp"
+
+.align 2, 0
+.global Gfx_SkillIcon_MpRefresh
+Gfx_SkillIcon_MpRefresh:
+	.incbin "contents/skillsys/SkillIcon/MpRefresh.4bpp"

@@ -1,0 +1,14 @@
+## MSG_SKILL_MpHunter
+Mana Hunter:[NL]
+Restore 8 MP after[NL]
+defeating an enemy.[X]
+
+## MSG_SKILL_MpVengeance
+Mana Vengeance:[NL]
+Counter kill: 10 MP,[NL]
+or 20 MP at low HP.[X]
+
+## MSG_SKILL_MpRefresh
+Mana Refresh:[NL]
+Restore 2 MP after a battle[NL]
+that did not defeat a foe.[X]

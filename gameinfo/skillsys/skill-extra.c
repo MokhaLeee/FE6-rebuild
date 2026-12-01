@@ -26,4 +26,7 @@ struct SkillExtraInfo const gSkillExtraInfo[MAX_SKILL_NUM] = {
 	[SID_MysticBoost] = {{ 6 }},
 	[SID_Vantage] = {{ 50 }},
 	[SID_Wrath] = {{ 30, 50 }},
+	[SID_MpHunter] = {{ 8 }},
+	[SID_MpVengeance] = {{ 10, 20, 50 }},
+	[SID_MpRefresh] = {{ 2 }},
 };

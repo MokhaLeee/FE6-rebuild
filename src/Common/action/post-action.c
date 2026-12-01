@@ -18,6 +18,8 @@ static const HookProcFunc_t gPostActionFuncs[] = {
 	PostActionSkill_AlertStance,
 	PostActionSkill_HealAfterAction,
 	PostActionSkill_HealAfterActionTarget,
+	PostActionSkill_Mp,
+	PostActionSkill_MpTarget,
 	PostActionPadFunc,
 
 	/* end */

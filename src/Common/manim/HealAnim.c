@@ -64,19 +64,21 @@ struct ProcMapHealAnim {
 	/* 38 */ int bar_x;		/* BG0 tilemap spot of the number block */
 	/* 3C */ int bar_y;
 	/* 40 */ bool mu_generated;	/* we hid the sprite, so we put it back */
+	/* 41 */ bool is_mp;		/* gauge shows MP instead of HP */
 };
 
 static void map_heal_bar_put(struct ProcMapHealAnim *proc)
 {
 	u16 *tm = gBg0Tm + TM_OFFSET(proc->bar_x, proc->bar_y);
-	int hp = proc->hp_shown_q4 >> 4;
+	int value = proc->hp_shown_q4 >> 4;
+	int max = proc->is_mp ? GetUnitMaxMp(proc->unit) : GetUnitMaxHp(proc->unit);
 
 	/* PutManimWindowNumber() takes the rightmost digit and writes leftwards. */
-	PutManimWindowNumber(tm - 1, hp,
+	PutManimWindowNumber(tm - 1, value,
 		TILEREF(BGCHR_MANIM_INFOFRAME + 31, HEAL_BAR_PAL),
 		HEAL_BAR_DIGITS, 0);
 
-	PutManimWindowBar(tm, GetUnitMaxHp(proc->unit), hp, 0,
+	PutManimWindowBar(tm, max, value, 0,
 		gManimHpBarTilesBaseInfo);
 
 	EnableBgSync(BG0_SYNC_BIT);
@@ -130,6 +132,22 @@ static void map_heal_anim_pose(struct ProcMapHealAnim *proc)
 
 static void map_heal_effect_apply(struct ProcMapHealAnim *proc)
 {
+	if (proc->is_mp) {
+		int value = GetUnitCurrentMp(proc->unit);
+		int max = GetUnitMaxMp(proc->unit);
+
+		proc->hp_shown_q4 = value << 4;
+
+		value += proc->amount;
+
+		if (value > max)
+			value = max;
+
+		proc->unit->mp = value;
+
+		return;
+	}
+
 	proc->hp_shown_q4 = GetUnitCurrentHp(proc->unit) << 4;
 
 	AddUnitHp(proc->unit, proc->amount);
@@ -183,7 +201,9 @@ static void map_heal_effect_start_fx(struct ProcMapHealAnim *proc)
 
 static void map_heal_effect_loop(struct ProcMapHealAnim *proc)
 {
-	int target_q4 = GetUnitCurrentHp(proc->unit) << 4;
+	int target_q4 = (proc->is_mp
+		? GetUnitCurrentMp(proc->unit)
+		: GetUnitCurrentHp(proc->unit)) << 4;
 	int val = proc->hp_shown_q4;
 
 	/*
@@ -237,7 +257,10 @@ static void map_heal_anim_end(struct ProcMapHealAnim *proc)
 
 static void map_heal_anim_start_effect(struct ProcMapHealAnim *proc)
 {
-	StartMapHealEffect(proc, proc->unit, proc->amount);
+	if (proc->is_mp)
+		StartMapMpEffect(proc, proc->unit, proc->amount);
+	else
+		StartMapHealEffect(proc, proc->unit, proc->amount);
 }
 
 static const struct ProcScr ProcScr_MapHealEffect[] = {
@@ -275,6 +298,22 @@ void StartMapHealAnim(ProcPtr parent, struct Unit *unit, int amount)
 	proc->unit = unit;
 	proc->amount = amount;
 	proc->mu_generated = false;
+	proc->is_mp = false;
+}
+
+void StartMapMpAnim(ProcPtr parent, struct Unit *unit, int amount)
+{
+	struct ProcMapHealAnim *proc;
+
+	if (parent)
+		proc = SpawnProcLocking(ProcScr_MapHealAnim, parent);
+	else
+		proc = SpawnProc(ProcScr_MapHealAnim, PROC_TREE_3);
+
+	proc->unit = unit;
+	proc->amount = amount;
+	proc->mu_generated = false;
+	proc->is_mp = true;
 }
 
 /*
@@ -292,6 +331,7 @@ struct ProcMapSkillHealAnim {
 	/* 2C */ struct Unit *unit;
 	/* 30 */ int amount;
 	/* 34 */ u16 sid;
+	/* 36 */ bool is_mp;
 };
 
 static void map_skill_heal_effect(ProcPtr proc)
@@ -300,7 +340,10 @@ static void map_skill_heal_effect(ProcPtr proc)
 	struct ProcMapSkillHealAnim *self =
 		(struct ProcMapSkillHealAnim *) ((struct Proc *) proc)->proc_parent;
 
-	StartMapHealEffect(proc, self->unit, self->amount);
+	if (self->is_mp)
+		StartMapMpEffect(proc, self->unit, self->amount);
+	else
+		StartMapHealEffect(proc, self->unit, self->amount);
 }
 
 static void map_skill_heal_start(struct ProcMapSkillHealAnim *proc)
@@ -316,13 +359,17 @@ static const struct ProcScr ProcScr_MapSkillHealAnim[] = {
 	PROC_END
 };
 
-void StartMapSkillHealAnim(ProcPtr parent, struct Unit *unit, int amount, u16 sid)
+static void start_map_skill_anim(ProcPtr parent, struct Unit *unit, int amount, u16 sid, bool is_mp)
 {
 	struct ProcMapSkillHealAnim *proc;
 
 	if (!SKILL_IS_VALID(sid)) {
-		/* No icon to pop: the plain heal act is the whole animation. */
-		StartMapHealAnim(parent, unit, amount);
+		/* No icon to pop: the plain heal/mp act is the whole animation. */
+		if (is_mp)
+			StartMapMpAnim(parent, unit, amount);
+		else
+			StartMapHealAnim(parent, unit, amount);
+
 		return;
 	}
 
@@ -334,6 +381,17 @@ void StartMapSkillHealAnim(ProcPtr parent, struct Unit *unit, int amount, u16 si
 	proc->unit = unit;
 	proc->amount = amount;
 	proc->sid = sid;
+	proc->is_mp = is_mp;
+}
+
+void StartMapSkillHealAnim(ProcPtr parent, struct Unit *unit, int amount, u16 sid)
+{
+	start_map_skill_anim(parent, unit, amount, sid, false);
+}
+
+void StartMapSkillMpAnim(ProcPtr parent, struct Unit *unit, int amount, u16 sid)
+{
+	start_map_skill_anim(parent, unit, amount, sid, true);
 }
 
 /*
@@ -341,7 +399,7 @@ void StartMapSkillHealAnim(ProcPtr parent, struct Unit *unit, int amount, u16 si
  * responsible for the unit being visible in the pose already (and for
  * cleaning the Mu up afterwards).
  */
-void StartMapHealEffect(ProcPtr parent, struct Unit *unit, int amount)
+static void start_map_effect(ProcPtr parent, struct Unit *unit, int amount, bool is_mp)
 {
 	struct ProcMapHealAnim *proc;
 
@@ -353,6 +411,17 @@ void StartMapHealEffect(ProcPtr parent, struct Unit *unit, int amount)
 	proc->unit = unit;
 	proc->amount = amount;
 	proc->mu_generated = false;
+	proc->is_mp = is_mp;
+}
+
+void StartMapHealEffect(ProcPtr parent, struct Unit *unit, int amount)
+{
+	start_map_effect(parent, unit, amount, false);
+}
+
+void StartMapMpEffect(ProcPtr parent, struct Unit *unit, int amount)
+{
+	start_map_effect(parent, unit, amount, true);
 }
 
 bool MapHealAnimExists(void)

@@ -129,4 +129,19 @@ struct SkillInfo const gSkillInfo[0x400] = {
 		.msg_desc = MSG_SKILL_Wrath,
 		.icon = Gfx_SkillIcon_Wrath,
 	},
+
+	[SID_MpHunter] = {
+		.msg_desc = MSG_SKILL_MpHunter,
+		.icon = Gfx_SkillIcon_Lifetaker,
+	},
+
+	[SID_MpVengeance] = {
+		.msg_desc = MSG_SKILL_MpVengeance,
+		.icon = Gfx_SkillIcon_MpVengeance,
+	},
+
+	[SID_MpRefresh] = {
+		.msg_desc = MSG_SKILL_MpRefresh,
+		.icon = Gfx_SkillIcon_MpRefresh,
+	},
 };

@@ -21,6 +21,12 @@
  *	StartMapHealAnim(proc, unit, amount);
  *	return true;
  *
+ * The Mp variants are the same act with the gauge reading mp instead of hp.
+ * The amount is clamped to GetUnitMaxMp() and the gauge shows the mp pool:
+ *
+ *	StartMapMpAnim(proc, unit, amount);
+ *	StartMapSkillMpAnim(proc, unit, amount, sid);
+ *
  * StartMapSkillHealAnim() is the same heal with a skill activation in front of
  * it: the unit takes the "use item" pose and the skill icon pops up, then the
  * heal effect runs from that animation's callback.  No file-scope state is
@@ -36,6 +42,9 @@
  */
 
 void StartMapHealAnim(ProcPtr parent, struct Unit *unit, int amount);
+void StartMapMpAnim(ProcPtr parent, struct Unit *unit, int amount);
 void StartMapSkillHealAnim(ProcPtr parent, struct Unit *unit, int amount, u16 sid);
+void StartMapSkillMpAnim(ProcPtr parent, struct Unit *unit, int amount, u16 sid);
 void StartMapHealEffect(ProcPtr parent, struct Unit *unit, int amount);
+void StartMapMpEffect(ProcPtr parent, struct Unit *unit, int amount);
 bool MapHealAnimExists(void);

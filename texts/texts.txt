@@ -89,5 +89,6 @@
 #include "skills/Skills_Menu.txt"
 #include "skills/Skills_PostAction.txt"
 #include "skills/Skills_Battle.txt"
+#include "skills/Skills_Mp.txt"
 
 #include "misc/mss_helpbox.txt"

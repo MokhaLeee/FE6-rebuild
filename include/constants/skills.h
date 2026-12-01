@@ -51,6 +51,11 @@ enum skills {
 	// Low-HP battle skills
 	SID_Vantage,
 	SID_Wrath,
+
+	// MP skills
+	SID_MpHunter,
+	SID_MpVengeance,
+	SID_MpRefresh,
 }; 
 
 #endif

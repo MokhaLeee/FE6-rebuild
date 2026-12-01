@@ -3372,12 +3372,15 @@
 #define MSG_SKILL_MysticBoost 0x0D26
 #define MSG_SKILL_Vantage 0x0D27
 #define MSG_SKILL_Wrath 0x0D28
-#define MSG_MSS_HELP_SUPPORT 0x0D29
-#define MSG_MSS_HELP_MP 0x0D2A
-#define MSG_MSS_HELP_DODGE 0x0D2B
-#define MSG_MSS_HELP_SILENCER 0x0D2C
-#define MSG_MSS_HELP_AS 0x0D2D
+#define MSG_SKILL_MpHunter 0x0D29
+#define MSG_SKILL_MpVengeance 0x0D2A
+#define MSG_SKILL_MpRefresh 0x0D2B
+#define MSG_MSS_HELP_SUPPORT 0x0D2C
+#define MSG_MSS_HELP_MP 0x0D2D
+#define MSG_MSS_HELP_DODGE 0x0D2E
+#define MSG_MSS_HELP_SILENCER 0x0D2F
+#define MSG_MSS_HELP_AS 0x0D30
 
-#define MSG_COUNT 0x0D2E
+#define MSG_COUNT 0x0D31
 
 #endif /* MSG_H */
