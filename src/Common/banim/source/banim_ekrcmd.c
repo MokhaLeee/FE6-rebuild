@@ -343,25 +343,16 @@ void ParseBattleHitToBanimCmd(void)
 		 */
 		if (gBattleHitExpa[round].hp_cost > 0) {
 			i16 new_hp;
+			u16 *off = &hp_off[attacker_pos];
 			int hp_cost = gBattleHitExpa[round].hp_cost;
 
-			if (gBanimPosIsTarget[POS_L] == is_target) {
-				new_hp = GetEfxHp(ANIM_REF_OFFSET(hpoff_l, POS_L)) - hp_cost;
+			new_hp = GetEfxHp(ANIM_REF_OFFSET(*off, attacker_pos)) - hp_cost;
 
-				if (new_hp < 0)
-					new_hp = 0;
+			if (new_hp < 0)
+				new_hp = 0;
 
-				hpoff_l++;
-				gEfxHpLut[ANIM_REF_OFFSET(hpoff_l, POS_L)] = new_hp;
-			} else {
-				new_hp = GetEfxHp(ANIM_REF_OFFSET(hpoff_r, POS_R)) - hp_cost;
-
-				if (new_hp < 0)
-					new_hp = 0;
-
-				hpoff_r++;
-				gEfxHpLut[ANIM_REF_OFFSET(hpoff_r, POS_R)] = new_hp;
-			}
+			(*off)++;
+			gEfxHpLut[ANIM_REF_OFFSET(*off, attacker_pos)] = new_hp;
 		}
 
 		if ((hit->attributes & BATTLE_HIT_ATTR_MISS) == 0) {

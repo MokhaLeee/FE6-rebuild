@@ -419,35 +419,30 @@ proc 脚本插在 `C07Handler_Init` 之后、`C07Handler_EkrSkill` 之前：
 
 ```c
 		/*
-		 * HP cost: the attacker's bar first drops by the cost, then the
-		 * regular hit HP bar takes over from there.
+		 * HP cost: the attacker's bar drops by the cost before the hit's
+		 * own HP bar, so C07Handler_HpCost() can play EfxHpCost() and the
+		 * damage bar then continues from the paid value.
 		 */
 		if (gBattleHitExpa[round].hp_cost > 0) {
-			int new_hp;
+			i16 new_hp;
+			u16 *off = &hp_off[attacker_pos];
 			int hp_cost = gBattleHitExpa[round].hp_cost;
 
-			if (gBanimPosIsTarget[POS_L] == is_target) {
-				new_hp = GetEfxHp(ANIM_REF_OFFSET(hpoff_l, POS_L)) - hp_cost;
+			new_hp = GetEfxHp(ANIM_REF_OFFSET(*off, attacker_pos)) - hp_cost;
 
-				if (new_hp < 0)
-					new_hp = 0;
+			if (new_hp < 0)
+				new_hp = 0;
 
-				hpoff_l++;
-				gEfxHpLut[ANIM_REF_OFFSET(hpoff_l, POS_L)] = new_hp;
-			} else {
-				new_hp = GetEfxHp(ANIM_REF_OFFSET(hpoff_r, POS_R)) - hp_cost;
-
-				if (new_hp < 0)
-					new_hp = 0;
-
-				hpoff_r++;
-				gEfxHpLut[ANIM_REF_OFFSET(hpoff_r, POS_R)] = new_hp;
-			}
+			(*off)++;
+			gEfxHpLut[ANIM_REF_OFFSET(*off, attacker_pos)] = new_hp;
 		}
 ```
 
-注意变量名冲突：后面原有的 `if` 块里还有一个 `i16 new_hp`，但它在更内层
-作用域，不冲突。如果不想依赖这一点，可以把这段抽成一个小 helper。
+游标沿用 `hp_off[]`：`ParseBattleHitToBanimCmd()` 重构后只剩这一套按
+`attacker_pos` / `defender_pos` 索引的节点游标，原来的 `hpoff_l` / `hpoff_r`
+局部变量已经并掉了。`attacker_pos` 上面已经按 `gBanimPosIsTarget[POS_L] == is_target`
+算好，所以这里不需要再判一次。后面原有的 `if` 块里也有一个 `i16 new_hp`，它在更内层
+作用域，不冲突。
 
 ### 4.8 文档（部分已改）
 
