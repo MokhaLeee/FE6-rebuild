@@ -25,6 +25,7 @@
 #include "gaiden-magic-menu.h"
 
 #include "constants/videoalloc_global.h"
+#include "constants/icons.h"
 #include "constants/msg.h"
 
 static fu8 UnitGaidenBMagMenu_Entry_Available(struct MenuEntInfo const *info, int id);
@@ -184,11 +185,18 @@ static u32 UnitGaidenBMagMenu_Entry_Display(struct MenuProc *menu, struct MenuEn
 	PutText(&ent->text, gBg0Tm + TM_OFFSET(ent->x, ent->y) + 2);
 	PutIcon(gBg0Tm + TM_OFFSET(ent->x, ent->y), GetItemIcon(item), TILEREF(0, BGPAL_ICONS));
 
-	/* Right column: the MP this book costs per hit (free books stay blank). */
-	if (cost != 0)
+	/* Right column: the MP this book costs per hit (free books stay blank).
+	 * The droplet hugs the number: the digits are right-aligned on the last
+	 * content column, so the icon shifts left by the digit count. */
+	if (cost != 0) {
+		int digits = (cost < 10) ? 1 : (cost < 100) ? 2 : 3;
+
+		PutIcon(gBg0Tm + TM_OFFSET(ent->x, ent->y) + 10 - digits,
+			ICON_ITEM_MPCOST, TILEREF(0, BGPAL_ICONS));
 		PutNumberOrBlank(gBg0Tm + TM_OFFSET(ent->x, ent->y) + 11,
 			(ent->availability == MENU_ENTRY_DISABLED) ? TEXT_COLOR_SYSTEM_GRAY : TEXT_COLOR_SYSTEM_BLUE,
 			cost);
+	}
 
 	return 0;
 }

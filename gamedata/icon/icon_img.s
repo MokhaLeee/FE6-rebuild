@@ -437,9 +437,9 @@ GFX_ItemIcon_Tomahawk: @ 080FE500
 .global GFX_ItemIcon_Spear
 GFX_ItemIcon_Spear: @ 080FE580
 	.incbin "contents/icon/ItemIcon/Spear.4bpp" @ 080FE580
-.global GFX_ItemIcon_x91
-GFX_ItemIcon_x91: @ 080FE600
-	.incbin "contents/icon/ItemIcon/icon_x91.4bpp" @ 080FE600
+.global GFX_ItemIcon_MpCost
+GFX_ItemIcon_MpCost: @ 080FE600
+	.incbin "contents/icon/ItemIcon/MpCost.4bpp" @ 080FE600
 .global GFX_ItemIcon_x92
 GFX_ItemIcon_x92: @ 080FE680
 	.incbin "contents/icon/ItemIcon/icon_x92.4bpp" @ 080FE680

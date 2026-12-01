@@ -198,7 +198,7 @@ extern const unsigned char GFX_ItemIcon_ShortBow[];
 extern const unsigned char GFX_ItemIcon_Runesword[];
 extern const unsigned char GFX_ItemIcon_Tomahawk[];
 extern const unsigned char GFX_ItemIcon_Spear[];
-extern const unsigned char GFX_ItemIcon_x91[];
+extern const unsigned char GFX_ItemIcon_MpCost[];
 extern const unsigned char GFX_ItemIcon_x92[];
 extern const unsigned char GFX_ItemIcon_x93[];
 extern const unsigned char GFX_ItemIcon_x94[];
@@ -360,7 +360,7 @@ CONTENT_DATA u8 const *const gItemIcons[] = {
 	[ICON_ITEM_RUNESWORD] = GFX_ItemIcon_Runesword,
 	[ICON_ITEM_TOMAHAWK] = GFX_ItemIcon_Tomahawk,
 	[ICON_ITEM_SPEAR] = GFX_ItemIcon_Spear,
-	[0x91] = GFX_ItemIcon_x91,
+	[ICON_ITEM_MPCOST] = GFX_ItemIcon_MpCost,
 	[0x92] = GFX_ItemIcon_x92,
 	[0x93] = GFX_ItemIcon_x93,
 	[0x94] = GFX_ItemIcon_x94,

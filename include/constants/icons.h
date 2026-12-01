@@ -140,4 +140,7 @@ enum
     ICON_ITEM_RUNESWORD = 0x8E,
     ICON_ITEM_TOMAHAWK = 0x8F,
     ICON_ITEM_SPEAR = 0x90,
+
+    /* the MP droplet shown next to the gaiden magic cost; reuses an unused slot */
+    ICON_ITEM_MPCOST = 0x91,
 };

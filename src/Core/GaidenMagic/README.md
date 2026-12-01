@@ -264,7 +264,9 @@ int GetGaidenMagicAutoEquipSlot(struct Unit *unit);   /* 第一个能付得起�
   （与 fe8u 的 `GaidenBMagActionCommandUsability` 一致）。
 - 书列表 7 项（`ent->id` 就是 bmag 下标），每项 icon + 名字；不可用的行画灰，
   选中时弹 `MSG_C3D`（复用「使用できません」）。右列画每击的 MP 消耗
-  （`GetGaidenWeaponMpCost()`，可用蓝色 / 不可用灰色）。
+  （`GetGaidenWeaponMpCost()`，可用蓝色 / 不可用灰色），数字左边紧贴着水滴图标
+  （`ICON_ITEM_MPCOST`，占用未使用的 icon 槽 0x91，跟普通 item icon 同一套机制；
+  图标随数字位数左移，始终贴着数字）。
 - 列表原样显示 `bmags`，不再按属性二次过滤；要只留魔法书，把
   `CONFIG_GAIDEN_MAGIC_MUST_BE_MAGIC` 改成 1（`is_bmag()` 在列表层过滤）。
   默认 0，所以 Roy 调试表里的铁剑也会出现在 B.Mag 菜单里。
