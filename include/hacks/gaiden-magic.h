@@ -30,7 +30,8 @@ struct GaidenPinfoConfig {
  * Mana.  The current value lives in Unit::mp (a former pad byte), so it is
  * part of the unit and of the save data.  The maximum is a status value:
  * GetUnitMaxStatusMp() adds the character modifier to the per-class cap and
- * clamps to UNIT_MP_MAX (15), which keeps the 4-bit suspend record valid.
+ * clamps to UNIT_MP_MAX (99).  The suspend record keeps the pool in a full
+ * byte, so the clamp is the stat screen's two-digit field, not 4 bits.
  * The pool refills at the start of every chapter.
  */
 

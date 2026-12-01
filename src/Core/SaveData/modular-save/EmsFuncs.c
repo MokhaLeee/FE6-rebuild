@@ -42,6 +42,10 @@ static void pack_msa_unit(const struct Unit *unit, struct MsaPackedUnit *pack)
 	int i;
 	struct Unit tmp_unit;
 
+	/* Zero the record first: the tail padding is never assigned below, and
+	 * an uninitialised pad would write stack garbage into the save data. */
+	memset(pack, 0, sizeof(*pack));
+
 	if (unit->pinfo == NULL) {
 		ClearUnit(&tmp_unit);
 		unit = &tmp_unit;
@@ -257,12 +261,13 @@ struct MsuPackedUnitAlly {
 			 u8 debuff_mov : 3;
 
 	/* 2B */ u8 torch : 4;
-	/* 2B */ u8 mp : 4;
+	/* 2B */ u8 _pad_2B : 4;
 	/* 2C */ u16 skills[4];
-	/* 34 */
+	/* 34 */ u8 mp;		/* full byte; the old 4-bit field capped MP at 15 */
+	/* 35 */ u8 _pad_35[3];	/* pad the record to 4 bytes */
 };
 
-_Static_assert(sizeof(struct MsuPackedUnitAlly) == 0x34, "size not match: MsuPackedUnitAlly");
+_Static_assert(sizeof(struct MsuPackedUnitAlly) == 0x38, "size not match: MsuPackedUnitAlly");
 const int sizeof_MsuPackedUnitAlly = sizeof(struct MsuPackedUnitAlly);
 
 struct MsuPackedUnitAI {
@@ -314,6 +319,10 @@ static void pack_msu_unit_ally(const struct Unit *unit, struct MsuPackedUnitAlly
 {
 	int i;
 	struct Unit tmp_unit;
+
+	/* See pack_msa_unit(): padding (torch's high nibble, the tail pad) is
+	 * never assigned, so start from a clean record. */
+	memset(pack, 0, sizeof(*pack));
 
 	if (unit->pinfo == NULL) {
 		ClearUnit(&tmp_unit);
@@ -442,6 +451,9 @@ static void pack_msu_unit_ai(const struct Unit *unit, struct MsuPackedUnitAI *pa
 {
 	int i;
 	struct Unit tmp_unit;
+
+	/* See pack_msa_unit(): keep the tail pad (_pad_3B) deterministic. */
+	memset(pack, 0, sizeof(*pack));
 
 	if (unit->pinfo == NULL) {
 		ClearUnit(&tmp_unit);

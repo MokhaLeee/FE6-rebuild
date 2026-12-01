@@ -3,11 +3,14 @@
 > 结论先说：gaiden magic 的费用从「HP 消耗」换成了独立的 **MP 池**，存在
 > `Unit::mp`（原来的 `_pad_33` 空位）。每章开始回满，**每次命中**扣一次。
 >
-> 2026-11-30 更新：上限仍是 15，但改为按职业/角色派生：职业上限放在独立的
+> 2026-11-30 更新：上限改为按职业/角色派生：职业上限放在独立的
 > `gClassMaxMpConfigTable[jid].mp`（`gameinfo/lvup/class-max-mp.c`），角色修正放在
 > `gUnitMaxStatusConfigTable[pid].mp`，由 `GetUnitMaxStatusMp()` 夹到
-> `UNIT_MP_MAX`（15）。MP 只是法力池上限，没有成长。SUS 我方记录继续用 4 bit
-> 存 MP，记录尺寸保持 0x34。
+> `UNIT_MP_MAX`。MP 只是法力池上限，没有成长。
+>
+> 2026-12-01 更新：`UNIT_MP_MAX` 从 15 放到 99，`MsuPackedUnitAlly::mp` 由 4 bit
+> 改成整字节（记录 0x34 → 0x38），职业上限表整体 ×2（最高 30）。代价是旧 SUS
+> 中断存档不能再用：存档系统没有版本号校验，会按新步长错位解析，清一次即可。
 >
 > 状态：已实现，`make all` 通过（0 warning、无 `__aeabi` 除法）。
 
@@ -32,20 +35,21 @@
 | 项 | 结论 | 原因 |
 |---|---|---|
 | 存储 | `Unit::mp`（0x33，原 `_pad_33`） | `struct Unit` 里唯一的整字节空位，结构体大小仍是 0x48 |
-| 上限 | `gClassMaxMpConfigTable[jid].mp` + 角色修正，夹 0..15 | 按职业/角色派生；MP 没有成长 |
+| 上限 | `gClassMaxMpConfigTable[jid].mp` + 角色修正，夹 0..99 | 按职业/角色派生；99 是状态栏两位数字的上限；MP 没有成长 |
 | 回复 | 每章开始回满 | 和 HP「新章节满血」一致，不需要额外的战中回复逻辑 |
 | 扣费时机 | 每次命中 | 对齐 cskillsys 的 `TryBattleHpCost()`；这样 `CheckCanContinueAttack()` 的检查才有意义 |
-| 存档 | 方案 1（复用打包空位） | 4 bit 足够放 0..15，三种 packed 结构体尺寸不变 |
+| 存档 | 方案 2（给我方 SUS 记录加 1 字节） | 4 bit 只够放 0..15，放开上限必须扩宽记录；敌方记录本来就是整字节 |
+
+> 备忘：2026-11-30 曾定过方案 1（我方 SUS 记录继续用 4 bit、上限压到 15），理由是
+> 「加 1 字节会让旧 SUS 存档按新尺寸切块错位，而存档系统没有版本号校验」；
+> 2026-12-01 改成方案 2，接受了「中断存档清一次」这个代价。细节见 §6。
 
 考虑过但**没有**采用：
 
-- **给 `MsuPackedUnitAlly` 加 1 字节、把上限放到 15 以上**：尺寸会从 0x34 变成
-  0x36，旧 SUS 存档按新尺寸切块会错位（存档系统没有版本号校验）。上限 15 可以
-  继续塞进 4 bit，所以先维持 15。
 - **每次战斗扣一次**：实现更简单，但 `CheckCanContinueAttack()` 里的 MP 检查会
   退化成冗余，勇者书/追击的截断也失去意义。
 - **继续用固定常量做上限**：现在上限由 `gClassMaxMpConfigTable[jid].mp` + 角色修正
-  派生的 `GetUnitMaxStatusMp()` 给出，但结果仍夹在 `UNIT_MP_MAX = 15`。
+  派生的 `GetUnitMaxStatusMp()` 给出，`UNIT_MP_MAX`（99）只作最后的安全钳。
 
 ## 3. 数据结构
 
@@ -63,7 +67,7 @@ struct Unit {
 
 ```c
 /* include/unit.h */
-int GetUnitMaxStatusMp(struct Unit *unit);   /* 职业 + 角色修正，夹 0..15 */
+int GetUnitMaxStatusMp(struct Unit *unit);   /* 职业 + 角色修正，夹 0..99 */
 
 extern u8 const gGaidenWeaponCostList[0x100];   /* 按 iid，单位是 MP/命中 */
 
@@ -134,7 +138,7 @@ static inline bool IsGaidenMagicSlot(int slot)
 | 格式 | 结构体 | 尺寸 | MP 的放法 |
 |---|---|---|---|
 | SAV（章节存档） | `MsaPackedUnit` | 0x30 | **不存**，`unpack_msa_unit()` 回满 |
-| SUS 我方 | `MsuPackedUnitAlly` | 0x34 | `mp : 4`（复用原来的 `unused_27 : 4`） |
+| SUS 我方 | `MsuPackedUnitAlly` | 0x38 | `mp`（整字节，0x34；0x35..0x37 补位） |
 | SUS 敌/友军 | `MsuPackedUnitAI` | 0x3C | `mp`（复用 `_pad_3A[0]`，`_pad_3B[1]` 补位） |
 
 ```c
@@ -142,9 +146,11 @@ static inline bool IsGaidenMagicSlot(int slot)
 struct MsuPackedUnitAlly {
     ...
     /* 2B */ u8 torch : 4;
-    /* 2B */ u8 mp : 4;
+    /* 2B */ u8 _pad_2B : 4;
     /* 2C */ u16 skills[4];
-    /* 34 */
+    /* 34 */ u8 mp;
+    /* 35 */ u8 _pad_35[3];
+    /* 38 */
 };
 
 struct MsuPackedUnitAI {
@@ -155,18 +161,23 @@ struct MsuPackedUnitAI {
 };
 ```
 
-- 我方记录的 `_Static_assert` 仍是 0x34，`MsuPackedUnitAI` 仍是 0x3C；
-  4 bit 正好放 0..15，和 `UNIT_MP_MAX` 一致。
-- 三种 packed 结构体尺寸都没变，chunk 切块不变，旧 SAV/SUS 存档仍可读。
-  读档时仍按 `GetUnitMaxStatusMp()` clamp，超出上限的值会被压回去。
+- 我方记录的 `_Static_assert` 是 0x38，`MsuPackedUnitAI` 仍是 0x3C；两份记录现在
+  都用整字节存 MP，和 `UNIT_MP_MAX`（99）不冲突。
+- SUS chunk 总长 8101 → 8309 字节，`EMS_SIZE_SUS` 是 0x2B00（11008），仍有余量；
+  但跨过了 8192，4K 分扇区写从 2 段变 3 段（最后一段从 0x2100 起 117 字节），仍在
+  SUS 槽内。
+- SAV（`MsaPackedUnit`）没变，仍不存 MP；`gMsaChunk` 尺寸不受影响。
+- 读档时仍按 `GetUnitMaxStatusMp()` clamp，超出上限的值会被压回去。
+- 旧 SUS 存档（0x34 步长）不能再读：没有版本号校验，会按新步长错位解析，表现为
+  单位数据错乱。中断存档清一次即可；SAV 不受影响。
 
 ## 7. 改动清单
 
 | 文件 | 改动 |
 |---|---|
-| `include/unit.h` | `_pad_33` → `u8 mp`; `ClassMaxMpConfig`; `UnitMaxStatusConfig::mp`; `UNIT_MP_CAP()` 与 getter 声明 |
+| `include/unit.h` | `_pad_33` → `u8 mp`; `ClassMaxMpConfig`; `UnitMaxStatusConfig::mp`; `UNIT_MP_CAP()` 与 getter 声明；`UNIT_MP_MAX` 15 → 99 |
 | `src/reloc/Reloc.S` | `gpClassMaxMpConfigTable` 指针单元格 |
-| `gameinfo/lvup/class-max-mp.c` | 每个职业的 MP 上限 |
+| `gameinfo/lvup/class-max-mp.c` | 每个职业的 MP 上限（2026-12-01 整体 ×2，最高 30） |
 | `include/hacks/gaiden-magic.h` | `IsGaidenMagicSlot()`、`GetGaidenWeaponMpCost()`、`TryPayGaidenWeaponMpCost()`；去掉固定上限宏 |
 | `src/Core/UnitHooks/UnitMaxStatus.c` | 新增 `GetUnitMaxStatusMp()` |
 | `src/Core/UnitHooks/StatusGetter.c` | 新增 `GetUnitMaxMp()` / `GetUnitCurrentMp()` |
@@ -178,7 +189,7 @@ struct MsuPackedUnitAI {
 | `src/Core/UnitHooks/source/unit.c` | `CreateUnit()` 按上限置满 |
 | `src/Core/UnitHooks/CleanupUnits.c` | `unit_cleanup_hooks()` 每章按上限置满 |
 | `gameinfo/lvup/maxstatus.c` | 角色修正 `.mp`（Lilina +5） |
-| `src/Core/SaveData/modular-save/EmsFuncs.c` | SAV 读档回满；SUS 我方 `mp : 4`、AI clamp |
+| `src/Core/SaveData/modular-save/EmsFuncs.c` | SAV 读档回满；SUS 我方 `u8 mp`（0x38 记录）、AI clamp；打包前 memset 清零补位 |
 | `src/Core/GaidenMagic/gaiden-magic-menu.c` | B.Mag 列表右列显示每击 MP 消耗 |
 | `src/Core/Statscreen/modern-screen/draw-pages.c` | DUAL 页显示 `MP 当前/上限` |
 | `src/Core/GaidenMagic/README.md` | §3.2/§3.4 改 MP，§3.5「法力值（MP）」 |
@@ -209,7 +220,9 @@ struct MsuPackedUnitAI {
 - **和武器 HP 消耗互不干扰**：同一本书（或同一个 iid）如果作为**背包武器**使用，
   走的是武器 HP 消耗表（`docs/banim-hpcost.md` §10），扣 HP 不扣 MP；
   只有通过 `ITEMSLOT_GAIDEN_*` 槽使出的才走这里。判定看槽位，不看 iid。
-- 旧 SAV/SUS 存档仍可读；读档时 MP 会按当前上限 clamp。
+- 旧 SAV 存档仍可读；旧 SUS 中断存档不行（记录步长 0x34 → 0x38，且没有版本号校验）。
+- MP 上限实际由职业表给出（现在最高 30），`UNIT_MP_MAX`（99）只是安全钳；再往上
+  要同时改状态栏的两位数字布局。
 
 ## 10. 修改过程
 

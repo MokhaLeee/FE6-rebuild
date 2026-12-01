@@ -425,7 +425,7 @@ extern struct Unit EWRAM_DATA gUnitArrayPurple[UNIT_AMOUNT_PURPLE];
  * untouched. Look it up through the reloc cell, never directly.
  */
 struct ClassMaxMpConfig {
-	i8 mp;
+	i8 mp;	/* 0..UNIT_MP_MAX; i8 keeps it well inside one byte */
 };
 
 extern const struct ClassMaxMpConfig gClassMaxMpConfigTable[0x100];
@@ -437,10 +437,12 @@ extern struct ClassMaxMpConfig const *const gpClassMaxMpConfigTable;
 #define UNIT_MP_CAP(unit)  (gpClassMaxMpConfigTable[UNIT_JID(unit)].mp)
 
 /*
- * Absolute MP ceiling.  MsuPackedUnitAlly keeps the current pool in 4 bits,
- * so the max status getter must not return more than 15 for now.
+ * Absolute MP ceiling.  It is only a safety clamp: the real value comes from
+ * UNIT_MP_CAP() plus the character modifier.  MsuPackedUnitAlly stores the pool
+ * in a full byte, so the limit is the stat screen's two-digit field rather than
+ * the old 4-bit (0..15) one -- keep it at or below 99.
  */
-#define UNIT_MP_MAX (15)
+#define UNIT_MP_MAX (99)
 #define UNIT_SKL_CAP(unit) ((unit)->jinfo->max_skl)
 #define UNIT_SPD_CAP(unit) ((unit)->jinfo->max_spd)
 #define UNIT_DEF_CAP(unit) ((unit)->jinfo->max_def)

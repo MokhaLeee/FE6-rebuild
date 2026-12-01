@@ -119,8 +119,8 @@ bool CanUnitUseGaidenMagicNow(struct Unit *unit, int item);   /* + 封印 + MP *
 
 - **存储**：`Unit::mp`（原 `_pad_33`，0x33 的 1 字节空位）。
 - **上限**：`GetUnitMaxStatusMp()` = 职业 `gClassMaxMpConfigTable[jid].mp` + 角色
-  `gUnitMaxStatusConfigTable[pid].mp`，夹在 0..`UNIT_MP_MAX`（15）。MP 只是
-  法力池上限，没有成长，也不参与升级判上限。
+  `gUnitMaxStatusConfigTable[pid].mp`，夹在 0..`UNIT_MP_MAX`（99，状态栏两位数字
+  的上限）。职业表现在最高 30。MP 只是法力池上限，没有成长，也不参与升级判上限。
 - **回满**：每章开始统一置满——`CreateUnit()` 管新建单位，
   `CleanupUnitsBeforeChapter()` 的 `unit_cleanup_hooks()` 管跨章存活单位，
   SAV 读档时 `unpack_msa_unit()` 也直接置满（SAV 本来就不存当前 HP）。
@@ -129,9 +129,9 @@ bool CanUnitUseGaidenMagicNow(struct Unit *unit, int item);   /* + 封印 + MP *
   开打前也查一次，所以勇者书/追击会在 MP 不够时提前中断。
 - **写回**：扣的是 `BattleUnit::unit.mp`，战后由 `UpdateUnitFromBattle()` 的
   `battle_to_unit_hook()` 写回真单位，和 `mag` 走同一条路。
-- **存档**：SUS 里我方用 `MsuPackedUnitAlly::mp : 4`（记录 0x34）、
-  敌/友军用 `MsuPackedUnitAI::mp`；SAV 不存 MP，读档回满。上限 15 正好塞进
-  4 bit，打包尺寸不变，旧的中断存档仍可读。
+- **存档**：SUS 里我方 `MsuPackedUnitAlly::mp` 是整字节（记录 0x34 → 0x38，0x35
+  起补位）、敌/友军用 `MsuPackedUnitAI::mp`；SAV 不存 MP，读档回满。尺寸变化后
+  旧的中断存档不能再读（没有版本号校验，会按新步长错位），清一次即可。
 
 完整的设计取舍、存档格式和改动记录见 `docs/gaiden-magic-mp.md`。
 

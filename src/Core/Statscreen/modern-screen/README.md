@@ -397,14 +397,14 @@ CpuCopy16(
   - 左栏：`Lv n` + `E n`（y=12）、`HP a/b`（y=14）、`MP a/b`（y=16）。
     三行的标签占 `x=2..3`（`TEXT_SPECIAL_LV_A/B`、`HP_A/B` 这两个 8x16 图形，MP 是普通文字
     "MP"，槽位 2 格），数值的**个位在 x=5**、斜杠在 x=6、右边的值个位在 x=8；
-    `PutNumberOrBlank()` 从个位往左写，最多两位数，HP（≤80）和 MP（≤15）都不会溢出。
+    `PutNumberOrBlank()` 从个位往左写，最多两位数，HP（≤80）和 MP（≤99）都不会溢出。
   - 右栏 `x=9..18`：名字（y=12）、职业（y=14），各占 **10 格 slot**，用
     `GetStringTextCenteredPos(8 * 10, str)` 在 80px 区域内**水平居中**；
     `PutText()` 会把整个 slot 的格子都写一遍，所以 slot 的左边缘固定在 x=9，居中只改像素偏移。
   - `Con` / `Aid` 已从这一页移除。
 - **MP 已接上**：`GetUnitCurrentMp()` / `GetUnitMaxMp()`，上限来自
   `gClassMaxMpConfigTable[jid].mp` + 角色修正 `gUnitMaxStatusConfigTable[pid].mp`，
-  夹在 `0..UNIT_MP_MAX`（15，SUS 用 4 bit 存所以不放开）；
+  夹在 `0..UNIT_MP_MAX`（99；SUS 已改成整字节存 MP，99 是状态栏两位数字的上限）；
   MP 只是法力池上限，不参与成长/升级。槽位 `MSS_TEXT_DUAL_MP_LBL` 宽度 2。
 - **帮助框（R）**：`mss-help.c` 里按页各排了一张 `HelpBoxInfo` 表（page 0 / 2 / 3，page 1 还没做），
   R 打开、方向键在各字段间移动、B/R 关闭；打开时 `StartMovingHelpBox()` 会锁住 mss 主 proc，

@@ -153,8 +153,9 @@ static void put_dual_card(void)
 
 	/*
 	 * MP shares HP's two-digit layout: label at x=2..3, current's ones digit
-	 * at x=5, slash at x=6 and max's ones digit at x=8. The ceiling is 15 for
-	 * now, so two digits are enough.
+	 * at x=5, slash at x=6 and max's ones digit at x=8.  UNIT_MP_MAX (99)
+	 * keeps both values inside two digits, so the tens digit lands on x=4 and
+	 * the slash/limit stay put.
 	 */
 	PutDrawText(&gMssSt.texts[MSS_TEXT_DUAL_MP_LBL],
 		tm + TM_OFFSET(2, 16), TEXT_COLOR_SYSTEM_GOLD, 0, 0, "MP");
