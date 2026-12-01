@@ -33,6 +33,8 @@ void TickActiveFactionTurnAndListStatusHeals(void)
 		/* CHAX */
 		TickDuraStatus(unit);
 
+		RecoverUnitMp(unit);
+
 		if (unit->status_duration != 0) {
 			unit->status_duration--;
 

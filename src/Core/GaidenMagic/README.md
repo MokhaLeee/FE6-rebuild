@@ -19,6 +19,7 @@
 | `GetUnitUseBits` | 已实现 | `src/Core/UnitHooks/source/unit.c` |
 | B.Mag 顶层命令 | 已实现，见 §7 | `src/Core/GaidenMagic/gaiden-magic-menu.c`，`unitmenu.c` 挂一行 |
 | MP 消耗 | 已实现，见 §3.5 | `gaiden-magic.c`、`BattleHit.c`、`BattleOrder.c` |
+| MP 每回合回复 | 已实现，见 §3.5 | `src/Core/UnitHooks/MpRecovery.c`、`gameinfo/lvup/class-mp-recovery.c` |
 | W.Mag 菜单 | 未实现 | — |
 | AI 使用 | 未实现 | — |
 | `gGaidenChaxConfigs` ext 表 | 未实现 | — |
@@ -124,6 +125,10 @@ bool CanUnitUseGaidenMagicNow(struct Unit *unit, int item);   /* + 封印 + MP *
 - **回满**：每章开始统一置满——`CreateUnit()` 管新建单位，
   `CleanupUnitsBeforeChapter()` 的 `unit_cleanup_hooks()` 管跨章存活单位，
   SAV 读档时 `unpack_msa_unit()` 也直接置满（SAV 本来就不存当前 HP）。
+- **每回合回复**：每个阵营 phase 开始时，`TickActiveFactionTurnAndListStatusHeals()`
+  对当前阵营的每个场上单位调用 `RecoverUnitMp()`，按 `GetUnitMpRecovery(unit)`
+  （`gClassMpRecoveryConfigTable[jid].mp`）回复并 clamp 到 `GetUnitMaxMp()`。
+  所以每个单位每 turn 回一次；职业没有表项就不回复。
 - **消耗**：每次**命中**扣一次（cskillsys 的 HP 消耗语义）。`BattleGenerateHit()`
   开头扣；不够就标 `FINISHES` 结束这次交锋。`CheckCanContinueAttack()` 每轮
   开打前也查一次，所以勇者书/追击会在 MP 不够时提前中断。

@@ -34,6 +34,11 @@ int GetUnitCurrentMp(struct Unit *unit)
 	return unit->mp;
 }
 
+int GetUnitMpRecovery(struct Unit *unit)
+{
+	return gpClassMpRecoveryConfigTable[UNIT_JID(unit)].mp;
+}
+
 int GetUnitMagic(struct Unit *unit)
 {
 	int status = unit->mag;

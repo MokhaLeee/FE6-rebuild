@@ -431,6 +431,18 @@ struct ClassMaxMpConfig {
 extern const struct ClassMaxMpConfig gClassMaxMpConfigTable[0x100];
 extern struct ClassMaxMpConfig const *const gpClassMaxMpConfigTable;
 
+/*
+ * Per-class MP restored at the start of every turn.  Like the cap it lives
+ * outside JInfo, and the reloc cell is the only supported way to read it.
+ * Unlisted jobs restore nothing.
+ */
+struct ClassMpRecoveryConfig {
+	i8 mp;	/* 0..UNIT_MP_MAX; the getter is the only reader */
+};
+
+extern const struct ClassMpRecoveryConfig gClassMpRecoveryConfigTable[0x100];
+extern struct ClassMpRecoveryConfig const *const gpClassMpRecoveryConfigTable;
+
 #define UNIT_HP_CAP(unit)  (UNIT_FACTION(unit) == FACTION_RED ? 80 : 60)
 #define UNIT_POW_CAP(unit) ((unit)->jinfo->max_pow)
 #define UNIT_MAG_CAP(unit) ((unit)->jinfo->max_mag)
@@ -490,6 +502,8 @@ int GetUnitCurrentHp(struct Unit *unit);
 int GetUnitMaxHp(struct Unit *unit);
 int GetUnitCurrentMp(struct Unit *unit);
 int GetUnitMaxMp(struct Unit *unit);
+int GetUnitMpRecovery(struct Unit *unit);
+void RecoverUnitMp(struct Unit *unit);
 int GetUnitMagic(struct Unit *unit);
 int GetUnitPower(struct Unit *unit);
 int GetUnitSkill(struct Unit *unit);

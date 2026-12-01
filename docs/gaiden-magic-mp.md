@@ -12,6 +12,12 @@
 > 改成整字节（记录 0x34 → 0x38），职业上限表整体 ×2（最高 30）。代价是旧 SUS
 > 中断存档不能再用：存档系统没有版本号校验，会按新步长错位解析，清一次即可。
 >
+> 2026-12-01 更新：新增战中回复。每个阵营 phase 开始时，
+> `TickActiveFactionTurnAndListStatusHeals()` 对当前阵营的每个场上单位调用
+> `RecoverUnitMp()`，用 `GetUnitMpRecovery()`（职业表
+> `gClassMpRecoveryConfigTable[jid].mp`）回 MP，并 clamp 到上限。因此每个
+> 单位每 turn 回一次。
+>
 > 状态：已实现，`make all` 通过（0 warning、无 `__aeabi` 除法）。
 
 ## 1. 为什么要从 HP 换成 MP
@@ -127,6 +133,7 @@ static inline bool IsGaidenMagicSlot(int slot)
 | 跨章存活的我方单位 | `CleanupUnitsBeforeChapter()` → `unit_cleanup_hooks()` | 同上 |
 | 读章节存档（SAV） | `unpack_msa_unit()` | 直接回满（SAV 本来就不存当前 HP，读档满血） |
 | 读中断存档（SUS） | `unpack_msu_unit_ally()` / `unpack_msu_unit_ai()` | 保留存档里的值，并按当前上限 clamp |
+| 战场每阵营 phase 开始 | `TickActiveFactionTurnAndListStatusHeals()` | `RecoverUnitMp()` 按职业表给该阵营每个单位回 MP |
 
 `CleanupUnitsBeforeChapter()` 在 `GC_InitNextChapter()`（进入下一章）和
 `GC_InitTrialChapter()` 时调用，是「每章回满」的落点。
@@ -180,12 +187,15 @@ struct MsuPackedUnitAI {
 
 | 文件 | 改动 |
 |---|---|
-| `include/unit.h` | `_pad_33` → `u8 mp`; `ClassMaxMpConfig`; `UnitMaxStatusConfig::mp`; `UNIT_MP_CAP()` 与 getter 声明；`UNIT_MP_MAX` 15 → 99 |
-| `src/reloc/Reloc.S` | `gpClassMaxMpConfigTable` 指针单元格 |
+| `include/unit.h` | `_pad_33` → `u8 mp`; `ClassMaxMpConfig`; `UnitMaxStatusConfig::mp`; `UNIT_MP_CAP()` 与 getter 声明；`UNIT_MP_MAX` 15 → 99；2026-12-01 增加 `ClassMpRecoveryConfig` / `GetUnitMpRecovery()` / `RecoverUnitMp()` |
+| `src/reloc/Reloc.S` | `gpClassMaxMpConfigTable` 指针单元格；`gpClassMpRecoveryConfigTable` 指针单元格 |
 | `gameinfo/lvup/class-max-mp.c` | 每个职业的 MP 上限（2026-12-01 整体 ×2，最高 30） |
+| `gameinfo/lvup/class-mp-recovery.c` | 每个职业每回合的 MP 回复量（2026-12-01 新增） |
 | `include/hacks/gaiden-magic.h` | `IsGaidenMagicSlot()`、`GetGaidenWeaponMpCost()`、`TryPayGaidenWeaponMpCost()`；去掉固定上限宏 |
 | `src/Core/UnitHooks/UnitMaxStatus.c` | 新增 `GetUnitMaxStatusMp()` |
-| `src/Core/UnitHooks/StatusGetter.c` | 新增 `GetUnitMaxMp()` / `GetUnitCurrentMp()` |
+| `src/Core/UnitHooks/StatusGetter.c` | 新增 `GetUnitMaxMp()` / `GetUnitCurrentMp()` / `GetUnitMpRecovery()` |
+| `src/Core/UnitHooks/MpRecovery.c` | 新增 `RecoverUnitMp()`（每阵营 phase 按职业表回 MP） |
+| `src/Core/Debuff/StatusTick.c` | `TickActiveFactionTurnAndListStatusHeals()` 里对当前阵营单位调用 `RecoverUnitMp()` |
 | `src/Core/GaidenMagic/gaiden-magic.c` | HP 费用函数改名、扣费函数、`CanUnitUseGaidenMagicNow()` 改判 MP |
 | `src/Core/GaidenMagic/gaiden-magic-data.c` | 费用表注释改为 MP/命中 |
 | `src/Core/BattleSys/BattleHit.c` | `BattleGenerateHit()` 开头逐 hit 扣 MP，付不起则结束 |
@@ -217,7 +227,10 @@ struct MsuPackedUnitAI {
 
 - **状态栏已显示 MP**：现代状态栏 DUAL 页左栏 `MP 当前/上限`，用
   `GetUnitCurrentMp()` / `GetUnitMaxMp()`；帮助框也有 MP 条目。
-- **没有战中回复**：上限已经按职业/角色派生，但 MP 仍只在章节开始/读 SAV 时回满。
+- **有战中回复**：每个阵营 phase 开始时，`TickActiveFactionTurnAndListStatusHeals()`
+  对当前阵营的每个场上单位调用 `RecoverUnitMp()`；回复量由职业表
+  `gClassMpRecoveryConfigTable[jid].mp` 决定，角色/技能修正可后续加进
+  `GetUnitMpRecovery()`。职业没有表项则不回复。
 - **W.Mag 未接**：以后接杖菜单时，`TryPayGaidenWeaponMpCost()` 对 staff 槽同样适用，
   只需要在杖的使用路径里加扣费。
 - **扣费在命中判定之前**：施法未命中也扣 MP（和 cskillsys 一致）；如果希望

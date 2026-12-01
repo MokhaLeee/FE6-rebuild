@@ -73,3 +73,6 @@ gpWeaponHpCostList: .word gWeaponHpCostList
 
 .global gpClassMaxMpConfigTable
 gpClassMaxMpConfigTable: .word gClassMaxMpConfigTable
+
+.global gpClassMpRecoveryConfigTable
+gpClassMpRecoveryConfigTable: .word gClassMpRecoveryConfigTable
