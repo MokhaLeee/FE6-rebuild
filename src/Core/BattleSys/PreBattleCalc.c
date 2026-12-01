@@ -146,6 +146,7 @@ static void PreBattleCalcEnd(struct BattleUnit *attacker, struct BattleUnit *def
 
 extern void PreBattleCalc_AttackerSkills(struct BattleUnit *attacker, struct BattleUnit *defender);
 extern void PreBattleCalc_DefenderSkills(struct BattleUnit *attacker, struct BattleUnit *defender);
+extern void PreBattleCalc_AuraEffect(struct BattleUnit *attacker, struct BattleUnit *defender);
 
 void ComputeBattleUnitStats(struct BattleUnit *attacker, struct BattleUnit *defender)
 {
@@ -169,6 +170,13 @@ void ComputeBattleUnitStats(struct BattleUnit *attacker, struct BattleUnit *defe
 	/* calc loop */
 	PreBattleCalc_AttackerSkills(attacker, defender);
 	PreBattleCalc_DefenderSkills(attacker, defender);
+
+	/*
+	 * The aura scan runs after the per-skill loops, like the fe8u chain: it
+	 * walks the neighbourhood once and leaves the counts for the aura skills
+	 * that follow.
+	 */
+	PreBattleCalc_AuraEffect(attacker, defender);
 
 	ComputeBattleUnitSupportBonuses(attacker, defender);
 

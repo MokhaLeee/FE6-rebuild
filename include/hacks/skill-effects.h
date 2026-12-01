@@ -11,6 +11,9 @@ bool PostActionSkill_HealAfterActionTarget(ProcPtr parent);
 bool PostActionSkill_Mp(ProcPtr parent);
 bool PostActionSkill_MpTarget(ProcPtr parent);
 
+/* Pre-battle aura scan */
+void PreBattleCalc_AuraEffect(struct BattleUnit *attacker, struct BattleUnit *defender);
+
 /* Menu skills */
 fu8 HealingFocus_Usability(const struct MenuEntInfo *self, int number);
 fu8 HealingFocus_OnSelected(struct MenuProc *menu, struct MenuEntProc *ent);
