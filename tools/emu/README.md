@@ -66,6 +66,11 @@ tools/emu/
 测试项目录和 EWRAM 探针方案见 [../../src/Test/README.md](../../src/Test/README.md)。
 测试收敛和 MSS 计划见 [../../docs/testmenu-roadmap.md](../../docs/testmenu-roadmap.md)。
 
+**要给某个具体功能临时写测试（不是加常驻 case）**，先看
+[SKILL.md](SKILL.md)：里面是从零跑通一条测试的流程、`--probe` / `--stats` /
+`--press-when` / `--gdb-at` 的组合用法，以及踩过的坑（事件期间按键无效、
+probe 只在 stats 帧打印、自制 `SpawnProc` 触发不可靠、基线对比怎么做等）。
+
 ## testmenu 入口
 
 debug 构建（`CONFIG_TEST_MENU=1`）开机直接进入 `StartGame_TestMenu()`：
