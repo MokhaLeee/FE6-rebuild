@@ -180,7 +180,9 @@ int flash_read(u32 addr, u8 *data, size_t size)
 	if (data == NULL)
 		return -1;
 
-	if (addr > MEM_FLASH)
+	/* addr is either the raw offset or a pointer into the flash window;
+	 * the window base itself must be subtracted too. */
+	if (addr >= MEM_FLASH)
 		addr -= MEM_FLASH;
 
 	if (gFlashInfo.size == FLASH_SIZE_128KB) {
@@ -305,7 +307,9 @@ int flash_write(u32 addr, u8 *data, size_t size) {
 	if (data == NULL)
 		return -1;
 
-	if (addr > MEM_FLASH)
+	/* addr is either the raw offset or a pointer into the flash window;
+	 * the window base itself must be subtracted too. */
+	if (addr >= MEM_FLASH)
 		addr -= MEM_FLASH;
 
 	if (gFlashInfo.size == FLASH_SIZE_128KB) {

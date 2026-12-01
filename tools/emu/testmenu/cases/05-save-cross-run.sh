@@ -15,7 +15,9 @@ case_05_save_cross_run() {
 	# Run 1: top -> Test -> Save -> Write
 	# --probe 顺序：1 state, 2 case_id, 3 flags, 4 value0(valid),
 	#              5 value1(chapter), 6 value2(turn)
-	"$RUN" "$ROM" --quiet --frames 1200 \
+	# flash 写一个槽要逐字节发命令并等就绪，比 SRAM 慢一个数量级；900 帧
+	# 在 SRAM 下够用，在 flash 下写还没结束，所以把采样点放到 3400 帧。
+	"$RUN" "$ROM" --quiet --frames 3600 \
 		--sym "$SYM" \
 		--hold 300:DOWN:5 \
 		--hold 400:A:5 \
@@ -29,18 +31,18 @@ case_05_save_cross_run() {
 		--probe "gTestMenuProbe+0x0C:32" \
 		--probe "gTestMenuProbe+0x10:32" \
 		--probe "gTestMenuProbe+0x14:32" \
-		--stats 900 \
+		--stats 3400 \
 		--save-out "$save_file" \
 		--out "$OUT" >"$log_write" 2>&1
 
 	assert_completed "$log_write" "Save 跨进程 Write 无崩溃"
 
-	write_state=$(probe_n_at "$log_write" 900 1)
-	write_case=$(probe_n_at "$log_write" 900 2)
-	write_flags=$(probe_n_at "$log_write" 900 3)
-	write_valid=$(probe_n_at "$log_write" 900 4)
-	write_chapter=$(probe_n_at "$log_write" 900 5)
-	write_turn=$(probe_n_at "$log_write" 900 6)
+	write_state=$(probe_n_at "$log_write" 3400 1)
+	write_case=$(probe_n_at "$log_write" 3400 2)
+	write_flags=$(probe_n_at "$log_write" 3400 3)
+	write_valid=$(probe_n_at "$log_write" 3400 4)
+	write_chapter=$(probe_n_at "$log_write" 3400 5)
+	write_turn=$(probe_n_at "$log_write" 3400 6)
 	save_bytes=$(stat -c %s "$save_file" 2>/dev/null || echo 0)
 
 	if [ "$write_state" = "3" ] && [ "$write_case" = "4" ] &&
