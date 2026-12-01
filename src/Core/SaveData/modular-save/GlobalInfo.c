@@ -1,10 +1,38 @@
 #include "prelude.h"
+#include "hardware.h"
 #include "save.h"
 #include "savelayout.h"
 #include "util.h"
 #include "save-hw.h"
 
-static char const sSaveMarker[] = "AGB-FE6";
+/*
+ * Save marker.  It doubles as a layout version: the save layout has no version
+ * field, so a change of layout is signalled by a new marker and the startup
+ * path (main.c: if (!ReadGlobalSaveInfo()) InitGlobalSaveInfo()) wipes the
+ * store and starts over instead of parsing old data with a new layout.
+ *
+ * The two backends use different slots, so they get different markers as well.
+ */
+static char const *save_marker(void)
+{
+	return gSaveHwOps->ops_4k ? "AGB-FE8" : "AGB-FE7";
+}
+
+/*
+ * Write the info block.  On flash the info shares its 4K sector with the
+ * SaveBlockInfo table and a sector has to be erased before it is written, so
+ * the whole sector is carried over; on SRAM only the info bytes are written.
+ */
+static void write_global_info(struct GlobalSaveInfo *info, void *dst)
+{
+	if (gSaveHwOps->ops_4k) {
+		ReadSave(dst, gBuf, SIZE_4K);
+		memcpy(gBuf, info, sizeof(*info));
+		WriteSave(gBuf, dst, SIZE_4K);
+	} else {
+		WriteSave(info, dst, sizeof(*info));
+	}
+}
 
 bool ReadGlobalSaveInfo(struct GlobalSaveInfo *info)
 {
@@ -20,7 +48,7 @@ bool ReadGlobalSaveInfo(struct GlobalSaveInfo *info)
 	src = CART_SRAM + 0;
 	ReadSave(src, info, sizeof(struct GlobalSaveInfo));
 
-	if (!StringEquals(info->name, sSaveMarker))
+	if (!StringEquals(info->name, save_marker()))
 		return FALSE;
 
 	if (info->magic32 == SAVE_MAGIC32 && info->magic16 == SAVE_MAGIC16 && info->checksum == Checksum16(info, GLOBALSIZEINFO_SIZE_FOR_CHECKSUM))
@@ -31,20 +59,14 @@ bool ReadGlobalSaveInfo(struct GlobalSaveInfo *info)
 
 void WriteGlobalSaveInfo(struct GlobalSaveInfo *info)
 {
-	void *dst;
-
 	info->checksum = Checksum16(info, GLOBALSIZEINFO_SIZE_FOR_CHECKSUM);
 
-	dst = CART_SRAM + 0;
-	WriteSave(info, dst, sizeof(struct GlobalSaveInfo));
+	write_global_info(info, CART_SRAM + 0);
 }
 
 void WriteGlobalSaveInfoNoChecksum(struct GlobalSaveInfo *info)
 {
-	void *dst;
-
-	dst = CART_SRAM + 0;
-	WriteSave(info, dst, sizeof(struct GlobalSaveInfo));
+	write_global_info(info, CART_SRAM + 0);
 }
 
 void InitGlobalSaveInfo(void)
@@ -54,7 +76,7 @@ void InitGlobalSaveInfo(void)
 
 	WipeSave();
 
-	StringCopy(info.name, sSaveMarker);
+	StringCopy(info.name, save_marker());
 	info.magic32 = SAVE_MAGIC32;
 	info.magic16 = SAVE_MAGIC16;
 	info.completed = FALSE;

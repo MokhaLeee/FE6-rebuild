@@ -1,7 +1,6 @@
 #include "prelude.h"
 #include "gbaflash.h"
 
-#if CONFIG_SAVE_USE_FLASH
 
 IWRAM_FUNC
 void flash_memcpy(volatile unsigned char *dst, const volatile unsigned char *src, size_t size)
@@ -23,4 +22,3 @@ unsigned int flash_absmemcmp(const volatile unsigned char *dst, const volatile u
 	return 0;
 }
 
-#endif

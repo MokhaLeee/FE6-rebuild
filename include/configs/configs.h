@@ -7,12 +7,11 @@
 #define CONFIG_MGBA_PRINT_EN 0
 #define CONFIG_NCGB_PRINT_EN 1
 
-/* save media config: sram or flash */
-#define CONFIG_SAVE_USE_SRAM 1
+/* save medium: 0 = SRAM, 1 = flash.
+ * The medium also decides the write path and the layout: flash erases in 4K
+ * sectors, so it needs whole-sector writes and a 4K aligned layout; SRAM is
+ * byte addressable and keeps the compact layout with plain sequential writes. */
 #define CONFIG_SAVE_USE_FLASH 0
-
-/* read/write save in 4K sector */
-#define CONFIG_SECTOR_OPERATION_IN_4K 1
 
 /* m4a_hq_mixer */
 #define CONFIG_USE_M4A_HQ_MIXER 1

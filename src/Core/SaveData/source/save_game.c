@@ -18,21 +18,19 @@
 
 #define LOCAL_TRACE 0
 
-#if CONFIG_SECTOR_OPERATION_IN_4K
-
 /* The loops read and pack one 4K block at a time into gBuf. */
 _Static_assert(SIZE_4K <= sizeof(gBuf), "gBuf is smaller than one save block");
 
 /*
- * A chunk is always stored whole inside one block: chunk->save() packs `size`
- * bytes of records and knows nothing about continuing in the next block, so
- * the loops never split one.  The layout therefore has to keep every chunk
- * inside a block, and the last block only extends to the end of the slot --
- * the tail of the suspend save otherwise runs into the next slot.  Both are
- * asserted below; tripping them means the chunk layout is wrong, not that the
- * data at run time is.
+ * 4K backend (flash): a chunk is always stored whole inside one block --
+ * chunk->save() packs `size` bytes of records and knows nothing about
+ * continuing in the next block, so the loop never splits one.  The layout
+ * therefore has to keep every chunk inside a block, and the last block only
+ * extends to the end of the slot: the tail of the suspend save otherwise runs
+ * into the next slot.  The asserts catch that; tripping one means the chunk
+ * layout is wrong, not that the data at run time is.
  */
-static void ems_write_loop(const struct EmsChunk *chunk_array, int save_id, int slot_size)
+static void ems_write_loop_4k(const struct EmsChunk *chunk_array, int save_id, int slot_size)
 {
 	int i;
 	int sector = 0;
@@ -69,7 +67,7 @@ static void ems_write_loop(const struct EmsChunk *chunk_array, int save_id, int 
 		WriteSave(gBuf, dst + sector * SIZE_4K, offset);
 }
 
-static void ems_read_loop(const struct EmsChunk *chunk_array, int save_id, int slot_size)
+static void ems_read_loop_4k(const struct EmsChunk *chunk_array, int save_id, int slot_size)
 {
 	int i;
 	int sector = 0;
@@ -106,9 +104,12 @@ static void ems_read_loop(const struct EmsChunk *chunk_array, int save_id, int s
 	}
 }
 
-#else
-
-static void ems_write_loop(const struct EmsChunk *chunk_array, int save_id, int slot_size)
+/*
+ * Flat backend (SRAM): byte addressable, no sectors, one contiguous run per
+ * slot.  Each chunk goes through gBuf on its own, so gBuf only has to hold the
+ * largest single chunk.
+ */
+static void ems_write_loop_flat(const struct EmsChunk *chunk_array, int save_id, int slot_size)
 {
 	int i;
 	int offset = 0;
@@ -134,7 +135,7 @@ static void ems_write_loop(const struct EmsChunk *chunk_array, int save_id, int 
 	}
 }
 
-static void ems_read_loop(const struct EmsChunk *chunk_array, int save_id, int slot_size)
+static void ems_read_loop_flat(const struct EmsChunk *chunk_array, int save_id, int slot_size)
 {
 	int i;
 	int offset = 0;
@@ -162,7 +163,22 @@ static void ems_read_loop(const struct EmsChunk *chunk_array, int save_id, int s
 	}
 }
 
-#endif
+/* The backend decides: 4K sectors (flash) or one flat run (SRAM). */
+static void ems_write_loop(const struct EmsChunk *chunk_array, int save_id, int slot_size)
+{
+	if (gSaveHwOps->ops_4k)
+		ems_write_loop_4k(chunk_array, save_id, slot_size);
+	else
+		ems_write_loop_flat(chunk_array, save_id, slot_size);
+}
+
+static void ems_read_loop(const struct EmsChunk *chunk_array, int save_id, int slot_size)
+{
+	if (gSaveHwOps->ops_4k)
+		ems_read_loop_4k(chunk_array, save_id, slot_size);
+	else
+		ems_read_loop_flat(chunk_array, save_id, slot_size);
+}
 
 void ReadGameSavePlaySt(int save_id, struct PlaySt *play_st)
 {
@@ -217,7 +233,7 @@ void InvalidateGameSave(int save_id)
 void CopyGameSave(int src_save_id, int dst_save_id)
 {
 	struct SaveBlockInfo block_info;
-	int cur, total_size = EMS_SIZE_SAV;
+	int cur, total_size = gpEmsBlockInfo[EMS_BLOCK_SAV0].size;
 
 	u8 const *src = GetSaveReadAddr(src_save_id);
 	u8 *dst = GetSaveWriteAddr(dst_save_id);
@@ -260,7 +276,7 @@ void WriteGameSave(int save_id)
 	gPlaySt.time_saved = GetGameTime();
 
 	/* calc loop */
-	ems_write_loop(gMsaChunk, save_id, EMS_SIZE_SAV);
+	ems_write_loop(gMsaChunk, save_id, gpEmsBlockInfo[EMS_BLOCK_SAV0].size);
 
 	block_info.magic32 = SAVE_MAGIC32;
 	block_info.kind = SAVE_KIND_GAME;
@@ -274,7 +290,7 @@ void ReadGameSave(int save_id)
 	InitUnits();
 
 	/* calc loop */
-	ems_read_loop(gMsaChunk, save_id, EMS_SIZE_SAV);
+	ems_read_loop(gMsaChunk, save_id, gpEmsBlockInfo[EMS_BLOCK_SAV0].size);
 
 	SetGameTime(gPlaySt.time_saved);
 	gPlaySt.save_id = save_id;
@@ -302,7 +318,7 @@ void WriteSuspendSave(int save_id)
 	gPlaySt.time_saved = GetGameTime();
 
 	/* calc loop */
-	ems_write_loop(gMsuChunk, save_id, EMS_SIZE_SUS);
+	ems_write_loop(gMsuChunk, save_id, gpEmsBlockInfo[EMS_BLOCK_SUS].size);
 
 	block_info.magic32 = SAVE_MAGIC32;
 	block_info.kind = SAVE_KIND_SUSPEND;
@@ -316,7 +332,7 @@ void ReadSuspendSave(int save_id)
 	InitUnits();
 
 	/* calc loop */
-	ems_read_loop(gMsuChunk, save_id, EMS_SIZE_SUS);
+	ems_read_loop(gMsuChunk, save_id, gpEmsBlockInfo[EMS_BLOCK_SUS].size);
 
 	SetGameTime(gPlaySt.time_saved);
 }

@@ -6,6 +6,28 @@
 
 #include "save-hw.h"
 
+const struct EmsBlockInfo gEmsBlockInfoSram[EMS_BLOCK_AMT] = {
+	[EMS_BLOCK_META] = { EMS_OFFSET_GLOBALINFO_SRAM, EMS_SIZE_GLOBALINFO_SRAM },
+	[EMS_BLOCK_SUS]  = { EMS_OFFSET_SUS_SRAM,        EMS_SIZE_SUS_SRAM },
+	[EMS_BLOCK_SAV0] = { EMS_OFFSET_SAV0_SRAM,       EMS_SIZE_SAV_SRAM },
+	[EMS_BLOCK_SAV1] = { EMS_OFFSET_SAV1_SRAM,       EMS_SIZE_SAV_SRAM },
+	[EMS_BLOCK_SAV2] = { EMS_OFFSET_SAV2_SRAM,       EMS_SIZE_SAV_SRAM },
+};
+
+const struct EmsBlockInfo gEmsBlockInfoFlash[EMS_BLOCK_AMT] = {
+	[EMS_BLOCK_META] = { EMS_OFFSET_GLOBALINFO_FLASH, EMS_SIZE_GLOBALINFO_FLASH },
+	[EMS_BLOCK_SUS]  = { EMS_OFFSET_SUS_FLASH,        EMS_SIZE_SUS_FLASH },
+	[EMS_BLOCK_SAV0] = { EMS_OFFSET_SAV0_FLASH,       EMS_SIZE_SAV_FLASH },
+	[EMS_BLOCK_SAV1] = { EMS_OFFSET_SAV1_FLASH,       EMS_SIZE_SAV_FLASH },
+	[EMS_BLOCK_SAV2] = { EMS_OFFSET_SAV2_FLASH,       EMS_SIZE_SAV_FLASH },
+};
+
+#if !CONFIG_SAVE_USE_FLASH
+struct EmsBlockInfo const *const gpEmsBlockInfo = gEmsBlockInfoSram;
+#else
+struct EmsBlockInfo const *const gpEmsBlockInfo = gEmsBlockInfoFlash;
+#endif
+
 void WriteSaveBlockInfo(struct SaveBlockInfo *block_info, int save_id)
 {
 	void *dst;
@@ -17,11 +39,11 @@ void WriteSaveBlockInfo(struct SaveBlockInfo *block_info, int save_id)
 
 	switch (block_info->kind) {
 	case SAVE_KIND_GAME:
-		block_info->size = EMS_SIZE_SAV;
+		block_info->size = gpEmsBlockInfo[EMS_BLOCK_SAV0].size;
 		break;
 
 	case SAVE_KIND_SUSPEND:
-		block_info->size = EMS_SIZE_SUS;
+		block_info->size = gpEmsBlockInfo[EMS_BLOCK_SUS].size;
 		break;
 
 	case SAVE_KIND_MULTIARENA:
@@ -38,15 +60,15 @@ void WriteSaveBlockInfo(struct SaveBlockInfo *block_info, int save_id)
 
 	PopulateSaveBlockChecksum(block_info);
 
-#if CONFIG_SECTOR_OPERATION_IN_4K
-	ReadSave(CART_SRAM, gBuf, SIZE_4K);
-	dst = gBuf + sizeof(struct GlobalSaveInfo) + save_id * sizeof(struct SaveBlockInfo);
-	memcpy(dst, block_info, sizeof(struct SaveBlockInfo));
-	WriteSave(gBuf, CART_SRAM, SIZE_4K);
-#else
-	dst = CART_SRAM + sizeof(struct GlobalSaveInfo) + save_id * sizeof(struct SaveBlockInfo);
-	WriteSave(block_info, dst, sizeof(struct SaveBlockInfo));
-#endif
+	if (gSaveHwOps->ops_4k) {
+		ReadSave(CART_SRAM, gBuf, SIZE_4K);
+		dst = gBuf + sizeof(struct GlobalSaveInfo) + save_id * sizeof(struct SaveBlockInfo);
+		memcpy(dst, block_info, sizeof(struct SaveBlockInfo));
+		WriteSave(gBuf, CART_SRAM, SIZE_4K);
+	} else {
+		dst = CART_SRAM + sizeof(struct GlobalSaveInfo) + save_id * sizeof(struct SaveBlockInfo);
+		WriteSave(block_info, dst, sizeof(struct SaveBlockInfo));
+	}
 }
 
 bool ReadSaveBlockInfo(struct SaveBlockInfo *block_info, int save_id)
@@ -58,14 +80,14 @@ bool ReadSaveBlockInfo(struct SaveBlockInfo *block_info, int save_id)
 	if (block_info == NULL)
 		block_info = &local_block_info;
 
-#if CONFIG_SECTOR_OPERATION_IN_4K
-	src = gBuf + sizeof(struct GlobalSaveInfo) + save_id * sizeof(struct SaveBlockInfo);
-	ReadSave(CART_SRAM, gBuf, SIZE_4K);
-	memcpy(block_info, src, sizeof(struct SaveBlockInfo));
-#else
-	src = CART_SRAM + sizeof(struct GlobalSaveInfo) + save_id * sizeof(struct SaveBlockInfo);
-	ReadSave(src, block_info, sizeof(struct SaveBlockInfo));
-#endif
+	if (gSaveHwOps->ops_4k) {
+		src = gBuf + sizeof(struct GlobalSaveInfo) + save_id * sizeof(struct SaveBlockInfo);
+		ReadSave(CART_SRAM, gBuf, SIZE_4K);
+		memcpy(block_info, src, sizeof(struct SaveBlockInfo));
+	} else {
+		src = CART_SRAM + sizeof(struct GlobalSaveInfo) + save_id * sizeof(struct SaveBlockInfo);
+		ReadSave(src, block_info, sizeof(struct SaveBlockInfo));
+	}
 
 	if (block_info->magic16 != SAVE_MAGIC16)
 		return FALSE;
@@ -98,17 +120,17 @@ void *GetSaveWriteAddr(int save_id)
 {
 	switch (save_id) {
 	case SAVE_GAME0:
-		return CART_SRAM + EMS_OFFSET_SAV0;
+		return CART_SRAM + gpEmsBlockInfo[EMS_BLOCK_SAV0].offset;
 
 	case SAVE_GAME1:
-		return CART_SRAM + EMS_OFFSET_SAV1;
+		return CART_SRAM + gpEmsBlockInfo[EMS_BLOCK_SAV1].offset;
 
 	case SAVE_GAME2:
-		return CART_SRAM + EMS_OFFSET_SAV2;
+		return CART_SRAM + gpEmsBlockInfo[EMS_BLOCK_SAV2].offset;
 
 	case SAVE_SUSPEND:
     case SAVE_SUSPEND_ALT:
-		return CART_SRAM + EMS_OFFSET_SUS;
+		return CART_SRAM + gpEmsBlockInfo[EMS_BLOCK_SUS].offset;
 
 	default:
 		return NULL;

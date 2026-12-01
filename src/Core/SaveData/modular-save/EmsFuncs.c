@@ -748,19 +748,22 @@ const struct EmsChunk gMsaChunk[] = {
 };
 
 /*
- * Chunk order matters: with CONFIG_SECTOR_OPERATION_IN_4K a chunk is stored
- * whole inside one 4K block and is never split, so a chunk that does not fit
- * in the tail of a block moves to the next one.  The suspend slot is 0x2B00
- * long, so its last block holds only 0x2B00 - 2 * 0x1000 = 0xB00 bytes: keep
- * the big unit chunks in the first two blocks.  Current layout:
+ * Chunk order matters for the flash backend: it writes in whole 4K sectors and
+ * never splits a chunk, so a chunk that does not fit in the tail of a block
+ * moves to the next one.  The flash suspend slot is 0x3000 long, i.e. three
+ * whole blocks, and this order packs them as:
  *
  *   block 0: PlaySt 0x20 + PidStats 0x460 + ally units 0xB60          = 0xFE0
  *   block 1: red units 0xBB8 + green 0x258 + traps 0x100 + supply 0xC8 = 0xFD8
  *   block 2: chapter stats 0x80 + flags 0x4 + 0x5 + Action 0x1A        = 0xA3
  *
- * PlaySt has to stay first: ReadGameSavePlaySt() and ReadSuspendSavePlaySt()
- * read it at offset 0.  Recompute this layout whenever a chunk grows;
- * ems_write_loop() asserts that every block stays inside the slot.
+ * The SRAM backend writes the slot as one contiguous run, so the order only
+ * decides the file layout there, not any constraint.
+ *
+ * PlaySt has to stay first for both: ReadGameSavePlaySt() and
+ * ReadSuspendSavePlaySt() read it at offset 0.  Recompute this layout whenever
+ * a chunk grows; ems_write_loop() asserts that every block stays inside the
+ * slot.
  */
 const struct EmsChunk gMsuChunk[] = {
 	/* fixed: ReadGameSavePlaySt */

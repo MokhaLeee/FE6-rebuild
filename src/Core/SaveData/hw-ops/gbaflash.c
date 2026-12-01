@@ -1,7 +1,7 @@
 #include "prelude.h"
 #include "gbaflash.h"
+#include "save-hw.h"
 
-#if CONFIG_SAVE_USE_FLASH
 
 #ifndef WS_SRAM_8
 #define WS_SRAM_8 0x0003
@@ -339,4 +339,35 @@ int flash_write(u32 addr, u8 *data, size_t size) {
 	return 0;
 }
 
-#endif /* CONFIG_SAVE_USE_FLASH */
+/*
+ * Save backend hooks.  flash_init() detects the chip and has to run once before
+ * any other call; flash_write() erases the sectors it covers, which is why
+ * ops_4k is set: the save code then feeds whole 4K sectors.
+ */
+static void flash_ops_init(void)
+{
+	flash_init(FLASH_SIZE_AUTO);
+}
+
+static void flash_ops_wipe(void)
+{
+	flash_reset();
+}
+
+static u32 flash_ops_write(void const *src, void *dest, int size)
+{
+	return flash_write((u32)dest, (u8 *)src, size);
+}
+
+static void flash_ops_read(void const *src, void *dest, int size)
+{
+	flash_read((u32)src, dest, size);
+}
+
+const struct SaveHwOps SaveHwOps_Flash = {
+	.ops_4k = true,
+	.init = flash_ops_init,
+	.wipe = flash_ops_wipe,
+	.write = flash_ops_write,
+	.read = flash_ops_read,
+};

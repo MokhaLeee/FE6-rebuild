@@ -1,11 +1,12 @@
 #include "prelude.h"
 #include "gbasram.h"
 #include "gbaio.h"
+#include "save-hw.h"
 
-#if CONFIG_SAVE_USE_SRAM
+extern IWRAM_FUNC void ReadSramFast(void const *_src, void *_dest, int size);
+extern IWRAM_FUNC u32 VerifySramFast(void const *_src, void *_dest, int size);
+
 const char AgbLibSramVersion[] = "SRAM_F_V102";
-
-extern u32 VerifySramFast(void const *_src, void *_dest, int size);
 
 static void WriteSramFast(u8 const * src, u8 * dest, int size)
 {
@@ -52,4 +53,11 @@ void WipeSram(void)
 	STATIC_ASSERT(CART_SRAM_SIZE % sizeof(buf) == 0);
 }
 
-#endif /* CONFIG_SAVE_USE_SRAM */
+const struct SaveHwOps SaveHwOps_Sram = {
+	.ops_4k = false,
+	.init = SramInit,
+	.wipe = WipeSram,
+	.write = WriteAndVerifySramFast,
+	.read = ReadSramFast
+};
+
