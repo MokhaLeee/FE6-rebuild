@@ -48,3 +48,4 @@ void StartMapSkillMpAnim(ProcPtr parent, struct Unit *unit, int amount, u16 sid)
 void StartMapHealEffect(ProcPtr parent, struct Unit *unit, int amount);
 void StartMapMpEffect(ProcPtr parent, struct Unit *unit, int amount);
 bool MapHealAnimExists(void);
+bool MapMpAnimExists(void);
