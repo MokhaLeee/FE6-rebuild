@@ -17,6 +17,13 @@ void PreBattleCalc_AttackerSkills(struct BattleUnit *attacker, struct BattleUnit
 
 	for (sid_i = 0; sid_i < list->amt; sid_i++) {
 		switch (list->sid[sid_i]) {
+		case SID_Wrath:
+			if (attacker->unit.hp * 100 <=
+			    attacker->unit.max_hp * SKILL_EFF1(SID_Wrath))
+				attacker->battle_crit += SKILL_EFF0(SID_Wrath);
+
+			break;
+
 		case SID_BlowDarting:
 			if (IsBattleActor(attacker))
 				attacker->battle_speed += SKILL_EFF0(SID_BlowDarting);

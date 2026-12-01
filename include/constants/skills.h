@@ -47,6 +47,10 @@ enum skills {
 
 	// Menu skills
 	SID_HealingFocus,
+
+	// Low-HP battle skills
+	SID_Vantage,
+	SID_Wrath,
 }; 
 
 #endif

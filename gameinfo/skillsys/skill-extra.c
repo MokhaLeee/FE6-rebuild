@@ -24,4 +24,6 @@ struct SkillExtraInfo const gSkillExtraInfo[MAX_SKILL_NUM] = {
 	[SID_Lifetaker] = {{ 25 }},
 	[SID_EndlessVitality] = {{ 20 }},
 	[SID_MysticBoost] = {{ 6 }},
+	[SID_Vantage] = {{ 50 }},
+	[SID_Wrath] = {{ 30, 50 }},
 };

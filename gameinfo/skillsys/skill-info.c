@@ -119,4 +119,14 @@ struct SkillInfo const gSkillInfo[0x400] = {
 		.msg_desc = MSG_SKILL_MysticBoost,
 		.icon = Gfx_SkillIcon_MysticBoost,
 	},
+
+	[SID_Vantage] = {
+		.msg_desc = MSG_SKILL_Vantage,
+		.icon = Gfx_SkillIcon_Vantage,
+	},
+
+	[SID_Wrath] = {
+		.msg_desc = MSG_SKILL_Wrath,
+		.icon = Gfx_SkillIcon_Wrath,
+	},
 };

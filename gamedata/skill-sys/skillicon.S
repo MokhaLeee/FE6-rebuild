@@ -114,3 +114,13 @@ Gfx_SkillIcon_SorceryBlade:
 .global Gfx_SkillIcon_MysticBoost
 Gfx_SkillIcon_MysticBoost:
 	.incbin "contents/skillsys/SkillIcon/MysticBoost.4bpp"
+
+.align 2, 0
+.global Gfx_SkillIcon_Vantage
+Gfx_SkillIcon_Vantage:
+	.incbin "contents/skillsys/SkillIcon/Vantage.4bpp"
+
+.align 2, 0
+.global Gfx_SkillIcon_Wrath
+Gfx_SkillIcon_Wrath:
+	.incbin "contents/skillsys/SkillIcon/Wrath.4bpp"

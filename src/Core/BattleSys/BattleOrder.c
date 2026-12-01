@@ -4,6 +4,9 @@
 #include "battle.h"
 #include "gaiden-magic.h"
 #include "str-mag.h"
+#include "skill-sys.h"
+
+#include "constants/skills.h"
 
 #define BATTLE_FOLLOWUP_SPEED_THRESHOLD 4
 
@@ -141,6 +144,20 @@ static bool CheckCanTwiceAttackOrder(struct BattleUnit *actor, struct BattleUnit
 	return (actor->battle_speed - target->battle_speed) >= BATTLE_FOLLOWUP_SPEED_THRESHOLD;
 }
 
+/*
+ * Does the target get to strike first?  Vantage: the defender at or below
+ * the HP threshold pre-empts the actor.  The threshold is a percentage of
+ * max HP, so the comparison stays integer-only.
+ */
+static bool CheckVantageOrder(struct BattleUnit *bu)
+{
+	if (!BattleSkillTester(bu, SID_Vantage))
+		return false;
+
+	return bu->unit.hp * 100 <=
+		bu->unit.max_hp * SKILL_EFF0(SID_Vantage);
+}
+
 bool BattleGetFollowUpOrder(struct BattleUnit **attacker, struct BattleUnit **defender)
 {
 	if (CheckCanTwiceAttackOrder(&gBattleUnitA, &gBattleUnitB)) {
@@ -169,10 +186,12 @@ void BattleUnwind(void)
 	gBattleHitIt->info |= BATTLE_HIT_INFO_BEGIN;
 
 	/*
-	 * Vantage (UNWIND_VANTAGE) and Desperation (UNWIND_DESPERA) are skill
-	 * driven in fe8u cskillsys; neither skill is in the FE6 list yet, so
-	 * only the two double attack bits are set for now.
+	 * Vantage lets the low-HP target pre-empt the actor; the two double
+	 * attack bits come from the speed rule.  Desperation stays unconnected.
 	 */
+	if (CheckVantageOrder(&gBattleUnitB))
+		round_mask |= UNWIND_VANTAGE;
+
 	if (CheckCanTwiceAttackOrder(&gBattleUnitA, &gBattleUnitB))
 		round_mask |= UNWIND_DOUBLE_ACT;
 

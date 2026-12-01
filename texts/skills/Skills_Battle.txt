@@ -7,3 +7,13 @@ of its DEF or RES.[X]
 Mystic Boost:[NL]
 Ignores Sorcery Blade, and heals[NL]
 6 HP after every battle.[X]
+
+## MSG_SKILL_Vantage
+Vantage:[NL]
+When HP is 50% or less and[NL]
+attacked, attack first.[X]
+
+## MSG_SKILL_Wrath
+Wrath:[NL]
+When HP is 50% or less,[NL]
++30 Crit Rate.[X]

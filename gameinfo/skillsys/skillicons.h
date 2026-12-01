@@ -21,3 +21,5 @@ extern const unsigned char Gfx_SkillIcon_Lifetaker[];
 extern const unsigned char Gfx_SkillIcon_EndlessVitality[];
 extern const unsigned char Gfx_SkillIcon_SorceryBlade[];
 extern const unsigned char Gfx_SkillIcon_MysticBoost[];
+extern const unsigned char Gfx_SkillIcon_Vantage[];
+extern const unsigned char Gfx_SkillIcon_Wrath[];
