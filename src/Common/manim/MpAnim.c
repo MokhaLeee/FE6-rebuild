@@ -39,10 +39,50 @@ enum {
 	MP_BAR_SEGMENTS = 6,		/* gauge tiles, see gManimHpBarTilesBaseInfo */
 	MP_BAR_WIDTH = MP_BAR_DIGITS + MP_BAR_SEGMENTS,
 
+	/* "MP" label goes right after the gauge */
+	MP_BAR_LABEL_X = MP_BAR_SEGMENTS,
+	MP_BAR_LABEL_CHR = BGCHR_MANIM_HPBAR + 55,
+	MP_BAR_LABEL_LEN = 2,
+
 	/* The gauge art sits where the map ui / window frame keep their own chr,
 	 * so the teardown below has to put those back (as Manim_Finish() does).
+	 * The mp gauge uses the same info palette as the hp gauge; the map tile
+	 * palettes are left alone.
 	 */
 	MP_BAR_PAL = BGPAL_MANIM_INFO,
+};
+
+/*
+ * The mp gauge reuses the hp gauge art (Img_ManimHpBar) and its palette
+ * (Pal_ManimWindowHpBar), with the fill ramp (indices 4..8, the orange ->
+ * yellow -> green scale the art uses) rotated so its red moves into green and
+ * its green into blue: the bar then reads as a cyan -> deep blue ramp.  The
+ * frame and outline entries (0..3), the white (9) and the unused tail are
+ * copied verbatim, so the gauge keeps its shape and only the fill changes.
+ *
+ * Index 4..8, source -> mp:
+ *	0x8B5F (31,26, 2) -> 0x6BE0 ( 0,31,26)
+ *	0x83FF (31,31, 0) -> 0x7FE0 ( 0,31,31)
+ *	0x83FA (26,31, 0) -> 0x7F40 ( 0,26,31)
+ *	0x83F2 (18,31, 0) -> 0x7E40 ( 0,18,31)
+ *	0x83C1 ( 1,30, 0) -> 0x7820 ( 0, 1,30)
+ */
+static u16 const sMpBarPal[16] = {
+	0x5355, 0x825D, 0x00CE, 0x96BF,
+	0x6BE0, 0x7FE0, 0x7F40, 0x7E40,
+	0x7820, 0xFFFF, 0x098F, 0x0129,
+	0xEBFC, 0x5355, 0x5355, 0x5355,
+};
+
+/* 8x8 4bpp "M" and "P" tiles, colour index 9 (white in the bar palette). */
+static u32 const sMpLabelM[8] = {
+	0x09000090, 0x99000099, 0x09099090, 0x09900990,
+	0x09000090, 0x09000090, 0x09000090, 0x00000000,
+};
+
+static u32 const sMpLabelP[8] = {
+	0x00999999, 0x90000090, 0x90000090, 0x00999999,
+	0x00000090, 0x00000090, 0x00000090, 0x00000000,
 };
 
 struct ProcMapMpAnim {
@@ -70,6 +110,10 @@ static void map_mp_bar_put(struct ProcMapMpAnim *proc)
 	PutManimWindowBar(tm, GetUnitMaxMp(proc->unit), value, 0,
 		gManimHpBarTilesBaseInfo);
 
+	/* "MP" right after the gauge. */
+	tm[MP_BAR_LABEL_X] = TILEREF(MP_BAR_LABEL_CHR, MP_BAR_PAL);
+	tm[MP_BAR_LABEL_X + 1] = TILEREF(MP_BAR_LABEL_CHR + 1, MP_BAR_PAL);
+
 	EnableBgSync(BG0_SYNC_BIT);
 }
 
@@ -78,7 +122,7 @@ static void map_mp_bar_clear(struct ProcMapMpAnim *proc)
 	u16 *tm = gBg0Tm + TM_OFFSET(proc->bar_x - MP_BAR_DIGITS, proc->bar_y);
 	int i;
 
-	for (i = 0; i < MP_BAR_WIDTH; i++)
+	for (i = 0; i < MP_BAR_WIDTH + MP_BAR_LABEL_LEN; i++)
 		tm[i] = 0;
 
 	EnableBgSync(BG0_SYNC_BIT);
@@ -142,10 +186,26 @@ static void map_mp_effect_start_bar(struct ProcMapMpAnim *proc)
 
 	UnpackManimWindowGraphics(Img_ManimHpBar);
 
+	/* UnpackManimWindowGraphics() put the hp palette in place; swap in ours. */
+	ApplyPalette(sMpBarPal, MP_BAR_PAL);
+
+	/*
+	 * The hp bar art ends at BGCHR_MANIM_HPBAR + 54; the two label tiles
+	 * live right after it, outside the art that UnpackManimWindowGraphics
+	 * rewrites.  Use the same VRAM base as that art (no GetBgChrOffset):
+	 * the gauge is drawn in the BG0 chr window starting at VRAM.
+	 */
+	CpuFastCopy(sMpLabelM,
+		(void *) (VRAM + CHR_SIZE * MP_BAR_LABEL_CHR),
+		sizeof(sMpLabelM));
+	CpuFastCopy(sMpLabelP,
+		(void *) (VRAM + CHR_SIZE * (MP_BAR_LABEL_CHR + 1)),
+		sizeof(sMpLabelP));
+
 	/*
 	 * The gauge is centered under the unit's feet (48 px against a 16 px
 	 * sprite means it starts two tiles left), with the mp number right in
-	 * front of its left end.
+	 * front of its left end and the "MP" label after its right end.
 	 */
 	proc->bar_x = x - 2;
 	proc->bar_y = y + 2;
@@ -153,8 +213,8 @@ static void map_mp_effect_start_bar(struct ProcMapMpAnim *proc)
 	if (proc->bar_x < MP_BAR_DIGITS)
 		proc->bar_x = MP_BAR_DIGITS;
 
-	if (proc->bar_x > DISPLAY_WIDTH / 8 - MP_BAR_SEGMENTS)
-		proc->bar_x = DISPLAY_WIDTH / 8 - MP_BAR_SEGMENTS;
+	if (proc->bar_x > DISPLAY_WIDTH / 8 - (MP_BAR_SEGMENTS + MP_BAR_LABEL_LEN))
+		proc->bar_x = DISPLAY_WIDTH / 8 - (MP_BAR_SEGMENTS + MP_BAR_LABEL_LEN);
 
 	if (proc->bar_y > DISPLAY_HEIGHT / 8 - 1)
 		proc->bar_y = DISPLAY_HEIGHT / 8 - 1;
