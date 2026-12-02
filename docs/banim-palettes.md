@@ -20,11 +20,13 @@
    `PutBanimBgPAL()` 把压缩背景调色板解压到 `PAL_BG(BGPAL_EFX_BG)`，
    `gPal_Banim[0xA0]` 一次备份/恢复 10 组。
 
-3. **OBJ 8 / 10（`OBPAL_EFX_SPARE_L/R`）基本空闲**。它们原本是三角攻击
-   同伴调色板，banim 侧三角攻击裁剪后无资产引用（OAM 资产里没有 palette
-   8/10）。剩下的唯一写入者是 `banim_dragonfx_fae.c` 的
-   `EkrFae_StartTransfer()`：神龙变身时把龙形调色板写进本侧 SPARE 槽，
-   写进去没人读，属遗留代码。其余 OBJ 0..7、9、11..14 仍然固定占用。
+3. **OBJ 6 / 8 / 10 空闲**。OBJ 6 原是右侧仪表读数，左右两侧并成一套
+   灰色 palette 后合并进 OBJ 5（`OBPAL_EFX_GAUGE_NUM`），该槽不再写入。
+   OBJ 8 / 10（`OBPAL_EFX_SPARE_L/R`）原本是三角攻击同伴调色板，banim 侧
+   三角攻击裁剪后无资产引用（OAM 资产里没有 palette 8/10）。剩下的唯一
+   写入者是 `banim_dragonfx_fae.c` 的 `EkrFae_StartTransfer()`：神龙变身
+   时把龙形调色板写进本侧 SPARE 槽，写进去没人读，属遗留代码。其余
+   OBJ 1..5、7、9、11..14 仍然固定占用。
    OBJ 15（`OBPAL_EFX_TEXT`）是共享槽：`EfxAnimNumber`（HP cost 飘字）、
    C07 技能框文字、升级立绘的脸图都写 15，同时出现会互相覆盖调色板。
 
@@ -40,8 +42,8 @@
    透明色）会碰它的 color 0。用之前要确认 HP 条框架的 TSA 没有引用
    palette 0。
 
-6. **给战斗里加新的条/图标时**：OBJ 8 / 10 现在可自由使用（顺手删掉
-   `EkrFae_StartTransfer()` 里那两行更干净）；其它槽位已满，抢 15 会和
+6. **给战斗里加新的条/图标时**：OBJ 6 / 8 / 10 现在可自由使用（8/10 顺手
+   删掉 `EkrFae_StartTransfer()` 里那两行更干净）；其它槽位已满，抢 15 会和
    飘字、技能框冲突。走 BG 图层是零 OBJ 压力的方案。
 
 ---
@@ -120,15 +122,15 @@ BG 区结束、OBJ 区开始。
 
 | 槽 | 常量 | 用途 | 写入者 | 生命周期 |
 |---|---|---|---|---|
-| — | **（已裁掉）** | 原本只有 WTA 箭头用 | 箭头改用 5/6 后该槽不再写入 | — |
+| — | **（已裁掉）** | 原本只有 WTA 箭头用 | 箭头改用 5 后该槽不再写入 | — |
 | 1 | `OBPAL_EFX_LVUP` | 升级特效 OAM（`Pal_LvupApfx`）；同一组随后被升级数字的第一套循环色占用 | `banim_ekrlvup.c` 的 `EkrLvup_InitLevelUpBox()`；`StartManimLevelUpStatGainLabels()` | 升级 |
 | 2 | `OBPAL_EFX_SPELL_OBJ` | 魔法前景 OAM（含转职 `NewEkrClassChg`、人龙变身 `StartManaketeTransferAnim`）；**同时**是升级数字的第二套循环色（`pal+1`） | `SpellFx_RegisterObjPal()`；`StartManimLevelUpStatGainLabels()` | 每招 / 升级 |
 | 2 | `OBPAL_EFX_POPUP_ICON` | 升级弹窗的武器图标（同一组，别名） | `ekrpopup.c` 的 `ApplyIconPalette(..., OBPAL_GROUP(...))` | 弹窗 |
 | 3 | `OBPAL_EFX_TERRAIN_L` | 地形 fx 的 OAM 版（左）：升级左地形 / 震屏地形 | `banim_ekrlvup.c` 的 `desc->pal_l`；`banim_efxquake.c` | 升级/震屏 |
 | 3 | `OBPAL_EFX_FACE` | 战斗事件里说话的立绘（同一组，别名） | `event.c` 的 `gFightEventFaceConfig[]` | 战斗事件 |
 | 4 | `OBPAL_EFX_TERRAIN_R` | 地形 fx 的 OAM 版（右）：升级右地形 | `banim_ekrlvup.c` 的 `desc->pal_r` | 升级 |
-| 5 | `OBPAL_EFX_GAUGE_NUM_L` | 左侧仪表读数：HP 数字、HIT / DMG / CRT 三行、两侧小框；**另外 WTA 箭头也读这一组**（索引 12 / 14 / 15） | `NewEkrGauge()` 写 `Pal_EkrGaugeChar + 左阵营` | 每场战斗 |
-| 6 | `OBPAL_EFX_GAUGE_NUM_R` | 右侧仪表读数（同上） | 同上（右阵营） | 每场战斗 |
+| 5 | `OBPAL_EFX_GAUGE_NUM` | **左右共用**的仪表读数：HP 数字、HIT / DMG / CRT 三行、两侧小框；**另外 WTA 箭头也读这一组**（索引 12 / 14 / 15） | `NewEkrGauge()` 写一次 `Pal_EkrGaugeChar`（不再 `+ 阵营`） | 每场战斗 |
+| 6 | **（空闲）** | 原右侧仪表读数，两侧并成一套灰色 palette 后合并进 5 | — | — |
 | 7 | `OBPAL_EFX_UNIT_L` | 左侧单位本体 | `AutoLeftOam.c` 写 `gBanimPaletteLeft + PAL_OFFSET(阵营)`；`banim_ekrmain.c` 用它设 `gAnims` 的 palette | 每场战斗 |
 | 8 | `OBPAL_EFX_SPARE_L` | **空闲**（原左侧三角攻击同伴调色板） | 仅 `banim_dragonfx_fae.c` 的神龙变身写一份没人读的副本 | — |
 | 9 | `OBPAL_EFX_UNIT_R` | 右侧单位本体 | `AutoLeftOam.c` 写 `gBanimPaletteRight + PAL_OFFSET(阵营)`；`banim_ekrmain.c` 同上 | 每场战斗 |
@@ -170,12 +172,14 @@ banim 侧调用时 `pal = OBPAL_EFX_LVUP`（1），所以 **OBJ 1 和 OBJ 2 在�
 
 ## 4. 几个容易看错的点
 
-### 4.1 同名不同区：BG 6 是背景，OBJ 6 是仪表读数
+### 4.1 同名不同区：BG 7 是背景，OBJ 7 是单位本体
 
-`BGPAL_EFX_BG`（6）是背景块的首组，`PutBanimBgTSA()` / `PutBanimBgPAL()`
-用的就是它；`OBPAL_EFX_GAUGE_NUM_R`（6）是 OBJ 6，右侧仪表读数色
-（`Pal_EkrGaugeChar + 右阵营`，画 HP 数字和三行 HIT/DMG/CRT）。
-两个 6 只是数值相同，名字已经分开。
+`BGPAL_EFX_BG + 1`（BG 7）是背景块里的第二组；`PutBanimBgTSA()` /
+`PutBanimBgPAL()` 一次处理的是从 BG 6 起的整块。`OBPAL_EFX_UNIT_L`（OBJ 7）
+是左侧单位本体的调色板（`AutoLeftOam.c` 写
+`gBanimPaletteLeft + PAL_OFFSET(阵营)`，`banim_ekrmain.c` 用它设 `gAnims`
+的 palette）。两个 7 只是数值相同，名字已经分开。OBJ 6 曾是右侧仪表
+读数，5/6 合并后已空闲，见 §3。
 
 `NewEkrTerrainfx()` 的 `desc->pal_l` / `desc->pal_r` 存的是**槽号**，落在
 哪个区由 `desc->bg_index` 决定：`bg_index >= 0` 时按 BG 处理
@@ -215,13 +219,14 @@ banim 侧调用时 `pal = OBPAL_EFX_LVUP`（1），所以 **OBJ 1 和 OBJ 2 在�
 
 - 框架：`EkrGauge_Loop()` 写 `gBg0Tm`，用 BG 调色板 2/3；
 - 填充：OAM 图块，用 OBJ 调色板 **11/12**（`Pal_EkrGaugeHpBar1`，绿色）；
-- 数字与三行读数：OAM，用 OBJ 调色板 **5/6**（`Pal_EkrGaugeChar`）；
+- 数字与三行读数：OAM，左右共用 OBJ 调色板 **5**（`Pal_EkrGaugeChar`）；
 - 颜色闪烁：改的也是 11/12。
 
 5/6 一度被记成“HP 条填充”，是错的：填充 OAM 的 `oam2` 直接写
 `OAM2_PAL(OBPAL_EFX_HPBAR_FILL_L/R)`（= 11/12，见 `EkrGauge_PutHpBar()` 调用点），
-5/6 只出现在 `EKRGAUGE_HIT_OAM2` / `_FRAME_OAM2` / `_ICON_OAM2` 上，
-画的是 HP 数字、`AnimSprite_EkrGauge_3` 那三行读数和两侧小框。
+仪表读数只出现在 `EKRGAUGE_HIT_OAM2` / `_FRAME_OAM2` / `_ICON_OAM2` 上
+（合并后固定用 OBJ 5），画的是 HP 数字、`AnimSprite_EkrGauge_3` 那三行读数
+和两侧小框。
 
 所以给战斗加一条新条，如果走 BG0，可以完全避开 OBJ 调色板。
 
@@ -248,7 +253,7 @@ banim 侧调用时 `pal = OBPAL_EFX_LVUP`（1），所以 **OBJ 1 和 OBJ 2 在�
 | OBJ 1 / 2 | 升级数字双色（`pal` / `pal+1`） | 两槽是一对 | `ManimLevelUpLabelColor_Loop` 同时改这两组，缺一不可 |
 | OBJ 2 | 魔法前景 / 升级数字 `+1` / 弹窗图标 | 不同阶段 | 攻击（含转职、人龙变身）vs 升级 vs 弹窗，各自先写后画 |
 | OBJ 3 | 地形 fx（OAM 版）/ 战斗事件立绘 | 不同阶段 | 升级、震屏 vs 战斗事件对话 |
-| OBJ 5 / 6 | 仪表数字、三行读数、两侧小框 | 同一组共用 | 都写 `Pal_EkrGaugeChar + 阵营`，与条填充（11/12）是两套颜料 |
+| OBJ 5 | 仪表数字、三行读数、两侧小框、WTA 箭头 | 左右共用同一组 | 两侧不再分阵营色（有意的灰色），与条填充（11/12）是两套颜料 |
 | OBJ 3 / 4 | 升级地形 fx / 震屏地形 fx | 不同阶段 | 升级 vs 攻击 |
 | BG 1 | 魔法背景 / 升级框 | 不同阶段 | 攻击 vs 战后升级 |
 | BG 4/5 | 地形 / 升级地形 fx / Idunn 黑化 | 不同阶段或可恢复 | Idunn 效果结束时写回；升级时按 `buf->pal_l/pal_r` 重新写 |
@@ -258,10 +263,11 @@ banim 侧调用时 `pal = OBPAL_EFX_LVUP`（1），所以 **OBJ 1 和 OBJ 2 在�
 
 ## 6. 对"战斗动画里画 MP 条"的结论
 
-1. **优先用 OBJ 8 / 10（`OBPAL_EFX_SPARE_L/R`）**：三角攻击裁剪后没有资产
-   引用，唯一的写入者是 `EkrFae_StartTransfer()` 写的一份没人读的副本，
-   用这两槽时把那两行删掉即可。次选 BG 图层（见下一条）。不要抢 OBJ 15：
-   它与 HP cost 飘字、技能框文字共享，硬抢会让文字串色。
+1. **优先用空闲的 OBJ 6 / 8 / 10**：OBJ 6 是 5/6 合并后空出来的；OBJ 8 / 10
+   （`OBPAL_EFX_SPARE_L/R`）在三角攻击裁剪后没有资产引用，唯一的写入者是
+   `EkrFae_StartTransfer()` 写的一份没人读的副本，用这两槽时把那两行删掉
+   即可。次选 BG 图层（见下一条）。不要抢 OBJ 15：它与 HP cost 飘字、技能框
+   文字共享，硬抢会让文字串色。
 
 2. **走 BG 图层（如 BG0）**：
    - 用 BG 调色板 0（`BGPAL_EFX_CLEAR`，基本空闲）或复用 2/3（`BGPAL_EFX_NAME_L/R`，文字色）；

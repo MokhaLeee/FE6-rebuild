@@ -79,11 +79,16 @@ enum video_banim {
     OBPAL_EFX_TERRAIN_L = 3,    /* terrain fx drawn as OAM, left */
     OBPAL_EFX_FACE = 3,         /* fight event face: shares the terrain L bank */
     OBPAL_EFX_TERRAIN_R = 4,    /* terrain fx drawn as OAM, right */
-    OBPAL_EFX_GAUGE_NUM_L = 5,  /* left gauge readout (Pal_EkrGaugeChar):
-                                 * HP digits, the three HIT / DMG / CRT rows,
-                                 * the two side boxes and the WTA arrow, which
-                                 * borrows indices 12 / 14 / 15 of this bank */
-    OBPAL_EFX_GAUGE_NUM_R = 6,  /* right gauge readout */
+    OBPAL_EFX_GAUGE_NUM = 5,    /* gauge readout (Pal_EkrGaugeChar), one bank
+                                 * shared by both sides: HP digits, the three
+                                 * HIT / DMG / CRT rows, the two side boxes
+                                 * and the WTA arrow, which borrows indices
+                                 * 12 / 14 / 15.  The per-faction tints were
+                                 * dropped on purpose, so L and R no longer
+                                 * need separate banks. */
+
+    /* OBJ 6: free.  It used to be the right hand gauge readout, merged into
+     * OBPAL_EFX_GAUGE_NUM; see docs/banim-palettes.md. */
 
     OBPAL_EFX_UNIT_L = 7,       /* left unit body */
     OBPAL_EFX_SPARE_L = 8,      /* free: no asset reads it, see SPARE_R */

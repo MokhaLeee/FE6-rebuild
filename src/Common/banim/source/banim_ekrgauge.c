@@ -27,9 +27,9 @@ EWRAM_OVERLAY(banim) u16 gEkrGaugeDecoder[18];
  *
  * Img_EkrGaugeHpBar is NOT a palette despite the shape of the data:
  * it is 16 flat 8x8 4bpp tiles, one per fill state, and each tile is copied
- * verbatim as pixel data.  The colors themselves come from the OBJ bank set up
- * by NewEkrGauge (Pal_EkrGaugeChar + faction).  Pattern 0xFF means
- * "beyond max HP" and maps to the all-transparent tile 0xF.
+ * verbatim as pixel data.  The colors themselves come from the OBJ banks set
+ * up by NewEkrGauge (Pal_EkrGaugeHpBar1 + faction = OBPAL_EFX_HPBAR_FILL_L/R).
+ * Pattern 0xFF means "beyond max HP" and maps to the all-transparent tile 0xF.
  */
 void EkrGauge_BuildFillTiles(void *src, void *dst)
 {
@@ -97,8 +97,8 @@ void NewEkrGauge(void)
     LZ77UnCompVram(Img_EkrGaugeChar1, OBJ_VRAM0 + VRAMOFF_OBJ_EKRGAUGE_SUBFIX);
     LZ77UnCompVram(Img_EkrGaugeChar2, OBJ_VRAM0 + VRAMOFF_OBJ_EKRGAUGE_ARROW);
 
-    CpuFastCopy(Pal_EkrGaugeChar, gPal + OBPAL_OFFSET(OBPAL_EFX_GAUGE_NUM_L), 0x10 * sizeof(u16));
-    CpuFastCopy(Pal_EkrGaugeChar, gPal + OBPAL_OFFSET(OBPAL_EFX_GAUGE_NUM_R), 0x10 * sizeof(u16));
+    /* Both sides read this one bank: the per-faction tints are gone. */
+    CpuFastCopy(Pal_EkrGaugeChar, gPal + OBPAL_OFFSET(OBPAL_EFX_GAUGE_NUM), 0x10 * sizeof(u16));
 
     EnablePalSync();
 
@@ -256,22 +256,22 @@ enum {
 /*
  * OAM2 bases for the gauge pieces: character number plus palette bank.
  * All of the readout pieces (HP digits, the three HIT / DMG / CRT rows and the
- * two side boxes) share OBPAL_EFX_GAUGE_NUM_L/R; the bar itself is drawn with
+ * two side boxes) share OBPAL_EFX_GAUGE_NUM; the bar itself is drawn with
  * OBPAL_EFX_HPBAR_FILL_L/R by EkrGauge_PutHpBar().  Do not mix the two up:
  * the bar is not painted with the number palette and vice versa.
  */
-#define EKRGAUGE_HIT_OAM2_L (OAM2_CHR(0x1CE) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM_L))
-#define EKRGAUGE_HIT_OAM2_R (OAM2_CHR(0x1EE) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM_R))
+#define EKRGAUGE_HIT_OAM2_L (OAM2_CHR(0x1CE) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM))
+#define EKRGAUGE_HIT_OAM2_R (OAM2_CHR(0x1EE) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM))
 
-#define EKRGAUGE_FRAME_OAM2_L (OAM2_CHR(0x1D0) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM_L))
-#define EKRGAUGE_FRAME_OAM2_R (OAM2_CHR(0x1F0) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM_R))
-#define EKRGAUGE_ICON_OAM2_L (OAM2_CHR(0x1C0) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM_L))
-#define EKRGAUGE_ICON_OAM2_R (OAM2_CHR(0x1C0) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM_R))
+#define EKRGAUGE_FRAME_OAM2_L (OAM2_CHR(0x1D0) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM))
+#define EKRGAUGE_FRAME_OAM2_R (OAM2_CHR(0x1F0) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM))
+#define EKRGAUGE_ICON_OAM2_L (OAM2_CHR(0x1C0) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM))
+#define EKRGAUGE_ICON_OAM2_R (OAM2_CHR(0x1C0) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM))
 
-/* The WTA arrow shares OBJ 5/6 with the gauge readout: it draws from the
- * same Char1 blob (tiles 10..13) and paints with indices 12 / 14 / 15 of
- * that bank, so no separate OBJ palette slot is needed. */
-#define EKRGAUGE_WTA_OAM2 (OAM2_CHR(0x1CA) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM_L))
+/* The WTA arrow shares OBPAL_EFX_GAUGE_NUM with the gauge readout: it draws
+ * from the same Char1 blob (tiles 10..13) and paints with indices 12 / 14 / 15
+ * of that bank, so no separate OBJ palette slot is needed. */
+#define EKRGAUGE_WTA_OAM2 (OAM2_CHR(0x1CA) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM))
 #define EKRGAUGE_ITEM_OAM2_L (OAM2_CHR(0x1DC) | OAM2_PAL(OBPAL_EFX_ITEM_L))
 #define EKRGAUGE_ITEM_OAM2_R (OAM2_CHR(0x1DE) | OAM2_PAL(OBPAL_EFX_ITEM_R))
 
