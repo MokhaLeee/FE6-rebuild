@@ -208,10 +208,25 @@ struct BattleHit {
 
 #define BATTLE_HIT_MAX 20
 
+/*
+ * Per-hit side data the battle core records for the battle animations.  The
+ * banim reads it back through the round index (gBattleHitIt - gBattleHits) so
+ * a bar can move by the resource change of the hit it is playing.
+ *
+ *   hp_cost        HP this hit's attacker paid before the hit (weapon HP cost)
+ *   hp_recover     HP this hit's attacker gained (Nosferatu)
+ *   mp_cost        MP this hit's attacker paid (gaiden magic)
+ *   mp_recover     MP this hit's attacker gained (MpSiphon)
+ *   target_mp_cost MP this hit's defender lost (ManaBurn)
+ */
 struct BattleHitExpa {
 	u16 sid_actor;
 	u16 sid_target;
-	u8 hp_cost;	/* HP paid by this hit's attacker, shown by the banim */
+	u8 hp_cost;
+	u8 hp_recover;
+	u8 mp_cost;
+	u8 mp_recover;
+	u8 target_mp_cost;
 };
 
 extern struct BattleHit gBattleHits[];

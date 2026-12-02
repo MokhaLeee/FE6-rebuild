@@ -139,7 +139,10 @@ static void BattleApplyManaBurn(struct BattleUnit *attacker, struct BattleUnit *
 	if (defender->unit.mp < amount)
 		amount = defender->unit.mp;
 
-	defender->unit.mp -= amount;
+	if (amount > 0) {
+		defender->unit.mp -= amount;
+		gBattleHitExpa[GetBattleHitRound(gBattleHitIt)].target_mp_cost += amount;
+	}
 }
 
 /*
@@ -172,12 +175,15 @@ static void BattleApplyMpSiphon(struct BattleUnit *attacker, int damage)
 	if (attacker->unit.mp + amount > max)
 		amount = max - attacker->unit.mp;
 
-	if (amount > 0)
+	if (amount > 0) {
 		attacker->unit.mp += amount;
+		gBattleHitExpa[GetBattleHitRound(gBattleHitIt)].mp_recover += amount;
+	}
 }
 
 static void BattleGenerateHitEffects(struct BattleUnit *attacker, struct BattleUnit *defender)
 {
+	int round = GetBattleHitRound(gBattleHitIt);
 	int devil_chance;
 
 	attacker->wexp_gain++;
@@ -217,11 +223,14 @@ static void BattleGenerateHitEffects(struct BattleUnit *attacker, struct BattleU
 		}
 
 		if (GetItemWeaponEffect(attacker->weapon) == WEAPON_EFFECT_NOSFERATU) {
+			int hp_before = attacker->unit.hp;
+
 			attacker->unit.hp += gBattleSt.damage;
 
 			if (attacker->unit.hp > attacker->unit.max_hp)
 				attacker->unit.hp = attacker->unit.max_hp;
 
+			gBattleHitExpa[round].hp_recover += attacker->unit.hp - hp_before;
 			gBattleHitIt->attributes |= BATTLE_HIT_ATTR_HPSTEAL;
 		}
 
@@ -260,11 +269,16 @@ bool BattleGenerateHit(struct BattleUnit *attacker, struct BattleUnit *defender)
 	 * pay never lands the hit and the exchange ends here, the same way the
 	 * fe8u cskillsys HP cost does.
 	 */
-	if (IsGaidenMagicSlot(attacker->weapon_inventory_slot) &&
-	    !TryPayGaidenWeaponMpCost(&attacker->unit, attacker->weapon)) {
-		gBattleHitIt->info |= BATTLE_HIT_INFO_FINISHES;
-		gBattleHitIt++;
-		return TRUE;
+	if (IsGaidenMagicSlot(attacker->weapon_inventory_slot)) {
+		int mp_cost = GetGaidenWeaponMpCost(&attacker->unit, attacker->weapon);
+
+		if (!TryPayGaidenWeaponMpCost(&attacker->unit, attacker->weapon)) {
+			gBattleHitIt->info |= BATTLE_HIT_INFO_FINISHES;
+			gBattleHitIt++;
+			return TRUE;
+		}
+
+		gBattleHitExpa[GetBattleHitRound(gBattleHitIt)].mp_cost += mp_cost;
 	}
 
 	BattleUpdateBattleStats(attacker, defender);
