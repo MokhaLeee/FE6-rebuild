@@ -566,12 +566,14 @@ u16 GetEfxSoundType2FromBaseCon(u16 basecon)
 
 i16 GetEfxHpChangeType(struct Anim *anim)
 {
-	int offset, hp1, hp2;
-	offset = gEfxHpLutOff[GetAnimPosition(anim)];
-	offset = offset * 2 + GetAnimPosition(anim);
+	int pos = GetAnimPosition(anim);
+	int round = anim->nextRoundId - 1;
+	int hp1, hp2;
 
-	hp1 = GetEfxHp(offset);
-	hp2 = GetEfxHp(offset + 2);
+	hp1 = gEfxHpCur[pos];
+
+	if (!EfxHpHitTarget(pos, round, &hp2))
+		hp2 = hp1;
 
 	if (hp1 != hp2) {
 		/* Hurt */

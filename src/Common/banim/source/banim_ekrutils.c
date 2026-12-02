@@ -63,6 +63,8 @@ void StartBattleAnimHitEffects(struct Anim * anim, int type, int quake_normal, i
 {
     struct Anim * anim_other_f, * anim_other_b, * anim_this_f, * anim_this_b;
     int val1, val2;
+    int pos, round;
+    int hptarget;
     i16 roundt1, roundt2;
 
     if (GetAnimPosition(anim) == POS_L)
@@ -106,12 +108,15 @@ void StartBattleAnimHitEffects(struct Anim * anim, int type, int quake_normal, i
             anim_this_b = anim_other_b;
         }
 
-        val1 = gEfxHpLutOff[GetAnimPosition(anim_this_f)];
-        val2 = gEfxHpLutOff[GetAnimPosition(anim_this_f)];
-        val2++;
-    
-        val1 = GetEfxHp(val1 * 2 + GetAnimPosition(anim_this_f));
-        val2 = GetEfxHp(val2 * 2 + GetAnimPosition(anim_this_f));
+        pos = GetAnimPosition(anim_this_f);
+        round = anim_this_f->nextRoundId - 1;
+
+        val1 = gEfxHpCur[pos];
+
+        if (!EfxHpHitTarget(pos, round, &hptarget))
+            hptarget = val1;
+
+        val2 = hptarget;
 
         if (val1 != val2)
         {
@@ -140,6 +145,8 @@ void StartBattleAnimHitEffects(struct Anim * anim, int type, int quake_normal, i
 void StartBattleAnimResireHitEffects(struct Anim * anim, int type)
 {
     int val1, val2;
+    int pos, round;
+    int hptarget;
     struct Anim * anim_other_f, * anim_this_f, * anim_this_b;
 
     if (GetAnimPosition(anim) == POS_L)
@@ -155,14 +162,15 @@ void StartBattleAnimResireHitEffects(struct Anim * anim, int type)
         anim_this_b =  MAIN_ANIM_BACK(POS_R);
     }
 
-    val1 = gEfxHpLutOff[GetAnimPosition(anim_this_f)];
-    val2 = gEfxHpLutOff[GetAnimPosition(anim_this_f)];
-    val2++;
+    pos = GetAnimPosition(anim_this_f);
+    round = anim_this_f->nextRoundId - 1;
 
-    {
-        val1 = GetEfxHp(val1 * 2 + GetAnimPosition(anim_this_f));
-        val2 = GetEfxHp(val2 * 2 + GetAnimPosition(anim_this_f));
-    }
+    val1 = gEfxHpCur[pos];
+
+    if (!EfxHpHitTarget(pos, round, &hptarget))
+        hptarget = val1;
+
+    val2 = hptarget;
 
     switch (type) {
     case EKR_HITTED:

@@ -31,7 +31,7 @@ i16 CheckEkrHitNow(int pos)
 void NewEfxHpBar(struct BaSprite *anim)
 {
 	struct ProcEfxHpBar *proc;
-	i16 off_this, off_next;
+	int pos, round;
 
 	if (gEkrHpBarCount != 0)
 		return;
@@ -49,11 +49,13 @@ void NewEfxHpBar(struct BaSprite *anim)
 		proc->anim_main_this  = MAIN_ANIM_FRONT(POS_R);
 	}
 
-	off_this = gEfxHpLutOff[GetAnimPosition(proc->anim_main_this)];
-	off_next = off_this + 1;
+	pos = GetAnimPosition(proc->anim_main_this);
+	round = anim->nextRoundId - 1;
 
-	proc->this = GetEfxHp(off_this * 2 + GetAnimPosition(proc->anim_main_this));
-	proc->next = GetEfxHp(off_next * 2 + GetAnimPosition(proc->anim_main_this));
+	proc->this = gEfxHpCur[pos];
+
+	if (!EfxHpHitTarget(pos, round, &proc->next))
+		proc->next = proc->this;
 
 	if (proc->this > proc->next)
 		proc->diff = -1;
@@ -64,7 +66,7 @@ void NewEfxHpBar(struct BaSprite *anim)
 	proc->cur = proc->this;
 	proc->timer2 = 0;
 	proc->finished = FALSE;
-	gEkrHitNow[GetAnimPosition(proc->anim_main_this)] = 1;
+	gEkrHitNow[pos] = 1;
 }
 
 void EfxHpBar_DeclineToDeath(struct ProcEfxHpBar *proc)
@@ -78,8 +80,10 @@ void EfxHpBar_DeclineToDeath(struct ProcEfxHpBar *proc)
 			proc->cur += proc->diff;
 			gEkrGaugeHp[GetAnimPosition(proc->anim_main_this)] += proc->diff;
 
-			if (proc->cur == proc->next)
+			if (proc->cur == proc->next) {
 				proc->finished = TRUE;
+				gEfxHpCur[GetAnimPosition(proc->anim_main_this)] = proc->next;
+			}
 		}
 	}
 
@@ -87,7 +91,6 @@ void EfxHpBar_DeclineToDeath(struct ProcEfxHpBar *proc)
 	if (gEkrPids[GetAnimPosition(proc->anim_main_this)] == PID_IDUNN_DRAGON ||
         gEkrPids[GetAnimPosition(proc->anim_main_this)] == PID_FAE) {
 		if (proc->timer2 == 0x50 && proc->finished == TRUE) {
-			gEfxHpLutOff[GetAnimPosition(proc->anim_main_this)]++;
 			gEkrHitNow[GetAnimPosition(proc->anim_main_this)] = 0;
 
 			if (proc->next == 0) {
@@ -115,7 +118,6 @@ void EfxHpBar_DeclineToDeath(struct ProcEfxHpBar *proc)
 	}
 
 	if (proc->timer2 == 0x1E && proc->finished == TRUE) {
-		gEfxHpLutOff[GetAnimPosition(proc->anim_main_this)]++;
 		gEkrHitNow[GetAnimPosition(proc->anim_main_this)] = 0;
 	
 		if (proc->next == 0) {
@@ -196,8 +198,8 @@ struct ProcScr CONST_DATA ProcScr_EfxHpBarResire[] = {
 
 void NewEfxHpBarResire(struct BaSprite *anim)
 {
-	i16 off_this, off_next;
 	struct ProcEfxHpBar *proc;
+	int pos, round;
 
 	if (gEkrHpBarCount != 0)
 		return;
@@ -215,11 +217,13 @@ void NewEfxHpBarResire(struct BaSprite *anim)
 		proc->anim_main_this  = gAnims[POS_R * 2];
 	}
 
-	off_this = gEfxHpLutOff[GetAnimPosition(proc->anim_main_this)];
-	off_next = off_this + 1;
+	pos = GetAnimPosition(proc->anim_main_this);
+	round = anim->nextRoundId - 1;
 
-	proc->this = GetEfxHp(off_this * 2 + GetAnimPosition(proc->anim_main_this));
-	proc->next = GetEfxHp(off_next * 2 + GetAnimPosition(proc->anim_main_this));
+	proc->this = gEfxHpCur[pos];
+
+	if (!EfxHpHitTarget(pos, round, &proc->next))
+		proc->next = proc->this;
 
 	if (proc->this > proc->next)
 		proc->diff = -1;
@@ -232,7 +236,7 @@ void NewEfxHpBarResire(struct BaSprite *anim)
 	proc->timer2 = 0;
 	proc->finished = FALSE;
 	gEfxHpBarResireFlag = 0;
-	gEkrHitNow[GetAnimPosition(proc->anim_main_this)] = 1;
+	gEkrHitNow[pos] = 1;
 }
 
 void EfxHpBarResire_WaitOnCurrentSide(struct ProcEfxHpBar *proc)
@@ -246,13 +250,14 @@ void EfxHpBarResire_WaitOnCurrentSide(struct ProcEfxHpBar *proc)
 			proc->cur += proc->diff;
 			gEkrGaugeHp[GetAnimPosition(proc->anim_main_this)] += proc->diff;
 
-			if (proc->cur == proc->next)
+			if (proc->cur == proc->next) {
 				proc->finished = TRUE;
+				gEfxHpCur[GetAnimPosition(proc->anim_main_this)] = proc->next;
+			}
 		}
 	}
 
 	if (proc->timer2 == 0x54 && proc->finished == TRUE) {
-		gEfxHpLutOff[GetAnimPosition(proc->anim_main_this)]++;
 		gEkrHitNow[GetAnimPosition(proc->anim_main_this)] = 0;
 
 		if (proc->next == 0)
@@ -272,16 +277,18 @@ void EfxHpBarResire_WaitOnCurrentSide(struct ProcEfxHpBar *proc)
 
 void EfxHpBarResire_SetAnotherSide(struct ProcEfxHpBar *proc)
 {
-	i16 off_this, off_next;
+	int pos, round;
 
 	if (++proc->timer <= proc->cur)
 		return;
 
-	off_this = gEfxHpLutOff[GetAnimPosition(proc->anim_main_other)];
-	off_next = off_this + 1;
+	pos = GetAnimPosition(proc->anim_main_other);
+	round = proc->anim_this->nextRoundId - 1;
 
-	proc->this = GetEfxHp(off_this * 2 + GetAnimPosition(proc->anim_main_other));
-	proc->next = GetEfxHp(off_next * 2 + GetAnimPosition(proc->anim_main_other));
+	proc->this = gEfxHpCur[pos];
+
+	if (!EfxHpHitTarget(pos, round, &proc->next))
+		proc->next = proc->this;
 
 	proc->timer = 0;
 	proc->cur = proc->this;
@@ -297,7 +304,7 @@ void EfxHpBarResire_SetAnotherSide(struct ProcEfxHpBar *proc)
 		proc->diff = 1;
 
 	Proc_Break(proc);
-	gEkrHitNow[GetAnimPosition(proc->anim_main_other)] = 2;
+	gEkrHitNow[pos] = 2;
 }
 
 void EfxHpBarResire_DeclineToDeath(struct ProcEfxHpBar *proc)
@@ -318,13 +325,14 @@ void EfxHpBarResire_DeclineToDeath(struct ProcEfxHpBar *proc)
 			EfxPlaySE(0x75, 0x100);
 			M4aPlayWithPostionCtrl(0x75, anim_main_other_f->xPosition, 1);
 
-			if (proc->cur == proc->next)
+			if (proc->cur == proc->next) {
 				proc->finished = TRUE;
+				gEfxHpCur[GetAnimPosition(proc->anim_main_other)] = proc->next;
+			}
 		}
 	}
 
 	if (proc->timer2 == 30 && proc->finished == TRUE) {
-		gEfxHpLutOff[GetAnimPosition(proc->anim_main_other)]++;
 		gEkrHitNow[GetAnimPosition(proc->anim_main_other)] = 0;
 	
 		if (proc->death == TRUE) {
@@ -427,8 +435,8 @@ struct ProcScr CONST_DATA ProcScr_EfxHpBarLive[] = {
 
 void NewEfxHpBarLive(struct BaSprite *anim)
 {
-	i16 off_this, off_next;
 	struct ProcEfxHpBar *proc;
+	int pos, round;
 
 	if (gEkrHpBarCount != 0)
 		return;
@@ -446,11 +454,13 @@ void NewEfxHpBarLive(struct BaSprite *anim)
 		proc->anim_main_this  = MAIN_ANIM_FRONT(POS_R);
 	}
 
-	off_this = gEfxHpLutOff[GetAnimPosition(proc->anim_main_this)];
-	off_next = off_this + 1;
+	pos = GetAnimPosition(proc->anim_main_this);
+	round = anim->nextRoundId - 1;
 
-	proc->this = GetEfxHp(off_this * 2 + GetAnimPosition(proc->anim_main_this));
-	proc->next = GetEfxHp(off_next * 2 + GetAnimPosition(proc->anim_main_this));
+	proc->this = gEfxHpCur[pos];
+
+	if (!EfxHpHitTarget(pos, round, &proc->next))
+		proc->next = proc->this;
 
 	proc->timer2 = 0;
 	proc->finished = FALSE;
@@ -481,13 +491,14 @@ void EfxHpBarLive_Loop(struct ProcEfxHpBar *proc)
 			EfxPlaySE(0x75, 0x100);
 			M4aPlayWithPostionCtrl(0x75, anim->xPosition, 1);
 
-			if (proc->cur == proc->next)
+			if (proc->cur == proc->next) {
 				proc->finished = TRUE;
+				gEfxHpCur[GetAnimPosition(anim)] = proc->next;
+			}
 		}
 	}
 
 	if (proc->timer2 == 0x1E && proc->finished == TRUE) {
-		gEfxHpLutOff[GetAnimPosition(anim)]++;
 		gEkrHitNow[GetAnimPosition(anim)] = 0;
 		Proc_Break(proc);
 		return;
@@ -525,7 +536,6 @@ void NewEfxNoDamage(struct BaSprite *anim1, struct BaSprite *anim2, int death)
 void EfxNoDmage_Loop(struct ProcEfxHpBar *proc)
 {
 	int time;
-	struct BaSprite *anim = GetAnimAnotherSide(proc->anim_main_other);
 
 	if (gEkrPids[GetAnimPosition(proc->anim_main_other)] == PID_IDUNN_DRAGON ||
         gEkrPids[GetAnimPosition(proc->anim_main_other)] == PID_FAE) {
@@ -534,22 +544,12 @@ void EfxNoDmage_Loop(struct ProcEfxHpBar *proc)
 		time = proc->timer;
 
 		if (time == 0x3A) {
-			gEfxHpLutOff[GetAnimPosition(proc->anim_main_other)]++;
-
-			if (proc->death == TRUE)
-				gEfxHpLutOff[GetAnimPosition(anim)]++;
-
 			Proc_Break(proc);
 		}
 	} else {
 		++proc->timer;
 		time = proc->timer;
 		if (time == 8) {
-			gEfxHpLutOff[GetAnimPosition(proc->anim_main_other)]++;
-
-			if (proc->death == TRUE)
-				gEfxHpLutOff[GetAnimPosition(anim)]++;
-
 			Proc_Break(proc);
 		}
 	}

@@ -304,11 +304,11 @@ void ParseBattleHitToBanimCmd(void)
 
 	/*
 	 * The old lut left its first node at 0xFFFF when it bailed out early
-	 * (promotion / refresh), and GetEfxHp() masked that to 0xFFF.  Keep the
+	 * (promotion / refresh), and the hp value was masked to 0xFFF.  Keep the
 	 * same sentinel for those two paths.
 	 */
-	gEfxHpStart[POS_L] = 0xFFF;
-	gEfxHpStart[POS_R] = 0xFFF;
+	gEfxHpCur[POS_L] = 0xFFF;
+	gEfxHpCur[POS_R] = 0xFFF;
 
 	if (gEkrDistanceType == EKR_DISTANCE_PROMOTION) {
 		gAnimRoundData[POS_L] = ANIM_ROUND_TAKING_MISS_CLOSE;
@@ -336,8 +336,8 @@ void ParseBattleHitToBanimCmd(void)
 	dark_breath[POS_L] = GetItemIid(gpEkrBattleUnitLeft->weapon_before) == IID_DARKBREATH;
 	dark_breath[POS_R] = false;
 
-	gEfxHpStart[POS_L] = gEkrGaugeHp[POS_L];
-	gEfxHpStart[POS_R] = gEkrGaugeHp[POS_R];
+	gEfxHpCur[POS_L] = gEkrGaugeHp[POS_L];
+	gEfxHpCur[POS_R] = gEkrGaugeHp[POS_R];
 
 	round = 0;
 
@@ -485,61 +485,49 @@ i16 func_fe6_0804A57C(int index)
 }
 
 /*
- * Value of one HP node on one side, computed from the hit list instead of a
- * prebuilt lut: node 0 is the battle-start HP, each later node advances by
- * one EfxGaugeStep stage (cost or hit) that actually exists.  Out of range
- * keeps the old 0xFFFF sentinel value so the bar procs still see the same
- * "no more nodes" indicator the lut used to carry.
+ * Target HP after this round's cost stage on one side.  gEfxHpCur[] is the
+ * value the side settled on after the previous stage (the battle-start HP on
+ * the first round), so the cost stage moves it first and the hit stage moves
+ * it again afterwards.
  */
-static i16 EfxHpNodeValue(int pos, int node)
+bool EfxHpCostTarget(int pos, int round, int *target)
 {
+	struct EfxGaugeStep step;
 	i16 hp;
-	int round, n = 0;
 
-	if (node < 0 || (pos != POS_L && pos != POS_R))
-		return 0xFFF;
+	EfxGaugeStep_Get(round, pos, &step);
 
-	hp = gEfxHpStart[pos];
+	if (!step.has_hp_cost)
+		return false;
 
-	if (node == 0)
-		return hp;
+	hp = gEfxHpCur[pos] + step.hp_cost;
 
-	for (round = 0; round < BATTLE_HIT_MAX; round++) {
-		struct EfxGaugeStep step;
+	if (hp < 0)
+		hp = 0;
 
-		if (gBattleHits[round].info & BATTLE_HIT_INFO_END)
-			break;
-
-		EfxGaugeStep_Get(round, pos, &step);
-
-		if (step.has_hp_cost) {
-			hp += step.hp_cost;
-
-			if (hp < 0)
-				hp = 0;
-
-			if (++n == node)
-				return hp;
-		}
-
-		if (step.has_hp_hit) {
-			hp += step.hp_hit;
-
-			if (hp < 0)
-				hp = 0;
-
-			if (step.hp_hit > 0 && hp > gBanimMaxHP[pos])
-				hp = gBanimMaxHP[pos];
-
-			if (++n == node)
-				return hp;
-		}
-	}
-
-	return 0xFFF;
+	*target = hp;
+	return true;
 }
 
-i16 GetEfxHp(int index)
+/* Target HP after this round's hit stage; the cost stage has run already. */
+bool EfxHpHitTarget(int pos, int round, int *target)
 {
-	return EfxHpNodeValue(index & 1, index >> 1);
+	struct EfxGaugeStep step;
+	i16 hp;
+
+	EfxGaugeStep_Get(round, pos, &step);
+
+	if (!step.has_hp_hit)
+		return false;
+
+	hp = gEfxHpCur[pos] + step.hp_hit;
+
+	if (hp < 0)
+		hp = 0;
+
+	if (step.hp_hit > 0 && hp > gBanimMaxHP[pos])
+		hp = gBanimMaxHP[pos];
+
+	*target = hp;
+	return true;
 }

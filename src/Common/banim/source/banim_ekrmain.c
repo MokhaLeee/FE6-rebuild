@@ -190,9 +190,6 @@ void InitMainAnims(void)
 	default:
 		break;
 	}
-
-	gEfxHpLutOff[0] = 0;
-	gEfxHpLutOff[1] = 0;
 }
 
 void InitBattleAnimFrame(int round_type_left, int round_type_right)

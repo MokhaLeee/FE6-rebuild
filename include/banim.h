@@ -368,8 +368,10 @@ extern i16 gEkrGaugeDmg[2];
 extern i16 gEkrGaugeCrt[2];
 extern i16 gEkrBmLocation[4];
 extern i16 gAnimRoundData[20];
-extern i16 gEfxHpLutOff[2];
-extern i16 gEfxHpStart[2];
+extern i16 gEfxHpCur[2];
+
+bool EfxHpCostTarget(int pos, int round, int *target);
+bool EfxHpHitTarget(int pos, int round, int *target);
 extern i16 gBanimIdx[2];
 extern struct BattleUnit * gpEkrBattleUnitLeft;
 extern struct BattleUnit * gpEkrBattleUnitRight;
@@ -968,7 +970,6 @@ i16 func_fe6_0804A57C(int);
 
 #define GetRoundFlagByAnim(aAnim) (func_fe6_0804A57C((aAnim->nextRoundId - 1) * 2 + GetAnimPosition(aAnim)))
 
-i16 GetEfxHp(int index);
 void BattleAIS_ExecCommands(void);
 void NewEkrChienCHR(struct Anim *anim);
 void EkrChienCHR_Loop(struct ProcEfx *proc);

@@ -8,11 +8,10 @@
  * EfxHpCost: the banim HP bar drop for a paid HP cost, after the fe8u
  * cskillsys EfxHpCost.c.
  *
- * ParseBattleHitToBanimCmd() writes one extra HP node per hit that paid a
- * cost, so the current lut node is the HP before the payment and the next one
- * is the HP after it.  This effect walks the gauge down one point at a time,
- * then advances gEfxHpLutOff so that the hit's own damage bar continues from
- * the paid value.
+ * EfxGaugeStep_Get() reports one cost stage per round for the attacker, so
+ * gEfxHpCur[] is the HP before the payment and EfxHpCostTarget() is the HP
+ * after it.  This effect walks the gauge down one point at a time, then
+ * commits the paid value so the hit's own damage bar continues from it.
  *
  * The floating -N of the kernel is ported as EfxAnimNumber (see
  * EfxAnimNumber.c): NewEfxHpCost() starts it together with the bar and the
@@ -52,7 +51,7 @@ static void EfxHpCost_Loop(struct ProcEfxHpCost *proc)
 
 static void EfxHpCost_End(struct ProcEfxHpCost *proc)
 {
-	gEfxHpLutOff[GetAnimPosition(proc->anim)]++;
+	gEfxHpCur[GetAnimPosition(proc->anim)] = proc->hpend;
 }
 
 static const struct ProcScr ProcScr_EfxHpCost[] = {
@@ -71,13 +70,16 @@ bool EfxHpCostExists(void)
 void NewEfxHpCost(struct Anim *anim)
 {
 	int pos = GetAnimPosition(anim);
+	int round = anim->nextRoundId - 1;
 	struct ProcEfxHpCost *proc;
 	int hpcur, hpend;
 
-	hpcur = GetEfxHp(ANIM_REF_OFFSET(gEfxHpLutOff[pos] + 0, pos));
-	hpend = GetEfxHp(ANIM_REF_OFFSET(gEfxHpLutOff[pos] + 1, pos));
+	hpcur = gEfxHpCur[pos];
 
-	/* The bar can only go down.  A lut that disagrees with the recorded cost
+	if (!EfxHpCostTarget(pos, round, &hpend))
+		return;
+
+	/* The bar can only go down.  A step that disagrees with the recorded cost
 	 * is not worth animating, so skip the effect instead of looping forever
 	 * in EfxHpCost_Loop(). */
 	if (hpcur <= hpend)

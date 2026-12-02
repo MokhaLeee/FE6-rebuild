@@ -14,6 +14,11 @@
 >
 > 相关文档：`src/Common/banim/C07/README.md`、
 > `src/Core/GaidenMagic/README.md`、`docs/battle-damage-calc.md`。
+>
+> **2026-12-03 更新**：banim 血条已改为 `gEfxHpCur` 的「当前值 + 阶段目标」
+> 模型，`gEfxHpLut` / `gEfxHpLutOff` / `GetEfxHp()` 已删除。本文档中 §2、
+> §4、§6 关于 lut 节点和 `gEfxHpLutOff++` 的描述是当时的实现记录；新模型
+> 见 `docs/banim-gauge.md`。
 
 ---
 
