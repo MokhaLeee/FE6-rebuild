@@ -74,6 +74,14 @@ enum {
 	EKRGAUGE_HP_TILE_END,
 };
 
+/* Palette index of the seam drawn at the HP edge; the tile art never uses it. */
+#define EKRGAUGE_HP_SEAM 15
+
+/* Rows a cell actually paints: row 0 / 7 are empty and row 1 / 6 are the top and
+ * bottom border of the bar, so the seam must stay inside 2..5 to not poke out. */
+#define EKRGAUGE_HP_SEAM_TOP 2
+#define EKRGAUGE_HP_SEAM_BOTTOM 5
+
 /* Tile of Img_EkrGaugeHpBar that paints one tier. */
 static const u8 ekrgauge_hp_tiles[4] = {
 	EKRGAUGE_HP_TILE_GREEN,
@@ -99,7 +107,7 @@ static const u8 ekrgauge_hp_tiles[4] = {
 void EkrGauge_BuildFillTiles(u8 *dst, int hp, int max_hp)
 {
 	const u8 *atlas = (const u8 *)Img_EkrGaugeHpBar;
-	const u8 *fg, *bg, *gap, *end;
+	const u8 *fg, *bg, *end;
 	int tier, fill, width, c, y;
 
 	if (hp < 0)
@@ -125,29 +133,28 @@ void EkrGauge_BuildFillTiles(u8 *dst, int hp, int max_hp)
 	fg = atlas + ekrgauge_hp_tiles[tier] * 0x20;
 	bg = atlas + (tier > 0 ? ekrgauge_hp_tiles[tier - 1]
 			       : EKRGAUGE_HP_TILE_EMPTY) * 0x20;
-	/* Grey socket, also used as the notch that marks the HP edge. */
-	gap = atlas + EKRGAUGE_HP_TILE_EMPTY * 0x20;
 	end = atlas + EKRGAUGE_HP_TILE_END * 0x20;
 
 	CpuFastFill(0, dst, EKRGAUGE_BUF_SIZE);
 
 	/*
-	 * The cell right after the last filled one is painted with the grey
-	 * socket.  Two tier colours next to each other are hard to tell apart at
-	 * one pixel of width, but a grey notch on the HP edge reads as a step.
+	 * One cell is two pixels: a divider and the fill.  The cell right after
+	 * the last filled one keeps its fill colour but gets a bright divider, so
+	 * the HP edge reads as a hairline between the two tiers instead of two
+	 * colours running into each other.  Only the rows inside the bar take it,
+	 * otherwise the line would stick out past the top and bottom border.
 	 */
 	for (c = 0; c < width; c++) {
-		const u8 *src;
+		const u8 *src = c < fill ? fg : bg;
 
-		if (c < fill)
-			src = fg;
-		else if (c == fill)
-			src = gap;
-		else
-			src = bg;
+		for (y = 0; y < 8; y++) {
+			u8 b = src[y * 4];
 
-		for (y = 0; y < 8; y++)
-			dst[(c >> 2) * 0x20 + y * 4 + (c & 3)] = src[y * 4];
+			if (c == fill && y >= EKRGAUGE_HP_SEAM_TOP && y <= EKRGAUGE_HP_SEAM_BOTTOM)
+				b = (b & 0xF0) | EKRGAUGE_HP_SEAM;
+
+			dst[(c >> 2) * 0x20 + y * 4 + (c & 3)] = b;
+		}
 	}
 
 	/*
