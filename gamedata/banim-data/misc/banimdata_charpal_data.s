@@ -1,4 +1,4 @@
-	.data
+	.section .content_data.banim_data
 	.align 2,0
 
 	.global Pal_BanimChar_087FC858

@@ -1,5 +1,5 @@
 	.include "animscr.inc"
-	.section .data
+	.section .content_data.banim_data
 
 .align 2,0
 .global gEkrSpellAnimLut

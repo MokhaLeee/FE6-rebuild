@@ -1,4 +1,4 @@
-	.section .rodata
+	.section .content_data.banim_data
 
 .align 2,0
 .global Img_TeonoOBJ
