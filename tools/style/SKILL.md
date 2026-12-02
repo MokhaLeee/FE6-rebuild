@@ -1,0 +1,277 @@
+---
+name: fe6-kernel-style-conversion
+description: 把 C 源码批量切成 Linux kernel 编码风格（Tab 缩进、K&R 大括号、case 对齐、指针贴名、删单语句大括号），并验证改动只动格式不动代码。当要把某个目录的源码统一成 kernel 风格、评审这类 diff、或排查"格式化后 ROM 怎么变了"时使用。
+---
+
+# 把源码切成 Linux kernel 风格
+
+> 结论先说，三条：
+>
+> 1. **用 `tools/style/convert.py`，别凭空手改。** 它把 clang-format 干不了的部分
+>    （初始化表、事件脚本、手写多行调用）也一起处理了，跑完再人工抽查。
+> 2. **数据表和手写换行原样保留。** clang-format 会把 `OAM0_x, OAM1_y, OAM2_z`
+>    这种一行多个元素的表拆成一行一个，把人工分组的调用拉平；这两类是本仓库
+>    风格转换里最容易被骂的地方。
+> 3. **验证只看两件事：token 序列不变 + clean build 产物不变。**
+>    ROM 里有 `__DATE__/__TIME__`，直接比 sha1 会误判；增量构建又会复用到旧 `.o`，
+>    比出来的结果不可信。
+
+---
+
+## 0. 规则清单
+
+来源：`AGENTS.md` 的 kernel style 条目 + Linux `Documentation/process/coding-style.rst`。
+
+| 项 | 规则 |
+|---|---|
+| 缩进 | 一律 Tab（8 列），续行也用 Tab |
+| 大括号 | 控制语句与 `if`/`for`/`while`/`switch` 同行；函数左大括号独占一行；`} else {` 同行 |
+| `struct`/`enum`/`union` | 定义的大括号独占一行（本仓库沿用），变量初始化用 `= {` |
+| `case` | 与 `switch` 对齐，case 体再缩进一层 |
+| 指针 | `struct Unit *unit`，星号贴变量名 |
+| 运算符 | 两侧留空格（`sizeof(u16) * i`） |
+| 单语句 | `if`/`for`/`while` 只有一条语句时不加大括号 |
+| 行宽 | 不强制 80，长行保持原样，不为折行而折 |
+| 命名 | 只对新增符号用 `lower_snake_case`，既有 `CamelCase` 不动 |
+
+---
+
+## 1. 一键转换
+
+```bash
+# 依赖 clang-format（本机验证版本 10.0.0）
+python3 tools/style/convert.py src/Common/menu/*.c
+```
+
+- 配置在 `tools/style/.clang-format`，脚本会把它复制到临时目录再调 clang-format，
+  不会往目标目录写 `.clang-format`。
+- 幂等：对已经转换过的文件再跑一次，内容不变。
+- 只改格式，不改标识符、不转注释风格、不重排 include。
+
+---
+
+## 2. 脚本做了什么
+
+实际顺序（`tools/style/convert.py`）：
+
+1. **行首 4 空格 → Tab**。按 4:1 折算，余数留空格；已经以 Tab 开头的行不动。
+2. **`=` 和独占行的 `{` 合并**成 `= {`。
+3. **保护所有 `= { ... }` 初始化块**：整块前后插 `// clang-format off/on`，
+   让 clang-format 不重排（括号匹配算到对应的 `}`）。
+4. **clang-format** 处理剩下的代码：大括号 K&R、`case` 对齐、指针星号、
+   运算符空格、压缩连续空行。
+5. 去掉 off/on 标记。
+6. **粘回属性宏**：clang-format 会把 `EWRAM_OVERLAY(0)` 和下一行的声明拆成两行。
+7. **删单语句大括号**：`if (x) { one_stmt; }` → `if (x) one_stmt;`（有 `else`
+   分支、块内有注释/嵌套时跳过）。
+8. **还原多行调用分组**：用括号配对把 orig 和结果对齐，凡结果里换行变多的调用，
+   用 orig 的换行重写（只把缩进换成 Tab）。
+
+第 3 步和第 8 步是关键：一个防止拆表，一个防止拉平手写调用。
+
+---
+
+## 3. 踩过的坑
+
+### 3.1 初始化表被拆成一行一个
+
+```c
+/* 改动前 */
+	OAM0_SHAPE_32x8, OAM1_SIZE_32x8, 0,
+	OAM0_SHAPE_32x8, OAM1_SIZE_32x8 + OAM1_X(32), OAM2_CHR(0x4),
+
+/* clang-format 直接跑 */
+	OAM0_SHAPE_32x8,
+	OAM1_SIZE_32x8,
+	0,
+```
+
+OAM 是三元组，拆开就没人看得懂哪三个是一组的。脚本第 3 步把整个 `= { ... }`
+包进 off/on 解决。**`= {` 必须能识别**：`Sprite_UiConfigTitle[] = {`、
+`bg_config[12] = {`、函数体内的局部数组都覆盖；`struct`/`enum` 定义不是 `= {`，
+不受影响。
+
+### 3.2 EventScr 事件脚本阶梯缩进
+
+```c
+/* 错误结果：clang-format 把整段当成一条表达式 */
+EventScr CONST_DATA EventScr_SuspendPrompt[] = {
+	EvtNoSkipNoTextSkip
+		EvtTalk(MSG_2FD)
+			EvtGotoIfFunc(0, SuspendPrompt_HandleInput)
+				...
+```
+
+`EvtTalk` / `EvtGoto` 这些宏没有尾逗号（逗号在宏体里），clang-format 认不出
+它们是列表元素。脚本把 `EventScr ... = {` 也纳入第 3 步保护，`EvtLabel(0)`
+的顶格写法同样保住。
+
+### 3.3 `EWRAM_OVERLAY(0)` 被拆行
+
+```c
+/* 改动前 */  EWRAM_OVERLAY(0) i16 gAuguryIndex = 0;
+/* clang-format */  EWRAM_OVERLAY(0)
+                  i16 gAuguryIndex = 0;
+```
+
+`__attribute__((section(...)))` 单独一行语法合法，但难看且容易被后续格式化
+再拆。脚本第 6 步粘回去。涉及 `EWRAM_OVERLAY(n)`、`IWRAM_DATA`、`EWRAM_DATA`、
+`GAMEINFO_DATA`、`CONTENT_DATA`、`CONST_DATA`。
+
+### 3.4 多行调用被拉平成一行一个参数
+
+```c
+/* 改动前 */
+		PutDrawText(text,
+			gBg0Tm + TM_OFFSET(cfg[i].x, cfg[i].y),
+			TEXT_COLOR_SYSTEM_WHITE, 0, 6,
+			DecodeMsg(Msgs[i])
+		);
+
+/* clang-format（BinPackParameters: false） */
+		PutDrawText(text,
+			gBg0Tm + TM_OFFSET(cfg[i].x, cfg[i].y),
+			TEXT_COLOR_SYSTEM_WHITE,
+			0,
+			6,
+			DecodeMsg(Msgs[i]));
+```
+
+`tools/style/convert.py` 默认还原成原分组。一次转换里可能几十处，漏了就要被
+拎出来说。想保留 clang-format 的展开，删掉 `restore_call_grouping()` 调用即可。
+
+### 3.5 块注释续行对不齐
+
+```c
+	/* ... countered
+     * for nothing ... */
+```
+
+第 1 步只把行首**全空格**的行按 4:1 换 Tab；像上面 5 空格开头的续行会变成
+`\t *`，正好对上。但如果文件里混了 Tab+空格的对齐，格式化后要人工看一眼
+`grep -nP '^ +\*'`。
+
+---
+
+## 4. 验证
+
+### 4.1 token 级比对（先做这个）
+
+忽略空白和注释后，两边的 token 序列必须完全一致；只有删单语句大括号时会
+少 `{`/`}`。这个能立刻抓出"改到内容了"。
+
+```bash
+# 用法: python3 - <改前文件> <改后文件>
+python3 - old.c new.c <<'EOF'
+import sys
+def toks(p):
+    s = open(p, encoding='utf-8', errors='surrogateescape').read()
+    out, i, n = [], 0, len(s)
+    while i < n:
+        c = s[i]
+        if c in ' \t\r\n': i += 1; continue
+        if c == '\\' and i + 1 < n and s[i+1] == '\n': i += 2; continue
+        if c == '/' and i + 1 < n and s[i+1] == '/':
+            j = s.find('\n', i); i = n if j < 0 else j; continue
+        if c == '/' and i + 1 < n and s[i+1] == '*':
+            j = s.find('*/', i + 2); i = n if j < 0 else j + 2; continue
+        if c in '"\'':
+            q = c; j = i + 1
+            while j < n:
+                if s[j] == '\\': j += 2; continue
+                if s[j] == q: j += 1; break
+                j += 1
+            out.append(s[i:j]); i = j; continue
+        if c.isalnum() or c == '_':
+            j = i
+            while j < n and (s[j].isalnum() or s[j] == '_'): j += 1
+            out.append(s[i:j]); i = j; continue
+        out.append(c); i += 1
+    return out
+a, b = toks(sys.argv[1]), toks(sys.argv[2])
+print('same' if a == b else 'DIFF %d vs %d' % (len(a), len(b)))
+EOF
+```
+
+### 4.2 clean build 对比 ROM
+
+**必须先 `make clean`。** 工作区常残留旧 `.o`（mtime 比 `.c` 新），增量
+`make all` 会直接链接旧对象，比出来的 sha1 毫无意义——本仓库真踩过：
+改前增量构建 7e40f3c、改后 7e40f3c 看似一致，clean 后两边都变成另一个值。
+
+```bash
+export DEVKITPRO=/opt/devkitpro DEVKITARM=/opt/devkitpro/devkitARM
+export PATH=/opt/devkitpro/tools/bin:$PATH   # grit、gbalzss、gbafix
+
+git stash                          # 或把改前文件另存一份
+make clean && make all -j$(nproc)
+cp fe6re.gba /tmp/base.gba && cp fe6re.elf /tmp/base.elf
+
+git stash pop                      # 恢复改后
+make clean && make all -j$(nproc)
+cp fe6re.gba /tmp/new.gba && cp fe6re.elf /tmp/new.elf
+```
+
+**不能直接比 sha1**：`src/Common/crt0/main.c:25` 有
+
+```c
+static const char build_time[] = __DATE__" "__TIME__;
+```
+
+每次编译都变。正确做法是屏蔽该符号再比：
+
+```bash
+oa=$(arm-none-eabi-nm /tmp/base.elf | awk '$3=="build_time"{print $1}')
+ob=$(arm-none-eabi-nm /tmp/new.elf  | awk '$3=="build_time"{print $1}')
+python3 - "$oa" "$ob" <<'EOF'
+import sys
+a = bytearray(open('/tmp/base.gba', 'rb').read())
+b = bytearray(open('/tmp/new.gba', 'rb').read())
+oa = int(sys.argv[1], 16) - 0x08000000    # 符号地址 -> ROM 偏移
+ob = int(sys.argv[2], 16) - 0x08000000
+if oa != ob:
+    print('layout moved: %#x vs %#x' % (oa, ob))
+a[oa:oa+24] = b'\0' * 24                  # "Mon DD YYYY HH:MM:SS" + 补零
+b[ob:ob+24] = b'\0' * 24
+print('same' if a == b else 'DIFF')
+EOF
+```
+
+结论应当是 `same`（前提：两次都是 clean build）。如果 `layout moved`，说明代码
+布局本身变了，就不是纯格式改动了。
+
+### 4.3 风格自查
+
+```bash
+# 控制语句的大括号不应独占一行
+grep -n -B1 -P '^\t*\{$' src/Common/menu/*.c | grep -E '(if|for|while|switch)\b'
+
+# 行首不应有空格缩进（块注释的 " *" 除外）
+grep -nP '^ +\S' src/Common/menu/*.c
+
+# 指针星号不应和变量名分开
+grep -nP '\b(struct|const|void|int|u8|u16|u32|char) \* [A-Za-z_]' src/Common/menu/*.c
+```
+
+---
+
+## 5. 已知限制
+
+- **clang-format 版本敏感**：`tools/style/.clang-format` 按 10.x 的选项集写，
+  新版多出 `AllowShortEnumsOnASingleLine`、`RemoveBracesLLVM` 之类，选项名
+  不兼容会直接报 `Invalid value`。换版本先 `clang-format --version` 对一下。
+- **不处理命名**：`CamelCase` 一律保留，kernel 的 `lower_snake_case` 只约束新符号。
+- **不转注释风格**：`//` 不动；kernel 也接受 C99 行注释。
+- **空行只做压缩**：连续空行靠 `MaxEmptyLinesToKeep: 1` 压到一条，不做其它空行整理。
+- **宏内的格式化**：`#define` 体交给 clang-format，通常没问题，但多行宏
+  建议人工过一眼。
+
+---
+
+## 6. 参考实现
+
+`src/Common/menu/` 的 13 个文件按本流程整体转换过一次，提交 `2b115ab6`
+（`style: reformat the menu sources to the kernel coding style`）。
+
+那次转换的结果可以直接当样本：数据表、`ProcScr`/`EventScr` 表、手写多行调用
+都保持原换行，只有缩进字符和大括号位置变了。
