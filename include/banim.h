@@ -67,20 +67,31 @@ enum video_banim {
     BGPAL_EFX_DRAGON_L = BGPAL_EFX_BG,      /* dragon / arena unit body */
     BGPAL_EFX_DRAGON_R = BGPAL_EFX_BG + 1,
 
-    /* OBJ 0..15 */
+    /* OBJ 0..15.
+     * Some banks are time shared, so a few of the entries below are aliases of
+     * their neighbour on purpose; do not "fix" the duplicated numbers without
+     * reading docs/banim-palettes.md first. */
     OBPAL_EFX_SYSTEM = 0,       /* system objects: cursor, arrow, icons */
-    OBPAL_EFX_LVUP = 1,         /* level up effect OAM (Pal_LvupApfx) */
-    OBPAL_EFX_SPELL_OBJ = 2,    /* spell foreground OAM */
+    OBPAL_EFX_LVUP = 1,         /* level up OAM (Pal_LvupApfx); the stat gain
+                                 * labels also use 1 as their first colour bank */
+    OBPAL_EFX_SPELL_OBJ = 2,    /* spell foreground / promotion / manakete OAM */
+    OBPAL_EFX_POPUP_ICON = 2,   /* popup weapon icon: shares the spell bank,
+                                 * bank 2 is also the stat gain second colour */
     OBPAL_EFX_TERRAIN_L = 3,    /* terrain fx drawn as OAM, left */
+    OBPAL_EFX_FACE = 3,         /* fight event face: shares the terrain L bank */
     OBPAL_EFX_TERRAIN_R = 4,    /* terrain fx drawn as OAM, right */
-    OBPAL_EFX_HPBAR_FILL_L = 5, /* left HP bar fill */
-    OBPAL_EFX_HPBAR_FILL_R = 6, /* right HP bar fill */
+    OBPAL_EFX_GAUGE_NUM_L = 5,  /* left gauge readout (Pal_EkrGauge_081131A4):
+                                 * HP digits, the three HIT / DMG / CRT rows
+                                 * and the two side boxes */
+    OBPAL_EFX_GAUGE_NUM_R = 6,  /* right gauge readout */
+
     OBPAL_EFX_UNIT_L = 7,       /* left unit body */
     OBPAL_EFX_SPARE_L = 8,      /* free: no asset reads it, see SPARE_R */
     OBPAL_EFX_UNIT_R = 9,       /* right unit body */
     OBPAL_EFX_SPARE_R = 10,     /* free: only EkrFae_StartTransfer writes it */
-    OBPAL_EFX_HPBAR_L = 11,     /* left HP bar colour change: purple / green */
-    OBPAL_EFX_HPBAR_R = 12,     /* right HP bar colour change */
+    OBPAL_EFX_HPBAR_FILL_L = 11, /* left HP bar fill (Pal_EkrGaugeHpBar);
+                                  * also the palette the colour flash rewrites */
+    OBPAL_EFX_HPBAR_FILL_R = 12, /* right HP bar fill */
     OBPAL_EFX_ITEM_L = 13,      /* left weapon icon */
     OBPAL_EFX_ITEM_R = 14,      /* right weapon icon */
     OBPAL_EFX_TEXT = 15,        /* numbers, C07 skill box text, level up face */
@@ -2844,8 +2855,8 @@ extern u8 const Img_EfxSideHitDmgCrit[];
 extern u8 const Img_EfxArrowWTA[];
 extern u16 Img_EkrGaugeNumber[];
 extern u16 Pal_EkrGauge_081131A4[];
-extern u16 Pal_08113224[];
-extern u16 gPalEfxHpBarPurple[];
+extern u16 const Img_EkrGaugeHpBar[];
+extern u16 Pal_EkrGaugeHpBar[];
 extern u16 gPalEfxHpBarGreen[];
 extern u16 Pal_081134C4[];
 extern u16 const Pal_BanimUnitFlashing[];

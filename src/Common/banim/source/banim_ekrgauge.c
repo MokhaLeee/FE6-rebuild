@@ -23,8 +23,13 @@ EWRAM_OVERLAY(banim) u16 gEkrGaugeDecoder[18];
 
 /*
  * Convert an 11-entry fill pattern (tile indices produced by
- * EkrGauge_BuildHpBarTm) into tile data for gEkrGaugeBuf.  Tile 0xFF
- * means "empty" and maps to the last color-pool entry.
+ * EkrGauge_BuildHpBarTm) into tile data for gEkrGaugeBuf.
+ *
+ * Img_EkrGaugeHpBar is NOT a palette despite the shape of the data:
+ * it is 16 flat 8x8 4bpp tiles, one per fill state, and each tile is copied
+ * verbatim as pixel data.  The colors themselves come from the OBJ bank set up
+ * by NewEkrGauge (Pal_EkrGauge_081131A4 + faction).  Pattern 0xFF means
+ * "beyond max HP" and maps to the all-transparent tile 0xF.
  */
 void EkrGauge_BuildFillTiles(void *src, void *dst)
 {
@@ -35,7 +40,7 @@ void EkrGauge_BuildFillTiles(void *src, void *dst)
 	for (i = 0; i < 11; i++) {
 		u32 val = tm[i] == 0xFF ? 0xF : tm[i];
 
-		CpuFastCopy(Pal_08113224 + BGPAL_OFFSET(val),
+		CpuFastCopy(Img_EkrGaugeHpBar + BGPAL_OFFSET(val),
 			    tiles + BGPAL_OFFSET(i), 0x20);
 	}
 
@@ -83,8 +88,8 @@ void NewEkrGauge(void)
     EkrGauge_ClrInitFlag();
     EkrGauge_SetPositionIntro(gEkrBg0QuakeVec.x, gEkrBg0QuakeVec.y);
 
-    CpuCopy16(gPalEfxHpBarPurple + PAL_OFFSET(gBanimFactionPal[POS_L]), gPal + OBPAL_OFFSET(OBPAL_EFX_HPBAR_L), 0x10 * sizeof(u16));
-    CpuCopy16(gPalEfxHpBarPurple + PAL_OFFSET(gBanimFactionPal[POS_R]), gPal + OBPAL_OFFSET(OBPAL_EFX_HPBAR_R), 0x10 * sizeof(u16));
+    CpuCopy16(Pal_EkrGaugeHpBar + PAL_OFFSET(gBanimFactionPal[POS_L]), gPal + OBPAL_OFFSET(OBPAL_EFX_HPBAR_FILL_L), 0x10 * sizeof(u16));
+    CpuCopy16(Pal_EkrGaugeHpBar + PAL_OFFSET(gBanimFactionPal[POS_R]), gPal + OBPAL_OFFSET(OBPAL_EFX_HPBAR_FILL_R), 0x10 * sizeof(u16));
 
     gEkrGaugeHpBak[0] = -1;
     gEkrGaugeHpBak[1] = -1;
@@ -92,8 +97,8 @@ void NewEkrGauge(void)
     LZ77UnCompVram(Img_EfxSideHitDmgCrit, OBJ_VRAM0 + VRAMOFF_OBJ_EKRGAUGE_SUBFIX);
     LZ77UnCompVram(Img_EfxArrowWTA, OBJ_VRAM0 + VRAMOFF_OBJ_EKRGAUGE_ARROW);
 
-    CpuFastCopy(Pal_EkrGauge_081131A4 + PAL_OFFSET(gBanimFactionPal[POS_L]), gPal + OBPAL_OFFSET(OBPAL_EFX_HPBAR_FILL_L), 0x10 * sizeof(u16));
-    CpuFastCopy(Pal_EkrGauge_081131A4 + PAL_OFFSET(gBanimFactionPal[POS_R]), gPal + OBPAL_OFFSET(OBPAL_EFX_HPBAR_FILL_R), 0x10 * sizeof(u16));
+    CpuFastCopy(Pal_EkrGauge_081131A4 + PAL_OFFSET(gBanimFactionPal[POS_L]), gPal + OBPAL_OFFSET(OBPAL_EFX_GAUGE_NUM_L), 0x10 * sizeof(u16));
+    CpuFastCopy(Pal_EkrGauge_081131A4 + PAL_OFFSET(gBanimFactionPal[POS_R]), gPal + OBPAL_OFFSET(OBPAL_EFX_GAUGE_NUM_R), 0x10 * sizeof(u16));
 
     EnablePalSync();
 
@@ -249,14 +254,20 @@ enum {
 	EKRGAUGE_FILL_VRAM = 0x3000,
 };
 
-/* OAM2 bases for the gauge pieces: character number plus palette bank. */
-#define EKRGAUGE_HIT_OAM2_L (OAM2_CHR(0x1CE) | OAM2_PAL(OBPAL_EFX_HPBAR_FILL_L))
-#define EKRGAUGE_HIT_OAM2_R (OAM2_CHR(0x1EE) | OAM2_PAL(OBPAL_EFX_HPBAR_FILL_R))
+/*
+ * OAM2 bases for the gauge pieces: character number plus palette bank.
+ * All of the readout pieces (HP digits, the three HIT / DMG / CRT rows and the
+ * two side boxes) share OBPAL_EFX_GAUGE_NUM_L/R; the bar itself is drawn with
+ * OBPAL_EFX_HPBAR_FILL_L/R by EkrGauge_PutHpBar().  Do not mix the two up:
+ * the bar is not painted with the number palette and vice versa.
+ */
+#define EKRGAUGE_HIT_OAM2_L (OAM2_CHR(0x1CE) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM_L))
+#define EKRGAUGE_HIT_OAM2_R (OAM2_CHR(0x1EE) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM_R))
 
-#define EKRGAUGE_FRAME_OAM2_L (OAM2_CHR(0x1D0) | OAM2_PAL(OBPAL_EFX_HPBAR_FILL_L))
-#define EKRGAUGE_FRAME_OAM2_R (OAM2_CHR(0x1F0) | OAM2_PAL(OBPAL_EFX_HPBAR_FILL_R))
-#define EKRGAUGE_ICON_OAM2_L (OAM2_CHR(0x1C0) | OAM2_PAL(OBPAL_EFX_HPBAR_FILL_L))
-#define EKRGAUGE_ICON_OAM2_R (OAM2_CHR(0x1C0) | OAM2_PAL(OBPAL_EFX_HPBAR_FILL_R))
+#define EKRGAUGE_FRAME_OAM2_L (OAM2_CHR(0x1D0) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM_L))
+#define EKRGAUGE_FRAME_OAM2_R (OAM2_CHR(0x1F0) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM_R))
+#define EKRGAUGE_ICON_OAM2_L (OAM2_CHR(0x1C0) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM_L))
+#define EKRGAUGE_ICON_OAM2_R (OAM2_CHR(0x1C0) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM_R))
 
 #define EKRGAUGE_WTA_OAM2 (OAM2_CHR(0x1CA))
 #define EKRGAUGE_ITEM_OAM2_L (OAM2_CHR(0x1DC) | OAM2_PAL(OBPAL_EFX_ITEM_L))
@@ -569,13 +580,13 @@ void EkrGauge_Loop(struct ProcEkrGauge *proc)
 
 	EkrGauge_PutHpBar(proc, &sprite, fill_tm, hp_l, max_hp_l,
 			  x + 0x1D, y, proc->hide_left != 0,
-			  OAM2_PAL(OBPAL_EFX_HPBAR_L), 0, 0x20,
+			  OAM2_PAL(OBPAL_EFX_HPBAR_FILL_L), 0, 0x20,
 			  gEkrGaugeBuf + EKRGAUGE_BUF_OVER_L,
 			  gEkrGaugeBuf + EKRGAUGE_BUF_MAIN_L, hp_changed);
 
 	EkrGauge_PutHpBar(proc, &sprite, fill_tm, hp_r, max_hp_r,
 			  x + 0x95, y, proc->hide_right != 0,
-			  OAM2_PAL(OBPAL_EFX_HPBAR_R), 0x10, 0x30,
+			  OAM2_PAL(OBPAL_EFX_HPBAR_FILL_R), 0x10, 0x30,
 			  gEkrGaugeBuf + EKRGAUGE_BUF_OVER_R,
 			  gEkrGaugeBuf + EKRGAUGE_BUF_MAIN_R, hp_changed);
 

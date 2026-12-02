@@ -6324,7 +6324,7 @@ void EfxForblazeBG2_Loop(struct ProcEfxBG *proc)
 		EfxTmCpyBG(
 			gEkrTsaBuffer,
 			gBg1Tm,
-			0x20, 0x10, BGPAL_EFXMAGIC_1, OAM2_CHR(BGCHR_EFXMAGIC_100));
+			0x20, 0x10, BGPAL_EFX_SPELL_BG, OAM2_CHR(BGCHR_EFXMAGIC_100));
 
 		EnableBgSync(BG1_SYNC_BIT);
 	} else {
@@ -6338,7 +6338,7 @@ void EfxForblazeBG2_Loop(struct ProcEfxBG *proc)
 		EfxTmCpyBG(
 			gEkrTsaBuffer + 0x800 / sizeof(gEkrTsaBuffer[0]),
 			gBg1Tm,
-			0x20, 0x10, BGPAL_EFXMAGIC_1, OAM2_CHR(BGCHR_EFXMAGIC_100));
+			0x20, 0x10, BGPAL_EFX_SPELL_BG, OAM2_CHR(BGCHR_EFXMAGIC_100));
 
 		EnableBgSync(BG1_SYNC_BIT);
 	}

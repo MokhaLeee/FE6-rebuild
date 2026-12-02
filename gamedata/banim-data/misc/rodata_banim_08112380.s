@@ -96,16 +96,6 @@ Pal_EkrGauge_081131A4: @ 081131A4
 	.incbin "fe6-base.gba", 0x1131A4, (0x113224 - 0x1131A4) @ length: 0080
 
 .align 2,0
-.global Pal_08113224
-Pal_08113224: @ 08113224
-	.incbin "fe6-base.gba", 0x113224, (0x113424 - 0x113224) @ length: 0200
-
-.align 2,0
-.global gPalEfxHpBarPurple
-gPalEfxHpBarPurple: @ 08113424
-	.incbin "fe6-base.gba", 0x113424, (0x1134A4 - 0x113424) @ length: 0080
-
-.align 2,0
 .global gPalEfxHpBarGreen
 gPalEfxHpBarGreen: @ 081134A4
 	.incbin "fe6-base.gba", 0x1134A4, (0x1134C4 - 0x1134A4) @ length: 0020

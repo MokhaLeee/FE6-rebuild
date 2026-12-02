@@ -35,6 +35,7 @@
 #include "mu.h"
 #include "worldmap.h"
 #include "banim_ekrbattle.h"
+#include "banim.h"
 #include "eventinfo.h"
 #include "popup.h"
 
@@ -3317,10 +3318,10 @@ struct ProcScr CONST_DATA ProcScr_WmEventMoveFace[] =
 
 struct FaceVramEnt CONST_DATA gFightEventFaceConfig[] =
 {
-    { CHR_SIZE * OBCHR_BANIM_FACE, OBPAL_BANIM_FACE },
-    { CHR_SIZE * OBCHR_BANIM_FACE, OBPAL_BANIM_FACE },
-    { CHR_SIZE * OBCHR_BANIM_FACE, OBPAL_BANIM_FACE },
-    { CHR_SIZE * OBCHR_BANIM_FACE, OBPAL_BANIM_FACE },
+    { CHR_SIZE * OBCHR_BANIM_FACE, OBPAL_EFX_FACE },
+    { CHR_SIZE * OBCHR_BANIM_FACE, OBPAL_EFX_FACE },
+    { CHR_SIZE * OBCHR_BANIM_FACE, OBPAL_EFX_FACE },
+    { CHR_SIZE * OBCHR_BANIM_FACE, OBPAL_EFX_FACE },
 };
 
 EventScr CONST_DATA EventScr_AutoTalk[] =

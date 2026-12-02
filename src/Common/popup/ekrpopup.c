@@ -133,16 +133,16 @@ void DrawBattlePopup(struct ProcEkrPopup *proc, int type, u32 item)
 	InitIcons();
 
 	if (type == 0) {
-		ApplyIconPalette(1, 0x10 + BGPAL_POPUPICON);
+		ApplyIconPalette(1, OBPAL_GROUP(OBPAL_EFX_POPUP_ICON));
 		PutIconObjImg(WTYPE_ICON(GetItemKind(item)), OBCHR_BANIM_EKRPOPUPICON);
 	} else {
-		ApplyIconPalette(0, 0x10 + BGPAL_POPUPICON);
+		ApplyIconPalette(0, OBPAL_GROUP(OBPAL_EFX_POPUP_ICON));
 		PutIconObjImg(GetItemIcon(item), OBCHR_BANIM_EKRPOPUPICON);
 	}
 
 	anim = BasCreate(AnimScr_EkrPopup, 0x96);
 	proc->anim = anim;
-	anim->oam2 = OAM2_PAL(0x2) + OAM2_LAYER(0x1) + OAM2_CHR(0x0800 / 0x20);;
+	anim->oam2 = OAM2_PAL(OBPAL_EFX_POPUP_ICON) + OAM2_LAYER(0x1) + OAM2_CHR(0x0800 / 0x20);
 
 	anim->xPosition = 8 + x_bg1 + x_cursor + x1;
 	anim->yPosition = 0x38;
