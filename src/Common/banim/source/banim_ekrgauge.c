@@ -18,33 +18,126 @@ EWRAM_DATA i16 gEkrGaugeCrt[2];
 
 EWRAM_OVERLAY(banim) u16 Buf_EkrGaugeNumImg[0x200];
 EWRAM_OVERLAY(banim) u16 gEkrGaugeHpNumImgBuf[0x40];
-EWRAM_OVERLAY(banim) u8 gEkrGaugeBuf[0x800];
+EWRAM_OVERLAY(banim) u8 gEkrGaugeBuf[0x400];
 EWRAM_OVERLAY(banim) u16 gEkrGaugeDecoder[18];
 
 /*
- * Convert an 11-entry fill pattern (tile indices produced by
- * EkrGauge_BuildHpBarTm) into tile data for gEkrGaugeBuf.
- *
- * Img_EkrGaugeHpBar is NOT a palette despite the shape of the data:
- * it is 16 flat 8x8 4bpp tiles, one per fill state, and each tile is copied
- * verbatim as pixel data.  The colors themselves come from the OBJ banks set
- * up by NewEkrGauge (Pal_EkrGaugeHpBar1 + faction = OBPAL_EFX_HPBAR_FILL_L/R).
- * Pattern 0xFF means "beyond max HP" and maps to the all-transparent tile 0xF.
+ * Layout of gEkrGaugeBuf: one 0x200-byte tile data block per side.
  */
-void EkrGauge_BuildFillTiles(void *src, void *dst)
+enum {
+	EKRGAUGE_BUF_L = 0x000,
+	EKRGAUGE_BUF_R = 0x200,
+	EKRGAUGE_BUF_SIZE = 0x200,
+};
+
+/*
+ * The sprite data of AnimSprite_EkrGauge_1 points at the first block, and
+ * BasPutOam() adds the chr bits of the OAM2 base of the sprite, so the right
+ * hand bar only has to bias its chr field by one block.
+ */
+#define EKRGAUGE_BAR_CHR_L 0x00
+#define EKRGAUGE_BAR_CHR_R (EKRGAUGE_BUF_R / 0x20)
+
+/*
+ * A HP bar shows one tier of EKRGAUGE_HP_TIER_LEN HP as one row of cells.
+ * Later tiers reuse the same row with their own colour, so the bar is never
+ * wider than EKRGAUGE_HP_BAR_LEN cells even when max_hp goes above it.
+ */
+#define EKRGAUGE_HP_TIER_LEN 40
+#define EKRGAUGE_HP_BAR_LEN 40
+
+/*
+ * Tiles of Img_EkrGaugeHpBar.  Every tile is four identical 2x8 cells, so one
+ * cell byte of a source tile can be dropped into any cell of the bar.
+ *
+ *   GREEN..BLUE    a filled cell in that tier's colour
+ *   EMPTY          the grey socket of an empty cell
+ *   END            closing cell of the bar (divider, then transparent)
+ *
+ * The colours live in the OBJ bank loaded by NewEkrGauge (Pal_EkrGaugeHpBar1
+ * = OBPAL_EFX_HPBAR_FILL_L/R), one bank now holds all four tiers.
+ */
+enum {
+	EKRGAUGE_HP_TILE_GREEN = 0,
+	EKRGAUGE_HP_TILE_YELLOW,
+	EKRGAUGE_HP_TILE_RED,
+	EKRGAUGE_HP_TILE_PURPLE,
+	EKRGAUGE_HP_TILE_BLUE,
+	EKRGAUGE_HP_TILE_EMPTY,
+	EKRGAUGE_HP_TILE_END,
+};
+
+/* Tile of Img_EkrGaugeHpBar that paints one tier. */
+static const u8 ekrgauge_hp_tiles[4] = {
+	EKRGAUGE_HP_TILE_GREEN,
+	EKRGAUGE_HP_TILE_YELLOW,
+	EKRGAUGE_HP_TILE_RED,
+	EKRGAUGE_HP_TILE_PURPLE,
+};
+
+/*
+ * Build the cell data of one HP bar.
+ *
+ * The bar is one row of min(40, max_hp) cells and every tier carries 40 HP,
+ * so one cell is one HP of the tier the bar currently shows:
+ *
+ *   1..40  green   41..80  yellow   81..120  red   121..160  purple
+ *
+ * The cells before `fill` hold the current tier, the rest hold the tier below
+ * (the colour the bar falls back to), so a purple bar that drains turns red
+ * cell by cell instead of showing an empty socket.  Only the green tier has
+ * no tier below it and shows the grey socket once it drains.  Nothing is
+ * drawn past max_hp, so a 30 HP unit gets a bar that is 30 cells long.
+ */
+void EkrGauge_BuildFillTiles(u8 *dst, int hp, int max_hp)
 {
-	u16 *tm = src;
-	u16 *tiles = dst;
-	u32 i;
+	const u8 *atlas = (const u8 *)Img_EkrGaugeHpBar;
+	const u8 *fg, *bg, *end;
+	int tier, fill, width, c, y;
 
-	for (i = 0; i < 11; i++) {
-		u32 val = tm[i] == 0xFF ? 0xF : tm[i];
+	if (hp < 0)
+		hp = 0;
 
-		CpuFastCopy(Img_EkrGaugeHpBar + BGPAL_OFFSET(val),
-			    tiles + BGPAL_OFFSET(i), 0x20);
+	if (hp > 3 * EKRGAUGE_HP_TIER_LEN)
+		tier = 3;
+	else if (hp > 2 * EKRGAUGE_HP_TIER_LEN)
+		tier = 2;
+	else if (hp > EKRGAUGE_HP_TIER_LEN)
+		tier = 1;
+	else
+		tier = 0;
+
+	fill = hp - tier * EKRGAUGE_HP_TIER_LEN;
+	if (hp > 0 && fill == 0)
+		fill = EKRGAUGE_HP_TIER_LEN;
+
+	width = max_hp < EKRGAUGE_HP_BAR_LEN ? max_hp : EKRGAUGE_HP_BAR_LEN;
+	if (width < 0)
+		width = 0;
+
+	fg = atlas + ekrgauge_hp_tiles[tier] * 0x20;
+	bg = atlas + (tier > 0 ? ekrgauge_hp_tiles[tier - 1]
+			       : EKRGAUGE_HP_TILE_EMPTY) * 0x20;
+	end = atlas + EKRGAUGE_HP_TILE_END * 0x20;
+
+	CpuFastFill(0, dst, EKRGAUGE_BUF_SIZE);
+
+	for (c = 0; c < width; c++) {
+		const u8 *src = c < fill ? fg : bg;
+
+		for (y = 0; y < 8; y++)
+			dst[(c >> 2) * 0x20 + y * 4 + (c & 3)] = src[y * 4];
 	}
 
-	CpuFastFill(0, tiles + BGPAL_OFFSET(12), 0x20);
+	/*
+	 * Close the right hand side of a short bar with a divider, the way the
+	 * old end cap tiles did.  A bar that spans the full 40 cells has no room
+	 * for it and ends on the fill edge, like it always did.
+	 */
+	if (width < EKRGAUGE_HP_BAR_LEN) {
+		for (y = 0; y < 8; y++)
+			dst[(width >> 2) * 0x20 + y * 4 + (width & 3)] = end[y * 4];
+	}
 }
 
 void EkrGaugeModDec(i16 val, u16 buf[])
@@ -227,24 +320,12 @@ void EkrGauge_SetWtaIconSprite(struct Anim *anim, int bonus, int frame)
  *   x / y           : anchor position of the whole gauge
  *   oam2_layer      : OAM2 layer bits added to every gauge OAM
  *   hide_left/right : hide the left / right half of the gauge
- *
- * A full HP bar is 40 HP long; anything above that is drawn in a small
- * overflow panel above the main bar.
  */
-#define EKRGAUGE_HP_BAR_LEN 40
 
 /* Placement of the gauge BG frame in the BG0 tilemap. */
 #define EKRGAUGE_BG_TOP 0x1A0
 #define EKRGAUGE_BG_WIDTH 30
 #define EKRGAUGE_BG_HEIGHT 8
-
-/* Layout of gEkrGaugeBuf: four 0x200-byte tile data blocks. */
-enum {
-	EKRGAUGE_BUF_OVER_L = 0x000,
-	EKRGAUGE_BUF_OVER_R = 0x200,
-	EKRGAUGE_BUF_MAIN_L = 0x400,
-	EKRGAUGE_BUF_MAIN_R = 0x600,
-};
 
 /* OBJ VRAM offsets used by the HP numbers and by the bar tile data. */
 enum {
@@ -307,64 +388,21 @@ static void EkrGauge_PutHitSprite(struct ProcEkrGauge *proc, struct Anim *sprite
 }
 
 /*
- * Draw one HP bar.  The bar consists of a main 40 HP panel plus an overflow
- * panel that is only shown when max_hp is above 40.  The fill pattern is
- * converted into tile data only when HP actually changed.
+ * Draw one HP bar.  The cell data is rebuilt by EkrGauge_BuildFillTiles() when
+ * HP or max HP changes; here we only emit the sprite.
  */
 static void EkrGauge_PutHpBar(struct ProcEkrGauge *proc, struct Anim *sprite,
-			      u16 *fill_tm, i16 hp, i16 max_hp, int x, int y,
-			      bool hidden, u16 oam2_base, u16 over_chr,
-			      u16 main_chr, u8 *buf_over, u8 *buf_main,
-			      bool hp_changed)
+			      int x, int y, bool hidden, u16 oam2_base)
 {
-	i16 hp_over = hp - EKRGAUGE_HP_BAR_LEN;
-	i16 max_hp_over = max_hp - EKRGAUGE_HP_BAR_LEN;
-	i16 hp_main = hp;
-	i16 max_hp_main = max_hp;
-
-	if (hp_over < 0)
-		hp_over = 0;
-	if (max_hp_over < 0)
-		max_hp_over = 0;
-	if (hp_main > EKRGAUGE_HP_BAR_LEN)
-		hp_main = EKRGAUGE_HP_BAR_LEN;
-	if (max_hp_main > EKRGAUGE_HP_BAR_LEN)
-		max_hp_main = EKRGAUGE_HP_BAR_LEN;
-
 	sprite->oam2 = oam2_base | proc->oam2_layer;
 	sprite->oam01 = 0;
 	sprite->xPosition = x;
+	sprite->yPosition = y + 0x91;
 	sprite->sprData = AnimSprite_EkrGauge_1;
-
-	if (hidden)
-		return;
-
-	if (max_hp_over != 0) {
-		EkrGauge_BuildHpBarTm(fill_tm, hp_over, max_hp_over);
-		if (hp_changed)
-			EkrGauge_BuildFillTiles(fill_tm, buf_over);
-
-		sprite->yPosition = y + 0x8E;
-		sprite->oam2 &= ~OAM2_CHR_MASK;
-		sprite->oam2 |= over_chr;
-		sprite->flags2 = 0;
-		BasPutOam(sprite);
-	}
-
-	/* Main bar: 40 HP panel, clamped above. */
-	EkrGauge_BuildHpBarTm(fill_tm, hp_main, max_hp_main);
-	if (hp_changed)
-		EkrGauge_BuildFillTiles(fill_tm, buf_main);
-
-	if (max_hp_over != 0)
-		sprite->yPosition = y + 0x95;
-	else
-		sprite->yPosition = y + 0x91;
-
-	sprite->oam2 &= ~OAM2_CHR_MASK;
-	sprite->oam2 |= main_chr;
 	sprite->flags2 = 0;
-	BasPutOam(sprite);
+
+	if (!hidden)
+		BasPutOam(sprite);
 }
 
 /*
@@ -439,7 +477,6 @@ static void EkrGauge_PutFrame(struct ProcEkrGauge *proc, struct Anim *sprite,
 void EkrGauge_Loop(struct ProcEkrGauge *proc)
 {
 	struct Anim sprite;
-	u16 fill_tm[12];
 	u16 hp_digits[4];
 	i16 hp_l, max_hp_l, hp_r, max_hp_r;
 	i32 wta_frame;
@@ -508,7 +545,12 @@ void EkrGauge_Loop(struct ProcEkrGauge *proc)
 		EnableBgSync(1);
 	}
 
-	/* Detect HP changes once per frame and cache both sides' HP. */
+	/*
+	 * Detect HP changes once per frame and cache both sides' HP.  The cell
+	 * data also depends on max HP, so a writer that changes gBanimMaxHP
+	 * while the gauge is up has to force a rebuild by poisoning the cache
+	 * (banim_ekrlvup.c does that when the level up screen raises HP).
+	 */
 	if (gEkrGaugeHpBak[POS_L] != gEkrGaugeHp[POS_L])
 		hp_changed = TRUE;
 
@@ -580,21 +622,19 @@ void EkrGauge_Loop(struct ProcEkrGauge *proc)
 	EkrGauge_PutHitSprite(proc, &sprite, POS_L, x + 0x09, y + 0x91, EKRGAUGE_HIT_OAM2_L, proc->hide_left != 0);
 	EkrGauge_PutHitSprite(proc, &sprite, POS_R, x + 0x81, y + 0x91, EKRGAUGE_HIT_OAM2_R, proc->hide_right != 0);
 
-	EkrGauge_PutHpBar(proc, &sprite, fill_tm, hp_l, max_hp_l,
-			  x + 0x1D, y, proc->hide_left != 0,
-			  OAM2_PAL(OBPAL_EFX_HPBAR_FILL_L), 0, 0x20,
-			  gEkrGaugeBuf + EKRGAUGE_BUF_OVER_L,
-			  gEkrGaugeBuf + EKRGAUGE_BUF_MAIN_L, hp_changed);
+	if (hp_changed) {
+		EkrGauge_BuildFillTiles(gEkrGaugeBuf + EKRGAUGE_BUF_L, hp_l, max_hp_l);
+		EkrGauge_BuildFillTiles(gEkrGaugeBuf + EKRGAUGE_BUF_R, hp_r, max_hp_r);
 
-	EkrGauge_PutHpBar(proc, &sprite, fill_tm, hp_r, max_hp_r,
-			  x + 0x95, y, proc->hide_right != 0,
-			  OAM2_PAL(OBPAL_EFX_HPBAR_FILL_R), 0x10, 0x30,
-			  gEkrGaugeBuf + EKRGAUGE_BUF_OVER_R,
-			  gEkrGaugeBuf + EKRGAUGE_BUF_MAIN_R, hp_changed);
-
-	if (hp_changed)
 		RegisterDataMove(gEkrGaugeBuf, OBJ_VRAM0 + EKRGAUGE_FILL_VRAM,
-				 0x800);
+				 2 * EKRGAUGE_BUF_SIZE);
+	}
+
+	EkrGauge_PutHpBar(proc, &sprite, x + 0x1D, y, proc->hide_left != 0,
+			  OAM2_PAL(OBPAL_EFX_HPBAR_FILL_L) | EKRGAUGE_BAR_CHR_L);
+
+	EkrGauge_PutHpBar(proc, &sprite, x + 0x95, y, proc->hide_right != 0,
+			  OAM2_PAL(OBPAL_EFX_HPBAR_FILL_R) | EKRGAUGE_BAR_CHR_R);
 
 	if (proc->hide_left == 0)
 		EkrGauge_PutFrame(proc, &sprite, x, y, TRUE);

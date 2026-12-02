@@ -4,7 +4,8 @@
 > 范围：全屏战斗动画（banim，含 C07 handler）。地图快速战斗（manim）的
 > info window 不在这里；manim 的 HP/MP 条见 `src/Common/manim/MpAnim.c`。
 >
-> 相关文档：`docs/banim-hpcost.md`、`docs/banim-triangle-attack-trim.md`
+> 相关文档：`docs/banim-hpbar.md`（HP 条的四层颜色与实现）、
+> `docs/banim-hpcost.md`、`docs/banim-triangle-attack-trim.md`
 > （OBJ 8 / 10 为何空闲）、`src/Common/banim/C07/README.md`。
 
 ---
@@ -205,20 +206,21 @@ banim 侧调用时 `pal = OBPAL_EFX_LVUP`（1），所以 **OBJ 1 和 OBJ 2 在�
 
 ### 4.3 `gEkrGaugeBuf` 不是调色板
 
-`gEkrGaugeBuf[0x800]` 是 HP 条**填充图块的数据缓冲**，由
-`EkrGauge_BuildFillTiles()` 用 `Img_EkrGaugeHpBar` 的 16 个
-填充图案 tile 拼出来，最后
-`RegisterDataMove(..., OBJ_VRAM0 + 0x3000, 0x800)` 送进 OBJ VRAM。
+`gEkrGaugeBuf[0x400]` 是 HP 条**填充图块的数据缓冲**，左右各一块 0x200，
+由 `EkrGauge_BuildFillTiles()` 逐格拼出来，最后
+`RegisterDataMove(..., OBJ_VRAM0 + 0x3000, 0x400)` 送进 OBJ VRAM。
 它和调色板槽是两回事，别把它当 palette。
 
-那张表原名 `Pal_08113224`——名字是错的，它一个颜色都没有，装的是 16 个
-8×8 4bpp 图块的**像素**（0..6 只是明暗档位），颜色来自 OBJ 11/12
-（`Pal_EkrGaugeHpBar1`）。
+`Img_EkrGaugeHpBar` 只有 7 个 tile：5 个色层的满格、1 个灰空槽、1 个收尾格。
+4bpp 的一个字节正好是两个像素 = **一条血条的一格**，所以拼色是按字节做的：
+一格是满格还是空槽由 `c < fill` 决定，取对应 tile 的同一个字节即可，不需要
+再做 16 档"部分填充"tile。那张表原名 `Pal_08113224`，名字是错的，它一个
+颜色都没有，装的是图块像素；真正的颜色来自 OBJ 11/12（`Pal_EkrGaugeHpBar1`）。
 
 ### 4.4 HP 条是"BG0 框架 + OAM 填充"两层
 
 - 框架：`EkrGauge_Loop()` 写 `gBg0Tm`，用 BG 调色板 2/3；
-- 填充：OAM 图块，用 OBJ 调色板 **11/12**（`Pal_EkrGaugeHpBar1`，绿色）；
+- 填充：OAM 图块，用 OBJ 调色板 **11/12**（`Pal_EkrGaugeHpBar1`）；
 - 数字与三行读数：OAM，左右共用 OBJ 调色板 **5**（`Pal_EkrGaugeChar`）；
 - 颜色闪烁：改的也是 11/12。
 
@@ -230,7 +232,35 @@ banim 侧调用时 `pal = OBPAL_EFX_LVUP`（1），所以 **OBJ 1 和 OBJ 2 在�
 
 所以给战斗加一条新条，如果走 BG0，可以完全避开 OBJ 调色板。
 
-### 4.5 调色板常量全是“槽号”，别名是故意的
+### 4.5 HP 条的四层颜色
+
+一条血条 = 一层 = 40 点，格子恒等于 HP：
+
+| HP | 层 | 颜色 |
+|---|---|---|
+| 1..40 | 0 | 绿 |
+| 41..80 | 1 | 黄 |
+| 81..120 | 2 | 红 |
+| 121..160 | 3 | 紫 |
+
+蓝（`11/12`）预留给其它用途，没有进这条链。
+
+`fill = hp - 40 * tier`，条宽 `min(40, max_hp)`：
+
+- `fill` 格是当前层颜色；
+- 后面的格子是**下一层**的颜色（`tier == 0` 时才是灰空槽），所以紫条掉下去
+  会露红、红掉下去露黄、黄掉下去露绿，最后一层见底才见灰；
+- 超过 `max_hp` 的格子不画，30 上限的单位满血就是 30 格满条。
+
+四层的颜色都在同一个 16 色 bank 里：`2/5` 绿、`13/14` 黄、`7/8` 红、`9/10` 紫，
+灰框 `1/3/4/6` 四层共用，`15` 空着。`Img_EkrGaugeHpBarFlashing.png` 与主图
+**像素完全相同**，只是把填充色按 `c + 0.7 * (255 - c)` 提亮、灰框不动，给
+`EfxFlashHpBar` / `EfxHpBarColorChange` 用。
+
+绘制细节（逐字节拼格、条宽规则、`EkrGauge_BuildHpBarTm` 的移除）见
+`docs/banim-hpbar.md`。
+
+### 4.6 调色板常量全是“槽号”，别名是故意的
 
 `enum video_banim` 里现在有重复数值的条目：
 
@@ -262,6 +292,9 @@ banim 侧调用时 `pal = OBPAL_EFX_LVUP`（1），所以 **OBJ 1 和 OBJ 2 在�
 ---
 
 ## 6. 对"战斗动画里画 MP 条"的结论
+
+> HP 条改成单行后，`gEkrGaugeBuf` 从 0x800 缩到 0x400，`OBJ_VRAM0 + 0x3400`
+> 起的 16 个 tile 也空闲了，做新条时可以直接用。
 
 1. **优先用空闲的 OBJ 6 / 8 / 10**：OBJ 6 是 5/6 合并后空出来的；OBJ 8 / 10
    （`OBPAL_EFX_SPARE_L/R`）在三角攻击裁剪后没有资产引用，唯一的写入者是
@@ -300,5 +333,6 @@ banim 侧调用时 `pal = OBPAL_EFX_LVUP`（1），所以 **OBJ 1 和 OBJ 2 在�
 | 单位调色板加载 | `src/Common/banim/hacks/AutoLeftOam.c` |
 | 单位精灵的 palette 位 | `src/Common/banim/source/banim_ekrmain.c` 的 `InitLeftAnim()` / `InitRightAnim()` |
 | 神龙变身写 SPARE 槽 | `src/Common/banim/efxdragon/banim_dragonfx_fae.c` |
+| HP 条四层色与逐字节拼格 | `docs/banim-hpbar.md` |
 | HP cost 飘字 | `src/Common/banim/hacks/EfxAnimNumber.c` |
 | C07 技能框文字 | `src/Common/banim/C07/efxskillbox.c` |

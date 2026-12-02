@@ -384,7 +384,7 @@ extern i16 gBanimExpPrevious[2];
 
 void NewEkrLvlupFan(void);
 void EkrLvupFanMain(struct ProcEfx *proc);
-void EkrGauge_BuildFillTiles(void *src, void *dst);
+void EkrGauge_BuildFillTiles(u8 *dst, int hp, int max_hp);
 
 struct ProcEkrGauge {
     PROC_HEADER;
@@ -1910,7 +1910,6 @@ void EfxTmCpyBG(const void * ptr1, void * ptr2, u16 width, u16 height, int pal, 
 void EfxTmCpyBgHFlip(const u16 * tsa, u16 * tm, u16 width, u16 height, int pal, int chr);
 void EfxTmCpyExt(const u16 * src, i16 src_width, u16 * dst, i16 dst_width, u16 width, u16 hight, int pal, int chr);
 void EfxTmCpyExtHFlip(const u16 * src, i16 src_width, u16 * dst, i16 dst_width, u16 width, u16 hight, int pal, int chr);
-void EkrGauge_BuildHpBarTm(u16 *tm, int hp, int max_hp);
 void EkrModifyBarfx(u16 * tm, int);
 // func_fe6_0805B4D8
 void EfxPalBlackInOut(u16 * pal_buf, int line, int length, int ref);
