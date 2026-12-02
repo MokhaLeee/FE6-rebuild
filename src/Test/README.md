@@ -33,7 +33,8 @@ src/Test/
 │   ├── test_probe.c              # EWRAM 探针定义
 │   └── test_scene.c              # 开章节、写/读章节存档
 ├── fixtures/                     # test-only 章节事件/单位
-│   └── test-chapter.c            # ChapterEventInfo_Test
+│   ├── test-chapter.c            # ChapterEventInfo_Test
+│   └── SKILL.md                  # 加测试单位的流程与坑
 ├── cases/                        # 测试项，按领域分
 │   ├── game/                     # 开始游戏、跳章、跳过事件
 │   ├── battle/                   # 战斗、banim
@@ -244,6 +245,7 @@ BG3 HOFS 在 900/1000 帧保持不变（滚动 proc 已停）。
 | `include/hacks/test_scene.h` | 场景辅助接口 |
 | `src/Test/cases/ending/` | `MenuInfo_TestEnding`、Character Ending case（补 ending 全局状态、启动 `EventScr_CharacterEnding`、watchdog 写探针） |
 | `src/Test/fixtures/test-chapter.c` | test-only `ChapterEventInfo_Test`、单位和事件脚本 |
+| `src/Test/fixtures/SKILL.md` | **改这个 fixture 加测试单位的流程**（地形验证、名单落位、坑清单） |
 | `include/hacks/test_chapter.h` | test event / 单位 extern 声明 |
 | `include/constants/chapters.h` | test chapter id 与 `CHAPTER_COUNT` |
 | `gameinfo/chapterinfo/chapterinfo_data.c` | `ChapterInfoTable` 里的 test chapter 条目 |
