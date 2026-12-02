@@ -25,11 +25,13 @@
 static struct UnitInfo const UnitInfo_TestLevel_Blue[];
 static struct UnitInfo const UnitInfo_Test_Red[];
 static void TestLevelCap_SetupBattle(struct EventProc *proc);
+static void TestHpBar_SetupDummy(struct EventProc *proc);
 
 static EventScr const EventScr_TestBattle_Opening[] = {
 	EvtLoadUnits(UnitInfo_TestLevel_Blue)
 	EvtMoveWait
 	EvtFunc(TestLevelCap_SetupBattle)
+	EvtFunc(TestHpBar_SetupDummy)
 	EvtClearSkip
 	EvtEnd
 };
@@ -136,6 +138,25 @@ static struct UnitInfo const UnitInfo_Test_Red[] = {
 		.items = { IID_FLUX },
 		.ai = { 0 },
 	},
+	/* HP bar dummy: 130 HP on the field puts the battle gauge past the
+	 * 121..160 tier, so the bar shows purple cells (10 of them) over red and
+	 * the readout has to spell three digits.  Free plain at (10,7), three
+	 * tiles east and one south of Roy, so it is out of his melee range and
+	 * the level-cap case still auto-targets the 1 HP bandit.  The HP itself
+	 * is set by the turn-1 event: a class cap cannot reach 130 on its own. */
+	{
+		.pid = PID_CHAPTER2_MERCENARY,
+		.jid = JID_MERCENARY,
+		.autolevel = false,
+		.faction_id = FACTION_ID_RED,
+		.level = 1,
+		.x_load = 10,
+		.y_load = 7,
+		.x_move = 10,
+		.y_move = 7,
+		.items = { IID_IRONSWORD },
+		.ai = { 0 },
+	},
 	/* Triangle-attack dummy: the pivot of the pegasus ring, due east of the
 	 * starting area.  Autolevel gives it enough HP to survive a couple of
 	 * swings -- a triangle hit is always a 100%-crit -- and AI 0 keeps it
@@ -226,6 +247,28 @@ static void TestLevelCap_SetupBattle(struct EventProc *proc)
 	}
 
 	test_probe_set_flags(flags);
+}
+
+/* Give the mercenary more HP than any class cap allows, so the battle gauge
+ * runs into its fourth tier.  130 lands 10 points into 121..160: the bar is
+ * 10 purple cells over 30 red ones.  Its defence stays low enough that a
+ * couple of hits visibly drain the bar back into the red tier. */
+static void TestHpBar_SetupDummy(struct EventProc *proc)
+{
+	struct Unit *dummy = GetUnitByPid(PID_CHAPTER2_MERCENARY);
+
+	if (dummy == NULL)
+		return;
+
+	dummy->level = 10;
+	dummy->max_hp = 130;
+	dummy->hp = 130;
+	dummy->pow = 8;
+	dummy->skl = 8;
+	dummy->spd = 6;
+	dummy->def = 8;
+	dummy->res = 6;
+	dummy->lck = 0;
 }
 
 struct UnitInfo const UnitInfo_TestPrep_Blue[] = {
