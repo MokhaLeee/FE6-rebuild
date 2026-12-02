@@ -97,8 +97,8 @@ void NewEkrGauge(void)
     LZ77UnCompVram(Img_EkrGaugeChar1, OBJ_VRAM0 + VRAMOFF_OBJ_EKRGAUGE_SUBFIX);
     LZ77UnCompVram(Img_EkrGaugeChar2, OBJ_VRAM0 + VRAMOFF_OBJ_EKRGAUGE_ARROW);
 
-    CpuFastCopy(Pal_EkrGaugeChar + PAL_OFFSET(gBanimFactionPal[POS_L]), gPal + OBPAL_OFFSET(OBPAL_EFX_GAUGE_NUM_L), 0x10 * sizeof(u16));
-    CpuFastCopy(Pal_EkrGaugeChar + PAL_OFFSET(gBanimFactionPal[POS_R]), gPal + OBPAL_OFFSET(OBPAL_EFX_GAUGE_NUM_R), 0x10 * sizeof(u16));
+    CpuFastCopy(Pal_EkrGaugeChar, gPal + OBPAL_OFFSET(OBPAL_EFX_GAUGE_NUM_L), 0x10 * sizeof(u16));
+    CpuFastCopy(Pal_EkrGaugeChar, gPal + OBPAL_OFFSET(OBPAL_EFX_GAUGE_NUM_R), 0x10 * sizeof(u16));
 
     EnablePalSync();
 
@@ -133,7 +133,6 @@ void NewEkrGauge(void)
 
     PutIconObjImg(GetItemIcon(gpEkrBattleUnitLeft->weapon_before),  OAM2_CHR(VRAMOFF_OBJ_EKRGAUGE_ICON_L / 0x20));
     PutIconObjImg(GetItemIcon(gpEkrBattleUnitRight->weapon_before), OAM2_CHR(VRAMOFF_OBJ_EKRGAUGE_ICON_R / 0x20));
-    ApplyObPalette(Pal_SystemObjects, OBPAL_EFX_SYSTEM);
 }
 
 void EndEkrGauge(void)
@@ -269,7 +268,10 @@ enum {
 #define EKRGAUGE_ICON_OAM2_L (OAM2_CHR(0x1C0) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM_L))
 #define EKRGAUGE_ICON_OAM2_R (OAM2_CHR(0x1C0) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM_R))
 
-#define EKRGAUGE_WTA_OAM2 (OAM2_CHR(0x1CA))
+/* The WTA arrow shares OBJ 5/6 with the gauge readout: it draws from the
+ * same Char1 blob (tiles 10..13) and paints with indices 12 / 14 / 15 of
+ * that bank, so no separate OBJ palette slot is needed. */
+#define EKRGAUGE_WTA_OAM2 (OAM2_CHR(0x1CA) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM_L))
 #define EKRGAUGE_ITEM_OAM2_L (OAM2_CHR(0x1DC) | OAM2_PAL(OBPAL_EFX_ITEM_L))
 #define EKRGAUGE_ITEM_OAM2_R (OAM2_CHR(0x1DE) | OAM2_PAL(OBPAL_EFX_ITEM_R))
 

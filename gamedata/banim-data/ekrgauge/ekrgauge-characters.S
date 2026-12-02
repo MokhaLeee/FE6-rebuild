@@ -27,6 +27,3 @@ Img_EkrGaugeUnusedNum: @ 08113024
 .global Pal_EkrGaugeChar
 Pal_EkrGaugeChar: @ 081131A4
 	.incbin "contents/banim-data/ekrgauge/Img_EkrGaugeChar1.gbapal", 0, 0x20
-	.incbin "contents/banim-data/ekrgauge/Img_EkrGaugeChar1_Pal2.gbapal", 0, 0x20
-	.incbin "contents/banim-data/ekrgauge/Img_EkrGaugeChar1_Pal3.gbapal", 0, 0x20
-	.incbin "contents/banim-data/ekrgauge/Img_EkrGaugeChar1_Pal4.gbapal", 0, 0x20

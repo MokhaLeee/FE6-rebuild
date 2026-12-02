@@ -71,8 +71,6 @@ enum video_banim {
      * Some banks are time shared, so a few of the entries below are aliases of
      * their neighbour on purpose; do not "fix" the duplicated numbers without
      * reading docs/banim-palettes.md first. */
-    OBPAL_EFX_SYSTEM = 0,       /* only reader: the WTA arrow OAM
-                                 * (EKRGAUGE_WTA_OAM2), art loaded by NewEkrGauge() */
     OBPAL_EFX_LVUP = 1,         /* level up OAM (Pal_LvupApfx); the stat gain
                                  * labels also use 1 as their first colour bank */
     OBPAL_EFX_SPELL_OBJ = 2,    /* spell foreground / promotion / manakete OAM */
@@ -82,8 +80,9 @@ enum video_banim {
     OBPAL_EFX_FACE = 3,         /* fight event face: shares the terrain L bank */
     OBPAL_EFX_TERRAIN_R = 4,    /* terrain fx drawn as OAM, right */
     OBPAL_EFX_GAUGE_NUM_L = 5,  /* left gauge readout (Pal_EkrGaugeChar):
-                                 * HP digits, the three HIT / DMG / CRT rows
-                                 * and the two side boxes */
+                                 * HP digits, the three HIT / DMG / CRT rows,
+                                 * the two side boxes and the WTA arrow, which
+                                 * borrows indices 12 / 14 / 15 of this bank */
     OBPAL_EFX_GAUGE_NUM_R = 6,  /* right gauge readout */
 
     OBPAL_EFX_UNIT_L = 7,       /* left unit body */
