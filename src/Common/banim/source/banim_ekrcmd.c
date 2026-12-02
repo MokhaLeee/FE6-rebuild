@@ -208,6 +208,102 @@ static void efx_hp_lut_advance(int pos, u16 *off, int delta, int cap)
 	gEfxHpLut[ANIM_REF_OFFSET(*off, pos)] = new_hp;
 }
 
+/*
+ * One round's resource changes for one side, split into the two stages the
+ * banim gauge bars play: the cost paid before the hit and the hit's own
+ * change.  HP and MP each get their own pair, so the HP bar and the MP bar
+ * can consume the same step without re-deriving the battle hit.
+ *
+ * A stage only exists when its `has_*` flag is set, so a miss and a plain
+ * attacker hit stay distinguishable from a zero change.
+ *
+ * The side is resolved from BATTLE_HIT_INFO_ACTORB and gBanimPosIsTarget,
+ * exactly like the rest of ParseBattleHitToBanimCmd().
+ */
+struct EfxGaugeStep {
+	i16 hp_cost;	/* HP paid before the hit (<= 0) */
+	i16 hp_hit;	/* net HP change of the hit itself */
+	i16 mp_cost;	/* MP paid before the hit (<= 0) */
+	i16 mp_hit;	/* net MP change of the hit itself */
+	bool has_hp_cost;
+	bool has_hp_hit;
+	bool has_mp_cost;
+	bool has_mp_hit;
+};
+
+static void EfxGaugeStep_Get(int round, int pos, struct EfxGaugeStep *step)
+{
+	struct BattleHit *hit;
+	int is_target, attacker_pos, defender_pos;
+
+	step->hp_cost = 0;
+	step->hp_hit = 0;
+	step->mp_cost = 0;
+	step->mp_hit = 0;
+	step->has_hp_cost = false;
+	step->has_hp_hit = false;
+	step->has_mp_cost = false;
+	step->has_mp_hit = false;
+
+	if (round < 0 || round >= BATTLE_HIT_MAX)
+		return;
+
+	hit = &gBattleHits[round];
+	is_target = !!(hit->info & BATTLE_HIT_INFO_ACTORB);
+
+	if (gBanimPosIsTarget[POS_L] == is_target) {
+		attacker_pos = POS_L;
+		defender_pos = POS_R;
+	} else {
+		attacker_pos = POS_R;
+		defender_pos = POS_L;
+	}
+
+	if (pos == attacker_pos) {
+		if (hit->hp_cost > 0) {
+			step->hp_cost = -hit->hp_cost;
+			step->has_hp_cost = true;
+		}
+
+		/*
+		 * Gaiden magic pays MP even when the hit misses, so the cost
+		 * stage is not gated on BATTLE_HIT_ATTR_MISS.
+		 */
+		if (hit->mp_cost > 0) {
+			step->mp_cost = -hit->mp_cost;
+			step->has_mp_cost = true;
+		}
+
+		if (!(hit->attributes & BATTLE_HIT_ATTR_MISS)) {
+			if (hit->attributes & BATTLE_HIT_ATTR_DEVIL) {
+				step->hp_hit = -hit->damage;
+				step->has_hp_hit = true;
+			} else if (hit->attributes & BATTLE_HIT_ATTR_HPSTEAL) {
+				step->hp_hit = hit->damage;
+				step->has_hp_hit = true;
+			}
+		}
+
+		/* MpSiphon pays the attacker on a landed hit. */
+		if (hit->mp_recover > 0) {
+			step->mp_hit = hit->mp_recover;
+			step->has_mp_hit = true;
+		}
+	} else if (pos == defender_pos) {
+		if (!(hit->attributes & BATTLE_HIT_ATTR_MISS) &&
+		    !(hit->attributes & BATTLE_HIT_ATTR_DEVIL)) {
+			step->hp_hit = -hit->damage;
+			step->has_hp_hit = true;
+		}
+
+		/* ManaBurn drains the defender on a landed hit. */
+		if (hit->target_mp_cost > 0) {
+			step->mp_hit = -hit->target_mp_cost;
+			step->has_mp_hit = true;
+		}
+	}
+}
+
 void ParseBattleHitToBanimCmd(void)
 {
 	u16 hp_off[2];
@@ -330,40 +426,40 @@ void ParseBattleHitToBanimCmd(void)
 			anim_round[defender_pos] = RoundTypes_TargetHitted[distance[defender_pos]];
 		}
 
+		if ((hit->attributes & BATTLE_HIT_ATTR_MISS) == 0) {
+			if (hit->attributes & BATTLE_HIT_ATTR_DEVIL)
+				anim_round[attacker_pos] |= ANIM_ROUND_DEVIL;
+			else if (!(hit->attributes & BATTLE_HIT_ATTR_HPSTEAL) &&
+				 (hit->attributes & BATTLE_HIT_ATTR_POISON))
+				anim_round[defender_pos] |= ANIM_ROUND_POISON;
+		}
+
 		/*
 		 * HP cost: the attacker's bar drops by the cost before the hit's
 		 * own HP bar, so C07Handler_HpCost() can play EfxHpCost() and the
 		 * damage bar then continues from the paid value.
+		 *
+		 * The stages stay in the order the lut builder always used: cost,
+		 * defender, then the attacker's own hit (devil self-damage or the
+		 * HP steal heal).
 		 */
-		if (gBattleHits[round].hp_cost > 0) {
-			i16 new_hp;
-			u16 *off = &hp_off[attacker_pos];
-			int hp_cost = gBattleHits[round].hp_cost;
+		{
+			struct EfxGaugeStep step;
 
-			new_hp = GetEfxHp(ANIM_REF_OFFSET(*off, attacker_pos)) - hp_cost;
+			EfxGaugeStep_Get(round, attacker_pos, &step);
+			if (step.has_hp_cost)
+				efx_hp_lut_advance(attacker_pos, &hp_off[attacker_pos], step.hp_cost, -1);
 
-			if (new_hp < 0)
-				new_hp = 0;
+			EfxGaugeStep_Get(round, defender_pos, &step);
+			if (step.has_hp_hit)
+				efx_hp_lut_advance(defender_pos, &hp_off[defender_pos], step.hp_hit, -1);
 
-			(*off)++;
-			gEfxHpLut[ANIM_REF_OFFSET(*off, attacker_pos)] = new_hp;
-		}
+			EfxGaugeStep_Get(round, attacker_pos, &step);
+			if (step.has_hp_hit) {
+				int cap = (hit->attributes & BATTLE_HIT_ATTR_HPSTEAL)
+					  ? gBanimMaxHP[attacker_pos] : -1;
 
-		if ((hit->attributes & BATTLE_HIT_ATTR_MISS) == 0) {
-			if (hit->attributes & BATTLE_HIT_ATTR_DEVIL) {
-				efx_hp_lut_advance(attacker_pos, &hp_off[attacker_pos], -hit->damage, -1);
-				anim_round[attacker_pos] |= ANIM_ROUND_DEVIL;
-				continue;
-			}
-
-			if (hit->attributes & BATTLE_HIT_ATTR_HPSTEAL) {
-				efx_hp_lut_advance(defender_pos, &hp_off[defender_pos], -hit->damage, -1);
-				efx_hp_lut_advance(attacker_pos, &hp_off[attacker_pos], hit->damage, gBanimMaxHP[attacker_pos]);
-			} else {
-				efx_hp_lut_advance(defender_pos, &hp_off[defender_pos], -hit->damage, -1);
-
-				if (hit->attributes & BATTLE_HIT_ATTR_POISON)
-					anim_round[defender_pos] |= ANIM_ROUND_POISON;
+				efx_hp_lut_advance(attacker_pos, &hp_off[attacker_pos], step.hp_hit, cap);
 			}
 		}
 	}
