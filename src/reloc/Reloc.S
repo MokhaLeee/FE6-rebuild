@@ -82,3 +82,6 @@ gpGaidenPinfoConfigList: .word gGaidenPinfoConfigList
 
 .global gpGaidenWeaponCostList
 gpGaidenWeaponCostList: .word gGaidenWeaponCostList
+
+.global gpBattleBGDataTable
+gpBattleBGDataTable: .word gBattleBGDataTable

@@ -91,6 +91,11 @@ tools/agbcc
 *.map.bin
 *.pal.bin
 
+# GRIT generated, 64-colour variant (banim battle backgrounds)
+*.p64img.bin
+*.p64map.bin
+*.p64pal.bin
+
 # =========================
 # Dump Scripts Output
 # =========================

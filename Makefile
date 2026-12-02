@@ -185,12 +185,23 @@ GBAGFX := tools/gbagfx/gbagfx$(EXE)
 	@echo "[GEN]	$@"
 	@$(GRIT) $< -gB 4 -gzl -m -mLf -mR4 -mzl -pn 16 -ftb -fh! -o $@
 
+# 64-colour variant: 4 banks of 16, chosen per tile by the map's palette bits.
+# -pn must match the PNG's colour count or grit trims the palette without
+# rewriting the map.  pal is 128 B here (4 banks), not 32 B.
+%.p64img.bin %.p64map.bin %.p64pal.bin &: %.png
+	@echo "[GEN]	$@"
+	@$(GRIT) $< -gB 4 -gzl -m -mLf -mR4 -mzl -pn 64 -ftb -fh! -o $*.img.bin
+	@mv $*.img.bin $*.p64img.bin
+	@mv $*.map.bin $*.p64map.bin
+	@mv $*.pal.bin $*.p64pal.bin
+
 CONTENTS_DIR := contents
 
 PNG_FILES := $(shell find $(SRC_DIRS) $(CONTENTS_DIR) -type f -name '*.png')
 CLEAN_FILES2 += $(PNG_FILES:%.png=%.4bpp) $(PNG_FILES:%.png=%.4bpp.lz) $(PNG_FILES:%.png=%.4bpp.lz.o)
 CLEAN_FILES2 += $(PNG_FILES:%.png=%.gbapal) $(PNG_FILES:%.png=%.gbapal.lz)
 CLEAN_FILES2 += $(PNG_FILES:%.png=%.img.bin) $(PNG_FILES:%.png=%.map.bin) $(PNG_FILES:%.png=%.pal.bin)
+CLEAN_FILES2 += $(PNG_FILES:%.png=%.p64img.bin) $(PNG_FILES:%.png=%.p64map.bin) $(PNG_FILES:%.png=%.p64pal.bin)
 
 TSA_FILES := $(shell find $(SRC_DIRS) $(CONTENTS_DIR) -type f -name '*.tsa')
 CLEAN_FILES2 += $(TSA_FILES:%.tsa=%.tsa.lz)
