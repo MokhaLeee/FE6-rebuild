@@ -13,6 +13,9 @@ EWRAM_OVERLAY(banim) struct ProcEkrGauge *gpProcEkrGauge = NULL;
 EWRAM_DATA i16 gEkrGaugeHp[2];
 EWRAM_DATA i16 gBanimMaxHP[2];
 EWRAM_DATA i16 gEkrGaugeHpBak[2];
+EWRAM_DATA i16 gEkrGaugeMp[2];
+EWRAM_DATA i16 gBanimMaxMP[2];
+EWRAM_DATA i16 gEkrGaugeMpBak[2];
 EWRAM_DATA i16 gEkrGaugeHit[2];
 EWRAM_DATA i16 gEkrGaugeDmg[2];
 EWRAM_DATA i16 gEkrGaugeCrt[2];
@@ -20,6 +23,7 @@ EWRAM_DATA i16 gEkrGaugeCrt[2];
 EWRAM_OVERLAY(banim) u16 Buf_EkrGaugeNumImg[0x200];
 EWRAM_OVERLAY(banim) u16 gEkrGaugeHpNumImgBuf[0x80];
 EWRAM_OVERLAY(banim) u8 gEkrGaugeBuf[0x400];
+EWRAM_OVERLAY(banim) u8 gEkrGaugeMpBuf[0x140 * 2];
 EWRAM_OVERLAY(banim) u16 gEkrGaugeDecoder[18];
 
 /*
@@ -81,6 +85,46 @@ enum {
  * bottom border of the bar, so the seam must stay inside 2..5 to not poke out. */
 #define EKRGAUGE_HP_SEAM_TOP 2
 #define EKRGAUGE_HP_SEAM_BOTTOM 5
+
+/*
+ * The MP bar is the same one row of cells as the HP bar, painted from the
+ * reserved BLUE tile of Img_EkrGaugeHpBar.  The class caps top out at 30 (a
+ * character modifier can add 3), so at most EKRGAUGE_MP_BAR_LEN cells are
+ * needed and one colour covers the whole range.  UNIT_MP_MAX (99) is only a
+ * safety clamp; a cap above 40 would need a tier scheme like the HP bar.
+ */
+#define EKRGAUGE_MP_BAR_LEN 40
+
+/*
+ * Layout of gEkrGaugeMpBuf: one 0x140-byte tile data block per side.  The
+ * sprite is 80 px wide in three pieces (32 + 32 + 16), so a block is ten
+ * tiles and the right hand bar biases its chr field by one block.
+ */
+enum {
+	EKRGAUGE_MP_BUF_L = 0x000,
+	EKRGAUGE_MP_BUF_R = 0x140,
+	EKRGAUGE_MP_BUF_SIZE = 0x140,
+};
+
+#define EKRGAUGE_MP_CHR_L 0x00
+#define EKRGAUGE_MP_CHR_R (EKRGAUGE_MP_BUF_R / 0x20)
+
+/* OBJ VRAM 0x3500..0x3780, right after the two 4-tile HP number blocks. */
+#define EKRGAUGE_MP_FILL_VRAM 0x3500
+
+/*
+ * MP bar palette (OBPAL_EFX_MPBAR).  The BLUE / EMPTY / END tiles of
+ * Img_EkrGaugeHpBar only paint indices 1 / 3 / 4 / 6 / 11 / 12; 11 and 12
+ * carry the fill colour, so the bar reads as the manim MP gauge: a blue
+ * front with a cyan shine.  The HP bar flash and colour change own the
+ * HPBAR_FILL banks, and an MP bar in its own bank stays clear of them.
+ */
+static const u16 sEkrGaugeMpPal[16] = {
+	0x5355, 0x77BD, 0x0000, 0x3DEF,
+	0x18C6, 0x0000, 0x2529, 0x0000,
+	0x0000, 0x0000, 0x0000, 0x7E40,
+	0x7FE0, 0x0000, 0x0000, 0x7FFF,
+};
 
 /* Tile of Img_EkrGaugeHpBar that paints one tier. */
 static const u8 ekrgauge_hp_tiles[4] = {
@@ -169,6 +213,45 @@ void EkrGauge_BuildFillTiles(u8 *dst, int hp, int max_hp)
 }
 
 /*
+ * Build the cell data of one MP bar.  Unlike the HP bar there is no tier: one
+ * cell is one MP and the bar never needs more than EKRGAUGE_MP_BAR_LEN cells,
+ * so the filled part is a single colour and the rest is the grey socket.  A
+ * short bar gets the same closing cell as a short HP bar.
+ */
+static void EkrGauge_BuildMpFillTiles(u8 *dst, int mp, int max_mp)
+{
+	const u8 *atlas = (const u8 *)Img_EkrGaugeHpBar;
+	const u8 *fg = atlas + EKRGAUGE_HP_TILE_BLUE * 0x20;
+	const u8 *bg = atlas + EKRGAUGE_HP_TILE_EMPTY * 0x20;
+	const u8 *end = atlas + EKRGAUGE_HP_TILE_END * 0x20;
+	int fill, width, c, y;
+
+	if (mp < 0)
+		mp = 0;
+
+	width = max_mp < EKRGAUGE_MP_BAR_LEN ? max_mp : EKRGAUGE_MP_BAR_LEN;
+	if (width < 0)
+		width = 0;
+
+	fill = mp < width ? mp : width;
+
+	CpuFastFill(0, dst, EKRGAUGE_MP_BUF_SIZE);
+
+	for (c = 0; c < width; c++) {
+		const u8 *src = c < fill ? fg : bg;
+
+		for (y = 0; y < 8; y++)
+			dst[(c >> 2) * 0x20 + y * 4 + (c & 3)] = src[y * 4];
+	}
+
+	/* Same closing cell as the HP bar: a divider, then transparent. */
+	if (width < EKRGAUGE_MP_BAR_LEN) {
+		for (y = 0; y < 8; y++)
+			dst[(width >> 2) * 0x20 + y * 4 + (width & 3)] = end[y * 4];
+	}
+}
+
+/*
  * Split one side's HP into the four glyphs the number sprite shows: hundreds,
  * tens, ones and a blank tail.  Leading zeroes turn into the blank glyph, and a
  * value that would need a fourth digit falls back to "??".
@@ -246,8 +329,15 @@ void NewEkrGauge(void)
     CpuCopy16(Pal_EkrGaugeHpBar1 + PAL_OFFSET(gBanimFactionPal[POS_L]), gPal + OBPAL_OFFSET(OBPAL_EFX_HPBAR_FILL_L), 0x10 * sizeof(u16));
     CpuCopy16(Pal_EkrGaugeHpBar1 + PAL_OFFSET(gBanimFactionPal[POS_R]), gPal + OBPAL_OFFSET(OBPAL_EFX_HPBAR_FILL_R), 0x10 * sizeof(u16));
 
+    /* The MP bar keeps its own bank: the HP bar flash / colour change own the
+     * two HPBAR_FILL banks and must not repaint the MP bar. */
+    CpuCopy16(sEkrGaugeMpPal, gPal + OBPAL_OFFSET(OBPAL_EFX_MPBAR), 0x10 * sizeof(u16));
+
     gEkrGaugeHpBak[0] = -1;
     gEkrGaugeHpBak[1] = -1;
+
+    gEkrGaugeMpBak[0] = -1;
+    gEkrGaugeMpBak[1] = -1;
 
     LZ77UnCompVram(Img_EkrGaugeChar1, OBJ_VRAM0 + VRAMOFF_OBJ_EKRGAUGE_SUBFIX);
     LZ77UnCompVram(Img_EkrGaugeChar2, OBJ_VRAM0 + VRAMOFF_OBJ_EKRGAUGE_ARROW);
@@ -452,7 +542,10 @@ static void EkrGauge_PutHitSprite(struct ProcEkrGauge *proc, struct Anim *sprite
 
 /*
  * Draw one HP bar.  The cell data is rebuilt by EkrGauge_BuildFillTiles() when
- * HP or max HP changes; here we only emit the sprite.
+ * HP or max HP changes; here we only emit the sprite.  y + 0x8E is the row the
+ * vanilla gauge used for the overflow panel, which is the upper row of the
+ * HP / MP pair; the MP bar sits on y + 0x95, the row the vanilla main bar
+ * dropped to when that overflow panel was shown.
  */
 static void EkrGauge_PutHpBar(struct ProcEkrGauge *proc, struct Anim *sprite,
 			      int x, int y, bool hidden, u16 oam2_base)
@@ -460,8 +553,27 @@ static void EkrGauge_PutHpBar(struct ProcEkrGauge *proc, struct Anim *sprite,
 	sprite->oam2 = oam2_base | proc->oam2_layer;
 	sprite->oam01 = 0;
 	sprite->xPosition = x;
-	sprite->yPosition = y + 0x91;
+	sprite->yPosition = y + 0x8E;
 	sprite->sprData = AnimSprite_EkrGauge_1;
+	sprite->flags2 = 0;
+
+	if (!hidden)
+		BasPutOam(sprite);
+}
+
+/*
+ * Draw one MP bar.  Same sprite shape as the HP bar, on the lower row of the
+ * pair (y + 0x95); the cell data is rebuilt by EkrGauge_BuildMpFillTiles()
+ * when MP changes.
+ */
+static void EkrGauge_PutMpBar(struct ProcEkrGauge *proc, struct Anim *sprite,
+			      int x, int y, bool hidden, u16 oam2_base)
+{
+	sprite->oam2 = oam2_base | proc->oam2_layer;
+	sprite->oam01 = 0;
+	sprite->xPosition = x;
+	sprite->yPosition = y + 0x95;
+	sprite->sprData = AnimSprite_EkrGauge_13;
 	sprite->flags2 = 0;
 
 	if (!hidden)
@@ -542,11 +654,13 @@ void EkrGauge_Loop(struct ProcEkrGauge *proc)
 	struct Anim sprite;
 	u16 hp_digits[8];
 	i16 hp_l, max_hp_l, hp_r, max_hp_r;
+	i16 mp_l, max_mp_l, mp_r, max_mp_r;
 	i32 wta_frame;
 	i32 bg_row, tm_top, rows, tsa_off;
 	i32 left_col, right_col;
 	i32 x, y;
 	bool hp_changed = FALSE;
+	bool mp_changed = FALSE;
 
 	wta_frame = DivRem(GetGameTime() / 8, 3);
 
@@ -623,10 +737,29 @@ void EkrGauge_Loop(struct ProcEkrGauge *proc)
 	gEkrGaugeHpBak[POS_L] = gEkrGaugeHp[POS_L];
 	gEkrGaugeHpBak[POS_R] = gEkrGaugeHp[POS_R];
 
+	/*
+	 * The MP bar follows the HP bar's cache rule: the cell data is a
+	 * function of (mp, max_mp), so a writer that only raises gBanimMaxMP
+	 * has to poison gEkrGaugeMpBak the same way.
+	 */
+	if (gEkrGaugeMpBak[POS_L] != gEkrGaugeMp[POS_L])
+		mp_changed = TRUE;
+
+	if (gEkrGaugeMpBak[POS_R] != gEkrGaugeMp[POS_R])
+		mp_changed = TRUE;
+
+	gEkrGaugeMpBak[POS_L] = gEkrGaugeMp[POS_L];
+	gEkrGaugeMpBak[POS_R] = gEkrGaugeMp[POS_R];
+
 	hp_l = gEkrGaugeHp[POS_L];
 	max_hp_l = gBanimMaxHP[POS_L];
 	hp_r = gEkrGaugeHp[POS_R];
 	max_hp_r = gBanimMaxHP[POS_R];
+
+	mp_l = gEkrGaugeMp[POS_L];
+	max_mp_l = gBanimMaxMP[POS_L];
+	mp_r = gEkrGaugeMp[POS_R];
+	max_mp_r = gBanimMaxMP[POS_R];
 
 	switch (gEkrDistanceType) {
 	case EKR_DISTANCE_MONOCOMBAT:
@@ -685,11 +818,31 @@ void EkrGauge_Loop(struct ProcEkrGauge *proc)
 				 2 * EKRGAUGE_BUF_SIZE);
 	}
 
+	if (mp_changed) {
+		EkrGauge_BuildMpFillTiles(gEkrGaugeMpBuf + EKRGAUGE_MP_BUF_L, mp_l, max_mp_l);
+		EkrGauge_BuildMpFillTiles(gEkrGaugeMpBuf + EKRGAUGE_MP_BUF_R, mp_r, max_mp_r);
+
+		RegisterDataMove(gEkrGaugeMpBuf, OBJ_VRAM0 + EKRGAUGE_MP_FILL_VRAM,
+				 2 * EKRGAUGE_MP_BUF_SIZE);
+	}
+
 	EkrGauge_PutHpBar(proc, &sprite, x + 0x1D, y, proc->hide_left != 0,
 			  OAM2_PAL(OBPAL_EFX_HPBAR_FILL_L) | EKRGAUGE_BAR_CHR_L);
 
 	EkrGauge_PutHpBar(proc, &sprite, x + 0x95, y, proc->hide_right != 0,
 			  OAM2_PAL(OBPAL_EFX_HPBAR_FILL_R) | EKRGAUGE_BAR_CHR_R);
+
+	/*
+	 * Only a class with an MP pool gets the bar; the row above the HP bar
+	 * then stays empty, so a unit without MP keeps the old layout.
+	 */
+	if (max_mp_l > 0)
+		EkrGauge_PutMpBar(proc, &sprite, x + 0x1D, y, proc->hide_left != 0,
+				  OAM2_PAL(OBPAL_EFX_MPBAR) | EKRGAUGE_MP_CHR_L);
+
+	if (max_mp_r > 0)
+		EkrGauge_PutMpBar(proc, &sprite, x + 0x95, y, proc->hide_right != 0,
+				  OAM2_PAL(OBPAL_EFX_MPBAR) | EKRGAUGE_MP_CHR_R);
 
 	if (proc->hide_left == 0)
 		EkrGauge_PutFrame(proc, &sprite, x, y, TRUE);

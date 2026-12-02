@@ -256,7 +256,8 @@ static void EkrGauge_PutHpBar(struct ProcEkrGauge *proc, struct Anim *sprite,
 			      int x, int y, bool hidden, u16 oam2_base)
 ```
 
-- y 固定 `+0x91`（原来 ≤40 上限单条的位置），不再有 over 行的 `+0x8E`；
+- HP 条 y 固定 `+0x8E`（原版 over 行的位置），MP 条在 `+0x95`（原版主条
+  带 over 时下移到的位置），两条上下排成一对、内容间隔 1px；
 - `oam2_base` 里带调色板槽（左 11 / 右 12）和 chr 偏移（右侧 +0x10）。
   `BasPutOam()` 会把 OAM2 的 chr 位**加到** sprite 数据自带的 chr（0x180）上，
   所以右侧只要加一个 block 的偏移。
@@ -271,8 +272,8 @@ static void EkrGauge_PutHpBar(struct ProcEkrGauge *proc, struct Anim *sprite,
 | 每侧 OAM | 2 个 `AnimSprite_EkrGauge_1` | 1 个 |
 
 腾出来的 `0x3400..0x3800` 后来一半给了 HP 数字（`0x3400` / `0x3480`，§3.6），
-剩下 `0x3500..0x3800`（24 个 tile）留给以后的 MP 条，`docs/banim-palettes.md`
-§6 里记的方案可以直接用这块。
+剩下 `0x3500..0x3780`（20 个 tile）已经给 MP 条绘制层用掉（每侧 10 tile），
+`0x3780..0x3800` 预留给两位 MP 数字。
 
 ### 3.5 调色板
 
@@ -410,12 +411,17 @@ gEkrGaugeHpBak[1] = -1;        /* 强制下一帧重建 */
 
 `NewEkrGauge()` 里两个 `gEkrGaugeHpBak` 也是置 -1，等价于"初始化后第一帧重建"。
 
+MP 条沿用同一套缓存规则，`gEkrGaugeMpBak` 同样在 `NewEkrGauge()` 里置 -1；
+以后任何在显示期间改 `gBanimMaxMP` 的代码都要投毒 `gEkrGaugeMpBak`。
+
 ---
 
 ## 6. 未做与后续
 
-1. **MP 条**：用 `0x3500..0x3800` 的空闲 VRAM + `docs/banim-palettes.md` §6 的
-   槽位结论（OBJ 6 / 8 / 10 空闲）。
+1. **MP 条**：绘制层已做，用 `0x3500..0x3780` 的空闲 VRAM + OBJ 6
+   （`OBPAL_EFX_MPBAR`），见 `docs/banim-palettes.md` §6。还剩两块没做：
+   `gEkrGaugeMp` 目前只在 `_SetupBanim()` 里取一次战斗结束值、条是静止的；
+   两位 MP 数字（`0x3780..0x3800`）也还没画。
 2. `max_hp` 的上限（`UNIT_HP_CAP` / 职业上限）没有动，这次只改 banim 的绘制。
 3. 测试用的 125 HP 靶子在 `src/Test/fixtures/test-chapter.c`（红方佣兵，`(10,7)`），
    进 Test Chapter 打它能同时看到紫色层（5 格）和三位数字。

@@ -84,3 +84,16 @@ AnimSprite_EkrGauge_11:  @ 0x5CB6E8
 AnimSprite_EkrGauge_12:  @ 0x5CB700
     ANIM_SPRITE ATTR0_TALL, ATTR1_SIZE_8, 0x0003, 0, 1
     ANIM_SPRITE_END
+
+.align 2,0
+/*
+ * MP bar, 80px wide in three pieces: 32 + 32 + 16.  The cell data lives at
+ * OBJ VRAM 0x3500 (chr 0x1A8), so the left bar uses it as is and the right
+ * bar adds the 0x140 byte block offset (0x0A tiles) through its OAM2 base.
+ */
+.global AnimSprite_EkrGauge_13
+AnimSprite_EkrGauge_13:
+    ANIM_SPRITE ATTR0_WIDE, ATTR1_SIZE_16, 0x01A8, 0, 0
+    ANIM_SPRITE ATTR0_WIDE, ATTR1_SIZE_16, 0x01AC, 32, 0
+    ANIM_SPRITE ATTR0_WIDE, ATTR1_SIZE_8,  0x01B0, 64, 0
+    ANIM_SPRITE_END

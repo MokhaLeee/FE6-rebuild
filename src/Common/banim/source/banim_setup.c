@@ -222,10 +222,21 @@ bool _SetupBanim(void)
 	if (valid_l) {
 		gEkrGaugeHp[POS_L] = bu1->previous_hp;
 		gBanimMaxHP[POS_L] = unit_bu1->max_hp;
+
+		/*
+		 * Draw-only MP bar for now: the pool shown is the battle result
+		 * (the per-hit MP lut and the C07 animation come later), so the
+		 * bar is still and never moves during the exchange.
+		 */
+		gEkrGaugeMp[POS_L] = bu1->unit.mp;
+		gBanimMaxMP[POS_L] = GetUnitMaxStatusMp(unit_bu1);
 	}
 	if (valid_r) {
 		gEkrGaugeHp[POS_R] = bu2->previous_hp;
 		gBanimMaxHP[POS_R] = unit_bu2->max_hp;
+
+		gEkrGaugeMp[POS_R] = bu2->unit.mp;
+		gBanimMaxMP[POS_R] = GetUnitMaxStatusMp(unit_bu2);
 	}
 
 	ParseBattleHitToBanimCmd();

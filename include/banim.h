@@ -87,8 +87,12 @@ enum video_banim {
                                  * dropped on purpose, so L and R no longer
                                  * need separate banks. */
 
-    /* OBJ 6: free.  It used to be the right hand gauge readout, merged into
-     * OBPAL_EFX_GAUGE_NUM; see docs/banim-palettes.md. */
+    OBPAL_EFX_MPBAR = 6,        /* MP bar fill.  It used to be the right hand
+                                 * gauge readout, merged into
+                                 * OBPAL_EFX_GAUGE_NUM; the MP bar takes it over
+                                 * because a dedicated bank keeps the HP bar
+                                 * flash / colour change off the MP bar.
+                                 * Both sides read this one bank. */
 
     OBPAL_EFX_UNIT_L = 7,       /* left unit body */
     OBPAL_EFX_SPARE_L = 8,      /* free: no asset reads it, see SPARE_R */
@@ -356,6 +360,9 @@ extern i16 gBanimWtaBonus[2];
 extern i16 gEkrGaugeHp[2];
 extern i16 gBanimMaxHP[2];
 extern i16 gEkrGaugeHpBak[2];
+extern i16 gEkrGaugeMp[2];
+extern i16 gBanimMaxMP[2];
+extern i16 gEkrGaugeMpBak[2];
 extern i16 gEkrGaugeHit[2];
 extern i16 gEkrGaugeDmg[2];
 extern i16 gEkrGaugeCrt[2];
@@ -2272,6 +2279,7 @@ extern CONST_DATA u16 AnimSprite_EkrGauge_9[];
 extern CONST_DATA u16 AnimSprite_EkrGauge_10[];
 extern CONST_DATA u16 AnimSprite_EkrGauge_11[];
 extern CONST_DATA u16 AnimSprite_EkrGauge_12[];
+extern CONST_DATA u16 AnimSprite_EkrGauge_13[];
 extern CONST_DATA struct ProcScr ProcScr_EkrDispUP[];
 extern CONST_DATA struct ProcScr ProcScr_EfxHpBar[];
 extern CONST_DATA struct ProcScr ProcScr_EfxHpBarResire[];
