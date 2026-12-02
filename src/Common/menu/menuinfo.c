@@ -12,10 +12,9 @@
 #include "skill-sys.h"
 
 // we use this to denote when the function signature doesn't quite fit the pointer type in the relevant info struct
-#define MISMATCHED_SIGNATURE(func) ((void const *) (func))
+#define MISMATCHED_SIGNATURE(func) ((void const *)(func))
 
-struct MenuEntInfo CONST_DATA MenuEntInfo_TutorialInterruptMenu[] =
-{
+struct MenuEntInfo CONST_DATA MenuEntInfo_TutorialInterruptMenu[] = {
 	{
 		.label = JTEXT("　チュートリアルを続ける"),
 		.available = MenuEntryEnabled,
@@ -31,8 +30,7 @@ struct MenuEntInfo CONST_DATA MenuEntInfo_TutorialInterruptMenu[] =
 	{ 0 }, // end
 };
 
-struct MenuEntInfo CONST_DATA MenuEntInfo_RepairItem[] =
-{
+struct MenuEntInfo CONST_DATA MenuEntInfo_RepairItem[] = {
 	{
 		.label = "",
 		.available = RepairItemMenu_Entry_Available,
@@ -81,8 +79,7 @@ struct MenuEntInfo CONST_DATA MenuEntInfo_RepairItem[] =
 	{ 0 }, // end
 };
 
-struct MenuEntInfo CONST_DATA MenuEntInfo_StealItem[] =
-{
+struct MenuEntInfo CONST_DATA MenuEntInfo_StealItem[] = {
 	{
 		.label = "",
 		.available = StealItemMenu_Entry_Available,
@@ -121,8 +118,7 @@ struct MenuEntInfo CONST_DATA MenuEntInfo_StealItem[] =
 	{ 0 }, // end
 };
 
-struct MenuEntInfo CONST_DATA MenuEntInfo_DiscardItem[] =
-{
+struct MenuEntInfo CONST_DATA MenuEntInfo_DiscardItem[] = {
 	{
 		.label = "",
 		.available = MenuEntryEnabled,
@@ -180,8 +176,7 @@ struct MenuEntInfo CONST_DATA MenuEntInfo_DiscardItem[] =
 	{ 0 }, // end
 };
 
-struct MenuEntInfo CONST_DATA MenuEntInfo_UnitAttackMethodPrompt[] =
-{
+struct MenuEntInfo CONST_DATA MenuEntInfo_UnitAttackMethodPrompt[] = {
 	{
 		.label = JTEXT("　アーチ攻撃"),
 		.msg_help = MSG_650,
@@ -199,8 +194,7 @@ struct MenuEntInfo CONST_DATA MenuEntInfo_UnitAttackMethodPrompt[] =
 	{ 0 }, // end
 };
 
-struct MenuEntInfo CONST_DATA MenuEntInfo_UnitItemDiscardPrompt[] =
-{
+struct MenuEntInfo CONST_DATA MenuEntInfo_UnitItemDiscardPrompt[] = {
 	{
 		.label = JTEXT("はい"),
 		.available = MenuEntryEnabled,
@@ -216,8 +210,7 @@ struct MenuEntInfo CONST_DATA MenuEntInfo_UnitItemDiscardPrompt[] =
 	{ 0 }, // end
 };
 
-struct MenuEntInfo CONST_DATA MenuEntInfo_UnitItemAction[] =
-{
+struct MenuEntInfo CONST_DATA MenuEntInfo_UnitItemAction[] = {
 	{
 		.label = TEXT("使う", "Use"),
 		.msg_help = MSG_652,
@@ -252,8 +245,7 @@ struct MenuEntInfo CONST_DATA MenuEntInfo_UnitItemAction[] =
 	{ 0 }, // end
 };
 
-struct MenuEntInfo CONST_DATA MenuEntInfo_UnitStaffItem[] =
-{
+struct MenuEntInfo CONST_DATA MenuEntInfo_UnitStaffItem[] = {
 	{
 		.label = "",
 		.available = UnitStaffItemMenu_Entry_Available,
@@ -302,8 +294,7 @@ struct MenuEntInfo CONST_DATA MenuEntInfo_UnitStaffItem[] =
 	{ 0 }, // end
 };
 
-struct MenuEntInfo CONST_DATA MenuEntInfo_UnitItem[] =
-{
+struct MenuEntInfo CONST_DATA MenuEntInfo_UnitItem[] = {
 	{
 		.label = "",
 		.available = UnitItemMenu_Entry_Available,
@@ -352,8 +343,7 @@ struct MenuEntInfo CONST_DATA MenuEntInfo_UnitItem[] =
 	{ 0 }, // end
 };
 
-struct MenuEntInfo CONST_DATA MenuEntInfo_UnitAttackBallista[] =
-{
+struct MenuEntInfo CONST_DATA MenuEntInfo_UnitAttackBallista[] = {
 	{
 		.label = "",
 		.available = UnitAttackBallista_Entry_Available,
@@ -366,8 +356,7 @@ struct MenuEntInfo CONST_DATA MenuEntInfo_UnitAttackBallista[] =
 	{ 0 }, // end
 };
 
-struct MenuEntInfo CONST_DATA MenuEntInfo_UnitAttackItem[] =
-{
+struct MenuEntInfo CONST_DATA MenuEntInfo_UnitAttackItem[] = {
 	{
 		.label = "",
 		.available = UnitAttackItemMenu_Entry_Available,
@@ -416,8 +405,7 @@ struct MenuEntInfo CONST_DATA MenuEntInfo_UnitAttackItem[] =
 	{ 0 }, // end
 };
 
-struct MenuEntInfo CONST_DATA MenuEntInfo_PrepMap[] =
-{
+struct MenuEntInfo CONST_DATA MenuEntInfo_PrepMap[] = {
 	{
 		.label = JTEXT("　進撃準備へ"),
 		.available = MenuEntryEnabled,
@@ -427,8 +415,7 @@ struct MenuEntInfo CONST_DATA MenuEntInfo_PrepMap[] =
 	{ 0 }, // end
 };
 
-struct MenuEntInfo CONST_DATA MenuEntInfo_Map[] =
-{
+struct MenuEntInfo CONST_DATA MenuEntInfo_Map[] = {
 	{
 		.label = TEXT("　部隊", " Unit"),
 		.msg_help = MSG_654,
@@ -467,15 +454,13 @@ struct MenuEntInfo CONST_DATA MenuEntInfo_Map[] =
 	{ 0 }, // end
 };
 
-struct MenuInfo CONST_DATA MenuInfo_TutorialInterruptMenu =
-{
+struct MenuInfo CONST_DATA MenuInfo_TutorialInterruptMenu = {
 	.rect = { 8, 9, 14, 0 },
 	.entries = MenuEntInfo_TutorialInterruptMenu,
 	.on_b_press = MenuActionClose,
 };
 
-struct MenuInfo CONST_DATA MenuInfo_RepairItem =
-{
+struct MenuInfo CONST_DATA MenuInfo_RepairItem = {
 	.rect = { 0, 1, 16, 0 },
 	.entries = MenuEntInfo_RepairItem,
 	.on_b_press = MenuActionReturnToUnitActionMenu,
@@ -483,8 +468,7 @@ struct MenuInfo CONST_DATA MenuInfo_RepairItem =
 	.on_help_box = MenuHelpBoxTargetUnitInventory,
 };
 
-struct MenuInfo CONST_DATA MenuInfo_StealItem =
-{
+struct MenuInfo CONST_DATA MenuInfo_StealItem = {
 	.rect = { 14, 4, 14, 0 },
 	.entries = MenuEntInfo_StealItem,
 	.on_b_press = MenuActionReturnToUnitActionMenu,
@@ -492,16 +476,14 @@ struct MenuInfo CONST_DATA MenuInfo_StealItem =
 	.on_help_box = MenuHelpBoxTargetUnitInventory,
 };
 
-struct MenuInfo CONST_DATA MenuInfo_DiscardItem =
-{
+struct MenuInfo CONST_DATA MenuInfo_DiscardItem = {
 	.rect = { 1, 1, 14, 0 },
 	.entries = MenuEntInfo_DiscardItem,
 	.on_r_press = MenuActionHelpBox,
 	.on_help_box = MenuHelpBoxActiveUnitInventory,
 };
 
-struct MenuInfo CONST_DATA MenuInfo_UnitAttackMethodPrompt =
-{
+struct MenuInfo CONST_DATA MenuInfo_UnitAttackMethodPrompt = {
 	.rect = { 20, 3, 9, 0 },
 	.entries = MenuEntInfo_UnitAttackMethodPrompt,
 	.on_b_press = MenuActionReturnToUnitActionMenu,
@@ -509,16 +491,14 @@ struct MenuInfo CONST_DATA MenuInfo_UnitAttackMethodPrompt =
 	.on_help_box = MenuHelpBoxRegular,
 };
 
-struct MenuInfo CONST_DATA MenuInfo_UnitItemDiscardPrompt =
-{
+struct MenuInfo CONST_DATA MenuInfo_UnitItemDiscardPrompt = {
 	.rect = { 0, 0, 5, 0 },
 	.window_kind = UI_WINDOW_FILL,
 	.entries = MenuEntInfo_UnitItemDiscardPrompt,
 	.on_b_press = MISMATCHED_SIGNATURE(MenuActionReturnToUnitItemMenu),
 };
 
-struct MenuInfo CONST_DATA MenuInfo_UnitItemAction =
-{
+struct MenuInfo CONST_DATA MenuInfo_UnitItemAction = {
 	.rect = { 0, 0, 5, 0 },
 	.window_kind = UI_WINDOW_FILL,
 	.entries = MenuEntInfo_UnitItemAction,
@@ -528,8 +508,7 @@ struct MenuInfo CONST_DATA MenuInfo_UnitItemAction =
 	.on_help_box = MenuHelpBoxRegular,
 };
 
-struct MenuInfo CONST_DATA MenuInfo_UnitStaffItem =
-{
+struct MenuInfo CONST_DATA MenuInfo_UnitStaffItem = {
 	.rect = { 1, 1, 14, 0 },
 	.entries = MenuEntInfo_UnitStaffItem,
 	.on_b_press = MenuActionReturnToUnitActionMenu,
@@ -537,8 +516,7 @@ struct MenuInfo CONST_DATA MenuInfo_UnitStaffItem =
 	.on_help_box = MenuHelpBoxActiveUnitInventory,
 };
 
-struct MenuInfo CONST_DATA MenuInfo_UnitItem =
-{
+struct MenuInfo CONST_DATA MenuInfo_UnitItem = {
 	.rect = { 1, 1, 14, 0 },
 	.entries = MenuEntInfo_UnitItem,
 	.on_b_press = MenuActionReturnToUnitActionMenu,
@@ -546,8 +524,7 @@ struct MenuInfo CONST_DATA MenuInfo_UnitItem =
 	.on_help_box = MenuHelpBoxActiveUnitInventory,
 };
 
-struct MenuInfo CONST_DATA MenuInfo_UnitAttackBallista =
-{
+struct MenuInfo CONST_DATA MenuInfo_UnitAttackBallista = {
 	.rect = { 1, 1, 14, 0 },
 	.entries = MenuEntInfo_UnitAttackBallista,
 	.on_b_press = MenuActionReturnToUnitActionMenu,
@@ -555,8 +532,7 @@ struct MenuInfo CONST_DATA MenuInfo_UnitAttackBallista =
 	.on_help_box = MenuHelpBoxActiveUnitBallista,
 };
 
-struct MenuInfo CONST_DATA MenuInfo_UnitAttackItem =
-{
+struct MenuInfo CONST_DATA MenuInfo_UnitAttackItem = {
 	.rect = { 1, 1, 14, 0 },
 	.entries = MenuEntInfo_UnitAttackItem,
 	.on_b_press = MenuActionReturnToUnitActionMenu,
@@ -564,15 +540,13 @@ struct MenuInfo CONST_DATA MenuInfo_UnitAttackItem =
 	.on_help_box = MenuHelpBoxActiveUnitInventory,
 };
 
-struct MenuInfo CONST_DATA MenuInfo_PrepMap =
-{
+struct MenuInfo CONST_DATA MenuInfo_PrepMap = {
 	.rect = { 1, 2, 9, 0 },
 	.entries = MenuEntInfo_PrepMap,
 	.on_b_press = MenuActionClose,
 };
 
-struct MenuInfo CONST_DATA MenuInfo_Map =
-{
+struct MenuInfo CONST_DATA MenuInfo_Map = {
 	.rect = { 1, 2, 6, 0 },
 	.entries = MenuEntInfo_Map,
 	.on_b_press = MenuActionClose,
@@ -580,8 +554,7 @@ struct MenuInfo CONST_DATA MenuInfo_Map =
 	.on_help_box = MenuHelpBoxRegular,
 };
 
-struct MapSelectInfo CONST_DATA MapSelectInfo_AttackStaff =
-{
+struct MapSelectInfo CONST_DATA MapSelectInfo_AttackStaff = {
 	.on_init = MISMATCHED_SIGNATURE(AttackStaffMapSelect_Init),
 	.on_end = MISMATCHED_SIGNATURE(ClearUi),
 	.on_switch_in = AttackStaffMapSelect_SwitchIn,
@@ -589,8 +562,7 @@ struct MapSelectInfo CONST_DATA MapSelectInfo_AttackStaff =
 	.on_b_press = MapSelectActionReturnToUnitActionMenu,
 };
 
-struct MapSelectInfo CONST_DATA MapSelectInfo_Barrier =
-{
+struct MapSelectInfo CONST_DATA MapSelectInfo_Barrier = {
 	.on_init = MISMATCHED_SIGNATURE(BarrierMapSelect_Init),
 	.on_end = MISMATCHED_SIGNATURE(ClearUi),
 	.on_switch_in = BarrierMapSelect_SwitchIn,
@@ -598,8 +570,7 @@ struct MapSelectInfo CONST_DATA MapSelectInfo_Barrier =
 	.on_b_press = MapSelectActionReturnToUnitActionMenuWithCamera,
 };
 
-struct MapSelectInfo CONST_DATA MapSelectInfo_Restore =
-{
+struct MapSelectInfo CONST_DATA MapSelectInfo_Restore = {
 	.on_init = MISMATCHED_SIGNATURE(RestoreMapSelect_Init),
 	.on_end = MISMATCHED_SIGNATURE(ClearUi),
 	.on_switch_in = RestoreMapSelect_SwitchIn,
@@ -607,8 +578,7 @@ struct MapSelectInfo CONST_DATA MapSelectInfo_Restore =
 	.on_b_press = MapSelectActionReturnToUnitActionMenuWithCamera,
 };
 
-struct MapSelectInfo CONST_DATA MapSelectInfo_Heal =
-{
+struct MapSelectInfo CONST_DATA MapSelectInfo_Heal = {
 	.on_init = HealMapSelect_Init,
 	.on_end = MISMATCHED_SIGNATURE(ClearUi),
 	.on_switch_in = HealMapSelect_SwitchIn,
@@ -616,8 +586,7 @@ struct MapSelectInfo CONST_DATA MapSelectInfo_Heal =
 	.on_b_press = MapSelectActionReturnToUnitActionMenu,
 };
 
-struct MapSelectInfo CONST_DATA MapSelectInfo_Refresh =
-{
+struct MapSelectInfo CONST_DATA MapSelectInfo_Refresh = {
 	.on_init = RefreshMapSelect_Init,
 	.on_end = MISMATCHED_SIGNATURE(ClearUi),
 	.on_switch_in = RefreshMapSelect_SwitchIn,
@@ -625,22 +594,19 @@ struct MapSelectInfo CONST_DATA MapSelectInfo_Refresh =
 	.on_b_press = MapSelectActionReturnToUnitActionMenuWithCamera,
 };
 
-struct MapSelectInfo CONST_DATA MapSelectInfo_Unlock =
-{
+struct MapSelectInfo CONST_DATA MapSelectInfo_Unlock = {
 	.on_end = SubtitleMapSelect_End,
 	.on_b_press = MapSelectActionReturnToUnitActionMenuWithCamera,
 };
 
-struct MapSelectInfo CONST_DATA MapSelectInfo_WarpUnit =
-{
+struct MapSelectInfo CONST_DATA MapSelectInfo_WarpUnit = {
 	.on_init = WarpUnitMapSelect_Init,
 	.on_end = SubtitleMapSelect_End,
 	.on_switch_in = WarpUnitMapSelect_SwitchIn,
 	.on_b_press = MapSelectActionReturnToUnitActionMenu,
 };
 
-struct MapSelectInfo CONST_DATA MapSelectInfo_Steal =
-{
+struct MapSelectInfo CONST_DATA MapSelectInfo_Steal = {
 	.on_init = StealMapSelect_Init,
 	.on_end = MISMATCHED_SIGNATURE(ClearUi),
 	.on_switch_in = StealMapSelect_SwitchIn,
@@ -648,8 +614,7 @@ struct MapSelectInfo CONST_DATA MapSelectInfo_Steal =
 	.on_b_press = MapSelectActionReturnToUnitActionMenuWithCamera,
 };
 
-struct MapSelectInfo CONST_DATA MapSelectInfo_Support =
-{
+struct MapSelectInfo CONST_DATA MapSelectInfo_Support = {
 	.on_init = TalkMapSelect_Init,
 	.on_end = MISMATCHED_SIGNATURE(ClearUi),
 	.on_switch_in = TalkMapSelect_SwitchIn,
@@ -657,8 +622,7 @@ struct MapSelectInfo CONST_DATA MapSelectInfo_Support =
 	.on_b_press = MapSelectActionReturnToUnitActionMenuWithCamera,
 };
 
-struct MapSelectInfo CONST_DATA MapSelectInfo_Talk =
-{
+struct MapSelectInfo CONST_DATA MapSelectInfo_Talk = {
 	.on_init = TalkMapSelect_Init,
 	.on_end = MISMATCHED_SIGNATURE(ClearUi),
 	.on_switch_in = TalkMapSelect_SwitchIn,
@@ -666,16 +630,14 @@ struct MapSelectInfo CONST_DATA MapSelectInfo_Talk =
 	.on_b_press = MapSelectActionReturnToUnitActionMenuWithCamera,
 };
 
-struct MapSelectInfo CONST_DATA MapSelectInfo_Repair =
-{
+struct MapSelectInfo CONST_DATA MapSelectInfo_Repair = {
 	.on_init = RepairMapSelect_Init,
 	.on_switch_in = RepairMapSelect_SwitchIn,
 	.on_a_press = RepairMapSelect_Select,
 	.on_b_press = MapSelectActionReturnToUnitActionMenuWithCamera,
 };
 
-struct MapSelectInfo CONST_DATA MapSelectInfo_Trade =
-{
+struct MapSelectInfo CONST_DATA MapSelectInfo_Trade = {
 	.on_init = TradeMapSelect_Init,
 	.on_end = MISMATCHED_SIGNATURE(ClearUi),
 	.on_switch_in = TradeMapSelect_SwitchIn,
@@ -683,8 +645,7 @@ struct MapSelectInfo CONST_DATA MapSelectInfo_Trade =
 	.on_b_press = MapSelectActionReturnToUnitActionMenuWithCamera,
 };
 
-struct MapSelectInfo CONST_DATA MapSelectInfo_Attack =
-{
+struct MapSelectInfo CONST_DATA MapSelectInfo_Attack = {
 	.on_init = StartBattlePreview, // TODO: is this MISMATCHED_SIGNATURE?
 	.on_end = MISMATCHED_SIGNATURE(AttackMapSelect_End),
 	.on_switch_in = AttackMapSelect_SwitchIn,
@@ -693,32 +654,28 @@ struct MapSelectInfo CONST_DATA MapSelectInfo_Attack =
 	.on_r_press = StartBattlePreviewHelpBox, // TODO: is this MISMATCHED_SIGNATURE?
 };
 
-struct MapSelectInfo CONST_DATA MapSelectInfo_GiveRescue =
-{
+struct MapSelectInfo CONST_DATA MapSelectInfo_GiveRescue = {
 	.on_init = GiveRescueMapSelect_Init,
 	.on_switch_in = GiveRescueMapSelect_SwitchIn,
 	.on_a_press = GiveRescueMapSelect_Select,
 	.on_b_press = MapSelectActionReturnToUnitActionMenuWithCamera,
 };
 
-struct MapSelectInfo CONST_DATA MapSelectInfo_TakeRescue =
-{
+struct MapSelectInfo CONST_DATA MapSelectInfo_TakeRescue = {
 	.on_init = TakeRescueMapSelect_Init,
 	.on_switch_in = TakeRescueMapSelect_SwitchIn,
 	.on_a_press = TakeRescueMapSelect_Select,
 	.on_b_press = MapSelectActionReturnToUnitActionMenuWithCamera,
 };
 
-struct MapSelectInfo CONST_DATA MapSelectInfo_DropRescue =
-{
+struct MapSelectInfo CONST_DATA MapSelectInfo_DropRescue = {
 	.on_init = DropRescueMapSelect_Init,
 	.on_end = MISMATCHED_SIGNATURE(ClearUi),
 	.on_a_press = DropRescueMapSelect_Select,
 	.on_b_press = MapSelectActionReturnToUnitActionMenuWithCamera,
 };
 
-struct MapSelectInfo CONST_DATA MapSelectInfo_Rescue =
-{
+struct MapSelectInfo CONST_DATA MapSelectInfo_Rescue = {
 	.on_init = RescueMapSelect_Init,
 	.on_switch_in = RescueMapSelect_SwitchIn,
 	.on_a_press = RescueMapSelect_Select,

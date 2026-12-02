@@ -10,8 +10,7 @@
 
 #include "constants/msg.h"
 
-static const struct MenuEntInfo MenuEntInfo_UnitAction[] =
-{
+static const struct MenuEntInfo MenuEntInfo_UnitAction[] = {
 	{
 		.label = TEXT("　制圧", " Seize"),
 		.msg_help = MSG_644,

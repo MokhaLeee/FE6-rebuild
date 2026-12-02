@@ -7,86 +7,81 @@
 
 static u16 EWRAM_DATA sSupplyItems[SUPPLY_ITEM_COUNT] = {};
 
-u16 * GetSupplyItems(void)
+u16 *GetSupplyItems(void)
 {
-    return sSupplyItems;
+	return sSupplyItems;
 }
 
 void ClearSupplyItems(void)
 {
-    CpuFill16(0, sSupplyItems, sizeof(sSupplyItems));
+	CpuFill16(0, sSupplyItems, sizeof(sSupplyItems));
 }
 
 void SquashSupplyItems(void)
 {
-    u16 i;
+	u16 i;
 
-    u16 * buf = (u16 *) gBuf;
+	u16 *buf = (u16 *)gBuf;
 
-    u16 * ot = buf;
-    u16 * it = GetSupplyItems();
+	u16 *ot = buf;
+	u16 *it = GetSupplyItems();
 
-    for (i = 0; i < SUPPLY_ITEM_COUNT; ++it, ++i)
-    {
-        if (*it != 0)
-            *ot++ = *it;
-    }
+	for (i = 0; i < SUPPLY_ITEM_COUNT; ++it, ++i) {
+		if (*it != 0)
+			*ot++ = *it;
+	}
 
-    *ot = 0;
+	*ot = 0;
 
-    ClearSupplyItems();
-    CpuCopy16(buf, GetSupplyItems(), sizeof(u16)*i);
+	ClearSupplyItems();
+	CpuCopy16(buf, GetSupplyItems(), sizeof(u16) * i);
 }
 
 int CountSupplyItems(void)
 {
-    int i, result = 0;
+	int i, result = 0;
 
-    for (i = 0; i < SUPPLY_ITEM_COUNT; ++i)
-    {
-        if (sSupplyItems[i] != 0)
-            result++;
-    }
+	for (i = 0; i < SUPPLY_ITEM_COUNT; ++i) {
+		if (sSupplyItems[i] != 0)
+			result++;
+	}
 
-    return result;
+	return result;
 }
 
 int AddSupplyItem(int item)
 {
-    int i;
+	int i;
 
-    gBmSt.convoy_item_overflow = 0;
+	gBmSt.convoy_item_overflow = 0;
 
-    for (i = 0; i < SUPPLY_ITEM_COUNT; ++i)
-    {
-        if (sSupplyItems[i] == 0)
-        {
-            sSupplyItems[i] = item;
-            return i;
-        }
-    }
+	for (i = 0; i < SUPPLY_ITEM_COUNT; ++i) {
+		if (sSupplyItems[i] == 0) {
+			sSupplyItems[i] = item;
+			return i;
+		}
+	}
 
-    gBmSt.convoy_item_overflow = item;
-    return -1;
+	gBmSt.convoy_item_overflow = item;
+	return -1;
 }
 
 void RemoveSupplyItem(int slot)
 {
-    sSupplyItems[slot] = 0;
-    SquashSupplyItems();
+	sSupplyItems[slot] = 0;
+	SquashSupplyItems();
 }
 
 int FindSupplyItem(int item)
 {
-    int i;
+	int i;
 
-    item = GetItemIid(item);
+	item = GetItemIid(item);
 
-    for (i = 0; i < SUPPLY_ITEM_COUNT; ++i)
-    {
-        if (item == ITEM_IID(sSupplyItems[i]))
-            return i;
-    }
+	for (i = 0; i < SUPPLY_ITEM_COUNT; ++i) {
+		if (item == ITEM_IID(sSupplyItems[i]))
+			return i;
+	}
 
-    return -1;
+	return -1;
 }

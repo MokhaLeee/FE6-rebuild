@@ -412,7 +412,6 @@ void Augury_PutSelectBars(u16 a, u16 b)
 	gBg1Tm[offset + 5] = tileref1;
 	gBg1Tm[offset + 6] = tileref0;
 
-
 	tileref0 = 0x11F8;
 	tileref1 = 0x11FB;
 	if (b <= 3) {
@@ -593,7 +592,7 @@ void AuguryPaletteModify2(u16 *pal, int line, int start, int count, int val)
 		int b = RGB_B(*cur);
 
 		r += ((0x1F - r) * _v) >> 5;
-		g += ((0x1F	- g) * _v) >> 5;
+		g += ((0x1F - g) * _v) >> 5;
 		b += ((0x1F - b) * _v) >> 5;
 
 		*cur = _RGB(r, g, b);
@@ -608,7 +607,7 @@ void Augury_LerpMuralPalette(int lo0, int hi0, int lo1, int hi1, int x)
 	CpuFastCopy(Pal_AuguryMural, gPal + PAL_OFFSET(BGPAL_AUGURY_MURAL), 0x20);
 
 	AuguryPaletteModify2(gPal, BGPAL_AUGURY_MURAL, 10, 5, v1);
-	AuguryPaletteModify1(gPal, BGPAL_AUGURY_MURAL,  2, 8, v2);
+	AuguryPaletteModify1(gPal, BGPAL_AUGURY_MURAL, 2, 8, v2);
 
 	EnablePalSync();
 }
@@ -723,8 +722,7 @@ void Augury_End(ProcPtr proc)
 	Proc_EndEach(ProcScr_AuguryHand);
 }
 
-struct ProcScr CONST_DATA ProcScr_Augury[] =
-{
+struct ProcScr CONST_DATA ProcScr_Augury[] = {
 	PROC_19,
 	PROC_CALL(LockGame),
 	PROC_CALL(StartMidFadeToBlack),

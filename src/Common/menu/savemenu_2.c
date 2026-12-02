@@ -30,12 +30,12 @@ extern struct SaveMenuOptionSprite SaveMenu_MainMenuOptionSprites[];
 extern u16 const *SaveMenu_SaveSlotLabelSprites[]; /* sprites */
 extern u16 const *SaveMenu_SaveSlotFrameSprites[]; /* sprites */
 
-u16 EWRAM_OVERLAY(savemenu) gSaveMenuObjHighlightPalette[0x20] = {0};
+u16 EWRAM_OVERLAY(savemenu) gSaveMenuObjHighlightPalette[0x20] = { 0 };
 
-struct Font EWRAM_OVERLAY(savemenu) gSaveMenuFont = {0};
-struct Text EWRAM_OVERLAY(savemenu) gSaveMenuText = {0};
+struct Font EWRAM_OVERLAY(savemenu) gSaveMenuFont = { 0 };
+struct Text EWRAM_OVERLAY(savemenu) gSaveMenuText = { 0 };
 
-u8 EWRAM_OVERLAY(savemenu) gSaveMenuSlotPlayFlags[3] = {0};
+u8 EWRAM_OVERLAY(savemenu) gSaveMenuSlotPlayFlags[3] = { 0 };
 
 void SaveDraw_SavePalette(struct SaveMenuPaletteProc *proc)
 {
@@ -43,9 +43,8 @@ void SaveDraw_SavePalette(struct SaveMenuPaletteProc *proc)
 
 	proc->fade_coef = 0;
 
-	for (i = 0; i < (int)ARRAY_COUNT(gPal); i++) {
+	for (i = 0; i < (int)ARRAY_COUNT(gPal); i++)
 		gSaveMenuSavedPalette[i] = gPal[i];
-	}
 }
 
 void SaveDrawFadeIn_Loop(struct SaveMenuPaletteProc *proc)
@@ -72,9 +71,8 @@ void SaveDrawFadeIn_Loop(struct SaveMenuPaletteProc *proc)
 
 	proc->fade_coef++;
 
-	if (coef == SCALE) {
+	if (coef == SCALE)
 		Proc_Break(proc);
-	}
 
 #undef SCALE
 }
@@ -890,9 +888,9 @@ void SaveMenuUiDraw_Loop(struct SaveMenuUiDrawProc *proc)
 
 		for (i = 0; i < 3; i++) {
 			u32 r2 = (proc->proc_parent->ui_state == L_SAVEMENU_5 &&
-				  proc->proc_parent->selected_id == i) ?
-					 0x100 :
-					 0;
+				  proc->proc_parent->selected_id == i)
+					 ? 0x100
+					 : 0;
 
 			PutSpriteExt(4,
 				     OAM1_X(0xF4 -
@@ -1509,9 +1507,7 @@ void SaveMenu_UpdateChapterTitlePalettes(fu8 save_id)
 	int i;
 
 	for (i = 0; i < 3; i++) {
-		fu8 flags = (gSaveMenuSlotPlayFlags[i] & PLAY_FLAG_HARD) != 0 ?
-				    CHAPTER_TITLE_PAL_HARD :
-				    0;
+		fu8 flags = (gSaveMenuSlotPlayFlags[i] & PLAY_FLAG_HARD) != 0 ? CHAPTER_TITLE_PAL_HARD : 0;
 
 		if (i != save_id)
 			flags |= CHAPTER_TITLE_PAL_UNSELECTED;

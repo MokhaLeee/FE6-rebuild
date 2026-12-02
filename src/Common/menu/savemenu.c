@@ -43,7 +43,7 @@ extern u16 const Pal_SaveMenuObjHighlightCycle[]; /* colors */
 #define REG_BLDY_16 (*(u16 volatile *)&REG_BLDY)
 
 u16 EWRAM_OVERLAY(savemenu) gSaveMenuFadeFlag = 0;
-u16 EWRAM_OVERLAY(savemenu) gSaveMenuSavedPalette[0x200] = {0};
+u16 EWRAM_OVERLAY(savemenu) gSaveMenuSavedPalette[0x200] = { 0 };
 
 void SaveMenuOnHBlank(void)
 {
@@ -243,9 +243,8 @@ void SaveMenu_PutScreen(struct SaveMenuProc *proc)
 
 	SaveMenu_ClearChapterTitleVram();
 
-	for (i = 0; i < 4; i++) {
+	for (i = 0; i < 4; i++)
 		SetObjAffineAuto(i, 0, 0x100, 0x100);
-	}
 
 	proc->suspend_anim_scale = 0x100;
 	proc->suspend_save_id = 0xFF;
@@ -273,9 +272,8 @@ void SaveMenu_SetupActiveDisplay(struct SaveMenuProc *proc)
 			  5 /* 32 bytes per line */);
 	EnableBgSync(BG3_SYNC_BIT);
 
-	for (i = 0; i < 4; i++) {
+	for (i = 0; i < 4; i++)
 		SaveMenu_LoadSaveSlotInfo(i, proc);
-	}
 
 	SaveMenu_InitText();
 
@@ -744,9 +742,8 @@ void SaveMenu_ExtraMenuScrollIn(struct SaveMenuProc *proc)
 	proc->extra_panel_scroll_x =
 		k_udiv(((7 * proc->anim_clock * 8 - proc->anim_clock) * 8) - k_udiv(220 * proc->anim_clock * proc->anim_clock, 14), 14);
 
-	if (proc->anim_clock == 14) {
+	if (proc->anim_clock == 14)
 		Proc_Goto(proc, L_SAVEMENU_EXTRA_MENU);
-	}
 }
 
 void SaveMenu_ExtraMenuScrollOut(struct SaveMenuProc *proc)
@@ -757,12 +754,11 @@ void SaveMenu_ExtraMenuScrollOut(struct SaveMenuProc *proc)
 	/* TODO: what */
 	proc->extra_panel_scroll_x =
 		220 - (int)k_udiv(((7 * proc->anim_clock * 8 - proc->anim_clock) * 8) -
-				    k_udiv(220 * proc->anim_clock * proc->anim_clock, 14),
-			     14);
+					  k_udiv(220 * proc->anim_clock * proc->anim_clock, 14),
+				  14);
 
-	if (proc->anim_clock == 14) {
+	if (proc->anim_clock == 14)
 		Proc_Goto(proc, L_SAVEMENU_1);
-	}
 }
 
 void SaveMenu_XMap1ScrollIn(struct SaveMenuProc *proc)
@@ -775,9 +771,8 @@ void SaveMenu_XMap1ScrollIn(struct SaveMenuProc *proc)
 		220 + k_udiv(((7 * proc->anim_clock * 8 - proc->anim_clock) * 8) - k_udiv(220 * proc->anim_clock * proc->anim_clock, 14), 14);
 	proc->panel_scroll_x = proc->extra_panel_scroll_x + 36;
 
-	if (proc->anim_clock == 14) {
+	if (proc->anim_clock == 14)
 		Proc_Goto(proc, L_SAVEMENU_XMAP1_MAIN);
-	}
 }
 
 void SaveMenu_XMap1ScrollOut(struct SaveMenuProc *proc)
@@ -790,9 +785,8 @@ void SaveMenu_XMap1ScrollOut(struct SaveMenuProc *proc)
 		440 - k_udiv(((7 * proc->anim_clock * 8 - proc->anim_clock) * 8) - k_udiv(220 * proc->anim_clock * proc->anim_clock, 14), 14);
 	proc->panel_scroll_x = proc->extra_panel_scroll_x + 36;
 
-	if (proc->anim_clock == 14) {
+	if (proc->anim_clock == 14)
 		Proc_Goto(proc, L_SAVEMENU_EXTRA_MENU);
-	}
 }
 
 void SaveMenu_ExtraMenu_Loop(struct SaveMenuProc *proc)
@@ -805,23 +799,20 @@ void SaveMenu_ExtraMenu_Loop(struct SaveMenuProc *proc)
 		if (proc->hand_index != 0) {
 			proc->hand_index--;
 		} else {
-			if ((gKeySt->pressed & KEY_DPAD_UP) != 0) {
+			if ((gKeySt->pressed & KEY_DPAD_UP) != 0)
 				proc->hand_index = proc->max_index - 1;
-			}
 		}
 	} else if ((gKeySt->repeated & KEY_DPAD_DOWN) != 0) {
 		if (proc->hand_index < proc->max_index - 1) {
 			proc->hand_index++;
 		} else {
-			if ((gKeySt->pressed & KEY_DPAD_DOWN) != 0) {
+			if ((gKeySt->pressed & KEY_DPAD_DOWN) != 0)
 				proc->hand_index = 0;
-			}
 		}
 	}
 
-	if (previous != proc->hand_index) {
+	if (previous != proc->hand_index)
 		PlaySe(SONG_66);
-	}
 
 	if ((gKeySt->pressed & KEY_BUTTON_A) != 0) {
 		proc->sel_index = GetSaveMenuSelectIndex(proc->extra_menu_mask,

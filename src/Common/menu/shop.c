@@ -54,8 +54,7 @@ int CONST_DATA gShopFaces[SHOP_TYPE_MAX] = {
 	[SHOP_TYPE_SECRET_SHOP] = FID_BC,
 };
 
-struct ProcScr CONST_DATA ProcScr_ShopFadeIn[] =
-{
+struct ProcScr CONST_DATA ProcScr_ShopFadeIn[] = {
 	PROC_CALL(LockGame),
 	PROC_SLEEP(1),
 	PROC_CALL_ARG(_FadeBgmOut, -1),
@@ -65,8 +64,7 @@ struct ProcScr CONST_DATA ProcScr_ShopFadeIn[] =
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_ShopFadeOut[] =
-{
+struct ProcScr CONST_DATA ProcScr_ShopFadeOut[] = {
 	PROC_CALL(ClearTalk),
 	PROC_CALL(UnlockBmDisplay),
 	PROC_CALL(InitBmDisplay),
@@ -77,8 +75,7 @@ struct ProcScr CONST_DATA ProcScr_ShopFadeOut[] =
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_Shop[] =
-{
+struct ProcScr CONST_DATA ProcScr_Shop[] = {
 	PROC_CALL(StartShopFadeIn),
 	PROC_YIELD,
 	PROC_CALL(Shop_Start),
@@ -196,7 +193,7 @@ struct ProcScr CONST_DATA ProcScr_ShopDrawHand[] = {
 	PROC_REPEAT(Shop_DisplayShopUiArrows),
 };
 
-EWRAM_DATA  struct Text gShopItemTexts[SHOP_TEXT_LINES + 1] = {};
+EWRAM_DATA struct Text gShopItemTexts[SHOP_TEXT_LINES + 1] = {};
 EWRAM_DATA static struct ShopState sShopSt = {};
 CONST_DATA struct ShopState *gpShopSt = &sShopSt;
 
@@ -230,22 +227,22 @@ void StartDefaultArmoryScreen(struct Unit *unit, ProcPtr proc)
 	StartShopScreen(unit, NULL, SHOP_TYPE_ARMORY, proc);
 }
 
-void StartArmoryScreenOrphaned(struct Unit *unit, u16 const * iid_list)
+void StartArmoryScreenOrphaned(struct Unit *unit, u16 const *iid_list)
 {
 	StartShopScreen(unit, iid_list, SHOP_TYPE_ARMORY, NULL);
 }
 
-void StartVendorScreenOrphaned(struct Unit *unit, u16 const * iid_list)
+void StartVendorScreenOrphaned(struct Unit *unit, u16 const *iid_list)
 {
 	StartShopScreen(unit, iid_list, SHOP_TYPE_VENDOR, NULL);
 }
 
-void StartSecretShopScreenOrphaned(struct Unit *unit, u16 const * iid_list)
+void StartSecretShopScreenOrphaned(struct Unit *unit, u16 const *iid_list)
 {
 	StartShopScreen(unit, iid_list, SHOP_TYPE_SECRET_SHOP, NULL);
 }
 
-void StartArmoryScreen(struct Unit *unit, u16 const * iid_list)
+void StartArmoryScreen(struct Unit *unit, u16 const *iid_list)
 {
 	StartShopScreen(unit, iid_list, SHOP_TYPE_ARMORY, NULL);
 }
@@ -280,7 +277,8 @@ void StartShopScreen(struct Unit *unit, u16 const *iid_list, u8 shopType, ProcPt
 void UpdateShopItemCounts(struct ProcShop *proc)
 {
 	int i;
-	for (i = 0; proc->shopItems[i] != 0; i++);
+	for (i = 0; proc->shopItems[i] != 0; i++)
+		;
 
 	proc->shopItemCount = i;
 	proc->unitItemCount = GetUnitItemCount(proc->unit);
@@ -357,8 +355,7 @@ void ShopDrawBuyItemLine(struct ProcShop *_proc, int list_idx)
 		&gShopItemTexts[index],
 		item,
 		proc->unit,
-		gBg2Tm + TM_OFFSET(7, (list_idx * 2 & 0x1F))
-	);
+		gBg2Tm + TM_OFFSET(7, (list_idx * 2 & 0x1F)));
 }
 
 void ShopDrawSellItemLine(struct ProcShop *_proc, int list_idx)
@@ -383,8 +380,7 @@ void ShopDrawSellItemLine(struct ProcShop *_proc, int list_idx)
 		&gShopItemTexts[index],
 		item,
 		proc->unit,
-		gBg2Tm + TM_OFFSET(7, (list_idx * 2 & 0x1F))
-	);
+		gBg2Tm + TM_OFFSET(7, (list_idx * 2 & 0x1F)));
 }
 
 void Shop_InitBuyState(struct ProcShop *proc)
@@ -421,9 +417,8 @@ void Shop_Loop_BuyKeyHandler(struct ProcShop *proc)
 
 	PutUiHand(0x38, proc->head_loc * 16 + 72 - proc->hand_loc * 16);
 
-	if ((proc->helpTextActive != 0) && (cursor_at_head != 0)) {
+	if ((proc->helpTextActive != 0) && (cursor_at_head != 0))
 		StartItemHelpBox(56, proc->head_loc * 16 + 72 - proc->hand_loc * 16, proc->shopItems[proc->head_loc]);
-	}
 
 	DisplayShopUiArrows();
 
@@ -477,7 +472,6 @@ void Shop_HandleBuyConfirmPrompt(struct ProcShop *proc)
 	default:
 		Proc_Goto(proc, PL_SHOP_BUY);
 		break;
-
 	}
 }
 
@@ -504,7 +498,6 @@ void Shop_HandleSendToConvoyPrompt(struct ProcShop *proc)
 	default:
 		Proc_Goto(proc, PL_SHOP_BUY_FULL_NO_INEVNTORY);
 		break;
-
 	}
 }
 
@@ -572,7 +565,6 @@ void Shop_Loop_SellKeyHandler(struct ProcShop *proc)
 	proc->head_loc = ShopSt_GetHeadLoc();
 	proc->hand_loc = ShopSt_GetHandLoc();
 
-
 	PutUiHand(56, (proc->head_loc * 16) + 0x48 - (proc->hand_loc * 16));
 
 	if (proc->helpTextActive && (cursor_at_head != 0))
@@ -592,7 +584,6 @@ void Shop_Loop_SellKeyHandler(struct ProcShop *proc)
 		StartItemHelpBox(56, (proc->head_loc * 16) + 0x48 - (proc->hand_loc * 16), proc->unit->items[proc->head_loc]);
 		return;
 	}
-
 
 	if (gKeySt->pressed & KEY_BUTTON_A) {
 		if (!IsItemSellable(proc->unit->items[proc->head_loc])) {
@@ -774,10 +765,9 @@ void InitGoldBoxText(u16 *tm)
 	PutString(tm, TEXT_COLOR_SYSTEM_GOLD, "Ｇ");
 }
 
-void ClearGoldBoxTextTm2Line(u16 * tm, int col)
+void ClearGoldBoxTextTm2Line(u16 *tm, int col)
 {
-	while (col > 0)
-	{
+	while (col > 0) {
 		*tm = 0;
 		*(tm + 0x20) = 0;
 
@@ -844,8 +834,7 @@ void DrawShopSoldItems(struct ProcShop *proc)
 			&gShopItemTexts[index],
 			item,
 			proc->unit,
-			gBg2Tm + TM_OFFSET(7, ((i * 2) & 0x1F))
-		);
+			gBg2Tm + TM_OFFSET(7, ((i * 2) & 0x1F)));
 	}
 	SetBgOffset(BG_2, 0, (proc->hand_idx * 0x10) - 0x48);
 	EnableBgSync(BG2_SYNC_BIT);
@@ -920,7 +909,6 @@ void InitShopSellStatus(struct ProcShopInit *proc)
 
 void DrawShopItemPriceLine(struct Text *th, int item, struct Unit *unit, u16 *dst)
 {
-
 	int price = (u16)GetItemPurchasePrice(unit, item);
 
 	DrawItemMenuLine(th, item, IsItemDisplayUsable(unit, item), dst);
@@ -930,8 +918,7 @@ void DrawShopItemPriceLine(struct Text *th, int item, struct Unit *unit, u16 *ds
 		GetGold() >= price
 			? TEXT_COLOR_SYSTEM_BLUE
 			: TEXT_COLOR_SYSTEM_GRAY,
-		price
-	);
+		price);
 }
 
 void DrawShopItemLine(struct Text *th, int item, struct Unit *unit, u16 *dst)
@@ -1051,11 +1038,10 @@ void DisplayUiVArrow(int x, int y, u16 oam2Base, int flip_en)
 		x | flip,
 		y,
 		Sprite_16x8,
-		(oam2Base) + offset
-	);
+		(oam2Base) + offset);
 }
 
-void HandleShopBuyAction(struct ProcShop * proc)
+void HandleShopBuyAction(struct ProcShop *proc)
 {
 	int gold;
 
@@ -1066,7 +1052,6 @@ void HandleShopBuyAction(struct ProcShop * proc)
 	gold = GetGold();
 	gold = gold - GetItemPurchasePrice(proc->unit, proc->shopItems[proc->head_loc]);
 	SetGold(gold);
-
 
 	UpdateShopItemCounts(proc);
 	DrawShopSoldItems(proc);
@@ -1100,9 +1085,8 @@ int ShopTryMoveCursor(int pos, int pre, bool hscroll_en)
 			pos++;
 	}
 
-	if (previous != pos) {
+	if (previous != pos)
 		PlaySe(SONG_66);
-	}
 	return pos;
 }
 
@@ -1132,9 +1116,9 @@ int ShopTryScrollPage(int head_loc, int total, int lines, int hand_loc)
 			return -1;
 	} else {
 		if ((lines + hand_loc) == total)
-		return 0;
+			return 0;
 		if ((head_loc - hand_loc) >= (lines - 1))
-		return +1;
+			return +1;
 	}
 
 	return false;
@@ -1145,14 +1129,13 @@ int ShopUpdateBg2Offset(int off, int tar, int trig)
 	if ((off - tar) >= 0 ? (off - tar) < trig : (tar - off) < trig)
 		return tar;
 
-	off = ((tar - off) <= 0) ? (((tar - off) < 0) ? (off +  -1 * trig) : off) : (off + trig);
+	off = ((tar - off) <= 0) ? (((tar - off) < 0) ? (off + -1 * trig) : off) : (off + trig);
 
 	return off;
 }
 
-void RegisterShopState(u16 head_loc, u16 item_cnt, u16 lines, u16 hand_loc, int bg2_base, ShopFunc func, struct ProcShop * proc)
+void RegisterShopState(u16 head_loc, u16 item_cnt, u16 lines, u16 hand_loc, int bg2_base, ShopFunc func, struct ProcShop *proc)
 {
-
 	ShopSt_SetHeadLocBak(head_loc);
 
 	gpShopSt->head_loc = head_loc;
@@ -1169,7 +1152,6 @@ void RegisterShopState(u16 head_loc, u16 item_cnt, u16 lines, u16 hand_loc, int 
 
 void Shop_TryMoveHandPage(void)
 {
-
 	gpShopSt->head_loc = ShopTryMoveCursor(gpShopSt->head_loc, gpShopSt->item_cnt, 0);
 
 	switch (ShopTryScrollPage(gpShopSt->head_loc, gpShopSt->item_cnt, gpShopSt->lines, gpShopSt->hand_loc)) {
@@ -1189,9 +1171,9 @@ void Shop_TryMoveHandPage(void)
 	}
 
 	gpShopSt->bg2_off = ShopUpdateBg2Offset(
-							gpShopSt->bg2_off,
-							gpShopSt->hand_loc * gpShopSt->px_per_line,
-							gpShopSt->trig);
+		gpShopSt->bg2_off,
+		gpShopSt->hand_loc * gpShopSt->px_per_line,
+		gpShopSt->trig);
 }
 
 u16 ShopSt_GetHeadLoc(void)
@@ -1229,9 +1211,8 @@ bool IsShopPageScrolling(void)
 
 bool ShouldDisplayUpArrow(void)
 {
-	if (gpShopSt->hand_loc != 0) {
+	if (gpShopSt->hand_loc != 0)
 		return true;
-	}
 
 	return false;
 }
@@ -1243,7 +1224,6 @@ bool ShouldDisplayDownArrow(void)
 
 	return false;
 }
-
 
 bool func_fe6_08097E2C(int a)
 {
