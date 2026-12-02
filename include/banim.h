@@ -298,8 +298,6 @@ extern u16 gpBg1ScrollOffsetList3_unused[0xA0];
 extern int gEfxMagicChk_N;
 extern int gEfxPurgeCounter;
 extern u8 gEkrPids[2];
-extern struct Unit * gpEkrTriangleUnits[2];
-extern const u16 * gpBanimTriAtkPalettes[2];
 extern const u8 * gBanimBallistaImages[2];
 extern i16 gBanimBG;
 extern i16 gEkrInitialHitSide;
@@ -906,7 +904,6 @@ void UnsetMapStaffAnim(i16 * out, u16 pos, u16 weapon);
 void ParseBattleHitToBanimCmd(void);
 bool CheckBattleHasHit(void);
 int GetBanimUniquePal(struct Unit * unit);
-const u16 * GetBanimTriangleAttackPalette(i16 bid, u16 item);
 
 enum banim_faction_palette_idx {
     BANIMPAL_BLUE = 0,
@@ -2172,51 +2169,6 @@ void Efxleveluphb_Loop(ProcPtr proc);
 void EkrLvupHBlank(void);
 void EfxPartsofScroll2HBlank(void);
 
-enum ekrtriangle_types {
-    EKR_TRI_JTYPE_DEFAULT = 0,
-    EKR_TRI_JTYPE_PROMOTED,
-
-    EKR_TRI_WTYPE_DEFAULT = 0,
-    EKR_TRI_WTYPE_ALTERNATIVE,
-    EKR_TRI_WTYPE_ALTERNATIVE2,
-};
-
-struct ProcEkrTriClass {
-    PROC_HEADER;
-
-    /* 2E */ STRUCT_PAD(0x29, 0x2C);
-    /* 2C */ s16 timer;
-    /* 2E */ STRUCT_PAD(0x2E, 0x44);
-    /* 44 */ int etype1;
-    /* 48 */ int etype2;
-    /* 4C */ int ewtype1;
-    /* 50 */ int ewtype2;
-    /* 54 */ STRUCT_PAD(0x54, 0x5C);
-    /* 5C */ struct Anim *anim;
-};
-
-extern int gEkrTriangleInvalid;
-
-bool CheckEkrTriangleInvalid(void);
-void DebugEkrTriangleMsg(void);
-void NewEkrTriangle(struct BaSprite *anim);
-void EkrTriangle_Loop(struct ProcEfx *proc);
-ProcPtr NewEkrTriPegasusKnight(struct Anim *anim, u32 etype1, u32 etype2, u32 ewtype1, u32 ewtype2);
-void EkrTriPegasusKnight_Loop(struct ProcEkrTriClass *proc);
-void NewEkrTriPegasusKnightBG(struct Anim *anim, u32 pos, u32 etype, u32 ewtype);
-void EfxTriPegasusKnightBG_Loop(struct ProcEfxBG *proc);
-void NewEkrTriPegasusKnightOBJ(struct Anim *anim, u32 pos, u32 etype, u32 ewtype);
-void EkrTriPegasusKnightOBJ_Loop(struct ProcEfxOBJ *proc);
-ProcPtr NewEkrTriArmorKnight(struct Anim *anim, u32 etype1, u32 etype2, u32 ewtype1, u32 ewtype2);
-void EkrTriArmorKnight_Loop(struct ProcEkrTriClass *proc);
-void NewEkrTriArmorKnightOBJ(struct Anim *anim, u32 etype1, u32 etype2, u32 ewtype1, u32 ewtype2);
-void EkrTriArmorKnightOBJ_Loop(struct ProcEfxOBJ *proc);
-void NewEkrTriArmorKnightOBJ2(struct Anim *anim, u32 pos, u32 etype, u32 ewtype);
-void EkrTriArmorKnightOBJ2_Loop1(struct ProcEfxOBJ *proc);
-void EkrTriArmorKnightOBJ2_Loop2(struct ProcEfxOBJ *proc);
-void NewEfxTriangleQUAKE(struct Anim *anim, int duration);
-void EfxTriangleQUAKE_Loop(struct ProcEfx2 *proc);
-
 extern CONST_DATA u16 *gBattleBGDataTable[];
 
 void PutBanimBgIMG(int index);
@@ -2816,25 +2768,6 @@ extern CONST_DATA struct ProcScr ProcScr_EfxPartsofScroll[];
 extern CONST_DATA struct ProcScr ProcScr_EfxPartsofScroll2[];
 extern CONST_DATA s16 EfxPartsofScroll2_RefTable[];
 extern CONST_DATA struct ProcScr ProcScr_Efxleveluphb[];
-extern CONST_DATA struct ProcScr ProcScr_EkrTriangle[];
-extern CONST_DATA struct ProcScr ProcScr_EkrTriPegasusKnight[];
-extern CONST_DATA struct ProcScr ProcScr_EkrTriPegasusKnightBG[];
-extern CONST_DATA u16 *TsaArray_EkrTriPegagusBG[];
-extern CONST_DATA struct ProcScr ProcScr_EkrTriPegasusKnightOBJ[];
-extern CONST_DATA struct ProcScr ProcScr_EkrTriArmorKnight[];
-extern CONST_DATA struct ProcScr ProcScr_EkrTriArmorKnightOBJ[];
-extern CONST_DATA struct ProcScr ProcScr_EkrTriArmorKnightOBJ2[];
-extern CONST_DATA struct ProcScr ProcScr_EfxTriangleQUAKE[];
-extern CONST_DATA AnimScr AnimScr_TriAtkLeft[];
-extern CONST_DATA AnimScr AnimScr_TriAtkRight[];
-extern CONST_DATA AnimScr AnimScr_TriKnightOBJ[];
-extern CONST_DATA AnimScr AnimScr_TriGenerialLanceOBJ[];
-extern CONST_DATA AnimScr AnimScr_TriGenerialAxeOBJ[];
-extern CONST_DATA AnimScr AnimScr_TriGenerialHandAxeOBJ[];
-extern CONST_DATA AnimScr AnimScr_TriKnightAtkOBJ[];
-extern CONST_DATA AnimScr AnimScr_TriGenerialLanceAtkOBJ[];
-extern CONST_DATA AnimScr AnimScr_TriGenerialAxeAtkOBJ[];
-extern CONST_DATA AnimScr AnimScr_TriGenerialHandAxeAtkOBJ[];
 extern CONST_DATA AnimScr AnimScr_EkrPopup[];
 extern CONST_DATA struct ProcScr ProcScr_EkrPopup[];
 
@@ -3855,28 +3788,6 @@ extern u16 const Tsa_EkrFaefx12[];
 extern const s16 gAnimSpriteRotScalePosX[][4];
 extern const s16 gAnimSpriteRotScalePosY[][4];
 extern const char gMsg_Lv[];
-extern const i16 FrameArray_EkrTriPegagusBGLeft[];
-extern const i16 FrameArray_EkrTriPegagusBGRight[];
-extern const u16 Img_TriPegasusKnightBG[];
-extern const u16 Img_TriFalconKnightLanceBG[];
-extern const u16 Img_TriFalconKnightSwordBG[];
-extern u16 Tsa_EkrTriPegagusBG1[];
-extern u16 Tsa_EkrTriPegagusBG2[];
-extern u16 Tsa_EkrTriPegagusBG3[];
-extern u16 Tsa_EkrTriPegagusBG4[];
-extern u16 Tsa_EkrTriPegagusBG5[];
-extern u16 Tsa_EkrTriPegagusBG6[];
-extern const u16 Img_TriPegasusKnightOBJ[];
-extern const u16 Img_TriFalconKnightLanceOBJ[];
-extern const u16 Img_TriFalconKnightSwordOBJ[];
-extern const u16 Img_TriKnightOBJ[];
-extern const u16 Img_TriGenerialLanceOBJ[];
-extern const u16 Img_TriGenerialAxeOBJ[];
-extern const u16 Img_TriGenerialHandAxeOBJ[];
-extern const u16 Img_TriKnightAtkOBJ[];
-extern const u16 Img_TriGenerialLanceAtkOBJ[];
-extern const u16 Img_TriGenerialAxeAtkOBJ[];
-extern const u16 Img_TriGenerialHandAxeAtkOBJ[];
 extern u16 BanimBG_081D0B4C[];
 extern u16 BanimBG_081D41C8[];
 extern u16 BanimBG_081D8E04[];

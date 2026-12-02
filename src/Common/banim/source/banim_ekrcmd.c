@@ -223,7 +223,6 @@ void ParseBattleHitToBanimCmd(void)
 	u32 i;
 
 	hit = gBattleHits;
-	gpEkrTriangleUnits[POS_L] = gpEkrTriangleUnits[POS_R] = NULL;
 
 	for (i = 0; i < ARRAY_COUNT(gAnimRoundData); i++)
 		gAnimRoundData[i] = 0xFFFF;
@@ -285,11 +284,6 @@ void ParseBattleHitToBanimCmd(void)
 
 		if (round == 0)
 			gEkrInitialHitSide = attacker_pos;
-
-		if (hit->attributes & BATTLE_HIT_ATTR_TRIANGLE_ATTACK) {
-			gpEkrTriangleUnits[0] = gBattleSt.extra_unit_a;
-			gpEkrTriangleUnits[1] = gBattleSt.extra_unit_b;
-		}
 
 		magic_attack = IsMagicAttack(actor);
 
@@ -390,30 +384,6 @@ int GetBanimUniquePal(struct Unit * unit)
 	int idx = !!(UNIT_ATTRIBUTES(unit) & UNIT_ATTR_PROMOTED);
 
 	return unit->pinfo->banim_pal[idx] - 1;
-}
-
-const u16 *GetBanimTriangleAttackPalette(i16 bid, u16 item)
-{
-	switch (bid) {
-	case BANIM_67:
-		switch (GetItemIid(item)) {
-		case IID_BALLISTA:
-			return Pal_08113FB8;
-
-		case IID_LONGBALLISTA:
-			return Pal_08113F98;
-
-		case IID_KILLERBALLISTA:
-			return Pal_08113FD8;
-
-		default:
-			return NULL;
-		}
-		break;
-
-	default:
-		return NULL;
-	}
 }
 
 int GetBanimFactionPalette(u32 faction)

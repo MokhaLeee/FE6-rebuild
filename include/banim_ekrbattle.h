@@ -44,8 +44,6 @@ void EkrBattleWaitDragonIntro(struct ProcEkrBattle * proc);
 void EkrBattlePostDragonIntro(struct ProcEkrBattle * proc);
 void EkrBattlePostDragonIntroDelay(struct ProcEkrBattle * proc);
 void EkrBattleSetUnitFlashing(struct ProcEkrBattle * proc);
-void EkrBattleExecTriangleAtk(struct ProcEkrBattle * proc);
-void EkrBattleWaitTriangleIdle(struct ProcEkrBattle * proc);
 void EkrBattleTriggerNewRoundStart(struct ProcEkrBattle * proc);
 void EkrBattleReleaseStandingAnim(struct ProcEkrBattle * proc);
 void EkrBattleStartPromotion(struct ProcEkrBattle * proc);

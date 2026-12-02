@@ -124,7 +124,6 @@ void UpdateBanimFrame(void)
 
 		gpEfxUnitPaletteBackup[POS_L] = gBanimPaletteLeft + PAL_OFFSET(bid_pal);
 		CpuFastCopy(gBanimPaletteLeft + PAL_OFFSET(bid_pal), PAL_OBJ(OBPAL_EFX_UNIT_L), 0x20);
-		CpuFastCopy(gpBanimTriAtkPalettes[POS_L], PAL_OBJ(OBPAL_EFX_UNIT_BAK_L), 0x20);
 
 		EnablePalSync();
 
@@ -157,36 +156,12 @@ void UpdateBanimFrame(void)
 
 		gpEfxUnitPaletteBackup[POS_R] = gBanimPaletteRight + PAL_OFFSET(bid_pal);
 		CpuFastCopy(gBanimPaletteRight + PAL_OFFSET(bid_pal), PAL_OBJ(OBPAL_EFX_UNIT_R), 0x20);
-		CpuFastCopy(gpBanimTriAtkPalettes[POS_R], PAL_OBJ(OBPAL_EFX_UNIT_BAK_R), 0x20);
 
 		EnablePalSync();
 
 		LZ77UnCompWram(banim[bid].oam_r, &gBanimOamBufs[0x5800]);
 
 		*(u32 *)(gBanimOamBufs + 0x5800 + BAS_OAM_REF_MAX_SIZE) = 1;
-	}
-
-	/* triangle*/
-	if (gpEkrTriangleUnits[0] != NULL) {
-		bid = GetBattleAnimationId(gpEkrTriangleUnits[0], gpEkrTriangleUnits[0]->jinfo->banim_info, 0);
-		gpBanimTriAtkPalettes[0] = banim[bid].pal;
-
-		chara_pal = (i16)GetBanimUniquePal(gpEkrTriangleUnits[0]);
-		if (chara_pal != -1) {
-			const struct BattleAnimCharaPal *capal = &gBanimCharaPalTable[chara_pal];
-
-			gpBanimTriAtkPalettes[0] = (void *)capal->pal;
-		}
-
-		bid = GetBattleAnimationId(gpEkrTriangleUnits[1], gpEkrTriangleUnits[1]->jinfo->banim_info, 0);
-		gpBanimTriAtkPalettes[1] = banim[bid].pal;
-
-		chara_pal = (i16)GetBanimUniquePal(gpEkrTriangleUnits[1]);
-		if (chara_pal != -1) {
-			const struct BattleAnimCharaPal *capal = &gBanimCharaPalTable[chara_pal];
-
-			gpBanimTriAtkPalettes[1] = (void *)capal->pal;
-		}
 	}
 }
 

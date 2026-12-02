@@ -174,9 +174,6 @@ bool _SetupBanim(void)
 	if (valid_r)
 		gBanimUniquePal[POS_R] = GetBanimUniquePal(unit_bu2);
 
-	if (valid_l) gpBanimTriAtkPalettes[POS_L] = GetBanimTriangleAttackPalette(gBanimIdx[POS_L], bu1->weapon_before);
-	if (valid_r) gpBanimTriAtkPalettes[POS_R] = GetBanimTriangleAttackPalette(gBanimIdx[POS_R], bu2->weapon_before);
-
 	gBanimTerrain[POS_L] = bu1->terrain;
 	gBanimTerrain[POS_R] = bu2->terrain;
 

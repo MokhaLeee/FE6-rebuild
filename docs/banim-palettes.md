@@ -4,7 +4,8 @@
 > 范围：全屏战斗动画（banim，含 C07 handler）。地图快速战斗（manim）的
 > info window 不在这里；manim 的 HP/MP 条见 `src/Common/manim/MpAnim.c`。
 >
-> 相关文档：`docs/banim-hpcost.md`、`src/Common/banim/C07/README.md`。
+> 相关文档：`docs/banim-hpcost.md`、`docs/banim-triangle-attack-trim.md`
+> （OBJ 8 / 10 为何空闲）、`src/Common/banim/C07/README.md`。
 
 ---
 
@@ -18,16 +19,18 @@
    `PutBanimBgPAL()` 把压缩背景调色板解压到 `PAL_BG(6)`，`gPal_Banim[0xA0]`
    一次备份/恢复 10 组。
 
-3. **OBJ 0..14 全部固定占用，没有长期空闲的槽**。OBJ 15 是唯一的
-   "hack 共享槽"：`EfxAnimNumber`（HP cost 飘字）和 C07 技能框文字都写
-   15，两者同时出现会互相覆盖调色板。
+3. **OBJ 8 / 10 自 2026-12-02 起空闲**。它们原本是三角攻击同伴调色板
+   （`OBPAL_EFX_UNIT_BAK_L/R`），banim 侧三角攻击裁剪后已无写入者。
+   其余 OBJ 0..7、9、11..14 仍然固定占用。OBJ 15 是唯一的"hack 共享槽"：
+   `EfxAnimNumber`（HP cost 飘字）和 C07 技能框文字都写 15，两者同时出现
+   会互相覆盖调色板。
 
 4. **BG 0 是唯一看起来可用的空槽**：没有整组写入，只有
    `PAL_BG_COLOR(0, 0) = RGB(0, 0, 0)`（背景黑边/透明色）会碰它的
    color 0。用之前要确认 HP 条框架的 TSA 没有引用 palette 0。
 
-5. **给战斗里加新的条/图标时**：**能走 BG 就别走 OAM**。OBJ 没有空槽，
-   走 OAM 只能抢 15，会和飘字、技能框冲突。
+5. **给战斗里加新的条/图标时**：OBJ 8 / 10 现在可自由使用；其它糟位已满，
+   抢 15 会和飘字、技能框冲突。走 BG 图层是零 OBJ 压力的方案。
 
 ---
 
@@ -88,9 +91,9 @@ BG 区结束、OBJ 区开始。
 | 5 | `OBPAL_EFX_5` | 左侧 HP 条填充 | `NewEkrGauge()` 写 `Pal_EkrGauge_081131A4 + 左阵营` | 每场战斗 |
 | 6 | `OBPAL_EFX_BG` | 右侧 HP 条填充 | `NewEkrGauge()` 写 `Pal_EkrGauge_081131A4 + 右阵营` | 每场战斗 |
 | 7 | `OBPAL_EFX_UNIT_L` | 左侧单位本体 | `AutoLeftOam.c` 写 `gBanimPaletteLeft + PAL_OFFSET(阵营)` | 每场战斗 |
-| 8 | `OBPAL_EFX_UNIT_BAK_L` | 左侧三角攻击同伴调色板 | `AutoLeftOam.c` 写 `gpBanimTriAtkPalettes[POS_L]` | 每场战斗 |
+| 8 | `OBPAL_EFX_UNIT_BAK_L` | **空闲**（原左侧三角攻击同伴调色板） | 无（`AutoLeftOam.c` 的写入已随 banim 三角攻击删除） | — |
 | 9 | `OBPAL_EFX_UNIT_R` | 右侧单位本体 | `AutoLeftOam.c` 写 `gBanimPaletteRight + PAL_OFFSET(阵营)` | 每场战斗 |
-| 10 | `OBPAL_EFX_UNIT_BAK_R` | 右侧三角攻击同伴调色板 | `AutoLeftOam.c` 写 `gpBanimTriAtkPalettes[POS_R]` | 每场战斗 |
+| 10 | `OBPAL_EFX_UNIT_BAK_R` | **空闲**（原右侧三角攻击同伴调色板） | 无（同上） | — |
 | 11 | `OBPAL_EFXHPBAR_L` | 左 HP 条颜色变化（紫 → 绿闪烁/回血） | `NewEkrGauge()` 写紫色；`banim_efxflashing.c` 换绿/紫 | 每场战斗/动态 |
 | 12 | `OBPAL_EFXHPBAR_R` | 右 HP 条颜色变化 | 同上 | 每场战斗/动态 |
 | 13 | `OBPAL_EFX_ITEM_L` | 左侧武器图标 | `NewEkrGauge()` 的 `ApplyIconPalette` | 每场战斗 |
@@ -161,8 +164,9 @@ OBJ 1 是升级特效 OAM。`EfxTmCpyBG(..., OBPAL_EFX_SPELL_BG, ...)` 里的
 
 ## 6. 对"战斗动画里画 MP 条"的结论
 
-1. **不要走 OAM**：OBJ 0..14 没有空槽，15 已被两个 hack 共享。
-   硬抢 15 会让 HP cost 飘字和技能框文字串色。
+1. **优先用 OBJ 8 / 10**：这两槽随 banim 三角攻击裁剪而空闲，没有其它写入者。
+   次选 BG 图层（见下一条）。不要抢 OBJ 15：它与 HP cost 飘字、技能框文字共享，
+   硬抢会让文字串色。
 
 2. **走 BG 图层（如 BG0）**：
    - 用 BG 调色板 0（基本空闲）或复用 2/3（文字色）；

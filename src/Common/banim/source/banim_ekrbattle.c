@@ -36,8 +36,6 @@ EWRAM_DATA i16 gBanimIdx[2] = {};
 EWRAM_DATA struct BattleUnit *gpEkrBattleUnitLeft = NULL;
 EWRAM_DATA struct BattleUnit *gpEkrBattleUnitRight = NULL;
 EWRAM_DATA u8 gEkrPids[2] = {};
-EWRAM_DATA struct Unit *gpEkrTriangleUnits[2] = {};
-EWRAM_DATA const u16 *gpBanimTriAtkPalettes[2] = {};
 EWRAM_DATA const u8 *gBanimBallistaImages[2] = {};
 
 EWRAM_OVERLAY(banim) struct BaSprite *gAnims[4] = {};
@@ -387,25 +385,7 @@ void EkrBattleSetUnitFlashing(struct ProcEkrBattle *proc)
 		DisableEfxStatusUnits(MAIN_ANIM_FRONT(POS_L));
 
 	NewEfxHpBarColorChange(MAIN_ANIM_FRONT(POS_L));
-	proc->proc_repeat_func = (ProcFunc)EkrBattleExecTriangleAtk;
-}
-
-void EkrBattleExecTriangleAtk(struct ProcEkrBattle *proc)
-{
-	if (gpEkrTriangleUnits[0] != NULL) {
-		NewEkrTriangle(MAIN_ANIM_FRONT(POS_R));
-		proc->proc_repeat_func = (ProcFunc)EkrBattleWaitTriangleIdle;
-	} else
-		proc->proc_repeat_func = (ProcFunc)EkrBattleTriggerNewRoundStart;
-}
-
-void EkrBattleWaitTriangleIdle(struct ProcEkrBattle *proc)
-{
-	if (CheckEkrTriangleInvalid() == TRUE) {
-		DebugEkrTriangleMsg();
-		proc->timer = 0x1E;
-		proc->proc_repeat_func = (ProcFunc)EkrBattleTriggerNewRoundStart;
-	}
+	proc->proc_repeat_func = (ProcFunc)EkrBattleTriggerNewRoundStart;
 }
 
 void EkrBattleTriggerNewRoundStart(struct ProcEkrBattle *proc)
