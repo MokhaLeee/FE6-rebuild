@@ -120,7 +120,7 @@ BG 区结束、OBJ 区开始。
 
 | 槽 | 常量 | 用途 | 写入者 | 生命周期 |
 |---|---|---|---|---|
-| 0 | `OBPAL_EFX_SYSTEM` | 系统物件（光标/箭头/系统图标） | `NewEkrGauge()` 写 `Pal_SystemObjects` | 每场战斗 |
+| 0 | `OBPAL_EFX_SYSTEM` | 只有 WTA 箭头用（`EKRGAUGE_WTA_OAM2`，不带 pal 位） | `NewEkrGauge()` 写 `Pal_SystemObjects`，只搬第一组 16 色 | 每场战斗 |
 | 1 | `OBPAL_EFX_LVUP` | 升级特效 OAM（`Pal_LvupApfx`）；同一组随后被升级数字的第一套循环色占用 | `banim_ekrlvup.c` 的 `EkrLvup_InitLevelUpBox()`；`StartManimLevelUpStatGainLabels()` | 升级 |
 | 2 | `OBPAL_EFX_SPELL_OBJ` | 魔法前景 OAM（含转职 `NewEkrClassChg`、人龙变身 `StartManaketeTransferAnim`）；**同时**是升级数字的第二套循环色（`pal+1`） | `SpellFx_RegisterObjPal()`；`StartManimLevelUpStatGainLabels()` | 每招 / 升级 |
 | 2 | `OBPAL_EFX_POPUP_ICON` | 升级弹窗的武器图标（同一组，别名） | `ekrpopup.c` 的 `ApplyIconPalette(..., OBPAL_GROUP(...))` | 弹窗 |

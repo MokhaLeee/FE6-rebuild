@@ -71,7 +71,8 @@ enum video_banim {
      * Some banks are time shared, so a few of the entries below are aliases of
      * their neighbour on purpose; do not "fix" the duplicated numbers without
      * reading docs/banim-palettes.md first. */
-    OBPAL_EFX_SYSTEM = 0,       /* system objects: cursor, arrow, icons */
+    OBPAL_EFX_SYSTEM = 0,       /* only reader: the WTA arrow OAM
+                                 * (EKRGAUGE_WTA_OAM2), art loaded by NewEkrGauge() */
     OBPAL_EFX_LVUP = 1,         /* level up OAM (Pal_LvupApfx); the stat gain
                                  * labels also use 1 as their first colour bank */
     OBPAL_EFX_SPELL_OBJ = 2,    /* spell foreground / promotion / manakete OAM */
