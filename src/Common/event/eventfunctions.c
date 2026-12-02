@@ -64,8 +64,8 @@ u8 EWRAM_DATA gDefeatTalkPid = 0;
 u16 EWRAM_DATA gDefeatTalkMsg = 0;
 u32 EWRAM_DATA gDemoSceneId = 0;
 u32 EWRAM_DATA gDemoMonologueId = 0;
-struct Text EWRAM_DATA Texts_DemoMonologue[6] = {};
-struct Text EWRAM_DATA Text_EndingTimeFlowMonologue[7] = {};
+struct Text EWRAM_DATA Texts_DemoMonologue[6];
+struct Text EWRAM_DATA Text_EndingTimeFlowMonologue[7];
 u8 EWRAM_DATA gEndingSceneKind = 0;
 u8 EWRAM_DATA gEndingId = 0;
 

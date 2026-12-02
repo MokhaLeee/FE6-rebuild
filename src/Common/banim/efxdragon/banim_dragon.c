@@ -17,14 +17,14 @@
  * idunn's banim will be put as auto-left.
  */
 
-EWRAM_OVERLAY(banim) struct ProcEkrDragon *EkrDragonProcs[2] = {};
-EWRAM_OVERLAY(banim) struct ProcEkrDragonDeamon *gEkrDragonDeamonProcs[2] = {};
+EWRAM_OVERLAY(banim) struct ProcEkrDragon *EkrDragonProcs[2];
+EWRAM_OVERLAY(banim) struct ProcEkrDragonDeamon *gEkrDragonDeamonProcs[2];
 EWRAM_OVERLAY(banim) ProcPtr gpProcEkrIdunnBodyMain = NULL;
-EWRAM_OVERLAY(banim) u16 gEkrDragonfxState[2] = {};
-EWRAM_OVERLAY(banim) u16 gEkrDragonDeadFlags[2] = {};
-EWRAM_OVERLAY(banim) u16 gEkrDragonState[2] = {};
+EWRAM_OVERLAY(banim) u16 gEkrDragonfxState[2];
+EWRAM_OVERLAY(banim) u16 gEkrDragonDeadFlags[2];
+EWRAM_OVERLAY(banim) u16 gEkrDragonState[2];
 
-EWRAM_DATA u16 gEkrDragonJid[2] = {};
+EWRAM_DATA u16 gEkrDragonJid[2];
 
 void ResetEkrDragonStatus(void)
 {

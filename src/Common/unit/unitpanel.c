@@ -40,7 +40,7 @@ struct ProcScr CONST_DATA ProcScr_UnitPanel[] =
     PROC_END,
 };
 
-static struct UnitPanelProc * EWRAM_DATA sRescueUnitPanels[2] = {};
+static struct UnitPanelProc * EWRAM_DATA sRescueUnitPanels[2];
 
 static void UnitPanel_OnLoop(struct UnitPanelProc * proc)
 {

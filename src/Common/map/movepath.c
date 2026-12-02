@@ -61,7 +61,7 @@ u16 CONST_DATA gUnk_085C7E0C[5][5] =
     { 0x3AF6, 0x3AFC, 0x3B0A, 0x3AFE, 0x3AF6 },
 };
 
-static struct MovePath EWRAM_DATA sMovePathObj = {};
+static struct MovePath EWRAM_DATA sMovePathObj;
 struct MovePath * CONST_DATA gMovePath = &sMovePathObj;
 
 static void SetMovePathLastCursorPosition(u16 x, u16 y)

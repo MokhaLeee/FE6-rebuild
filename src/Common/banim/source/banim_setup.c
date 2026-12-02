@@ -18,13 +18,13 @@
 #include "constants/terrains.h"
 #include "constants/banims.h"
 
-EWRAM_DATA i16 gBanimExpPrevious[2] = {};
-EWRAM_DATA i16 gBanimExpGain[2] = {};
-EWRAM_DATA i16 gBanimTerrain[2] = {};
-EWRAM_DATA i16 gBanimCon[2] = {};
-EWRAM_DATA i16 gBanimWtaBonus[2] = {};
-EWRAM_DATA i16 gBanimEffectiveness[2] = {};
-EWRAM_DATA i16 gBanimUniquePaletteDisabled[2] = {};
+EWRAM_DATA i16 gBanimExpPrevious[2];
+EWRAM_DATA i16 gBanimExpGain[2];
+EWRAM_DATA i16 gBanimTerrain[2];
+EWRAM_DATA i16 gBanimCon[2];
+EWRAM_DATA i16 gBanimWtaBonus[2];
+EWRAM_DATA i16 gBanimEffectiveness[2];
+EWRAM_DATA i16 gBanimUniquePaletteDisabled[2];
 
 static inline i16 GetBanimBattleActorPosition(int faction1, int faction2)
 {

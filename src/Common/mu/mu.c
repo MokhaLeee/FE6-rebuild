@@ -16,7 +16,7 @@
 #include "constants/jids.h"
 #include "constants/songs.h"
 
-EWRAM_OVERLAY(0) u8 gMuImgBuf[4 * 0x110 * CHR_SIZE] = {};
+EWRAM_OVERLAY(0) u8 gMuImgBuf[4 * 0x110 * CHR_SIZE];
 static EWRAM_DATA struct MuConfig sMuConfig[MU_COUNT];
 
 u16 const *const gMuFlashPalLut[] = {

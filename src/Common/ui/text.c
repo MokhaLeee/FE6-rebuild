@@ -52,10 +52,10 @@ extern u16 CONST_DATA TextColorLut_456F[];
 extern u16 CONST_DATA TextColorLut_47CF[];
 extern u16 CONST_DATA TextColorLut_InverseMask[];
 
-struct Font EWRAM_DATA gDefaultFont = {};
+struct Font EWRAM_DATA gDefaultFont;
 struct Font * EWRAM_DATA gActiveFont = 0;
 
-static struct SpecialCharSt EWRAM_DATA sSpecialCharStList[0x40] = {};
+static struct SpecialCharSt EWRAM_DATA sSpecialCharStList[0x40];
 
 static u16 const * CONST_DATA s2bppTo4bppLutTable[] =
 {

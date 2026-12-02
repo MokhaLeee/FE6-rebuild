@@ -48,7 +48,7 @@
 
 #include "eventscript.h"
 
-EWRAM_OVERLAY(0) struct Font gItemActionMenuFont = {};
+EWRAM_OVERLAY(0) struct Font gItemActionMenuFont;
 
 static void CheckTutorialInterruptPromptResult(ProcPtr proc);
 

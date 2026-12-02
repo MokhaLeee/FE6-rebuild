@@ -18,7 +18,7 @@
 #include "constants/videoalloc_global.h"
 
 // TODO: those are in this file, part of the ewram overlay
-EWRAM_OVERLAY(0) i16 gMinimapWinBuf[320 * 2] = {};
+EWRAM_OVERLAY(0) i16 gMinimapWinBuf[320 * 2];
 EWRAM_OVERLAY(0) i16 *gMinimapFrontWinBuf = NULL;
 EWRAM_OVERLAY(0) i16 *gMinimapBackWinBuf = NULL;
 EWRAM_OVERLAY(0) i16 *gMinimapDisplayedWinBuf = NULL;

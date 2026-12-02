@@ -552,7 +552,7 @@ void StartPalFadeToWhite(int palid, int duration, ProcPtr parent)
     StartPalFade(Pal_AllWhite, palid, duration, parent);
 }
 
-static struct PalFadeSt EWRAM_DATA sPalFadeSt[0x20] = {};
+static struct PalFadeSt EWRAM_DATA sPalFadeSt[0x20];
 
 struct PalFadeProc
 {

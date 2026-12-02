@@ -4,9 +4,9 @@
 #include "skill-sys.h"
 #include "klib.h"
 
-struct Dmg EWRAM_DATA gDmg = {};
-struct BaseDmg EWRAM_DATA gActorBaseDmg = {};
-struct BaseDmg EWRAM_DATA gTargetBaseDmg = {};
+struct Dmg EWRAM_DATA gDmg;
+struct BaseDmg EWRAM_DATA gActorBaseDmg;
+struct BaseDmg EWRAM_DATA gTargetBaseDmg;
 
 /*
  * Hook: per-hit damage modifiers. Ported skills go here; they run after the

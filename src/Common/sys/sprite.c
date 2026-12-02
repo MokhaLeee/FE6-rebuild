@@ -116,8 +116,8 @@ static struct ProcScr CONST_DATA ProcSrc_SpriteRefresher[] =
 
 extern struct SpriteEntry * gSpriteAllocIt;
 
-static struct SpriteEntry EWRAM_DATA sSpritePool[0x80] = {};
-static struct SpriteEntry EWRAM_DATA sSpriteLayers[0x10] = {};
+static struct SpriteEntry EWRAM_DATA sSpritePool[0x80];
+static struct SpriteEntry EWRAM_DATA sSpriteLayers[0x10];
 
 void PutSpriteAffine(int id, short pa, short pb, short pc, short pd)
 {

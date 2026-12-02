@@ -36,7 +36,7 @@
 #include "constants/videoalloc_global.h"
 
 // TODO: put in ewram overlay properly
-EWRAM_OVERLAY(0) struct StatusScreenSt gStatusScreenSt = {};
+EWRAM_OVERLAY(0) struct StatusScreenSt gStatusScreenSt;
 
 void StatusScreenFadeIn_Init(struct StatusScreenProc *proc)
 {

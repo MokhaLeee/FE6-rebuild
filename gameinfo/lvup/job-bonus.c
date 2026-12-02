@@ -3,4 +3,4 @@
 #include "constants/jids.h"
 #include "lvup.h"
 
-GAMEINFO_DATA struct JobGrowthEnt const gJobGrowthList[0x100] = {};
+GAMEINFO_DATA struct JobGrowthEnt const gJobGrowthList[0x100];

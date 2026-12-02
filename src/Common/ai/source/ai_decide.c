@@ -11,7 +11,7 @@
 #include "ai_action.h"
 #include "save_game.h"
 
-struct AiDecision EWRAM_DATA gAiDecision = {};
+struct AiDecision EWRAM_DATA gAiDecision;
 
 static void (* CONST_DATA sAllDecideFuncs[])(void) =
 {

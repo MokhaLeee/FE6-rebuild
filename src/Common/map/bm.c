@@ -321,13 +321,13 @@ struct ProcScr CONST_DATA ProcScr_UnkMapCursor[] =
     PROC_END,
 };
 
-struct BmSt EWRAM_DATA gBmSt = {};
-struct PlaySt EWRAM_DATA gPlaySt = {};
+struct BmSt EWRAM_DATA gBmSt;
+struct PlaySt EWRAM_DATA gPlaySt;
 
-static struct Vec2i EWRAM_DATA sLastCoordMapCursorDrawn = {};
+static struct Vec2i EWRAM_DATA sLastCoordMapCursorDrawn;
 static u32 EWRAM_DATA sLastTimeMapCursorDrawn = 0;
 
-static i8 EWRAM_DATA sCameraAnimTable[0x100] = {};
+static i8 EWRAM_DATA sCameraAnimTable[0x100];
 
 void OnVBlank(void)
 {

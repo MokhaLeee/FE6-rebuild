@@ -30,8 +30,8 @@
 #include "playrank.h"
 #include "ending.h"
 
-EWRAM_DATA i8 gEndingUids1[55] = {};
-EWRAM_DATA i8 gEndingUids2[14] = {};
+EWRAM_DATA i8 gEndingUids1[55];
+EWRAM_DATA i8 gEndingUids2[14];
 
 bool CheckRoysBestPartner(u8 pid)
 {

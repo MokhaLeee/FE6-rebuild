@@ -13,7 +13,7 @@
 
 static void RevertAndCvtToMoveScr(u8 * begin, u8 * end);
 
-u8 EWRAM_DATA gWorkingMoveScr[MOVE_SCRIPT_MAX_LENGTH] = {};
+u8 EWRAM_DATA gWorkingMoveScr[MOVE_SCRIPT_MAX_LENGTH];
 
 inline void SetWorkingMap(u8 ** map)
 {

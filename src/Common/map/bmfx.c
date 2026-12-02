@@ -53,7 +53,7 @@ static int bmfx_div_signed(int value, int divisor)
 #include "constants/songs.h"
 #include "constants/msg.h"
 
-EWRAM_OVERLAY(0) u16 gChapterIntroMotifTmBuf[0x400] = {};
+EWRAM_OVERLAY(0) u16 gChapterIntroMotifTmBuf[0x400];
 
 struct RescueTransferAnimProc
 {

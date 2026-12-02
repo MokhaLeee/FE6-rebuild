@@ -16,12 +16,12 @@ struct ProcDummy
     /* 2C */ u32 user[0x10];
 };
 
-static struct ProcDummy EWRAM_DATA sProcArray[PROC_COUNT] = {};
+static struct ProcDummy EWRAM_DATA sProcArray[PROC_COUNT];
 
-static struct ProcDummy * EWRAM_DATA sProcAllocList[PROC_COUNT + 1] = {};
+static struct ProcDummy * EWRAM_DATA sProcAllocList[PROC_COUNT + 1];
 static struct ProcDummy ** EWRAM_DATA sProcAllocListHead = NULL;
 
-ProcPtr EWRAM_DATA gProcTreeRootArray[8] = {};
+ProcPtr EWRAM_DATA gProcTreeRootArray[8];
 
 static ProcPtr AllocProc(void);
 static void FreeProc(ProcPtr proc);

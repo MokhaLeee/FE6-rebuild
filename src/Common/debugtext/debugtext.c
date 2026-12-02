@@ -35,9 +35,9 @@ struct DebugTextSt {
 	/* 14 */ char screen[256][0x31]; /* 0x30 columns plus the final '\0' slot */
 };
 
-static struct DebugTextSt EWRAM_DATA s_debug_text_st = {};
+static struct DebugTextSt EWRAM_DATA s_debug_text_st;
 
-char EWRAM_DATA gNumberStr[9] = {};
+char EWRAM_DATA gNumberStr[9];
 
 static int EWRAM_DATA s_debug_oam2_chr = 0;
 static int EWRAM_DATA s_debug_oam2_pal = 0;

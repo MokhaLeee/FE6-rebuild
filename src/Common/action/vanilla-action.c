@@ -45,7 +45,7 @@ bool DoTalkAction(ProcPtr proc);
 bool DoSupportAction(ProcPtr proc);
 bool DoStealAction(ProcPtr proc);
 
-struct Action EWRAM_DATA gAction = {};
+struct Action EWRAM_DATA gAction;
 
 void DeathDropSpriteAnim_Loop(struct DeathDropAnimProc * proc);
 void DeathDropSpriteAnim_End(struct DeathDropAnimProc * proc);

@@ -38,7 +38,7 @@ u8 const * CONST_DATA WorldMapGfxTable[10] = {
 	Pal_WorldMapZoom,
 };
 
-EWRAM_OVERLAY(worldmap) u8 gWmImgBuf[DISPLAY_WIDTH * DISPLAY_HEIGHT] = {};
+EWRAM_OVERLAY(worldmap) u8 gWmImgBuf[DISPLAY_WIDTH * DISPLAY_HEIGHT];
 
 u8 const *GetWmGfx(int view, int kind)
 {

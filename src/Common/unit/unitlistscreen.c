@@ -33,18 +33,18 @@
 
 #include "constants/videoalloc_global.h"
 
-EWRAM_OVERLAY(0) struct SortedUnitEnt gSortedUnitsBuf[0x40] = {};
-EWRAM_OVERLAY(0) struct SortedUnitEnt *gSortedUnits[0x40] = {};
+EWRAM_OVERLAY(0) struct SortedUnitEnt gSortedUnitsBuf[0x40];
+EWRAM_OVERLAY(0) struct SortedUnitEnt *gSortedUnits[0x40];
 EWRAM_OVERLAY(0) u8 gUnitListCount = 0;
-EWRAM_OVERLAY(0) u16 gUnitListRowsTmBuf[0x20][0x20] = {};
-EWRAM_OVERLAY(0) u16 gUnitListHeaderTmBuf[2][0x20] = {};
-EWRAM_OVERLAY(0) struct Text gUnitListNameTexts[7] = {};
-EWRAM_OVERLAY(0) struct Text gUnitListFieldTexts[7][3] = {};
-EWRAM_OVERLAY(0) struct Text gUnitListNameLabelText = {};
-EWRAM_OVERLAY(0) struct Text gUnitListFieldLabelText = {};
-EWRAM_OVERLAY(0) struct Text gUnitListSortKeyText = {};
-EWRAM_OVERLAY(0) u8 gUnitRearrangeBuf[0x1000] = {};
-EWRAM_OVERLAY(0) u32 gUnitListItemIcons[8] = {};
+EWRAM_OVERLAY(0) u16 gUnitListRowsTmBuf[0x20][0x20];
+EWRAM_OVERLAY(0) u16 gUnitListHeaderTmBuf[2][0x20];
+EWRAM_OVERLAY(0) struct Text gUnitListNameTexts[7];
+EWRAM_OVERLAY(0) struct Text gUnitListFieldTexts[7][3];
+EWRAM_OVERLAY(0) struct Text gUnitListNameLabelText;
+EWRAM_OVERLAY(0) struct Text gUnitListFieldLabelText;
+EWRAM_OVERLAY(0) struct Text gUnitListSortKeyText;
+EWRAM_OVERLAY(0) u8 gUnitRearrangeBuf[0x1000];
+EWRAM_OVERLAY(0) u32 gUnitListItemIcons[8];
 
 void UnitList_ApplyUnitOrder(void)
 {

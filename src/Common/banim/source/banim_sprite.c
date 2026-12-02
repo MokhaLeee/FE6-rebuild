@@ -9,7 +9,7 @@ static void PutBas(struct BaSprite *BaSprite);
 
 typedef void (* BasFunc)(struct BaSprite *bas);
 
-static struct BaSprite EWRAM_DATA sBasPool[BAS_MAX_COUNT] = {};
+static struct BaSprite EWRAM_DATA sBasPool[BAS_MAX_COUNT];
 static struct BaSprite *EWRAM_DATA sFirstBas = NULL;
 
 void BasUpdateAll(void)

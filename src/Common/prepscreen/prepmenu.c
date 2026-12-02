@@ -36,29 +36,29 @@
 
 #include "constants/videoalloc_global.h"
 
-EWRAM_OVERLAY(0) struct Unit *gPrepUnitList[64] = {};
+EWRAM_OVERLAY(0) struct Unit *gPrepUnitList[64];
 EWRAM_OVERLAY(0) u8 gPrepUnitCount = 0;
 EWRAM_OVERLAY(0) int gPrepCursorUnitPid = 0;
-EWRAM_OVERLAY(0) struct Text gPrepScreenText_PickLeftBar = {};
-EWRAM_OVERLAY(0) struct Text gPrepScreenTexts_Units[16] = {};
-EWRAM_OVERLAY(0) struct Text gPrepItemTexts[5] = {};
-EWRAM_OVERLAY(0) struct Text gUnk_0200E88C[2] = {};
-EWRAM_OVERLAY(0) struct Text gPrepScreenText_LeftPersonName = {};
-EWRAM_OVERLAY(0) u16 gPrepTsaBuf[0x400] = {};
-EWRAM_OVERLAY(0) u8 gPrepUnitPool[0x1000] = {};
-EWRAM_OVERLAY(0) u16 gPrepFadePal[0x200] = {};
-EWRAM_OVERLAY(0) u8 ImgBuf_PrepWorldMap[0x5000] = {};
-EWRAM_OVERLAY(0) struct PrepMenuItem gPrepMenuItems[0x10] = {};
+EWRAM_OVERLAY(0) struct Text gPrepScreenText_PickLeftBar;
+EWRAM_OVERLAY(0) struct Text gPrepScreenTexts_Units[16];
+EWRAM_OVERLAY(0) struct Text gPrepItemTexts[5];
+EWRAM_OVERLAY(0) struct Text gUnk_0200E88C[2];
+EWRAM_OVERLAY(0) struct Text gPrepScreenText_LeftPersonName;
+EWRAM_OVERLAY(0) u16 gPrepTsaBuf[0x400];
+EWRAM_OVERLAY(0) u8 gPrepUnitPool[0x1000];
+EWRAM_OVERLAY(0) u16 gPrepFadePal[0x200];
+EWRAM_OVERLAY(0) u8 ImgBuf_PrepWorldMap[0x5000];
+EWRAM_OVERLAY(0) struct PrepMenuItem gPrepMenuItems[0x10];
 EWRAM_OVERLAY(0) u8 gPrepMenuItemCnt = 0;
-EWRAM_OVERLAY(0) struct Text gPrepTexts1[2][10] = {};
-EWRAM_OVERLAY(0) struct Text gPrepTexts3[2] = {};
-EWRAM_OVERLAY(0) int gPrepSubMenuIcons[20] = {};
-EWRAM_OVERLAY(0) struct PrepItemListEnt gPrepPageItemTable[400] = {};
-EWRAM_OVERLAY(0) struct PrepItemListEnt gPrepItemListData[400] = {};
+EWRAM_OVERLAY(0) struct Text gPrepTexts1[2][10];
+EWRAM_OVERLAY(0) struct Text gPrepTexts3[2];
+EWRAM_OVERLAY(0) int gPrepSubMenuIcons[20];
+EWRAM_OVERLAY(0) struct PrepItemListEnt gPrepPageItemTable[400];
+EWRAM_OVERLAY(0) struct PrepItemListEnt gPrepItemListData[400];
 EWRAM_OVERLAY(0) u16 gPrepAllItemsCount = 0;
 EWRAM_OVERLAY(0) u16 gPrepMenuScrollPos = 0;
 
-EWRAM_DATA u8 SioPidPool[SID_PID_POOL_SIZE] = {};
+EWRAM_DATA u8 SioPidPool[SID_PID_POOL_SIZE];
 
 void ResetSioPidPool(void)
 {

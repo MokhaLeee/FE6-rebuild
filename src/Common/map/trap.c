@@ -20,7 +20,7 @@
 #include "constants/songs.h"
 #include "constants/msg.h"
 
-static struct Trap EWRAM_DATA sTraps[TRAP_MAX_COUNT] = {};
+static struct Trap EWRAM_DATA sTraps[TRAP_MAX_COUNT];
 
 static void UpdateTraps_CountDownTraps(ProcPtr proc);
 static void UpdateTraps_08027248(ProcPtr proc);

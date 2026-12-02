@@ -19,9 +19,9 @@ static void InitMetatilesMap(void);
 static void RenderMapColumn(u16 x_offset);
 static void RenderMapLine(u16 y_offset);
 
-EWRAM_OVERLAY(0) u16 gMapBuf[MAP_POOL_SIZE] = {}; // ??
+EWRAM_OVERLAY(0) u16 gMapBuf[MAP_POOL_SIZE]; // ??
 
-struct Vec2i EWRAM_DATA gMapSize = {};
+struct Vec2i EWRAM_DATA gMapSize;
 
 u8 ** EWRAM_DATA gMapUnit     = NULL;
 u8 ** EWRAM_DATA gMapTerrain  = NULL;
@@ -34,14 +34,14 @@ u8 ** EWRAM_DATA gMapOther    = NULL;
 static u8 ** sInitializingMap;
 
 static u8 sMapMovementData[MAP_POOL_SIZE];
-static u8 EWRAM_DATA sMapUnitData[MAP_POOL_SIZE] = {};
-static u8 EWRAM_DATA sMapTerrainData[MAP_POOL_SIZE] = {};
+static u8 EWRAM_DATA sMapUnitData[MAP_POOL_SIZE];
+static u8 EWRAM_DATA sMapTerrainData[MAP_POOL_SIZE];
 static u8 EWRAM_DATA sMapRangeData[MAP_POOL_SIZE];
-static u8 EWRAM_DATA sMapFogData[MAP_POOL_SIZE] = {};
-static u8 EWRAM_DATA sMapHiddenData[MAP_POOL_SIZE] = {};
-static u8 EWRAM_DATA sMapOtherData[MAP_POOL_SIZE] = {};
-static u16 EWRAM_DATA sTilesetInfo[TILESET_METATILES*4 + (TILESET_METATILES+1)/2] = {};
-static u16 EWRAM_DATA sMapMetatiles[MAP_POOL_SIZE] = {};
+static u8 EWRAM_DATA sMapFogData[MAP_POOL_SIZE];
+static u8 EWRAM_DATA sMapHiddenData[MAP_POOL_SIZE];
+static u8 EWRAM_DATA sMapOtherData[MAP_POOL_SIZE];
+static u16 EWRAM_DATA sTilesetInfo[TILESET_METATILES*4 + (TILESET_METATILES+1)/2];
+static u16 EWRAM_DATA sMapMetatiles[MAP_POOL_SIZE];
 
 u8 * CONST_DATA gMetatilesTerrainLut = (u8 *) &sTilesetInfo[TILESET_METATILES*4];
 u16 ** CONST_DATA gMapMetatiles = (u16 **) sMapMetatiles;

@@ -4,7 +4,7 @@
 
 extern char const * const gMsgTable[];
 
-char EWRAM_DATA sMsgString[0x1000] = {};
+char EWRAM_DATA sMsgString[0x1000];
 int EWRAM_DATA sActiveMsg = 0;
 
 char * DecodeMsg(int id)

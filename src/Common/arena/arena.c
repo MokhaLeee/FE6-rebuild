@@ -16,8 +16,8 @@
 #include "constants/pids.h"
 #include "constants/iids.h"
 
-struct ArenaSt EWRAM_DATA gArenaSt = {};
-struct Unit EWRAM_DATA gArenaOpponent = {};
+struct ArenaSt EWRAM_DATA gArenaSt;
+struct Unit EWRAM_DATA gArenaOpponent;
 
 #include "data/arena_jids.h"
 

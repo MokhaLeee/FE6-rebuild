@@ -193,8 +193,8 @@ struct ProcScr CONST_DATA ProcScr_ShopDrawHand[] = {
 	PROC_REPEAT(Shop_DisplayShopUiArrows),
 };
 
-EWRAM_DATA struct Text gShopItemTexts[SHOP_TEXT_LINES + 1] = {};
-EWRAM_DATA static struct ShopState sShopSt = {};
+EWRAM_DATA struct Text gShopItemTexts[SHOP_TEXT_LINES + 1];
+EWRAM_DATA static struct ShopState sShopSt;
 CONST_DATA struct ShopState *gpShopSt = &sShopSt;
 
 EWRAM_DATA int gShopHandLocBak = 0;

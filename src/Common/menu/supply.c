@@ -5,7 +5,7 @@
 #include "bm.h"
 #include "item.h"
 
-static u16 EWRAM_DATA sSupplyItems[SUPPLY_ITEM_COUNT] = {};
+static u16 EWRAM_DATA sSupplyItems[SUPPLY_ITEM_COUNT];
 
 u16 *GetSupplyItems(void)
 {

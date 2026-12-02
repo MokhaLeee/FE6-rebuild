@@ -28,19 +28,19 @@
 /**
  * ekrfx
  */
-EWRAM_OVERLAY_PROMOTION static struct EkrMainMiniDesc PromoEkrMiniDesc = {};
-EWRAM_OVERLAY_PROMOTION static u16 PromoEkrMini_ImgBuf[0x1000] = {};
-EWRAM_OVERLAY_PROMOTION static u16 PromoEkrMini_OamBuf[0x2C00] = {};
-EWRAM_OVERLAY_PROMOTION static u16 PromoEkrMini_PalBuf[0x50] = {};
-EWRAM_OVERLAY_PROMOTION static u8  PromoEkrMini_ScrBuf[0x2A00] = {};
+EWRAM_OVERLAY_PROMOTION static struct EkrMainMiniDesc PromoEkrMiniDesc;
+EWRAM_OVERLAY_PROMOTION static u16 PromoEkrMini_ImgBuf[0x1000];
+EWRAM_OVERLAY_PROMOTION static u16 PromoEkrMini_OamBuf[0x2C00];
+EWRAM_OVERLAY_PROMOTION static u16 PromoEkrMini_PalBuf[0x50];
+EWRAM_OVERLAY_PROMOTION static u8  PromoEkrMini_ScrBuf[0x2A00];
 
-EWRAM_OVERLAY_PROMOTION static struct EfxopMagicDesc PromoEkrMagiDesc = {};
-EWRAM_OVERLAY_PROMOTION static u8 PromoEkrMagi_BgImgBuf[0x2000] = {};
-EWRAM_OVERLAY_PROMOTION static u8 PromoEkrMagi_BgTsaBuf[0x800] = {};
-EWRAM_OVERLAY_PROMOTION static u8 PromoEkrMagi_ObImgBuf[0x1000] = {};
+EWRAM_OVERLAY_PROMOTION static struct EfxopMagicDesc PromoEkrMagiDesc;
+EWRAM_OVERLAY_PROMOTION static u8 PromoEkrMagi_BgImgBuf[0x2000];
+EWRAM_OVERLAY_PROMOTION static u8 PromoEkrMagi_BgTsaBuf[0x800];
+EWRAM_OVERLAY_PROMOTION static u8 PromoEkrMagi_ObImgBuf[0x1000];
 
-EWRAM_OVERLAY_PROMOTION static struct EkrTerrainfxDesc PromoEkrTerrainDesc = {};
-EWRAM_OVERLAY_PROMOTION static u8 PromoEkrTerrain_ImgBuf[0x2000] = {};
+EWRAM_OVERLAY_PROMOTION static struct EkrTerrainfxDesc PromoEkrTerrainDesc;
+EWRAM_OVERLAY_PROMOTION static u8 PromoEkrTerrain_ImgBuf[0x2000];
 
 
 /**
@@ -852,8 +852,8 @@ static void Promo_GridPos(int idx, int *col, int *row)
 }
 
 /* Centre of the sprite's non-transparent pixels, in the sprite's own frame. */
-EWRAM_OVERLAY_PROMOTION static u8 sPromoIconCx[PROMO_CHOICE_MAX] = {};
-EWRAM_OVERLAY_PROMOTION static u8 sPromoIconCy[PROMO_CHOICE_MAX] = {};
+EWRAM_OVERLAY_PROMOTION static u8 sPromoIconCx[PROMO_CHOICE_MAX];
+EWRAM_OVERLAY_PROMOTION static u8 sPromoIconCy[PROMO_CHOICE_MAX];
 
 static void Promo_MeasureIcon(int size, u8 *cx, u8 *cy)
 {
@@ -1230,7 +1230,7 @@ struct ProcPromoFade {
 	u8 timer;
 };
 
-EWRAM_OVERLAY_PROMOTION static u16 PromoFade_Pal[0x200] = {};
+EWRAM_OVERLAY_PROMOTION static u16 PromoFade_Pal[0x200];
 static u8 sPromoFadeMode;
 
 static void PromoFade_Apply(int scale)

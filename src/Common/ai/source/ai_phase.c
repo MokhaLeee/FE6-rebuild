@@ -6,7 +6,7 @@
 #include "ai_data.h"
 #include "ai_action.h"
 
-struct AiSt EWRAM_DATA gAiSt = {};
+struct AiSt EWRAM_DATA gAiSt;
 
 static void AiPhase_Begin(ProcPtr proc);
 static void AiPhase_Finish(ProcPtr proc);

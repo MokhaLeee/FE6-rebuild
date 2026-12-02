@@ -23,8 +23,8 @@ enum
     MOVE_MODE_FILL_FAST,
 };
 
-struct MoveStats EWRAM_DATA gMoveStats = {};
-struct MoveEntry EWRAM_DATA gMoveList[MOVE_MAX] = {};
+struct MoveStats EWRAM_DATA gMoveStats;
+struct MoveEntry EWRAM_DATA gMoveList[MOVE_MAX];
 
 static void ClearMoveList(void)
 {

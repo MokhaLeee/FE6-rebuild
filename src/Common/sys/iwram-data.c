@@ -18,7 +18,7 @@
  * hardware ?
  */
 #if !CONFIG_USE_M4A_HQ_MIXER
-IWRAM_DATA u8 SoundMainRam[0x400] = {};
+IWRAM_DATA u8 SoundMainRam[0x400];
 #endif
 
 IWRAM_DATA u16 *gOamLoPutIt = NULL;
@@ -28,7 +28,7 @@ IWRAM_DATA u16 *gOamLoPutIt = NULL;
  */
 IWRAM_DATA u16 gOamAffinePutId = 0;
 IWRAM_DATA Func gOnHBlankA = NULL;
-IWRAM_DATA u16 gOam[0x200] = {};
+IWRAM_DATA u16 gOam[0x200];
 IWRAM_DATA u16 *gOamHiPutIt = NULL;
 IWRAM_DATA Func gOnHBlankB = NULL;
 
@@ -41,24 +41,24 @@ IWRAM_DATA struct OamView *gOamAffinePutIt = NULL;
  * Event
  */
 IWRAM_DATA u8 gEventScriptQueueIt = 0;
-IWRAM_DATA EventScr const *gEventScriptQueue[8] = {};
+IWRAM_DATA EventScr const *gEventScriptQueue[8];
 IWRAM_DATA struct SpriteEntry *gSpriteAllocIt = NULL;
 
 /**
  * Face
  */
-IWRAM_DATA struct FaceProc *gFaces[FACE_SLOT_COUNT] = {};
+IWRAM_DATA struct FaceProc *gFaces[FACE_SLOT_COUNT];
 
 /**
  * Map
  */
 IWRAM_DATA u8 **gWorkingMap = NULL;
-IWRAM_DATA struct MapFloodSquareEnt gMapFloodSquareBufB[0x80] = {};
-IWRAM_DATA i8 gWorkingMovTable[0x40] = {};
-IWRAM_DATA struct Unit gStatGainSimUnit = {};
+IWRAM_DATA struct MapFloodSquareEnt gMapFloodSquareBufB[0x80];
+IWRAM_DATA i8 gWorkingMovTable[0x40];
+IWRAM_DATA struct Unit gStatGainSimUnit;
 
 // ALIGN(16)
-IWRAM_DATA struct MapFloodSquareEnt gMapFloodSquareBufA[0x80] = {};
+IWRAM_DATA struct MapFloodSquareEnt gMapFloodSquareBufA[0x80];
 
 /**
  * Unit
@@ -66,7 +66,7 @@ IWRAM_DATA struct MapFloodSquareEnt gMapFloodSquareBufA[0x80] = {};
 IWRAM_DATA struct Unit *gActiveUnit = NULL;
 
 // ALIGN(16)
-IWRAM_DATA struct MapFloodSt gMapFloodSt = {};
+IWRAM_DATA struct MapFloodSt gMapFloodSt;
 
 /**
  * AI
@@ -76,14 +76,14 @@ IWRAM_DATA void (*AiDecideFunc)(void) = NULL;
 /**
  * Map anim
  */
-IWRAM_DATA struct ManimStarSt gManimStars[0x10] = {};
-IWRAM_DATA u16 gManimPalBackup[10 * 0x10] = {};
+IWRAM_DATA struct ManimStarSt gManimStars[0x10];
+IWRAM_DATA u16 gManimPalBackup[10 * 0x10];
 
 /**
  * Event info
  */
-IWRAM_DATA ALIGNED(4) u8 gPermanentFlagBits[(MAX_PERMANENT_FLAGS + CHAR_BIT - 1) / CHAR_BIT] = {};
-IWRAM_DATA ALIGNED(4) u8 gChapterFlagBits[(MAX_CHAPTER_FLAGS + CHAR_BIT - 1) / CHAR_BIT] = {};
+IWRAM_DATA ALIGNED(4) u8 gPermanentFlagBits[(MAX_PERMANENT_FLAGS + CHAR_BIT - 1) / CHAR_BIT];
+IWRAM_DATA ALIGNED(4) u8 gChapterFlagBits[(MAX_CHAPTER_FLAGS + CHAR_BIT - 1) / CHAR_BIT];
 IWRAM_DATA ALIGNED(4) u8 gEndingMonologueId = 0;
 IWRAM_DATA ALIGNED(4) u8 gUnk_030048A8 = 0;
 IWRAM_DATA u8 gEndingMonologueTextDone = 0;
@@ -91,7 +91,7 @@ IWRAM_DATA u8 gEndingMonologueTextDone = 0;
 /**
  * Secret screen
  */
-IWRAM_DATA struct SecretScreenPlayRankStats gSecretScreen_030048C0 = {};
+IWRAM_DATA struct SecretScreenPlayRankStats gSecretScreen_030048C0;
 
 /**
  * Play rank
@@ -101,10 +101,10 @@ IWRAM_DATA ProcPtr gEndingFace1 = NULL;
 /**
  * WM
  */
-IWRAM_DATA struct WmArrowSt gWmArrowSt[3] = {};
+IWRAM_DATA struct WmArrowSt gWmArrowSt[3];
 
 /**
  * OP
  */
 IWRAM_DATA bool bool_opanim_03005284 = false;
-IWRAM_DATA int gOpAnimStep[8] = {};
+IWRAM_DATA int gOpAnimStep[8];

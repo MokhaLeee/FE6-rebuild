@@ -4,9 +4,9 @@
 #include "klib.h"
 #include "prepscreen.h"
 
-EWRAM_OVERLAY(0) struct Win1H sSallyCirWinH_obj[2][160] = {};
-EWRAM_OVERLAY(0) struct Win1H *sSallyCirWinH[2] = {};
-EWRAM_OVERLAY(0) u16 gPrepUiPal[0x3E] = {};
+EWRAM_OVERLAY(0) struct Win1H sSallyCirWinH_obj[2][160];
+EWRAM_OVERLAY(0) struct Win1H *sSallyCirWinH[2];
+EWRAM_OVERLAY(0) u16 gPrepUiPal[0x3E];
 
 struct ProcScr CONST_DATA ProcScr_SallyCir1[] = {
 	PROC_NAME_DEBUG("SallyCir"),

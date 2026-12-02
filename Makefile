@@ -316,6 +316,12 @@ CFLAGS := -g $(ARCH) -mtune=arm7tdmi \
 		  $(INC_FLAG) \
 		  -std=gnu99 -O2 -fno-builtin \
 		  -Wall -Wextra -Werror -Wno-unused-parameter
+# A global without an initializer must stay a real definition, not a COMMON
+# symbol: section attributes (EWRAM_OVERLAY, GAMEINFO_DATA, ...) only apply to
+# definitions, and a COMMON would be collected by the linker script's
+# `*(COMMON)` into the IWRAM .bss.  The toolchain default already does this
+# (GCC 10+), but pin it so a toolchain switch cannot silently move data.
+CFLAGS += -fno-common
 CFLAGS += -fno-jump-tables
 # The IWRAM data layout relies on declaration order; GCC defaults to
 # reordering top-level data, which changes the addresses the startup
