@@ -28,7 +28,13 @@ SYM := $(ROM:%.gba=%.sym)
 
 DEPENDS :=
 
-all: $(ROM) $(SYM)
+# `clean` removes every gitignored product (PNG / banim / font bins), so a
+# clean tree needs a resource pass before anything can be assembled.  Run it
+# in its own make pass and only then build the ROM, otherwise -j would start
+# the .s compile before .incbin inputs exist.
+.PHONY: all
+all: assets
+	@$(MAKE) -s $(ROM) $(SYM)
 
 CACHE_DIR := .cache_dir
 $(shell mkdir -p $(CACHE_DIR) > /dev/null)
@@ -96,10 +102,6 @@ ASM_SRCS := $(call find-src,$(HACK_DIRS),*.s)
 
 SRC_DIRS := $(HACK_DIRS)
 LIB_DIRS := $(DEVKITPRO)/libgba $(AGBCC_HOME)
-
-# The C dependency generator is disabled (see CDEPFLAGS), so make config
-# toggles explicitly rebuild hack C sources.
-$(C_SRCS:%.c=%.o): include/configs/configs.h $(wildcard include/configs/configs/*.h)
 
 # =========
 # = Texts =
@@ -300,7 +302,19 @@ $(GLYPH_INSTALLER): $(GLYPH_LIST)
 ASM_SRCS += $(GLYPH_INSTALLER)
 CLEAN_DIRS += $(FONT_BUILD)
 
+# Every .incbin input of the built assembly tree, computed from the sources
+# rather than from what exists on disk, so a clean tree still knows what to
+# regenerate.  make builds them with the existing PNG / banim rules.
+INC_BIN_ASSETS := $(shell $(PYTHON) tools/asmtools/incbin_assets.py)
+
+.PHONY: assets glyph
+
+# Resource pass for `all`: fonts first (the installer generator also produces
+# the GlyphText / GlyphItem PNGs), then every .incbin target.
+assets: glyph $(INC_BIN_ASSETS)
+
 glyph: $(GLYPH_INSTALLER)
+	@$(MAKE) -s $$(find $(FONT_BUILD) -name '*_font.png' | sed 's/\.png$$/.2bpp.bin/')
 
 # ============
 # = Wizardry =
@@ -334,7 +348,6 @@ src/Common/menu/savemenu_2.o: CFLAGS += -fno-strict-aliasing
 # behaviour instead of adding a guard that changes the path.
 src/Common/map/movepath.o: CFLAGS += -Wno-array-bounds -Wno-stringop-overflow
 # CFLAGS += -fno-inline
-CDEPFLAGS := # -MMD -MQ "$*.o" -MQ "$*.asm" -MF "$(CACHE_DIR)/$*.d" -MP
 
 # Pass include dirs to GAS (.include); required on devkitARM 16+ where gcc no
 # longer forwards -I to the assembler when compiling .S/.s via the driver.
@@ -342,7 +355,17 @@ ASM_WA_INC := $(foreach dir, $(INC_DIRS), -Wa,-I$(dir)) \
               $(foreach dir, $(LIB_DIRS), -Wa,-I$(dir)/include)
 ASM_CC_FLAGS := -x assembler-with-cpp $(ASM_WA_INC)
 
-ASM_DEP := $(PYTHON) tools/asmtools/asmdep.py
+# Dependency files: one .cache_dir/<stem>.d per object, keeping the source
+# directory in the path so same-named files in different directories never
+# share a .d.
+#
+# The C compiler records the #include graph with -MMD.  The assembler has to
+# record .include / .incbin itself: GNU as --MD does that, but it also lists
+# the cpp temporary .s that the GCC driver feeds it and deletes afterwards, so
+# asmdep.py drops that entry and merges the two files.
+CDEPFLAGS   = -MMD -MP -MF $(CACHE_DIR)/$*.cpp.d -MQ $*.o
+ASDEPFLAGS  = -Wa,--MD,$(CACHE_DIR)/$*.asm.d
+DEPS_MERGE  := $(PYTHON) tools/asmtools/asmdep.py merge
 
 # == hacks ==
 %.o:        EXT_FLAGS := -mthumb -mthumb-interwork
@@ -354,37 +377,26 @@ ASM_DEP := $(PYTHON) tools/asmtools/asmdep.py
 
 %.o: %.c
 	@echo "[CC ]	$@"
-	@mkdir -p $(dir $@)
+	@mkdir -p $(dir $@) $(dir $(CACHE_DIR)/$*.d)
 	@$(CC) $(CFLAGS) $(EXT_FLAGS) $(CDEPFLAGS) -g -c $< -o $@
+	@mv $(CACHE_DIR)/$*.cpp.d $(CACHE_DIR)/$*.d
 
 %.asm: %.c
 	@echo "[CC ]	$@"
 	@mkdir -p $(dir $@)
-	@$(CC) $(CFLAGS) $(EXT_FLAGS) $(CDEPFLAGS) -S $< -o $@ -fverbose-asm
-
-$(CACHE_DIR)/%.d: %.c
-	@mkdir -p $(dir $@)
-	@$(CC) $(CFLAGS) $< -o $@ -MM -MG -MT $@ -MT $*.o
-
-$(CACHE_DIR)/%.d: %.s
-	@mkdir -p $(dir $@)
-	@echo "$*.o: \\" > $@
-	@$(ASM_DEP) $(INC_FLAG) $< >> $@
-
-$(CACHE_DIR)/%.d: %.S
-	@mkdir -p $(dir $@)
-	@echo "$*.o: \\" > $@
-	@$(ASM_DEP) $(INC_FLAG) $< >> $@
+	@$(CC) $(CFLAGS) $(EXT_FLAGS) -S $< -o $@ -fverbose-asm
 
 %.o: %.S
-	@echo "[AS ]	$@"
-	@mkdir -p $(dir $@)
-	@$(CC) $(CFLAGS) $(EXT_FLAGS) $(ASM_CC_FLAGS) -g -c $< -o $@
+	@echo "[AS ]	$<"
+	@mkdir -p $(dir $@) $(dir $(CACHE_DIR)/$*.d)
+	@$(CC) $(CFLAGS) $(EXT_FLAGS) $(ASM_CC_FLAGS) $(CDEPFLAGS) $(ASDEPFLAGS) -g -c $< -o $@
+	@$(DEPS_MERGE) --out $(CACHE_DIR)/$*.d --cpp $(CACHE_DIR)/$*.cpp.d --asm $(CACHE_DIR)/$*.asm.d
 
 %.o: %.s
 	@echo "[AS ]	$<"
-	@mkdir -p $(dir $@)
-	@$(CC) $(CFLAGS) $(EXT_FLAGS) $(ASM_CC_FLAGS) -g -c $< -o $@
+	@mkdir -p $(dir $@) $(dir $(CACHE_DIR)/$*.d)
+	@$(CC) $(CFLAGS) $(EXT_FLAGS) $(ASM_CC_FLAGS) $(CDEPFLAGS) $(ASDEPFLAGS) -g -c $< -o $@
+	@$(DEPS_MERGE) --out $(CACHE_DIR)/$*.d --cpp $(CACHE_DIR)/$*.cpp.d --asm $(CACHE_DIR)/$*.asm.d
 
 %.dmp: %.o
 	@echo "[OCP]	$@"

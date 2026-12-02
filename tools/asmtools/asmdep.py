@@ -1,45 +1,63 @@
-#!/bin/python3
+#!/usr/bin/env python3
+"""Merge the dependency files of one assembled object.
+
+GCC's -MMD writes the #include graph and GNU as --MD writes the
+.include/.incbin graph into two separate files.  The as file also lists the
+cpp temporary .s that the GCC driver feeds the assembler and deletes right
+after the build, so that entry is dropped here; otherwise make would chase a
+file that no longer exists.
+
+Usage:
+    asmdep.py merge --out <obj.d> [--cpp <cpp.d>] [--asm <asm.d>] [--keep]
+"""
+
+import argparse
 import os
 import re
-import argparse
 
-def find_incbin_dependencies(file_path, include_dirs):
-    incbin_pattern = re.compile(r'\.incbin\s+"([^"]+)"')
-    dependencies = set()
-
-    with open(file_path, 'r') as asm_file:
-        for line in asm_file:
-            match = incbin_pattern.search(line)
-            if match:
-                incbin_file = match.group(1)
-
-                for dir in include_dirs:
-                    full_path = os.path.join(dir, incbin_file)
-                    if os.path.exists(full_path):
-                        dependencies.add(full_path)
-                        break
-                else:
-                    dependencies.add(incbin_file)
-
-    return list(dependencies)
+# GCC names the preprocessed assembler input cc<6 alnum>.s in TMPDIR.
+CPP_TEMP = re.compile(r'[^\s]*\bcc[A-Za-z0-9]{6}\.s\b')
 
 
-def print_dep(asm_file, dependencies):
-    target = os.path.splitext(asm_file)[0] + '.o'
-    print(f"{' '.join(dependencies)}")
+def read(path):
+    if not path:
+        return ''
+
+    try:
+        with open(path, encoding='utf-8') as f:
+            return f.read()
+    except FileNotFoundError:
+        return ''
 
 
 def main():
-    parser = argparse.ArgumentParser(description="生成 ASM 文件的 .incbin 依赖项，支持 -I 目录与去重")
-    parser.add_argument("asm_file", help="要解析的 ASM 文件路径")
-    parser.add_argument("-I", dest="include_dirs", action="append", default=[], help="指定包含目录")
-    
+    parser = argparse.ArgumentParser()
+    parser.add_argument('mode', choices=['merge'])
+    parser.add_argument('--out', required=True)
+    parser.add_argument('--cpp')
+    parser.add_argument('--asm', dest='asm_path')
+    parser.add_argument('--keep', action='store_true')
     args = parser.parse_args()
 
-    dependencies = find_incbin_dependencies(args.asm_file, args.include_dirs)
+    parts = []
 
-    print_dep(args.asm_file, dependencies)
+    if args.asm_path:
+        parts.append(CPP_TEMP.sub('', read(args.asm_path)))
+
+    if args.cpp:
+        parts.append(read(args.cpp))
+
+    body = ''.join(p if p.endswith('\n') or not p else p + '\n'
+                   for p in parts if p.strip())
+
+    with open(args.out, 'w', encoding='utf-8') as f:
+        f.write(body)
+
+    if not args.keep:
+        for path in (args.cpp, args.asm_path):
+            if path and os.path.exists(path):
+                os.remove(path)
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()
