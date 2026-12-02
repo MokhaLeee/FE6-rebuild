@@ -365,7 +365,7 @@ void StartManaketeTransferAnim(struct BaSprite * anim, int type)
 
 	proc->anim = anim;
 	proc->animfx = animfx = EfxCreateFrontAnim(anim, AnimScr_Common, AnimScr_Common, AnimScr_Common, AnimScr_Common);
-	animfx->oam2 = OAM2_CHR(0x200) + OAM2_LAYER(1) + OAM2_PAL(2);
+	animfx->oam2 = OAM2_CHR(0x200) + OAM2_LAYER(1) + OAM2_PAL(OBPAL_EFX_SPELL_OBJ);
 	animfx->oam01 |= OAM1_AFFINE_ID(2);
 	animfx->yPosition += 8;
 

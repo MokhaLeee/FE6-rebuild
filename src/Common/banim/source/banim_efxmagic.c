@@ -2477,7 +2477,7 @@ void EfxThunderBG_Loop(struct ProcEfxBG *proc)
 		if (ret == 1)
 			val = 0x150;
 		
-		FillBGRect(gBg1Tm+ TM_OFFSET(0x1E, 0x0), 0x2, 0x14, 0x1, val);
+		FillBGRect(gBg1Tm + TM_OFFSET(0x1E, 0x0), 0x2, 0x14, BGPAL_EFX_SPELL_BG, val);
 		return;
 	}
 
@@ -3453,7 +3453,7 @@ void NewEfxFimbulvetrOBJ2Fall(struct Anim *anim, int unk)
 
 	anim2 = BasCreate(AnimScr_EfxFimbulvetrOBJ2Fall, 120);
 	proc->anim2 = anim2;
-	anim2->oam2 = OAM2_CHR(0x40) + OAM2_LAYER(2) + OAM2_PAL(2);
+	anim2->oam2 = OAM2_CHR(0x40) + OAM2_LAYER(2) + OAM2_PAL(OBPAL_EFX_SPELL_OBJ);
 	anim2->xPosition = 256;
 	anim2->yPosition = 256;
 
@@ -6454,7 +6454,7 @@ void NewEfxForblazeOBJFall(struct Anim *anim, int type, int unused)
 		return;
 	}
 
-	new_anim->oam2 = OAM2_PAL(2) + OAM2_CHR(0x40) + OAM2_LAYER(1);
+	new_anim->oam2 = OAM2_PAL(OBPAL_EFX_SPELL_OBJ) + OAM2_CHR(0x40) + OAM2_LAYER(1);
 	new_anim->xPosition = proc->unk32;
 	new_anim->yPosition = proc->unk3A;
 }
@@ -9511,7 +9511,7 @@ void NewEfxFenrirOBJ2Chiri(struct Anim *anim, int idx)
 		break;
 	}
 
-	anim2->oam2 = OAM2_CHR(0x40) + OAM2_LAYER(2) + OAM2_PAL(2);
+	anim2->oam2 = OAM2_CHR(0x40) + OAM2_LAYER(2) + OAM2_PAL(OBPAL_EFX_SPELL_OBJ);
 	anim2->xPosition = anim->xPosition;
 	proc->unk32 = anim->xPosition;
 	anim2->yPosition = anim->yPosition;

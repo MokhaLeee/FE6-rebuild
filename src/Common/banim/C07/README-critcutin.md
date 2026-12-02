@@ -44,7 +44,7 @@ PROC_END
 
 - `SpellFx_ClearBG1Position()` / `SpellFx_ClearColorEffects()`；
 - 隐藏 4 个 `gAnims`（记录 `hidden_anims`，结束时只恢复自己隐藏的）；
-- 备份 `OBPAL_EFX_FACE`（OBJ palette 3）的 16 个颜色；
+- 备份脸图调色板（`FaceConfig_EkrLevelup[0].palid`，即 OBJ 15 / `OBPAL_EFX_TEXT`）的 16 个颜色；
 - `SpellFx_Begin()`，`gEfxBgSemaphore++`。
 
 ### Loop
@@ -60,7 +60,7 @@ PROC_END
 
 - `EndFace()`；
 - 恢复 `gFaceConfig[slot].palid`；
-- 恢复 `OBPAL_EFX_FACE` 的 16 个颜色；
+- 恢复脸图调色板（同上）的 16 个颜色；
 - `SpellFx_ClearBG1()` / `ClearBG1Position()` / `ClearColorEffects()`；
 - `gEfxBgSemaphore--` / `SpellFx_Finish()`；
 - 恢复被隐藏的 `gAnims`。

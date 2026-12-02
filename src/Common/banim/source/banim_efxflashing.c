@@ -138,9 +138,9 @@ void EfxFlashHpBar_Pause(struct ProcEfxFlashing *proc)
 void EfxFlashHpBar_Loop(struct ProcEfxFlashing *proc)
 {
 	if (GetAnimPosition(proc->anim) == POS_L)
-		CpuCopy16(gPalEfxHpBarGreen, gPal + OBPAL_OFFSET(OBPAL_EFXHPBAR_L), 0x20);
+		CpuCopy16(gPalEfxHpBarGreen, gPal + OBPAL_OFFSET(OBPAL_EFX_HPBAR_L), 0x20);
 	else
-		CpuCopy16(gPalEfxHpBarGreen, gPal + OBPAL_OFFSET(OBPAL_EFXHPBAR_R), 0x20);
+		CpuCopy16(gPalEfxHpBarGreen, gPal + OBPAL_OFFSET(OBPAL_EFX_HPBAR_R), 0x20);
 
 	EnablePalSync();
 
@@ -153,12 +153,12 @@ void EfxFlashHpBar_RestorePal(struct ProcEfxFlashing *proc)
 	if (GetAnimPosition(proc->anim) == POS_L) {
 		CpuCopy16(
 			gPalEfxHpBarPurple + PAL_OFFSET(gBanimFactionPal[POS_L]),
-			gPal + OBPAL_OFFSET(OBPAL_EFXHPBAR_L),
+			gPal + OBPAL_OFFSET(OBPAL_EFX_HPBAR_L),
 			0x20);
 	} else {
 		CpuCopy16(
 			gPalEfxHpBarPurple + PAL_OFFSET(gBanimFactionPal[POS_R]),
-			gPal + OBPAL_OFFSET(OBPAL_EFXHPBAR_R),
+			gPal + OBPAL_OFFSET(OBPAL_EFX_HPBAR_R),
 			0x20);
 	}
 
@@ -258,7 +258,7 @@ void EfxHpBarColorChange_Loop(struct ProcEfxHpBarColorChange *proc)
 		proc->frame_state = ret;
 
 	EfxDecodeSplitedPalette(
-		gPal + OBPAL_OFFSET(OBPAL_EFXHPBAR_L),
+		gPal + OBPAL_OFFSET(OBPAL_EFX_HPBAR_L),
 		gEfxSplitedColorBufA[0],
 		gEfxSplitedColorBufB[0],
 		gEfxSplitedColorBufC[0],
@@ -268,7 +268,7 @@ void EfxHpBarColorChange_Loop(struct ProcEfxHpBarColorChange *proc)
 	);
 
 	EfxDecodeSplitedPalette(
-		gPal + OBPAL_OFFSET(OBPAL_EFXHPBAR_R),
+		gPal + OBPAL_OFFSET(OBPAL_EFX_HPBAR_R),
 		gEfxSplitedColorBufA[1],
 		gEfxSplitedColorBufB[1],
 		gEfxSplitedColorBufC[1],
@@ -462,7 +462,7 @@ void EfxStatusUnitFlashing(struct Anim *anim, int r, int g, int b)
 
 	if (GetAnimPosition(anim) == POS_L) {
 		CpuFastCopy(gpEfxUnitPaletteBackup[POS_L], gPal + OBPAL_OFFSET(OBPAL_EFX_UNIT_L), 0x20);
-		EfxPalFlashingInOut(gPal, OBPAL_EFX_UNIT_L + 0x10, 1, r, g, b);
+		EfxPalFlashingInOut(gPal, OBPAL_GROUP(OBPAL_EFX_UNIT_L), 1, r, g, b);
 
 		if (EDRAGON_TYPE_MANAKETE_L & ret)
 			RestoreBodyFlashingPalForManakete(POS_L);
@@ -471,10 +471,10 @@ void EfxStatusUnitFlashing(struct Anim *anim, int r, int g, int b)
 			RestoreBodyFlashingPalForIdunn(POS_L);
 
 		if ((EDRAGON_TYPE_IDUNN_L | EDRAGON_TYPE_MANAKETE_L) & ret)
-			EfxPalFlashingInOut(gPal, BGPAL_EFXDRAGON_L, 1, r, g, b);
+			EfxPalFlashingInOut(gPal, BGPAL_EFX_DRAGON_L, 1, r, g, b);
 	} else {
 		CpuFastCopy(gpEfxUnitPaletteBackup[POS_R], gPal + OBPAL_OFFSET(OBPAL_EFX_UNIT_R), 0x20);
-		EfxPalFlashingInOut(gPal, OBPAL_EFX_UNIT_R + 0x10, 1, r, g, b);
+		EfxPalFlashingInOut(gPal, OBPAL_GROUP(OBPAL_EFX_UNIT_R), 1, r, g, b);
 
 		if (EDRAGON_TYPE_MANAKETE_R & ret)
 			RestoreBodyFlashingPalForManakete(POS_R);
@@ -483,7 +483,7 @@ void EfxStatusUnitFlashing(struct Anim *anim, int r, int g, int b)
 			RestoreBodyFlashingPalForIdunn(POS_R);
 
 		if ((EDRAGON_TYPE_IDUNN_R | EDRAGON_TYPE_MANAKETE_R) & ret)
-			EfxPalFlashingInOut(gPal, BGPAL_EFXDRAGON_R, 1, r, g, b);
+			EfxPalFlashingInOut(gPal, BGPAL_EFX_DRAGON_R, 1, r, g, b);
 	}
 }
 
@@ -663,13 +663,13 @@ void EfxWeaponIcon_Loop(struct ProcEfxWeaponIcon *proc)
 		proc->frame_state = ret;
 
 	if (proc->eff1 != 0) {
-		ApplyIconPalette(0, OBPAL_EFX_ITEM_L + 0x10);
-		EfxPalWhiteInOut(gPal, OBPAL_EFX_ITEM_L + 0x10, 0x1, proc->frame_state);
+		ApplyIconPalette(0, OBPAL_GROUP(OBPAL_EFX_ITEM_L));
+		EfxPalWhiteInOut(gPal, OBPAL_GROUP(OBPAL_EFX_ITEM_L), 0x1, proc->frame_state);
 	}
 
 	if (proc->eff2 != 0) {
-		ApplyIconPalette(0, OBPAL_EFX_ITEM_R + 0x10);
-		EfxPalWhiteInOut(gPal, OBPAL_EFX_ITEM_R + 0x10, 0x1, proc->frame_state);
+		ApplyIconPalette(0, OBPAL_GROUP(OBPAL_EFX_ITEM_R));
+		EfxPalWhiteInOut(gPal, OBPAL_GROUP(OBPAL_EFX_ITEM_R), 0x1, proc->frame_state);
 	}
 
 	EnablePalSync();
@@ -680,10 +680,10 @@ void EfxWeaponIcon_End(struct ProcEfxWeaponIcon *proc)
 	InitIcons();
 
 	if (proc->eff1 != 0)
-		ApplyIconPalette(0, OBPAL_EFX_ITEM_L + 0x10);
+		ApplyIconPalette(0, OBPAL_GROUP(OBPAL_EFX_ITEM_L));
 	
 	if (proc->eff2 != 0)
-		ApplyIconPalette(0, OBPAL_EFX_ITEM_R + 0x10);
+		ApplyIconPalette(0, OBPAL_GROUP(OBPAL_EFX_ITEM_R));
 	
 	EnablePalSync();
 }
@@ -711,7 +711,7 @@ void NewEfxSpellCast(void)
 	proc->terminator = 4;
 
 	if (NULL == gpProcEfxSpellCast)
-		CpuFastCopy(gPal + BGPAL_OFFSET(BGPAL_EFXDRAGON_L), gPal_Banim, 0x140);
+		CpuFastCopy(gPal + BGPAL_OFFSET(BGPAL_EFX_BG), gPal_Banim, 0x140);
 	else
 		Proc_End(gpProcEfxSpellCast);
 
@@ -741,8 +741,8 @@ void EfxSpellCast_FlashIN(struct ProcEfxSpellCast *proc)
 {
 	int val = Interpolate(INTERPOLATE_LINEAR, 0, 0x8, proc->timer, proc->terminator);
 	
-	CpuFastCopy(gPal_Banim, gPal + BGPAL_OFFSET(BGPAL_EFXDRAGON_L), 0x140);
-	EfxPalBlackInOut(gPal, BGPAL_EFXDRAGON_L, 0xA, val);
+	CpuFastCopy(gPal_Banim, gPal + BGPAL_OFFSET(BGPAL_EFX_BG), 0x140);
+	EfxPalBlackInOut(gPal, BGPAL_EFX_BG, 0xA, val);
 	EnablePalSync();
 
 	if (++proc->timer == (proc->terminator + 1))
@@ -751,8 +751,8 @@ void EfxSpellCast_FlashIN(struct ProcEfxSpellCast *proc)
 
 void EfxSpellCast_Pause(struct ProcEfxSpellCast *proc)
 {
-	CpuFastCopy(gPal_Banim, gPal + BGPAL_OFFSET(BGPAL_EFXDRAGON_L), 0x140);
-	EfxPalBlackInOut(gPal, BGPAL_EFXDRAGON_L, 0xA, 0x8);
+	CpuFastCopy(gPal_Banim, gPal + BGPAL_OFFSET(BGPAL_EFX_BG), 0x140);
+	EfxPalBlackInOut(gPal, BGPAL_EFX_BG, 0xA, 0x8);
 
 	if (true == proc->done) {
 		proc->timer = 0;
@@ -764,13 +764,13 @@ void EfxSpellCast_FlashOUT(struct ProcEfxSpellCast *proc)
 {
 	int val = Interpolate(INTERPOLATE_LINEAR, 0x8, 0, proc->timer, proc->terminator);
 
-	CpuFastCopy(gPal_Banim, gPal + BGPAL_OFFSET(BGPAL_EFXDRAGON_L), 0x140);
-	EfxPalBlackInOut(gPal, BGPAL_EFXDRAGON_L, 0xA, val);
+	CpuFastCopy(gPal_Banim, gPal + BGPAL_OFFSET(BGPAL_EFX_BG), 0x140);
+	EfxPalBlackInOut(gPal, BGPAL_EFX_BG, 0xA, val);
 	EnablePalSync();
 
 	if (++proc->timer == (proc->terminator + 1)) {
 		gpProcEfxSpellCast = NULL;
-		CpuFastCopy(gPal_Banim, gPal + BGPAL_OFFSET(BGPAL_EFXDRAGON_L), 0x140);
+		CpuFastCopy(gPal_Banim, gPal + BGPAL_OFFSET(BGPAL_EFX_BG), 0x140);
 		EnablePalSync();
 		Proc_Break(proc);
 	}

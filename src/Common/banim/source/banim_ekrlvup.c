@@ -34,7 +34,7 @@ EWRAM_OVERLAY(banim) u16 gEkrLvupScrollPos1 = 0;
 EWRAM_OVERLAY(banim) u16 gEkrLvupScrollPos2 = 0;
 
 struct FaceVramEnt CONST_DATA FaceConfig_EkrLevelup[] = {
-	[0] = { 0, 0xF },
+	[0] = { 0, OBPAL_EFX_TEXT },
 	[1] = {0},
 	[2] = {0},
 	[3] = {0},
@@ -151,10 +151,10 @@ void EkrLvup_Init(struct ProcEkrlvup *proc)
 	RegisterDataMove(gBg2Tm, (u8 *)BG_VRAM + VRAMOFF_BANIM_5800, 0x800);
 
 	desc->terrain_l = gBanimFloorfx[POS_L];
-	desc->pal_l = OBPAL_EFX_FACE;
+	desc->pal_l = OBPAL_EFX_TERRAIN_L;
 	desc->chr_l = VRAMOFF_OBJ_2000 / CHR_SIZE;
 	desc->terrain_r = gBanimFloorfx[POS_R];
-	desc->pal_r = OBPAL_EFX_4;
+	desc->pal_r = OBPAL_EFX_TERRAIN_R;
 	desc->chr_r = VRAMOFF_OBJ_2800 / CHR_SIZE;
 	desc->distance = gEkrDistanceType;
 	desc->bg_index = -1;
@@ -246,7 +246,7 @@ void EkrLvup_InitLevelUpBox(struct ProcEkrlvup *proc)
 	CpuFastCopy(Pal_LevelUpFrame, PAL_BG(BGPAL_EFX_SPELL_BG), 0x20);
 	LZ77UnCompWram(Img_LvupApfx, gBuf_Banim);
 	RegisterDataMove(gBuf_Banim, OBJ_VRAM0 + VRAMOFF_OBJ_1400, 0xC00);
-	CpuFastCopy(Pal_LvupApfx, PAL_OBJ(OBPAL_EFX_SPELL_BG), 0x20);
+	CpuFastCopy(Pal_LvupApfx, PAL_OBJ(OBPAL_EFX_LVUP), 0x20);
 	EnablePalSync();
 
 	if (proc->is_promotion == false) {
@@ -254,7 +254,7 @@ void EkrLvup_InitLevelUpBox(struct ProcEkrlvup *proc)
 
 		child = NewEkrlvupSubAnimeEmulator(
 			anim->xPosition, 0x30, AnimScr_EkrlvupfxUnk_085CCC40, EKR_SUBANIMEMU_ACT_ONE_TURN);
-		child->oam2 = OAM2_PAL(OBPAL_EFX_SPELL_BG) + OAM2_CHR(VRAMOFF_OBJ_1400 / CHR_SIZE);
+		child->oam2 = OAM2_PAL(OBPAL_EFX_LVUP) + OAM2_CHR(VRAMOFF_OBJ_1400 / CHR_SIZE);
 		proc->timer = 0;
 	} else
 		proc->timer = EKR_LVUP_UI_BASE;
@@ -296,7 +296,7 @@ void EkrLvup_InitPalette(struct ProcEkrlvup *proc)
 		proc->scroll_timer[2] = -2;
 		proc->scroll_timer[3] = -4;
 
-		CpuFastCopy(PAL_BG(0), gEfxPal, 0x400);
+		CpuFastCopy(gPal, gEfxPal, 0x400);
 
 		Proc_Break(proc);
 	}
@@ -329,9 +329,9 @@ void EkrLvup_PutWindowOnScreen(struct ProcEkrlvup *proc)
 
 	gFaces[0]->y_disp = EKR_LVUP_UI_BASE - pos;
 
-	CpuFastCopy(gEfxPal, PAL_BG(0), 0x400);
-	EfxPalBlackInOut(PAL_BG(0), 2, 4, pal);
-	EfxPalBlackInOut(PAL_BG(0), 0x13, 0xC, pal);
+	CpuFastCopy(gEfxPal, gPal, 0x400);
+	EfxPalBlackInOut(gPal, BGPAL_EFX_NAME_L, 4, pal);
+	EfxPalBlackInOut(gPal, OBPAL_GROUP(OBPAL_EFX_TERRAIN_L), 0xC, pal);
 	EnablePalSync();
 
 	if (++proc->timer > 0x14) {
@@ -345,7 +345,7 @@ void EkrLvup_PrepareApGfx(struct ProcEkrlvup *proc)
 	int i;
 
 	StartManimLevelUpStatGainLabels(
-		OAM2_CHR(VRAMOFF_OBJ_1400 / CHR_SIZE), OBPAL_EFX_SPELL_BG, 1, PROC_TREE_3);
+		OAM2_CHR(VRAMOFF_OBJ_1400 / CHR_SIZE), OBPAL_EFX_LVUP, 1, PROC_TREE_3);
 
 	Proc_Break(proc);
 
@@ -508,9 +508,9 @@ void EkrLvup_PutWindowOffScreen(struct ProcEkrlvup *proc)
 
 	gFaces[0]->y_disp = EKR_LVUP_UI_BASE - pos;
 
-	CpuFastCopy(gEfxPal, PAL_BG(0), 0x400);
-	EfxPalBlackInOut(PAL_BG(0), 2, 4, pal);
-	EfxPalBlackInOut(PAL_BG(0), 0x13, 0xC, pal);
+	CpuFastCopy(gEfxPal, gPal, 0x400);
+	EfxPalBlackInOut(gPal, BGPAL_EFX_NAME_L, 4, pal);
+	EfxPalBlackInOut(gPal, OBPAL_GROUP(OBPAL_EFX_TERRAIN_L), 0xC, pal);
 	EnablePalSync();
 
 	/* Maybe some debug routine? */
@@ -543,10 +543,10 @@ void EkrLvup_ResetScreen(struct ProcEkrlvup *proc)
 	buf = &_buf;
 
 	buf->terrain_l = gBanimFloorfx[0];
-	buf->pal_l = OBPAL_EFX_4;
+	buf->pal_l = BGPAL_EFX_TERRAIN_L;
 	buf->chr_l = VRAMOFF_OBJ_5000 / CHR_SIZE;
 	buf->terrain_r = gBanimFloorfx[1];
-	buf->pal_r = OBPAL_EFX_5;
+	buf->pal_r = BGPAL_EFX_TERRAIN_R;
 	buf->chr_r = VRAMOFF_OBJ_5000 / CHR_SIZE;
 	buf->distance = gEkrDistanceType;
 	buf->bg_index = BG_2;

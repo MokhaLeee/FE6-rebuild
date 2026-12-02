@@ -82,7 +82,7 @@ void EkrBaStart_SreenFailIn(struct ProcEkrBattleStarting *proc)
 		InitOam(0);
 		LockBmDisplay();
 		SetWin0Box(0, 0, 0xF0, 0xA0);
-		EfxPalBlackInOut(gPal, BGPAL_EFXDRAGON_L, 0xA, 0x4);
+		EfxPalBlackInOut(gPal, BGPAL_EFX_BG, 0xA, 0x4);
 		EnablePalSync();
 		EndAllMus();
 		Proc_Break(proc);
@@ -168,7 +168,7 @@ void EkrBaStart_BgFadeOut(struct ProcEkrBattleStarting *proc)
 void EkrBaStart_MergeBG(struct ProcEkrBattleStarting *proc)
 {
 	PutBanimBG(gBanimBG - 1);
-	EfxPalBlackInOut(gPal, BGPAL_EFXDRAGON_L, 0xA, 0x10);
+	EfxPalBlackInOut(gPal, BGPAL_EFX_BG, 0xA, 0x10);
 	Proc_Break(proc);
 }
 
@@ -177,7 +177,7 @@ void EkrBaStart_BgPaletteIn(struct ProcEkrBattleStarting *proc)
 	int val = Interpolate(0, 0x10, 0, proc->timer, 8);
 
 	PutBanimBgPAL(gBanimBG - 1);
-	EfxPalBlackInOut(gPal, BGPAL_EFXDRAGON_L, 0xA, val);
+	EfxPalBlackInOut(gPal, BGPAL_EFX_BG, 0xA, val);
 	EnablePalSync();
 
 	if (++proc->timer == 0x9) {
@@ -218,7 +218,7 @@ void EkrBaEnd_BgPaletteIn(struct ProcEkrBattleEnding *proc)
 
 	ret = Interpolate(INTERPOLATE_LINEAR, 0, 0x10, proc->timer, 0x8);
 	PutBanimBgPAL(gBanimBG - 1);
-	EfxPalBlackInOut(gPal, BGPAL_EFXDRAGON_L, 0xA, ret);
+	EfxPalBlackInOut(gPal, BGPAL_EFX_BG, 0xA, ret);
 	EnablePalSync();
 
 	if (++proc->timer == 0x9) {

@@ -28,7 +28,7 @@ struct ProcEfxSkillBox {
 #define ICON_OBJ_PAL    0x2
 
 #define TEXT_OBJ_CHR    0x44
-#define TEXT_OBJ_PAL    0xF
+#define TEXT_OBJ_PAL    OBPAL_EFX_TEXT
 
 #define TEXT_BG_OBJ_CHR 0x50
 
@@ -71,7 +71,7 @@ static void EfxSkillBoxOnDraw(struct ProcEfxSkillBox *proc)
 {
 	struct Anim *anim;
 
-	ApplyIconPalette(0, 0x10 + ICON_OBJ_PAL);
+	ApplyIconPalette(0, OBPAL_GROUP(ICON_OBJ_PAL));
 	PutIconObjImg(SKILL_ICON(proc->sid), ICON_OBJ_CHR);
 
 	/* Icon */

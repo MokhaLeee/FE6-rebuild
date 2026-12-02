@@ -92,7 +92,7 @@ void EkrTogiInit_Init(struct ProcEfxBG *proc)
 	NewEkrDispUP();
 	NewEkrBattle();
 
-	CpuFastCopy(Pal_ArenaBattleBg_A, gPal + PAL_OFFSET(BGPAL_EFXDRAGON_L), 0x80);
+	CpuFastCopy(Pal_ArenaBattleBg_A, gPal + PAL_OFFSET(BGPAL_EFX_BG), 0x80);
 	CpuFastCopy(gPal, gEfxPal, 0x400);
 	CpuFastCopy(gEfxPal, gPal, 0x400);
 	EfxPalBlackInOut(gPal, 0, 0x20, 0x10);
@@ -228,7 +228,7 @@ void EkrTogiColor_Loop(struct ProcEkrTogiColor * proc)
 	if (ret > -1) {
 		const u16 **pal = proc->pal;
 
-		CpuFastCopy(pal[ret], gPal + PAL_OFFSET(BGPAL_EFXDRAGON_L), 0x80);
+		CpuFastCopy(pal[ret], gPal + PAL_OFFSET(BGPAL_EFX_BG), 0x80);
 		EnablePalSync();
 	}
 }

@@ -44,14 +44,14 @@ void PutBanimBgTSA(int index)
 	int _i = index * 3 + 1;
 
 	LZ77UnCompWram(gBattleBGDataTable[_i], gEkrTsaBuffer);
-	EfxTmCpyBG(gEkrTsaBuffer, gBg3Tm, 0x1E, 0x14, OBPAL_EFX_BG, 0x0);
+	EfxTmCpyBG(gEkrTsaBuffer, gBg3Tm, 0x1E, 0x14, BGPAL_EFX_BG, 0x0);
 }
 
 void PutBanimBgPAL(int index)
 {
 	int _i = index * 3 + 2;
 
-	LZ77UnCompWram(gBattleBGDataTable[_i], PAL_BG(OBPAL_EFX_BG));
+	LZ77UnCompWram(gBattleBGDataTable[_i], PAL_BG(BGPAL_EFX_BG));
 }
 
 void PutBanimBG(int index)
@@ -61,7 +61,7 @@ void PutBanimBG(int index)
 	PutBanimBgTSA(index);
 	PutBanimBgPAL(index);
 
-	PAL_BG_COLOR(0, 0) = RGB(0, 0, 0);
+	PAL_BG_COLOR(BGPAL_EFX_CLEAR, 0) = RGB(0, 0, 0);
 	EnableBgSync(BG3_SYNC_BIT);
 	EnablePalSync();
 }

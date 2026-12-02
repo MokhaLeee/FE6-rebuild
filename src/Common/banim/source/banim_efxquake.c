@@ -300,15 +300,16 @@ void NewEfxHitQuake(struct Anim *anim1, struct Anim *anim2, int kind)
 	anim->yPosition = proc->unk_3e;
 
 	if (gEfxTerrainLayerLow == 1)
-		anim->oam2 = OAM2_CHR(0xC0) + OAM2_LAYER(1) + OAM2_PAL(3);
+		anim->oam2 = OAM2_CHR(0xC0) + OAM2_LAYER(1) + OAM2_PAL(OBPAL_EFX_TERRAIN_L);
 	else
-		anim->oam2 = OAM2_CHR(0xC0) + OAM2_LAYER(3) + OAM2_PAL(3);
+		anim->oam2 = OAM2_CHR(0xC0) + OAM2_LAYER(3) + OAM2_PAL(OBPAL_EFX_TERRAIN_L);
 
 	proc->unk_64 = anim;
 
 	RegisterDataMove(gpBanimTerrainfxBufs[GetAnimPosition(anim1)], OBJ_VRAM0 + 0x1800, 0x800);
 
-	CpuFastCopy(gpBanimTerrainPalBufs[GetAnimPosition(anim1)], gPal + 0x130, PLTT_SIZE_4BPP);
+	CpuFastCopy(gpBanimTerrainPalBufs[GetAnimPosition(anim1)],
+		    gPal + OBPAL_OFFSET(OBPAL_EFX_TERRAIN_L), PLTT_SIZE_4BPP);
 	EnablePalSync();
 
 	BanimCopyBgTM(gEkrDistanceType, GetAnimPosition(anim1));

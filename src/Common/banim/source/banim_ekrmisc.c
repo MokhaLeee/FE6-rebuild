@@ -90,10 +90,10 @@ void EkrDispUp_PutTerrainfx(void)
 	gpBanimTerrainTsaBufs[1] = TsaConfs_BanimTmA[gEkrDistanceType * 2 + 1];
 
 	desc->terrain_l = gBanimFloorfx[0];
-	desc->pal_l = 4;
+	desc->pal_l = BGPAL_EFX_TERRAIN_L;
 	desc->chr_l = 640;
 	desc->terrain_r = gBanimFloorfx[1];
-	desc->pal_r = 5;
+	desc->pal_r = BGPAL_EFX_TERRAIN_R;
 	desc->chr_r = 640;
 	desc->distance = gEkrDistanceType;
 	desc->bg_index = BG_2;
@@ -107,9 +107,9 @@ void EfxPrepareScreenFx(void)
 {
 	const char *str;
 
-	ApplyPalette(Pal_Text, 2);
-	ApplyPalette(Pal_Text, 3);
-	InitTextFont(&gBanimFont, (u8 *)BG_VRAM + BGCHR_BANIM_PNAME_L * CHR_SIZE, BGCHR_BANIM_PNAME_L, BGPAL_EFX_2);
+	ApplyPalette(Pal_Text, BGPAL_EFX_NAME_L);
+	ApplyPalette(Pal_Text, BGPAL_EFX_NAME_R);
+	InitTextFont(&gBanimFont, (u8 *)BG_VRAM + BGCHR_BANIM_PNAME_L * CHR_SIZE, BGCHR_BANIM_PNAME_L, BGPAL_EFX_NAME_L);
 	SetTextDrawNoClear();
 	LZ77UnCompVram(Img_081125E0, (u8 *)BG_VRAM + BGCHR_BANIM_080 * CHR_SIZE);
 
@@ -159,12 +159,12 @@ void EfxPrepareScreenFx(void)
 
 	TmFill(gBg0Tm, BGCHR_BANIM_PNAME_L - 1);
 	EfxTmCpyBG(Tsa_08112C84, gBg0Tm + 0x1E, 2, 20, -1, -1);
-	FillBGSafelyRect(gBg0Tm + 0x1F, 1, 20, 2, 128);
-	FillBGSafelyRect(gBg0Tm + 0x1E, 1, 20, 3, 128);
+	FillBGSafelyRect(gBg0Tm + 0x1F, 1, 20, BGPAL_EFX_NAME_L, 128);
+	FillBGSafelyRect(gBg0Tm + 0x1E, 1, 20, BGPAL_EFX_NAME_R, 128);
 	EnableBgSync(BG0_SYNC_BIT);
 
-	CpuFastCopy(&Pal_08112CD4[gBanimFactionPal[POS_L] * 0x10], PAL_BG(BGPAL_EFX_2), 0x20);
-	CpuFastCopy(&Pal_08112CD4[gBanimFactionPal[POS_R] * 0x10], PAL_BG(BGPAL_EFX_3), 0x20);
+	CpuFastCopy(&Pal_08112CD4[gBanimFactionPal[POS_L] * 0x10], PAL_BG(BGPAL_EFX_NAME_L), 0x20);
+	CpuFastCopy(&Pal_08112CD4[gBanimFactionPal[POS_R] * 0x10], PAL_BG(BGPAL_EFX_NAME_R), 0x20);
 	EnablePalSync();
 
 	gEkrBg0QuakeVec.x = 0;

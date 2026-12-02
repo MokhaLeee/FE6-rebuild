@@ -20,8 +20,8 @@
    manim 读它摆 4 个 actor，banim 读它播专属演出，`eventinfo.c` 读它触发三角
    战斗对话。**砍 banim 的那个消费方，其余两个不受影响。**
 
-2. **能省的调色板只有 2 个**：OBJ 8（`OBPAL_EFX_UNIT_BAK_L`）和 OBJ 10
-   （`OBPAL_EFX_UNIT_BAK_R`）。飞马系那条路径用的是 BG 1 + OBJ 2，
+2. **能省的调色板只有 2 个**：OBJ 8（`OBPAL_EFX_SPARE_L`）和 OBJ 10
+   （`OBPAL_EFX_SPARE_R`）。飞马系那条路径用的是 BG 1 + OBJ 2，
    那两个是魔法背景/魔法前景的公共槽，删了三角攻击也不会空。
 
 3. **VRAM 收益为零**。飞马系走 `SpellFx_RegisterBgGfx(..., 0x2000)` 写
@@ -100,12 +100,15 @@ NewEkrTriangle() → EkrTriangle_Loop()    banim_ekrtriangle.c，整文件删除
 
 | 槽 | 常量 | 三角攻击用法 | 是否专属 |
 |---|---|---|---|
-| OBJ 8 | `OBPAL_EFX_UNIT_BAK_L` | 左同伴调色板，`AutoLeftOam.c` + `banim_ekrtriangle.c:497` | **是** |
-| OBJ 10 | `OBPAL_EFX_UNIT_BAK_R` | 右同伴调色板，同上 | **是** |
+| OBJ 8 | `OBPAL_EFX_SPARE_L` | 左同伴调色板，`AutoLeftOam.c` + `banim_ekrtriangle.c:497` | **是** |
+| OBJ 10 | `OBPAL_EFX_SPARE_R` | 右同伴调色板，同上 | **是** |
 | BG 1 | `BGPAL_EFX_SPELL_BG` | 飞马系全屏背景（`SpellFx_RegisterBgPal`） | 否，魔法背景/升级框共用 |
 | OBJ 2 | `OBPAL_EFX_SPELL_OBJ` | 飞马系前景 OBJ（`SpellFx_RegisterObjPal`） | 否，魔法前景共用 |
 
-删掉后 OBJ 8 / 10 在全工程内**零写入者**，可以自由分配给新的 HP/MP 条或图标。
+删掉后 OBJ 8 / 10 在 banim 侧**没有资产引用**（OAM 资产里没有 palette 8/10），
+可以自由分配给新的 HP/MP 条或图标。唯一残留的写入是
+`banim_dragonfx_fae.c` 的 `EkrFae_StartTransfer()`：神龙变身时把龙形调色板
+写进本侧 SPARE 槽，写进去没人读，用这两个槽时把那两行删掉即可。
 （`docs/banim-palettes.md` 已同步更新。）
 
 ### 2.2 VRAM
@@ -183,8 +186,8 @@ NewEkrTriangle() → EkrTriangle_Loop()    banim_ekrtriangle.c，整文件删除
 - `UpdateBanimFrame()` 左右各删一行：
 
 ```c
-		CpuFastCopy(gpBanimTriAtkPalettes[POS_L], PAL_OBJ(OBPAL_EFX_UNIT_BAK_L), 0x20);
-		CpuFastCopy(gpBanimTriAtkPalettes[POS_R], PAL_OBJ(OBPAL_EFX_UNIT_BAK_R), 0x20);
+		CpuFastCopy(gpBanimTriAtkPalettes[POS_L], PAL_OBJ(OBPAL_EFX_SPARE_L), 0x20);
+		CpuFastCopy(gpBanimTriAtkPalettes[POS_R], PAL_OBJ(OBPAL_EFX_SPARE_R), 0x20);
 ```
 
 - 删函数末尾整个 `/* triangle*/` 块（20 行）。

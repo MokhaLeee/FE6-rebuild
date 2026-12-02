@@ -220,7 +220,7 @@ struct Anim * EfxCreateFrontAnim(struct Anim * anim, const AnimScr * scr1, const
         if (GetAnimPosition(anim) == POS_L)
         {
             main_anim = BasCreate(scr1, 0x78);
-            main_anim->oam2 = OAM2_PAL(0x2) + OAM2_LAYER(0x2) + OAM2_CHR(VRAMOFF_BANIM_SPELL_OBJ / 0x20);
+            main_anim->oam2 = OAM2_PAL(OBPAL_EFX_SPELL_OBJ) + OAM2_LAYER(0x2) + OAM2_CHR(VRAMOFF_BANIM_SPELL_OBJ / 0x20);
             main_anim->xPosition = anim->xPosition;
             main_anim->yPosition = anim->yPosition;
             return main_anim;
@@ -228,7 +228,7 @@ struct Anim * EfxCreateFrontAnim(struct Anim * anim, const AnimScr * scr1, const
         else
         {
             main_anim = BasCreate(scr2, 0x78);
-            main_anim->oam2 = OAM2_PAL(0x2) + OAM2_LAYER(0x2) + OAM2_CHR(VRAMOFF_BANIM_SPELL_OBJ / 0x20);
+            main_anim->oam2 = OAM2_PAL(OBPAL_EFX_SPELL_OBJ) + OAM2_LAYER(0x2) + OAM2_CHR(VRAMOFF_BANIM_SPELL_OBJ / 0x20);
             main_anim->xPosition = anim->xPosition;
             main_anim->yPosition = anim->yPosition;
             return main_anim;
@@ -239,7 +239,7 @@ struct Anim * EfxCreateFrontAnim(struct Anim * anim, const AnimScr * scr1, const
         if (GetAnimPosition(anim) != POS_L)
         {
             main_anim = BasCreate(scr4, 0x78);
-            main_anim->oam2 = OAM2_PAL(0x2) + OAM2_LAYER(0x2) + OAM2_CHR(VRAMOFF_BANIM_SPELL_OBJ / 0x20);
+            main_anim->oam2 = OAM2_PAL(OBPAL_EFX_SPELL_OBJ) + OAM2_LAYER(0x2) + OAM2_CHR(VRAMOFF_BANIM_SPELL_OBJ / 0x20);
             main_anim->xPosition = anim->xPosition;
             main_anim->yPosition = anim->yPosition;
             return main_anim;
@@ -247,7 +247,7 @@ struct Anim * EfxCreateFrontAnim(struct Anim * anim, const AnimScr * scr1, const
         else
         {
             main_anim = BasCreate(scr3, 0x78);
-            main_anim->oam2 = OAM2_PAL(0x2) + OAM2_LAYER(0x2) + OAM2_CHR(VRAMOFF_BANIM_SPELL_OBJ / 0x20);
+            main_anim->oam2 = OAM2_PAL(OBPAL_EFX_SPELL_OBJ) + OAM2_LAYER(0x2) + OAM2_CHR(VRAMOFF_BANIM_SPELL_OBJ / 0x20);
             main_anim->xPosition = anim->xPosition;
             main_anim->yPosition = anim->yPosition;
             return main_anim;
@@ -265,9 +265,9 @@ void SpellFx_WriteBgMapUncomp(struct Anim * anim, const u16 * src1, const u16 * 
         buf = src2;
 
     if (GetAnimPosition(anim) == POS_L)
-        EfxTmCpyBgHFlip(buf, gBg1Tm, 30, 20, OBPAL_EFX_SPELL_BG, 0x100);
+        EfxTmCpyBgHFlip(buf, gBg1Tm, 30, 20, BGPAL_EFX_SPELL_BG, 0x100);
     else
-        EfxTmCpyBG(buf, gBg1Tm, 30, 20, OBPAL_EFX_SPELL_BG, 0x100);
+        EfxTmCpyBG(buf, gBg1Tm, 30, 20, BGPAL_EFX_SPELL_BG, 0x100);
 
     EnableBgSync(BG1_SYNC_BIT);
 }
@@ -283,9 +283,9 @@ void SpellFx_WriteBgMap(struct Anim * anim, const u16 * src1, const u16 * src2)
 
     buf = gEkrTsaBuffer;
     if (GetAnimPosition(anim) == POS_L)
-        EfxTmCpyBgHFlip(buf, gBg1Tm, 30, 20, OBPAL_EFX_SPELL_BG, 0x100);
+        EfxTmCpyBgHFlip(buf, gBg1Tm, 30, 20, BGPAL_EFX_SPELL_BG, 0x100);
     else
-        EfxTmCpyBG(buf, gBg1Tm, 30, 20, OBPAL_EFX_SPELL_BG, 0x100);
+        EfxTmCpyBG(buf, gBg1Tm, 30, 20, BGPAL_EFX_SPELL_BG, 0x100);
 
     EnableBgSync(BG1_SYNC_BIT);
 }
@@ -296,9 +296,9 @@ void SpellFx_WriteBgMapExt(struct Anim * anim, const u16 * src, int width, int h
     LZ77UnCompWram(src, gEkrTsaBuffer);
 
     if (GetAnimPosition(anim) == POS_L)
-        EfxTmCpyBgHFlip(gEkrTsaBuffer, gBg1Tm, width, height, OBPAL_EFX_SPELL_BG, 0x100);
+        EfxTmCpyBgHFlip(gEkrTsaBuffer, gBg1Tm, width, height, BGPAL_EFX_SPELL_BG, 0x100);
     else
-        EfxTmCpyBG(gEkrTsaBuffer, gBg1Tm, width, height, OBPAL_EFX_SPELL_BG, 0x100);
+        EfxTmCpyBG(gEkrTsaBuffer, gBg1Tm, width, height, BGPAL_EFX_SPELL_BG, 0x100);
 
     EnableBgSync(BG1_SYNC_BIT);
 }

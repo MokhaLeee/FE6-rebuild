@@ -52,10 +52,12 @@ void EkrFae_StartTransfer(struct ProcEkrDragon * proc)
 	banim = &gBanimTable[BANIM_5B];
 	LZ77UnCompWram(banim->pal, gPal_Banim);
 
+	/* Leftover from vanilla: the dragon form palette is written to the
+	 * spare OBJ slot of this side.  No asset reads those banks. */
 	pos = GetAnimPosition(proc->anim);
-	pal_off = (BGPAL_OFFSET(0x1A));
+	pal_off = OBPAL_OFFSET(OBPAL_EFX_SPARE_R);
 	if (pos == POS_L)
-		pal_off = (BGPAL_OFFSET(0x18));
+		pal_off = OBPAL_OFFSET(OBPAL_EFX_SPARE_L);
 
 	CpuFastCopy(
 		gPal_Banim + BGPAL_OFFSET(faction_pal),

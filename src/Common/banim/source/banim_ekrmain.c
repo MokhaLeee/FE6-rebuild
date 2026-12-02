@@ -242,7 +242,7 @@ void InitLeftAnim(int round_type)
 	anim = BasCreate(scr, priority_front);
 	anim->xPosition = gEkrXPosReal[0] - gEkrBgPosition;
 	anim->yPosition = gEkrYPosReal[0];
-	anim->oam2 = OAM2_PAL(0x7) + OAM2_LAYER(0x2) + OAM2_CHR(0x4000 / 0x20);
+	anim->oam2 = OAM2_PAL(OBPAL_EFX_UNIT_L) + OAM2_LAYER(0x2) + OAM2_CHR(0x4000 / 0x20);
 	anim->flags2 |= ANIM_BIT2_0400 | ANIM_BIT2_BACK_FRAME;
 	anim->nextRoundId = 0x0;
 	anim->currentRoundType = round_type;
@@ -261,7 +261,7 @@ void InitLeftAnim(int round_type)
 	anim = BasCreate(scr, priority_back);
 	anim->xPosition = gEkrXPosReal[0] - gEkrBgPosition;
 	anim->yPosition = gEkrYPosReal[0];
-	anim->oam2 = OAM2_PAL(0x7) + OAM2_LAYER(0x2) + OAM2_CHR(0x4000 / 0x20);
+	anim->oam2 = OAM2_PAL(OBPAL_EFX_UNIT_L) + OAM2_LAYER(0x2) + OAM2_CHR(0x4000 / 0x20);
 	anim->flags2 |= ANIM_BIT2_0400 | ANIM_BIT2_FRONT_FRAME;
 	anim->nextRoundId = 0x0;
 	anim->currentRoundType = round_type;
@@ -298,7 +298,7 @@ void InitRightAnim(int round_type)
 	anim = BasCreate(scr, priority_front);
 	anim->xPosition = gEkrXPosReal[1] - gEkrBgPosition;
 	anim->yPosition = gEkrYPosReal[1];
-	anim->oam2 = OAM2_PAL(0x9) + OAM2_LAYER(0x2) + OAM2_CHR(0x6000 / 0x20);
+	anim->oam2 = OAM2_PAL(OBPAL_EFX_UNIT_R) + OAM2_LAYER(0x2) + OAM2_CHR(0x6000 / 0x20);
 	anim->flags2 |= ANIM_BIT2_POS_RIGHT | ANIM_BIT2_0400;
 	anim->nextRoundId = 0x0;
 	anim->currentRoundType = round_type;
@@ -318,7 +318,7 @@ void InitRightAnim(int round_type)
 	anim = BasCreate(scr, priority_back);
 	anim->xPosition = gEkrXPosReal[1] - gEkrBgPosition;
 	anim->yPosition = gEkrYPosReal[1];
-	anim->oam2 = OAM2_PAL(0x9) + OAM2_LAYER(0x2) + OAM2_CHR(0x6000 / 0x20);
+	anim->oam2 = OAM2_PAL(OBPAL_EFX_UNIT_R) + OAM2_LAYER(0x2) + OAM2_CHR(0x6000 / 0x20);
 	anim->flags2 |= ANIM_BIT2_FRONT_FRAME | ANIM_BIT2_POS_RIGHT | ANIM_BIT2_0400;
 	anim->nextRoundId = 0x0;
 	anim->currentRoundType = round_type;

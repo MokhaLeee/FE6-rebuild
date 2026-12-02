@@ -322,9 +322,9 @@ void ResetDragonAnimfx(void)
 void RestoreBodyFlashingPalForManakete(int pos)
 {
 	if (pos == POS_L)
-		CpuFastCopy(Pal_EkrManaketefx, gPal + BGPAL_OFFSET(6), 0x20);
+		CpuFastCopy(Pal_EkrManaketefx, gPal + BGPAL_OFFSET(BGPAL_EFX_DRAGON_L), 0x20);
 	else
-		CpuFastCopy(Pal_EkrManaketefx, gPal + BGPAL_OFFSET(7), 0x20);
+		CpuFastCopy(Pal_EkrManaketefx, gPal + BGPAL_OFFSET(BGPAL_EFX_DRAGON_R), 0x20);
 
 	EnablePalSync();
 }
@@ -332,9 +332,9 @@ void RestoreBodyFlashingPalForManakete(int pos)
 void RestoreBodyFlashingPalForIdunn(int pos)
 {
 	if (pos == POS_L)
-		CpuFastCopy(Pal_081C4DE8, gPal + BGPAL_OFFSET(6), 0x20);
+		CpuFastCopy(Pal_081C4DE8, gPal + BGPAL_OFFSET(BGPAL_EFX_DRAGON_L), 0x20);
 	else
-		CpuFastCopy(Pal_081C4DE8, gPal + BGPAL_OFFSET(7), 0x20);
+		CpuFastCopy(Pal_081C4DE8, gPal + BGPAL_OFFSET(BGPAL_EFX_DRAGON_R), 0x20);
 
 	EnablePalSync();
 }
@@ -342,9 +342,9 @@ void RestoreBodyFlashingPalForIdunn(int pos)
 void EfxBodyFlashingForDragon(int pos)
 {
 	if (pos == POS_L)
-		CpuFastCopy(Pal_BanimUnitFlashing, gPal + BGPAL_OFFSET(6), 0x20);
+		CpuFastCopy(Pal_BanimUnitFlashing, gPal + BGPAL_OFFSET(BGPAL_EFX_DRAGON_L), 0x20);
 	else
-		CpuFastCopy(Pal_BanimUnitFlashing, gPal + BGPAL_OFFSET(7), 0x20);
+		CpuFastCopy(Pal_BanimUnitFlashing, gPal + BGPAL_OFFSET(BGPAL_EFX_DRAGON_R), 0x20);
 
 	EnablePalSync();
 }

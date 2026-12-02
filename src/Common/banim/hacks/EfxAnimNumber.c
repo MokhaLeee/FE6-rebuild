@@ -20,9 +20,6 @@
  */
 
 enum {
-	/* Only OBJ palette 15 is left in the banim layout. */
-	OBPAL_EFX_ANIMNUM = 15,
-
 	/* OBJ tiles 0x100..: free during the attack rounds (the level up
 	 * effect takes this range later, after the battle). */
 	OBCHR_EFX_ANIMNUM = 0x2000 / CHR_SIZE,
@@ -96,7 +93,7 @@ static void SetupEfxAnimNumberGfx(int number, int slot)
 		cell++;
 	}
 
-	ApplyObPalette(Pal_EfxAnimNumber, OBPAL_EFX_ANIMNUM);
+	ApplyObPalette(Pal_EfxAnimNumber, OBPAL_EFX_TEXT);
 }
 
 static void EfxAnimNumber_Start(struct ProcEfxAnimNumber *proc)
@@ -118,7 +115,7 @@ static void EfxAnimNumber_Start(struct ProcEfxAnimNumber *proc)
 
 	proc->num->xPosition = x;
 	proc->num->yPosition = y;
-	proc->num->oam2 = OAM2_PAL(OBPAL_EFX_ANIMNUM) + OAM2_LAYER(1)
+	proc->num->oam2 = OAM2_PAL(OBPAL_EFX_TEXT) + OAM2_LAYER(1)
 		+ OAM2_CHR(OBCHR_EFX_ANIMNUM + proc->slot * EFX_ANIMNUM_CHR);
 }
 

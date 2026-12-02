@@ -85,13 +85,13 @@ void EkrIdunn_InitBodyfx(struct ProcEkrDragon *proc)
 	TmFill(gBg3Tm, 0x1F);
 	EnableBgSync(BG3_SYNC_BIT);
 
-	CpuFastCopy(Pal_081C4DE8, gPal + BGPAL_OFFSET(6), 0x20);
+	CpuFastCopy(Pal_081C4DE8, gPal + BGPAL_OFFSET(BGPAL_EFX_DRAGON_L), 0x20);
 
-	CpuFastCopy(gPal + BGPAL_OFFSET(6), gEkrBgPaletteBackup1, 0x20);
-	CpuFastCopy(gPal + OBPAL_OFFSET(7), gEkrBgPaletteBackup2, 0x20);
+	CpuFastCopy(gPal + BGPAL_OFFSET(BGPAL_EFX_DRAGON_L), gEkrBgPaletteBackup1, 0x20);
+	CpuFastCopy(gPal + OBPAL_OFFSET(OBPAL_EFX_UNIT_L), gEkrBgPaletteBackup2, 0x20);
 	CpuFastCopy(gPal + BGPAL_OFFSET(4), gEkrBgPaletteBackup3, 0x40);
 
-	CpuFastFill16(0, gPal + BGPAL_OFFSET(6), 0x20);
+	CpuFastFill16(0, gPal + BGPAL_OFFSET(BGPAL_EFX_DRAGON_L), 0x20);
 	EnablePalSync();
 	Proc_Break(proc);
 }
@@ -120,8 +120,8 @@ void EkrIdunn_PreMainBodyIntro(struct ProcEkrDragon *proc)
 		16);
 
 	if (++proc->timer == 0x11) {
-		CpuFastCopy(gEkrBgPaletteBackup1, gPal + BGPAL_OFFSET(6), 0x20);
-		CpuFastCopy(gEkrBgPaletteBackup2, gPal + OBPAL_OFFSET(7), 0x20);
+		CpuFastCopy(gEkrBgPaletteBackup1, gPal + BGPAL_OFFSET(BGPAL_EFX_DRAGON_L), 0x20);
+		CpuFastCopy(gEkrBgPaletteBackup2, gPal + OBPAL_OFFSET(OBPAL_EFX_UNIT_L), 0x20);
 		EkrDragonTmCpy2(Tsa_EkrIdunn_081C4E28);
 		NewEfxWhiteIN(proc->anim, 3, 100);
 		EfxPlaySE(0x13F, 0x100);
@@ -344,8 +344,8 @@ void EkrDragonfx_IdunnIntro_Main(struct ProcEkrDragonFx *proc)
 {
 	int ret = Interpolate(INTERPOLATE_SQUARE, 0, 0x10, proc->timer, 8);
 
-	CpuFastCopy(gEkrBgPaletteBackup3, PAL_BG(BGPAL_EFX_4), 0x40);
-	EfxPalBlackInOut(PAL_BG(BGPAL_EFX_0), 4, 2, ret);
+	CpuFastCopy(gEkrBgPaletteBackup3, PAL_BG(BGPAL_EFX_TERRAIN_L), 0x40);
+	EfxPalBlackInOut(gPal, BGPAL_EFX_TERRAIN_L, 2, ret);
 	EnablePalSync();
 
 	proc->timer++;
@@ -381,8 +381,8 @@ ProcPtr NewEkrDragonfx_IdunnBaseAppear(struct BaSprite *anim)
 	proc->timer = 0;
 
 	NewEkrTerrainfx(&gEkrTerrainfxDesc);
-	CpuFastCopy(PAL_BG(BGPAL_EFX_4), gEkrBgPaletteBackup3, 0x40);
-	EfxPalBlackInOut(PAL_BG(BGPAL_EFX_0), 4, 2, 0x10);
+	CpuFastCopy(PAL_BG(BGPAL_EFX_TERRAIN_L), gEkrBgPaletteBackup3, 0x40);
+	EfxPalBlackInOut(gPal, BGPAL_EFX_TERRAIN_L, 2, 0x10);
 	return proc;
 }
 
@@ -390,8 +390,8 @@ void EkrDragonfx_IdunnBaseAppear_Main(struct ProcEkrDragonFx *proc)
 {
 	int ret = Interpolate(INTERPOLATE_SQUARE, 0x10, 0, proc->timer, 8);
 
-	CpuFastCopy(gEkrBgPaletteBackup3, PAL_BG(BGPAL_EFX_4), 0x40);
-	EfxPalBlackInOut(PAL_BG(BGPAL_EFX_0), 4, 2, ret);
+	CpuFastCopy(gEkrBgPaletteBackup3, PAL_BG(BGPAL_EFX_TERRAIN_L), 0x40);
+	EfxPalBlackInOut(gPal, BGPAL_EFX_TERRAIN_L, 2, ret);
 	EnablePalSync();
 
 	if (++proc->timer == 0x9) {
@@ -479,7 +479,7 @@ ProcPtr NewEkrIdunnExitAnim2(struct BaSprite *anim, int delay, int duration)
 	proc->counter = duration;
 	proc->delay = delay;
 
-	CpuFastCopy(PAL_BG(BGPAL_EFXDRAGON_L), gEkrBgPaletteBackup1, 0x20);
+	CpuFastCopy(PAL_BG(BGPAL_EFX_DRAGON_L), gEkrBgPaletteBackup1, 0x20);
 	CpuFastCopy(PAL_OBJ(OBPAL_EFX_UNIT_L), gEkrBgPaletteBackup2, 0x20);
 
 	return proc;
@@ -500,11 +500,11 @@ void EkrDragonfx_IdunnExit2_Loop2(struct ProcEkrDragonFx *proc)
 	int val = Interpolate(INTERPOLATE_SQUARE, 0, 0x10, proc->timer, proc->counter);
 	i16 time;
 
-	CpuFastCopy(gEkrBgPaletteBackup1, PAL_BG(BGPAL_EFXDRAGON_L), 0x20);
+	CpuFastCopy(gEkrBgPaletteBackup1, PAL_BG(BGPAL_EFX_DRAGON_L), 0x20);
 	CpuFastCopy(gEkrBgPaletteBackup2, PAL_OBJ(OBPAL_EFX_UNIT_L), 0x20);
 
-	EfxPalBlackInOut(PAL_BG(0), BGPAL_EFXDRAGON_L, 1, val);
-	EfxPalBlackInOut(PAL_BG(0), OBPAL_EFX_UNIT_L + 0x10, 1, val);
+	EfxPalBlackInOut(gPal, BGPAL_EFX_DRAGON_L, 1, val);
+	EfxPalBlackInOut(gPal, OBPAL_GROUP(OBPAL_EFX_UNIT_L), 1, val);
 
 	EnablePalSync();
 
@@ -733,7 +733,7 @@ ProcPtr NewEfxAvoidForIdunn(struct BaSprite *anim)
 	proc->timer = 0;
 	proc->duration = 0x10;
 
-	CpuFastCopy(PAL_BG(BGPAL_EFXDRAGON_L), gEkrBgPaletteBackup1, 0x20);
+	CpuFastCopy(PAL_BG(BGPAL_EFX_DRAGON_L), gEkrBgPaletteBackup1, 0x20);
 	CpuFastCopy(PAL_OBJ(OBPAL_EFX_UNIT_L), gEkrBgPaletteBackup2, 0x20);
 
 	EfxPlaySE(SONG_143, 0x100);
@@ -746,11 +746,11 @@ void EfxAvoidForIdunn_Loop1(struct ProcEkrIdunnfx *proc)
 	int val = Interpolate(INTERPOLATE_SQUARE, 0, 0x10, proc->timer, proc->duration);
 	i16 time;
 
-	CpuFastCopy(gEkrBgPaletteBackup1, PAL_BG(BGPAL_EFXDRAGON_L), 0x20);
+	CpuFastCopy(gEkrBgPaletteBackup1, PAL_BG(BGPAL_EFX_DRAGON_L), 0x20);
 	CpuFastCopy(gEkrBgPaletteBackup2, PAL_OBJ(OBPAL_EFX_UNIT_L), 0x20);
 
-	EfxPalBlackInOut(PAL_BG(0), BGPAL_EFXDRAGON_L, 1, val);
-	EfxPalBlackInOut(PAL_BG(0), OBPAL_EFX_UNIT_L + 0x10, 1, val);
+	EfxPalBlackInOut(gPal, BGPAL_EFX_DRAGON_L, 1, val);
+	EfxPalBlackInOut(gPal, OBPAL_GROUP(OBPAL_EFX_UNIT_L), 1, val);
 
 	PAL_OBJ(OBPAL_EFX_UNIT_L)[14] = gEkrBgPaletteBackup2[14];
 	PAL_OBJ(OBPAL_EFX_UNIT_L)[15] = gEkrBgPaletteBackup2[15];
@@ -769,11 +769,11 @@ void EfxAvoidForIdunn_Loop2(struct ProcEkrIdunnfx *proc)
 	int val = Interpolate(INTERPOLATE_SQUARE, 0x10, 0, proc->timer, proc->duration);
 	i16 time;
 
-	CpuFastCopy(gEkrBgPaletteBackup1, PAL_BG(BGPAL_EFXDRAGON_L), 0x20);
+	CpuFastCopy(gEkrBgPaletteBackup1, PAL_BG(BGPAL_EFX_DRAGON_L), 0x20);
 	CpuFastCopy(gEkrBgPaletteBackup2, PAL_OBJ(OBPAL_EFX_UNIT_L), 0x20);
 
-	EfxPalBlackInOut(PAL_BG(0), BGPAL_EFXDRAGON_L, 1, val);
-	EfxPalBlackInOut(PAL_BG(0), OBPAL_EFX_UNIT_L + 0x10, 1, val);
+	EfxPalBlackInOut(gPal, BGPAL_EFX_DRAGON_L, 1, val);
+	EfxPalBlackInOut(gPal, OBPAL_GROUP(OBPAL_EFX_UNIT_L), 1, val);
 
 	PAL_OBJ(OBPAL_EFX_UNIT_L)[14] = gEkrBgPaletteBackup2[14];
 	PAL_OBJ(OBPAL_EFX_UNIT_L)[15] = gEkrBgPaletteBackup2[15];
@@ -898,7 +898,7 @@ void EkrIdunnExitAnim1_Loop2(struct ProcEkrIdunnfx *proc)
 		NewEkrIdunnDeadFlashing(proc->anim, 0x3C, 0x1E, 0x78);
 
 	if (proc->timer == 0xC8) {
-		CpuFill16(0, PAL_BG(BGPAL_EFXDRAGON_L), 0x20);
+		CpuFill16(0, PAL_BG(BGPAL_EFX_DRAGON_L), 0x20);
 		CpuFill16(0, PAL_OBJ(OBPAL_EFX_UNIT_L), 0x20);
 		EnablePalSync();
 

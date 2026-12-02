@@ -275,6 +275,7 @@ extern IWRAM_DATA u8 SoundMainRam[0x400];
 #define PAL_OFFSET(palid) PAL_COLOR_OFFSET((palid), 0)
 #define BGPAL_OFFSET(bgpal) PAL_OFFSET(0x00 + (bgpal))
 #define OBPAL_OFFSET(obpal) PAL_OFFSET(0x10 + (obpal))
+#define OBPAL_GROUP(obpal) (0x10 + (obpal))
 
 #define PAL_COLOR(palid, colornum) gPal[(palid) * 0x10 + (colornum)]
 #define PAL_BG_COLOR(palid, colornum) PAL_COLOR(palid, colornum)

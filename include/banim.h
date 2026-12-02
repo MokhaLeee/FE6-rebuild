@@ -47,30 +47,43 @@ enum banim_mode_index {
 #define EFX_BG_WIDTH 66
 #define EFX_TILEMAP_LOC(aMap, aX, aY) (aMap + (aX) + EFX_BG_WIDTH * (aY))
 
+/*
+ * banim palette slots.  Layout: docs/banim-palettes.md.
+ *
+ * BG and OBJ are two independent sets of 16 banks, so the same number means
+ * different things in each one.  BG 0..5 hold UI / effects, BG 6..15 are the
+ * battle background block.  OBJ 0..14 are allocated; OBJ 15 is shared by the
+ * HP cost numbers, the C07 skill box text and the level up face.
+ */
 enum video_banim {
-    BGPAL_EFX_0 = 0,
-    BGPAL_EFX_SPELL_BG = 1,
-    BGPAL_EFX_2 = 2,
-    BGPAL_EFX_3 = 3,
-    BGPAL_EFX_4 = 4,
-    BGPAL_EFXDRAGON_L = 6,
-    BGPAL_EFXDRAGON_R = 7,
+    /* BG 0..15 */
+    BGPAL_EFX_CLEAR = 0,        /* screen colour, only color 0 is written */
+    BGPAL_EFX_SPELL_BG = 1,     /* spell background, also the level up frame */
+    BGPAL_EFX_NAME_L = 2,       /* left name box text, reused by the HP bar */
+    BGPAL_EFX_NAME_R = 3,       /* right name box text, reused by the HP bar */
+    BGPAL_EFX_TERRAIN_L = 4,    /* left terrain fx, also the level up one */
+    BGPAL_EFX_TERRAIN_R = 5,    /* right terrain fx, also the level up one */
+    BGPAL_EFX_BG = 6,           /* .. 15: battle background block, 10 banks */
+    BGPAL_EFX_DRAGON_L = BGPAL_EFX_BG,      /* dragon / arena unit body */
+    BGPAL_EFX_DRAGON_R = BGPAL_EFX_BG + 1,
 
-    OBPAL_EFX_SYSTEM_OBJ = 0,
-    OBPAL_EFX_SPELL_BG = 1,
-    OBPAL_EFX_SPELL_OBJ = 2,
-    OBPAL_EFX_FACE = 3,
-    OBPAL_EFX_4 = 4,
-    OBPAL_EFX_5 = 5,
-    OBPAL_EFX_BG = 6,
-    OBPAL_EFX_UNIT_L = 7,
-    OBPAL_EFX_UNIT_BAK_L = 8,
-    OBPAL_EFX_UNIT_R = 9,
-    OBPAL_EFX_UNIT_BAK_R = 10,
-    OBPAL_EFXHPBAR_L = 11,
-    OBPAL_EFXHPBAR_R = 12,
-    OBPAL_EFX_ITEM_L = 13,
-    OBPAL_EFX_ITEM_R = 14,
+    /* OBJ 0..15 */
+    OBPAL_EFX_SYSTEM = 0,       /* system objects: cursor, arrow, icons */
+    OBPAL_EFX_LVUP = 1,         /* level up effect OAM (Pal_LvupApfx) */
+    OBPAL_EFX_SPELL_OBJ = 2,    /* spell foreground OAM */
+    OBPAL_EFX_TERRAIN_L = 3,    /* terrain fx drawn as OAM, left */
+    OBPAL_EFX_TERRAIN_R = 4,    /* terrain fx drawn as OAM, right */
+    OBPAL_EFX_HPBAR_FILL_L = 5, /* left HP bar fill */
+    OBPAL_EFX_HPBAR_FILL_R = 6, /* right HP bar fill */
+    OBPAL_EFX_UNIT_L = 7,       /* left unit body */
+    OBPAL_EFX_SPARE_L = 8,      /* free: no asset reads it, see SPARE_R */
+    OBPAL_EFX_UNIT_R = 9,       /* right unit body */
+    OBPAL_EFX_SPARE_R = 10,     /* free: only EkrFae_StartTransfer writes it */
+    OBPAL_EFX_HPBAR_L = 11,     /* left HP bar colour change: purple / green */
+    OBPAL_EFX_HPBAR_R = 12,     /* right HP bar colour change */
+    OBPAL_EFX_ITEM_L = 13,      /* left weapon icon */
+    OBPAL_EFX_ITEM_R = 14,      /* right weapon icon */
+    OBPAL_EFX_TEXT = 15,        /* numbers, C07 skill box text, level up face */
 
     BGCHR_BANIM_080 = 0x80,
     BGCHR_BANIM_PNAME_L = 0xA0,
