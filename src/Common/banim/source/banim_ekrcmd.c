@@ -189,26 +189,6 @@ static bool is_forced_far_attack_anim_item(u16 item)
 }
 
 /*
- * Write the next HP node of one side, cap < 0 means no upper bound.
- * Used both for damage and for HP drain healing.
- */
-static void efx_hp_lut_advance(int pos, u16 *off, int delta, int cap)
-{
-	i16 new_hp;
-
-	new_hp = GetEfxHp(ANIM_REF_OFFSET(*off, pos)) + delta;
-
-	if (new_hp < 0)
-		new_hp = 0;
-
-	if (cap >= 0 && new_hp > cap)
-		new_hp = cap;
-
-	(*off)++;
-	gEfxHpLut[ANIM_REF_OFFSET(*off, pos)] = new_hp;
-}
-
-/*
  * One round's resource changes for one side, split into the two stages the
  * banim gauge bars play: the cost paid before the hit and the hit's own
  * change.  HP and MP each get their own pair, so the HP bar and the MP bar
@@ -306,7 +286,6 @@ static void EfxGaugeStep_Get(int round, int pos, struct EfxGaugeStep *step)
 
 void ParseBattleHitToBanimCmd(void)
 {
-	u16 hp_off[2];
 	i16 *anim_round;
 	struct BattleHit *hit;
 	struct BattleUnit *actor;
@@ -323,8 +302,13 @@ void ParseBattleHitToBanimCmd(void)
 	for (i = 0; i < ARRAY_COUNT(gAnimRoundData); i++)
 		gAnimRoundData[i] = 0xFFFF;
 
-	for (i = 2; i < ARRAY_COUNT(gEfxHpLut); i++)
-		gEfxHpLut[i] = 0xFFFF;
+	/*
+	 * The old lut left its first node at 0xFFFF when it bailed out early
+	 * (promotion / refresh), and GetEfxHp() masked that to 0xFFF.  Keep the
+	 * same sentinel for those two paths.
+	 */
+	gEfxHpStart[POS_L] = 0xFFF;
+	gEfxHpStart[POS_R] = 0xFFF;
 
 	if (gEkrDistanceType == EKR_DISTANCE_PROMOTION) {
 		gAnimRoundData[POS_L] = ANIM_ROUND_TAKING_MISS_CLOSE;
@@ -352,10 +336,9 @@ void ParseBattleHitToBanimCmd(void)
 	dark_breath[POS_L] = GetItemIid(gpEkrBattleUnitLeft->weapon_before) == IID_DARKBREATH;
 	dark_breath[POS_R] = false;
 
-	gEfxHpLut[POS_L] = gEkrGaugeHp[POS_L];
-	gEfxHpLut[POS_R] = gEkrGaugeHp[POS_R];
+	gEfxHpStart[POS_L] = gEkrGaugeHp[POS_L];
+	gEfxHpStart[POS_R] = gEkrGaugeHp[POS_R];
 
-	hp_off[POS_L] = hp_off[POS_R] = 0;
 	round = 0;
 
 	for (; (hit->info & BATTLE_HIT_INFO_END) == 0; hit++, round++) {
@@ -433,35 +416,6 @@ void ParseBattleHitToBanimCmd(void)
 				 (hit->attributes & BATTLE_HIT_ATTR_POISON))
 				anim_round[defender_pos] |= ANIM_ROUND_POISON;
 		}
-
-		/*
-		 * HP cost: the attacker's bar drops by the cost before the hit's
-		 * own HP bar, so C07Handler_HpCost() can play EfxHpCost() and the
-		 * damage bar then continues from the paid value.
-		 *
-		 * The stages stay in the order the lut builder always used: cost,
-		 * defender, then the attacker's own hit (devil self-damage or the
-		 * HP steal heal).
-		 */
-		{
-			struct EfxGaugeStep step;
-
-			EfxGaugeStep_Get(round, attacker_pos, &step);
-			if (step.has_hp_cost)
-				efx_hp_lut_advance(attacker_pos, &hp_off[attacker_pos], step.hp_cost, -1);
-
-			EfxGaugeStep_Get(round, defender_pos, &step);
-			if (step.has_hp_hit)
-				efx_hp_lut_advance(defender_pos, &hp_off[defender_pos], step.hp_hit, -1);
-
-			EfxGaugeStep_Get(round, attacker_pos, &step);
-			if (step.has_hp_hit) {
-				int cap = (hit->attributes & BATTLE_HIT_ATTR_HPSTEAL)
-					  ? gBanimMaxHP[attacker_pos] : -1;
-
-				efx_hp_lut_advance(attacker_pos, &hp_off[attacker_pos], step.hp_hit, cap);
-			}
-		}
 	}
 }
 
@@ -530,14 +484,62 @@ i16 func_fe6_0804A57C(int index)
 		return buf[index] & (~0xFFF);
 }
 
-i16 GetEfxHp(int index)
+/*
+ * Value of one HP node on one side, computed from the hit list instead of a
+ * prebuilt lut: node 0 is the battle-start HP, each later node advances by
+ * one EfxGaugeStep stage (cost or hit) that actually exists.  Out of range
+ * keeps the old 0xFFFF sentinel value so the bar procs still see the same
+ * "no more nodes" indicator the lut used to carry.
+ */
+static i16 EfxHpNodeValue(int pos, int node)
 {
-	return gEfxHpLut[index] & 0xFFF;
+	i16 hp;
+	int round, n = 0;
+
+	if (node < 0 || (pos != POS_L && pos != POS_R))
+		return 0xFFF;
+
+	hp = gEfxHpStart[pos];
+
+	if (node == 0)
+		return hp;
+
+	for (round = 0; round < BATTLE_HIT_MAX; round++) {
+		struct EfxGaugeStep step;
+
+		if (gBattleHits[round].info & BATTLE_HIT_INFO_END)
+			break;
+
+		EfxGaugeStep_Get(round, pos, &step);
+
+		if (step.has_hp_cost) {
+			hp += step.hp_cost;
+
+			if (hp < 0)
+				hp = 0;
+
+			if (++n == node)
+				return hp;
+		}
+
+		if (step.has_hp_hit) {
+			hp += step.hp_hit;
+
+			if (hp < 0)
+				hp = 0;
+
+			if (step.hp_hit > 0 && hp > gBanimMaxHP[pos])
+				hp = gBanimMaxHP[pos];
+
+			if (++n == node)
+				return hp;
+		}
+	}
+
+	return 0xFFF;
 }
 
-i16 func_fe6_0804A5C0(int index)
+i16 GetEfxHp(int index)
 {
-	i16 * buf = (i16 *)gEfxHpLut;
-
-	return buf[index] & (~0xFFF);
+	return EfxHpNodeValue(index & 1, index >> 1);
 }
