@@ -350,8 +350,8 @@ gEkrGaugeHpBak[1] = -1;        /* 强制下一帧重建 */
 1. **MP 条**：用 `0x3500..0x3800` 的空闲 VRAM + `docs/banim-palettes.md` §6 的
    槽位结论（OBJ 6 / 8 / 10 空闲）。
 2. `max_hp` 的上限（`UNIT_HP_CAP` / 职业上限）没有动，这次只改 banim 的绘制。
-3. 测试用的 130 HP 靶子在 `src/Test/fixtures/test-chapter.c`（红方佣兵，`(10,7)`），
-   进 Test Chapter 打它能同时看到紫色层和三位数字。
+3. 测试用的 125 HP 靶子在 `src/Test/fixtures/test-chapter.c`（红方佣兵，`(10,7)`），
+   进 Test Chapter 打它能同时看到紫色层（5 格）和三位数字。
 
 ---
 

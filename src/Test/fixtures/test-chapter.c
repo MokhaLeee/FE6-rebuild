@@ -138,12 +138,12 @@ static struct UnitInfo const UnitInfo_Test_Red[] = {
 		.items = { IID_FLUX },
 		.ai = { 0 },
 	},
-	/* HP bar dummy: 130 HP on the field puts the battle gauge past the
-	 * 121..160 tier, so the bar shows purple cells (10 of them) over red and
+	/* HP bar dummy: 125 HP on the field puts the battle gauge past the
+	 * 121..160 tier, so the bar shows purple cells (5 of them) over red and
 	 * the readout has to spell three digits.  Free plain at (10,7), three
 	 * tiles east and one south of Roy, so it is out of his melee range and
 	 * the level-cap case still auto-targets the 1 HP bandit.  The HP itself
-	 * is set by the turn-1 event: a class cap cannot reach 130 on its own. */
+	 * is set by the turn-1 event: a class cap cannot reach 125 on its own. */
 	{
 		.pid = PID_CHAPTER2_MERCENARY,
 		.jid = JID_MERCENARY,
@@ -250,8 +250,8 @@ static void TestLevelCap_SetupBattle(struct EventProc *proc)
 }
 
 /* Give the mercenary more HP than any class cap allows, so the battle gauge
- * runs into its fourth tier.  130 lands 10 points into 121..160: the bar is
- * 10 purple cells over 30 red ones.  Its defence stays low enough that a
+ * runs into its fourth tier.  125 lands 5 points into 121..160: the bar is
+ * 5 purple cells over 35 red ones.  Its defence stays low enough that a
  * couple of hits visibly drain the bar back into the red tier. */
 static void TestHpBar_SetupDummy(struct EventProc *proc)
 {
@@ -261,8 +261,8 @@ static void TestHpBar_SetupDummy(struct EventProc *proc)
 		return;
 
 	dummy->level = 10;
-	dummy->max_hp = 130;
-	dummy->hp = 130;
+	dummy->max_hp = 125;
+	dummy->hp = 125;
 	dummy->pow = 8;
 	dummy->skl = 8;
 	dummy->spd = 6;
