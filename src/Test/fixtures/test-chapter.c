@@ -136,6 +136,23 @@ static struct UnitInfo const UnitInfo_Test_Red[] = {
 		.items = { IID_FLUX },
 		.ai = { 0 },
 	},
+	/* Triangle-attack dummy: the pivot of the pegasus ring, due east of the
+	 * starting area.  Autolevel gives it enough HP to survive a couple of
+	 * swings -- a triangle hit is always a 100%-crit -- and AI 0 keeps it
+	 * standing on its tile so the ring stays intact between tries. */
+	{
+		.pid = PID_CHAPTER1_4A,
+		.jid = JID_BRIGAND,
+		.autolevel = true,
+		.faction_id = FACTION_ID_RED,
+		.level = 20,
+		.x_load = 15,
+		.y_load = 7,
+		.x_move = 15,
+		.y_move = 7,
+		.items = { IID_IRONAXE },
+		.ai = { 0 },
+	},
 	{ 0 }, /* end */
 };
 
@@ -327,6 +344,53 @@ struct UnitInfo const UnitInfo_TestPrep_Blue[] = {
 		.x_move = 7,
 		.y_move = 10,
 		.items = { IID_FIRE },
+		.ai = { 0 },
+	},
+	/* Triangle-attack ring, due east of the starting area: three pegasus
+	 * knights around one dummy at (15,7).  Thea and Shanna sit above and
+	 * below the dummy, Juno on its left, so whichever of the three the
+	 * player attacks with, two partners stay adjacent and the triangle
+	 * trigger fires.  The pids are THEA / SHANNA / JUNO on purpose -- they
+	 * are the entries in gTriangleAttackTalkList, so the triangle battle
+	 * quote comes with it.  All four tiles are plains and the ring is far
+	 * from the starting units, so it survives prep deployment untouched. */
+	{
+		.pid = PID_THEA,
+		.jid = JID_PEGASUSKNIGHT,
+		.autolevel = false,
+		.faction_id = FACTION_ID_BLUE,
+		.level = 1,
+		.x_load = 15,
+		.y_load = 6,
+		.x_move = 15,
+		.y_move = 6,
+		.items = { IID_IRONLANCE },
+		.ai = { 0 },
+	},
+	{
+		.pid = PID_SHANNA,
+		.jid = JID_PEGASUSKNIGHT,
+		.autolevel = false,
+		.faction_id = FACTION_ID_BLUE,
+		.level = 1,
+		.x_load = 15,
+		.y_load = 8,
+		.x_move = 15,
+		.y_move = 8,
+		.items = { IID_IRONLANCE },
+		.ai = { 0 },
+	},
+	{
+		.pid = PID_JUNO,
+		.jid = JID_FALCONKNIGHT,
+		.autolevel = false,
+		.faction_id = FACTION_ID_BLUE,
+		.level = 1,
+		.x_load = 14,
+		.y_load = 7,
+		.x_move = 14,
+		.y_move = 7,
+		.items = { IID_IRONLANCE },
 		.ai = { 0 },
 	},
 	{ 0 }, /* end */
