@@ -191,7 +191,8 @@ static void TestLevelCap_SetupBattle(struct EventProc *proc)
 	roy->level = 98;
 	roy->exp = 99;
 	roy->max_hp = 60;
-	roy->hp = 60;
+	/* Start damaged so the HpDrain heal is visible in the test battle. */
+	roy->hp = 30;
 	roy->pow = 30;
 	roy->skl = 30;
 	roy->spd = 20;
@@ -201,6 +202,8 @@ static void TestLevelCap_SetupBattle(struct EventProc *proc)
 
 	/* ManaBurn on the player side: Roy's hits drain the dummy's MP. */
 	roy->skills[0] = SID_ManaBurn;
+	/* HpDrain: Roy heals 30% of the damage he deals. */
+	roy->skills[1] = SID_HpDrain;
 
 	SetMapCursorPosition(roy->x, roy->y);
 

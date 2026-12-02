@@ -259,7 +259,7 @@ static void EfxGaugeStep_Get(int round, int pos, struct EfxGaugeStep *step)
 				step->hp_hit = -hit->damage;
 				step->has_hp_hit = true;
 			} else if (hit->attributes & BATTLE_HIT_ATTR_HPSTEAL) {
-				step->hp_hit = hit->damage;
+				step->hp_hit = hit->hp_recover;
 				step->has_hp_hit = true;
 			}
 		}

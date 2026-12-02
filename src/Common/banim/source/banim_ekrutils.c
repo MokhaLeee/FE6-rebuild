@@ -4,6 +4,8 @@
 #include "datamove.h"
 #include "hardware.h"
 #include "sprite.h"
+#include "item.h"
+#include "battle.h"
 #include "banim_sprite.h"
 #include "banim.h"
 #include "banim_ekrbattle.h"
@@ -51,6 +53,24 @@ void SpellFx_ClearColorEffects(void)
 
 void StartBattleAnimHitEffectsDefault(struct Anim * anim, int type)
 {
+    struct BattleHit * hit = &gBattleHits[anim->nextRoundId - 1];
+    struct Anim * attacker = GetAnimAnotherSide(anim);
+    struct BattleUnit * bu = (GetAnimPosition(attacker) == POS_L)
+                             ? gpEkrBattleUnitLeft : gpEkrBattleUnitRight;
+
+    /*
+     * A HP steal round plays the resire bar (defender loses, attacker gains)
+     * instead of the plain hit bar.  The Resire spell animation already calls
+     * StartBattleAnimResireHitEffects() itself, so keep the plain path there;
+     * otherwise the two bars would fight over the same HP change.
+     */
+    if ((hit->attributes & BATTLE_HIT_ATTR_HPSTEAL) &&
+        (!bu || GetItemWeaponEffect(bu->weapon_before) != WEAPON_EFFECT_NOSFERATU)) {
+        StartBattleAnimResireHitEffects(anim, type);
+        gEfxHpBarResireFlag = 3;
+        return;
+    }
+
     StartBattleAnimHitEffects(anim, type, 3, 4);
 }
 

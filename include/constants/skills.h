@@ -73,6 +73,9 @@ enum skills {
 
 	/* Damage-to-MP conversion: steal a share of the damage dealt. */
 	SID_MpSiphon,
+
+	/* Damage-to-HP conversion: heal the attacker on every landed hit. */
+	SID_HpDrain,
 }; 
 
 #endif

@@ -17,3 +17,8 @@ attacked, attack first.[X]
 Wrath:[NL]
 When HP is 50% or less,[NL]
 +30 Crit Rate.[X]
+
+## MSG_SKILL_HpDrain
+Blood Drain:[NL]
+Recover 30% of the damage[NL]
+dealt with every hit.[X]

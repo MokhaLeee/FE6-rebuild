@@ -42,4 +42,6 @@ struct SkillExtraInfo const gSkillExtraInfo[MAX_SKILL_NUM] = {
 	[SID_ManaBurn] = {{ 3 }},
 	/* MpSiphon: EFF0 = percent of damage dealt, EFF1 = cap per hit. */
 	[SID_MpSiphon] = {{ 25, 5 }},
+	/* HpDrain: EFF0 = percent of damage dealt healed to the attacker. */
+	[SID_HpDrain] = {{ 30 }},
 };

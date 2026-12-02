@@ -181,6 +181,39 @@ static void BattleApplyMpSiphon(struct BattleUnit *attacker, int damage)
 	}
 }
 
+/*
+ * HpDrain: a landed hit heals the attacker EFF0 percent of the damage it
+ * dealt.  Unlike a HP steal weapon this is a skill, so the amount is capped
+ * by the unit's own max HP and recorded on the hit; the HPSTEAL attribute
+ * makes the banim play the resire bar (defender loses, attacker gains).
+ */
+static void BattleApplyHpDrain(struct BattleUnit *attacker, int damage)
+{
+	int amount, max;
+
+	if (!BattleSkillTester(attacker, SID_HpDrain))
+		return;
+
+	if (damage <= 0)
+		return;
+
+	amount = perc_of(damage, SKILL_EFF0(SID_HpDrain));
+
+	if (amount <= 0)
+		return;
+
+	max = GetUnitMaxHp(&attacker->unit);
+
+	if (attacker->unit.hp + amount > max)
+		amount = max - attacker->unit.hp;
+
+	if (amount > 0) {
+		attacker->unit.hp += amount;
+		gBattleHitIt->hp_recover += amount;
+		gBattleHitIt->attributes |= BATTLE_HIT_ATTR_HPSTEAL;
+	}
+}
+
 static void BattleGenerateHitEffects(struct BattleUnit *attacker, struct BattleUnit *defender)
 {
 	int devil_chance;
@@ -219,6 +252,7 @@ static void BattleGenerateHitEffects(struct BattleUnit *attacker, struct BattleU
 				defender->unit.hp = 0;
 
 			BattleApplyMpSiphon(attacker, gBattleSt.damage);
+			BattleApplyHpDrain(attacker, gBattleSt.damage);
 		}
 
 		if (GetItemWeaponEffect(attacker->weapon) == WEAPON_EFFECT_NOSFERATU) {
