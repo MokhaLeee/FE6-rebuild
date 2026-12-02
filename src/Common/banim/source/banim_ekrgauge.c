@@ -28,7 +28,7 @@ EWRAM_OVERLAY(banim) u16 gEkrGaugeDecoder[18];
  * Img_EkrGaugeHpBar is NOT a palette despite the shape of the data:
  * it is 16 flat 8x8 4bpp tiles, one per fill state, and each tile is copied
  * verbatim as pixel data.  The colors themselves come from the OBJ bank set up
- * by NewEkrGauge (Pal_EkrGauge_081131A4 + faction).  Pattern 0xFF means
+ * by NewEkrGauge (Pal_EkrGaugeChar + faction).  Pattern 0xFF means
  * "beyond max HP" and maps to the all-transparent tile 0xF.
  */
 void EkrGauge_BuildFillTiles(void *src, void *dst)
@@ -88,17 +88,17 @@ void NewEkrGauge(void)
     EkrGauge_ClrInitFlag();
     EkrGauge_SetPositionIntro(gEkrBg0QuakeVec.x, gEkrBg0QuakeVec.y);
 
-    CpuCopy16(Pal_EkrGaugeHpBar + PAL_OFFSET(gBanimFactionPal[POS_L]), gPal + OBPAL_OFFSET(OBPAL_EFX_HPBAR_FILL_L), 0x10 * sizeof(u16));
-    CpuCopy16(Pal_EkrGaugeHpBar + PAL_OFFSET(gBanimFactionPal[POS_R]), gPal + OBPAL_OFFSET(OBPAL_EFX_HPBAR_FILL_R), 0x10 * sizeof(u16));
+    CpuCopy16(Pal_EkrGaugeHpBar1 + PAL_OFFSET(gBanimFactionPal[POS_L]), gPal + OBPAL_OFFSET(OBPAL_EFX_HPBAR_FILL_L), 0x10 * sizeof(u16));
+    CpuCopy16(Pal_EkrGaugeHpBar1 + PAL_OFFSET(gBanimFactionPal[POS_R]), gPal + OBPAL_OFFSET(OBPAL_EFX_HPBAR_FILL_R), 0x10 * sizeof(u16));
 
     gEkrGaugeHpBak[0] = -1;
     gEkrGaugeHpBak[1] = -1;
 
-    LZ77UnCompVram(Img_EfxSideHitDmgCrit, OBJ_VRAM0 + VRAMOFF_OBJ_EKRGAUGE_SUBFIX);
-    LZ77UnCompVram(Img_EfxArrowWTA, OBJ_VRAM0 + VRAMOFF_OBJ_EKRGAUGE_ARROW);
+    LZ77UnCompVram(Img_EkrGaugeChar1, OBJ_VRAM0 + VRAMOFF_OBJ_EKRGAUGE_SUBFIX);
+    LZ77UnCompVram(Img_EkrGaugeChar2, OBJ_VRAM0 + VRAMOFF_OBJ_EKRGAUGE_ARROW);
 
-    CpuFastCopy(Pal_EkrGauge_081131A4 + PAL_OFFSET(gBanimFactionPal[POS_L]), gPal + OBPAL_OFFSET(OBPAL_EFX_GAUGE_NUM_L), 0x10 * sizeof(u16));
-    CpuFastCopy(Pal_EkrGauge_081131A4 + PAL_OFFSET(gBanimFactionPal[POS_R]), gPal + OBPAL_OFFSET(OBPAL_EFX_GAUGE_NUM_R), 0x10 * sizeof(u16));
+    CpuFastCopy(Pal_EkrGaugeChar + PAL_OFFSET(gBanimFactionPal[POS_L]), gPal + OBPAL_OFFSET(OBPAL_EFX_GAUGE_NUM_L), 0x10 * sizeof(u16));
+    CpuFastCopy(Pal_EkrGaugeChar + PAL_OFFSET(gBanimFactionPal[POS_R]), gPal + OBPAL_OFFSET(OBPAL_EFX_GAUGE_NUM_R), 0x10 * sizeof(u16));
 
     EnablePalSync();
 
@@ -118,7 +118,7 @@ void NewEkrGauge(void)
             int offset = i * 0x40 + j * 0x10;
 
             CpuCopy16(
-                Img_EkrGaugeNumber + gEkrGaugeDecoder[i * 3 + j] * 0x10,
+                Img_EkrGaugeNum + gEkrGaugeDecoder[i * 3 + j] * 0x10,
                 Buf_EkrGaugeNumImg + offset,
                 0x10 * sizeof(u16));
         }
@@ -565,7 +565,7 @@ void EkrGauge_Loop(struct ProcEkrGauge *proc)
 		for (i = 0; i < 2; i++) {
 			for (j = 0; j < 2; j++) {
 				CpuCopy16(
-					Img_EkrGaugeNumber + hp_digits[i * 2 + j] * 0x10,
+					Img_EkrGaugeNum + hp_digits[i * 2 + j] * 0x10,
 					(u16 *)gEkrGaugeHpNumImgBuf + (i * 0x20) + (j * 0x10),
 					0x20);
 			}

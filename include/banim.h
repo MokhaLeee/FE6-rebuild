@@ -81,7 +81,7 @@ enum video_banim {
     OBPAL_EFX_TERRAIN_L = 3,    /* terrain fx drawn as OAM, left */
     OBPAL_EFX_FACE = 3,         /* fight event face: shares the terrain L bank */
     OBPAL_EFX_TERRAIN_R = 4,    /* terrain fx drawn as OAM, right */
-    OBPAL_EFX_GAUGE_NUM_L = 5,  /* left gauge readout (Pal_EkrGauge_081131A4):
+    OBPAL_EFX_GAUGE_NUM_L = 5,  /* left gauge readout (Pal_EkrGaugeChar):
                                  * HP digits, the three HIT / DMG / CRT rows
                                  * and the two side boxes */
     OBPAL_EFX_GAUGE_NUM_R = 6,  /* right gauge readout */
@@ -90,7 +90,7 @@ enum video_banim {
     OBPAL_EFX_SPARE_L = 8,      /* free: no asset reads it, see SPARE_R */
     OBPAL_EFX_UNIT_R = 9,       /* right unit body */
     OBPAL_EFX_SPARE_R = 10,     /* free: only EkrFae_StartTransfer writes it */
-    OBPAL_EFX_HPBAR_FILL_L = 11, /* left HP bar fill (Pal_EkrGaugeHpBar);
+    OBPAL_EFX_HPBAR_FILL_L = 11, /* left HP bar fill (Pal_EkrGaugeHpBar1);
                                   * also the palette the colour flash rewrites */
     OBPAL_EFX_HPBAR_FILL_R = 12, /* right HP bar fill */
     OBPAL_EFX_ITEM_L = 13,      /* left weapon icon */
@@ -2852,14 +2852,15 @@ extern u8 const gUnk_08112BA4[];
 extern u16 const Tsa_08112C84[];
 extern u16 const Pal_08112CD4[];
 
-extern u8 const Img_EfxSideHitDmgCrit[];
-extern u8 const Img_EfxArrowWTA[];
-extern u16 Img_EkrGaugeNumber[];
-extern u16 Pal_EkrGauge_081131A4[];
+extern u8 const Img_EkrGaugeChar1[];
+extern u8 const Img_EkrGaugeChar2[];
+extern u16 Img_EkrGaugeNum[];
+extern u16 Img_EkrGaugeUnusedNum[];
+extern u16 Pal_EkrGaugeChar[];
 extern u16 const Img_EkrGaugeHpBar[];
-extern u16 Pal_EkrGaugeHpBar[];
-extern u16 gPalEfxHpBarGreen[];
-extern u16 Pal_081134C4[];
+extern u16 Pal_EkrGaugeHpBar1[];
+extern u16 Pal_EkrGaugeHpBar2[];
+extern u16 Pal_EkrGaugeHpBar3[];
 extern u16 const Pal_BanimUnitFlashing[];
 extern u8 const Img_EkrExpBar[];
 extern u8 const Img_EkrExpBarChange[];

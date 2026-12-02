@@ -76,36 +76,6 @@ Pal_08112CD4: @ 08112CD4
 	.incbin "fe6-base.gba", 0x112CD4, (0x112D54 - 0x112CD4) @ length: 0080
 
 .align 2,0
-.global Img_EfxSideHitDmgCrit
-Img_EfxSideHitDmgCrit: @ 08112D54
-	.incbin "fe6-base.gba", 0x112D54, (0x112DF4 - 0x112D54) @ length: 00A0
-
-.align 2,0
-.global Img_EfxArrowWTA
-Img_EfxArrowWTA: @ 08112DF4
-	.incbin "fe6-base.gba", 0x112DF4, (0x113024 - 0x112DF4) @ length: 0230
-
-.align 2,0
-.global Img_EkrGaugeNumber
-Img_EkrGaugeNumber: @ 08113024
-	.incbin "fe6-base.gba", 0x113024, (0x1131A4 - 0x113024) @ length: 0180
-
-.align 2,0
-.global Pal_EkrGauge_081131A4
-Pal_EkrGauge_081131A4: @ 081131A4
-	.incbin "fe6-base.gba", 0x1131A4, (0x113224 - 0x1131A4) @ length: 0080
-
-.align 2,0
-.global gPalEfxHpBarGreen
-gPalEfxHpBarGreen: @ 081134A4
-	.incbin "fe6-base.gba", 0x1134A4, (0x1134C4 - 0x1134A4) @ length: 0020
-
-.align 2,0
-.global Pal_081134C4
-Pal_081134C4: @ 081134C4
-	.incbin "fe6-base.gba", 0x1134C4, (0x113564 - 0x1134C4) @ length: 00A0
-
-.align 2,0
 .global Pal_BanimUnitFlashing
 Pal_BanimUnitFlashing: @ 08113564
 	.incbin "fe6-base.gba", 0x113564, (0x113584 - 0x113564) @ length: 0020
