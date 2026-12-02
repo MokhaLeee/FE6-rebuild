@@ -215,7 +215,7 @@ CLEAN_FILES2 += $(GFX_TSA_OBJ) $(GFX_TSA_OBJ:%.o=%.dmp) $(GFX_TSA_OBJ:%.o=%.dmp.
 # = Banim data =
 # ==============
 
-VANILLA_BANIM_DIR := ./contents/banims
+VANILLA_BANIM_DIR := ./contents/banim-data/vanilla
 ALL_BANIM_OAMS := $(shell find $(VANILLA_BANIM_DIR) -type f -name "*.oam.s")
 ALL_BANIM_PALS := $(shell find $(VANILLA_BANIM_DIR) -type f -name "*.agbpal")
 ALL_BANIM_IMGS := $(shell find $(VANILLA_BANIM_DIR) -type f -name '*.png')
