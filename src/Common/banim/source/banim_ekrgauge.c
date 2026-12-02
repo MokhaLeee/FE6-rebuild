@@ -99,7 +99,7 @@ static const u8 ekrgauge_hp_tiles[4] = {
 void EkrGauge_BuildFillTiles(u8 *dst, int hp, int max_hp)
 {
 	const u8 *atlas = (const u8 *)Img_EkrGaugeHpBar;
-	const u8 *fg, *bg, *end;
+	const u8 *fg, *bg, *gap, *end;
 	int tier, fill, width, c, y;
 
 	if (hp < 0)
@@ -125,12 +125,26 @@ void EkrGauge_BuildFillTiles(u8 *dst, int hp, int max_hp)
 	fg = atlas + ekrgauge_hp_tiles[tier] * 0x20;
 	bg = atlas + (tier > 0 ? ekrgauge_hp_tiles[tier - 1]
 			       : EKRGAUGE_HP_TILE_EMPTY) * 0x20;
+	/* Grey socket, also used as the notch that marks the HP edge. */
+	gap = atlas + EKRGAUGE_HP_TILE_EMPTY * 0x20;
 	end = atlas + EKRGAUGE_HP_TILE_END * 0x20;
 
 	CpuFastFill(0, dst, EKRGAUGE_BUF_SIZE);
 
+	/*
+	 * The cell right after the last filled one is painted with the grey
+	 * socket.  Two tier colours next to each other are hard to tell apart at
+	 * one pixel of width, but a grey notch on the HP edge reads as a step.
+	 */
 	for (c = 0; c < width; c++) {
-		const u8 *src = c < fill ? fg : bg;
+		const u8 *src;
+
+		if (c < fill)
+			src = fg;
+		else if (c == fill)
+			src = gap;
+		else
+			src = bg;
 
 		for (y = 0; y < 8; y++)
 			dst[(c >> 2) * 0x20 + y * 4 + (c & 3)] = src[y * 4];
