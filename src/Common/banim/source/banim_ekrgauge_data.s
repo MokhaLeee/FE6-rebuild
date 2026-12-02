@@ -13,7 +13,8 @@ AnimSprite_EkrGauge_1:  @ 0x5CB580
 .align 2,0
 .global AnimSprite_EkrGauge_2
 AnimSprite_EkrGauge_2:  @ 0x5CB5B0
-    ANIM_SPRITE ATTR0_WIDE, ATTR1_SIZE_8, 0x0000, 0, 0
+    @ HP number: hundreds, tens, ones, blank tail
+    ANIM_SPRITE ATTR0_WIDE, ATTR1_SIZE_16, 0x0000, 0, 0
     ANIM_SPRITE_END
 
 .align 2,0

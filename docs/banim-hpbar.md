@@ -33,7 +33,10 @@
    分层是在 RAM 里按字节拼出来的，一个 sprite 就够。
 
 5. 美术从 16 个 tile 缩到 **7 个**（512 → 224 B），`gEkrGaugeBuf` 从 0x800 缩到
-   0x400，OBJ VRAM 腾出 0x3400..0x3800 共 16 个 tile 给后续的 MP 条。
+   0x400。腾出来的 VRAM 一部分给了 HP 数字（三位数，§3.6），剩下的
+   `0x3500..0x3800`（24 个 tile）留给后续的 MP 条。
+
+6. **HP 读数改成了三位**，需要第四位时显示 `??`（§3.6）。
 
 ---
 
@@ -203,7 +206,8 @@ static void EkrGauge_PutHpBar(struct ProcEkrGauge *proc, struct Anim *sprite,
 | DMA 到 `OBJ_VRAM0 + 0x3000` | 0x800 | 0x400 |
 | 每侧 OAM | 2 个 `AnimSprite_EkrGauge_1` | 1 个 |
 
-腾出来的 `0x3400..0x3800`（16 个 tile）留给以后的 MP 条，`docs/banim-palettes.md`
+腾出来的 `0x3400..0x3800` 后来一半给了 HP 数字（`0x3400` / `0x3480`，§3.6），
+剩下 `0x3500..0x3800`（24 个 tile）留给以后的 MP 条，`docs/banim-palettes.md`
 §6 里记的方案可以直接用这块。
 
 ### 3.5 调色板
@@ -268,6 +272,49 @@ static void EkrGauge_PutHpBar(struct ProcEkrGauge *proc, struct Anim *sprite,
 
 ---
 
+### 3.6 HP 数字
+
+数字原来是两位，放在 `0x39C0` / `0x3DC0`，各占 2 个 tile——正好卡在
+`Img_EkrGaugeChar1` 尾巴和 NUM 区前面，没有余量再加一位。改成三位时一起搬到
+血条腾出来的空区：
+
+| 项 | 改前 | 改后 |
+|---|---|---|
+| `EKRGAUGE_HPNUM_VRAM_L` | 0x39C0（2 tile） | **0x3400**（4 tile） |
+| `EKRGAUGE_HPNUM_VRAM_R` | 0x3DC0（2 tile） | **0x3480**（4 tile） |
+| `gEkrGaugeHpNumImgBuf` | 0x80 B | **0x100 B** |
+| 数字 sprite | `AnimSprite_EkrGauge_2` 16×8 | **32×8**（`ATTR1_SIZE_16`） |
+
+每侧四块 tile 依次是"百位、十位、个位、空白"，sprite 起点因此左移 8px
+（左 `x+0x09` → `x+0x01`，右 `x+0x81` → `x+0x79`），第四个空白 tile 落在
+数字原位右侧、透明，不挡血条：
+
+```c
+hundreds = k_udiv(hp, 100);
+tens     = k_udiv10(hp - hundreds * 100);
+ones     = k_umod10(hp - hundreds * 100);
+
+hundreds > 9  →  [空白]['?']['?'][空白]      /* 需要第四位 */
+否则          →  [h 或空白][t 或空白][o][空白]
+```
+
+前导零用空白字形（`0xB`），所以数字右对齐、不会被补零：
+
+| hp | 显示 |
+|---|---|
+| 160 | `160` |
+| 99 | ` 99` |
+| 7 | `  7` |
+| 1234 | ` ??` |
+
+`?` 是 `Img_EkrGaugeNum` 新加的第 13 个 tile（12 → 13，96 → 104 B），笔触和
+数字一致。三处除法都走 klib（`k_udiv` / `k_udiv10` / `k_umod10`），不引
+`__aeabi_uidiv`；`Div()` 是 BIOS 的 SWI，这里不再用。
+
+![三位数字](images/banim-hpnum.png)
+
+---
+
 ## 4. 删掉的东西
 
 | 内容 | 原因 |
@@ -300,14 +347,11 @@ gEkrGaugeHpBak[1] = -1;        /* 强制下一帧重建 */
 
 ## 6. 未做与后续
 
-1. **HP 数字仍是 2 位**。`EkrGauge_Loop()` 里
-   `hp_digits[0] = Div(gEkrGaugeHp[..], 10)`，`hp >= 100` 会取到
-   `Img_EkrGaugeNum` 范围外的 tile，画出来是错的。要做 100+ 血必须改成 3 位，
-   而 `0x39C0` / `0x3DC0` 之后再没有整块空间（`0x3F80` 只剩 4 个 tile），
-   需要先挪 `Img_EkrGaugeChar2` 或 NUM 区。属于独立的 VRAM 布局改动。
-2. **MP 条**：用 `0x3400..0x3800` 的空闲 VRAM + `docs/banim-palettes.md` §6 的
+1. **MP 条**：用 `0x3500..0x3800` 的空闲 VRAM + `docs/banim-palettes.md` §6 的
    槽位结论（OBJ 6 / 8 / 10 空闲）。
-3. `max_hp` 的上限（`UNIT_HP_CAP` / 职业上限）没有动，这次只改 banim 的绘制。
+2. `max_hp` 的上限（`UNIT_HP_CAP` / 职业上限）没有动，这次只改 banim 的绘制。
+3. 测试用的 130 HP 靶子在 `src/Test/fixtures/test-chapter.c`（红方佣兵，`(10,7)`），
+   进 Test Chapter 打它能同时看到紫色层和三位数字。
 
 ---
 

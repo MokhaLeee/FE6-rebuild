@@ -6,6 +6,7 @@
 #include "oam.h"
 #include "icon.h"
 #include "hardware.h"
+#include "klib.h"
 
 EWRAM_OVERLAY(banim) struct ProcEkrGauge *gpProcEkrGauge = NULL;
 
@@ -17,7 +18,7 @@ EWRAM_DATA i16 gEkrGaugeDmg[2];
 EWRAM_DATA i16 gEkrGaugeCrt[2];
 
 EWRAM_OVERLAY(banim) u16 Buf_EkrGaugeNumImg[0x200];
-EWRAM_OVERLAY(banim) u16 gEkrGaugeHpNumImgBuf[0x40];
+EWRAM_OVERLAY(banim) u16 gEkrGaugeHpNumImgBuf[0x80];
 EWRAM_OVERLAY(banim) u8 gEkrGaugeBuf[0x400];
 EWRAM_OVERLAY(banim) u16 gEkrGaugeDecoder[18];
 
@@ -28,6 +29,12 @@ enum {
 	EKRGAUGE_BUF_L = 0x000,
 	EKRGAUGE_BUF_R = 0x200,
 	EKRGAUGE_BUF_SIZE = 0x200,
+};
+
+/* Glyphs of Img_EkrGaugeNum that are not digits. */
+enum {
+	EKRGAUGE_HPNUM_BLANK = 0xB,
+	EKRGAUGE_HPNUM_QUESTION = 0xC,
 };
 
 /*
@@ -140,6 +147,35 @@ void EkrGauge_BuildFillTiles(u8 *dst, int hp, int max_hp)
 	}
 }
 
+/*
+ * Split one side's HP into the four glyphs the number sprite shows: hundreds,
+ * tens, ones and a blank tail.  Leading zeroes turn into the blank glyph, and a
+ * value that would need a fourth digit falls back to "??".
+ */
+static void EkrGauge_MakeHpNum(int hp, u16 *out)
+{
+	int hundreds, tens, ones;
+
+	if (hp < 0)
+		hp = 0;
+
+	hundreds = k_udiv(hp, 100);
+	tens = k_udiv10(hp - hundreds * 100);
+	ones = k_umod10(hp - hundreds * 100);
+
+	if (hundreds > 9) {
+		out[0] = EKRGAUGE_HPNUM_BLANK;
+		out[1] = EKRGAUGE_HPNUM_QUESTION;
+		out[2] = EKRGAUGE_HPNUM_QUESTION;
+	} else {
+		out[0] = hundreds != 0 ? hundreds : EKRGAUGE_HPNUM_BLANK;
+		out[1] = (hundreds != 0 || tens != 0) ? tens : EKRGAUGE_HPNUM_BLANK;
+		out[2] = ones;
+	}
+
+	out[3] = EKRGAUGE_HPNUM_BLANK;
+}
+
 void EkrGaugeModDec(i16 val, u16 buf[])
 {
     if (val == -1) {
@@ -149,12 +185,17 @@ void EkrGaugeModDec(i16 val, u16 buf[])
         return;
     }
 
-    buf[0] = Div(val, 100);
+    /* The klib helpers take unsigned operands; -1 is the only negative the
+     * readouts carry and it is handled above. */
+    if (val < 0)
+        val = 0;
+
+    buf[0] = k_udiv(val, 100);
 
     val -= buf[0] * 100;
 
-    buf[1] = Div(val, 10);
-    buf[2] = val - buf[1] * 10;
+    buf[1] = k_udiv10(val);
+    buf[2] = k_umod10(val);
 
     if ((buf[0] + buf[1]) == 0)
         buf[1] = 11;
@@ -329,8 +370,8 @@ void EkrGauge_SetWtaIconSprite(struct Anim *anim, int bonus, int frame)
 
 /* OBJ VRAM offsets used by the HP numbers and by the bar tile data. */
 enum {
-	EKRGAUGE_HPNUM_VRAM_L = 0x39C0,
-	EKRGAUGE_HPNUM_VRAM_R = 0x3DC0,
+	EKRGAUGE_HPNUM_VRAM_L = 0x3400,
+	EKRGAUGE_HPNUM_VRAM_R = 0x3480,
 	EKRGAUGE_FILL_VRAM = 0x3000,
 };
 
@@ -341,8 +382,9 @@ enum {
  * OBPAL_EFX_HPBAR_FILL_L/R by EkrGauge_PutHpBar().  Do not mix the two up:
  * the bar is not painted with the number palette and vice versa.
  */
-#define EKRGAUGE_HIT_OAM2_L (OAM2_CHR(0x1CE) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM))
-#define EKRGAUGE_HIT_OAM2_R (OAM2_CHR(0x1EE) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM))
+/* The HP number is four tiles wide: hundreds, tens, ones, blank tail. */
+#define EKRGAUGE_HIT_OAM2_L (OAM2_CHR(EKRGAUGE_HPNUM_VRAM_L / 0x20) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM))
+#define EKRGAUGE_HIT_OAM2_R (OAM2_CHR(EKRGAUGE_HPNUM_VRAM_R / 0x20) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM))
 
 #define EKRGAUGE_FRAME_OAM2_L (OAM2_CHR(0x1D0) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM))
 #define EKRGAUGE_FRAME_OAM2_R (OAM2_CHR(0x1F0) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM))
@@ -477,7 +519,7 @@ static void EkrGauge_PutFrame(struct ProcEkrGauge *proc, struct Anim *sprite,
 void EkrGauge_Loop(struct ProcEkrGauge *proc)
 {
 	struct Anim sprite;
-	u16 hp_digits[4];
+	u16 hp_digits[8];
 	i16 hp_l, max_hp_l, hp_r, max_hp_r;
 	i32 wta_frame;
 	i32 bg_row, tm_top, rows, tsa_off;
@@ -590,37 +632,29 @@ void EkrGauge_Loop(struct ProcEkrGauge *proc)
 	else
 		y = proc->y;
 
-	/* Two decimal digits per side; 0xB is the blank glyph. */
-	hp_digits[0] = Div(gEkrGaugeHp[POS_L], 10);
-	hp_digits[1] = gEkrGaugeHp[POS_L] - hp_digits[0] * 10;
-	if (hp_digits[0] == 0)
-		hp_digits[0] = 0xB;
-
-	hp_digits[2] = Div(gEkrGaugeHp[POS_R], 10);
-	hp_digits[3] = gEkrGaugeHp[POS_R] - hp_digits[2] * 10;
-	if (hp_digits[2] == 0)
-		hp_digits[2] = 0xB;
+	EkrGauge_MakeHpNum(gEkrGaugeHp[POS_L], &hp_digits[0]);
+	EkrGauge_MakeHpNum(gEkrGaugeHp[POS_R], &hp_digits[4]);
 
 	if (hp_changed) {
 		i32 i, j;
 
-		CpuFastFill(0, gEkrGaugeHpNumImgBuf, 0x80);
+		CpuFastFill(0, gEkrGaugeHpNumImgBuf, 0x100);
 
 		for (i = 0; i < 2; i++) {
-			for (j = 0; j < 2; j++) {
+			for (j = 0; j < 4; j++) {
 				CpuCopy16(
-					Img_EkrGaugeNum + hp_digits[i * 2 + j] * 0x10,
-					(u16 *)gEkrGaugeHpNumImgBuf + (i * 0x20) + (j * 0x10),
+					Img_EkrGaugeNum + hp_digits[i * 4 + j] * 0x10,
+					(u16 *)gEkrGaugeHpNumImgBuf + (i * 0x40) + (j * 0x10),
 					0x20);
 			}
 		}
 
-		RegisterDataMove(gEkrGaugeHpNumImgBuf + 0x00, OBJ_VRAM0 + EKRGAUGE_HPNUM_VRAM_L, 0x40);
-		RegisterDataMove((u16 *)gEkrGaugeHpNumImgBuf + 0x20, OBJ_VRAM0 + EKRGAUGE_HPNUM_VRAM_R, 0x40);
+		RegisterDataMove(gEkrGaugeHpNumImgBuf + 0x00, OBJ_VRAM0 + EKRGAUGE_HPNUM_VRAM_L, 0x80);
+		RegisterDataMove((u16 *)gEkrGaugeHpNumImgBuf + 0x40, OBJ_VRAM0 + EKRGAUGE_HPNUM_VRAM_R, 0x80);
 	}
 
-	EkrGauge_PutHitSprite(proc, &sprite, POS_L, x + 0x09, y + 0x91, EKRGAUGE_HIT_OAM2_L, proc->hide_left != 0);
-	EkrGauge_PutHitSprite(proc, &sprite, POS_R, x + 0x81, y + 0x91, EKRGAUGE_HIT_OAM2_R, proc->hide_right != 0);
+	EkrGauge_PutHitSprite(proc, &sprite, POS_L, x + 0x01, y + 0x91, EKRGAUGE_HIT_OAM2_L, proc->hide_left != 0);
+	EkrGauge_PutHitSprite(proc, &sprite, POS_R, x + 0x79, y + 0x91, EKRGAUGE_HIT_OAM2_R, proc->hide_right != 0);
 
 	if (hp_changed) {
 		EkrGauge_BuildFillTiles(gEkrGaugeBuf + EKRGAUGE_BUF_L, hp_l, max_hp_l);
