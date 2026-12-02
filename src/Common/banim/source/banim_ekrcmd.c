@@ -335,10 +335,10 @@ void ParseBattleHitToBanimCmd(void)
 		 * own HP bar, so C07Handler_HpCost() can play EfxHpCost() and the
 		 * damage bar then continues from the paid value.
 		 */
-		if (gBattleHitExpa[round].hp_cost > 0) {
+		if (gBattleHits[round].hp_cost > 0) {
 			i16 new_hp;
 			u16 *off = &hp_off[attacker_pos];
-			int hp_cost = gBattleHitExpa[round].hp_cost;
+			int hp_cost = gBattleHits[round].hp_cost;
 
 			new_hp = GetEfxHp(ANIM_REF_OFFSET(*off, attacker_pos)) - hp_cost;
 

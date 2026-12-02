@@ -32,13 +32,12 @@ static void BattleApplyBallistaUpdates(void);
 static void UpdateObstacleFromBattle(struct BattleUnit *bu);
 static void BattlePrintDebugHitInfo(void);
 
-struct BattleSt EWRAM_DATA gBattleSt = {};
+struct BattleSt EWRAM_DATA gBattleSt;
 
-struct BattleUnit EWRAM_DATA gBattleUnitA = {};
-struct BattleUnit EWRAM_DATA gBattleUnitB = {};
+struct BattleUnit EWRAM_DATA gBattleUnitA;
+struct BattleUnit EWRAM_DATA gBattleUnitB;
 
-struct BattleHit EWRAM_DATA gBattleHits[BATTLE_HIT_MAX] = {};
-struct BattleHitExpa EWRAM_DATA gBattleHitExpa[BATTLE_HIT_MAX] = {};
+struct BattleHit EWRAM_DATA gBattleHits[BATTLE_HIT_MAX];
 struct BattleHit *EWRAM_DATA gBattleHitIt = NULL;
 
 void BattleApplyGameStateUpdates(void)
@@ -119,17 +118,9 @@ void ComputeBattleUnitBaseDefense(struct BattleUnit *bu)
 
 void ClearBattleHits(void)
 {
-	int i;
-
-	for (i = 0; i < BATTLE_HIT_MAX; ++i) {
-		gBattleHits[i].attributes = 0;
-		gBattleHits[i].info = 0;
-		gBattleHits[i].damage = 0;
-	}
+	memset(gBattleHits, 0, sizeof(gBattleHits));
 
 	gBattleHitIt = gBattleHits;
-
-	memset(gBattleHitExpa, 0, sizeof(gBattleHitExpa));
 }
 
 /* Devil-weapon reversal rate in percent. The vanilla formula is 21 - level;

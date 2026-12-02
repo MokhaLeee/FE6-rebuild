@@ -200,26 +200,24 @@ static inline bool IsBattleActor(const struct BattleUnit *bu)
 	return !!(bu == &gBattleUnitA);
 }
 
-struct BattleHit {
-	u16 attributes;
-	u8 info;
-	i8 damage;
-};
-
-#define BATTLE_HIT_MAX 20
-
 /*
- * Per-hit side data the battle core records for the battle animations.  The
- * banim reads it back through the round index (gBattleHitIt - gBattleHits) so
- * a bar can move by the resource change of the hit it is playing.
+ * One battle hit.  The first three fields are the kernel hit record; the
+ * trailing fields are the per-hit side data the battle animations read back
+ * through the round index (gBattleHitIt - gBattleHits), so a bar can move by
+ * the resource change of the hit it is playing.
  *
+ *   sid_actor / sid_target  skill ids of the round (see EfxSkkill.c)
  *   hp_cost        HP this hit's attacker paid before the hit (weapon HP cost)
  *   hp_recover     HP this hit's attacker gained (Nosferatu)
  *   mp_cost        MP this hit's attacker paid (gaiden magic)
  *   mp_recover     MP this hit's attacker gained (MpSiphon)
  *   target_mp_cost MP this hit's defender lost (ManaBurn)
  */
-struct BattleHitExpa {
+struct BattleHit {
+	u16 attributes;
+	u8 info;
+	i8 damage;
+
 	u16 sid_actor;
 	u16 sid_target;
 	u8 hp_cost;
@@ -229,8 +227,9 @@ struct BattleHitExpa {
 	u8 target_mp_cost;
 };
 
+#define BATTLE_HIT_MAX 20
+
 extern struct BattleHit gBattleHits[];
-extern struct BattleHitExpa gBattleHitExpa[BATTLE_HIT_MAX];
 extern struct BattleHit *gBattleHitIt;
 
 void BattleHitAdvance(void);
@@ -238,9 +237,9 @@ void BattleHitTerminate(void);
 
 /*
  * HP cost: an attacker may pay HP for a hit (fe8u cskillsys charges gaiden
- * magic this way).  The cost is paid before the hit is rolled and recorded
- * in gBattleHitExpa[] so that the banim can drop the HP bar by the cost
- * before the hit's own damage.
+ * magic this way).  The cost is paid before the hit is rolled and recorded on
+ * gBattleHits[round].hp_cost so that the banim can drop the HP bar by the
+ * cost before the hit's own damage.
  */
 bool TryBattleHpCost(struct BattleUnit *bu, int hp_cost);
 bool AddBattleHpCost(struct BattleUnit *bu, int round, int hp_cost);

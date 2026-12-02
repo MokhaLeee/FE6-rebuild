@@ -95,7 +95,7 @@ static void C07Handler_HpCost(struct ProcC07Handler *proc)
 	if (round < 0 || round >= BATTLE_HIT_MAX)
 		return;
 
-	if (gBattleHitExpa[round].hp_cost > 0)
+	if (gBattleHits[round].hp_cost > 0)
 		NewEfxHpCost(proc->anim);
 }
 

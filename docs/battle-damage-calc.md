@@ -520,7 +520,7 @@ case SID_Multiscale:
 | 流星：速% 五连、伤害减半 | 战中 `gDmg.decrease += DAMAGE_DECREASE(50)` | 还要改连击数，属于攻击次数系统 |
 | 月光：技% 无视防御 | 战中 `gBattleSt.defense = 0` | fe8 的 `SID_Luna` 就是直接清零 |
 | 大盾：技% 免伤 | 战中置 `BATTLE_HIT_ATTR_GREATSHLD` | `BattleHit_CalcDamage()` 直接返回 0 |
-| 太阳：技% 吸血 | 不在本流程 | 属于 Hp drain，走 `BattleHitExpa` 扩展 |
+| 太阳：技% 吸血 | 不在本流程 | 属于 Hp drain，走 `BattleHit` 扩展 |
 | 坚守：未移动时受伤 -5 | 战前 `attacker->battle_defense += 5` | 固定值不进百分比管线 |
 | 剑术熟稔 / 武器精通：攻 +5 | 战前 `attacker->battle_attack += 5` | 现有 `PreBattleCalc_*` 已在做 |
 | 狂暴：每受 4 伤伤害 +1 | 需「受伤计数」，不是纯伤害公式 | 先补 fe8 的 `gBattleActorGlobalFlag.round_cnt_hit` 类回合计数基础设施 |
@@ -673,7 +673,7 @@ void SetupBattleSkillList(void);
 - fe8 的 `BattleGenerateHitAttributes` 会顺手做 `RegisterHitCnt()`、
   `BattleCheckPetrify()`、`TriggerKtutorial()`；FE6 没有对应机制，先不搬。
 - fe8 的 `BattleHit` 扩展（`ExtBattleHit::hp_drain/hp_cost/debuff`）对应
-  FE6 的 `struct BattleHitExpa`（现在只有 `sid_actor/sid_target`），
+  FE6 的 `struct BattleHit`（现在只有 `sid_actor/sid_target`），
   属于「Hp drain / Hp cost」章节，不在本次范围。
 
 ## 5. 落地顺序（每步都能单独编译/验证）

@@ -109,7 +109,7 @@ kernel 的 `Kernel/Wizardry/Common/BanimHack/Source/C07.c`：
 | `anim1 = gAnims[GetAnimPosition(anim) * 2]` | 同 |
 | `anim2 = gAnims[GetAnimPosition(anim) * 2 + 1]` | 同 |
 | `PROC_WHILE(EkrSkillExists)` | 同 |
-| `C07Handler_HpCost()` / `C07Handler_WaitHpCost()` | 已移植：按 `gBattleHitExpa[round].hp_cost` 启动 `EfxHpCost` 与 `EfxAnimNumber`，等血条和飘字都结束 |
+| `C07Handler_HpCost()` / `C07Handler_WaitHpCost()` | 已移植：按 `gBattleHits[round].hp_cost` 启动 `EfxHpCost` 与 `EfxAnimNumber`，等血条和飘字都结束 |
 
 C07 handler 的核心逻辑：
 
@@ -732,15 +732,15 @@ contents/skillsys/EfxSkillBox/
 改动：
 
 1. `src/Core/SkillSys/EfxSkkill.c`：
-   - `struct BattleHitExpa { u16 sid_actor, sid_target; };`（定义在 `include/battle.h`）
-   - `gBattleHitExpa` 定义在 `src/Core/BattleSys/Source/battle.c`（`battle.h` 里 extern）
+   - `struct BattleHit` 的扩展字段 `sid_actor` / `sid_target`（定义在 `include/battle.h`）
+   - `gBattleHits` 定义在 `src/Core/BattleSys/Source/battle.c`（`battle.h` 里 extern）
    - `RegisterActorEfxSkill(round, sid)` / `RegisterTargetEfxSkill(round, sid)`：
      先比较优先级（`GetEfxSkillPriority(sid_old) > GetEfxSkillPriority(sid)` 则忽略），再写入；
    - `GetActorEfxSkill(round)` / `GetTargetEfxSkill(round)`：`round < 0 || round >= BATTLE_HIT_MAX`
      时返回 0；
    - `GetEfxSkillPriority(sid)`：先返回 0，后续可加 `u8` 表。
 2. `src/Core/BattleSys/Source/battle.c` 的 `ClearBattleHits()` 里直接
-   `memset(gBattleHitExpa, 0, sizeof(gBattleHitExpa));`，不再有单独的
+   `memset(gBattleHits, 0, sizeof(gBattleHits));`，不再有单独的
    `InitEfxSkillRoundData()`。
 3. 在技能发动处注册：
    - 现有 FE6 技能多为 pre-battle（Blow 系），可以在 `PreBattleCalc_AttackerSkills()` 里对触发技能
@@ -766,15 +766,16 @@ contents/skillsys/EfxSkillBox/
 
 - `include/battle.h`
   - 公开 `#define BATTLE_HIT_MAX 20`；
-  - 新增 `struct BattleHitExpa { u16 sid_actor, sid_target; };`
-  - `extern struct BattleHitExpa gBattleHitExpa[BATTLE_HIT_MAX];`
+  - `struct BattleHit` 增加 `sid_actor` / `sid_target` 扩展字段
+    （后来 `BattleHitExpa` 的其余字段也并了进来）；
+  - `extern struct BattleHit gBattleHits[BATTLE_HIT_MAX];`
 - `src/Core/BattleSys/Source/battle.c`
-  - 在 `gBattleHits` 旁边定义 `gBattleHitExpa`；
-  - `ClearBattleHits()` 里 `memset(gBattleHitExpa, 0, sizeof(gBattleHitExpa));`
+  - 定义 `gBattleHits`；
+  - `ClearBattleHits()` 里 `memset(gBattleHits, 0, sizeof(gBattleHits));`
   - `BattleUnwind()` 只调用 `ClearBattleHits()`；
   - `BeginBattleAnimations()` 不 setup / clear。
 - `src/Core/SkillSys/EfxSkkill.c`
-  - 不再定义自己的数组，直接使用 `extern gBattleHitExpa`；
+  - 不再定义自己的数组，直接使用 `extern gBattleHits`；
   - 只保留 `RegisterActorEfxSkill()` / `RegisterTargetEfxSkill()` /
     `GetActorEfxSkill()` / `GetTargetEfxSkill()`；
   - `GetActorEfxSkill()` / `GetTargetEfxSkill()` 带 `round < 0 || round >= BATTLE_HIT_MAX` 保护；
@@ -801,7 +802,7 @@ contents/skillsys/EfxSkillBox/
 
 注意：
 
-- `ClearBattleHits()` 现在也会清空 `BattleHitExpa`。`vanilla/event.c` 剧情战斗的第二次
+- `ClearBattleHits()` 现在也会清空 `BattleHit`。`vanilla/event.c` 剧情战斗的第二次
   `ClearBattleHits()` 会清空 per-round 数据；后续讨论注册策略时，需要决定 event 路径是
   在覆盖 hits 前保存/复制，还是在覆盖后重新注册。
 

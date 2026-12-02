@@ -7,7 +7,7 @@
  * Battle HP cost, after the fe8u cskillsys HpCost.c.
  *
  * A caster may pay HP for a hit.  The payment happens before the hit is
- * rolled, and the amount is recorded per hit in gBattleHitExpa[] so that the
+ * rolled, and the amount is recorded per hit in gBattleHits[] so that the
  * banim can drop the HP bar by the cost ahead of the hit's own damage.
  *
  * The consumer is a weapon HP cost: weapons listed in gpWeaponHpCostList[]
@@ -62,7 +62,7 @@ bool AddBattleHpCost(struct BattleUnit *bu, int round, int hp_cost)
 		return false;
 
 	bu->unit.hp -= hp_cost;
-	gBattleHitExpa[round].hp_cost += hp_cost;
+	gBattleHits[round].hp_cost += hp_cost;
 
 	return true;
 }

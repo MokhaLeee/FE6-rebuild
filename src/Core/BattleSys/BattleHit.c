@@ -141,7 +141,7 @@ static void BattleApplyManaBurn(struct BattleUnit *attacker, struct BattleUnit *
 
 	if (amount > 0) {
 		defender->unit.mp -= amount;
-		gBattleHitExpa[GetBattleHitRound(gBattleHitIt)].target_mp_cost += amount;
+		gBattleHitIt->target_mp_cost += amount;
 	}
 }
 
@@ -177,13 +177,12 @@ static void BattleApplyMpSiphon(struct BattleUnit *attacker, int damage)
 
 	if (amount > 0) {
 		attacker->unit.mp += amount;
-		gBattleHitExpa[GetBattleHitRound(gBattleHitIt)].mp_recover += amount;
+		gBattleHitIt->mp_recover += amount;
 	}
 }
 
 static void BattleGenerateHitEffects(struct BattleUnit *attacker, struct BattleUnit *defender)
 {
-	int round = GetBattleHitRound(gBattleHitIt);
 	int devil_chance;
 
 	attacker->wexp_gain++;
@@ -230,7 +229,7 @@ static void BattleGenerateHitEffects(struct BattleUnit *attacker, struct BattleU
 			if (attacker->unit.hp > attacker->unit.max_hp)
 				attacker->unit.hp = attacker->unit.max_hp;
 
-			gBattleHitExpa[round].hp_recover += attacker->unit.hp - hp_before;
+			gBattleHitIt->hp_recover += attacker->unit.hp - hp_before;
 			gBattleHitIt->attributes |= BATTLE_HIT_ATTR_HPSTEAL;
 		}
 
@@ -278,7 +277,7 @@ bool BattleGenerateHit(struct BattleUnit *attacker, struct BattleUnit *defender)
 			return TRUE;
 		}
 
-		gBattleHitExpa[GetBattleHitRound(gBattleHitIt)].mp_cost += mp_cost;
+		gBattleHitIt->mp_cost += mp_cost;
 	}
 
 	BattleUpdateBattleStats(attacker, defender);

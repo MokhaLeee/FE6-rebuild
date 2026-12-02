@@ -308,7 +308,7 @@ banim 侧调用时 `pal = OBPAL_EFX_LVUP`（1），所以 **OBJ 1 和 OBJ 2 在�
 
 2. **还没接战斗数据**：`gEkrGaugeMp` 现在只在 `_SetupBanim()` 里取一次
    `bu->unit.mp`（战斗结束值），条是静止的。逐击扣 MP 需要
-   `gBattleHitExpa` 记录每轮 MP delta、`gEfxMpLut`，以及在 C07 里驱动，
+   `gBattleHits` 记录每轮 MP delta、`gEfxMpLut`，以及在 C07 里驱动，
    见 `docs/banim-hpbar.md` §6。
 
 3. **后续如果还要加条/图标**：OBJ 8 / 10（`OBPAL_EFX_SPARE_L/R`）仍空闲，

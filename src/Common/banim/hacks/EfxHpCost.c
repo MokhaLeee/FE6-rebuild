@@ -93,5 +93,5 @@ void NewEfxHpCost(struct Anim *anim)
 
 	/* Floating "-cost" above the caster.  FE6 has no damage number art, so
 	 * EfxAnimNumber brings its own and the C07 handler waits for both. */
-	NewEfxAnimNumber(anim, -gBattleHitExpa[anim->nextRoundId - 1].hp_cost);
+	NewEfxAnimNumber(anim, -gBattleHits[anim->nextRoundId - 1].hp_cost);
 }

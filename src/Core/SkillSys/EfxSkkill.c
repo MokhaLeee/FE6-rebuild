@@ -4,10 +4,10 @@
 #include "skill-sys.h"
 
 /**
- * Per-round battle-hit extension data.
+ * Per-round battle-hit skill ids.
  *
- * gBattleHitExpa is part of the battle module (battle.c / battle.h), and
- * ClearBattleHits() resets it together with gBattleHits.
+ * The skill ids live in struct BattleHit itself, so ClearBattleHits() resets
+ * them together with the hit record.
  *
  * Automatic registration is intentionally not implemented for now; callers
  * can use RegisterActorEfxSkill() / RegisterTargetEfxSkill() once the
@@ -27,12 +27,12 @@ void RegisterActorEfxSkill(int round, const u16 sid)
 	if (round < 0 || round >= BATTLE_HIT_MAX)
 		return;
 
-	sid_old = gBattleHitExpa[round].sid_actor;
+	sid_old = gBattleHits[round].sid_actor;
 
 	if (GetEfxSkillPriority(sid_old) > GetEfxSkillPriority(sid))
 		return;
 
-	gBattleHitExpa[round].sid_actor = sid;
+	gBattleHits[round].sid_actor = sid;
 }
 
 void RegisterTargetEfxSkill(int round, const u16 sid)
@@ -42,12 +42,12 @@ void RegisterTargetEfxSkill(int round, const u16 sid)
 	if (round < 0 || round >= BATTLE_HIT_MAX)
 		return;
 
-	sid_old = gBattleHitExpa[round].sid_target;
+	sid_old = gBattleHits[round].sid_target;
 
 	if (GetEfxSkillPriority(sid_old) > GetEfxSkillPriority(sid))
 		return;
 
-	gBattleHitExpa[round].sid_target = sid;
+	gBattleHits[round].sid_target = sid;
 }
 
 u16 GetActorEfxSkill(int round)
@@ -55,7 +55,7 @@ u16 GetActorEfxSkill(int round)
 	if (round < 0 || round >= BATTLE_HIT_MAX)
 		return 0;
 
-	return gBattleHitExpa[round].sid_actor;
+	return gBattleHits[round].sid_actor;
 }
 
 u16 GetTargetEfxSkill(int round)
@@ -63,5 +63,5 @@ u16 GetTargetEfxSkill(int round)
 	if (round < 0 || round >= BATTLE_HIT_MAX)
 		return 0;
 
-	return gBattleHitExpa[round].sid_target;
+	return gBattleHits[round].sid_target;
 }
