@@ -17,19 +17,23 @@
 > `src/Core/GaidenMagic/README.md`、`docs/battle-damage-calc.md`。
 >
 > **2026-12-03 更新**：banim 血条已改为 `gEfxHpCur` 的「当前值 + 阶段目标」
-> 模型，`gEfxHpLut` / `gEfxHpLutOff` / `GetEfxHp()` 已删除。本文档中 §2、
-> §4、§6 关于 lut 节点和 `gEfxHpLutOff++` 的描述是当时的实现记录；新模型
-> 见 `docs/banim-gauge.md`。
+> 模型，`gEfxHpLut` / `gEfxHpLutOff` / `GetEfxHp()` 已删除。§3、§6、§7、
+> §8、§9、§10 已按新模型改写；§1 / §2 / §4 是当时的实现记录，其中出现的
+> lut 节点与 `BattleGenerateHitHpCost()` 名称只作历史参考。新模型本体见
+> `docs/banim-gauge.md`。
 
 ---
 
 ## 0. 结论摘要
 
-1. **HP cost 不是单独一段动画**，而是四个环节串起来的一条链路：
+1. **HP cost 不是单独一段动画**，而是几个环节串起来的一条链路：
    - 战斗计算时先扣 HP，并按战斗轮次把扣血量记进 `BattleHit::hp_cost`；
-   - banim 轮数据（`ParseBattleHitToBanimCmd()`）为该轮攻击者额外写一个「扣 cost 后」的 HP 节点；
+   - banim 每轮用 `EfxGaugeStep_Get()` 从 `gBattleHits` 现算「先 cost、
+     后 hit」两段目标（不再预生成 HP 节点），见 `docs/banim-gauge.md`；
    - C07 handler 在每轮攻击动画开头读到 `hp_cost > 0`，播放 `EfxHpCost`；
-   - `EfxHpCost` 把血条从当前值降到 cost 后的值，结束时 `gEfxHpLutOff++`，后续伤害血条从扣后的值继续。
+   - `EfxHpCost` 把 `gEfxHpCur[pos]` 降到 cost 后的值并提交，后续伤害血条
+     （`EfxHpHitTarget()`）从扣后的值继续；
+   - manim 侧同样每轮先扣（`Manim_RoundHpCostInit()`），见 §11。
 
 2. **第一个消费方是武器 HP 消耗**。写本文时打算让 gaiden magic 按 HP 计费，
    但它后来改成了 MP（`docs/gaiden-magic-mp.md`），所以 HP 费用改由
@@ -45,7 +49,7 @@
    和 `EfxAnimNumberExists()`。
 
 4. **每轮只记一个 `hp_cost`**，属于本轮攻击者。反击轮、追击轮各自写在对应的
-   round 上；`ParseBattleHitToBanimCmd()` 只对当前 round 的攻击者位置插节点。
+   round 上；`EfxGaugeStep_Get()` 只把本轮攻击者那一侧标上 cost 阶段。
 
 5. 落地顺序：先移植**接口 + banim 表现**（§4.1 / 4.4 / 4.5 / 4.6 / 4.7），
    再接消费方——武器 HP 消耗（§4.3 / §10）。gaiden 专用的
@@ -260,32 +264,29 @@ FE6 的 `BattleUnit` 里也没有 `curHP`，HP 字段叫 `unit.hp`。
 ## 3. 数据流（FE6 版）
 
 ```
-SetBattleUnitWeapon()
-  └─ weapon_inventory_slot = ITEMSLOT_GAIDEN_*
-
 BattleGenerateHit()
-  └─ BattleGenerateHitHpCost()
-       ├─ CheckGaidenMagicAttack(attacker)      // weapon_inventory_slot 在 gaiden 范围
-       ├─ hp_cost = GetGaidenWeaponHpCost(&attacker->unit, attacker->weapon)
-       └─ AddBattleHpCost(attacker, GetBattleHitRound(gBattleHitIt), hp_cost)
-            ├─ attacker->unit.hp -= hp_cost
-            └─ gBattleHits[round].hp_cost += hp_cost
+  └─ BattleHit_CalcWeaponHpCost(attacker)          // 先付，miss 也付
+       └─ AddBattleHpCost(attacker, round, cost)
+            ├─ attacker->unit.hp -= cost
+            └─ gBattleHits[round].hp_cost += cost
 
 BeginBattleAnimations()
-  └─ ParseBattleHitToBanimCmd()
-       ├─ gEfxHpLut[0/1] = 战斗开始时的 gEkrGaugeHp
-       └─ 每轮：
-            ├─ 若 gBattleHits[round].hp_cost > 0，先写「扣 cost 后」的 HP
-            └─ 再写命中伤害 / miss / devil / HP steal 的 HP
+  └─ ParseBattleHitToBanimCmd()                    // 不再预生成节点
+       └─ gEfxHpCur[POS_L/R] = gEkrGaugeHp[POS_L/R]
 
 每轮攻击动画 C07
   └─ C07Handler_HpCost()
        └─ gBattleHits[nextRoundId - 1].hp_cost > 0 → NewEfxHpCost()
-            ├─ hpcur = gEfxHpLut[off]
-            ├─ hpend = gEfxHpLut[off + 1]      // 扣 cost 后的值
-            ├─ 每 5 帧 gEkrGaugeHp[pos]--
-            └─ End: gEfxHpLutOff[pos]++       // 伤害血条从扣后值继续
+            ├─ hpcur = gEfxHpCur[pos]
+            ├─ hpend = EfxHpCostTarget()           // hpcur - cost，clamp 0
+            ├─ 逐点 gEkrGaugeHp[pos]--（计时器按 proc->step 重置）
+            └─ End: gEfxHpCur[pos] = hpend          // 伤害血条从这里继续
+                                                    // （EfxHpHitTarget()）
 ```
+
+旧版「`gEfxHpLut` 节点表 + `BattleGenerateHitHpCost()` 的 gaiden 计费」见
+§1 / §2 / §4 的实现记录；扩展字段的现状见 `include/battle.h` 的
+`struct BattleHit` 注释。
 
 ---
 
@@ -553,14 +554,16 @@ C07 的 HP 消耗等待另有 240 帧上限（`C07_HPCOST_TIMEOUT`）：数字�
 
 ## 6. 风险与边界
 
-1. **`gEfxHpLutOff` 的消费必须严格配对**。
-   每轮 cost 节点只能被 `EfxHpCost` 消费一次。如果某个 gaiden 攻击的
-   banim 脚本没有 C07（FE6 的 122 个 vanilla 脚本中有 81 个含 0x07），
-   `EfxHpCost` 不会启动，`gEfxHpLutOff` 不会前进，后续伤害血条会从
-   「扣 cost 后」的值开始，导致整场 HP 曲线偏移。
-   缓解方案（后续）：在 `BeginBattleAnimations()` 或 `NewEfxHpBar()`
-   里做兜底，如果 `gEfxHpLutOff` 仍停在 cost 节点就跳过它。
-   本次先按 kernel 的假设（攻击动画都有 C07）实现，并在 README 记录。
+1. **cost 阶段仍然依赖 C07，缺 0x07 的脚本会静默跳过扣费**。
+   `gEfxHpLut` 删掉后「节点错位」不复存在，但 cost 阶段依旧走
+   `C07Handler_HpCost()` → `NewEfxHpCost()` → `EfxHpCost_End()` 提交
+   `gEfxHpCur = hpend` 这条链。FE6 的 122 个 vanilla 脚本里 81 个含 0x07，
+   其余脚本里的 cost 不会播，`gEfxHpCur` 便停在扣费前的值；又因为
+   `EfxHpHitTarget()` 是相对 `gEfxHpCur` 计算的，这一份 cost 会变成整条
+   曲线的**固定偏移**（之后每轮都偏高同样的量），而不是一次性错位。
+   缓解（未做）：在 `NewEfxHpBar()` / `NewEfxHpBarResire()` 这类「本轮第一
+   次动条」的入口检查是否有未消费的 cost 并先提交。目前按 kernel 的假设
+   （攻击脚本都带 C07）实现，属于已知限制。
 
 2. **`nextRoundId - 1` 与 `gBattleHits` 的索引必须对齐**。
    FE6 的 `nextRoundId` 是 0 起、每轮递增，`NewEkrSkill()` 已经在用
@@ -573,20 +576,20 @@ C07 的 HP 消耗等待另有 240 帧上限（`C07_HPCOST_TIMEOUT`）：数字�
    现有的 gaiden 攻击只有攻击方付费，够用。
 
 4. **`hp_cost` 是 `u8`**。
-   `gGaidenWeaponCostList[]` 也是 `u8`，最大 255。
+   `gWeaponHpCostList[]` 也是 `u8`，最大 255。
    `TryBattleHpCost()` 用 `int` 比较，没有溢出问题。
 
 5. **`EfxHpCost_Loop()` 假设 `hpcur > hpend`**。
-   `diff = -1` 只在血条下降时能收敛。如果 lut 写入顺序或值异常，
-   可能永远到不了 `hpend`。`ParseBattleHitToBanimCmd()` 的 cost 节点
-   写入和 `TryBattleHpCost()` 的约定保证正常情况下 `hpcur > hpend`。
-   已落地：`NewEfxHpCost()` 在 `hpcur <= hpend` 时不启动效果，避免
-   `EfxHpCost_Loop()` 永远收敛不到终点。
+   `diff = -1` 只在血条下降时能收敛，所以 `NewEfxHpCost()` 在
+   `EfxHpCostTarget()` 给出 `hpcur <= hpend` 时直接不启动效果（例如上一轮
+   漏了提交、`gEfxHpCur` 已经低于扣费后的值）。正常路径由
+   `TryBattleHpCost()` 的 `cost < 当前 HP` 与逐轮提交保证。
 
 6. **与 EfxSkill / EfxSkillBox 的时序**。
-   C07 handler 现在是 HpCost 在前、EkrSkill 在后。HP 条下降结束后
-   才播技能 BG，符合 kernel 的顺序；但两者都改 `gEfxBgSemaphore` 的
-   可能性需要实机确认，目前 EfxHpCost 不碰 BG，只碰 OBJ 血条。
+   C07 handler 现在是 HpCost 在前、EkrSkill 在后，HP 条走完才播技能框，
+   与 kernel 一致。两者都用 OBJ（血条 + `EfxAnimNumber`、技能框的
+   BaSprite），不抢 BG；manim 侧的顺序同样是 cost → 技能图标 → 回合
+   （见 §11）。
 
 ---
 
@@ -610,7 +613,7 @@ C07 的 HP 消耗等待另有 240 帧上限（`C07_HPCOST_TIMEOUT`）：数字�
    - `C07Handler_HpCost` 命中，且 `gBattleHits[round].hp_cost > 0`；
    - `NewEfxHpCost` 命中，`hpcur` / `hpend` 差值与 cost 相等；
    - `NewEfxAnimNumber` 命中，数字等于本轮 cost；
-   - `EfxHpCost_End` 后 `gEfxHpLutOff` 前进 1；
+   - `EfxHpCost_End` 后 `gEfxHpCur` 提交为 `hpend`；
    - 后续 `NewEfxHpBar` 从扣后的 HP 开始下降。
 
 3. **画面**
@@ -640,7 +643,7 @@ C07 的 HP 消耗等待另有 240 帧上限（`C07_HPCOST_TIMEOUT`）：数字�
 | 浮动伤害数字 | HP cost 的 `-N` 已移植（§4.9）；普通命中/吸血的伤害数字（kernel 的 `EfxMoji` 路径）还没接 |
 | `MapAnimHpCost` | 已移植到 manim，见 §11 |
 | `ForceAddBattleHpCost()` | 无调用方，暂不移植 |
-| 无 C07 脚本的兜底 | 见 §6.1，避免 `gEfxHpLutOff` 错位 |
+| 无 C07 脚本的兜底 | 见 §6.1：缺 0x07 的脚本会跳过 cost，使 `gEfxHpCur` 长期偏高 |
 | `Banim_C07` 的返回值/调用约定 | 目前返回 `bool`，与 FE6 的 `BAS_CMD` 表一致；本次不改 |
 
 ---
@@ -662,7 +665,7 @@ C07 的 HP 消耗等待另有 240 帧上限（`C07_HPCOST_TIMEOUT`）：数字�
 | `gamedata/animnumber/`（新） | `Img_EfxAnimNumber.png`（kernel 美术）与 `anim_number.s`（图片 incbin + `AnimScr_AnimNumber`） |
 | `include/banim.h` | `NewEfxHpCost()` / `EfxHpCostExists()` 原型 |
 | `src/Common/banim/C07/c07.c` | HpCost 段：`C07Handler_HpCost()` + `C07Handler_WaitHpCost()`，插在 Init 与 EkrSkill 之间 |
-| `src/Common/banim/source/banim_ekrcmd.c` | 有 `hp_cost` 的 hit 在伤害节点之前多写一个 HP 节点 |
+| `src/Common/banim/source/banim_ekrcmd.c` | `EfxGaugeStep_Get()` 把每轮拆成 cost / hit 两段，`EfxHpCostTarget()` / `EfxHpHitTarget()` 据此给出阶段目标 |
 
 - `hp_cost` 跟着 `ClearBattleHits()` 的 `memset(gBattleHits, ...)` 一起清零；
   没有配置 HP 费用的武器时恒为 0，C07 的 HpCost 段第一帧就 `Proc_Break()`，
@@ -730,8 +733,8 @@ const u8 gWeaponHpCostList[0x100] = {
   `C07Handler_HpCost()` 播 `EfxHpCost`（血条 + `SONG_75` + 浮动 `-N` 数字）。
 - 地图动画：每轮先扣 cost——血条下降 + `SONG_75`，然后才播技能图标与
   回合脚本（§11）。
-- 无 C07 的 banim 脚本：不播血条下降，且 `gEfxHpLutOff` 会错位一个节点
-  （见 §6.1），属于已知限制。
+- 无 C07 的 banim 脚本：不播血条下降，且这一份 cost 不会提交进
+  `gEfxHpCur`，之后整条曲线会固定偏高同样的量（见 §6.1）。
 
 ### 10.4 与战斗预览的关系
 

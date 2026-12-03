@@ -180,9 +180,11 @@ arm-none-eabi-nm fe6re.elf | grep '__aeabi_.*div'     # 应无输出
 ## 7. 未做 / 待定
 
 1. **还没有任何技能登记 efx**，战斗里默认不弹图标（见 §5）。
-2. **没有做 fe8u 的 `MapAnimRoundAnim_DisplayHpCost` 那一档**：
-   HP cost 目前只在 banim 里掉血条（`docs/banim-gauge.md`），manim 不插
-   cost 死亡演出。
+2. **HP cost 已在 manim 侧实现**：每轮先按 `gBattleHits[round].hp_cost`
+   掉血条（`Manim_RoundHpCostInit()` +
+   `PROC_WHILE(Manim_RoundHpCostPending)`），再播技能图标与回合。
+   没有沿用 fe8u 的 `MapAnimRoundAnim_DisplayHpCost` hook，而是放在
+   `ProcScr_BattleManim` 的回合循环里；见 `docs/banim-hpcost.md` §11。
 3. **没有做 kernel `PreHit.c` 的相机回中**（`EnsureCameraOntoPosition`）：
    FE6 的回合脚本自己管镜头，且技能图标挂在信息窗上，不依赖相机；
    真正的代价是远距离攻击时光带可能落在画面外（与 vanilla MISS 标签同样）。
