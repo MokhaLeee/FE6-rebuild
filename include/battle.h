@@ -126,6 +126,8 @@ struct BattleUnit {
 	u32 skills_bitfile[0x400 / 32];
 
 	/* FC */ struct BattleUnitResult result;
+
+	/* FE */ u8 previous_mp;	/* MP pool before the battle, for the banim bar */
 };
 
 void BattleApplyGameStateUpdates(void);

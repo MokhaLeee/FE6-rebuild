@@ -131,6 +131,10 @@ void StartBattleAnimHitEffects(struct Anim * anim, int type, int quake_normal, i
         pos = GetAnimPosition(anim_this_f);
         round = anim_this_f->nextRoundId - 1;
 
+        /* MpSiphon pays the attacker, ManaBurn drains the defender: one bar
+         * per side that this round moves. */
+        NewEfxMpBar(anim_this_f);
+
         val1 = gEfxHpCur[pos];
 
         if (!EfxHpHitTarget(pos, round, &hptarget))
@@ -184,6 +188,9 @@ void StartBattleAnimResireHitEffects(struct Anim * anim, int type)
 
     pos = GetAnimPosition(anim_this_f);
     round = anim_this_f->nextRoundId - 1;
+
+    /* Same MP stage hook as the plain hit path. */
+    NewEfxMpBar(anim_this_f);
 
     val1 = gEfxHpCur[pos];
 

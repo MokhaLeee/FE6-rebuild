@@ -229,6 +229,11 @@ static void EfxGaugeStep_Get(int round, int pos, struct EfxGaugeStep *step)
 		return;
 
 	hit = &gBattleHits[round];
+
+	/* The terminator of gBattleHits carries no round data. */
+	if (hit->info & BATTLE_HIT_INFO_END)
+		return;
+
 	is_target = !!(hit->info & BATTLE_HIT_INFO_ACTORB);
 
 	if (gBanimPosIsTarget[POS_L] == is_target) {
@@ -309,6 +314,8 @@ void ParseBattleHitToBanimCmd(void)
 	 */
 	gEfxHpCur[POS_L] = 0xFFF;
 	gEfxHpCur[POS_R] = 0xFFF;
+	gEfxMpCur[POS_L] = EFX_MP_NONE;
+	gEfxMpCur[POS_R] = EFX_MP_NONE;
 
 	if (gEkrDistanceType == EKR_DISTANCE_PROMOTION) {
 		gAnimRoundData[POS_L] = ANIM_ROUND_TAKING_MISS_CLOSE;
@@ -338,6 +345,9 @@ void ParseBattleHitToBanimCmd(void)
 
 	gEfxHpCur[POS_L] = gEkrGaugeHp[POS_L];
 	gEfxHpCur[POS_R] = gEkrGaugeHp[POS_R];
+
+	gEfxMpCur[POS_L] = gEkrGaugeMp[POS_L];
+	gEfxMpCur[POS_R] = gEkrGaugeMp[POS_R];
 
 	round = 0;
 
@@ -529,5 +539,53 @@ bool EfxHpHitTarget(int pos, int round, int *target)
 		hp = gBanimMaxHP[pos];
 
 	*target = hp;
+	return true;
+}
+
+/*
+ * Target MP after this round's cost stage on one side (gaiden magic pays
+ * before the hit).  Like the HP pair, gEfxMpCur[] is the value the side
+ * settled on after the previous stage, which is the battle-start pool for the
+ * first round.
+ */
+bool EfxMpCostTarget(int pos, int round, int *target)
+{
+	struct EfxGaugeStep step;
+	int mp;
+
+	EfxGaugeStep_Get(round, pos, &step);
+
+	if (!step.has_mp_cost)
+		return false;
+
+	mp = gEfxMpCur[pos] + step.mp_cost;
+
+	if (mp < 0)
+		mp = 0;
+
+	*target = mp;
+	return true;
+}
+
+/* Target MP after this round's hit stage; the cost stage has run already. */
+bool EfxMpHitTarget(int pos, int round, int *target)
+{
+	struct EfxGaugeStep step;
+	int mp;
+
+	EfxGaugeStep_Get(round, pos, &step);
+
+	if (!step.has_mp_hit)
+		return false;
+
+	mp = gEfxMpCur[pos] + step.mp_hit;
+
+	if (mp < 0)
+		mp = 0;
+
+	if (step.mp_hit > 0 && gBanimMaxMP[pos] > 0 && mp > gBanimMaxMP[pos])
+		mp = gBanimMaxMP[pos];
+
+	*target = mp;
 	return true;
 }

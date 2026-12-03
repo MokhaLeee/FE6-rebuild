@@ -17,7 +17,7 @@ struct ProcScr CONST_DATA ProcScr_EfxHpBar[] = {
 
 int CheckEkrHitDone(void)
 {
-	if (gEkrHpBarCount == 0 && gEfxSpellAnimExists == 0)
+	if (gEkrHpBarCount == 0 && gEkrMpBarCount == 0 && gEfxSpellAnimExists == 0)
 		return TRUE;
 	else
 		return FALSE;

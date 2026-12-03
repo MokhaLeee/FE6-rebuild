@@ -97,14 +97,21 @@ static void C07Handler_HpCost(struct ProcC07Handler *proc)
 
 	if (gBattleHits[round].hp_cost > 0)
 		NewEfxHpCost(proc->anim);
+
+	/*
+	 * Gaiden magic pays its MP at the same point of the script.  The bar is
+	 * walked by its own proc, which WaitHpCost() waits for like the HP one.
+	 */
+	if (gBattleHits[round].mp_cost > 0)
+		NewEfxMpCost(proc->anim);
 }
 
 static void C07Handler_WaitHpCost(struct ProcC07Handler *proc)
 {
 	/* The bar drop and the floating number are separate procs; the kernel
 	 * waits for both.  FE6 has no damage number from the vanilla side, but
-	 * EfxAnimNumber is ours. */
-	if (!EfxHpCostExists() && !EfxAnimNumberExists()) {
+	 * EfxAnimNumber is ours.  The MP cost bar is a third one. */
+	if (!EfxHpCostExists() && !EfxAnimNumberExists() && !EfxMpCostExists()) {
 		Proc_Break(proc);
 	} else if (proc->hpcost_timer++ > C07_HPCOST_TIMEOUT) {
 		Proc_Break(proc);

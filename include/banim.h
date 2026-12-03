@@ -369,9 +369,17 @@ extern i16 gEkrGaugeCrt[2];
 extern i16 gEkrBmLocation[4];
 extern i16 gAnimRoundData[20];
 extern i16 gEfxHpCur[2];
+extern i16 gEfxMpCur[2];
+extern i16 gEfxMpBarBusy[2];
+extern u32 gEkrMpBarCount;
+
+/* "No MP model for this battle" sentinel, like the 0xFFF of gEfxHpCur. */
+#define EFX_MP_NONE 0xFFF
 
 bool EfxHpCostTarget(int pos, int round, int *target);
 bool EfxHpHitTarget(int pos, int round, int *target);
+bool EfxMpCostTarget(int pos, int round, int *target);
+bool EfxMpHitTarget(int pos, int round, int *target);
 extern i16 gBanimIdx[2];
 extern struct BattleUnit * gpEkrBattleUnitLeft;
 extern struct BattleUnit * gpEkrBattleUnitRight;
@@ -510,6 +518,21 @@ void NewEfxHpBarLive(struct BaSprite *anim);
 void EfxHpBarLive_Loop(struct ProcEfxHpBar *proc);
 void NewEfxHpCost(struct Anim *anim);
 bool EfxHpCostExists(void);
+
+struct ProcEfxMpBar {
+    PROC_HEADER;
+
+    STRUCT_PAD(0x29, 0x2C);
+    /* 2C */ i16 timer;
+    /* 2E */ i16 cur;
+    /* 30 */ int next;
+    /* 34 */ int diff;
+    /* 38 */ int pos;
+};
+
+void NewEfxMpBar(struct Anim *anim);
+void NewEfxMpCost(struct Anim *anim);
+bool EfxMpCostExists(void);
 void NewEfxAnimNumber(struct Anim *anim, int number);
 bool EfxAnimNumberExists(void);
 void NewEfxNoDamage(struct BaSprite *anim1, struct BaSprite *anim2, int death);

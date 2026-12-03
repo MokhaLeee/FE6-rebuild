@@ -209,6 +209,9 @@ int GetBanimInitPosReal(void)
 void EkrEfxStatusClear(void)
 {
 	gEkrHpBarCount = 0;
+	gEkrMpBarCount = 0;
+	gEfxMpBarBusy[0] = FALSE;
+	gEfxMpBarBusy[1] = FALSE;
 	gEfxSpellAnimExists = 0;
 	gEkrDeadEventExist = 0;
 	gEfxQuakeExist = 0;

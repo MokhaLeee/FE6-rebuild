@@ -37,6 +37,7 @@ static void InitBattleUnitVanilla(struct BattleUnit *bu, struct Unit *unit)
 	bu->previous_level = bu->unit.level;
 	bu->previous_exp = bu->unit.exp;
 	bu->previous_hp = bu->unit.hp;
+	bu->previous_mp = bu->unit.mp;
 
 	bu->output_status = 0xFF;
 

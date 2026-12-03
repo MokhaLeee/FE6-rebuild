@@ -25,6 +25,7 @@ static void ComputeBattleObstacleStats(void)
 
 	gBattleUnitB.battle_speed = 0xFF;
 	gBattleUnitB.previous_hp = gBattleUnitB.unit.hp;
+	gBattleUnitB.previous_mp = gBattleUnitB.unit.mp;
 
 	gBattleUnitB.advantage_bonus_hit = 0;
 	gBattleUnitB.advantage_bonus_damage = 0;
