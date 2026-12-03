@@ -92,7 +92,7 @@ void SetDuraStatusVal(struct Unit *unit, enum dura_status_type type, int val)
 
 	case DURA_STATUS_DEF:
 		unit->debuff_def = val;
-		unit->debuff_res_sign = sig;
+		unit->debuff_def_sign = sig;
 		break;
 
 	case DURA_STATUS_RES:
