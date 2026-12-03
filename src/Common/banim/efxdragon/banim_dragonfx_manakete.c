@@ -552,7 +552,7 @@ void EkrManaketeDeamon_Loop(struct ProcEkrDragonDeamon * proc)
 	if (ret >= 0)
 	{
 		const u16 * pal = proc->pal;
-		CpuFastCopy(pal + PAL_OFFSET(ret), gPal + PAL_OFFSET(6), 0x20);
+		CpuFastCopy(pal + PAL_OFFSET(ret), gPal + BGPAL_OFFSET(BGPAL_EFX_DRAGON_L), 0x20);
 		EnablePalSync();
 	}
 	else if (ret == -1)

@@ -137,7 +137,7 @@ void CRSpell_RegisterObjPal(struct Anim *anim, const u16 *src)
 {
 	struct EfxopMagicDesc *magicFx = GetMagicEffectBufferFor(anim);
 
-	CpuFastCopy(src, gPal + 0x100 + (magicFx->objPalId *0x10), PLTT_SIZE_4BPP);
+	CpuFastCopy(src, gPal + OBPAL_OFFSET(magicFx->objPalId), PLTT_SIZE_4BPP);
 	EnablePalSync();
 }
 

@@ -3,6 +3,7 @@
 #include "hardware.h"
 #include "banim_sprite.h"
 #include "banim.h"
+#include "oam.h"
 
 struct ProcScr CONST_DATA ProcScr_EfxDamageMojiEffect[] =
 {
@@ -62,7 +63,13 @@ void NewEfxDamageMojiEffectOBJ(struct Anim *anim, int hitted)
 		anim_scr = AnimScr_Miss;
 	}
 
-	val1 = GetAnimPosition(anim) == POS_L ? 0x6100 : 0x5100;
+	/*
+	 * The MISS / NO DAMAGE glyphs are the shared font at OBJ_VRAM0 + 0x2000
+	 * (EkrEfxStatusClear()), i.e. chr 0x100.  Both sides paint them with the
+	 * merged gauge readout bank; the left side used to take OBJ 6, which no
+	 * longer has a writer.
+	 */
+	val1 = OAM2_PAL(OBPAL_EFX_GAUGE_NUM) | OAM2_CHR(0x2000 / 0x20);
 
 	proc->sub_proc = NewEkrsubAnimeEmulator(
 		anim->xPosition,

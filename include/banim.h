@@ -79,6 +79,9 @@ enum video_banim {
     OBPAL_EFX_TERRAIN_L = 3,    /* terrain fx drawn as OAM, left */
     OBPAL_EFX_FACE = 3,         /* fight event face: shares the terrain L bank */
     OBPAL_EFX_TERRAIN_R = 4,    /* terrain fx drawn as OAM, right */
+    OBPAL_EFX_KAITEN = 4,       /* battle intro: the spinning base sprite
+                                 * (Pal_EkrBaseKaiten, two colours) and the
+                                 * refresh / petrify tint share this bank */
     OBPAL_EFX_GAUGE_NUM = 5,    /* gauge readout (Pal_EkrGaugeChar), one bank
                                  * shared by both sides: HP digits, the three
                                  * HIT / DMG / CRT rows, the two side boxes

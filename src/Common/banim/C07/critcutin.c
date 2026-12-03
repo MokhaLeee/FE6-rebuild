@@ -178,7 +178,7 @@ static void CritCutin_OnInit(struct ProcCritCutin *proc)
 	CritCutin_HideAnims(proc);
 
 	CpuCopy16(
-		gPal + 0x100 + 0x10 * FaceConfig_EkrLevelup[0].palid,
+		gPal + OBPAL_OFFSET(FaceConfig_EkrLevelup[0].palid),
 		proc->face_pal,
 		sizeof(proc->face_pal));
 
@@ -228,7 +228,7 @@ static void CritCutin_OnEnd(struct ProcCritCutin *proc)
 
 	CpuCopy16(
 		proc->face_pal,
-		gPal + 0x100 + 0x10 * FaceConfig_EkrLevelup[0].palid,
+		gPal + OBPAL_OFFSET(FaceConfig_EkrLevelup[0].palid),
 		sizeof(proc->face_pal));
 	EnablePalSync();
 

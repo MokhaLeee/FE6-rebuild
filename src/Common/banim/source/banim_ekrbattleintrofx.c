@@ -188,7 +188,7 @@ void NewEkrBaseKaiten(int identifier)
 
 	scale = mode << 2;
 	LZ77UnCompVram(img, OBJ_VRAM0);
-	CpuFastSet(Pal_EkrBaseKaiten, gPal + 0x140, 1);
+	CpuFastSet(Pal_EkrBaseKaiten, gPal + OBPAL_OFFSET(OBPAL_EFX_KAITEN), 1);
 	EnablePalSync();
 
 	switch (gEkrDistanceType) {
@@ -210,7 +210,7 @@ void NewEkrBaseKaiten(int identifier)
 			anim = BasCreate(AccessArray(AnimScrs_EkrBaseKaiten4, mode, scale), 0x64);
 
 		proc->anim = anim;
-		anim->oam2 = 0x4800;
+		anim->oam2 = OAM2_PAL(OBPAL_EFX_KAITEN) | OAM2_LAYER(2);
 		anim->oam01 |= 0x400;
 
 		if (proc->type == 0) {
@@ -247,7 +247,7 @@ void NewEkrBaseKaiten(int identifier)
 			anim = BasCreate(AccessArray(AnimScrs_EkrBaseKaiten5, mode, scale), 0x64);
 
 		proc->anim = anim;
-		anim->oam2 = 0x4800;
+		anim->oam2 = OAM2_PAL(OBPAL_EFX_KAITEN) | OAM2_LAYER(2);
 		anim->oam01 |= 0x400;
 
 		if (proc->type == 0) {
@@ -281,7 +281,7 @@ void NewEkrBaseKaiten(int identifier)
 			anim = BasCreate(AccessArray(AnimScrs_EkrBaseKaiten6, mode, scale), 0x64);
 
 		proc->anim = anim;
-		anim->oam2 = 0x4800;
+		anim->oam2 = OAM2_PAL(OBPAL_EFX_KAITEN) | OAM2_LAYER(2);
 		anim->oam01 |= 0x400;
 
 		if (proc->type == 0) {
@@ -314,7 +314,7 @@ void NewEkrBaseKaiten(int identifier)
 			anim = BasCreate(AccessArray(AnimScrs_EkrBaseKaiten6, mode, scale), 0x64);
 
 		proc->anim = anim;
-		anim->oam2 = 0x4800;
+		anim->oam2 = OAM2_PAL(OBPAL_EFX_KAITEN) | OAM2_LAYER(2);
 		anim->oam01 |= 0x400;
 
 		if (proc->type == 0) {
@@ -417,7 +417,7 @@ void EkrUnitKakudai_PrepareAnimScript(struct ProcEkrUnitKakudai *proc)
 
 	if (proc->type == 0)
 		if (gBattleSt.flags & BATTLE_FLAG_REFRESH)
-			EfxPalModifyPetrifyEffect(gPal, 0x17, 1);
+			EfxPalModifyPetrifyEffect(gPal, OBPAL_GROUP(OBPAL_EFX_UNIT_L), 1);
 
 	if (gBanimValid[POS_L] == 1) {
 		struct BanimScrFrame *scr = (void *)(gpBanimScrs[POS_L] + gpBanimModesLeft[front_mode]);
@@ -513,7 +513,7 @@ void EkrUnitKakudai_Main(struct ProcEkrUnitKakudai *proc)
 		anim->xPosition = x;
 		anim->yPosition = y;
 		anim->flags2 = 0x400;
-		anim->oam2 = 0x9300;
+		anim->oam2 = OAM2_CHR(VRAMOFF_OBJ_6000 / CHR_SIZE) + OAM2_PAL(OBPAL_EFX_UNIT_R) + OAM2_LAYER(0);
 		anim->oam01 = 0;
 		BasPutOam(anim);
 	}

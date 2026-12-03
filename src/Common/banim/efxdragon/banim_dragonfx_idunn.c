@@ -89,7 +89,7 @@ void EkrIdunn_InitBodyfx(struct ProcEkrDragon *proc)
 
 	CpuFastCopy(gPal + BGPAL_OFFSET(BGPAL_EFX_DRAGON_L), gEkrBgPaletteBackup1, 0x20);
 	CpuFastCopy(gPal + OBPAL_OFFSET(OBPAL_EFX_UNIT_L), gEkrBgPaletteBackup2, 0x20);
-	CpuFastCopy(gPal + BGPAL_OFFSET(4), gEkrBgPaletteBackup3, 0x40);
+	CpuFastCopy(gPal + BGPAL_OFFSET(BGPAL_EFX_TERRAIN_L), gEkrBgPaletteBackup3, 0x40);
 
 	CpuFastFill16(0, gPal + BGPAL_OFFSET(BGPAL_EFX_DRAGON_L), 0x20);
 	EnablePalSync();
@@ -200,7 +200,7 @@ void EkrIdunn_BodyFallInAndTriggerBattleStart(struct ProcEkrDragon *proc)
 
 	if (CheckSkipDragonTransfer(proc->anim) == TRUE) {
 		SetAnimStateUnHidden(GetAnimPosition(proc->anim));
-		CpuFastCopy(gEkrBgPaletteBackup1, gPal + PAL_OFFSET(6), 0x20);
+		CpuFastCopy(gEkrBgPaletteBackup1, gPal + BGPAL_OFFSET(BGPAL_EFX_DRAGON_L), 0x20);
 		gEkrDragonfxState[GetAnimPosition(proc->anim)] = TRUE;
 		NewEkrIdunnBodyMain(proc->anim);
 		Proc_Break(proc);

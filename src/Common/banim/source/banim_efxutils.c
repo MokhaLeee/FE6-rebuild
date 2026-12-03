@@ -515,7 +515,7 @@ void EfxDecodeSplitedPalette(u16 *dst, i8 *src1, i8 *src2, s16 *src3, u32 length
 void EfxChapterMapFadeOUT(int speed)
 {
 	ApplyChapterMapPalettes();
-	EfxPalBlackInOut(gPal, 6, 10, speed);
+	EfxPalBlackInOut(gPal, BGPAL_EFX_BG, 0xA, speed);   /* the ten background banks */
 	EnablePalSync();
 }
 

@@ -257,7 +257,7 @@ void EkrMainMini_InitAnim(struct EkrMainMiniDesc *desc)
 	 * pal
 	 */
 	LZ77UnCompWram(banim[desc->bid].pal, desc->pal_buf);
-	CpuFastCopy(desc->pal_buf + PAL_OFFSET(desc->faction_pal), gPal + 0x10 * 0x10 + PAL_OFFSET(desc->oam2_pal), 0x20);
+	CpuFastCopy(desc->pal_buf + PAL_OFFSET(desc->faction_pal), gPal + OBPAL_OFFSET(desc->oam2_pal), 0x20);
 	desc->img_sheet = NULL; // ?
 	EnablePalSync();
 }
@@ -359,6 +359,6 @@ void EkrMainMini_UpdateAnim(struct EkrMainMiniDesc *desc)
 	 * pal
 	 */
 	LZ77UnCompWram(banim[desc->bid].pal, desc->pal_buf);
-	CpuFastCopy(desc->pal_buf + PAL_OFFSET(desc->faction_pal), gPal + 0x10 * 0x10 + PAL_OFFSET(desc->oam2_pal), 0x20);
+	CpuFastCopy(desc->pal_buf + PAL_OFFSET(desc->faction_pal), gPal + OBPAL_OFFSET(desc->oam2_pal), 0x20);
 	EnablePalSync();
 }

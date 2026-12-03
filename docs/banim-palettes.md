@@ -24,7 +24,8 @@
 3. **OBJ 6 / 8 / 10 空闲**。OBJ 6 原是右侧仪表读数，左右两侧并成一套
    灰色 palette 后合并进 OBJ 5（`OBPAL_EFX_GAUGE_NUM`）；它后来一度给 MP 条
    单独占用，现在 MP 条改为复用 HP 条填充 bank（`OBPAL_EFX_HPBAR_FILL_L/R`），
-   OBJ 6 又空了出来。
+   OBJ 6 又空了出来。原先左侧的 MISS / NO DAMAGE 字样借的就是 6，现在两侧都
+   改读 5。
    OBJ 8 / 10（`OBPAL_EFX_SPARE_L/R`）原本是三角攻击同伴调色板，banim 侧
    三角攻击裁剪后无资产引用（OAM 资产里没有 palette 8/10）。剩下的唯一
    写入者是 `banim_dragonfx_fae.c` 的 `EkrFae_StartTransfer()`：神龙变身
@@ -131,9 +132,9 @@ BG 区结束、OBJ 区开始。
 | 2 | `OBPAL_EFX_POPUP_ICON` | 升级弹窗的武器图标（同一组，别名） | `ekrpopup.c` 的 `ApplyIconPalette(..., OBPAL_GROUP(...))` | 弹窗 |
 | 3 | `OBPAL_EFX_TERRAIN_L` | 地形 fx 的 OAM 版（左）：升级左地形 / 震屏地形 | `banim_ekrlvup.c` 的 `desc->pal_l`；`banim_efxquake.c` | 升级/震屏 |
 | 3 | `OBPAL_EFX_FACE` | 战斗事件里说话的立绘（同一组，别名） | `event.c` 的 `gFightEventFaceConfig[]` | 战斗事件 |
-| 4 | `OBPAL_EFX_TERRAIN_R` | 地形 fx 的 OAM 版（右）：升级右地形 | `banim_ekrlvup.c` 的 `desc->pal_r` | 升级 |
-| 5 | `OBPAL_EFX_GAUGE_NUM` | **左右共用**的仪表读数：HP 数字、HIT / DMG / CRT 三行、两侧小框；**另外 WTA 箭头也读这一组**（索引 12 / 14 / 15） | `NewEkrGauge()` 写一次 `Pal_EkrGaugeChar`（不再 `+ 阵营`） | 每场战斗 |
-| 6 | （无名字） | **空闲**：曾是右侧仪表读数，后短暂给 MP 条做专用 bank | 无（MP 条改用 11 / 12，见 §6） | — |
+| 4 | `OBPAL_EFX_TERRAIN_R` / `OBPAL_EFX_KAITEN` | 地形 fx 的 OAM 版（右）：升级右地形；**同一组**还给战斗开场"旋转基底"精灵用（`Pal_EkrBaseKaiten`，只有 2 色），Refresh 时那笔染色（`EfxPalModifyPetrifyEffect()`）也写这里 | `banim_ekrlvup.c` 的 `desc->pal_r`；`banim_ekrbattleintrofx.c` 的 `CpuFastSet(Pal_EkrBaseKaiten, gPal + OBPAL_OFFSET(OBPAL_EFX_KAITEN), 1)` / `EfxPalModifyPetrifyEffect()` | 升级 / 开场 / Refresh |
+| 5 | `OBPAL_EFX_GAUGE_NUM` | **左右共用**的仪表读数：HP 数字、HIT / DMG / CRT 三行、两侧小框；**另外 WTA 箭头也读这一组**（索引 12 / 14 / 15）；banim 的 MISS / NO DAMAGE 字样（`banim_efxhit.c` 的 `EfxDamageMojiEffectOBJ()`）两侧也都用 5 | `NewEkrGauge()` 写一次 `Pal_EkrGaugeChar`（不再 `+ 阵营`） | 每场战斗 |
+| 6 | （无名字） | **空闲**：曾是右侧仪表读数（左侧 MISS / NO DAMAGE 字样也借它），后短暂给 MP 条做专用 bank | 无（MP 条改用 11 / 12，见 §6；文字也改读 5） | — |
 | 7 | `OBPAL_EFX_UNIT_L` | 左侧单位本体 | `AutoLeftOam.c` 写 `gBanimPaletteLeft + PAL_OFFSET(阵营)`；`banim_ekrmain.c` 用它设 `gAnims` 的 palette | 每场战斗 |
 | 8 | `OBPAL_EFX_SPARE_L` | **空闲**（原左侧三角攻击同伴调色板） | 仅 `banim_dragonfx_fae.c` 的神龙变身写一份没人读的副本 | — |
 | 9 | `OBPAL_EFX_UNIT_R` | 右侧单位本体 | `AutoLeftOam.c` 写 `gBanimPaletteRight + PAL_OFFSET(阵营)`；`banim_ekrmain.c` 同上 | 每场战斗 |
@@ -286,9 +287,10 @@ banim 侧调用时 `pal = OBPAL_EFX_LVUP`（1），所以 **OBJ 1 和 OBJ 2 在�
 | OBJ 1 / 2 | 升级数字双色（`pal` / `pal+1`） | 两槽是一对 | `ManimLevelUpLabelColor_Loop` 同时改这两组，缺一不可 |
 | OBJ 2 | 魔法前景 / 升级数字 `+1` / 弹窗图标 | 不同阶段 | 攻击（含转职、人龙变身）vs 升级 vs 弹窗，各自先写后画 |
 | OBJ 3 | 地形 fx（OAM 版）/ 战斗事件立绘 | 不同阶段 | 升级、震屏 vs 战斗事件对话 |
-| OBJ 5 | 仪表数字、三行读数、两侧小框、WTA 箭头 | 左右共用同一组 | 两侧不再分阵营色（有意的灰色），与条填充（11/12）是两套颜料 |
+| OBJ 5 | 仪表数字、三行读数、两侧小框、WTA 箭头、MISS / NO DAMAGE 字样 | 左右共用同一组 | 两侧不再分阵营色（有意的灰色），与条填充（11/12）是两套颜料 |
 | OBJ 11 / 12 | HP 条填充 + MP 条填充 | **同一 bank** | MP 条复用 HP 条的填充 bank；`EfxHpBarColorChange_Loop()` 按索引各自的目标亮度重写这个 bank——四层填充（2/5、7/8、9/10、13/14）和 MP 条的蓝 11/12 各跑各的周期（56~88 帧互不相同），所以谁也不会跟谁同步 |
 | OBJ 3 / 4 | 升级地形 fx / 震屏地形 fx | 不同阶段 | 升级 vs 攻击 |
+| OBJ 4 | 地形 fx 右 / 开场旋转基底 / Refresh 染色 | 不同阶段 | 升级画面 vs 战斗开场 vs Refresh，不会同时出现；但槽位只有一组，改任何一方都要看另外两方 |
 | BG 1 | 魔法背景 / 升级框 | 不同阶段 | 攻击 vs 战后升级 |
 | BG 4/5 | 地形 / 升级地形 fx / Idunn 黑化 | 不同阶段或可恢复 | Idunn 效果结束时写回；升级时按 `buf->pal_l/pal_r` 重新写 |
 | BG 6..15 | 背景 / 龙战 / 竞技场 | 整块覆盖 | 背景本身是 10 组，不是单组 |

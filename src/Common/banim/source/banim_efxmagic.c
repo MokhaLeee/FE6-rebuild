@@ -1152,9 +1152,9 @@ void EfxSong_Loop(struct ProcEfx *proc)
 		StartBattleAnimStatusChgHitEffects(anim, proc->hitted);
 
 		if (GetAnimPosition(anim) == POS_L) {
-			CpuFastCopy(gpEfxUnitPaletteBackup[0], gPal + PAL_OFFSET(0x17), 0x20);
+			CpuFastCopy(gpEfxUnitPaletteBackup[0], gPal + OBPAL_OFFSET(OBPAL_EFX_UNIT_L), 0x20);
 		} else {
-			CpuFastCopy(gpEfxUnitPaletteBackup[1], gPal + PAL_OFFSET(0x19), 0x20);
+			CpuFastCopy(gpEfxUnitPaletteBackup[1], gPal + OBPAL_OFFSET(OBPAL_EFX_UNIT_R), 0x20);
 		}
 
 		EnableEfxStatusUnits(anim);
@@ -8138,7 +8138,7 @@ void EfxApocalypseBgFlash2_Loop2(struct ProcEfxFlashing *proc)
 	ret = Interpolate(0, 0, 0x10, proc->timer, proc->terminator2);
 
 	SpellFx_RegisterBgPal(Pal_EfxApocalypse_0817B418, 0x20);
-	EfxPalWhiteInOut(gPal, 1, 1, ret);
+	EfxPalWhiteInOut(gPal, BGPAL_EFX_SPELL_BG, 1, ret);
 
 	proc->timer++;
 

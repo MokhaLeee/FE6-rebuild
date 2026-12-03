@@ -589,11 +589,11 @@ void EfxBlackInOutUnit_Loop(struct ProcEfxClasschgInOutUnit *proc)
 	int ret = Interpolate(INTERPOLATE_LINEAR, proc->start, proc->end, proc->timer, proc->terminator);
 
 	if (GetAnimPosition(proc->anim) == POS_L) {
-		CpuFastCopy(gpEfxUnitPaletteBackup[POS_L], PAL_OBJ(0x7), 0x20);
-		EfxPalBlackInOut(PAL_BG(0x0), 0x17, 0x1, ret);
+		CpuFastCopy(gpEfxUnitPaletteBackup[POS_L], PAL_OBJ(OBPAL_EFX_UNIT_L), 0x20);
+		EfxPalBlackInOut(gPal, OBPAL_GROUP(OBPAL_EFX_UNIT_L), 0x1, ret);
 	} else {
-		CpuFastCopy(gpEfxUnitPaletteBackup[POS_R], PAL_OBJ(0x9), 0x20);
-		EfxPalBlackInOut(PAL_BG(0x0), 0x19, 0x1, ret);
+		CpuFastCopy(gpEfxUnitPaletteBackup[POS_R], PAL_OBJ(OBPAL_EFX_UNIT_R), 0x20);
+		EfxPalBlackInOut(gPal, OBPAL_GROUP(OBPAL_EFX_UNIT_R), 0x1, ret);
 	}
 
 	EnablePalSync();

@@ -61,12 +61,12 @@ void NewEkrTerrainfx(struct EkrTerrainfxDesc *desc)
 	case -1:
 		if (desc->terrain_l != -1) {
 			RegisterDataMove(img_buf1, (void *)(desc->vram_offset + desc->chr_l * CHR_SIZE), 0x800);
-			CpuFastCopy(pal1, gPal + 0x100 + PAL_OFFSET(desc->pal_l), 0x20);
+			CpuFastCopy(pal1, gPal + OBPAL_OFFSET(desc->pal_l), 0x20);
 		}
 
 		if (desc->terrain_r != -1) {
 			RegisterDataMove(img_buf2, (void *)(desc->vram_offset + desc->chr_r * CHR_SIZE), 0x800);
-			CpuFastCopy(pal2, gPal + 0x100 + PAL_OFFSET(desc->pal_r), 0x20);
+			CpuFastCopy(pal2, gPal + OBPAL_OFFSET(desc->pal_r), 0x20);
 		}
 
 		EnablePalSync();
