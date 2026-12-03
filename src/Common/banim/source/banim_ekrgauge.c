@@ -78,14 +78,6 @@ enum {
 	EKRGAUGE_HP_TILE_END,
 };
 
-/* Palette index of the seam drawn at the HP edge; the tile art never uses it. */
-#define EKRGAUGE_HP_SEAM 15
-
-/* Rows a cell actually paints: row 0 / 7 are empty and row 1 / 6 are the top and
- * bottom border of the bar, so the seam must stay inside 2..5 to not poke out. */
-#define EKRGAUGE_HP_SEAM_TOP 2
-#define EKRGAUGE_HP_SEAM_BOTTOM 5
-
 /*
  * The MP bar is the same one row of cells as the HP bar, painted from the
  * reserved BLUE tile of Img_EkrGaugeHpBar.  The class caps top out at 30 (a
@@ -178,23 +170,15 @@ void EkrGauge_BuildFillTiles(u8 *dst, int hp, int max_hp)
 	CpuFastFill(0, dst, EKRGAUGE_BUF_SIZE);
 
 	/*
-	 * One cell is two pixels: a divider and the fill.  The cell right after
-	 * the last filled one keeps its fill colour but gets a bright divider, so
-	 * the HP edge reads as a hairline between the two tiers instead of two
-	 * colours running into each other.  Only the rows inside the bar take it,
-	 * otherwise the line would stick out past the top and bottom border.
+	 * One cell is two pixels: a divider and the fill.  The cells before
+	 * `fill` take the current tier, the rest the tier below; the edge is
+	 * where the first lower-tier cell starts, with no marker of its own.
 	 */
 	for (c = 0; c < width; c++) {
 		const u8 *src = c < fill ? fg : bg;
 
-		for (y = 0; y < 8; y++) {
-			u8 b = src[y * 4];
-
-			if (c == fill && y >= EKRGAUGE_HP_SEAM_TOP && y <= EKRGAUGE_HP_SEAM_BOTTOM)
-				b = (b & 0xF0) | EKRGAUGE_HP_SEAM;
-
-			dst[(c >> 2) * 0x20 + y * 4 + (c & 3)] = b;
-		}
+		for (y = 0; y < 8; y++)
+			dst[(c >> 2) * 0x20 + y * 4 + (c & 3)] = src[y * 4];
 	}
 
 	/*
