@@ -46,6 +46,8 @@ FE6 的回合流程更短：
 ```c
 PROC_LABEL(0),
     PROC_REPEAT(Manim_NextHit),             /* 准备命中；命中列表到尾则转 EndManim */
+    PROC_CALL(Manim_RoundHpCostInit),       /* 本轮的 HP cost（docs/banim-hpcost.md §11） */
+    PROC_WHILE(Manim_RoundHpCostPending),
     PROC_CALL(StartManimRoundSkillAnim),    /* 起本回合的技能演出，不阻塞 */
     PROC_WHILE(ManimSkillAnimExists),       /* 攻、守两侧都播完才继续 */
     PROC_CALL(Manim_HitAnim),               /* 播本回合脚本 */
@@ -53,7 +55,8 @@ PROC_LABEL(0),
 ```
 
 `Manim_NextHit()` 就是 kernel 的 `MapAnim_PrepareNextBattleRound()`，
-所以不需要替换脚本，插两步就够。
+所以不需要替换脚本，插几步就够。HP cost 放在技能图标之前，与 banim 的
+`C07Handler_HpCost` → `EkrSkill` 顺序一致；没有 cost 的回合这两步同帧通过。
 
 **为什么不 `SpawnProcLocking()` 锁住回合？** `PROC_CALL` 执行完返回
 `TRUE`，`StepProcScr()` 会在**同一帧**继续跑下一条命令，所以即使在这一步里

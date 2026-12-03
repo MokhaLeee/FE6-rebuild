@@ -6,7 +6,9 @@
 > `banim_efxmpbar.c` / `banim_efxmpcost.c`。
 > 相关：`docs/banim-hpbar.md`（条的美术与四层色）、`docs/banim-hpcost.md`
 > （HP cost 的历史链路）、`docs/banim-palettes.md`。
-> 地图动画（manim）的同类模型见 `src/Common/manim/manim.c`。
+> 地图动画（manim）的同类模型见 `src/Common/manim/manim.c`：同样只有
+> 「当前值 + 目标值」，每轮先扣 `hp_cost`，吸血按 `hp_recover` 回，
+> 见 `docs/banim-hpcost.md` §11。
 
 ---
 

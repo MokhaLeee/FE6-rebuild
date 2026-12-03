@@ -1,6 +1,7 @@
 # Banim HP cost：C07Handler_HpCost 移植方案
 
-> 状态：接口、banim 表现和第一个消费方（**武器 HP 消耗**，见 §10）都已实施。
+> 状态：接口、banim 表现、manim 表现（§11）和第一个消费方
+> （**武器 HP 消耗**，见 §10）都已实施。
 > gaiden magic 仍按 MP 计费（`docs/gaiden-magic-mp.md`），HP 费用走武器表；
 > 通用接口 `AddBattleHpCost()` 保留给将来的技能/法术。
 >
@@ -10,7 +11,7 @@
 > - `Kernel/Wizardry/Core/BattleSys/HpCost/Source/HpCost.c`
 > - `Kernel/Wizardry/Core/BattleSys/RoundAnim/Source/BanimRound.c`
 > - `Kernel/Wizardry/Misc/GaidenMagic/Source/HpCost.c`
-> - `Kernel/Wizardry/Core/BattleSys/HpCost/Source/MapAnimHpCost.c`（本次不做）
+> - `Kernel/Wizardry/Core/BattleSys/HpCost/Source/MapAnimHpCost.c`（manim 侧已移植，见 §11）
 >
 > 相关文档：`src/Common/banim/C07/README.md`、
 > `src/Core/GaidenMagic/README.md`、`docs/battle-damage-calc.md`。
@@ -216,11 +217,11 @@ if (!(hit->attributes & BATTLE_HIT_ATTR_MISS)) {
 
 顺序很关键：**cost 节点必须写在伤害节点之前**，且只写本轮攻击者。
 
-### 1.5 地图动画侧（本次不做）
+### 1.5 地图动画侧
 
 kernel 的 `MapAnimHpCost.c` 让地图动画也在每轮开始时先扣 cost、
-显示地图 HP 条变化。FE6 的地图动画是另一套 `gManimSt` 流程，
-本次不碰；等战斗动画侧稳定后再单独评估。
+显示地图 HP 条变化，并阻塞到血条走完。FE6 的地图动画是另一套
+`gManimSt` 流程（`hp_cur` + `hp_displayed_q4`），移植方式见 §11。
 
 ---
 
@@ -543,9 +544,10 @@ C07 的 HP 消耗等待另有 240 帧上限（`C07_HPCOST_TIMEOUT`）：数字�
    kernel 里它给 combat art 等「强制扣血」用；FE6 没有 combat art，
    也没有调用方，先不加。
 
-8. **不移植 `MapAnimHpCost.c`**。
-   地图动画的 HP 条是 `gManimSt` 体系，跟 banim 的 `gEfxHpLut` 不同。
-   本次只做战斗动画。
+8. **`MapAnimHpCost.c` 按 manim 自己的模型移植**（§11）。
+   kernel 用 `RegisterMapHpChangeAnim()`，FE6 没有这个函数；manim 这边的
+   对应物是 `ManimAnimateActorDamage()` + 信息窗的 `hp_displayed_q4`
+   动画，复用即可，不新造一套 HP 条。
 
 ---
 
@@ -636,7 +638,7 @@ C07 的 HP 消耗等待另有 240 帧上限（`C07_HPCOST_TIMEOUT`）：数字�
 | --- | --- |
 | 消费方 | 已接武器 HP 消耗（§10）；技能/法术版的 `BattleGenerateHitHpCost()` 仍未接 |
 | 浮动伤害数字 | HP cost 的 `-N` 已移植（§4.9）；普通命中/吸血的伤害数字（kernel 的 `EfxMoji` 路径）还没接 |
-| `MapAnimHpCost` | 地图动画的 HP cost 表现，等战斗动画侧稳定后单独评估 |
+| `MapAnimHpCost` | 已移植到 manim，见 §11 |
 | `ForceAddBattleHpCost()` | 无调用方，暂不移植 |
 | 无 C07 脚本的兜底 | 见 §6.1，避免 `gEfxHpLutOff` 错位 |
 | `Banim_C07` 的返回值/调用约定 | 目前返回 `bool`，与 FE6 的 `BAS_CMD` 表一致；本次不改 |
@@ -666,7 +668,7 @@ C07 的 HP 消耗等待另有 240 帧上限（`C07_HPCOST_TIMEOUT`）：数字�
   没有配置 HP 费用的武器时恒为 0，C07 的 HpCost 段第一帧就 `Proc_Break()`，
   不会拖慢动画。
 - 未接：`BattleGenerateHitHpCost()`（技能/法术版）、`ForceAddBattleHpCost()`、
-  `MapAnimHpCost`、浮动伤害数字（见 §8）。
+  浮动伤害数字（见 §8）。
 
 验证：
 
@@ -726,7 +728,8 @@ const u8 gWeaponHpCostList[0x100] = {
 
 - banim：`ParseBattleHitToBanimCmd()` 先写「扣费后」的 HP 节点，C07 的
   `C07Handler_HpCost()` 播 `EfxHpCost`（血条 + `SONG_75` + 浮动 `-N` 数字）。
-- 地图动画：**没有表现**（`MapAnimHpCost` 未移植），战斗结束时 HP 会直接少一截。
+- 地图动画：每轮先扣 cost——血条下降 + `SONG_75`，然后才播技能图标与
+  回合脚本（§11）。
 - 无 C07 的 banim 脚本：不播血条下降，且 `gEfxHpLutOff` 会错位一个节点
   （见 §6.1），属于已知限制。
 
@@ -736,3 +739,67 @@ const u8 gWeaponHpCostList[0x100] = {
 来自武器耐久与追击判定，不因 HP 费用变化；但实际战斗里 HP 见底时
 `CheckCanContinueAttack()` 会提前停掉后续命中，所以低 HP 时预览可能偏乐观
 （和 gaiden 的 MP 限制相同）。
+
+---
+
+## 11. manim 侧（地图动画）
+
+地图动画的 HP 模型是 `gManimSt.actor[].hp_cur` + `hp_displayed_q4`
+（`src/Common/manim/manim.c`），数据源同样是 `gBattleHits`。这次补了两处，
+都在 `manim.c` 内，没有新增对外 API。
+
+### 11.1 每轮先扣 HP cost
+
+`ProcScr_BattleManim` 在命中断点之后、技能图标与回合脚本之前插了一段：
+
+```c
+PROC_REPEAT(Manim_NextHit),
+PROC_CALL(Manim_RoundHpCostInit),
+PROC_WHILE(Manim_RoundHpCostPending),
+PROC_CALL(StartManimRoundSkillAnim),
+PROC_WHILE(ManimSkillAnimExists),
+PROC_CALL(Manim_HitAnim),
+```
+
+- `Manim_RoundHpCostInit()`：round 仍是 `hit_it - 1`，取
+  `gBattleHits[round].hp_cost`；> 0 时置 `gManimSt.hp_bar_busy`、
+  用 `ManimAnimateActorDamage(gManimSt.attacker_actor, cost)` 扣条、
+  在攻击方位置播 `SONG_75`。
+- `Manim_RoundHpCostPending()`：等 `hp_bar_busy` 被信息窗的
+  `ManimInfoWindow_Loop()` 清掉——血条按原版的 1 HP/帧往下降。
+- 一个 `s_manim_hp_cost_pending` 文件级标志区分「本轮没有 cost」和
+  「上一轮残留的 busy」，cost 为 0 的回合同一帧通过，**不增加帧**。
+- 没有信息窗的 manim（偷窃 / 再动，或 `CheckSpellAssocCombat() == 0`
+  的武器）不碰血条，直接跳过。
+- 顺序与 banim 的 C07 一致：cost → 技能图标 → 回合脚本。
+- manim 没有浮动 `-N` 数字：那是 banim 的 `EfxAnimNumber` 一套，
+  kernel 的 `MapAnimHpCost` 同样只有条。
+
+### 11.2 吸血改为按 `hp_recover` 回复
+
+`Manim_HitImpact()` 原来在 `BATTLE_HIT_ATTR_HPSTEAL` 时给攻击方加
+`-hit_damage`。这只对「伤害即回复」的原版吸血武器成立；有了
+`BattleHit::hp_recover` 之后改成按实际回复量：
+
+```c
+ManimAnimateActorDamage(attacker_actor, -(gManimSt.hit_it - 1)->hp_recover);
+```
+
+否则 HpDrain（30% 伤害）会按 100% 回血、满血吸血也会让条凭空上涨，
+血条与真实 HP 脱节。`hp_recover` 由 `BattleGenerateHitEffects()` 填，
+原版 Nosferatu 与 HpDrain 共用，`C07` 的 banim 也读同一字段。
+
+### 11.3 MP 不涉及
+
+manim 没有 MP 条（`struct ManimSt` 里没有 MP 字段），`mp_cost` /
+`mp_recover` / `target_mp_cost` 只在 banim 表现，地图动画不处理。
+
+### 11.4 自检
+
+```sh
+make all
+arm-none-eabi-nm fe6re.elf | grep -E 'Manim_RoundHpCost(Init|Pending)'
+arm-none-eabi-nm fe6re.elf | grep '__aeabi_.*div'     # 应无输出
+```
+
+运行期确认（带 HP 费用武器打一场，看条是否先掉 cost 再掉伤害）未做。

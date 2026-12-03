@@ -64,6 +64,9 @@ void ManimExpBar_OpenInit(struct ManimExpBarProc * proc);
 void ManimExpBar_OpenLoop(struct ManimExpBarProc * proc);
 void ManimExpBar_LevelUp(struct ManimExpBarProc * proc);
 
+static void Manim_RoundHpCostInit(ProcPtr proc);
+static bool Manim_RoundHpCostPending(ProcPtr proc);
+
 // GARBAGE END
 
 struct ProcScr CONST_DATA ProcScr_PoisonDamageManim[] =
@@ -150,6 +153,8 @@ struct ProcScr CONST_DATA ProcScr_BattleManim[] =
     PROC_SLEEP(15),
 PROC_LABEL(0),
     PROC_REPEAT(Manim_NextHit),
+    PROC_CALL(Manim_RoundHpCostInit),
+    PROC_WHILE(Manim_RoundHpCostPending),
     PROC_CALL(StartManimRoundSkillAnim),
     PROC_WHILE(ManimSkillAnimExists),
     PROC_CALL(Manim_HitAnim),
@@ -3882,7 +3887,7 @@ void Manim_HitImpact(ProcPtr proc)
     ManimAnimateActorDamage(defender_actor, gManimSt.hit_damage);
 
     if ((gManimSt.hit_attributes & BATTLE_HIT_ATTR_HPSTEAL) != 0)
-        ManimAnimateActorDamage(attacker_actor, -gManimSt.hit_damage);
+        ManimAnimateActorDamage(attacker_actor, -(gManimSt.hit_it - 1)->hp_recover);
 
     if (gManimSt.hit_damage < 0)
         return;
@@ -3952,6 +3957,59 @@ void ManimAnimateActorDamage(int actor_id, int damage)
 
     if (gManimSt.actor[actor_id].hp_cur > gManimSt.actor[actor_id].hp_max)
         gManimSt.actor[actor_id].hp_cur = gManimSt.actor[actor_id].hp_max;
+}
+
+/*
+ * Round HP cost.
+ *
+ * A weapon may charge its wielder HP on every hit (gWeaponHpCostList), and the
+ * battle has already paid it by the time the manim runs.  The bar starts every
+ * battle from previous_hp, so without this the round's cost would never show up
+ * and the bar would stay too high until the map redraws the real HP.  Drop it
+ * before the round plays and wait for the bar, the manim counterpart of the
+ * banim's C07Handler_HpCost / EfxHpCost (kernel: MapAnimHpCost.c).
+ *
+ * The pending flag keeps the round script from waiting when this round has no
+ * cost, and from mistaking a lingering hp_bar_busy for one.
+ */
+static EWRAM_OVERLAY(0) bool s_manim_hp_cost_pending;
+
+static void Manim_RoundHpCostInit(ProcPtr proc)
+{
+    int round = GetBattleHitRound(gManimSt.hit_it) - 1;
+    int cost;
+
+    s_manim_hp_cost_pending = FALSE;
+
+    if (round < 0 || round >= BATTLE_HIT_MAX)
+        return;
+
+    /* Steal / refresh manims never open the info window, so there is no bar
+     * to move; the cost is 0 for them anyway. */
+    if (!FindProc(ProcScr_ManimInfoWindow))
+        return;
+
+    cost = gBattleHits[round].hp_cost;
+
+    if (cost <= 0)
+        return;
+
+    s_manim_hp_cost_pending = TRUE;
+    gManimSt.hp_bar_busy = TRUE;
+
+    ManimAnimateActorDamage(gManimSt.attacker_actor, cost);
+
+    PlaySeSpacial(SONG_75, SCREEN_TILE_IX(gManimSt.actor[gManimSt.attacker_actor].unit->x));
+}
+
+static bool Manim_RoundHpCostPending(ProcPtr proc)
+{
+    if (!s_manim_hp_cost_pending || gManimSt.hp_bar_busy)
+        return s_manim_hp_cost_pending;
+
+    s_manim_hp_cost_pending = FALSE;
+
+    return FALSE;
 }
 
 void Manim_AwaitDamageAnim(ProcPtr proc)
