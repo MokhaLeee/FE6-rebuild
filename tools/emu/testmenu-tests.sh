@@ -34,8 +34,9 @@ ROOT=$(cd "$HERE/../.." && pwd)
 . "$HERE/testmenu/cases/17-level-map.sh"
 . "$HERE/testmenu/cases/18-ending-character.sh"
 . "$HERE/testmenu/cases/19-save-suspend.sh"
+. "$HERE/testmenu/cases/20-combat-art.sh"
 
-CASE_KEYS=(1 2 3 4 5 6 7 8 9 10 11 12 13 15 16 17 18 19)
+CASE_KEYS=(1 2 3 4 5 6 7 8 9 10 11 12 13 15 16 17 18 19 20)
 CASE_FUNCS=(
 	case_01_start_game
 	case_02_test_root
@@ -55,6 +56,7 @@ CASE_FUNCS=(
 	case_17_level_map
 	case_18_ending_character
 	case_19_save_suspend
+	case_20_combat_art
 )
 CASE_TITLES=(
 	"start-game         开机 → Start Game → 章节"
@@ -75,6 +77,7 @@ CASE_TITLES=(
 	"level-map          System → Map Test（真实按键攻击 → 升级）"
 	"ending-character   Test → Ending → Character 结局流程"
 	"save-suspend       Save → Suspend 写读"
+	"combat-art          Test → Combat Art → 自检 / 真实战斗（代码驱动）"
 )
 
 usage() {

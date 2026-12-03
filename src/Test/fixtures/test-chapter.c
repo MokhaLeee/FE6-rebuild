@@ -1,6 +1,7 @@
 #include "prelude.h"
 
 #include "battle.h"
+#include "action.h"
 #include "bm.h"
 #include "chapterinfo.h"
 #include "chapterevents.h"
@@ -12,6 +13,7 @@
 #include "item.h"
 #include "unit.h"
 
+#include "constants/combat-arts.h"
 #include "constants/iids.h"
 #include "constants/jids.h"
 #include "constants/pids.h"
@@ -27,12 +29,14 @@ static struct UnitInfo const UnitInfo_TestLevel_Blue[];
 static struct UnitInfo const UnitInfo_Test_Red[];
 static void TestLevelCap_SetupBattle(struct EventProc *proc);
 static void TestHpBar_SetupDummy(struct EventProc *proc);
+static void TestCombatArtBattle(struct EventProc *proc);
 
 static EventScr const EventScr_TestBattle_Opening[] = {
 	EvtLoadUnits(UnitInfo_TestLevel_Blue)
 	EvtMoveWait
 	EvtFunc(TestLevelCap_SetupBattle)
 	EvtFunc(TestHpBar_SetupDummy)
+	EvtFunc(TestCombatArtBattle)
 	EvtClearSkip
 	EvtEnd
 };
@@ -354,6 +358,110 @@ static void TestHpBar_SetupDummy(struct EventProc *proc)
 	dummy->def = 8;
 	dummy->res = 6;
 	dummy->lck = 0;
+}
+
+/*
+ * Combat-art battle case: run the real battle generator through
+ * BattleGenerateReal() instead of driving the UI, then compare an art attack
+ * against a plain one.  The turn-1 event is the only code that runs after the
+ * chapter restart, so the case lives here and bails out for every other id.
+ *
+ * Wolt starts three tiles from the 125 HP mercenary: the iron bow (1..2) is
+ * out of reach, CurvedShot (1..3) is not, so the first battle exercises the
+ * art range plumbing, the gAction -> BattleUnit hand-off and the per-hit
+ * durability cost in one go.
+ */
+static void TestCombatArtBattle(struct EventProc *proc)
+{
+	struct Unit *archer;
+	struct Unit *dummy;
+	struct JInfo const *saved_jinfo;
+	s16 x0, y0;
+	u16 flags = 0;
+	int atk_art, atk_plain;
+	u32 uses_art;
+
+	if (gTestMenuProbe.case_id != TEST_CASE_COMBAT_ART_BATTLE)
+		return;
+
+	/* The skip-prep roster has no archer, so the case retools Alen for the
+	 * duration; he is put back at the end. */
+	archer = GetUnitByPid(PID_ALEN);
+	dummy = GetUnitByPid(PID_CHAPTER2_MERCENARY);
+
+	if (archer == NULL || dummy == NULL) {
+		test_probe_finish(false);
+		return;
+	}
+
+	x0 = archer->x;
+	y0 = archer->y;
+	saved_jinfo = archer->jinfo;
+
+	archer->jinfo = GetJInfo(JID_ARCHER);
+	archer->wexp[ITEM_KIND_BOW] = WEXP_D;
+	archer->items[0] = MAKE_ITEM(IID_IRONBOW, 46);
+	archer->level = 10;
+	archer->pow = 20;
+	archer->skl = 30;
+	archer->spd = 20;
+	archer->def = 5;
+	archer->res = 5;
+	archer->lck = 20;
+	archer->max_hp = 30;
+	archer->hp = 30;
+	archer->exp = 0;
+
+	gAction.instigator = archer->id;
+	gAction.item_slot = 0;
+
+	/* Battle 1: four tiles away.  The archer class already has a +1 bow
+	 * range skill, so the iron bow is 1..3 and only the art reaches 4. */
+	archer->x = dummy->x - 4;
+	archer->y = dummy->y;
+
+	gAction.combat_art = CID_CurvedShot;
+	BattleGenerateReal(archer, dummy);
+
+	atk_art = gBattleUnitA.battle_attack;
+	uses_art = ITEM_USES(gBattleUnitA.weapon);
+
+	if (gAction.combat_art == CID_NONE
+	    && gBattleUnitA.combat_art == CID_CurvedShot
+	    && gBattleUnitA.weapon != 0
+	    && uses_art == 43)
+		flags |= 0x01;
+
+	/* Battle 2: same distance, no art: the reach check drops the weapon. */
+	gAction.combat_art = CID_NONE;
+	BattleGenerateReal(archer, dummy);
+
+	if (gBattleUnitA.combat_art == CID_NONE && gBattleUnitA.weapon == 0)
+		flags |= 0x02;
+
+	/* Battle 3/4: three tiles away both attacks reach, the art only adds +1 Mt. */
+	archer->x = dummy->x - 3;
+
+	gAction.combat_art = CID_NONE;
+	BattleGenerateReal(archer, dummy);
+	atk_plain = gBattleUnitA.battle_attack;
+
+	gAction.combat_art = CID_CurvedShot;
+	BattleGenerateReal(archer, dummy);
+
+	if (gBattleUnitA.battle_attack == atk_plain + 1)
+		flags |= 0x04;
+
+	archer->x = x0;
+	archer->y = y0;
+	archer->jinfo = saved_jinfo;
+
+	test_probe_set_value(0, atk_art);
+	test_probe_set_value(1, atk_plain);
+	test_probe_set_value(2, uses_art);
+	test_probe_set_value(3, flags);
+	test_probe_set_flags(flags);
+	test_probe_finish(flags == 0x07);
 }
 
 struct UnitInfo const UnitInfo_TestPrep_Blue[] = {
