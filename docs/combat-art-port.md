@@ -129,13 +129,21 @@ struct CombatArtInfo {
 - 构建：`bash -lc 'cd ~/FE6-rebuild && make all -j8'`。
 - 除法自查：`arm-none-eabi-nm fe6re.elf | grep '__aeabi_.*div'` 无输出。
 - 结构体大小：`gBattleUnitB` 与 `gBattleUnitA` 仍相差 `0x100`。
-- 未跑模拟器测试（按仓库约定需用户明确要求）。
+- 常驻测试（代码驱动，不需要按键）：
+  - `Test → Combat Art → Self Test`：同步跑 roster / 过滤 / 射程 / 战前修正 /
+    魔法化 / 双击 / 耐久 / HP 消耗 / debuff / 图标调色板，`fails=0` 即全过。
+  - `Test → Combat Art → Battle Test`：选完入口后由 `CHAPTER_TEST` 的 turn-1 事件
+    直接调 `BattleGenerateReal()` 打四场真实战斗：4 格外普通弓射不到、战技射得到；
+    战技每击扣 3 耐久（46→43）；3 格外两者都到、战技多 +1 攻。
+  - 跑法：`./tools/emu/testmenu-tests.sh --case 20`（`--list` 看全部）。
+- 注意：弓手职业自带 `SID_RangeBonusBow1`（射程 +1），所以铁弓基础是 1..3，
+  CurvedShot 是 1..4；写测试时不要按「铁弓 1..2」算。
 
-建议手测：
+建议手测（UI 手感）：
 
 1. 罗伊（剑 E）应出现「戦技」，选 Wrath（3 耐久）后目标选择/预览数值 +5 攻 +10 命中；
 2. Soulblade（Slim Sword 授予）应打 RES，且预览威力随之变化；
-3. CurvedShot 应能把弓的射程从 2 提到 3，并且目标列表里能选到距离 3 的敌人；
+3. CurvedShot 应把弓的射程再 +1，并且目标列表里能选到最远格的敌人；
 4. SwiftStrikes 应强制双击（预览/实战回合数一致），武器耐久按每击 2 扣；
 5. ShatterSlash 命中后目标 DEF -3（回合开始递减）；
 6. 目标选择按 B 应回到 art 列表，且不残留 art。

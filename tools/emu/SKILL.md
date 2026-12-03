@@ -4,9 +4,25 @@
 从零把测试跑起来的完整思路和踩过的坑**。写于 2026-12-01，来自一次 MP 恢复动画的
 排查（`docs/game-design/mp-skills.md`、`PostActionSkill_Mp`）。
 
-先说结论：**能用真实按键走到的路径，就别自制触发入口**。自制的触发（事件里调
-`SpawnProc`）看起来省事，却会因为 proc 所在的树 / 事件期间的地图重绘而跑不出真实
-表现，白排查半天。
+先说结论（2026-12 修订）：**能走测试代码的，就让测试代码自己断言**。真实按键只留给
+「被测对象本身就是 UI」的场景（菜单、动画、帮助框）。输入驱动的脚本慢、脆，还依赖光标和
+时序；把 setup 和断言写进 C，脚本只负责走到入口、等 probe。
+
+历史教训：自制 `SpawnProc` 触发在**事件期间**不可靠（proc 树 / 地图重绘），所以动画类
+测试仍然走真实路径；但纯逻辑 / 战斗计算 / 数据表，直接在测试菜单里同步跑最稳。这一版
+新增的组合拳是：
+
+1. **菜单同步自检**（首选）：`Test → <领域> → Self Test`，回调里同步调 API、断言、
+   写 `gTestMenuProbe`，脚本只导航 + 读 probe。无地图、无输入、无时序。
+2. **章节自动事件**（要地图 / 真实战斗时）：把代码放进 `CHAPTER_TEST` 的 turn-1
+   事件（`src/Test/fixtures/test-chapter.c`），用 `gTestMenuProbe.case_id` 门控；
+   入口选完自动执行，不需要任何地图操作。
+3. **少量真实输入**（最后）：只有 UI 行为本身才用按键脚本。
+
+例子：`20-combat-art.sh`。`Self Test` 覆盖 roster / 射程 / 战前修正 / 魔法化 / 双击 /
+耐久 / HP 消耗 / debuff / 图标调色板；`Battle Test` 选完入口后由 turn-1 事件直接调用
+`BattleGenerateReal()` 打四场真实战斗（含「4 格外普通弓射不到、战技射得到」的射程验证），
+脚本只按菜单 + 读 probe。
 
 ---
 
@@ -28,6 +44,8 @@
 | 开机 → 章节 | `01`、`03` |
 | 准备画面 / 出撃 | `07`、`09` |
 | 地图上真实战斗 | `17`（Test Chapter → 出撃 → 按键战斗） |
+| 纯逻辑自检（无地图、无输入） | `16`（System → Level Cap）、`20`（Combat Art → Self Test） |
+| 地图上跑真实战斗但不想按键 | `20`（Combat Art → Battle Test，turn-1 事件驱动） |
 | 存档往返 | `04`、`05`、`19` |
 
 `--list` 看全部：
@@ -78,7 +96,11 @@ Test Chapter（`CHAPTER_TEST`）自带一组固定单位：Roy 在 `(7,6)`，相
 pkill -f gbarun
 ```
 
-## 3. 用真实输入驱动，不要自制触发
+## 3. 用真实输入驱动（仅限 UI 本身）
+
+这一节现在是兜底：只有被测对象**就是 UI**（菜单、动画、帮助框、目标选择手感）时才用
+按键；逻辑 / 数据 / 战斗计算先看 §2.4 的同步自检或 turn-1 事件。按键脚本尽量只保留
+到入口所必需的输入，断言交给 probe。
 
 命令顺序是**只列 available 的项**：Roy 不在压制点，`制圧` 不显示，于是
 「攻撃 / 黒魔法 / 杖 …」→ `DOWN` 一次就是 `黒魔法`。
@@ -95,6 +117,69 @@ pkill -f gbarun
 
 **踩过的坑**：事件期间按键会被吞掉。地图"空闲"要等事件 `EvtEnd` 之后（本例 ≈11700），
 所以第一个 `A` 放在 11800 之后；宁可多按几次、用 `--hold-every` 兜底。
+
+### 2.4 首选形态：自检 case 或章节自动事件
+
+要测的东西如果**不是 UI 本身**，就别用按键驱动。两种落点：
+
+**(a) 菜单同步自检**（无地图、无输入）——复制 `16-level-cap` / `20-combat-art` 的
+`Self Test`：
+
+```c
+static fu8 domain_on_select_self(struct MenuProc *menu, struct MenuEntProc *ent)
+{
+	test_probe_set_case(TEST_CATEGORY_<DOMAIN>, TEST_CASE_<DOMAIN>_SELF);
+
+	/* 同步跑断言：造单位、调 API、比较 */
+	if (!check()) flags++;
+
+	test_probe_set_value(0, observed);
+	test_probe_set_flags(fails);
+	test_probe_finish(fails == 0);
+
+	return 0; /* 留在子菜单 */
+}
+```
+
+- 需要单位就 `ClearUnit(&gUnitArrayBlue[0])` + `pinfo/jinfo` + `UnitInitStats()`，
+  不需要章节；`GetCombatArtList()` 这类纯查询直接可用。
+- 失败计数放 `flags`，第一处失败 id 放 `value[3]`，关键数值放 `value[0..2]`，
+  红的时候从日志就能定位。
+- shell 只要「导航到入口 + 读 probe」，见 `20-combat-art.sh` 的前半段。
+
+**(b) 章节自动事件**（要地图 / 真实战斗）——把代码放进 `CHAPTER_TEST` 的 turn-1
+事件，用 case id 门控：
+
+```c
+static EventScr const EventScr_TestBattle_Opening[] = {
+	EvtLoadUnits(UnitInfo_TestLevel_Blue)
+	EvtMoveWait
+	EvtFunc(TestLevelCap_SetupBattle)
+	EvtFunc(TestHpBar_SetupDummy)
+	EvtFunc(TestCombatArtBattle)   /* 只在 case_id 匹配时干活 */
+	EvtClearSkip
+	EvtEnd
+};
+
+static void TestCombatArtBattle(struct EventProc *proc)
+{
+	if (gTestMenuProbe.case_id != TEST_CASE_COMBAT_ART_BATTLE)
+		return;
+
+	/* 摆单位（改 x/y、wexp、items）→ 直接调 BattleGenerateReal() →
+	 * 比较结果 → test_probe_finish()。 */
+}
+```
+
+- 这是唯一在「章节 restart 之后」还会执行的代码位置；菜单里 `SpawnProc` 会在
+  `RestartGameAndChapter` 时被清掉。
+- 摆单位不需要按键：`GetUnitByPid()` 拿到部署单位，直接改 `x/y`、`items`、
+  `gAction.instigator/combat_art` 再调 `BattleGenerateReal()`；测完把 x/y 改回去。
+- 事件里跑真实战斗不会自动播动画，正好只测数值与战斗单元状态。
+- shell 端选完入口就等 probe（`20-combat-art.sh` 后半段），不需要任何地图操作、
+  也不需要 `--press-when`。
+
+判断口诀：**断言能不能写成 C？能 → 自检 / 事件；只有 UI 表现才用按键。**
 
 ## 4. 观测手段：四个角度一起上
 

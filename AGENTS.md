@@ -83,6 +83,18 @@
 - 用户明确要求测试时，优先用新入口 `./tools/emu/testmenu-tests.sh`（debug 构建从 testmenu
   启动；旧套件 `./tools/emu/legacy/run-tests.sh` 仍假设开机直接到标题，正在迁移，不要当作
   新测试的默认入口；首次使用需先 `./tools/emu/build.sh`）。
+- **测试形态优先级（2026-12 起，取代旧的「尽量用真实按键」约定）**：
+  1. **同步自检 case**：纯逻辑 / 数据 / 战斗计算，直接写进 testmenu 的 case 回调
+     （如 `System → Level Cap`、`Combat Art → Self Test`），同步调 API、断言、写
+     `gTestMenuProbe`；shell 只负责导航和读 probe，不产生地图操作。
+  2. **章节自动事件**：需要地图 / 真实战斗时，把 setup 和断言写进 `CHAPTER_TEST` 的
+     turn-1 事件（`src/Test/fixtures/test-chapter.c` 的 `EvtFunc`），用
+     `gTestMenuProbe.case_id` 门控；入口选完自动执行，不需要任何按键。
+  3. **真实按键脚本**：只用于被测对象本身就是 UI 的情况（菜单、动画、帮助框、目标
+     选择手感），并尽量只保留必要按键，断言交给 probe。
+  理由：按键脚本依赖光标位置和帧时序（战技测试里 `gKeySt->repeated` 短按不移动光标，
+  白耗一轮）；断言写成 C 之后日志里的 `state/flags/value` 就是唯一判定依据。写法见
+  `tools/emu/SKILL.md` §2.4，样板见 `tools/emu/testmenu/cases/20-combat-art.sh`。
 - 只改文档/脚本、不影响 ROM 时，可以说明未跑构建。
 - 汇报时写清楚：跑了什么、结果如何、没跑什么及原因。
 

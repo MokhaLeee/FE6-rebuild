@@ -26,15 +26,23 @@
 - 所有实现文件用 `#if CONFIG_TEST_MENU` 包住。
 - 涉及地图的测试优先复用 `CHAPTER_TEST` 和同一张测试地图，不按 case 新建章节。
 - 准备画面类 case 停在 prep；地图/战斗类 case 从 prep 出撃后继续，由脚本输入区分。
+- **优先用测试代码断言**（2026-12 约定）：
+  - 纯逻辑 / 数据 / 战斗计算 → 写同步自检 case（回调里直接调 API，`test_probe_*`
+    写结果，shell 只导航 + 读 probe），参考 `cases/combatart/` 的 `Self Test` 与
+    `cases/system/` 的 `Level Cap`。
+  - 需要地图或真实战斗 → 把断言放进 `src/Test/fixtures/test-chapter.c` 的 turn-1
+    事件（`EvtFunc`），用 `gTestMenuProbe.case_id` 门控；参考 `TestCombatArtBattle`。
+  - 只有被测对象本身就是 UI（菜单、动画、帮助框）时才写按键脚本。
 - 地图单位放在 Plains（terrain=1），避免 water/cliff 和同格重叠。
 - 新增/改动代码遵循 Linux kernel style（见仓库根 `AGENTS.md` §0）。
 
 ## 当前状态
 
 - 顶层：`Start Game` / `Test`
-- `Test` 第二层：`Game` / `Save` / `Test Chapter` / `System` / `Back`
+- `Test` 第二层：`Game` / `Save` / `Test Chapter` / `System` / `Ending` / `Combat Art` / `Back`
 - `Game` 第二层：`Chapter 1` / `Chapter 2` / `Back`
 - `Save` 第二层：`Write + Load` / `Write` / `Load` / `Corrupt Check` / `Back`
 - `Test Chapter`：统一测试章节 `CHAPTER_TEST`（准备画面 → 出撃）
 - `System` 第二层：`Level Cap` / `Back`
+- `Combat Art` 第二层：`Self Test`（同步自检）/ `Battle Test`（turn-1 事件跑真实战斗）/ `Back`
 - 其它领域待定

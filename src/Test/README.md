@@ -94,36 +94,38 @@ static struct MenuEntInfo CONST_DATA test_top_entries[] = {
 
 ### 3.2 第二层：`MenuInfo_TestRoot`
 
-第二层是测试入口列表，目前有 `Game` / `Back`：
+第二层是测试入口列表，当前是 `Game` / `Save` / `Test Chapter` / `System` / `Ending` / `Combat Art` / `Back`：
 
 ```c
 static struct MenuEntInfo CONST_DATA test_root_entries[] = {
-	{
-		.label = " Game",
-		.available = MenuEntryEnabled,
-		.on_select = testmenu_test_on_select_game,
-	},
-	{
-		.label = " Back",
-		.available = MenuEntryEnabled,
-		.on_select = testmenu_test_on_back,
-	},
+	{ .label = " Game",       .available = MenuEntryEnabled, .on_select = testmenu_test_on_select_game },
+	{ .label = " Save",       .available = MenuEntryEnabled, .on_select = testmenu_test_on_select_save },
+	{ .label = " Test Chapter", .available = MenuEntryEnabled, .on_select = testmenu_test_on_select_test_chapter },
+	{ .label = " System",     .available = MenuEntryEnabled, .on_select = testmenu_test_on_select_system },
+	{ .label = " Ending",     .available = MenuEntryEnabled, .on_select = testmenu_test_on_select_ending },
+	{ .label = " Combat Art", .available = MenuEntryEnabled, .on_select = testmenu_test_on_select_combat_art },
+	{ .label = " Back",       .available = MenuEntryEnabled, .on_select = testmenu_test_on_back },
 	{ 0 }, /* end */
 };
 ```
 
-- `TestRoot` 的 `Back` / B 返回顶层；`Game` 的 `Back` / B 返回 TestRoot。
+- `TestRoot` 的 `Back` / B 返回顶层；各领域的 `Back` / B 返回 TestRoot。
 - 返回都通过延迟 reopen proc：等当前菜单 proc 结束后再 `StartMenu`，避免在回调里
   直接重入菜单。
-- 分类确定后，把 `Back` 前后的位置换成 `Battle` / `Prep` / `Save` / `UI` 等类别入口。
+- 新类别**追加在 `Back` 之前**：已有 case 脚本按 DOWN 次数导航，插在中间会把它们的
+  index 全部改掉。
 - 每个子菜单控制在 8–10 项以内：`include/menu.h` 的 `MENU_MAX_ENTRIES = 11`，
   屏幕高度也放不下更多。
 
 ### 3.3 第三层：领域用例
 
-当前已实现 `Game`、`Save`、`Test Chapter`、`System`、`Ending` 领域：
+当前已实现 `Game`、`Save`、`Test Chapter`、`System`、`Ending`、`Combat Art` 领域：
 
 ```
+src/Test/cases/combatart/
+├── combatart_cases.c # MenuEntInfo_TestCombatArt[] + Self Test / Battle Test
+└── combatart_cases.h
+
 src/Test/cases/game/
 ├── game_cases.c      # MenuEntInfo_TestGame[] + Chapter 1 回调
 └── game_cases.h
@@ -237,7 +239,7 @@ BG3 HOFS 在 900/1000 帧保持不变（滚动 proc 已停）。
 | 路径 | 职责 |
 |---|---|
 | `src/Test/testmenu/testmenu.c` | `StartGame_TestMenu()`、顶层菜单、Roy/Lilina 头像 |
-| `src/Test/testmenu/testmenu_test.c` | `MenuInfo_TestRoot`、Game/Save/Battle 类别入口、返回逻辑 |
+| `src/Test/testmenu/testmenu_test.c` | `MenuInfo_TestRoot`、Game/Save/Test Chapter/System/Ending/Combat Art 类别入口、返回逻辑 |
 | `include/hacks/testmenu_common.h` | 菜单公共接口 |
 | `src/Test/harness/test_probe.c` | EWRAM 探针定义 |
 | `include/hacks/test_probe.h` | 探针结构体、`gTestMenuProbe`、接口声明 |
@@ -254,6 +256,7 @@ BG3 HOFS 在 900/1000 帧保持不变（滚动 proc 已停）。
 | `src/Test/cases/game/` | `MenuInfo_TestGame`、Chapter 1 case |
 | `src/Test/cases/save/` | `MenuInfo_TestSave`、Write/Load case |
 | `src/Test/cases/system/` | `MenuInfo_TestSystem`、Level Cap 自检 |
+| `src/Test/cases/combatart/` | `MenuInfo_TestCombatArt`、Self Test（同步自检）+ Battle Test（turn-1 事件跑真实战斗） |
 | `src/Test/cases/<domain>/` | 其它领域测试项，本地头文件也放这里 |
 | `include/hacks/testmenu.h` | testmenu 公开入口 |
 
@@ -383,7 +386,7 @@ PROBE frame=200 addr=... width=8  value=<TEST_MENU_STATE_MENU>
 
 ## 6. 测试脚本
 
-当前入口是 `tools/emu/testmenu-tests.sh`，已经覆盖十八个 case：
+当前入口是 `tools/emu/testmenu-tests.sh`，已经覆盖二十个 case：
 
 ```
 case 1: 开机 → 顶层 testmenu（Roy/Lilina）→ Start Game → 章节
@@ -404,6 +407,8 @@ case 15: Save → Corrupt Check
 case 16: System → Level Cap
 case 17: System → Map Test（真实按键攻击 → 升级）
 case 18: Test → Ending → Character（credits → rank → dyad → FIN）
+case 19: Save → Suspend 写读
+case 20: Test → Combat Art → Self Test（同步自检）/ Battle Test（turn-1 事件真实战斗）
 ```
 
 case 1 会断言：
@@ -613,6 +618,12 @@ tools/emu/
 17. ✅ 加 Game Chapter 2 case。
 18. ✅ 加 Save 负向 checksum 测试（Corrupt Check）。
 19. ⏳ 继续加其他领域（ui / system）。
+20. ✅ 加 `Combat Art` 领域：`Self Test`（同步自检 roster / 射程 / 战前修正 / 魔法化 /
+    双击 / 耐久 / HP 消耗 / debuff / 图标调色板）和 `Battle Test`（选完入口后由
+    turn-1 事件直接调 `BattleGenerateReal()` 打四场真实战斗，包括 3 格外弓射不到、
+    战技射得到的射程验证）；`20-combat-art.sh` 只导航 + 读 probe。
+21. ✅ 测试约定改为「测试代码优先」：纯逻辑写同步自检 case，地图 / 真实战斗写进
+    `CHAPTER_TEST` 的 turn-1 事件并用 `case_id` 门控，按键脚本只留给 UI 本身。
 11. ⏳ 按需求把旧 `run-tests.sh` 的用例迁进 `testmenu-tests.sh`。
 
 ## 9. 待定
@@ -621,9 +632,9 @@ tools/emu/
 - `value[4]` / `flags` 的跨 case 约定，是否按领域再细分。
 - case 是否需要统一的 `struct TestCase` 描述符，还是直接写 `MenuEntInfo`。
 
-## 10. 后续地图测试约定（2026-11-09）
+## 10. 后续地图测试约定（2026-11-09，2026-12 修订）
 
 - 涉及地图的测试尽量复用同一个测试章节 `CHAPTER_TEST` 和同一张测试地图，不为单个 case 新增 `ChapterInfo` / `ChapterAssets` 条目。
-- 用 test event 摆位、用 shell 输入驱动不同场景：需要准备画面就停在 prep；需要地图就从 prep 出撃后继续按键。
+- **优先让测试代码自己断言**：纯逻辑写同步自检 case；需要地图/真实战斗就把 setup 和断言放进 `CHAPTER_TEST` 的 turn-1 事件（`EvtFunc`，用 `case_id` 门控），选完入口自动跑。只有被测对象本身是 UI 时才用 shell 输入驱动；需要准备画面就停在 prep。
 - 测试单位优先放在 Plains（`gMapTerrain[y][x] == 1`），避免 water / cliff / 同格重叠；必要时用 GDB dump `gMapTerrain` 确认。
 - 新增地图场景优先在 `src/Test/fixtures/test-chapter.c` 里加单位/事件步骤，而不是新开测试章节。

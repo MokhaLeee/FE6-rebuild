@@ -61,10 +61,17 @@ tools/emu/
 | 16 level cap | System → Level Cap；98→99 封顶、99 级不再升级、20/99 级转职保留等级、竞技场等级夹取、Devil 反伤率、promoted 自动等级 19、99 级存档往返 |
 | 17 level map | Test Chapter → 出撃 → Map Test；test event 把 Roy 设为 98 级/99 经验并放在 99 级 1 HP 敌人旁；shell 真实按键「选人 → 攻撃 → 战斗预测 → 开战 → 升级」；断言 level=99/exp=0xFF；同时验证地图上 20 级转职保留等级 |
 | 18 ending character | 顶层 → Test → Ending → Character；进 CHAPTER_TEST 后补单位并拆分出击/待机名单，跑完 `StartGameEnding` 的 credits → rank → 双人结局 → FIN；断言 `state=CASE_DONE`、credit step=50、dyad 段跑过（`value[3]=9`）、画面有内容 |
+| 19 save suspend | Save → Suspend；写读往返后章节/回合/单位保持 |
+| 20 combat art | Test → Combat Art；`Self Test` 在菜单里同步跑 roster/射程/战斗数学/debuff/图标调色板（fails=0），`Battle Test` 选完入口后由 turn-1 事件直接 `BattleGenerateReal()` 打四场真实战斗（4 格外普通弓射不到、战技射得到；耐久 46→43；+1 Mt） |
 
 脚本设计和新增 case 的方法见 [testmenu/README.md](testmenu/README.md)。
 测试项目录和 EWRAM 探针方案见 [../../src/Test/README.md](../../src/Test/README.md)。
 测试收敛和 MSS 计划见 [../../docs/testmenu-roadmap.md](../../docs/testmenu-roadmap.md)。
+
+case 20 是「测试代码自己断言」的样板：`Self Test` 在菜单回调里同步跑完全部断言，
+`Battle Test` 选完入口后由 `CHAPTER_TEST` 的 turn-1 事件直接调 `BattleGenerateReal()`
+生成战斗；脚本只负责导航和读 probe。新功能优先按这个形态写，真实输入留给 UI 本身
+（见 [SKILL.md](SKILL.md) §2.4）。
 
 **要给某个具体功能临时写测试（不是加常驻 case）**，先看
 [SKILL.md](SKILL.md)：里面是从零跑通一条测试的流程、`--probe` / `--stats` /
@@ -77,9 +84,10 @@ debug 构建（`CONFIG_TEST_MENU=1`）开机直接进入 `StartGame_TestMenu()`�
 
 ```
 顶层:  Start Game / Test
-Test:   Game / Save / Test Chapter / System / Ending / Back
+Test:   Game / Save / Test Chapter / System / Ending / Combat Art / Back
 Game:   Chapter 1 / Chapter 2 / Back
 Save:   Write + Load / Write / Load / Back
+Combat Art: Self Test / Battle Test / Back
 ```
 
 - 两侧头像：Roy（左）、Lilina（右）

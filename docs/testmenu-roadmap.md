@@ -43,11 +43,16 @@
 | 12 | Sortie → Map R → MSS | 挂起 |
 | 13 | Prep → 記録する / マップを見る | 稳定 |
 | 14 | Game → Chapter 2 | 稳定 |
-| 15 | Save → Corrupt Check | 已实现，待提交 |
+| 15 | Save → Corrupt Check | 稳定 |
+| 16 | System → Level Cap 自检 | 稳定 |
+| 17 | System → Map Test（按键战斗 → 升级） | 稳定 |
+| 18 | Ending → Character | 稳定 |
+| 19 | Save → Suspend | 稳定 |
+| 20 | Combat Art → Self Test / Battle Test（代码驱动） | 新增 |
 
 ## 3. 测试收敛
 
-现在 15 个 case 偏多，很多是同一个场景的不同按键步骤。建议收敛成 6 个核心 case：
+现在 20 个 case 偏多，很多是同一个场景的不同按键步骤。建议收敛成 6 个核心 case：
 
 | 核心 case | 合并内容 |
 |---|---|
@@ -72,6 +77,21 @@ runner 保留：
 - 一个 case 可以有多组断言，不再一个菜单项一个脚本
 - 截图/日志保留，但默认只跑核心集
 - MSS、旧 prep 子界面等细节放到 `--full`，不占默认时间
+
+### 3.1 测试代码优先（2026-12）
+
+新功能的测试形态按这个优先级选，不再默认写长按键序列：
+
+1. **同步自检 case**：菜单回调里直接调 API、断言、写 `gTestMenuProbe`；无地图、
+   无输入、无时序（样板：`System → Level Cap`、`Combat Art → Self Test`）。
+2. **章节自动事件**：需要地图 / 真实战斗时，把 setup 和断言放进 `CHAPTER_TEST` 的
+   turn-1 事件（`EvtFunc`），用 `gTestMenuProbe.case_id` 门控；入口选完自动跑
+   （样板：`Combat Art → Battle Test`）。
+3. **真实按键脚本**：只留给 UI 本身（菜单、动画、帮助框、目标选择手感）。
+
+理由：输入脚本依赖光标位置和帧时序，调试成本高（战斗 art 的光标移动就踩过
+`gKeySt->repeated` 的坑）；把断言写成 C 之后，日志里的 `state/flags/value` 就是
+唯一判定依据。
 
 ## 4. MSS（modern statscreen）
 
@@ -99,7 +119,8 @@ Test → UI → Vanilla Statscreen
 Test → UI → Helpbox
 ```
 
-UI 菜单项只负责启动对应场景，按键步骤放到测试脚本里。
+UI 菜单项只负责启动对应场景；能写成测试代码断言的，就把断言放进游戏侧（见 3.1），
+按键步骤只留给 UI 本身。
 
 ### 4.3 内容待办
 

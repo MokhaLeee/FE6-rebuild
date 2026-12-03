@@ -68,3 +68,6 @@ tools/emu/
 - 失败用 `bad()`，成功用 `ok()`；runner 最后统一返回退出码。
 - 截图/日志都写 `$OUT`。
 - 旧 `run-tests.sh` 在 `legacy/`，不要往新 runner 里加旧帧号脚本。
+- **断言优先写进游戏侧测试代码**（同步自检 case 或 `CHAPTER_TEST` 的 turn-1
+  事件），脚本只负责导航与读 probe；按键脚本只留给 UI 本身的验证。见
+  [../SKILL.md](../SKILL.md) §2.4 与 `cases/20-combat-art.sh`。
