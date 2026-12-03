@@ -2,6 +2,7 @@
 #include "battle.h"
 #include "battle-damage.h"
 #include "skill-sys.h"
+#include "combat-art.h"
 #include "klib.h"
 
 struct Dmg EWRAM_DATA gDmg;
@@ -16,6 +17,7 @@ struct BaseDmg EWRAM_DATA gTargetBaseDmg;
 static void battle_damage_calc_hook(struct BattleUnit *attacker,
 				    struct BattleUnit *defender)
 {
+	CombatArt_OnHit(attacker, defender);
 }
 
 /*

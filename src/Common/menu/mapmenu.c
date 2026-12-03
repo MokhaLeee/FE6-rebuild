@@ -26,6 +26,7 @@
 #include "subtitlehelp.h"
 #include "battlepreview.h"
 #include "gaiden-magic-menu.h"
+#include "combat-art-menu.h"
 #include "menuinfo.h"
 #include "ui.h"
 #include "menu.h"
@@ -636,7 +637,7 @@ static void func_fe6_0801F378(ProcPtr proc)
 
 fu8 AttackMapSelect_Cancel(struct MapSelectProc *proc, struct SelectTarget *target)
 {
-	if (!GaidenBMagMenu_ReopenOnCancel())
+	if (!CombatArtMenu_ReopenOnCancel() && !GaidenBMagMenu_ReopenOnCancel())
 		SpawnProc(ProcScr_Unk_085C5E58, PROC_TREE_3);
 
 	return MENU_ACTION_NOCURSOR | MENU_ACTION_END | MENU_ACTION_SE_6B;

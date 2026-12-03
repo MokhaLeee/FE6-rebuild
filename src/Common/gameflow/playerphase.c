@@ -24,6 +24,7 @@
 #include "save_stats.h"
 #include "save_game.h"
 #include "minimap.h"
+#include "combat-art.h"
 
 #include "constants/videoalloc_global.h"
 #include "constants/chapters.h"
@@ -346,7 +347,13 @@ void DisplayUnitActionRange(struct Unit * unit)
             }
             else
             {
-                BuildUnitCompleteAttackRange(gActiveUnit);
+                /*
+                 * The range preview is a threat display: it has to include the
+                 * reach the unit would get from any of its combat arts, which
+                 * the range getters cannot know before one is picked.
+                 */
+                BuildUnitCompleteAttackRangeExt(gActiveUnit,
+                                                GetUnitCombatArtReach(gActiveUnit));
                 flags = LIMITVIEW_RMAP_RED | LIMITVIEW_MMAP_BLUE;
             }
 
@@ -359,7 +366,8 @@ void DisplayUnitActionRange(struct Unit * unit)
             break;
 
         case UNIT_USEBIT_WEAPON:
-            BuildUnitCompleteAttackRange(gActiveUnit);
+            BuildUnitCompleteAttackRangeExt(gActiveUnit,
+                                            GetUnitCombatArtReach(gActiveUnit));
             flags = LIMITVIEW_RMAP_RED | LIMITVIEW_MMAP_BLUE;
 
             break;

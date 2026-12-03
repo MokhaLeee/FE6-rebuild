@@ -1,0 +1,145 @@
+# Combat art（第一期）
+
+> 状态：第一期已落地（`make all` 通过，未做模拟器验证）。
+> 参考：`~/fe8u-cskillsys-kernel` 的 `Kernel/Wizardry/Core/CombatArt/` 与 `docs/CombatArt.md`。
+> 相关：`docs/battle-damage-calc.md`（伤害管线）、`include/hacks/combat-art.h`（数据模型）。
+
+## 0. 结论
+
+fe8u 那套「数据驱动 + 一堆 `switch (cid)` + 重写目标选择」的系统，在 FE6-rebuild 里换成了：
+
+- **数据驱动**：普通 art 只有一行 `struct CombatArtInfo`；
+- **状态挂在 `BattleUnit` / `gAction`**，不再有全局单例，也不需要手动 reset；
+- **复用现成流程**：art 列表 → 原版 `MapSelect` 目标选择 → 原版战斗预览/实战；表现层留给后续期；
+- **表现层暂不复用**：manim/banim 的 art 图标演出、预览里的 art 名与消耗、状态画面都在后续期。
+
+## 1. 第一期范围
+
+| 能力 | 状态 |
+|---|---|
+| art 信息表 / 武器表 / 角色 / 职业 / 通用等级表 | ✅ |
+| 单位 art 列表（按武器种类、等级、耐久过滤，带缓存） | ✅ |
+| 单位行动菜单「戦技」命令 + art 列表 | ✅ |
+| 战前数值修正（atk/def/hit/avo/crit/dodge） | ✅ |
+| 效果（`eff_list`，复用 JList） | ✅ |
+| 魔法化（不改 `weapon_attributes`） | ✅ |
+| 双击规则（禁 / 按速度 / 强制） | ✅ |
+| 每击武器耐久消耗（`cost`） | ✅ |
+| 战后 debuff（耐久型，可选 AoE） | ✅ |
+| 特殊 art 钩子（战前 / 每击） | ✅ |
+| 射程修正（目标列表 + 战斗射程校验 + 行动范围预览） | ✅ |
+| 预览显示 art 名 / 消耗 ×N | ❌ 第二期 |
+| 目标选择里 `L` 切 art | ❌ 第二期 |
+| manim/banim art 演出、状态画面 | ❌ 第三期 |
+
+### 1.1 射程展示的口径
+
+art 的射程只在地图上的「可能攻击范围」里出现；具体的 `GetItemMaxRange()` 仍然是
+「武器基础射程 + 战斗单位当前 art」（地图单位没有当前 art，所以它读到的是基础射程）。
+
+| 展示 | 是否含 art 射程 | 实现 |
+|---|---|---|
+| 行动菜单「攻撃」hover | 否 | 普通攻击的射程，保持原版 |
+| 行动菜单「戦技」hover | 是（所有可用 art 的并集） | `GetUnitCombatArtReach()` |
+| art 列表每行 hover | 是（该 art） | `GetCombatArtReach()` |
+| 选完 art 进目标选择时的红范围 | 是（该 art） | `GetCombatArtReach()` 建的 mask 留在 `gMapRange` |
+| 按 A 选人后的「移动 + 攻击」预览 | 是（并集） | `BuildUnitCompleteAttackRangeExt()` |
+| 武器射程字符串 / 物品说明 | 否 | `GetItemMaxRange(item, NULL)`，武器自身属性 |
+| 敌方威胁范围 / AI | 否 | 敌人暂不会用 art；AI 仍按武器射程算 |
+
+`GetItemMaxRangeForArt(unit, item, cid)` 是给这些调用方用的显式版本：它基于
+「基础射程」加 cid 的加成，避免对已经带着 art 的战斗单位再算一遍而重复叠加。
+
+## 2. 数据模型
+
+`include/hacks/combat-art.h`：
+
+```c
+struct CombatArtInfo {
+	const u8 *icon;        /* 16x16 4bpp，NULL 时回落到武器种类图标 */
+	const u8 *eff_list;    /* 0 结尾的职业 id 列表，NULL = 无特效 */
+	const struct CombatArtEffect *effect;
+
+	u16 name, desc;
+
+	i8 range_bonus;
+	i8 atk, def, hit, avo, crit, dodge;
+	i8 param_a, param_b;   /* effect 钩子的参数，对齐 SKILL_EFF0/1 */
+
+	u8 cost;               /* 每击消耗的武器耐久，0 = 免费 */
+	u8 wtype;              /* ITEM_KIND_*，或 COMBART_WTYPE_ANY */
+	u8 double_attack;      /* COMBART_DOUBLE_* */
+	u8 magic_attack;
+
+	u8 debuff_type;        /* enum dura_status_type */
+	i8 debuff_val;         /* 0 = 无 debuff；负数 = 下降 */
+	u8 aoe_debuff;
+};
+```
+
+- 数据放 `gameinfo/combatart/`，走 `GAMEINFO_DATA` + `src/reloc/Reloc.S` 的 `gpCombatArt*` 单元格。
+- 获取来源三种：角色/职业/通用「等级表」（`gCombatArtRankPTable` / `JTable` / `DefaultTable`，按 `[武器种类][等级]` 稀疏填写）、武器表（iid → cid）。
+- 技能授予 art 暂未接入：FE6 每单位只有 8 个技能槽，把 art 塞进技能会挤占真实技能；后续要做的话是给列表再加一个 provider，不影响现有结构。
+
+## 3. 状态与生命周期
+
+| 状态 | 位置 | 谁清 |
+|---|---|---|
+| 待使用的 art | `gAction.combat_art`（原 0x17 空字节，结构体大小不变，随中断存档） | 实战入口消费后清；取消目标选择时清 |
+| 本次战斗的 art | `BattleUnit.combat_art`（追加在 0xFE 后，结构体仍是 0x100） | `InitBattleUnit()` |
+| 单位 art 列表 | `sCombatArtList`（EWRAM，单槽） | 签名不匹配时重建；签名含 pinfo/jinfo/level/id/items/wexp |
+
+没有 fe8u 的 `gCombatArtStatus`、`sSelectedComatArtIndex`，也没有 6 处手动 `ResetCombatArt*`。
+
+要点：`BattleUnit.combat_art` 必须在 `SetBattleUnitWeapon()` **之前**赋值，因为射程校验（`CanItemReachDistance`）和魔法判定（`IsMagicAttack`）都要读它。
+
+## 4. 战斗接入点
+
+| 位置 | 改动 |
+|---|---|
+| `BattleGenerate.c` | 实战从 `gAction` 取 art 并清；模拟只读（预览用同一份计算） |
+| `UnitHooks/BattleUnit.c` | `InitBattleUnit()` 清 art（包括 `unit == NULL` 的障碍物路径） |
+| `PreBattleCalc.c` | `PreBattleCalc_CombatArt()` 数值修正 + `IsCombatArtEffectiveAgainst()` 特效回退 |
+| `StrMag/strmag.c` | `IsMagicAttack()` 认 art 的 `magic_attack`，不动 `weapon_attributes` |
+| `BattleOrder.c` | `CheckCanTwiceAttackOrder()` 认 `double_attack` |
+| `BattleHit.c` | 每击按 `GetCombatArtWeaponCost()` 循环扣耐久 |
+| `BattleDamage.c` | 每击钩子 `CombatArt_OnHit()`（血契类 art） |
+| `WeaponRange/range-getter.c` | `GetItemMaxRange()` 加战斗单位的 art 射程；`GetItemMaxRangeForArt()` 是显式 cid 的版本 |
+| `WeaponRange/range-display.c` | `BuildUnitCompleteAttackRangeExt()` 让「移动+攻击」预览带上 art 并集射程 |
+| `action/post-action.c` | 战后 debuff `PostActionCombatArtDebuff()` |
+| `DuraStatus.c` | 修 `DURA_STATUS_DEF` 写错 sign 字段的老 bug（否则 DEF debuff 会改到 RES 的符号） |
+
+## 5. UI
+
+- 单位行动菜单新增「戦技」：条件 = 未行动、至少一个 art 在当前射程内有目标。
+  **不要**用 `UNIT_ATTR_BALLISTA` 当「正在用弩车」的判断：它是「可以操纵弩车」的职业能力
+  （弓手、狙击手都有），拿它过滤会把所有弓系的「戦技」全部隐藏。art 永远用背包武器
+  开普通战斗，不会走 `ITEMSLOT_BALLISTA` 分支。
+- art 列表：图标 + 名字 + 每击耐久；R 显示描述；光标切换时显示该 art 的射程并更新装备窗。
+  **图标调色板**：`Pal_Icons` 里有两套 16 色——pal0（`BGPAL_ICONS`）给物品/技能图标，
+  pal1（`BGPAL_ICONS + 1`）给武器种类图标。没有专用 `info->icon` 的 art 回落到武器种类图标，
+  必须用 pal1；有专用图标的用 pal0。统一走 `GetCombatArtIconPalette(cid)`，不要硬编码。
+- 选中 → 装备对应武器 → `gAction.item_slot = 0`、`gAction.combat_art = cid` → 用 art 射程建目标表 → `StartMapSelect(&MapSelectInfo_Attack)`。
+- 目标选择按 B：清 `gAction.combat_art`，重开 art 列表（对齐 gaiden magic 的 `GaidenBMagMenu_ReopenOnCancel`）。
+
+## 6. 验证
+
+- 构建：`bash -lc 'cd ~/FE6-rebuild && make all -j8'`。
+- 除法自查：`arm-none-eabi-nm fe6re.elf | grep '__aeabi_.*div'` 无输出。
+- 结构体大小：`gBattleUnitB` 与 `gBattleUnitA` 仍相差 `0x100`。
+- 未跑模拟器测试（按仓库约定需用户明确要求）。
+
+建议手测：
+
+1. 罗伊（剑 E）应出现「戦技」，选 Wrath（3 耐久）后目标选择/预览数值 +5 攻 +10 命中；
+2. Soulblade（Slim Sword 授予）应打 RES，且预览威力随之变化；
+3. CurvedShot 应能把弓的射程从 2 提到 3，并且目标列表里能选到距离 3 的敌人；
+4. SwiftStrikes 应强制双击（预览/实战回合数一致），武器耐久按每击 2 扣；
+5. ShatterSlash 命中后目标 DEF -3（回合开始递减）；
+6. 目标选择按 B 应回到 art 列表，且不残留 art。
+
+## 7. 后续期
+
+- **第二期**：`MapSelect` 内 `L` 切 art（重建目标表并按 uid 找回当前目标）；预览显示 art 名、`cost × N`、特效标记；帮助框显示 art 数值面板。
+- **第三期**：manim/banim 的 art 演出（复用 `RegisterActorEfxSkill` 通道或给 `BattleHit` 加 art 字段）；状态画面 art 页。
+- 已知缺口：预览的「特效」标记仍只看武器；`BATTLE_HIT_MAX = 20` 下强制双击 + 勇者要留意回合上限；AI 暂不会用 art。

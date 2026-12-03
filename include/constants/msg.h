@@ -3398,7 +3398,40 @@
 #define MSG_ITEM_MPWAVE 0x0D40
 #define MSG_ITEM_MPWAVE_DESC 0x0D41
 #define MSG_ITEM_MPWAVE_USE 0x0D42
+#define MSG_COMBATART_WrathStrike 0x0D43
+#define MSG_COMBATART_WrathStrike_DESC 0x0D44
+#define MSG_COMBATART_Grounder 0x0D45
+#define MSG_COMBATART_Grounder_DESC 0x0D46
+#define MSG_COMBATART_Soulblade 0x0D47
+#define MSG_COMBATART_Soulblade_DESC 0x0D48
+#define MSG_COMBATART_Assassinate 0x0D49
+#define MSG_COMBATART_Assassinate_DESC 0x0D4A
+#define MSG_COMBATART_TempestLance 0x0D4B
+#define MSG_COMBATART_TempestLance_DESC 0x0D4C
+#define MSG_COMBATART_Knightkneeler 0x0D4D
+#define MSG_COMBATART_Knightkneeler_DESC 0x0D4E
+#define MSG_COMBATART_SwiftStrikes 0x0D4F
+#define MSG_COMBATART_SwiftStrikes_DESC 0x0D50
+#define MSG_COMBATART_ShatterSlash 0x0D51
+#define MSG_COMBATART_ShatterSlash_DESC 0x0D52
+#define MSG_COMBATART_Vengeance 0x0D53
+#define MSG_COMBATART_Vengeance_DESC 0x0D54
+#define MSG_COMBATART_HelmSplitter 0x0D55
+#define MSG_COMBATART_HelmSplitter_DESC 0x0D56
+#define MSG_COMBATART_FocusedStrike 0x0D57
+#define MSG_COMBATART_FocusedStrike_DESC 0x0D58
+#define MSG_COMBATART_LightningAxe 0x0D59
+#define MSG_COMBATART_LightningAxe_DESC 0x0D5A
+#define MSG_COMBATART_CurvedShot 0x0D5B
+#define MSG_COMBATART_CurvedShot_DESC 0x0D5C
+#define MSG_COMBATART_Encloser 0x0D5D
+#define MSG_COMBATART_Encloser_DESC 0x0D5E
+#define MSG_COMBATART_Gamble 0x0D5F
+#define MSG_COMBATART_Gamble_DESC 0x0D60
+#define MSG_COMBATART_BloodTribute 0x0D61
+#define MSG_COMBATART_BloodTribute_DESC 0x0D62
+#define MSG_COMBATART_UM_DESC 0x0D63
 
-#define MSG_COUNT 0x0D43
+#define MSG_COUNT 0x0D64
 
 #endif /* MSG_H */

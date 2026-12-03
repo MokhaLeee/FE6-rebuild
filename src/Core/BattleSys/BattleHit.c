@@ -9,6 +9,9 @@
 
 #include "skill-sys.h"
 #include "klib.h"
+#include "combat-art.h"
+
+#include "constants/combat-arts.h"
 #include "constants/skills.h"
 
 static bool BattleRandRoll2Rn(u16 threshold, bool simulationResult)
@@ -273,7 +276,15 @@ static void BattleGenerateHitEffects(struct BattleUnit *attacker, struct BattleU
 	gBattleHitIt->damage = gBattleSt.damage;
 
 	if (!(gBattleHitIt->attributes & BATTLE_HIT_ATTR_MISS) || attacker->weapon_attributes & (ITEM_ATTR_MAGIC | ITEM_ATTR_UNCOUNTERABLE)) {
-		attacker->weapon = GetItemAfterUse(attacker->weapon);
+		/* An art may spend several uses per hit; the vanilla path spends one. */
+		int cost = GetCombatArtWeaponCost(attacker);
+
+		while (cost-- > 0) {
+			attacker->weapon = GetItemAfterUse(attacker->weapon);
+
+			if (!attacker->weapon)
+				break;
+		}
 
 		if (!attacker->weapon)
 			attacker->weapon_broke = TRUE;

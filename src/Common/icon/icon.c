@@ -3,10 +3,12 @@
 #include "hardware.h"
 #include "datamove.h"
 #include "unit.h"
+#include "item.h"
 #include "constants/icons.h"
 #include "constants/videoalloc_global.h"
 
 #include "skill-sys.h"
+#include "combat-art.h"
 
 #define MAX_SIMULTANEOUS_ICONS 32
 static EWRAM_DATA u16 IconReSts[MAX_SIMULTANEOUS_ICONS];
@@ -44,7 +46,44 @@ static const u8 *GetWTypeIcon(const u8 index)
 
 static const u8 *GetCombatArtIcon(const u8 cid)
 {
+	const struct CombatArtInfo *info;
+
+	if (!COMBART_VALID(cid))
+		return NULL;
+
+	info = GetCombatArtInfo(cid);
+
+	if (info->icon != NULL)
+		return info->icon;
+
+	/* No art icon yet: fall back to the weapon-kind icon, same tile format. */
+	if (info->wtype == COMBART_WTYPE_ANY)
+		return gpWTypeIcons[ITEM_KIND_SWORD];
+
+	if (info->wtype < ITEM_KIND_UNK8)
+		return gpWTypeIcons[info->wtype];
+
 	return NULL;
+}
+
+/*
+ * Palette bank the art icon has to be drawn with.
+ *
+ * The icon sheet carries two 16-colour palettes (see Pal_Icons): the main one
+ * covers the item/skill icons, the second one the weapon-kind icons.  An art
+ * that does not provide its own icon falls back to a weapon-kind icon and has
+ * to use the second bank, otherwise it renders in item-icon colours.
+ */
+int GetCombatArtIconPalette(const u8 cid)
+{
+	const struct CombatArtInfo *info;
+
+	if (!COMBART_VALID(cid))
+		return BGPAL_ICONS;
+
+	info = GetCombatArtInfo(cid);
+
+	return (info->icon != NULL) ? BGPAL_ICONS : BGPAL_ICONS + 1;
 }
 
 static const u8 *GetSkillIcon1(const u8 sid_lo)

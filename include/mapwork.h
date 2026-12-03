@@ -36,6 +36,7 @@ void MapMarkFloodEdges(void);
 void MapAddInRange(int x, int y, int range, int value);
 void MapIncInBoundedRange(short x, short y, short min_range, short max_range);
 void BuildUnitCompleteAttackRange(struct Unit * unit);
+void BuildUnitCompleteAttackRangeExt(struct Unit * unit, u32 extra_reach);
 void BuildUnitStandingRangeForReach(struct Unit * unit, int reach);
 void BuildUnitCompleteStaffRange(struct Unit * unit);
 i8 const * GetWorkingMovTable(void);

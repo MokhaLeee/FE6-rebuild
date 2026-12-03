@@ -9,6 +9,7 @@
 #include "skill-sys.h"
 #include "gaiden-magic.h"
 #include "weapon-range.h"
+#include "combat-art.h"
 #include "constants/skills.h"
 
 #define LOCAL_TRACE 0
@@ -23,7 +24,7 @@ int GetItemMinRange(int item, struct Unit *unit)
 	return ret;
 }
 
-int GetItemMaxRange(int item, struct Unit *unit)
+static int get_item_max_range_base(int item, struct Unit *unit)
 {
 	int ret = GetIInfo(ITEM_IID(item))->encoded_range & 0xF;
 
@@ -55,6 +56,32 @@ int GetItemMaxRange(int item, struct Unit *unit)
 	}
 
 	return ret;
+}
+
+int GetItemMaxRange(int item, struct Unit *unit)
+{
+	int ret = get_item_max_range_base(item, unit);
+
+	/*
+	 * A combat art extends the reach of the battle unit that carries it.
+	 * Map units never carry one (the art is chosen after the unit is picked),
+	 * so a map-side caller that wants the art reach asks through
+	 * GetItemMaxRangeForArt() / GetUnitCombatArtReach() instead.
+	 */
+	if (unit)
+		ret += GetUnitCombatArtRangeBonus(unit, item);
+
+	return ret;
+}
+
+int GetItemMaxRangeForArt(struct Unit *unit, int item, u8 cid)
+{
+	/*
+	 * Explicit-art variant: the caller names the art instead of relying on a
+	 * battle unit's state.  Going through the base range keeps a battle unit
+	 * that already carries an art from being counted twice.
+	 */
+	return get_item_max_range_base(item, unit) + GetCombatArtRangeBonus(cid, item);
 }
 
 void AddMap(int x, int y, u32 mask)

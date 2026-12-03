@@ -3,6 +3,9 @@
 #include "battle.h"
 #include "save_stats.h"
 #include "skill-sys.h"
+#include "combat-art.h"
+
+#include "constants/combat-arts.h"
 
 static void unit_to_battle_hook(struct BattleUnit * bu, struct Unit * unit)
 {
@@ -77,6 +80,12 @@ static void InitBattleUnitVanilla(struct BattleUnit *bu, struct Unit *unit)
 
 void InitBattleUnit(struct BattleUnit * bu, struct Unit * unit)
 {
+	/*
+	 * Clear the combat art before the null check: the obstacle battle unit is
+	 * initialized with no unit and must not inherit the previous battle's art.
+	 */
+	bu->combat_art = CID_NONE;
+
 	if (!unit)
 		return;
 

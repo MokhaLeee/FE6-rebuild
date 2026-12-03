@@ -94,3 +94,5 @@
 #include "misc/mss_helpbox.txt"
 
 #include "misc/item_mp.txt"
+
+#include "skills/CombatArt.txt"

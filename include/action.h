@@ -68,7 +68,7 @@ struct Action
     /* 13 */ u8 x_target, y_target;
     /* 15 */ u8 extra;
     /* 16 */ u8 suspend_point;
-    /* 17 */ u8 _pad_[1];
+    /* 17 */ u8 combat_art; // pending combat art (CID_NONE when none)
     /* 18 */ u16 skill_sid;
 };
 

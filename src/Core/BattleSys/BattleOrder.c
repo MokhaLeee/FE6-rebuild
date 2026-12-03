@@ -5,7 +5,9 @@
 #include "gaiden-magic.h"
 #include "str-mag.h"
 #include "skill-sys.h"
+#include "combat-art.h"
 
+#include "constants/combat-arts.h"
 #include "constants/skills.h"
 
 #define BATTLE_FOLLOWUP_SPEED_THRESHOLD 4
@@ -140,6 +142,24 @@ static bool CheckCanTwiceAttackOrder(struct BattleUnit *actor, struct BattleUnit
 
 	if (GetItemWeaponEffect(actor->weapon_before) == WEAPON_EFFECT_ECLIPSE)
 		return false;
+
+	/*
+	 * The art's own follow-up rule.  COMBART_DOUBLE_DISABLED is the zero value
+	 * on purpose: an art that says nothing does not grant a follow-up.
+	 */
+	if (COMBART_VALID(actor->combat_art)) {
+		switch (GetCombatArtInfo(actor->combat_art)->double_attack) {
+		case COMBART_DOUBLE_DISABLED:
+			return false;
+
+		case COMBART_DOUBLE_FORCE_ENABLED:
+			return true;
+
+		case COMBART_DOUBLE_ENABLED:
+		default:
+			break;
+		}
+	}
 
 	return (actor->battle_speed - target->battle_speed) >= BATTLE_FOLLOWUP_SPEED_THRESHOLD;
 }

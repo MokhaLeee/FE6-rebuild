@@ -7,6 +7,7 @@
 #include "str-mag.h"
 #include "skill-sys.h"
 #include "battle-damage.h"
+#include "combat-art.h"
 #include "constants/skills.h"
 
 /*
@@ -52,6 +53,10 @@ static void ComputeBattleUnitAttack(struct BattleUnit *attacker, struct BattleUn
 	attacker->battle_attack = + attacker->advantage_bonus_damage;
 
 	if (IsItemEffectiveAgainst(attacker->weapon, &defender->unit)) {
+		effective = true;
+		effective_amplifier = 300;
+	} else if (IsCombatArtEffectiveAgainst(attacker, defender)) {
+		/* The art's own effectiveness list is the fallback, like fe8u. */
 		effective = true;
 		effective_amplifier = 300;
 	}
@@ -159,6 +164,9 @@ void ComputeBattleUnitStats(struct BattleUnit *attacker, struct BattleUnit *defe
 	ComputeBattleUnitCritRate(attacker);
 	ComputeBattleUnitDodgeRate(attacker);
 	ComputeBattleUnitSilencerRate(attacker);
+
+	/* Combat art stat corrections, before base damage and the skill loops. */
+	PreBattleCalc_CombatArt(attacker, defender);
 
 	/*
 	 * Base damage is initialized once for both directions, and must happen

@@ -5,6 +5,7 @@
 #include "menuinfo.h"
 #include "mapmenu.h"
 #include "gaiden-magic-menu.h"
+#include "combat-art-menu.h"
 
 #include "skill-sys.h"
 
@@ -25,6 +26,15 @@ static const struct MenuEntInfo MenuEntInfo_UnitAction[] = {
 		.on_select = UnitActionMenu_Attack_Select,
 		.on_switch_in = UnitActionMenu_Attack_SwitchIn,
 		.on_switch_out = UnitActionMenu_Attack_SwitchOut,
+	},
+
+	{
+		.label = TEXT("　戦技", " Art"),
+		.msg_help = MSG_COMBATART_UM_DESC,
+		.available = UnitActionMenu_CombatArt_Available,
+		.on_select = UnitActionMenu_CombatArt_Select,
+		.on_switch_in = UnitActionMenu_CombatArt_SwitchIn,
+		.on_switch_out = UnitActionMenu_CombatArt_SwitchOut,
 	},
 
 	{

@@ -8,7 +8,9 @@
 #include "save_stats.h"
 
 #include "skill-sys.h"
+#include "combat-art.h"
 
+#include "constants/combat-arts.h"
 #include "constants/terrains.h"
 
 /*
@@ -45,6 +47,35 @@ static void BattleGenerate(struct Unit *instigator, struct Unit *target)
 	BattleUnwind();
 }
 
+/*
+ * Combat art of the action's initiator, or CID_NONE.
+ *
+ * The art rides in gAction, so it survives a suspend and cannot leak into an
+ * unrelated battle: both the initiator id and the art itself are checked, and
+ * only the real battle consumes it.  The forecast runs as a simulation and
+ * must keep reading it.
+ */
+static int battle_actor_art(struct Unit *instigator)
+{
+	if (!COMBART_VALID(gAction.combat_art))
+		return CID_NONE;
+
+	if (gAction.instigator != (u8)instigator->id)
+		return CID_NONE;
+
+	return gAction.combat_art;
+}
+
+static int battle_take_actor_art(struct Unit *instigator)
+{
+	int cid = battle_actor_art(instigator);
+
+	if (cid != CID_NONE)
+		gAction.combat_art = CID_NONE;
+
+	return cid;
+}
+
 static void BattleGenerateSimulationInternal(struct Unit *instigator, struct Unit *target, int x, int y, int item_slot)
 {
 	InitBattleUnit(&gBattleUnitA, instigator);
@@ -55,6 +86,9 @@ static void BattleGenerateSimulationInternal(struct Unit *instigator, struct Uni
 	 * before SetBattleUnitWeapon(), which may query skills.
 	 */
 	SetupBattleSkillList();
+
+	/* Must be set before SetBattleUnitWeapon(): range and magic read it. */
+	gBattleUnitA.combat_art = battle_actor_art(instigator);
 
 	gBattleUnitA.unit.x = x;
 	gBattleUnitA.unit.y = y;
@@ -111,6 +145,9 @@ static void BattleGenerateRealInternal(struct Unit *instigator, struct Unit *tar
 	 * before SetBattleUnitWeapon(), which may query skills.
 	 */
 	SetupBattleSkillList();
+
+	/* Consumed: a left-behind art would be picked up by an unrelated battle. */
+	gBattleUnitA.combat_art = battle_take_actor_art(instigator);
 
 	gBattleSt.range = RECT_DISTANCE(
 		gBattleUnitA.unit.x, gBattleUnitA.unit.y,

@@ -85,3 +85,18 @@ gpGaidenWeaponCostList: .word gGaidenWeaponCostList
 
 .global gpBattleBGDataTable
 gpBattleBGDataTable: .word gBattleBGDataTable
+
+.global gpCombatArtInfo
+gpCombatArtInfo: .word gCombatArtInfo
+
+.global gpCombatArtWeaponTable
+gpCombatArtWeaponTable: .word gCombatArtWeaponTable
+
+.global gpCombatArtRankPTable
+gpCombatArtRankPTable: .word gCombatArtRankPTable
+
+.global gpCombatArtRankJTable
+gpCombatArtRankJTable: .word gCombatArtRankJTable
+
+.global gpCombatArtRankDefaultTable
+gpCombatArtRankDefaultTable: .word gCombatArtRankDefaultTable

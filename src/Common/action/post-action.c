@@ -3,6 +3,7 @@
 #include "klib.h"
 
 #include "skill-effects.h"
+#include "combat-art.h"
 
 static bool PostActionPadFunc(ProcPtr proc)
 {
@@ -20,6 +21,7 @@ static const HookProcFunc_t gPostActionFuncs[] = {
 	PostActionSkill_HealAfterActionTarget,
 	PostActionSkill_Mp,
 	PostActionSkill_MpTarget,
+	PostActionCombatArtDebuff,
 	PostActionPadFunc,
 
 	/* end */

@@ -128,6 +128,13 @@ struct BattleUnit {
 	/* FC */ struct BattleUnitResult result;
 
 	/* FE */ u8 previous_mp;	/* MP pool before the battle, for the banim bar */
+
+	/*
+	 * Combat art in force for this battle unit, one byte so the struct keeps
+	 * its 0x100 size.  Set before SetBattleUnitWeapon() (range and magic
+	 * depend on it) and cleared by InitBattleUnit().
+	 */
+	/* FF */ u8 combat_art;
 };
 
 void BattleApplyGameStateUpdates(void);
