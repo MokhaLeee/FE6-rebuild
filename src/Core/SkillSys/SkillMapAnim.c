@@ -17,12 +17,23 @@
 #include "skill-sys.h"
 #include "klib.h"
 
+#if defined(CONFIG_USE_DEBUG) && CONFIG_DEBUG_EFXSKILL
+#include "constants/skills.h"
+#endif
+
 enum mapanimskillfx_idx {
 	MAPANIMFX_CHR_L = 0x19C,
 	MAPANIMFX_CHR_R = 0x19E,
 
 	MAPANIMFX_PAL = 4,
 };
+
+/*
+ * fe8u plays SE 0x3D1 (btl_skill1) when a skill activates.  FE6's sound table
+ * stops at 0x26C, with the battle map light effects right at its end, so the
+ * nearest FE6 sound stands in for it.
+ */
+#define MAPANIM_SKILL_SONG SONG_269
 
 struct ProcMapAnimSkillfx {
 	PROC_HEADER;
@@ -98,11 +109,28 @@ static const struct ProcScr ProcScr_MapAnimSkillfx[] = {
 
 /**
  * skill mapanim handler
+ *
+ * Runs once per battle round, between the manim having prepared the hit and the
+ * round script playing: the skill icons pop next to the info window and a light
+ * streak flashes over the unit each icon belongs to.
+ *
+ * The ids ride in gBattleHits[round] (see EfxSkkill.c), so a skill opts in by
+ * calling RegisterActorEfxSkill() / RegisterTargetEfxSkill() while its hit is
+ * being rolled.  No id registered means no icon and no delay.
  */
 static const struct ProcScr ProcScr_SkillMapAnimDeamon[] = {
 	PROC_SLEEP(20),
 	PROC_END
 };
+
+/*
+ * Manim_NextHit() advances gManimSt.hit_it before the round plays, so the hit
+ * being animated is the one right before the iterator.
+ */
+static int ManimSkillfx_GetRound(void)
+{
+	return GetBattleHitRound(gManimSt.hit_it) - 1;
+}
 
 bool MapAnimRoundAnim_DisplaySkillIcon(ProcPtr parent)
 {
@@ -115,9 +143,18 @@ bool MapAnimRoundAnim_DisplaySkillIcon(ProcPtr parent)
 	if (!info)
 		return false;
 
-	round = GetBattleHitRound(gManimSt.hit_it);
+	round = ManimSkillfx_GetRound();
+	if (round < 0)
+		return false;
+
 	sid_atk = GetActorEfxSkill(round);
 	sid_def = GetTargetEfxSkill(round);
+
+#if defined(CONFIG_USE_DEBUG) && CONFIG_DEBUG_EFXSKILL
+	/* Eyeball the icons without a skill that registers an efx. */
+	sid_atk = SID_PowBonus;
+	sid_def = SID_MagBonus;
+#endif
 
 	actor_icon = 0;
 	if (SKILL_IS_VALID(sid_atk))
@@ -182,12 +219,18 @@ bool MapAnimRoundAnim_DisplaySkillIcon(ProcPtr parent)
 	}
 
 	if (actor_icon != 0)
-		PlaySeSpacial(0x3D1, SCREEN_TILE_IX(gManimSt.actor[gManimSt.attacker_actor].unit->x));
+		PlaySeSpacial(MAPANIM_SKILL_SONG, SCREEN_TILE_IX(gManimSt.actor[gManimSt.attacker_actor].unit->x));
 	else
-		PlaySeSpacial(0x3D1, SCREEN_TILE_IX(gManimSt.actor[gManimSt.defender_actor].unit->x));
+		PlaySeSpacial(MAPANIM_SKILL_SONG, SCREEN_TILE_IX(gManimSt.actor[gManimSt.defender_actor].unit->x));
 
 	SpawnProcLocking(ProcScr_SkillMapAnimDeamon, parent);
 	return true;
+}
+
+/* PROC_CALL form for the manim round script: only the side effect matters. */
+void StartManimRoundSkillAnim(ProcPtr proc)
+{
+	MapAnimRoundAnim_DisplaySkillIcon(proc);
 }
 
 /**
@@ -220,7 +263,7 @@ static void SkillMapAnimMini_Init(struct ProcSkillMapAnimMini *proc)
 		SCREEN_TILE_Y(proc->y) * 8 + 16,
 		TILEREF(OBCHR_MANIM_HITFX, 0), 0, 2);
 
-	PlaySeSpacial(0x3D1, SCREEN_TILE_IX(proc->x));
+	PlaySeSpacial(MAPANIM_SKILL_SONG, SCREEN_TILE_IX(proc->x));
 
 	/* Icon */
 	PutIconObjImg(SKILL_ICON(proc->sid), MAPANIMFX_CHR_L);

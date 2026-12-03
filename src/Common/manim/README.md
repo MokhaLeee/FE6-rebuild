@@ -14,6 +14,12 @@
 | `masseffect.c` | 地图上的状态回复/毒伤特效（`StartStatusHealEffect()`、`ApplyHazardHealing()`） |
 | `HealAnim.c` | 地图治疗动画（加血 + 光辉 + hp 槽），本文重点 |
 
+`manim.c` 的 `ProcScr_BattleManim` 每回合还挂了一步
+`StartManimRoundSkillAnim()`（技能图标 + 光带，阻塞 20 帧）。实现不在本目录，
+在 `src/Core/SkillSys/SkillMapAnim.c`；为什么挂在
+`Manim_NextHit()` 之后、回合号为什么是 `hit_it - 1`、音效怎么换成 FE6 表内
+的值，见 `docs/mapanim-skill.md`。
+
 `HealAnim.c` 刻意不读不写 `gManimSt`、`gBattleUnitA`、`gBattleHits`，
 所以技能行动和战后 hook 都能用。
 

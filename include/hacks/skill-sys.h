@@ -81,6 +81,8 @@ void NewEfxSkill(struct Anim *anim, int sid);
 bool EfxSkillExists(void);
 
 bool MapAnimRoundAnim_DisplaySkillIcon(ProcPtr parent);
+/* Same act as a PROC_CALL step for the battle manim round script. */
+void StartManimRoundSkillAnim(ProcPtr proc);
 void NewMuSkillAnim(
 		struct Unit *unit,
 		u16 sid,

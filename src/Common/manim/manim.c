@@ -31,6 +31,8 @@
 #include "banim.h"
 #include "spellassoc.h"
 
+#include "skill-sys.h"
+
 #include "constants/iids.h"
 #include "constants/pids.h"
 #include "constants/jids.h"
@@ -148,6 +150,7 @@ struct ProcScr CONST_DATA ProcScr_BattleManim[] =
     PROC_SLEEP(15),
 PROC_LABEL(0),
     PROC_REPEAT(Manim_NextHit),
+    PROC_CALL(StartManimRoundSkillAnim),
     PROC_CALL(Manim_HitAnim),
     PROC_SLEEP(1),
     PROC_CALL(Manim_HitPoisonAnim),

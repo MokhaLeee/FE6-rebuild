@@ -12,7 +12,7 @@
 | `SkillList.c` | 技能列表缓存与快照（本文重点） |
 | `SkillTester.c` | 列表遍历式判定 `JudgeSkillViaList()` |
 | `SkillTester.iwram.c` | 快速判定 `JudgeSkillFast()`、战斗位图判定 `JudgeSkillInBattle()` |
-| `SkillMapAnim.c` | 地图动画里的技能图标与小人动画 |
+| `SkillMapAnim.c` | 地图动画里的技能图标与小人动画（战斗回合 + 地图技能发动） |
 | `EfxSkkill.c` | 逐回合登记技能特效（`RegisterActorEfxSkill()` 等） |
 | `SkillMenu.c` | 单位行动菜单的「特技」入口与技能子菜单分派 |
 | `SkillMenuData.c` | 按 sid 索引的技能菜单项表（kdata） |
@@ -20,6 +20,14 @@
 | `SkillActionData.c` | 按 sid 索引的技能行动函数表（kdata） |
 
 对外 API 见 `include/hacks/skill-sys.h`。
+
+`SkillMapAnim.c` 有两半，别混：
+
+- **战斗回合的图标**：`StartManimRoundSkillAnim()` 由 `ProcScr_BattleManim`
+  每回合调用一次（在 `Manim_NextHit()` 之后、回合脚本之前），ids 从
+  `gBattleHits[round]` 取；时序与回合号的推导见 `docs/mapanim-skill.md`。
+- **地图上的技能发动**：`NewMuSkillAnim()` / `NewSkillMapAnimMini()`，
+  由菜单技能、战后 hook 之类的地图行动使用。
 
 ## 2. 数据结构
 
