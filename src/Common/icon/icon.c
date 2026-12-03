@@ -69,10 +69,15 @@ static const u8 *GetCombatArtIcon(const u8 cid)
 /*
  * Palette bank the art icon has to be drawn with.
  *
- * The icon sheet carries two 16-colour palettes (see Pal_Icons): the main one
- * covers the item/skill icons, the second one the weapon-kind icons.  An art
- * that does not provide its own icon falls back to a weapon-kind icon and has
- * to use the second bank, otherwise it renders in item-icon colours.
+ * Pal_Icons carries two 16-colour palettes: the main one (BGPAL_ICONS) for
+ * item/skill icons and a second one for the weapon-kind icons.  The second one
+ * must NOT be used here even though the fallback icon comes from that sheet:
+ * the range preview animates palette BGPAL_ICONS + 1 every frame (it is
+ * BGPAL_LIMITVIEW + 1), so an icon drawn there blinks along with the red range
+ * squares.  The equip-info window already loads that same weapon-kind palette
+ * into BGPAL_EQUIP_INFO_ICON for its own weapon icon, and that bank is static,
+ * so the fallback uses it; a dedicated art icon is authored against the main
+ * icon palette like every other icon.
  */
 int GetCombatArtIconPalette(const u8 cid)
 {
@@ -83,7 +88,7 @@ int GetCombatArtIconPalette(const u8 cid)
 
 	info = GetCombatArtInfo(cid);
 
-	return (info->icon != NULL) ? BGPAL_ICONS : BGPAL_ICONS + 1;
+	return (info->icon != NULL) ? BGPAL_ICONS : BGPAL_EQUIP_INFO_ICON;
 }
 
 static const u8 *GetSkillIcon1(const u8 sid_lo)

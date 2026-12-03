@@ -117,8 +117,10 @@ struct CombatArtInfo {
   开普通战斗，不会走 `ITEMSLOT_BALLISTA` 分支。
 - art 列表：图标 + 名字 + 每击耐久；R 显示描述；光标切换时显示该 art 的射程并更新装备窗。
   **图标调色板**：`Pal_Icons` 里有两套 16 色——pal0（`BGPAL_ICONS`）给物品/技能图标，
-  pal1（`BGPAL_ICONS + 1`）给武器种类图标。没有专用 `info->icon` 的 art 回落到武器种类图标，
-  必须用 pal1；有专用图标的用 pal0。统一走 `GetCombatArtIconPalette(cid)`，不要硬编码。
+  pal1 给武器种类图标。但 pal1 对应的 BG 调色板是 `BGPAL_LIMITVIEW + 1`，**范围预览每帧都在
+  动画它**（攻击范围红块闪动），图标放这里会跟着闪。所以没有专用 `info->icon` 的 art 回落
+  图标用 `BGPAL_EQUIP_INFO_ICON`（装备窗已经把同一套武器种类调色板装进这个 bank，静态），
+  有专用 `info->icon` 的用 `BGPAL_ICONS`。统一走 `GetCombatArtIconPalette(cid)`，不要硬编码。
 - 选中 → 装备对应武器 → `gAction.item_slot = 0`、`gAction.combat_art = cid` → 用 art 射程建目标表 → `StartMapSelect(&MapSelectInfo_Attack)`。
 - 目标选择按 B：清 `gAction.combat_art`，重开 art 列表（对齐 gaiden magic 的 `GaidenBMagMenu_ReopenOnCancel`）。
 
