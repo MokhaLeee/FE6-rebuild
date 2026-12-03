@@ -21,9 +21,10 @@
    `PutBanimBgPAL()` 把压缩背景调色板解压到 `PAL_BG(BGPAL_EFX_BG)`，
    `gPal_Banim[0xA0]` 一次备份/恢复 10 组。
 
-3. **OBJ 6 已给 MP 条，OBJ 8 / 10 空闲**。OBJ 6 原是右侧仪表读数，左右
-   两侧并成一套灰色 palette 后合并进 OBJ 5（`OBPAL_EFX_GAUGE_NUM`）；
-   `OBPAL_EFX_MPBAR` 现在占用它，让 HP 条的闪白 / 渐变碰不到 MP 条。
+3. **OBJ 6 / 8 / 10 空闲**。OBJ 6 原是右侧仪表读数，左右两侧并成一套
+   灰色 palette 后合并进 OBJ 5（`OBPAL_EFX_GAUGE_NUM`）；它后来一度给 MP 条
+   单独占用，现在 MP 条改为复用 HP 条填充 bank（`OBPAL_EFX_HPBAR_FILL_L/R`），
+   OBJ 6 又空了出来。
    OBJ 8 / 10（`OBPAL_EFX_SPARE_L/R`）原本是三角攻击同伴调色板，banim 侧
    三角攻击裁剪后无资产引用（OAM 资产里没有 palette 8/10）。剩下的唯一
    写入者是 `banim_dragonfx_fae.c` 的 `EkrFae_StartTransfer()`：神龙变身
@@ -44,10 +45,9 @@
    透明色）会碰它的 color 0。用之前要确认 HP 条框架的 TSA 没有引用
    palette 0。
 
-6. **给战斗里加新的条/图标时**：OBJ 8 / 10 现在可自由使用（顺手删掉
-   `EkrFae_StartTransfer()` 里那两行更干净）；OBJ 6 已被 MP 条
-   （`OBPAL_EFX_MPBAR`）占用；其它槽位已满，抢 15 会和飘字、技能框冲突。
-   走 BG 图层是零 OBJ 压力的方案。
+6. **给战斗里加新的条/图标时**：OBJ 6 / 8 / 10 现在可自由使用（8 / 10 顺手
+   删掉 `EkrFae_StartTransfer()` 里那两行更干净）；其它槽位已满，抢 15 会和
+   飘字、技能框冲突。走 BG 图层是零 OBJ 压力的方案。
 
 ---
 
@@ -133,7 +133,7 @@ BG 区结束、OBJ 区开始。
 | 3 | `OBPAL_EFX_FACE` | 战斗事件里说话的立绘（同一组，别名） | `event.c` 的 `gFightEventFaceConfig[]` | 战斗事件 |
 | 4 | `OBPAL_EFX_TERRAIN_R` | 地形 fx 的 OAM 版（右）：升级右地形 | `banim_ekrlvup.c` 的 `desc->pal_r` | 升级 |
 | 5 | `OBPAL_EFX_GAUGE_NUM` | **左右共用**的仪表读数：HP 数字、HIT / DMG / CRT 三行、两侧小框；**另外 WTA 箭头也读这一组**（索引 12 / 14 / 15） | `NewEkrGauge()` 写一次 `Pal_EkrGaugeChar`（不再 `+ 阵营`） | 每场战斗 |
-| 6 | `OBPAL_EFX_MPBAR` | **左右共用**的 MP 条填充；独立 bank，免得 HP 条的闪白/渐变改到它 | `NewEkrGauge()` 写一份固定蓝→青 ramp（`sEkrGaugeMpPal`） | 每场战斗 |
+| 6 | （无名字） | **空闲**：曾是右侧仪表读数，后短暂给 MP 条做专用 bank | 无（MP 条改用 11 / 12，见 §6） | — |
 | 7 | `OBPAL_EFX_UNIT_L` | 左侧单位本体 | `AutoLeftOam.c` 写 `gBanimPaletteLeft + PAL_OFFSET(阵营)`；`banim_ekrmain.c` 用它设 `gAnims` 的 palette | 每场战斗 |
 | 8 | `OBPAL_EFX_SPARE_L` | **空闲**（原左侧三角攻击同伴调色板） | 仅 `banim_dragonfx_fae.c` 的神龙变身写一份没人读的副本 | — |
 | 9 | `OBPAL_EFX_UNIT_R` | 右侧单位本体 | `AutoLeftOam.c` 写 `gBanimPaletteRight + PAL_OFFSET(阵营)`；`banim_ekrmain.c` 同上 | 每场战斗 |
@@ -182,7 +182,8 @@ banim 侧调用时 `pal = OBPAL_EFX_LVUP`（1），所以 **OBJ 1 和 OBJ 2 在�
 是左侧单位本体的调色板（`AutoLeftOam.c` 写
 `gBanimPaletteLeft + PAL_OFFSET(阵营)`，`banim_ekrmain.c` 用它设 `gAnims`
 的 palette）。两个 7 只是数值相同，名字已经分开。OBJ 6 曾是右侧仪表
-读数，5/6 合并后一度空闲，现在归 MP 条（`OBPAL_EFX_MPBAR`），见 §3。
+读数，5/6 合并后一度空闲；MP 条曾经占用它，现在 MP 条复用 HP 条填充 bank
+（11 / 12），OBJ 6 再次空闲，见 §3 与 §6。
 
 `NewEkrTerrainfx()` 的 `desc->pal_l` / `desc->pal_r` 存的是**槽号**，落在
 哪个区由 `desc->bg_index` 决定：`bg_index >= 0` 时按 BG 处理
@@ -286,6 +287,7 @@ banim 侧调用时 `pal = OBPAL_EFX_LVUP`（1），所以 **OBJ 1 和 OBJ 2 在�
 | OBJ 2 | 魔法前景 / 升级数字 `+1` / 弹窗图标 | 不同阶段 | 攻击（含转职、人龙变身）vs 升级 vs 弹窗，各自先写后画 |
 | OBJ 3 | 地形 fx（OAM 版）/ 战斗事件立绘 | 不同阶段 | 升级、震屏 vs 战斗事件对话 |
 | OBJ 5 | 仪表数字、三行读数、两侧小框、WTA 箭头 | 左右共用同一组 | 两侧不再分阵营色（有意的灰色），与条填充（11/12）是两套颜料 |
+| OBJ 11 / 12 | HP 条填充 + MP 条填充 | **同一 bank** | MP 条复用 HP 条的填充 bank，所以 HP 条的闪白（`EfxFlashHpBar_Loop`）与回血/掉血变色（`EfxHpBarColorChange_Loop`）会同时改到 MP 条；这是有意的，不是串色 |
 | OBJ 3 / 4 | 升级地形 fx / 震屏地形 fx | 不同阶段 | 升级 vs 攻击 |
 | BG 1 | 魔法背景 / 升级框 | 不同阶段 | 攻击 vs 战后升级 |
 | BG 4/5 | 地形 / 升级地形 fx / Idunn 黑化 | 不同阶段或可恢复 | Idunn 效果结束时写回；升级时按 `buf->pal_l/pal_r` 重新写 |
@@ -298,21 +300,25 @@ banim 侧调用时 `pal = OBPAL_EFX_LVUP`（1），所以 **OBJ 1 和 OBJ 2 在�
 > HP 条改成单行后，`gEkrGaugeBuf` 从 0x800 缩到 0x400，
 > `OBJ_VRAM0 + 0x3400` 起的空闲区先被三位 HP 数字拿走 0x3400..0x3500。
 
-1. **已用 OBJ 6 + 0x3500..0x3780 实现绘制层**：
+1. **已用 0x3500..0x3780 实现绘制层，调色板复用 HP 条填充 bank**：
    - HP 条在 `y+0x8E`、MP 条在 `y+0x95`，即原版 over / main 两条的上下位置，
      内容行间隔 1px；
    - 条宽 `min(40, max_mp)`，一格 = 1 MP；
    - 图块直接复用 `Img_EkrGaugeHpBar` 的 BLUE / EMPTY / END tile；
    - 每侧 10 tile（0x140 B），左右各一块，DMA 到 `0x3500`；
-   - 调色板 `OBPAL_EFX_MPBAR`（OBJ 6）是固定蓝→青 ramp，左右共用。
+   - 调色板直接用 `OBPAL_EFX_HPBAR_FILL_L/R`（OBJ 11 / 12）：BLUE tile
+     用的索引 11 / 12 本来就在这个 bank 里，不再需要自己的一份 ramp；
+   - 代价是 MP 条会跟着 HP 条的闪白与回血/掉血变色一起变色（见 §5），
+     调试时别把它当串色；
+   - OBJ 6 因此重新空闲。
 
 2. **还没接战斗数据**：`gEkrGaugeMp` 现在只在 `_SetupBanim()` 里取一次
    `bu->unit.mp`（战斗结束值），条是静止的。逐击扣 MP 需要
    `gBattleHits` 记录每轮 MP delta、`gEfxMpLut`，以及在 C07 里驱动，
    见 `docs/banim-hpbar.md` §6。
 
-3. **后续如果还要加条/图标**：OBJ 8 / 10（`OBPAL_EFX_SPARE_L/R`）仍空闲，
-   用它们时顺手删掉 `EkrFae_StartTransfer()` 里那两行没人读的副本。
+3. **后续如果还要加条/图标**：OBJ 6 与 OBJ 8 / 10（`OBPAL_EFX_SPARE_L/R`）
+   空闲，用 8 / 10 时顺手删掉 `EkrFae_StartTransfer()` 里那两行没人读的副本。
    不要抢 OBJ 15：它与 HP cost 飘字、技能框文字共享，硬抢会让文字串色。
    BG 图层仍是零 OBJ 压力的备选（BG 0 基本空闲，复用 2/3 文字色）。
 

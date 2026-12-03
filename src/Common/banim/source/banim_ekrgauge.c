@@ -113,18 +113,14 @@ enum {
 #define EKRGAUGE_MP_FILL_VRAM 0x3500
 
 /*
- * MP bar palette (OBPAL_EFX_MPBAR).  The BLUE / EMPTY / END tiles of
- * Img_EkrGaugeHpBar only paint indices 1 / 3 / 4 / 6 / 11 / 12; 11 and 12
- * carry the fill colour, so the bar reads as the manim MP gauge: a blue
- * front with a cyan shine.  The HP bar flash and colour change own the
- * HPBAR_FILL banks, and an MP bar in its own bank stays clear of them.
+ * The MP bar has no palette of its own: it paints with the HP bar fill bank
+ * (OBPAL_EFX_HPBAR_FILL_L/R).  The BLUE / EMPTY / END tiles of
+ * Img_EkrGaugeHpBar only paint indices 1 / 3 / 4 / 6 / 11 / 12, and that bank
+ * already carries all of them -- 11 / 12 are the blue pair the HP bar keeps
+ * in reserve, 1 / 3 / 4 / 6 its highlight, socket and frame greys.  Sharing
+ * the bank means the HP bar flash and the heal / damage colour change repaint
+ * the MP bar too.
  */
-static const u16 sEkrGaugeMpPal[16] = {
-	0x5355, 0x77BD, 0x0000, 0x3DEF,
-	0x18C6, 0x0000, 0x2529, 0x0000,
-	0x0000, 0x0000, 0x0000, 0x7E40,
-	0x7FE0, 0x0000, 0x0000, 0x7FFF,
-};
 
 /* Tile of Img_EkrGaugeHpBar that paints one tier. */
 static const u8 ekrgauge_hp_tiles[4] = {
@@ -329,10 +325,6 @@ void NewEkrGauge(void)
     CpuCopy16(Pal_EkrGaugeHpBar1 + PAL_OFFSET(gBanimFactionPal[POS_L]), gPal + OBPAL_OFFSET(OBPAL_EFX_HPBAR_FILL_L), 0x10 * sizeof(u16));
     CpuCopy16(Pal_EkrGaugeHpBar1 + PAL_OFFSET(gBanimFactionPal[POS_R]), gPal + OBPAL_OFFSET(OBPAL_EFX_HPBAR_FILL_R), 0x10 * sizeof(u16));
 
-    /* The MP bar keeps its own bank: the HP bar flash / colour change own the
-     * two HPBAR_FILL banks and must not repaint the MP bar. */
-    CpuCopy16(sEkrGaugeMpPal, gPal + OBPAL_OFFSET(OBPAL_EFX_MPBAR), 0x10 * sizeof(u16));
-
     gEkrGaugeHpBak[0] = -1;
     gEkrGaugeHpBak[1] = -1;
 
@@ -489,9 +481,10 @@ enum {
 /*
  * OAM2 bases for the gauge pieces: character number plus palette bank.
  * All of the readout pieces (HP digits, the three HIT / DMG / CRT rows and the
- * two side boxes) share OBPAL_EFX_GAUGE_NUM; the bar itself is drawn with
- * OBPAL_EFX_HPBAR_FILL_L/R by EkrGauge_PutHpBar().  Do not mix the two up:
- * the bar is not painted with the number palette and vice versa.
+ * two side boxes) share OBPAL_EFX_GAUGE_NUM; both bars (HP and MP) are drawn
+ * with OBPAL_EFX_HPBAR_FILL_L/R by EkrGauge_PutHpBar() / EkrGauge_PutMpBar().
+ * Do not mix the two up: neither bar is painted with the number palette, and
+ * the readout never uses the fill bank.
  */
 /* The HP number is four tiles wide: hundreds, tens, ones, blank tail. */
 #define EKRGAUGE_HIT_OAM2_L (OAM2_CHR(EKRGAUGE_HPNUM_VRAM_L / 0x20) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM))
@@ -562,9 +555,9 @@ static void EkrGauge_PutHpBar(struct ProcEkrGauge *proc, struct Anim *sprite,
 }
 
 /*
- * Draw one MP bar.  Same sprite shape as the HP bar, on the lower row of the
- * pair (y + 0x95); the cell data is rebuilt by EkrGauge_BuildMpFillTiles()
- * when MP changes.
+ * Draw one MP bar.  Same sprite shape and same palette bank as the HP bar
+ * (OBPAL_EFX_HPBAR_FILL_L/R), on the lower row of the pair (y + 0x95); the
+ * cell data is rebuilt by EkrGauge_BuildMpFillTiles() when MP changes.
  */
 static void EkrGauge_PutMpBar(struct ProcEkrGauge *proc, struct Anim *sprite,
 			      int x, int y, bool hidden, u16 oam2_base)
@@ -838,11 +831,11 @@ void EkrGauge_Loop(struct ProcEkrGauge *proc)
 	 */
 	if (max_mp_l > 0)
 		EkrGauge_PutMpBar(proc, &sprite, x + 0x1D, y, proc->hide_left != 0,
-				  OAM2_PAL(OBPAL_EFX_MPBAR) | EKRGAUGE_MP_CHR_L);
+				  OAM2_PAL(OBPAL_EFX_HPBAR_FILL_L) | EKRGAUGE_MP_CHR_L);
 
 	if (max_mp_r > 0)
 		EkrGauge_PutMpBar(proc, &sprite, x + 0x95, y, proc->hide_right != 0,
-				  OAM2_PAL(OBPAL_EFX_MPBAR) | EKRGAUGE_MP_CHR_R);
+				  OAM2_PAL(OBPAL_EFX_HPBAR_FILL_R) | EKRGAUGE_MP_CHR_R);
 
 	if (proc->hide_left == 0)
 		EkrGauge_PutFrame(proc, &sprite, x, y, TRUE);

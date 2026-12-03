@@ -87,12 +87,9 @@ enum video_banim {
                                  * dropped on purpose, so L and R no longer
                                  * need separate banks. */
 
-    OBPAL_EFX_MPBAR = 6,        /* MP bar fill.  It used to be the right hand
-                                 * gauge readout, merged into
-                                 * OBPAL_EFX_GAUGE_NUM; the MP bar takes it over
-                                 * because a dedicated bank keeps the HP bar
-                                 * flash / colour change off the MP bar.
-                                 * Both sides read this one bank. */
+    /* OBJ 6 is unused: it was the right hand gauge readout (merged into
+     * OBPAL_EFX_GAUGE_NUM), then the MP bar's own bank.  The MP bar now paints
+     * with OBPAL_EFX_HPBAR_FILL_L/R, so nothing writes this bank. */
 
     OBPAL_EFX_UNIT_L = 7,       /* left unit body */
     OBPAL_EFX_SPARE_L = 8,      /* free: no asset reads it, see SPARE_R */
