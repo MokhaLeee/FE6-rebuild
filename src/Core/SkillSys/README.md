@@ -25,7 +25,9 @@
 
 - **战斗回合的图标**：`StartManimRoundSkillAnim()` 由 `ProcScr_BattleManim`
   每回合调用一次（在 `Manim_NextHit()` 之后、回合脚本之前），ids 从
-  `gBattleHits[round]` 取；时序与回合号的推导见 `docs/mapanim-skill.md`。
+  `gBattleHits[round]` 取；攻方先演、守方后演，两边都播完才开回合脚本
+  （`PROC_WHILE(ManimSkillAnimExists)`）。时序与回合号的推导见
+  `docs/mapanim-skill.md`。
 - **地图上的技能发动**：`NewMuSkillAnim()` / `NewSkillMapAnimMini()`，
   由菜单技能、战后 hook 之类的地图行动使用。
 

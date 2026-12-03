@@ -15,8 +15,10 @@
 | `HealAnim.c` | 地图治疗动画（加血 + 光辉 + hp 槽），本文重点 |
 
 `manim.c` 的 `ProcScr_BattleManim` 每回合还挂了一步
-`StartManimRoundSkillAnim()`（技能图标 + 光带，阻塞 20 帧）。实现不在本目录，
-在 `src/Core/SkillSys/SkillMapAnim.c`；为什么挂在
+`StartManimRoundSkillAnim()`：先弹攻方的技能图标 + 光带，播完再弹守方，
+两边都结束后才 `Manim_HitAnim()` 播本回合；等待用的是
+`PROC_WHILE(ManimSkillAnimExists)`，没有技能登记时同一帧就通过，不改原版节奏。
+实现不在本目录，在 `src/Core/SkillSys/SkillMapAnim.c`；为什么挂在
 `Manim_NextHit()` 之后、回合号为什么是 `hit_it - 1`、音效怎么换成 FE6 表内
 的值，见 `docs/mapanim-skill.md`。
 

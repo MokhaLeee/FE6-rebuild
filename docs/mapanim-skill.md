@@ -1,8 +1,8 @@
-# Mapanim skill anim：战斗回合的技能图标
+# Mapanim skill anim：战斗回合的技能演出
 
 > 状态：已实施，`make all` 通过（未做模拟器验证）。
-> 范围：`src/Core/SkillSys/SkillMapAnim.c`（图标 / 光带 / 阻塞）
-> 与 `src/Common/manim/manim.c`（`ProcScr_BattleManim` 的回合挂点）。
+> 范围：`src/Core/SkillSys/SkillMapAnim.c`（图标 / 光带 / 攻-守顺序）
+> 与 `src/Common/manim/manim.c`（`ProcScr_BattleManim` 的回合挂点与等待）。
 > 参考：`~/fe8u-cskillsys-kernel`
 > - `Kernel/Wizardry/Common/MapAnimBattleHook/Source/PreHit.c`（回合前置 hook）
 > - `Kernel/Wizardry/Core/SkillSys/SkillMapAnim/MapAnimSkill.c`（图标与光带）
@@ -15,15 +15,19 @@
 ## 0. 结论摘要
 
 1. 每回合在「命中已准备、回合脚本尚未开播」之间插入一步
-   `StartManimRoundSkillAnim()`（`PROC_CALL`）：有技能登记就弹信息窗两侧的
-   技能图标、在对应单位身上闪一道光带，并阻塞 20 帧。
-2. 回合号取 `gManimSt.hit_it - 1`：`Manim_NextHit()` 在准备命中时**已经**
+   `StartManimRoundSkillAnim()`（`PROC_CALL`）：有技能登记就按**攻方 → 守方**
+   的顺序依次演出。一侧的演出是「信息窗旁的技能图标 + 该单位身上闪一道光带
+   + 音效」，该侧的图标 proc 播完（0x44 帧）才轮到下一侧。
+2. 紧跟着的 `PROC_WHILE(ManimSkillAnimExists)` 把回合脚本挂住，两侧都播完
+   才进 `Manim_HitAnim()`。没有技能登记时序列 proc 根本没起来，poll 在同一帧
+   就通过，原版节奏不变。
+3. 回合号取 `gManimSt.hit_it - 1`：`Manim_NextHit()` 在准备命中时**已经**
    前进过迭代器，直接用 `hit_it` 会拿到下一回合。
-3. 特效 id 仍由 `gBattleHits[round].sid_actor / sid_target` 承载
+4. 特效 id 仍由 `gBattleHits[round].sid_actor / sid_target` 承载
    （`EfxSkkill.c`）。仓库里目前还没有技能调用
    `RegisterActorEfxSkill()`，所以默认看不到效果；把
    `CONFIG_DEBUG_EFXSKILL` 置 1 可强制每回合显示，用来调图形。
-4. fe8u 的技能音效 `0x3D1` 在 FE6 越界（FE6 声音表止于 `0x26C`），
+5. fe8u 的技能音效 `0x3D1` 在 FE6 越界（FE6 声音表止于 `0x26C`），
    统一换成表内存在的 `SONG_269`。
 
 ---
@@ -41,23 +45,26 @@ FE6 的回合流程更短：
 
 ```c
 PROC_LABEL(0),
-    PROC_REPEAT(Manim_NextHit),      /* 准备命中；命中列表到尾则转 EndManim */
-    PROC_CALL(Manim_HitAnim),        /* 播本回合脚本 */
+    PROC_REPEAT(Manim_NextHit),             /* 准备命中；命中列表到尾则转 EndManim */
+    PROC_CALL(StartManimRoundSkillAnim),    /* 起本回合的技能演出，不阻塞 */
+    PROC_WHILE(ManimSkillAnimExists),       /* 攻、守两侧都播完才继续 */
+    PROC_CALL(Manim_HitAnim),               /* 播本回合脚本 */
     ...
 ```
 
 `Manim_NextHit()` 就是 kernel 的 `MapAnim_PrepareNextBattleRound()`，
-所以不需要替换脚本，插一步就够：
+所以不需要替换脚本，插两步就够。
 
-```c
-PROC_LABEL(0),
-    PROC_REPEAT(Manim_NextHit),
-    PROC_CALL(StartManimRoundSkillAnim),   /* 本文 */
-    PROC_CALL(Manim_HitAnim),
-```
+**为什么不 `SpawnProcLocking()` 锁住回合？** `PROC_CALL` 执行完返回
+`TRUE`，`StepProcScr()` 会在**同一帧**继续跑下一条命令，所以即使在这一步里
+用 `SpawnProcLocking()` 把回合 proc 锁上，`Manim_HitAnim()` 也已经在本帧
+起来了；锁只能拖住下一回合。要让回合真正等演出结束，得让回合脚本自己停在
+一个命令上——`PROC_WHILE(ManimSkillAnimExists)` 就是那个命令
+（与 banim 侧 `C07` 的 `PROC_WHILE(EkrSkillExists)` 同一套写法）。
 
-`StartManimRoundSkillAnim()` 只是 `bool` 版 API 的 `PROC_CALL` 外壳，
-副作用与返回值无关。
+`ManimSkillAnimExists()` 查的是序列 proc `ProcScr_ManimSkillSeq`；
+没有技能登记时它压根没被 spawn，poll 同一帧通过，一场没技能的战斗与挂点
+之前逐帧一致。
 
 ---
 
@@ -72,7 +79,7 @@ round = GetBattleHitRound(gManimSt.hit_it) - 1;
 因此挂点处 `hit_it` 指向**下一条**命中，正在播的是它前一条。
 
 banim 侧同样是这个约定：`NewEkrSkill()` 用 `anim->nextRoundId - 1`
-（`src/Common/banim/C07/c07.c`）。`round < 0` 直接返回，不弹图标、不阻塞。
+（`src/Common/banim/C07/c07.c`）。`round < 0` 直接返回，不弹图标、不等待。
 
 ---
 
@@ -82,17 +89,21 @@ banim 侧同样是这个约定：`NewEkrSkill()` 用 `anim->nextRoundId - 1`
 Manim_NextHit           准备本回合命中（hit_it++）
 StartManimRoundSkillAnim
   ├─ 找 ProcScr_ManimInfoWindow（单角色 / 非战斗 manim 没有这个 proc → 直接返回）
-  ├─ 取 sid_actor / sid_def，都没有 → 直接返回（不阻塞）
-  ├─ SpawnProc(ProcScr_MapAnimSkillfx, info)       左 / 右各一个图标
-  ├─ Decompress(Img_MapAnimSKILL)                  光带图，落在 OBCHR_MANIM_HITFX
-  ├─ StartSpriteAnimProc(Ap_ManimMissTag, ...)     借 MISS 标签的 OAM 帧播光带
-  ├─ PlaySeSpacial(MAPANIM_SKILL_SONG, ...)
-  └─ SpawnProcLocking(ProcScr_SkillMapAnimDeamon, parent)   阻塞 20 帧
-Manim_HitAnim           回合脚本（此时图标还挂在信息窗 proc 下继续显示 0x44 帧）
+  ├─ 取 sid_actor / sid_def，都没有 → 直接返回（不等待）
+  └─ SpawnProc(ProcScr_ManimSkillSeq, parent)       不阻塞
+       ├─ 攻方：图标 proc（0x44 帧）+ 光带 + 音效（攻方所在单位）
+       ├─ PROC_WHILE_EXISTS(ProcScr_MapAnimSkillfx)   等图标 proc 收掉
+       ├─ 守方：图标 proc（0x44 帧）+ 光带 + 音效（守方所在单位）
+       └─ PROC_WHILE_EXISTS(ProcScr_MapAnimSkillfx)
+PROC_WHILE(ManimSkillAnimExists)            序列 proc 结束的下一帧通过
+Manim_HitAnim           回合脚本（此时屏幕上是干净的，技能演出已收完）
 ```
 
-- 图标是 `PROC_REPEAT` 每帧 `PutSprite()` 画的，proc 结束就消失；
-  它们挂在信息窗 proc 下，`EndManimInfoWindow()` 会一起收掉。
+- 一侧的图标 proc 是 `PROC_REPEAT` 每帧 `PutSprite()` 画的，`0x44` 帧后
+  `Proc_Break`，proc 结束即消失；它挂在信息窗 proc 下，
+  `EndManimInfoWindow()` 会一起收掉。
+- 光带（`Ap_ManimMissTag`，`0x2DB2B0`）的帧脚本一共 28 帧就自删，比图标的
+  0x44 帧短，所以等图标 proc 结束就足以覆盖整段光带。
 - 图标字形用 `PutIconObjImg()`（延迟到下一帧的 data move），
   chr 落在 `0x19C / 0x19E` + `0x1BC / 0x1BE`（2D object mapping），
   调色板是 OBJ 4（`0x10 + MAPANIMFX_PAL`）。三个位置都在 manim 段内
@@ -100,6 +111,8 @@ Manim_HitAnim           回合脚本（此时图标还挂在信息窗 proc 下�
   与 MISS / 无伤标签、特效段都不重叠。
 - 光带与 MISS 标签共用 `OBCHR_MANIM_HITFX`：同回合先弹技能图标再打 MISS
   时，后者会把图覆盖成 MISS，与 kernel 行为一致（牺牲同一帧内的复用）。
+- 每侧各播一次 `MAPANIM_SKILL_SONG`，`PlaySeSpacial()` 的位置取该侧单位，
+  不再是「攻方有技能就用攻方位置、否则用守方位置」的一锤子买卖。
 
 ---
 
@@ -152,7 +165,7 @@ RegisterTargetEfxSkill(GetBattleHitRound(gBattleHitIt), SID_yyy);  /* 守方 */
 
 ```sh
 make all
-arm-none-eabi-nm fe6re.elf | grep -E 'StartManimRoundSkillAnim|MapAnimRoundAnim_DisplaySkillIcon'
+arm-none-eabi-nm fe6re.elf | grep -E 'StartManimRoundSkillAnim|ManimSkillAnimExists|MapAnimRoundAnim_DisplaySkillIcon'
 arm-none-eabi-nm fe6re.elf | grep '__aeabi_.*div'     # 应无输出
 ```
 
@@ -173,3 +186,9 @@ arm-none-eabi-nm fe6re.elf | grep '__aeabi_.*div'     # 应无输出
 4. **图标字形尺寸未在模拟器里核对**：`Img_MapAnimSKILL` 是 3 帧 32×8，
    借用 `Ap_ManimMissTag` 的 OAM 帧（FE6 的 manim MISS 标签动画），
    对应 fe8u 借用 `Obj_MapAnimMISS` 的做法；若帧尺寸不一致，光带会缺角。
+5. **每侧 0x44 帧的演出长度是固定的**（`MapAnimSkillfx_DrawIconIDLE()` 里
+   的 `++proc->timer == 0x44`）。现在这个时长真的会拖住回合，双方都有技能时
+   一回合多出约 140 帧；觉得慢就改这个常量，攻守两侧共用。
+6. **没有沿用 kernel 的「两侧图标同时弹出」**：kernel 是一次性 spawn 两个
+   图标、只阻塞 20 帧；这里按攻-守顺序演完为止，图标也改为各自出现、
+   各自消失。想要 kernel 的观感需要另做。

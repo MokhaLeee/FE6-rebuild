@@ -111,15 +111,97 @@ static const struct ProcScr ProcScr_MapAnimSkillfx[] = {
  * skill mapanim handler
  *
  * Runs once per battle round, between the manim having prepared the hit and the
- * round script playing: the skill icons pop next to the info window and a light
- * streak flashes over the unit each icon belongs to.
+ * round script playing.  The two sides play one after another, attacker first:
+ * the icon pops next to the info window and a light streak flashes over the
+ * unit it belongs to, and the next side waits until that icon proc has ended.
+ * The round script starts only once the last effect is over.
  *
  * The ids ride in gBattleHits[round] (see EfxSkkill.c), so a skill opts in by
  * calling RegisterActorEfxSkill() / RegisterTargetEfxSkill() while its hit is
  * being rolled.  No id registered means no icon and no delay.
  */
-static const struct ProcScr ProcScr_SkillMapAnimDeamon[] = {
-	PROC_SLEEP(20),
+struct ProcManimSkillSeq
+{
+	PROC_HEADER;
+
+	u32 actor_icon, target_icon;
+	bool actor_left;
+};
+
+/*
+ * One side's effect.  SpawnProc() steps the icon script right away, but its
+ * first command is a PROC_YIELD, so filling the fields after the call is fine:
+ * the icon is initialised from them on the next frame.
+ */
+static void manim_skillseq_play_side(struct ProcManimSkillSeq *proc, int actor_id, u32 icon, int pos)
+{
+	struct ProcMapAnimSkillfx *procfx;
+	struct ManimInfoWindowProc *info;
+	struct Unit *unit;
+
+	/* The info window goes away when the manim ends early: nothing to
+	 * hang the icon on then. */
+	info = FindProc(ProcScr_ManimInfoWindow);
+	if (!info)
+		return;
+
+	unit = gManimSt.actor[actor_id].unit;
+
+	procfx = SpawnProc(ProcScr_MapAnimSkillfx, info);
+	procfx->x = info->x_tile;
+	procfx->y = info->y_tile;
+	procfx->icon_idx = icon;
+	procfx->pos = pos;
+
+	Decompress(
+		gpImg_MapAnimSKILL,
+		OBJ_VRAM0 + 0x20 * OBCHR_MANIM_HITFX);
+
+	StartSpriteAnimProc(
+		Ap_ManimMissTag,
+		SCREEN_TILE_X(unit->x) * 8 + 8,
+		SCREEN_TILE_Y(unit->y) * 8 + 16,
+		TILEREF(OBCHR_MANIM_HITFX, 0), 0, 2);
+
+	PlaySeSpacial(MAPANIM_SKILL_SONG, SCREEN_TILE_IX(unit->x));
+}
+
+static void manim_skillseq_play_actor(struct ProcManimSkillSeq *proc)
+{
+	if (proc->actor_icon == 0)
+		return;
+
+	manim_skillseq_play_side(
+		proc,
+		gManimSt.attacker_actor,
+		proc->actor_icon,
+		proc->actor_left ? POS_L : POS_R);
+}
+
+static void manim_skillseq_play_target(struct ProcManimSkillSeq *proc)
+{
+	if (proc->target_icon == 0)
+		return;
+
+	manim_skillseq_play_side(
+		proc,
+		gManimSt.defender_actor,
+		proc->target_icon,
+		proc->actor_left ? POS_R : POS_L);
+}
+
+/*
+ * Attacker first, defender second, each played to completion: the round script
+ * runs only once the last icon proc has ended.  Same shape as the banim side's
+ * EkrSkill (ProcScr_EkrSkill in C07).
+ */
+static const struct ProcScr ProcScr_ManimSkillSeq[] = {
+	PROC_YIELD,
+	PROC_CALL(manim_skillseq_play_actor),
+	PROC_WHILE_EXISTS(ProcScr_MapAnimSkillfx),
+	PROC_YIELD,
+	PROC_CALL(manim_skillseq_play_target),
+	PROC_WHILE_EXISTS(ProcScr_MapAnimSkillfx),
 	PROC_END
 };
 
@@ -135,12 +217,11 @@ static int ManimSkillfx_GetRound(void)
 bool MapAnimRoundAnim_DisplaySkillIcon(ProcPtr parent)
 {
 	int round, sid_atk, sid_def;
-	u32 actor_icon, target_icon, left_icon, right_icon;
-	struct ProcMapAnimSkillfx *procfx;
-	struct ManimInfoWindowProc *info;
+	u32 actor_icon, target_icon;
+	struct ProcManimSkillSeq *proc;
 
-	info = FindProc(ProcScr_ManimInfoWindow);
-	if (!info)
+	/* Only the two-actor manim has an info window to hang the icons on. */
+	if (!FindProc(ProcScr_ManimInfoWindow))
 		return false;
 
 	round = ManimSkillfx_GetRound();
@@ -168,63 +249,23 @@ bool MapAnimRoundAnim_DisplaySkillIcon(ProcPtr parent)
 	if (actor_icon == 0 && target_icon == 0)
 		return false;
 
-	if (gManimSt.attacker_actor == 1) {
-		left_icon  = actor_icon;
-		right_icon = target_icon;
-	} else {
-		right_icon = actor_icon;
-		left_icon  = target_icon;
-	}
+	/*
+	 * Started as the round script's child, not blocking: ProcScr_BattleManim
+	 * polls ManimSkillAnimExists() and only then starts the round, so a
+	 * battle without an efx keeps its old timing (the poll passes on the
+	 * same frame).
+	 */
+	proc = SpawnProc(ProcScr_ManimSkillSeq, parent);
+	proc->actor_icon = actor_icon;
+	proc->target_icon = target_icon;
+	proc->actor_left = (gManimSt.attacker_actor == 1);
 
-	/* Left */
-	if (left_icon != 0) {
-		procfx = SpawnProc(ProcScr_MapAnimSkillfx, info);
-		procfx->x = info->x_tile;
-		procfx->y = info->y_tile;
-		procfx->icon_idx = left_icon;
-		procfx->pos = POS_L;
-	}
-
-	/* Right */
-	if (right_icon != 0) {
-		procfx = SpawnProc(ProcScr_MapAnimSkillfx, info);
-		procfx->x = info->x_tile;
-		procfx->y = info->y_tile;
-		procfx->icon_idx = right_icon;
-		procfx->pos = POS_R;
-	}
-
-	Decompress(
-		gpImg_MapAnimSKILL,
-		OBJ_VRAM0 + 0x20 * OBCHR_MANIM_HITFX);
-
-	if (actor_icon != 0) {
-		struct Unit *unit = gManimSt.actor[gManimSt.attacker_actor].unit;
-
-		StartSpriteAnimProc(
-			Ap_ManimMissTag,
-			SCREEN_TILE_X(unit->x) * 8 + 8,
-			SCREEN_TILE_Y(unit->y) * 8 + 16,
-			TILEREF(OBCHR_MANIM_HITFX, 0), 0, 2);
-	}
-
-	if (target_icon != 0) {
-		struct Unit *unit = gManimSt.actor[gManimSt.defender_actor].unit;
-
-		StartSpriteAnimProc(
-			Ap_ManimMissTag,
-			SCREEN_TILE_X(unit->x) * 8 + 8,
-			SCREEN_TILE_Y(unit->y) * 8 + 16,
-			TILEREF(OBCHR_MANIM_HITFX, 0), 0, 2);
-	}
-
-	if (actor_icon != 0)
-		PlaySeSpacial(MAPANIM_SKILL_SONG, SCREEN_TILE_IX(gManimSt.actor[gManimSt.attacker_actor].unit->x));
-	else
-		PlaySeSpacial(MAPANIM_SKILL_SONG, SCREEN_TILE_IX(gManimSt.actor[gManimSt.defender_actor].unit->x));
-
-	SpawnProcLocking(ProcScr_SkillMapAnimDeamon, parent);
 	return true;
+}
+
+bool ManimSkillAnimExists(void)
+{
+	return Proc_Exists(ProcScr_ManimSkillSeq);
 }
 
 /* PROC_CALL form for the manim round script: only the side effect matters. */

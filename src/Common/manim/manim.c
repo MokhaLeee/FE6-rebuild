@@ -151,6 +151,7 @@ struct ProcScr CONST_DATA ProcScr_BattleManim[] =
 PROC_LABEL(0),
     PROC_REPEAT(Manim_NextHit),
     PROC_CALL(StartManimRoundSkillAnim),
+    PROC_WHILE(ManimSkillAnimExists),
     PROC_CALL(Manim_HitAnim),
     PROC_SLEEP(1),
     PROC_CALL(Manim_HitPoisonAnim),
