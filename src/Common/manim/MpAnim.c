@@ -415,27 +415,71 @@ bool MapMpAnimExists(void)
 /*
  * MP staff act.
  *
- * The mp effect plays on each target in turn, without the Mu and the "use
- * item" pose -- a staff target is not the one acting.  The camera is moved
- * onto the target first, because the gauge is built from the target's screen
- * position when the effect starts.
+ * The caster takes the "use staff" pose first (a map Mu, no gManimSt), then
+ * the mp effect plays on each target in turn.  The targets are not the ones
+ * acting, so they only get StartMapMpEffect(): gauge plus pure water, no Mu
+ * and no pose.
+ *
+ * The camera is moved before each gauge: the bar is built from the screen
+ * position when the effect starts, so it has to wait for the camera to settle.
  *
  * Targets are unit ids: the caller's target list (gTargetList) does not
  * survive an animation, and a proc's user area is much smaller than 64 ids.
  */
-enum { MP_STAFF_ACT_MAX_TARGETS = MAPSELECT_MAX_TARGETS };
+enum {
+	MP_STAFF_ACT_MAX_TARGETS = MAPSELECT_MAX_TARGETS,
+	MP_STAFF_ACT_POSE_FRAMES = 30,	/* caster pose, same as the manim staffs */
+};
 
 static EWRAM_DATA u8 sMpStaffActTargets[MP_STAFF_ACT_MAX_TARGETS];
 
 struct ProcMapMpStaffAct {
 	PROC_HEADER;
 
+	struct Unit *caster;
 	int amount;
 	int index, count;
 	int phase;
 };
 
-static void map_mp_staff_act_loop(struct ProcMapMpStaffAct *proc)
+static void map_mp_staff_act_init(struct ProcMapMpStaffAct *proc)
+{
+	struct Unit *target;
+	struct MuProc *mu;
+
+	proc->index = 0;
+	proc->phase = 0;
+
+	/* A battle leaves a Mu behind; drop it like the other map acts do. */
+	EndAllMus();
+
+	HideUnitSprite(proc->caster);
+	mu = StartMu(proc->caster);
+
+	if (mu) {
+		target = proc->count > 0 ? GetUnit(sMpStaffActTargets[0]) : NULL;
+
+		if (target)
+			SetMuFacing(mu, GetFacingFromTo(proc->caster->x, proc->caster->y, target->x, target->y));
+		else
+			SetMuDefaultFacing(mu);
+
+		FreezeSpriteAnim(mu->sprite_anim);
+	}
+
+	SetBlendNone();
+	CameraMoveWatchPosition(proc, proc->caster->x, proc->caster->y);
+}
+
+static void map_mp_staff_act_pose(struct ProcMapMpStaffAct *proc)
+{
+	struct MuProc *mu = GetUnitMu(proc->caster);
+
+	if (mu)
+		StartMuActionAnim(mu);
+}
+
+static void map_mp_staff_act_target(struct ProcMapMpStaffAct *proc)
 {
 	struct Unit *unit;
 
@@ -476,13 +520,34 @@ static void map_mp_staff_act_loop(struct ProcMapMpStaffAct *proc)
 	}
 }
 
+static void map_mp_staff_act_end(struct ProcMapMpStaffAct *proc)
+{
+	struct MuProc *mu = GetUnitMu(proc->caster);
+
+	ShowUnitSprite(proc->caster);
+	ForceSyncUnitSpriteSheet();
+
+	/* Leave the Mu to the action's EndAllMus(), as the other map acts do. */
+	if (mu) {
+		SetMuDefaultFacing(mu);
+		ResetSpriteAnimClock(mu->sprite_anim);
+	}
+
+	ResetUnitSpritHover();
+}
+
 static const struct ProcScr ProcScr_MapMpStaffAct[] = {
 	PROC_YIELD,
-	PROC_REPEAT(map_mp_staff_act_loop),
+	PROC_CALL(map_mp_staff_act_init),
+	PROC_WHILE_EXISTS(ProcScr_CamMove),
+	PROC_CALL(map_mp_staff_act_pose),
+	PROC_SLEEP(MP_STAFF_ACT_POSE_FRAMES),
+	PROC_REPEAT(map_mp_staff_act_target),
+	PROC_CALL(map_mp_staff_act_end),
 	PROC_END
 };
 
-void StartMapMpStaffAct(ProcPtr parent, u8 const *targets, int count, int amount)
+void StartMapMpStaffAct(ProcPtr parent, struct Unit *caster, u8 const *targets, int count, int amount)
 {
 	struct ProcMapMpStaffAct *proc;
 	int i;
@@ -501,6 +566,7 @@ void StartMapMpStaffAct(ProcPtr parent, u8 const *targets, int count, int amount
 	else
 		proc = SpawnProc(ProcScr_MapMpStaffAct, PROC_TREE_3);
 
+	proc->caster = caster;
 	proc->amount = amount;
 	proc->index = 0;
 	proc->count = count;

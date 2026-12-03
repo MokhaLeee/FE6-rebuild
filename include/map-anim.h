@@ -47,8 +47,9 @@ void StartMapSkillHealAnim(ProcPtr parent, struct Unit *unit, int amount, u16 si
 void StartMapSkillMpAnim(ProcPtr parent, struct Unit *unit, int amount, u16 sid);
 void StartMapHealEffect(ProcPtr parent, struct Unit *unit, int amount);
 void StartMapMpEffect(ProcPtr parent, struct Unit *unit, int amount);
-/* Staff act: the mp effect plays on each unit id in turn, camera first.  One
- * id for the ranged staff, the whole list for the area one. */
-void StartMapMpStaffAct(ProcPtr parent, u8 const *targets, int count, int amount);
+/* Staff act: the caster takes the use-staff pose, then the mp effect plays on
+ * each unit id in turn (camera first).  One id for the ranged staff, the
+ * whole list for the area one. */
+void StartMapMpStaffAct(ProcPtr parent, struct Unit *caster, u8 const *targets, int count, int amount);
 bool MapHealAnimExists(void);
 bool MapMpAnimExists(void);

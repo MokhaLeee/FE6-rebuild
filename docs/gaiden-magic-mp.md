@@ -336,10 +336,17 @@ void ListRangedMpTargets(struct Unit * unit);   /* ListRangedHealTargets 的 MP 
 ### 11.4 演出
 
 - 药：`StartMapMpAnim()`（姿势 + Mu + 蓝条 + 纯水特效），镜头在 init 里自动移过去。
-- 杖：`StartMapMpStaffAct(parent, uids, count, amount)`（`MpAnim.c`）对每个目标
-  先 `CameraMoveWatchPosition()`，再 `StartMapMpEffect()` 只播「蓝条 + 纯水特效」，
-  不换 Mu、不做使用姿势——被打的人不是施法者。目标用 uid 传递：`gTargetList`
-  撑不过一段动画，proc 的 user 区也放不下 64 个 id。
+- 杖：`StartMapMpStaffAct(parent, caster, uids, count, amount)`（`MpAnim.c`）
+  分两段：
+  1. **施法者**：`EndAllMus()` → `HideUnitSprite(caster)` → `StartMu()` →
+     面向第一个目标（`GetFacingFromTo()`）→ 镜头移到施法者 →
+     `StartMuActionAnim()` 播「使用杖」动作，保持 30 帧（与 vanilla staff manim
+     的 `Manim_AttackerActionAnim` + `PROC_SLEEP(30)` 同节奏）。
+  2. **目标**：逐个 `CameraMoveWatchPosition()` 后 `StartMapMpEffect()`，只播
+     「蓝条 + 纯水特效」，不换 Mu、不做使用姿势——被打的人不是施法者。
+  结束时 `ShowUnitSprite(caster)` 并恢复 Mu 朝向/clock；Mu 留给行动流程的
+  `EndAllMus()`（与 `HealAnim.c` 同一条红线）。
+- 目标用 uid 传递：`gTargetList` 撑不过一段动画，proc 的 user 区也放不下 64 个 id。
 - 目标列表与动画期间都锁住行动 proc，所以一轮结束前演出一定播完；镜头必须在
   条建立之前到位（`map_mp_effect_start_bar()` 用当时的 `gBmSt.camera` 算屏幕位置）。
 

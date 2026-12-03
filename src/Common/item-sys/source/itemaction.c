@@ -328,9 +328,9 @@ void DoItemMpRecoverAction(ProcPtr proc)
 }
 
 /*
- * MP staff (ranged, the Physic analogue): the chosen ally gets the mp gauge.
- * No Mu and no "use item" pose -- the target is not the one acting -- so the
- * staff act in MpAnim.c plays the effect only, after moving the camera.
+ * MP staff (ranged, the Physic analogue): the caster takes the staff pose and
+ * the chosen ally then gets the mp gauge.  The target only gets the effect
+ * (no Mu, no pose); the pose belongs to the caster, played by the act.
  */
 void DoItemMpStaffAction(ProcPtr proc)
 {
@@ -344,7 +344,7 @@ void DoItemMpStaffAction(ProcPtr proc)
 	UnitUpdateUsedItem(caster, gAction.item_slot);
 
 	uid = target->id;
-	StartMapMpStaffAct(proc, &uid, 1, MANA_STAFF_MP);
+	StartMapMpStaffAct(proc, caster, &uid, 1, MANA_STAFF_MP);
 }
 
 /*
@@ -370,7 +370,7 @@ void DoItemMpFortifyStaffAction(ProcPtr proc)
 	for (i = 0; i < count; i++)
 		uids[i] = GetTarget(i)->uid;
 
-	StartMapMpStaffAct(proc, uids, count, MANA_WAVE_MP);
+	StartMapMpStaffAct(proc, caster, uids, count, MANA_WAVE_MP);
 }
 
 void DoItemElixirAction(ProcPtr proc)
