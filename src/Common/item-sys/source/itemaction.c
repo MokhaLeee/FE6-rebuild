@@ -8,6 +8,7 @@
 #include "map.h"
 #include "mapwork.h"
 #include "bmfx.h"
+#include "mapselect.h"
 #include "targetlist.h"
 #include "battle.h"
 #include "action.h"
@@ -24,6 +25,9 @@
 
 /* MP restored by one use of the mana potion (IID_MANAPOTION). */
 #define MANA_POTION_MP 10
+/* MP restored per target by the staves. */
+#define MANA_STAFF_MP 10
+#define MANA_WAVE_MP 5
 
 static void ApplyStatusChange(ProcPtr proc);
 
@@ -323,6 +327,52 @@ void DoItemMpRecoverAction(ProcPtr proc)
 	StartMapMpAnim(proc, unit, MANA_POTION_MP);
 }
 
+/*
+ * MP staff (ranged, the Physic analogue): the chosen ally gets the mp gauge.
+ * No Mu and no "use item" pose -- the target is not the one acting -- so the
+ * staff act in MpAnim.c plays the effect only, after moving the camera.
+ */
+void DoItemMpStaffAction(ProcPtr proc)
+{
+	struct Unit *caster = GetUnit(gAction.instigator);
+	struct Unit *target = GetUnit(gAction.target);
+	u8 uid;
+
+	if (!target)
+		return;
+
+	UnitUpdateUsedItem(caster, gAction.item_slot);
+
+	uid = target->id;
+	StartMapMpStaffAct(proc, &uid, 1, MANA_STAFF_MP);
+}
+
+/*
+ * MP wave (area, the Fortify analogue): every ally in magic range with room in
+ * the pool, each animated in turn.  The target list is taken here rather than
+ * from the map select, like DoItemFortifyStaffAction().
+ */
+void DoItemMpFortifyStaffAction(ProcPtr proc)
+{
+	struct Unit *caster = GetUnit(gAction.instigator);
+	u8 uids[MAPSELECT_MAX_TARGETS];
+	int i, count;
+
+	UnitUpdateUsedItem(caster, gAction.item_slot);
+
+	ListRangedMpTargets(caster);
+
+	count = CountTargets();
+
+	if (count > MAPSELECT_MAX_TARGETS)
+		count = MAPSELECT_MAX_TARGETS;
+
+	for (i = 0; i < count; i++)
+		uids[i] = GetTarget(i)->uid;
+
+	StartMapMpStaffAct(proc, uids, count, MANA_WAVE_MP);
+}
+
 void DoItemElixirAction(ProcPtr proc)
 {
 	BattleInitItemEffect(GetUnit(gAction.instigator), gAction.item_slot);
@@ -559,6 +609,14 @@ void DoItemAction(ProcPtr proc)
 
 	case IID_MANAPOTION:
 		DoItemMpRecoverAction(proc);
+		break;
+
+	case IID_MPSTAFF:
+		DoItemMpStaffAction(proc);
+		break;
+
+	case IID_MPWAVE:
+		DoItemMpFortifyStaffAction(proc);
 		break;
 
 	case IID_PUREWATER:

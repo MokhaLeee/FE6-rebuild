@@ -107,6 +107,21 @@ static struct UnitInfo const UnitInfo_TestLevel_Blue[] = {
 		.items = { IID_FIRE },
 		.ai = { 0 },
 	},
+	/* Staff test: a real staff class for the MP staves.  TestLevelCap_Setup
+	 * Battle() raises her staff rank (test only) and hands her the staves. */
+	{
+		.pid = PID_ELEN,
+		.jid = JID_CLERIC,
+		.autolevel = false,
+		.faction_id = FACTION_ID_BLUE,
+		.level = 1,
+		.x_load = 10,
+		.y_load = 8,
+		.x_move = 10,
+		.y_move = 8,
+		.items = { IID_HEALSTAFF },
+		.ai = { 0 },
+	},
 	{ 0 }, /* end */
 };
 
@@ -216,6 +231,7 @@ static void TestLevelCap_SetupBattle(struct EventProc *proc)
 	struct Unit *roy = GetUnitByPid(PID_ROY);
 	struct Unit *alen = GetUnitByPid(PID_ALEN);
 	struct Unit *lilina = GetUnitByPid(PID_LILINA);
+	struct Unit *elen = GetUnitByPid(PID_ELEN);
 	struct Unit *enemy = GetUnitByPid(PID_CHAPTER1_BANDIT);
 	struct Unit *mage = GetUnitByPid(PID_CHAPTER2_4B);
 	u16 flags = 0;
@@ -250,6 +266,20 @@ static void TestLevelCap_SetupBattle(struct EventProc *proc)
 		lilina->level = 1;
 		lilina->mp = 6;
 		TestGiveItem(lilina, IID_MANAPOTION);
+	}
+
+	/* Leave Alen short too, so the area staff has more than one target. */
+	if (alen != NULL)
+		alen->mp = 4;
+
+	/* Staff tester: Elen is a real staff class.  Her rank is lifted to A
+	 * (test only) so both MP staves can be used. */
+	if (elen != NULL) {
+		elen->level = 1;
+		elen->mp = 5;
+		elen->wexp[ITEM_KIND_STAFF] = WEXP_A;
+		TestGiveItem(elen, IID_MPSTAFF);
+		TestGiveItem(elen, IID_MPWAVE);
 	}
 
 	/* ManaBurn on the player side: Roy's hits drain the dummy's MP. */

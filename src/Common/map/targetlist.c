@@ -583,6 +583,35 @@ void ListRangedHealTargets(struct Unit * unit)
     ForEachUnitInRange(TryEnlistHealUnitTarget);
 }
 
+void TryEnlistMpUnitTarget(struct Unit * unit)
+{
+    if (!AreUnitIdsAllied(gSubjectUnit->id, unit->id))
+        return;
+
+    if (unit->flags & UNIT_FLAG_RESCUED)
+        return;
+
+    if (GetUnitCurrentMp(unit) == GetUnitMaxMp(unit))
+        return;
+
+    EnlistTarget(unit->x, unit->y, unit->id, 0);
+}
+
+void ListRangedMpTargets(struct Unit * unit)
+{
+    int x = unit->x;
+    int y = unit->y;
+
+    gSubjectUnit = unit;
+
+    BeginTargetList(x, y);
+
+    MapFill(gMapRange, 0);
+    MapAddInRange(x, y, GetUnitMagRange(gSubjectUnit), +1);
+
+    ForEachUnitInRange(TryEnlistMpUnitTarget);
+}
+
 void TryEnlistRestoreUnitTarget(struct Unit * unit)
 {
     if (!AreUnitIdsAllied(gSubjectUnit->id, unit->id))

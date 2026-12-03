@@ -93,6 +93,10 @@ bool CanUnitUseItem(struct Unit *unit, int item)
 	case IID_FORTIFYSTAFF:
 		return HasSelectTarget(unit, ListRangedHealTargets);
 
+	case IID_MPSTAFF:
+	case IID_MPWAVE:
+		return HasSelectTarget(unit, ListRangedMpTargets);
+
 	case IID_RESTORESTAFF:
 		return HasSelectTarget(unit, ListRestoreTargets);
 
@@ -251,6 +255,14 @@ void DoUseUnitItem(struct Unit *unit, int item)
 
 	case IID_PHYSICSTAFF:
 		DoUseHealStaff(unit, ListRangedHealTargets);
+		break;
+
+	case IID_MPSTAFF:
+		DoUseHealStaff(unit, ListRangedMpTargets);
+		break;
+
+	case IID_MPWAVE:
+		SetStaffUseAction(unit);
 		break;
 
 	case IID_RESCUESTAFF:

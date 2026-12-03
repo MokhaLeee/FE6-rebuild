@@ -2031,9 +2031,9 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.icon = ICON_ITEM_TOMAHAWK,
 	},
 
-	/* User item: MP recovery potion.  Not placed in any shop or chapter yet;
-	 * the test chapter hands one to Roy for the use-item test.  The icon
-	 * borrows the pure water bottle until it gets art of its own. */
+	/* User items: MP recovery potion and staves.  Not placed in any shop or
+	 * chapter yet; the test chapter hands them to Lilina for the use test.
+	 * The icons borrow the vanilla bottles/staffs until they get art. */
 	[IID_MANAPOTION] = {
 		.id = IID_MANAPOTION,
 		.msg_name = MSG_ITEM_MANAPOTION,
@@ -2046,5 +2046,41 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.cost_per_use = 100,
 		.icon = ICON_ITEM_PUREWATER,
 		.item_effect = ITEM_EFFECT_2A,
+	},
+
+	/* Ranged single target, like Physic: one ally inside magic range. */
+	[IID_MPSTAFF] = {
+		.id = IID_MPSTAFF,
+		.msg_name = MSG_ITEM_MPSTAFF,
+		.msg_desc = MSG_ITEM_MPSTAFF_DESC,
+		.msg_desc_use = MSG_ITEM_MPSTAFF_USE,
+		.kind = ITEM_KIND_STAFF,
+		.attributes = ITEM_ATTR_STAFF,
+		.uses = 15,
+		.hit = 100,
+		.weight = 5,
+		.encoded_range = 0x10,
+		.cost_per_use = 250,
+		.required_wexp = WEXP_B,
+		.icon = ICON_ITEM_PHYSICSTAFF,
+		.item_effect = ITEM_EFFECT_2B,
+	},
+
+	/* Area, like Fortify: every ally inside magic range. */
+	[IID_MPWAVE] = {
+		.id = IID_MPWAVE,
+		.msg_name = MSG_ITEM_MPWAVE,
+		.msg_desc = MSG_ITEM_MPWAVE_DESC,
+		.msg_desc_use = MSG_ITEM_MPWAVE_USE,
+		.kind = ITEM_KIND_STAFF,
+		.attributes = ITEM_ATTR_STAFF,
+		.uses = 8,
+		.hit = 100,
+		.weight = 7,
+		.encoded_range = 0x10,
+		.cost_per_use = 1000,
+		.required_wexp = WEXP_A,
+		.icon = ICON_ITEM_FORTIFYSTAFF,
+		.item_effect = ITEM_EFFECT_2C,
 	},
 };

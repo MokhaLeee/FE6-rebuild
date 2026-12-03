@@ -11,6 +11,7 @@
 #include "manim.h"
 
 #include "map-anim.h"
+#include "mapselect.h"
 #include "skill-sys.h"
 #include "constants/songs.h"
 #include "constants/videoalloc_global.h"
@@ -409,4 +410,99 @@ bool MapMpAnimExists(void)
 	return Proc_Exists(ProcScr_MapMpAnim)
 		|| Proc_Exists(ProcScr_MapSkillMpAnim)
 		|| Proc_Exists(ProcScr_MapMpEffect);
+}
+
+/*
+ * MP staff act.
+ *
+ * The mp effect plays on each target in turn, without the Mu and the "use
+ * item" pose -- a staff target is not the one acting.  The camera is moved
+ * onto the target first, because the gauge is built from the target's screen
+ * position when the effect starts.
+ *
+ * Targets are unit ids: the caller's target list (gTargetList) does not
+ * survive an animation, and a proc's user area is much smaller than 64 ids.
+ */
+enum { MP_STAFF_ACT_MAX_TARGETS = MAPSELECT_MAX_TARGETS };
+
+static EWRAM_DATA u8 sMpStaffActTargets[MP_STAFF_ACT_MAX_TARGETS];
+
+struct ProcMapMpStaffAct {
+	PROC_HEADER;
+
+	int amount;
+	int index, count;
+	int phase;
+};
+
+static void map_mp_staff_act_loop(struct ProcMapMpStaffAct *proc)
+{
+	struct Unit *unit;
+
+	if (proc->index >= proc->count) {
+		Proc_Break(proc);
+		return;
+	}
+
+	switch (proc->phase) {
+	case 0:
+		unit = GetUnit(sMpStaffActTargets[proc->index]);
+		proc->phase = 1;
+
+		if (unit)
+			CameraMoveWatchPosition(proc, unit->x, unit->y);
+
+		break;
+
+	case 1:
+		/* The camera move locks us while it runs, so this normally
+		 * passes on the frame it settles. */
+		if (Proc_Exists(ProcScr_CamMove))
+			return;
+
+		unit = GetUnit(sMpStaffActTargets[proc->index]);
+		proc->phase = 2;
+
+		if (unit)
+			StartMapMpEffect(proc, unit, proc->amount);
+
+		break;
+
+	default:
+		/* The effect child locked us until it was over. */
+		proc->index++;
+		proc->phase = 0;
+		break;
+	}
+}
+
+static const struct ProcScr ProcScr_MapMpStaffAct[] = {
+	PROC_YIELD,
+	PROC_REPEAT(map_mp_staff_act_loop),
+	PROC_END
+};
+
+void StartMapMpStaffAct(ProcPtr parent, u8 const *targets, int count, int amount)
+{
+	struct ProcMapMpStaffAct *proc;
+	int i;
+
+	if (count <= 0)
+		return;
+
+	if (count > MP_STAFF_ACT_MAX_TARGETS)
+		count = MP_STAFF_ACT_MAX_TARGETS;
+
+	for (i = 0; i < count; i++)
+		sMpStaffActTargets[i] = targets[i];
+
+	if (parent)
+		proc = SpawnProcLocking(ProcScr_MapMpStaffAct, parent);
+	else
+		proc = SpawnProc(ProcScr_MapMpStaffAct, PROC_TREE_3);
+
+	proc->amount = amount;
+	proc->index = 0;
+	proc->count = count;
+	proc->phase = 0;
 }

@@ -7,3 +7,24 @@ A draught that restores[LF]
 
 ## MSG_ITEM_MANAPOTION_USE
 Restores 10 MP.[X]
+## MSG_ITEM_MPSTAFF
+MP staff[X]
+
+## MSG_ITEM_MPSTAFF_DESC
+A staff that restores[LF]
+10 MP to one ally.[X]
+
+## MSG_ITEM_MPSTAFF_USE
+Restores 10 MP to one ally[X]
+within magic range.[X]
+
+## MSG_ITEM_MPWAVE
+MP wave[X]
+
+## MSG_ITEM_MPWAVE_DESC
+A staff that restores[LF]
+5 MP to all allies.[X]
+
+## MSG_ITEM_MPWAVE_USE
+Restores 5 MP to all[X]
+allies in magic range.[X]

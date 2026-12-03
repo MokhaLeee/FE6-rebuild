@@ -208,10 +208,12 @@ struct MsuPackedUnitAI {
 | `src/Core/SaveData/modular-save/EmsFuncs.c` | SAV 读档回满；SUS 我方 `u8 mp`（0x38 记录）、AI clamp；打包前 memset 清零补位 |
 | `src/Core/GaidenMagic/gaiden-magic-menu.c` | B.Mag 列表右列显示每击 MP 消耗 |
 | `src/Core/Statscreen/modern-screen/draw-pages.c` | DUAL 页显示 `MP 当前/上限` |
-| `gameinfo/misc/iinfo.c` | 新增 `[IID_MANAPOTION]`（MP 回复药，3 次/瓶） |
-| `texts/misc/item_mp.txt` | 药的名称/说明/使用说明（`MSG_ITEM_MANAPOTION*`） |
-| `src/Common/item-sys/source/itemuse.c` | `CanUnitUseMpItem()`、`CanUnitUseItem()` / `GetUnitItemCantUseMsg()` 的 MP 药分支 |
-| `src/Common/item-sys/source/itemaction.c` | `DoItemMpRecoverAction()`：扣一次耐久 + `StartMapMpAnim()` |
+| `gameinfo/misc/iinfo.c` | 新增 `[IID_MANAPOTION]` / `[IID_MPSTAFF]` / `[IID_MPWAVE]` |
+| `texts/misc/item_mp.txt` | 药与杖的名称/说明/使用说明 |
+| `src/Common/item-sys/source/itemuse.c` | `CanUnitUseMpItem()`；`CanUnitUseItem()` / `DoUseUnitItem()` 的药与杖分支 |
+| `src/Common/item-sys/source/itemaction.c` | `DoItemMpRecoverAction()` / `DoItemMpStaffAction()` / `DoItemMpFortifyStaffAction()` |
+| `src/Common/map/targetlist.c` | `ListRangedMpTargets()`（HP 版治疗杖列表的 MP 版） |
+| `src/Common/manim/MpAnim.c` | `StartMapMpStaffAct()`：逐个目标移镜头 + `StartMapMpEffect()` |
 | `src/Core/GaidenMagic/README.md` | §3.2/§3.4 改 MP，§3.5「法力值（MP）」 |
 
 ## 8. 验证
@@ -274,78 +276,108 @@ MP 上限后来改为按职业/角色派生，以本文顶部说明和 §2/§6 �
 
 ---
 
-## 11. MP 回复药（mana potion）
+## 11. MP 回复道具（药 + 杖）
 
 > 2026-12-03 新增，`make all` 通过（未做模拟器验证）。
 
-第一个按 iid 定义的用户道具：**MP potion**（`IID_MANAPOTION`，3 次/瓶，
-每次回 10 MP）。
+三件按 iid 定义的用户道具，都回 MP：
+
+| 道具 | iid | 形式 | 每人/每次回复 |
+|---|---|---|---|
+| MP potion | `IID_MANAPOTION` (0x80) | 自己喝，3 次/瓶 | 10 |
+| MP staff | `IID_MPSTAFF` (0x81) | 杖，魔道范围内单个友军 | 10 |
+| MP wave | `IID_MPWAVE` (0x82) | 杖，魔道范围内全体友军 | 5 |
+
+iid 0x80~0x82 为什么安全：FE6 的 id 只到 0x7F，但 `ITEM_IID()` 按 0xFF 取低字节，
+按 iid 索引的表（`gWeaponHpCostList` / `gGaidenWeaponCostList` / 技能表等）
+都是 0x100 项。`IInfoTable` 长到 0x83 项，`MAX_IIDS` 跟着变（该宏没有别处使用）。
 
 ### 11.1 数据
 
-| 项 | 值 |
-|---|---|
-| iid | `IID_MANAPOTION = 0x80`（`include/constants/iids.h`） |
-| 定义 | `gameinfo/misc/iinfo.c` 的 `[IID_MANAPOTION]` |
-| 文本 | `texts/misc/item_mp.txt`：`MSG_ITEM_MANAPOTION` / `_DESC` / `_USE` |
-| 图标 | 暂时借用纯水的瓶子 `ICON_ITEM_PUREWATER` |
-| 次数 / 单价 | 3 次；`cost_per_use = 100`（总价 300） |
-| `item_effect` | 新值 `ITEM_EFFECT_2A` |
+| 项 | MP potion | MP staff | MP wave |
+|---|---|---|---|
+| 定义 | `gameinfo/misc/iinfo.c` 的三项 | | |
+| 文本 | `texts/misc/item_mp.txt`（`MSG_ITEM_MANAPOTION*` / `_MPSTAFF*` / `_MPWAVE*`） | | |
+| 图标 | 借纯水瓶子 | 借 Physic 杖 | 借 Fortify 杖 |
+| kind / attributes | `ITEM` / 0 | `STAFF` / `ITEM_ATTR_STAFF` | 同左 |
+| 次数 / 单价 | 3 × 100 | 15 × 250 | 8 × 1000 |
+| 武器等级 | — | B | A |
+| `item_effect` | `ITEM_EFFECT_2A` | `ITEM_EFFECT_2B` | `ITEM_EFFECT_2C` |
 
-iid 0x80 为什么安全：FE6 的 id 只到 0x7F，但 `ITEM_IID()` 按 0xFF 取低字节，
-按 iid 索引的表（`gWeaponHpCostList` / `gGaidenWeaponCostList` / 技能表等）
-都是 0x100 项。`IInfoTable` 多一项长到 0x81 项，`MAX_IIDS` 跟着变成 0x81
-（该宏没有别处使用）。
+### 11.2 药
 
-### 11.2 可用性与行动
+- `CanUnitUseItem()` → `CanUnitUseMpItem()`：MP 满时不可用，物品菜单「使う」灰显。
+- `DoItemAction()` → `DoItemMpRecoverAction()`：先 `UnitUpdateUsedItem()` 扣一次
+  耐久，再 `StartMapMpAnim(proc, unit, 10)`。该 act 带「使用道具」姿势 + Mu + 蓝条。
 
-- `CanUnitUseItem()`：`IID_MANAPOTION` → `CanUnitUseMpItem()`，MP 满时返回
-  false，物品菜单的「使う」一项灰显、按下给提示（和满血时的伤药一致）。
-- `GetUnitItemCantUseMsg()`：MP 满时与伤药同一条提示 `MSG_C3C`。
-- `DoItemAction()`：`IID_MANAPOTION` → `DoItemMpRecoverAction(proc)`：
+### 11.3 杖
 
-  ```c
-  struct Unit *unit = GetUnit(gAction.instigator);
+目标列表在 `src/Common/map/targetlist.c`，与治疗杖同构，只把「HP 未满」换成
+「MP 未满」：
 
-  UnitUpdateUsedItem(unit, gAction.item_slot);   /* 先扣一次耐久 */
-  StartMapMpAnim(proc, unit, MANA_POTION_MP);    /* 锁住行动 proc，放完再继续 */
-  ```
+```c
+void ListRangedMpTargets(struct Unit * unit);   /* ListRangedHealTargets 的 MP 版 */
+```
 
-  `StartMapMpAnim()` 是 `MpAnim.c` 的地图 MP 回复动画（蓝色条 + MP 数字 +
-  纯水特效）。它用 `SpawnProcLocking` 挂在行动 proc 下，所以不需要走
-  `BeginBattleAnimations()` 那套：没有 `gManimSt`、不需要给道具配 spell
-  assoc，也不需要用 `BattleInitItemEffect()` 造战斗上下文。MP 池由动画的条
-  逐点写入（`map_mp_effect_loop()`），不是开场直接跳到新值。
+- `CanUnitUseItem()`：两把杖都先过 `CanUnitUseStaff()`（武器等级、沉默/睡眠/狂乱），
+  再 `HasSelectTarget(unit, ListRangedMpTargets)`。
+- 菜单走「杖」命令（`UnitStaffItemMenu_Entry_Select` 会把选中的杖换到槽 0）。
+- **远程单体**（`IID_MPSTAFF`，仿 Physic）：`DoUseUnitItem()` →
+  `DoUseHealStaff(unit, ListRangedMpTargets)` → 地图选目标 → 确认后
+  `DoItemMpStaffAction()` 读 `gAction.target`。
+- **范围**（`IID_MPWAVE`，仿 Fortify）：`DoUseUnitItem()` → `SetStaffUseAction()`，
+  不选目标；`DoItemMpFortifyStaffAction()` 在行动时自己 `ListRangedMpTargets()`
+  取全体，逐个播放。
+- 两把杖都只消耗一次耐久，**不涨武器熟练度**：vanilla 的
+  `BattleApplyItemExpGains()` 走 `BattleInitItemEffect()`/`BeginBattleAnimations()`
+  那条链路，自足地图动画用不了；需要时再补。
+- 选目标面板仍复用 `MapSelectInfo_Heal` 的 HP 面板，不显示 MP（待做）。
 
-### 11.3 获取
+### 11.4 演出
 
-还没有放进任何商店或章节宝箱。**测试章节**配了两个试药角色，配置都在
-`TestLevelCap_SetupBattle()` 里：
+- 药：`StartMapMpAnim()`（姿势 + Mu + 蓝条 + 纯水特效），镜头在 init 里自动移过去。
+- 杖：`StartMapMpStaffAct(parent, uids, count, amount)`（`MpAnim.c`）对每个目标
+  先 `CameraMoveWatchPosition()`，再 `StartMapMpEffect()` 只播「蓝条 + 纯水特效」，
+  不换 Mu、不做使用姿势——被打的人不是施法者。目标用 uid 传递：`gTargetList`
+  撑不过一段动画，proc 的 user 区也放不下 64 个 id。
+- 目标列表与动画期间都锁住行动 proc，所以一轮结束前演出一定播完；镜头必须在
+  条建立之前到位（`map_mp_effect_start_bar()` 用当时的 `gBmSt.camera` 算屏幕位置）。
 
-| 角色 | 配置 | 用途 |
+### 11.5 获取 / 测试
+
+三件都还没进商店或宝箱。测试章节（`UnitInfo_TestLevel_Blue` +
+`TestLevelCap_SetupBattle()`）配了四个角色：
+
+| 角色 | 位置 | 配置（括号里是回合开始的职业回复后的值） |
 |---|---|---|
-| Roy（`PID_ROY`，20 MP 上限） | 背包空位放 1 瓶；MP 压到 5/20 | 最简单的恢复测试 |
-| Lilina（`JID_MAGE`，27 MP 上限） | 背包放 1 瓶；MP 压到 6/27；B.Mag 只有 Fire（2 MP/击） | 完整循环：B.Mag 花 MP → 喝药回 10 |
+| Roy | (7,6) | 1 瓶药；MP 5/20（+2 → 7/20） |
+| Alen | (9,7) | MP 4/12（+2 → 6/12），范围杖的第二个目标 |
+| Lilina（mage） | (8,8) | 1 瓶药；B.Mag 只有 Fire；MP 6/27（+3 → 9/27） |
+| Elen（cleric） | (10,8) | 两把 MP 杖；A 杖熟练（测试用）；MP 5/24（+3 → 8/24） |
 
-Lilina 在 `UnitInfo_TestLevel_Blue` 里放在 (8,8)，Test Battle 进图即可选。
-要进店只需在 `gameinfo/chapterinfo/chapter_shops.c` 对应的 `ShopItems_*`
-表里加一行 `IID_MANAPOTION`。
+| 步骤 | 预期 |
+|---|---|
+| Lilina → `持ち物` → MP potion → `使う` | 蓝条 +10，数字同步，耐久 -1 |
+| Lilina → `B.Mag` → Fire 打远处 | 每击扣 2 MP；普通 `攻撃` 用背包 Fire 不扣 |
+| Elen → `杖` → MP staff → 选 Roy（距离 5） | 镜头移过去，Roy 7→17 |
+| Elen → `杖` → MP wave | Roy / Alen / Lilina / Elen 依次各 +5 |
 
-注意事件设置完 MP 后，回合开始还有一次职业回复（Mage +3、Roy +2），所以
-进图时实际是 Lilina 9/27、Roy 7/20，不影响看「回 10 点」。
+Elen 的 A 杖熟练只在测试事件里给，不改职业数据。
 
-### 11.4 AI
+要进店只需在 `gameinfo/chapterinfo/chapter_shops.c` 对应的 `ShopItems_*` 表里
+加 `IID_MANAPOTION` / `IID_MPSTAFF` / `IID_MPWAVE`。
 
-暂不让 AI 使用：`ai_action.c` 的物品使用判断只认 Vulnerary / Elixir，
-`ITEM_EFFECT_2A` 也不会让 AI 单位被打上 `AI_UNIT_FLAG_HEALER`。
+### 11.6 未做
 
-### 11.5 自检
+- 商店/宝箱放置；AI 不会用（`ai_action.c` 的物品/杖使用判断只认 vanilla 项）。
+- 杖不涨熟练度；选人面板不显示 MP；图标借用 vanilla 美术。
+
+### 11.7 自检
 
 ```sh
 make all
-arm-none-eabi-nm fe6re.elf | grep -E 'DoItemMpRecoverAction|CanUnitUseMpItem'
+arm-none-eabi-nm fe6re.elf | grep -E 'DoItemMp|StartMapMpStaffAct|ListRangedMpTargets'
 arm-none-eabi-nm fe6re.elf | grep '__aeabi_.*div'   # 应无输出
 ```
 
-运行期（未做）：测试章节里让 Roy 使用 MP potion，确认蓝色条从当前值回
-10 点、MP 数字同步、耐久 -1；MP 满时「使う」灰显。
+运行期（未做）：见 §11.5 的表。

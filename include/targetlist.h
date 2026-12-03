@@ -36,6 +36,8 @@ void ListStealTargets(struct Unit * unit);
 void TryEnlistHealUnitTarget(struct Unit * unit);
 void ListAdjacentHealTargets(struct Unit * unit);
 void ListRangedHealTargets(struct Unit * unit);
+void TryEnlistMpUnitTarget(struct Unit * unit);
+void ListRangedMpTargets(struct Unit * unit);
 void TryEnlistRestoreUnitTarget(struct Unit * unit);
 void ListRestoreTargets(struct Unit * unit);
 void TryEnlistBarrierUnitTarget(struct Unit * unit);

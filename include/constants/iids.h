@@ -132,10 +132,13 @@ enum
     IID_SPEAR = 0x7E,
     IID_TOMAHAWK = 0x7F,
 
-    /* User item: MP recovery potion, defined in gameinfo/misc/iinfo.c.  The
-     * FE6 item space stops at 0x7F, so this one sits right after it; item ids
-     * are masked with 0xFF and every iid table is 0x100 entries wide. */
+    /* User items: MP recovery potion and staves, defined in
+     * gameinfo/misc/iinfo.c.  The FE6 item space stops at 0x7F, so they sit
+     * right after it; item ids are masked with 0xFF and every iid table is
+     * 0x100 entries wide. */
     IID_MANAPOTION = 0x80,
+    IID_MPSTAFF = 0x81,
+    IID_MPWAVE = 0x82,
 
     MAX_IIDS,
 };

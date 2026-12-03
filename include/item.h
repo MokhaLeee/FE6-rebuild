@@ -93,6 +93,8 @@ enum
     ITEM_EFFECT_28 = 0x28,
     ITEM_EFFECT_29 = 0x29,
     ITEM_EFFECT_2A = 0x2A,	/* mp recovery item (mana potion) */
+    ITEM_EFFECT_2B = 0x2B,	/* mp recovery staff (single target) */
+    ITEM_EFFECT_2C = 0x2C,	/* mp recovery staff (allies in range) */
 };
 
 enum
