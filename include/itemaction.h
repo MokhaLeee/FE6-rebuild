@@ -13,6 +13,7 @@ void DoItemUnlockStaffAction(ProcPtr proc);
 void DoItemRepairStaffAction(ProcPtr proc);
 void DoItemSaintStaffAction(ProcPtr proc);
 void DoItemHealSelfAction(ProcPtr proc, int amount);
+void DoItemMpRecoverAction(ProcPtr proc);
 void DoItemElixirAction(ProcPtr proc);
 void DoItemPureWaterAction(ProcPtr proc);
 void DoItemTorchAction(ProcPtr proc);

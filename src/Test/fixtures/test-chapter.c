@@ -9,6 +9,7 @@
 #include "map.h"
 #include "eventinfo.h"
 #include "faction.h"
+#include "item.h"
 #include "unit.h"
 
 #include "constants/iids.h"
@@ -88,6 +89,22 @@ static struct UnitInfo const UnitInfo_TestLevel_Blue[] = {
 		.x_move = 9,
 		.y_move = 7,
 		.items = { IID_IRONSWORD },
+		.ai = { 0 },
+	},
+	/* MP potion test: a mage (JID_MAGE caps at 24, Lilina's pid adds 3) who
+	 * can spend MP with B.Mag (Fire, 2 MP per hit) and drink the potion.  The
+	 * pool is set below the cap by TestLevelCap_SetupBattle(). */
+	{
+		.pid = PID_LILINA,
+		.jid = JID_MAGE,
+		.autolevel = false,
+		.faction_id = FACTION_ID_BLUE,
+		.level = 1,
+		.x_load = 8,
+		.y_load = 8,
+		.x_move = 8,
+		.y_move = 8,
+		.items = { IID_FIRE },
 		.ai = { 0 },
 	},
 	{ 0 }, /* end */
@@ -177,10 +194,28 @@ static struct UnitInfo const UnitInfo_Test_Red[] = {
 	{ 0 }, /* end */
 };
 
+/* Put one fresh item into the first free slot; no-op when the unit already
+ * carries it or has no room. */
+static void TestGiveItem(struct Unit *unit, int iid)
+{
+	int slot;
+
+	if (!unit || FindUnitItemSlot(unit, iid) >= 0)
+		return;
+
+	for (slot = 0; slot < ITEMSLOT_INV_COUNT; slot++) {
+		if (unit->items[slot] == 0) {
+			unit->items[slot] = CreateItem(iid);
+			return;
+		}
+	}
+}
+
 static void TestLevelCap_SetupBattle(struct EventProc *proc)
 {
 	struct Unit *roy = GetUnitByPid(PID_ROY);
 	struct Unit *alen = GetUnitByPid(PID_ALEN);
+	struct Unit *lilina = GetUnitByPid(PID_LILINA);
 	struct Unit *enemy = GetUnitByPid(PID_CHAPTER1_BANDIT);
 	struct Unit *mage = GetUnitByPid(PID_CHAPTER2_4B);
 	u16 flags = 0;
@@ -193,12 +228,29 @@ static void TestLevelCap_SetupBattle(struct EventProc *proc)
 	roy->max_hp = 60;
 	/* Start damaged so the HpDrain heal is visible in the test battle. */
 	roy->hp = 30;
+	/* Leave some MP spent so the mana potion is usable and its gauge has room
+	 * to count (JID_ROY caps at 20). */
+	roy->mp = 5;
 	roy->pow = 30;
 	roy->skl = 30;
 	roy->spd = 20;
 	roy->def = 20;
 	roy->res = 20;
 	roy->lck = 20;
+
+	/* MP potion for the use-item test.  The event reuses the party unit and
+	 * keeps its inventory, so hand it over here rather than in the UnitInfo
+	 * list. */
+	TestGiveItem(roy, IID_MANAPOTION);
+
+	/* The dedicated MP tester: Lilina has B.Mag (Fire, 2 MP per hit) and a
+	 * 27 MP cap (JID_MAGE 24 + pid 3), so the pool can be spent and then
+	 * filled back with one potion. */
+	if (lilina != NULL) {
+		lilina->level = 1;
+		lilina->mp = 6;
+		TestGiveItem(lilina, IID_MANAPOTION);
+	}
 
 	/* ManaBurn on the player side: Roy's hits drain the dummy's MP. */
 	roy->skills[0] = SID_ManaBurn;

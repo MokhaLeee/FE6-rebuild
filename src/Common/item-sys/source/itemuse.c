@@ -145,6 +145,9 @@ bool CanUnitUseItem(struct Unit *unit, int item)
 	case IID_ELIXIR:
 		return CanUnitUseHealItem(unit);
 
+	case IID_MANAPOTION:
+		return CanUnitUseMpItem(unit);
+
 	case IID_PUREWATER:
 		return CanUnitUsePureWaterItem(unit);
 
@@ -194,6 +197,7 @@ int GetUnitItemCantUseMsg(struct Unit *unit, int item)
 	case IID_PUREWATER:
 	case IID_TORCH:
 	case IID_ANTITOXIN:
+	case IID_MANAPOTION:
 		return MSG_C3C;
 
 	case IID_CHESTKEY:
@@ -306,6 +310,14 @@ static bool HasSelectTarget(struct Unit *unit, void (*list_targets)(struct Unit 
 bool CanUnitUseHealItem(struct Unit *unit)
 {
 	if (GetUnitCurrentHp(unit) == GetUnitMaxHp(unit))
+		return FALSE;
+
+	return TRUE;
+}
+
+bool CanUnitUseMpItem(struct Unit *unit)
+{
+	if (GetUnitCurrentMp(unit) == GetUnitMaxMp(unit))
 		return FALSE;
 
 	return TRUE;

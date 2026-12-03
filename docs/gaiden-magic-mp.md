@@ -208,6 +208,10 @@ struct MsuPackedUnitAI {
 | `src/Core/SaveData/modular-save/EmsFuncs.c` | SAV 读档回满；SUS 我方 `u8 mp`（0x38 记录）、AI clamp；打包前 memset 清零补位 |
 | `src/Core/GaidenMagic/gaiden-magic-menu.c` | B.Mag 列表右列显示每击 MP 消耗 |
 | `src/Core/Statscreen/modern-screen/draw-pages.c` | DUAL 页显示 `MP 当前/上限` |
+| `gameinfo/misc/iinfo.c` | 新增 `[IID_MANAPOTION]`（MP 回复药，3 次/瓶） |
+| `texts/misc/item_mp.txt` | 药的名称/说明/使用说明（`MSG_ITEM_MANAPOTION*`） |
+| `src/Common/item-sys/source/itemuse.c` | `CanUnitUseMpItem()`、`CanUnitUseItem()` / `GetUnitItemCantUseMsg()` 的 MP 药分支 |
+| `src/Common/item-sys/source/itemaction.c` | `DoItemMpRecoverAction()`：扣一次耐久 + `StartMapMpAnim()` |
 | `src/Core/GaidenMagic/README.md` | §3.2/§3.4 改 MP，§3.5「法力值（MP）」 |
 
 ## 8. 验证
@@ -267,3 +271,81 @@ MP 上限后来改为按职业/角色派生，以本文顶部说明和 §2/§6 �
 
 设计上唯一一次返工是：一开始想直接沿用 HP 的 `<=` 判断，后来改成
 `mp < cost`——MP 花光不致命，刚好够就应该能放。
+
+---
+
+## 11. MP 回复药（mana potion）
+
+> 2026-12-03 新增，`make all` 通过（未做模拟器验证）。
+
+第一个按 iid 定义的用户道具：**MP potion**（`IID_MANAPOTION`，3 次/瓶，
+每次回 10 MP）。
+
+### 11.1 数据
+
+| 项 | 值 |
+|---|---|
+| iid | `IID_MANAPOTION = 0x80`（`include/constants/iids.h`） |
+| 定义 | `gameinfo/misc/iinfo.c` 的 `[IID_MANAPOTION]` |
+| 文本 | `texts/misc/item_mp.txt`：`MSG_ITEM_MANAPOTION` / `_DESC` / `_USE` |
+| 图标 | 暂时借用纯水的瓶子 `ICON_ITEM_PUREWATER` |
+| 次数 / 单价 | 3 次；`cost_per_use = 100`（总价 300） |
+| `item_effect` | 新值 `ITEM_EFFECT_2A` |
+
+iid 0x80 为什么安全：FE6 的 id 只到 0x7F，但 `ITEM_IID()` 按 0xFF 取低字节，
+按 iid 索引的表（`gWeaponHpCostList` / `gGaidenWeaponCostList` / 技能表等）
+都是 0x100 项。`IInfoTable` 多一项长到 0x81 项，`MAX_IIDS` 跟着变成 0x81
+（该宏没有别处使用）。
+
+### 11.2 可用性与行动
+
+- `CanUnitUseItem()`：`IID_MANAPOTION` → `CanUnitUseMpItem()`，MP 满时返回
+  false，物品菜单的「使う」一项灰显、按下给提示（和满血时的伤药一致）。
+- `GetUnitItemCantUseMsg()`：MP 满时与伤药同一条提示 `MSG_C3C`。
+- `DoItemAction()`：`IID_MANAPOTION` → `DoItemMpRecoverAction(proc)`：
+
+  ```c
+  struct Unit *unit = GetUnit(gAction.instigator);
+
+  UnitUpdateUsedItem(unit, gAction.item_slot);   /* 先扣一次耐久 */
+  StartMapMpAnim(proc, unit, MANA_POTION_MP);    /* 锁住行动 proc，放完再继续 */
+  ```
+
+  `StartMapMpAnim()` 是 `MpAnim.c` 的地图 MP 回复动画（蓝色条 + MP 数字 +
+  纯水特效）。它用 `SpawnProcLocking` 挂在行动 proc 下，所以不需要走
+  `BeginBattleAnimations()` 那套：没有 `gManimSt`、不需要给道具配 spell
+  assoc，也不需要用 `BattleInitItemEffect()` 造战斗上下文。MP 池由动画的条
+  逐点写入（`map_mp_effect_loop()`），不是开场直接跳到新值。
+
+### 11.3 获取
+
+还没有放进任何商店或章节宝箱。**测试章节**配了两个试药角色，配置都在
+`TestLevelCap_SetupBattle()` 里：
+
+| 角色 | 配置 | 用途 |
+|---|---|---|
+| Roy（`PID_ROY`，20 MP 上限） | 背包空位放 1 瓶；MP 压到 5/20 | 最简单的恢复测试 |
+| Lilina（`JID_MAGE`，27 MP 上限） | 背包放 1 瓶；MP 压到 6/27；B.Mag 只有 Fire（2 MP/击） | 完整循环：B.Mag 花 MP → 喝药回 10 |
+
+Lilina 在 `UnitInfo_TestLevel_Blue` 里放在 (8,8)，Test Battle 进图即可选。
+要进店只需在 `gameinfo/chapterinfo/chapter_shops.c` 对应的 `ShopItems_*`
+表里加一行 `IID_MANAPOTION`。
+
+注意事件设置完 MP 后，回合开始还有一次职业回复（Mage +3、Roy +2），所以
+进图时实际是 Lilina 9/27、Roy 7/20，不影响看「回 10 点」。
+
+### 11.4 AI
+
+暂不让 AI 使用：`ai_action.c` 的物品使用判断只认 Vulnerary / Elixir，
+`ITEM_EFFECT_2A` 也不会让 AI 单位被打上 `AI_UNIT_FLAG_HEALER`。
+
+### 11.5 自检
+
+```sh
+make all
+arm-none-eabi-nm fe6re.elf | grep -E 'DoItemMpRecoverAction|CanUnitUseMpItem'
+arm-none-eabi-nm fe6re.elf | grep '__aeabi_.*div'   # 应无输出
+```
+
+运行期（未做）：测试章节里让 Roy 使用 MP potion，确认蓝色条从当前值回
+10 点、MP 数字同步、耐久 -1；MP 满时「使う」灰显。

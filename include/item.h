@@ -92,6 +92,7 @@ enum
     ITEM_EFFECT_27 = 0x27,
     ITEM_EFFECT_28 = 0x28,
     ITEM_EFFECT_29 = 0x29,
+    ITEM_EFFECT_2A = 0x2A,	/* mp recovery item (mana potion) */
 };
 
 enum

@@ -2030,4 +2030,21 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.required_wexp = WEXP_A,
 		.icon = ICON_ITEM_TOMAHAWK,
 	},
+
+	/* User item: MP recovery potion.  Not placed in any shop or chapter yet;
+	 * the test chapter hands one to Roy for the use-item test.  The icon
+	 * borrows the pure water bottle until it gets art of its own. */
+	[IID_MANAPOTION] = {
+		.id = IID_MANAPOTION,
+		.msg_name = MSG_ITEM_MANAPOTION,
+		.msg_desc = MSG_ITEM_MANAPOTION_DESC,
+		.msg_desc_use = MSG_ITEM_MANAPOTION_USE,
+		.kind = ITEM_KIND_ITEM,
+		.attributes = 0,
+		.uses = 3,
+		.encoded_range = 0x11,
+		.cost_per_use = 100,
+		.icon = ICON_ITEM_PUREWATER,
+		.item_effect = ITEM_EFFECT_2A,
+	},
 };

@@ -20,6 +20,11 @@
 
 #include "demo-promotion.h"
 
+#include "map-anim.h"
+
+/* MP restored by one use of the mana potion (IID_MANAPOTION). */
+#define MANA_POTION_MP 10
+
 static void ApplyStatusChange(ProcPtr proc);
 
 struct ProcScr CONST_DATA ProcScr_ApplyStatusChange[] = {
@@ -304,6 +309,20 @@ void DoItemHealSelfAction(ProcPtr proc, int amount)
 	BeginBattleAnimations();
 }
 
+/*
+ * MP potion.  The item is consumed up front; the shared map MP act then locks
+ * the acting phase and counts the pool up with its gauge, so the recovery is
+ * visible instead of the mp jumping to the new value on the first frame.
+ */
+void DoItemMpRecoverAction(ProcPtr proc)
+{
+	struct Unit *unit = GetUnit(gAction.instigator);
+
+	UnitUpdateUsedItem(unit, gAction.item_slot);
+
+	StartMapMpAnim(proc, unit, MANA_POTION_MP);
+}
+
 void DoItemElixirAction(ProcPtr proc)
 {
 	BattleInitItemEffect(GetUnit(gAction.instigator), gAction.item_slot);
@@ -536,6 +555,10 @@ void DoItemAction(ProcPtr proc)
 
 	case IID_ELIXIR:
 		DoItemElixirAction(proc);
+		break;
+
+	case IID_MANAPOTION:
+		DoItemMpRecoverAction(proc);
 		break;
 
 	case IID_PUREWATER:

@@ -1,0 +1,9 @@
+## MSG_ITEM_MANAPOTION
+MP potion[X]
+
+## MSG_ITEM_MANAPOTION_DESC
+A draught that restores[LF]
+10 MP to its user.[X]
+
+## MSG_ITEM_MANAPOTION_USE
+Restores 10 MP.[X]

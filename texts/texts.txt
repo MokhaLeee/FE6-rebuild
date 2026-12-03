@@ -92,3 +92,5 @@
 #include "skills/Skills_Mp.txt"
 
 #include "misc/mss_helpbox.txt"
+
+#include "misc/item_mp.txt"

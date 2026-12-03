@@ -10,6 +10,7 @@ int GetUnitItemCantUseMsg(struct Unit * unit, int item);
 void DoUseUnitItem(struct Unit * unit, int item);
 
 bool CanUnitUseHealItem(struct Unit * unit);
+bool CanUnitUseMpItem(struct Unit * unit);
 bool CanUnitUseBindingBladeToHeal(struct Unit * unit);
 bool CanUnitUsePureWaterItem(struct Unit * unit);
 bool CanUnitUseTorchItem(struct Unit * unit);
