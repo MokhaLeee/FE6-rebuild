@@ -643,15 +643,13 @@ void EfxFlashHpBar_RestorePal(struct ProcEfxFlashing *proc);
 struct ProcEfxHpBarColorChange {
     PROC_HEADER;
 
-    STRUCT_PAD(0x2A, 0x2C);
+    STRUCT_PAD(0x2A, 0x44);
 
-    /* 2C */ i16 timer;
+    /* 44 */ u8 step[5];   /* flash shape index of each colour, green..MP blue */
+    /* 49 */ u8 tick[5];   /* frames spent on the current step of each colour */
 
-    STRUCT_PAD(0x2E, 0x44);
+    STRUCT_PAD(0x4E, 0x50);
 
-    /* 44 */ u32 frame;
-    /* 48 */ const i16 * frame_conf;
-    /* 4C */ u32 frame_state;
     /* 50 */ int disabled;
 
     STRUCT_PAD(0x54, 0x5C);

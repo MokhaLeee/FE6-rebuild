@@ -173,30 +173,55 @@ struct ProcScr CONST_DATA ProcScr_EfxHpBarColorChange[] = {
 	PROC_END,
 };
 
+/*
+ * Shape of one flash, walked by every colour: 0 is the base palette
+ * (Pal_EkrGaugeHpBar1) and 5 the fully brightened one (Pal_EkrGaugeHpBar3).
+ * Rise, hold, fall, dark.
+ */
+static const u8 sHpBarFlashShape[8] = {
+	0, 2, 4, 5, 5, 3, 1, 0,
+};
+
+/*
+ * Frames spent on one step by green, yellow, red, purple and the MP bar's
+ * blue.  Each colour therefore runs at its own period (8 * rate, 56..88
+ * frames), so the four tiers drift in and out of step instead of chasing one
+ * another, and no two of them ever stay together.
+ */
+static const u8 sHpBarFlashRate[5] = {
+	8, 9, 10, 11, 7,
+};
+
+/* Step each colour starts on, so they are already apart on the first frame. */
+static const u8 sHpBarFlashStart[5] = {
+	0, 3, 6, 1, 4,
+};
+
+/*
+ * Colour each index of the bar palette belongs to (0 green, 1 yellow, 2 red,
+ * 3 purple, 4 the MP bar's blue), -1 for the colours shared by all of them or
+ * owned by nobody (frame, socket, highlight, unused white).  The MP bar shares
+ * the fill bank, see docs/banim-palettes.md, so its blue pulses with a rhythm
+ * of its own instead of following the HP bar.
+ */
+static const i8 sHpBarPalColour[0x10] = {
+	-1, -1, 0, -1, -1, 0, -1, 2,
+	2, 3, 3, 4, 4, 1, 1, -1,
+};
+
 void NewEfxHpBarColorChange(struct Anim *anim)
 {
-	static const i16 frame_conf[] = {
-		0x01, 0x02,
-		0x02, 0x02,
-		0x03, 0x02,
-		0x04, 0x02,
-		0x05, 0x0A,
-		0x04, 0x02,
-		0x03, 0x02,
-		0x02, 0x02,
-		0x01, 0x02,
-		0x00, 0x0A,
-		-2
-	};
-
 	struct ProcEfxHpBarColorChange *proc;
+	int i;
+
 	gpProcEfxHpBarColorChange = proc = SpawnProc(ProcScr_EfxHpBarColorChange, PROC_TREE_3);
 	proc->anim = anim;
-	proc->timer = 0;
-	proc->frame = 0;
-	proc->frame_conf = frame_conf;
-	proc->frame_state = 0;
 	proc->disabled = false;
+
+	for (i = 0; i < 5; i++) {
+		proc->step[i] = sHpBarFlashStart[i];
+		proc->tick[i] = 0;
+	}
 
 	EfxSplitColor(
 		Pal_EkrGaugeHpBar1 + gBanimFactionPal[POS_L] * 0x10,
@@ -246,36 +271,55 @@ void EnableEfxHpBarColorChange(void)
 	gpProcEfxHpBarColorChange->disabled = false;
 }
 
+/*
+ * Write one side's bar palette for one frame.  Every colour takes the shape at
+ * its own step, so the four tiers (and the MP bar) never brighten together.
+ */
+static void hpbar_flash_palette(u16 *dst, i8 *buf_a, i8 *buf_b, s16 *buf_c,
+				const u8 *step)
+{
+	int i, colour, ref;
+
+	for (i = 0; i < 0x10; i++) {
+		colour = sHpBarPalColour[i];
+		ref = 0;
+
+		if (colour >= 0)
+			ref = sHpBarFlashShape[step[colour]];
+
+		EfxDecodeSplitedPalette(dst + i, buf_a + i * 3, buf_b + i * 3,
+					buf_c + i * 3, 1, ref, 5);
+	}
+}
+
+/* Advance each colour on its own clock, one step every sHpBarFlashRate frames. */
+static void hpbar_flash_advance(struct ProcEfxHpBarColorChange *proc)
+{
+	int i;
+
+	for (i = 0; i < 5; i++) {
+		if (++proc->tick[i] < sHpBarFlashRate[i])
+			continue;
+
+		proc->tick[i] = 0;
+		proc->step[i] = (proc->step[i] + 1) & 7;
+	}
+}
+
 void EfxHpBarColorChange_Loop(struct ProcEfxHpBarColorChange *proc)
 {
-	int ret;
-
 	if (proc->disabled == true)
 		return;
 
-	ret = EfxAdvanceFrameLut(&proc->timer, (i16 *)&proc->frame, proc->frame_conf);
-	if (ret >= 0)
-		proc->frame_state = ret;
+	hpbar_flash_advance(proc);
 
-	EfxDecodeSplitedPalette(
-		gPal + OBPAL_OFFSET(OBPAL_EFX_HPBAR_FILL_L),
-		gEfxSplitedColorBufA[0],
-		gEfxSplitedColorBufB[0],
-		gEfxSplitedColorBufC[0],
-		0x10,
-		proc->frame_state,
-		5
-	);
+	hpbar_flash_palette(gPal + OBPAL_OFFSET(OBPAL_EFX_HPBAR_FILL_L),
+			    gEfxSplitedColorBufA[0], gEfxSplitedColorBufB[0],
+			    gEfxSplitedColorBufC[0], proc->step);
 
-	EfxDecodeSplitedPalette(
-		gPal + OBPAL_OFFSET(OBPAL_EFX_HPBAR_FILL_R),
-		gEfxSplitedColorBufA[1],
-		gEfxSplitedColorBufB[1],
-		gEfxSplitedColorBufC[1],
-		0x10,
-		proc->frame_state,
-		5
-	);
+	hpbar_flash_palette(gPal + OBPAL_OFFSET(OBPAL_EFX_HPBAR_FILL_R),
+			    gEfxSplitedColorBufA[1], gEfxSplitedColorBufB[1],
+			    gEfxSplitedColorBufC[1], proc->step);
 
 	EnablePalSync();
 }

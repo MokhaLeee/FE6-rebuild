@@ -287,7 +287,7 @@ banim 侧调用时 `pal = OBPAL_EFX_LVUP`（1），所以 **OBJ 1 和 OBJ 2 在�
 | OBJ 2 | 魔法前景 / 升级数字 `+1` / 弹窗图标 | 不同阶段 | 攻击（含转职、人龙变身）vs 升级 vs 弹窗，各自先写后画 |
 | OBJ 3 | 地形 fx（OAM 版）/ 战斗事件立绘 | 不同阶段 | 升级、震屏 vs 战斗事件对话 |
 | OBJ 5 | 仪表数字、三行读数、两侧小框、WTA 箭头 | 左右共用同一组 | 两侧不再分阵营色（有意的灰色），与条填充（11/12）是两套颜料 |
-| OBJ 11 / 12 | HP 条填充 + MP 条填充 | **同一 bank** | MP 条复用 HP 条的填充 bank，所以 HP 条的闪白（`EfxFlashHpBar_Loop`）与回血/掉血变色（`EfxHpBarColorChange_Loop`）会同时改到 MP 条；这是有意的，不是串色 |
+| OBJ 11 / 12 | HP 条填充 + MP 条填充 | **同一 bank** | MP 条复用 HP 条的填充 bank；`EfxHpBarColorChange_Loop()` 按索引各自的目标亮度重写这个 bank——四层填充（2/5、7/8、9/10、13/14）和 MP 条的蓝 11/12 各跑各的周期（56~88 帧互不相同），所以谁也不会跟谁同步 |
 | OBJ 3 / 4 | 升级地形 fx / 震屏地形 fx | 不同阶段 | 升级 vs 攻击 |
 | BG 1 | 魔法背景 / 升级框 | 不同阶段 | 攻击 vs 战后升级 |
 | BG 4/5 | 地形 / 升级地形 fx / Idunn 黑化 | 不同阶段或可恢复 | Idunn 效果结束时写回；升级时按 `buf->pal_l/pal_r` 重新写 |
@@ -308,8 +308,8 @@ banim 侧调用时 `pal = OBPAL_EFX_LVUP`（1），所以 **OBJ 1 和 OBJ 2 在�
    - 每侧 10 tile（0x140 B），左右各一块，DMA 到 `0x3500`；
    - 调色板直接用 `OBPAL_EFX_HPBAR_FILL_L/R`（OBJ 11 / 12）：BLUE tile
      用的索引 11 / 12 本来就在这个 bank 里，不再需要自己的一份 ramp；
-   - 代价是 MP 条会跟着 HP 条的闪白与回血/掉血变色一起变色（见 §5），
-     调试时别把它当串色；
+   - 闪动会重写这个 bank：四层填充与 MP 条的蓝 11/12 各按自己的周期闪
+     （56~88 帧互不相同，见 §5）；
    - OBJ 6 因此重新空闲。
 
 2. **还没接战斗数据**：`gEkrGaugeMp` 现在只在 `_SetupBanim()` 里取一次
