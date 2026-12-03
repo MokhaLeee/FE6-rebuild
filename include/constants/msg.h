@@ -3431,7 +3431,9 @@
 #define MSG_COMBATART_BloodTribute 0x0D61
 #define MSG_COMBATART_BloodTribute_DESC 0x0D62
 #define MSG_COMBATART_UM_DESC 0x0D63
+#define MSG_COMBATART_LongShot 0x0D64
+#define MSG_COMBATART_LongShot_DESC 0x0D65
 
-#define MSG_COUNT 0x0D64
+#define MSG_COUNT 0x0D66
 
 #endif /* MSG_H */

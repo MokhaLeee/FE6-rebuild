@@ -26,6 +26,7 @@
 #include "subtitlehelp.h"
 #include "battlepreview.h"
 #include "gaiden-magic-menu.h"
+#include "combat-art.h"
 #include "combat-art-menu.h"
 #include "menuinfo.h"
 #include "ui.h"
@@ -643,6 +644,115 @@ fu8 AttackMapSelect_Cancel(struct MapSelectProc *proc, struct SelectTarget *targ
 	return MENU_ACTION_NOCURSOR | MENU_ACTION_END | MENU_ACTION_SE_6B;
 }
 
+/*
+ * Phase 2: L cycles the pending combat art inside target selection.  The new
+ * art's list is rebuilt in place, so the caller has to re-point active_target
+ * and refresh the preview; the red overlay follows the new range.
+ */
+fu8 AttackMapSelect_CycleArt(struct MapSelectProc *proc, struct SelectTarget *target)
+{
+	struct SelectTarget *active;
+	struct Unit *unit = gActiveUnit;
+	int x = target->x;
+	int y = target->y;
+	int slot = 0;
+	u8 cid;
+	int i;
+
+	if (!COMBART_VALID(gAction.combat_art))
+		return 0;
+
+	cid = CombatArt_SwitchArtForTarget(unit, gAction.combat_art, &x, &y, &slot);
+
+	if (cid == CID_NONE)
+		return 0;
+
+	if (slot < ITEMSLOT_INV_COUNT)
+		UnitEquipItemSlot(unit, slot);
+
+	gAction.item_slot = ITEMSLOT_INV0;
+	gAction.combat_art = cid;
+
+	active = GetLinkedTargets();
+
+	for (i = 0; i < CountTargets(); i++) {
+		struct SelectTarget *it = GetTarget(i);
+
+		if (it->x == x && it->y == y) {
+			active = it;
+			break;
+		}
+	}
+
+	proc->active_target = active;
+
+	/* Redraw the red squares for the new range. */
+	EndLimitView();
+	StartLimitView(LIMITVIEW_RMAP_RED);
+
+	if (proc->info->on_switch_in != NULL)
+		proc->info->on_switch_in(proc, active);
+
+	PlaySe(SONG_67);
+
+	return 0;
+}
+
+/*
+ * R used to always pop the HP help box.  While an art is pending it shows the
+ * art panel instead; the description already carries the numbers (Mt/Hit/Crit
+ * and the extra rules), so no extra layout is needed.
+ */
+fu8 AttackMapSelect_HelpBox(struct MapSelectProc *proc, struct SelectTarget *target)
+{
+	if (COMBART_VALID(gAction.combat_art)) {
+		LoadHelpBoxGfx(NULL, -1);
+		StartHelpBox(target->x * 8, target->y * 8,
+			     GetCombatArtDescId(gAction.combat_art));
+
+		return 0;
+	}
+
+	return StartBattlePreviewHelpBox(proc, target);
+}
+
+/* Last art whose name is in the target-selection help box (CID_NONE = none). */
+static u8 sCombatArtHelpCid = CID_NONE;
+
+/*
+ * The preview panel has no room for the art name, so an active art is shown as
+ * a small help box on the side the panel is not using.  It is only re-issued
+ * when the art changes, otherwise the box would re-animate on every target
+ * move.  L switches the art -> the box shows the new name; R shows the desc.
+ */
+static void CombatArt_RefreshHelpBox(void)
+{
+	int x;
+
+	if (!COMBART_VALID(gAction.combat_art)) {
+		if (sCombatArtHelpCid != CID_NONE) {
+			CloseHelpBox();
+			sCombatArtHelpCid = CID_NONE;
+		}
+
+		return;
+	}
+
+	if (gAction.combat_art == sCombatArtHelpCid)
+		return;
+
+	sCombatArtHelpCid = gAction.combat_art;
+
+	/* The help box is an OBJ sprite box: the gfx/palette have to be loaded
+	 * first, exactly like Menu_HelpBoxInit()/StartBattlePreviewHelpBox(). */
+	LoadHelpBoxGfx(NULL, -1);
+
+	/* Same side rule as the battle preview: the panel takes the other one. */
+	x = (gBattleUnitB.unit.x * 16 - gBmSt.camera.x < 0x70) ? 0 : 160;
+
+	StartHelpBox(x, 8, GetCombatArtNameId(gAction.combat_art));
+}
+
 fu8 AttackMapSelect_SwitchIn(struct MapSelectProc *proc, struct SelectTarget *target)
 {
 	struct Unit *unit = GetUnit(target->uid);
@@ -663,6 +773,7 @@ fu8 AttackMapSelect_SwitchIn(struct MapSelectProc *proc, struct SelectTarget *ta
 		BattleGenerateSimulation(gActiveUnit, unit, -1, -1, gAction.item_slot);
 
 	UpdateBattlePreviewContents();
+	CombatArt_RefreshHelpBox();
 
 	return 0;
 }
@@ -674,6 +785,9 @@ u32 AttackMapSelect_End(struct MapSelectProc *proc)
 
 	EndLimitView();
 	CloseBattlePreview();
+
+	CloseHelpBox();
+	sCombatArtHelpCid = CID_NONE;
 
 	return 0;
 }

@@ -159,6 +159,65 @@ u32 GetUnitCombatArtReach(struct Unit *unit)
 	return mask;
 }
 
+u8 CombatArt_SwitchArtForTarget(struct Unit *unit, u8 cur_cid,
+				int *x, int *y, int *slot_out)
+{
+	struct CombatArtList *list = GetCombatArtList(unit);
+	int cur = -1;
+	int i, n;
+
+	if (!COMBART_VALID(cur_cid) || list->amt < 2)
+		return CID_NONE;
+
+	for (i = 0; i < list->amt; i++) {
+		if (list->ent[i].cid == cur_cid) {
+			cur = i;
+			break;
+		}
+	}
+
+	if (cur < 0)
+		return CID_NONE;
+
+	for (n = 1; n < list->amt; n++) {
+		int idx = cur + n;
+
+		if (idx >= list->amt)
+			idx -= list->amt;
+
+		int item = unit->items[list->ent[idx].slot];
+		u8 cid = list->ent[idx].cid;
+
+		ListCombatArtTargets(unit, item, cid);
+
+		if (CountTargets() == 0)
+			continue;
+
+		/*
+		 * Keep the cursor on the same tile when the new art still reaches
+		 * it; otherwise fall back to the first target of the new list.
+		 */
+		if (x != NULL && y != NULL) {
+			for (i = 0; i < CountTargets(); i++) {
+				if (GetTarget(i)->x == *x && GetTarget(i)->y == *y)
+					break;
+			}
+
+			if (i == CountTargets()) {
+				*x = GetTarget(0)->x;
+				*y = GetTarget(0)->y;
+			}
+		}
+
+		if (slot_out != NULL)
+			*slot_out = list->ent[idx].slot;
+
+		return cid;
+	}
+
+	return CID_NONE;
+}
+
 static void combat_art_add(struct CombatArtList *list, u8 cid, int item, int slot)
 {
 	const struct CombatArtInfo *info;

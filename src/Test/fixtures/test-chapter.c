@@ -12,6 +12,11 @@
 #include "faction.h"
 #include "item.h"
 #include "unit.h"
+#include "hardware.h"
+#include "mapselect.h"
+#include "menuinfo.h"
+
+#include "combat-art.h"
 
 #include "constants/combat-arts.h"
 #include "constants/iids.h"
@@ -30,6 +35,29 @@ static struct UnitInfo const UnitInfo_Test_Red[];
 static void TestLevelCap_SetupBattle(struct EventProc *proc);
 static void TestHpBar_SetupDummy(struct EventProc *proc);
 static void TestCombatArtBattle(struct EventProc *proc);
+
+/* L dispatch: the map select has to route KEY_BUTTON_L to on_l_press. */
+static bool sTestLSeen;
+
+static fu8 TestMapSelectL(struct MapSelectProc *proc, struct SelectTarget *target)
+{
+	sTestLSeen = true;
+
+	return 0;
+}
+
+/* Is (x, y) one of the tiles in the map select's current target list? */
+static bool TestTargetInList(int x, int y)
+{
+	int i;
+
+	for (i = 0; i < CountTargets(); i++) {
+		if (GetTarget(i)->x == x && GetTarget(i)->y == y)
+			return true;
+	}
+
+	return false;
+}
 
 static EventScr const EventScr_TestBattle_Opening[] = {
 	EvtLoadUnits(UnitInfo_TestLevel_Blue)
@@ -379,6 +407,8 @@ static void TestCombatArtBattle(struct EventProc *proc)
 	s16 x0, y0;
 	u16 flags = 0;
 	int atk_art, atk_plain;
+	int cx, cy, cx2, cy2, slot, slot2;
+	u8 cid, cid2;
 	u32 uses_art;
 
 	if (gTestMenuProbe.case_id != TEST_CASE_COMBAT_ART_BATTLE)
@@ -452,6 +482,59 @@ static void TestCombatArtBattle(struct EventProc *proc)
 	if (gBattleUnitA.battle_attack == atk_plain + 1)
 		flags |= 0x04;
 
+	/*
+	 * Phase 2: the target-selection switcher.  Rank C gives two bow arts;
+	 * the far mercenary (4 tiles) is only inside CurvedShot's reach.
+	 */
+	archer->wexp[ITEM_KIND_BOW] = WEXP_C;
+	archer->x = dummy->x - 4;
+	archer->y = dummy->y;
+
+	ListCombatArtTargets(archer, archer->items[0], CID_CurvedShot);
+
+	cx = dummy->x;
+	cy = dummy->y;
+	slot = -1;
+	cid = CombatArt_SwitchArtForTarget(archer, CID_CurvedShot, &cx, &cy, &slot);
+
+	if (cid == CID_Encloser && slot == 0)
+		flags |= 0x08;
+
+	/* The mercenary left the Encloser list: the cursor must land on a real
+	 * target of the new list, not on a stale tile. */
+	if (!(cx == dummy->x && cy == dummy->y) && TestTargetInList(cx, cy))
+		flags |= 0x10;
+
+	/* And switching back keeps that target (it is inside both ranges). */
+	cx2 = cx;
+	cy2 = cy;
+	slot2 = -1;
+	cid2 = CombatArt_SwitchArtForTarget(archer, CID_Encloser, &cx2, &cy2, &slot2);
+
+	if (cid2 == CID_CurvedShot && cx2 == cx && cy2 == cy)
+		flags |= 0x20;
+
+	/*
+	 * Key hook: L must reach the info's on_l_press.  A throwaway info with a
+	 * probe callback keeps the real switcher out of the event context.
+	 */
+	{
+		static struct MapSelectInfo test_info;
+		struct MapSelectProc test_proc = { 0 };
+
+		test_info = MapSelectInfo_Attack;
+		test_info.on_l_press = TestMapSelectL;
+		test_proc.info = &test_info;
+		test_proc.active_target = GetTarget(0);
+
+		gKeySt->pressed = KEY_BUTTON_L;
+		HandleMapSelectActions(&test_proc);
+		gKeySt->pressed = 0;
+
+		if (sTestLSeen)
+			flags |= 0x40;
+	}
+
 	archer->x = x0;
 	archer->y = y0;
 	archer->jinfo = saved_jinfo;
@@ -461,7 +544,7 @@ static void TestCombatArtBattle(struct EventProc *proc)
 	test_probe_set_value(2, uses_art);
 	test_probe_set_value(3, flags);
 	test_probe_set_flags(flags);
-	test_probe_finish(flags == 0x07);
+	test_probe_finish(flags == 0x7F);
 }
 
 struct UnitInfo const UnitInfo_TestPrep_Blue[] = {

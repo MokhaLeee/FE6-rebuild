@@ -62,7 +62,7 @@ tools/emu/
 | 17 level map | Test Chapter → 出撃 → Map Test；test event 把 Roy 设为 98 级/99 经验并放在 99 级 1 HP 敌人旁；shell 真实按键「选人 → 攻撃 → 战斗预测 → 开战 → 升级」；断言 level=99/exp=0xFF；同时验证地图上 20 级转职保留等级 |
 | 18 ending character | 顶层 → Test → Ending → Character；进 CHAPTER_TEST 后补单位并拆分出击/待机名单，跑完 `StartGameEnding` 的 credits → rank → 双人结局 → FIN；断言 `state=CASE_DONE`、credit step=50、dyad 段跑过（`value[3]=9`）、画面有内容 |
 | 19 save suspend | Save → Suspend；写读往返后章节/回合/单位保持 |
-| 20 combat art | Test → Combat Art；`Self Test` 在菜单里同步跑 roster/射程/战斗数学/debuff/图标调色板（fails=0），`Battle Test` 选完入口后由 turn-1 事件直接 `BattleGenerateReal()` 打四场真实战斗（4 格外普通弓射不到、战技射得到；耐久 46→43；+1 Mt） |
+| 20 combat art | Test → Combat Art；`Self Test` 在菜单里同步跑 roster/射程/战斗数学/debuff/图标调色板（fails=0），`Battle Test` 选完入口后由 turn-1 事件直接 `BattleGenerateReal()` 打四场真实战斗（4 格外普通弓射不到、战技射得到；耐久 46→43；+1 Mt），并断言目标选择里的 L 切 art（`CombatArt_SwitchArtForTarget`：切到 Encloser、目标回退、切回保留） |
 
 脚本设计和新增 case 的方法见 [testmenu/README.md](testmenu/README.md)。
 测试项目录和 EWRAM 探针方案见 [../../src/Test/README.md](../../src/Test/README.md)。

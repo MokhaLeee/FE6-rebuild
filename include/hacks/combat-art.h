@@ -22,8 +22,12 @@ struct BattleUnit;
  *   - battle integration: stat corrections, effectiveness, magic attack,
  *     follow-up rule, per-hit weapon cost, debuff, per-hit hook
  *   - one two-step command (art list, then the normal target selection)
- * The target-selection art switcher, art name in the battle preview and the
- * manim/banim presentation are later phases.
+ * Phase 2 (target selection):
+ *   - L cycles the pending art in the attack map select and keeps the cursor
+ *     on the same target whenever the new art can still reach it
+ *   - R shows the art panel (its description carries the numbers)
+ * The art name inside the battle preview panel and the manim/banim
+ * presentation are still later phases.
  */
 
 #define COMBART_VALID(cid) (((cid) > CID_NONE) && ((cid) < 0xFF))
@@ -171,6 +175,17 @@ int GetItemMaxRangeForArt(struct Unit *unit, int item, u8 cid);
 /* Reach mask (bit N = distance N) for one art, and the union over the list. */
 u32 GetCombatArtReach(struct Unit *unit, int item, u8 cid);
 u32 GetUnitCombatArtReach(struct Unit *unit);
+
+/*
+ * L in target selection: rebuild the target list for the next usable art of
+ * the unit (wrapping).  The x and y pointers hold the current target on entry
+ * and are left alone when the new art still reaches it, otherwise they move
+ * to the first target of the new list.  slot_out receives the inventory slot
+ * of that art's weapon.  Returns the new cid, or CID_NONE when nothing could
+ * switch.
+ */
+u8 CombatArt_SwitchArtForTarget(struct Unit *unit, u8 cur_cid,
+				int *x, int *y, int *slot_out);
 
 /*
  * Art range bonus for a unit that is currently fighting.  Only the battle

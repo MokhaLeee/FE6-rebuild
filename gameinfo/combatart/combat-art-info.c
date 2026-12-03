@@ -153,7 +153,6 @@ struct CombatArtInfo const gCombatArtInfo[0x100] = {
 		.name = MSG_COMBATART_Encloser,
 		.desc = MSG_COMBATART_Encloser_DESC,
 		.wtype = ITEM_KIND_BOW,
-		.range_bonus = 1,
 		.cost = 5,
 		.hit = 10,
 		.debuff_type = DURA_STATUS_SPD,
@@ -167,6 +166,18 @@ struct CombatArtInfo const gCombatArtInfo[0x100] = {
 		.cost = 1,
 		.crit = 15,
 		.double_attack = COMBART_DOUBLE_ENABLED,
+	},
+
+	/* Wolt's signature long shot: the second bow art with its own reach, so
+	 * a bow carrier can compare two arts with different ranges. */
+	[CID_LongShot] = {
+		.name = MSG_COMBATART_LongShot,
+		.desc = MSG_COMBATART_LongShot_DESC,
+		.wtype = ITEM_KIND_BOW,
+		.range_bonus = 2,
+		.cost = 4,
+		.atk = 2,
+		.hit = 5,
 	},
 
 	[CID_BloodTribute] = {

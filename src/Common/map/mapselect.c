@@ -227,6 +227,11 @@ u32 HandleMapSelectActions(struct MapSelectProc * proc)
         if (proc->info->on_r_press)
             result = proc->info->on_r_press(proc, proc->active_target);
     }
+    else if (gKeySt->pressed & KEY_BUTTON_L)
+    {
+        if (proc->info->on_l_press)
+            result = proc->info->on_l_press(proc, proc->active_target);
+    }
 
     return result;
 }

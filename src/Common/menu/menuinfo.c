@@ -651,7 +651,8 @@ struct MapSelectInfo CONST_DATA MapSelectInfo_Attack = {
 	.on_switch_in = AttackMapSelect_SwitchIn,
 	.on_a_press = AttackMapSelect_Select,
 	.on_b_press = AttackMapSelect_Cancel,
-	.on_r_press = StartBattlePreviewHelpBox, // TODO: is this MISMATCHED_SIGNATURE?
+	.on_r_press = AttackMapSelect_HelpBox, // TODO: is this MISMATCHED_SIGNATURE?
+	.on_l_press = AttackMapSelect_CycleArt,
 };
 
 struct MapSelectInfo CONST_DATA MapSelectInfo_GiveRescue = {

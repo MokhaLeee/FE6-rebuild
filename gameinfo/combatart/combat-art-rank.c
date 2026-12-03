@@ -26,6 +26,12 @@ struct CombatArtRankTable const gCombatArtRankPTable[0x100] = {
 	[PID_MARCUS] = {
 		.cid[ITEM_KIND_AXE][WPN_LEVEL_E] = CID_Gamble,
 	},
+
+	/* Wolt: his own pinning shot at the bow D he starts with, so he carries
+	 * two bow arts with different reach (CurvedShot +1, Encloser +0). */
+	[PID_WOLT] = {
+		.cid[ITEM_KIND_BOW][WPN_LEVEL_D] = CID_LongShot,
+	},
 };
 
 GAMEINFO_DATA

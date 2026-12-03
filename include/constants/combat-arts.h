@@ -36,6 +36,7 @@ enum combat_art_index {
 	/* Any weapon */
 	CID_Gamble,
 	CID_BloodTribute,
+	CID_LongShot,
 };
 
 #endif /* CONSTANTS_COMBAT_ARTS_H */

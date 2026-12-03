@@ -47,6 +47,7 @@ struct MapSelectInfo
     /* 14 */ fu8 (* on_a_press)(struct MapSelectProc * proc, struct SelectTarget * target);
     /* 18 */ fu8 (* on_b_press)(struct MapSelectProc * proc, struct SelectTarget * target);
     /* 1C */ fu8 (* on_r_press)(struct MapSelectProc * proc, struct SelectTarget * target);
+    /* 20 */ fu8 (* on_l_press)(struct MapSelectProc * proc, struct SelectTarget * target);
 };
 
 struct MapSelectProc

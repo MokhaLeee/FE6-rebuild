@@ -91,13 +91,27 @@ static void combatart_test_roster(struct CombatArtTestResult *res)
 	struct CombatArtList *list;
 	int i;
 
-	/* Archer, D bows, iron bow: the class row grants CurvedShot. */
-	combatart_test_unit(wolt, FACTION_BLUE + 1, PID_WOLT, JID_ARCHER);
+	/* Archer, D bows, iron bow: the class row alone grants CurvedShot.  Use a
+	 * pid with no character row so Wolt's own arts do not leak in. */
+	combatart_test_unit(wolt, FACTION_BLUE + 1, PID_CHAPTER1_ARCHER, JID_ARCHER);
 	wolt->items[0] = MAKE_ITEM(IID_IRONBOW, 46);
 
 	list = GetCombatArtList(wolt);
 	CHECK(res, 1, list->amt == 1);
 	CHECK(res, 2, list->amt == 1 && list->ent[0].cid == CID_CurvedShot);
+
+	/* Wolt's character row adds Encloser at bow D, so his two bow arts have a
+	 * different reach: CurvedShot is 1..4, Encloser is 1..3. */
+	combatart_test_unit(wolt, FACTION_BLUE + 1, PID_WOLT, JID_ARCHER);
+	wolt->items[0] = MAKE_ITEM(IID_IRONBOW, 46);
+
+	list = GetCombatArtList(wolt);
+
+	CHECK(res, 39, list->amt == 2
+	      && list->ent[0].cid == CID_CurvedShot
+	      && list->ent[1].cid == CID_LongShot
+	      && GetCombatArtRangeBonus(CID_CurvedShot, wolt->items[0]) == 1
+	      && GetCombatArtRangeBonus(CID_LongShot, wolt->items[0]) == 2);
 
 	/* Roy: generic sword E plus his character row. */
 	combatart_test_unit(roy, FACTION_BLUE + 2, PID_ROY, JID_ROY);
@@ -155,7 +169,7 @@ static void combatart_test_range(struct CombatArtTestResult *res)
 	struct Unit *wolt = &gUnitArrayBlue[0];
 	u32 reach, union_reach;
 
-	combatart_test_unit(wolt, FACTION_BLUE + 1, PID_WOLT, JID_ARCHER);
+	combatart_test_unit(wolt, FACTION_BLUE + 1, PID_CHAPTER1_ARCHER, JID_ARCHER);
 	wolt->items[0] = MAKE_ITEM(IID_IRONBOW, 46);
 
 	CHECK(res, 10, GetCombatArtRangeBonus(CID_CurvedShot, wolt->items[0]) == 1);
@@ -329,7 +343,7 @@ static fu8 combatart_on_select_self(struct MenuProc *menu,
 	combatart_test_battle(&res);
 
 	/* Report what the roster actually produced next to the pass/fail count. */
-	combatart_test_unit(&gUnitArrayBlue[0], FACTION_BLUE + 1, PID_WOLT, JID_ARCHER);
+	combatart_test_unit(&gUnitArrayBlue[0], FACTION_BLUE + 1, PID_CHAPTER1_ARCHER, JID_ARCHER);
 	gUnitArrayBlue[0].items[0] = MAKE_ITEM(IID_IRONBOW, 46);
 	archer_list = GetCombatArtList(&gUnitArrayBlue[0]);
 
