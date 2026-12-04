@@ -2,7 +2,8 @@
 
 > 状态：第一期已落地（`make all` 通过，未做模拟器验证）。
 > 参考：`~/fe8u-cskillsys-kernel` 的 `Kernel/Wizardry/Core/CombatArt/` 与 `docs/CombatArt.md`。
-> 相关：`docs/battle-damage-calc.md`（伤害管线）、`include/hacks/combat-art.h`（数据模型）。
+> 相关：`docs/battle-damage-calc.md`（伤害管线）、`include/hacks/combat-art.h`（数据模型）、
+> `docs/map-obj-palettes.md`（地图 OBJ 调色板总表，战技名块用了 9 / 6）。
 
 ## 0. 结论
 
@@ -162,6 +163,9 @@ struct CombatArtInfo {
     `0x300` 这一带地图场景没人用（banim 才用），目标选择期间空闲；
   - 精灵层每帧重建，所以由一个 `PROC_REPEAT` 小 proc（`sProcScr_CombatArtBoxButton`）每帧
     `PutSprite`，位置每帧从 `sBoxState` 重算，名字块换边时键帽跟着走；`Hide()` 里 `Proc_EndEach`；
+  - **键帽左边还有一颗 A 键提示**：就是 config 画面 anim=個別 时旁边那颗（`PutSysAButton()` 画
+    系统物件图的 16×16 精灵，会闪）。调色板用 icon palette 1，但装在 OBJ pal `6`（config 用 pal 2，
+    而 pal 2 在目标选择里是战斗预测的倍率箭头，不能动；face 调色板此时空闲）；
   - **键帽已接功能**：目标选择里按 SELECT 切到下一个战技（等效右键，见上面 `on_move_input`）。
   R 的描述框锚点从「名字块左下角」下移到「键帽下方」，否则会盖住贴图。
 - R 的描述框仍是帮助框：调 `StartHelpBox()` 之前必须 `LoadHelpBoxGfx(NULL, -1)`

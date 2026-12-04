@@ -7,6 +7,7 @@
 #include "oam.h"
 #include "text.h"
 #include "msg.h"
+#include "icon.h"
 #include "bm.h"
 #include "battle.h"
 #include "action.h"
@@ -33,8 +34,9 @@
  * Below the plate sits the fe8u prep screen's "SELECT" key cap
  * (PrepUnit_DrawSMSAndObjs draws the same sprite under its unit list).  It is
  * the original button graphic, ported as an OBJ sprite: the plate is blended
- * and would wash the cap out, and OBJ tiles keep the key itself crisp.  The key
- * is not wired yet, the cap is only a hint.
+ * and would wash the cap out, and OBJ tiles keep the key itself crisp.  Left of
+ * the cap is the little A hint the config screen shows next to its per-unit
+ * animation setting (CfObj_DrawAButton), drawn with PutSysAButton().
  */
 enum {
 	/*
@@ -74,6 +76,16 @@ enum {
 	COMBATART_BOX_BUTTON_HALF = COMBATART_BOX_BUTTON_SPRITE_W * 8 / 2,
 	COMBATART_BOX_BUTTON_CHR = 0x300,
 	COMBATART_BOX_BUTTON_PAL = 9,
+
+	/*
+	 * A-button hint left of the cap: the config screen's 16x16 system-object
+	 * sprite (CfObj_DrawAButton) with the weapon-kind icon palette.  It goes
+	 * on OBJ pal 6: pal 2 carries the battle forecast multipliers and the
+	 * face palettes are idle during target selection.
+	 */
+	COMBATART_BOX_A_SIZE = 16,
+	COMBATART_BOX_A_GAP = 4,
+	COMBATART_BOX_A_PAL = 6,
 
 	COMBATART_BOX_TILE_FILL = 0,
 	COMBATART_BOX_TILE_TOP_LEFT,
@@ -149,11 +161,19 @@ static void box_load_button(void)
 static void box_button_loop(ProcPtr proc)
 {
 	int w = BOX_W(sBoxState);
+	int x;
 
 	if (w == 0)
 		return;
 
-	PutSprite(4, box_button_x(BOX_SIDE(sBoxState), w), box_button_y(),
+	x = box_button_x(BOX_SIDE(sBoxState), w);
+
+	/* The config screen's A hint, left of the cap and on the same top row. */
+	PutSysAButton(x - COMBATART_BOX_A_SIZE - COMBATART_BOX_A_GAP,
+		      box_button_y() + COMBATART_BOX_BUTTON_TOP,
+		      COMBATART_BOX_A_PAL);
+
+	PutSprite(4, x, box_button_y(),
 		  Sprite_32x16,
 		  OAM2_CHR(COMBATART_BOX_BUTTON_CHR) +
 		  OAM2_PAL(COMBATART_BOX_BUTTON_PAL));
@@ -291,6 +311,7 @@ void CombatArtBox_Show(u8 cid)
 	box_draw_block(x, y, w, COMBATART_BOX_H);
 
 	box_load_button();
+	ApplyIconPalette(1, COMBATART_BOX_A_PAL);
 	SpawnProc(sProcScr_CombatArtBoxButton, PROC_TREE_3);
 
 	/*
