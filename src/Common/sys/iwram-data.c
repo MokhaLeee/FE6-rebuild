@@ -89,11 +89,6 @@ IWRAM_DATA ALIGNED(4) u8 gUnk_030048A8 = 0;
 IWRAM_DATA u8 gEndingMonologueTextDone = 0;
 
 /**
- * Secret screen
- */
-IWRAM_DATA struct SecretScreenPlayRankStats gSecretScreen_030048C0;
-
-/**
  * Play rank
  */
 IWRAM_DATA ProcPtr gEndingFace1 = NULL;
@@ -107,4 +102,3 @@ IWRAM_DATA struct WmArrowSt gWmArrowSt[3];
  * OP
  */
 IWRAM_DATA bool bool_opanim_03005284 = false;
-IWRAM_DATA int gOpAnimStep[8];

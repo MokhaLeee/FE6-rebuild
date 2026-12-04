@@ -10,7 +10,6 @@ enum videoalloc_opanim {
 extern IWRAM_DATA u8 gUnk_03005280[4];
 extern IWRAM_DATA bool bool_opanim_03005284;
 extern IWRAM_DATA u8 Pad_Common_03005285[11];
-extern IWRAM_DATA int gOpAnimStep[8];
 
 void StartOpAnim_unused(void);
 void OpAnimfxTerminator_Loop(ProcPtr proc);

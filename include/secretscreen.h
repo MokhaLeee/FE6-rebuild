@@ -44,8 +44,6 @@ struct SecretScreenPlayRankStats {
 	/* 11 */ u8 unk_11;
 };
 
-extern IWRAM_DATA struct SecretScreenPlayRankStats gSecretScreen_030048C0;
-
 
 void func_fe6_08082E74(int a, int b);
 // func_fe6_08082EC0
