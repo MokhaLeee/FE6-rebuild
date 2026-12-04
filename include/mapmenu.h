@@ -45,7 +45,7 @@ fu8 UnitAttackItemMenu_Entry_SwitchOut(struct MenuProc * menu, struct MenuEntPro
 fu8 AttackMapSelect_Select(struct MapSelectProc * proc, struct SelectTarget * target);
 fu8 AttackMapSelect_Cancel(struct MapSelectProc * proc, struct SelectTarget * target);
 fu8 AttackMapSelect_SwitchIn(struct MapSelectProc * proc, struct SelectTarget * target);
-fu8 AttackMapSelect_CycleArt(struct MapSelectProc * proc, struct SelectTarget * target);
+fu8 AttackMapSelect_SwitchArt(struct MapSelectProc * proc, struct SelectTarget * target);
 fu8 AttackMapSelect_HelpBox(struct MapSelectProc * proc, struct SelectTarget * target);
 u32 AttackMapSelect_End(struct MapSelectProc * proc);
 fu8 AnyMenu_Trade_Available(struct MenuEntInfo const * info, int id);

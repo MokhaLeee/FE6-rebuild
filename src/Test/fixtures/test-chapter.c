@@ -36,27 +36,24 @@ static void TestLevelCap_SetupBattle(struct EventProc *proc);
 static void TestHpBar_SetupDummy(struct EventProc *proc);
 static void TestCombatArtBattle(struct EventProc *proc);
 
-/* L dispatch: the map select has to route KEY_BUTTON_L to on_l_press. */
-static bool sTestLSeen;
+/*
+ * Move hook: the map select must offer the horizontal press to on_move_input
+ * first, and a non-zero answer must keep the target where it is.
+ */
+static bool sTestMoveSeen;
+static bool sTestMoveConsume;
 
-static fu8 TestMapSelectL(struct MapSelectProc *proc, struct SelectTarget *target)
+static fu8 TestMapSelectMove(struct MapSelectProc *proc, struct SelectTarget *target)
 {
-	sTestLSeen = true;
+	sTestMoveSeen = true;
 
-	return 0;
+	return sTestMoveConsume;
 }
 
-/* Is (x, y) one of the tiles in the map select's current target list? */
-static bool TestTargetInList(int x, int y)
+/* Keep the real switch-in out of the fake target ring. */
+static fu8 TestMapSelectSwitch(struct MapSelectProc *proc, struct SelectTarget *target)
 {
-	int i;
-
-	for (i = 0; i < CountTargets(); i++) {
-		if (GetTarget(i)->x == x && GetTarget(i)->y == y)
-			return true;
-	}
-
-	return false;
+	return 0;
 }
 
 static EventScr const EventScr_TestBattle_Opening[] = {
@@ -407,7 +404,7 @@ static void TestCombatArtBattle(struct EventProc *proc)
 	s16 x0, y0;
 	u16 flags = 0;
 	int atk_art, atk_plain;
-	int cx, cy, cx2, cy2, slot, slot2;
+	int cx, cy, slot;
 	u8 cid, cid2;
 	u32 uses_art;
 
@@ -484,55 +481,110 @@ static void TestCombatArtBattle(struct EventProc *proc)
 
 	/*
 	 * Phase 2: the target-selection switcher.  Rank C gives two bow arts;
-	 * the far mercenary (4 tiles) is only inside CurvedShot's reach.
+	 * right/left walk CurvedShot <-> Encloser, and only the arts that still
+	 * reach the cursor's tile are accepted.
 	 */
 	archer->wexp[ITEM_KIND_BOW] = WEXP_C;
 	archer->x = dummy->x - 4;
 	archer->y = dummy->y;
 
-	ListCombatArtTargets(archer, archer->items[0], CID_CurvedShot);
-
-	cx = dummy->x;
-	cy = dummy->y;
+	/* 4 tiles away: Encloser (1..3) cannot follow, so nothing switches and
+	 * the press stays free for the vanilla target move. */
 	slot = -1;
-	cid = CombatArt_SwitchArtForTarget(archer, CID_CurvedShot, &cx, &cy, &slot);
-
-	if (cid == CID_Encloser && slot == 0)
+	cid = CombatArt_SwitchArtForTarget(archer, CID_CurvedShot, +1,
+					   dummy->x, dummy->y, &slot);
+	if (cid == CID_NONE)
 		flags |= 0x08;
 
-	/* The mercenary left the Encloser list: the cursor must land on a real
-	 * target of the new list, not on a stale tile. */
-	if (!(cx == dummy->x && cy == dummy->y) && TestTargetInList(cx, cy))
+	/* Left wraps to Encloser, rejected for the same reason. */
+	slot = -1;
+	cid = CombatArt_SwitchArtForTarget(archer, CID_CurvedShot, -1,
+					   dummy->x, dummy->y, &slot);
+	if (cid == CID_NONE)
 		flags |= 0x10;
 
-	/* And switching back keeps that target (it is inside both ranges). */
-	cx2 = cx;
-	cy2 = cy;
-	slot2 = -1;
-	cid2 = CombatArt_SwitchArtForTarget(archer, CID_Encloser, &cx2, &cy2, &slot2);
-
-	if (cid2 == CID_CurvedShot && cx2 == cx && cy2 == cy)
+	/* 3 tiles away both arts reach, so right picks Encloser from slot 0. */
+	cx = dummy->x - 1;
+	cy = dummy->y;
+	slot = -1;
+	cid = CombatArt_SwitchArtForTarget(archer, CID_CurvedShot, +1, cx, cy,
+					   &slot);
+	if (cid == CID_Encloser && slot == ITEMSLOT_INV0)
 		flags |= 0x20;
 
+	/* From Encloser, right walks to the other bow art, CurvedShot. */
+	slot = -1;
+	cid2 = CombatArt_SwitchArtForTarget(archer, CID_Encloser, +1, cx, cy,
+					    &slot);
+	if (cid2 == CID_CurvedShot && slot == ITEMSLOT_INV0)
+		flags |= 0x40;
+
+	/* And left walks back to Encloser. */
+	slot = -1;
+	cid2 = CombatArt_SwitchArtForTarget(archer, CID_CurvedShot, -1, cx, cy,
+					    &slot);
+	if (cid2 == CID_Encloser)
+		flags |= 0x80;
+
 	/*
-	 * Key hook: L must reach the info's on_l_press.  A throwaway info with a
-	 * probe callback keeps the real switcher out of the event context.
+	 * Key hook: a horizontal press goes to on_move_input first, a non-zero
+	 * answer keeps the cursor, a zero one falls through to the vanilla move,
+	 * and the vertical keys never reach the hook at all.
 	 */
 	{
 		static struct MapSelectInfo test_info;
 		struct MapSelectProc test_proc = { 0 };
+		struct SelectTarget *t0, *t1, *t2;
+
+		/* A known three-target ring, so the vanilla move is checkable. */
+		BeginTargetList(0, 0);
+		EnlistTarget(1, 0, 0, 0);
+		EnlistTarget(2, 0, 0, 0);
+		EnlistTarget(3, 0, 0, 0);
+		LinkTargets();
+
+		t0 = GetTarget(0);
+		t1 = GetTarget(1);
+		t2 = GetTarget(2);
 
 		test_info = MapSelectInfo_Attack;
-		test_info.on_l_press = TestMapSelectL;
+		test_info.on_move_input = TestMapSelectMove;
+		test_info.on_switch_in = TestMapSelectSwitch;
+		test_info.on_switch_out = TestMapSelectSwitch;
 		test_proc.info = &test_info;
-		test_proc.active_target = GetTarget(0);
 
-		gKeySt->pressed = KEY_BUTTON_L;
-		HandleMapSelectActions(&test_proc);
-		gKeySt->pressed = 0;
+		/* Consumed: the hook ran and the cursor did not move. */
+		test_proc.active_target = t0;
+		sTestMoveSeen = false;
+		sTestMoveConsume = true;
+		gKeySt->repeated = KEY_DPAD_RIGHT;
+		HandleMapSelectSwitching(&test_proc);
+		gKeySt->repeated = 0;
 
-		if (sTestLSeen)
-			flags |= 0x40;
+		if (sTestMoveSeen && test_proc.active_target == t0)
+			flags |= 0x100;
+
+		/* Not consumed: vanilla right goes to the previous target. */
+		test_proc.active_target = t0;
+		sTestMoveSeen = false;
+		sTestMoveConsume = false;
+		gKeySt->repeated = KEY_DPAD_RIGHT;
+		HandleMapSelectSwitching(&test_proc);
+		gKeySt->repeated = 0;
+
+		if (sTestMoveSeen && test_proc.active_target == t2)
+			flags |= 0x200;
+
+		/* Vertical keys stay vanilla and never consult the hook. */
+		test_proc.active_target = t0;
+		sTestMoveSeen = false;
+		sTestMoveConsume = true;
+		gKeySt->repeated = KEY_DPAD_UP;
+		HandleMapSelectSwitching(&test_proc);
+		gKeySt->repeated = 0;
+
+		if (!sTestMoveSeen && test_proc.active_target == t1)
+			flags |= 0x400;
 	}
 
 	archer->x = x0;
@@ -544,7 +596,7 @@ static void TestCombatArtBattle(struct EventProc *proc)
 	test_probe_set_value(2, uses_art);
 	test_probe_set_value(3, flags);
 	test_probe_set_flags(flags);
-	test_probe_finish(flags == 0x7F);
+	test_probe_finish(flags == 0x7FF);
 }
 
 struct UnitInfo const UnitInfo_TestPrep_Blue[] = {

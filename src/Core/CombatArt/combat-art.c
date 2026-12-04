@@ -160,13 +160,16 @@ u32 GetUnitCombatArtReach(struct Unit *unit)
 }
 
 u8 CombatArt_SwitchArtForTarget(struct Unit *unit, u8 cur_cid,
-				int *x, int *y, int *slot_out)
+				int dir, int target_x, int target_y,
+				int *slot_out)
 {
 	struct CombatArtList *list = GetCombatArtList(unit);
+	int dist = RECT_DISTANCE(unit->x, unit->y, target_x, target_y);
 	int cur = -1;
+	int step;
 	int i, n;
 
-	if (!COMBART_VALID(cur_cid) || list->amt < 2)
+	if (list->amt == 0 || dist > 31)
 		return CID_NONE;
 
 	for (i = 0; i < list->amt; i++) {
@@ -176,41 +179,45 @@ u8 CombatArt_SwitchArtForTarget(struct Unit *unit, u8 cur_cid,
 		}
 	}
 
-	if (cur < 0)
+	/*
+	 * A pending art that is no longer in the roster cannot be walked; the
+	 * caller has to start over from the art list instead of guessing.
+	 */
+	if (COMBART_VALID(cur_cid) && cur < 0)
 		return CID_NONE;
 
-	for (n = 1; n < list->amt; n++) {
-		int idx = cur + n;
+	step = (dir > 0) ? 1 : -1;
 
-		if (idx >= list->amt)
+	/* No pending art: start outside the roster so n = 1 is its first/last. */
+	if (cur < 0)
+		cur = (step > 0) ? -1 : list->amt;
+
+	/* n == 0 is the current art: the walk never stops where it started. */
+	for (n = 1; n < list->amt; n++) {
+		struct CombatArtListEnt *ent;
+		int idx = cur + step * n;
+		u8 cid;
+
+		while (idx < 0)
+			idx += list->amt;
+
+		while (idx >= list->amt)
 			idx -= list->amt;
 
-		int item = unit->items[list->ent[idx].slot];
-		u8 cid = list->ent[idx].cid;
-
-		ListCombatArtTargets(unit, item, cid);
-
-		if (CountTargets() == 0)
-			continue;
+		ent = &list->ent[idx];
+		cid = ent->cid;
 
 		/*
-		 * Keep the cursor on the same tile when the new art still reaches
-		 * it; otherwise fall back to the first target of the new list.
+		 * Skip anything that no longer reaches the cursor's tile, so the
+		 * cursor never jumps; the press then falls through to the vanilla
+		 * target move.
 		 */
-		if (x != NULL && y != NULL) {
-			for (i = 0; i < CountTargets(); i++) {
-				if (GetTarget(i)->x == *x && GetTarget(i)->y == *y)
-					break;
-			}
-
-			if (i == CountTargets()) {
-				*x = GetTarget(0)->x;
-				*y = GetTarget(0)->y;
-			}
-		}
+		if (!(GetCombatArtReach(unit, unit->items[ent->slot], cid) &
+		      ((u32)1 << dist)))
+			continue;
 
 		if (slot_out != NULL)
-			*slot_out = list->ent[idx].slot;
+			*slot_out = ent->slot;
 
 		return cid;
 	}

@@ -177,6 +177,17 @@ void HandleMapSelectSwitching(struct MapSelectProc * proc)
 {
     struct SelectTarget * target_before = proc->active_target;
 
+    /*
+     * The horizontal keys belong to the caller while it has something of its
+     * own to switch (the pending combat art in target selection).  A zero
+     * result keeps the vanilla move below, so an info without on_move_input
+     * behaves exactly like before.
+     */
+    if ((gKeySt->repeated & (KEY_DPAD_LEFT | KEY_DPAD_RIGHT)) != 0 &&
+        proc->info->on_move_input != NULL &&
+        proc->info->on_move_input(proc, proc->active_target) != 0)
+        return;
+
     if (gKeySt->repeated & (KEY_DPAD_UP | KEY_DPAD_LEFT))
     {
         if (proc->active_target->next != NULL)
@@ -226,11 +237,6 @@ u32 HandleMapSelectActions(struct MapSelectProc * proc)
     {
         if (proc->info->on_r_press)
             result = proc->info->on_r_press(proc, proc->active_target);
-    }
-    else if (gKeySt->pressed & KEY_BUTTON_L)
-    {
-        if (proc->info->on_l_press)
-            result = proc->info->on_l_press(proc, proc->active_target);
     }
 
     return result;

@@ -645,57 +645,65 @@ fu8 AttackMapSelect_Cancel(struct MapSelectProc *proc, struct SelectTarget *targ
 }
 
 /*
- * Phase 2: L cycles the pending combat art inside target selection.  The new
- * art's list is rebuilt in place, so the caller has to re-point active_target
- * and refresh the preview; the red overlay follows the new range.
+ * Phase 2: the horizontal keys cycle the pending combat art inside target
+ * selection, the same way the fe8u cskillsys kernel does.  Up/down keep
+ * moving between targets; only an art that still reaches the cursor's tile is
+ * accepted, so the cursor never jumps.  When nothing matches (one art, or all
+ * other arts are too short) the press falls through to the vanilla target
+ * move and 0 is returned.
  */
-fu8 AttackMapSelect_CycleArt(struct MapSelectProc *proc, struct SelectTarget *target)
+fu8 AttackMapSelect_SwitchArt(struct MapSelectProc *proc, struct SelectTarget *target)
 {
-	struct SelectTarget *active;
 	struct Unit *unit = gActiveUnit;
-	int x = target->x;
-	int y = target->y;
-	int slot = 0;
+	int tx = target->x;
+	int ty = target->y;
+	int dir = (gKeySt->repeated & KEY_DPAD_RIGHT) ? 1 : -1;
+	int slot = ITEMSLOT_INV0;
 	u8 cid;
 	int i;
 
-	if (!COMBART_VALID(gAction.combat_art))
+	/* Plain attacks and units without a roster keep the vanilla move. */
+	if (!COMBART_VALID(gAction.combat_art) || !CanUnitPlayCombatArt(unit))
 		return 0;
 
-	cid = CombatArt_SwitchArtForTarget(unit, gAction.combat_art, &x, &y, &slot);
+	cid = CombatArt_SwitchArtForTarget(unit, gAction.combat_art, dir, tx, ty,
+					   &slot);
 
 	if (cid == CID_NONE)
 		return 0;
 
-	if (slot < ITEMSLOT_INV_COUNT)
+	/* The art rides the weapon in its own slot, so equip it first. */
+	if (slot != ITEMSLOT_INV0)
 		UnitEquipItemSlot(unit, slot);
 
 	gAction.item_slot = ITEMSLOT_INV0;
 	gAction.combat_art = cid;
 
-	active = GetLinkedTargets();
+	/* Same cursor tile, new reach: rebuild the target list for the art. */
+	ListCombatArtTargets(unit, unit->items[ITEMSLOT_INV0], cid);
+
+	/* The cursor tile is still covered; take its node in the new list. */
+	proc->active_target = GetLinkedTargets();
 
 	for (i = 0; i < CountTargets(); i++) {
 		struct SelectTarget *it = GetTarget(i);
 
-		if (it->x == x && it->y == y) {
-			active = it;
+		if (it->x == tx && it->y == ty) {
+			proc->active_target = it;
 			break;
 		}
 	}
-
-	proc->active_target = active;
 
 	/* Redraw the red squares for the new range. */
 	EndLimitView();
 	StartLimitView(LIMITVIEW_RMAP_RED);
 
 	if (proc->info->on_switch_in != NULL)
-		proc->info->on_switch_in(proc, active);
+		proc->info->on_switch_in(proc, proc->active_target);
 
 	PlaySe(SONG_67);
 
-	return 0;
+	return 1;
 }
 
 /*
@@ -723,7 +731,8 @@ static u8 sCombatArtHelpCid = CID_NONE;
  * The preview panel has no room for the art name, so an active art is shown as
  * a small help box on the side the panel is not using.  It is only re-issued
  * when the art changes, otherwise the box would re-animate on every target
- * move.  L switches the art -> the box shows the new name; R shows the desc.
+ * move.  Left/right switches the art -> the box shows the new name; R shows
+ * the desc.
  */
 static void CombatArt_RefreshHelpBox(void)
 {

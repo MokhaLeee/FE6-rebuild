@@ -408,7 +408,7 @@ case 16: System → Level Cap
 case 17: System → Map Test（真实按键攻击 → 升级）
 case 18: Test → Ending → Character（credits → rank → dyad → FIN）
 case 19: Save → Suspend 写读
-case 20: Test → Combat Art → Self Test（同步自检）/ Battle Test（turn-1 事件真实战斗 + L 切 art）
+case 20: Test → Combat Art → Self Test（同步自检）/ Battle Test（turn-1 事件真实战斗 + 左右键切 art）
 ```
 
 case 1 会断言：

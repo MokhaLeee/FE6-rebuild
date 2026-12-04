@@ -37,6 +37,12 @@ struct SelectTarget
 
 struct MapSelectProc;
 
+/*
+ * on_move_input is offered the horizontal keys before the vanilla target move.
+ * A non-zero result means the callback consumed the press (the combat art
+ * switcher does), so the target stays where it is; zero keeps the vanilla
+ * "left/right moves to the next/previous target" behaviour.
+ */
 struct MapSelectInfo
 {
     /* 00 */ void (* on_init)(struct MapSelectProc * proc);
@@ -47,7 +53,7 @@ struct MapSelectInfo
     /* 14 */ fu8 (* on_a_press)(struct MapSelectProc * proc, struct SelectTarget * target);
     /* 18 */ fu8 (* on_b_press)(struct MapSelectProc * proc, struct SelectTarget * target);
     /* 1C */ fu8 (* on_r_press)(struct MapSelectProc * proc, struct SelectTarget * target);
-    /* 20 */ fu8 (* on_l_press)(struct MapSelectProc * proc, struct SelectTarget * target);
+    /* 20 */ fu8 (* on_move_input)(struct MapSelectProc * proc, struct SelectTarget * target);
 };
 
 struct MapSelectProc

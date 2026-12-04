@@ -92,8 +92,8 @@ case_20_combat_art() {
 	v3=$(probe_n_at "$log_battle" 25000 6)
 	case_id=$(probe_n_at "$log_battle" 25000 7)
 
-	if [ "$state" = "3" ] && [ "$flags" = "127" ] && [ "$v2" = "43" ] &&
-	   [ "$v3" = "127" ] && [ "$case_id" = "15" ] &&
+	if [ "$state" = "3" ] && [ "$flags" = "2047" ] && [ "$v2" = "43" ] &&
+	   [ "$v3" = "2047" ] && [ "$case_id" = "15" ] &&
 	   [ -n "$v0" ] && [ "$v0" -gt 0 ] && [ -n "$v1" ] && [ "$v1" -gt 0 ]; then
 		ok "Combat Art 真实战斗通过（state=$state, checks=$flags, atk=$v0, plain=$v1, uses=$v2）"
 	else

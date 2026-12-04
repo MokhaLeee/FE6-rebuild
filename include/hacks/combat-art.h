@@ -23,8 +23,10 @@ struct BattleUnit;
  *     follow-up rule, per-hit weapon cost, debuff, per-hit hook
  *   - one two-step command (art list, then the normal target selection)
  * Phase 2 (target selection):
- *   - L cycles the pending art in the attack map select and keeps the cursor
- *     on the same target whenever the new art can still reach it
+ *   - left/right cycle the pending art in the attack map select, exactly like
+ *     the fe8u cskillsys kernel: only arts whose reach still covers the
+ *     current target are accepted, so the cursor never jumps; up/down keep
+ *     moving between targets
  *   - R shows the art panel (its description carries the numbers)
  * The art name inside the battle preview panel and the manim/banim
  * presentation are still later phases.
@@ -177,15 +179,20 @@ u32 GetCombatArtReach(struct Unit *unit, int item, u8 cid);
 u32 GetUnitCombatArtReach(struct Unit *unit);
 
 /*
- * L in target selection: rebuild the target list for the next usable art of
- * the unit (wrapping).  The x and y pointers hold the current target on entry
- * and are left alone when the new art still reaches it, otherwise they move
- * to the first target of the new list.  slot_out receives the inventory slot
- * of that art's weapon.  Returns the new cid, or CID_NONE when nothing could
- * switch.
+ * Target-selection art switcher, the fe8u cskillsys behaviour.  Walk the
+ * unit's art roster in direction `dir` (+1 = right, -1 = left, wrapping) and
+ * return the first art whose own weapon still reaches (target_x, target_y),
+ * leaving its inventory slot in *slot_out.  CID_NONE means "stay on the
+ * current art", so the caller can leave the horizontal press to the vanilla
+ * target move.
+ *
+ * The roster is only read; nothing global (target list, range maps) is
+ * rewritten here, so a failed attempt leaves the map select untouched.
+ * cur_cid may be CID_NONE, which starts the walk at the head of the roster.
  */
 u8 CombatArt_SwitchArtForTarget(struct Unit *unit, u8 cur_cid,
-				int *x, int *y, int *slot_out);
+				int dir, int target_x, int target_y,
+				int *slot_out);
 
 /*
  * Art range bonus for a unit that is currently fighting.  Only the battle

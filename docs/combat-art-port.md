@@ -28,8 +28,8 @@ fe8u 那套「数据驱动 + 一堆 `switch (cid)` + 重写目标选择」的系
 | 战后 debuff（耐久型，可选 AoE） | ✅ |
 | 特殊 art 钩子（战前 / 每击） | ✅ |
 | 射程修正（目标列表 + 战斗射程校验 + 行动范围预览） | ✅ |
-| 预览显示 art 名 / 消耗 ×N | ❌ 第二期 |
-| 目标选择里 `L` 切 art | ❌ 第二期 |
+| 预览显示 art 名 / 消耗 ×N | ❌ 第三期 |
+| 目标选择里左右键切 art | ✅ 第二期 |
 | manim/banim art 演出、状态画面 | ❌ 第三期 |
 
 ### 1.1 射程展示的口径
@@ -123,14 +123,19 @@ struct CombatArtInfo {
   有专用 `info->icon` 的用 `BGPAL_ICONS`。统一走 `GetCombatArtIconPalette(cid)`，不要硬编码。
 - 选中 → 装备对应武器 → `gAction.item_slot = 0`、`gAction.combat_art = cid` → 用 art 射程建目标表 → `StartMapSelect(&MapSelectInfo_Attack)`。
 - 目标选择按 B：清 `gAction.combat_art`，重开 art 列表（对齐 gaiden magic 的 `GaidenBMagMenu_ReopenOnCancel`）。
-- **目标选择内按 L**：切到下一个有目标的 art（循环），重建目标表；新 art 还能打到原目标就留在原目标，
-  打不到就落到新表第一个目标。同时重绘红色范围、刷新战斗预览、播放切换音。
+- **目标选择内按左右键切 art**（与 fe8u cskillsys 一致）：上下键仍然在目标之间移动，左右键改成切
+  combat art。只接受「换过去以后还能打到光标所在格」的 art（`GetCombatArtReach()` 含该距离），
+  所以光标永远不会跳；没有 art 满足条件（只有 1 个 art，或其余 art 射程不够）时，这次左右键
+  回落到原版「移动到上一个/下一个目标」。切成功后重建目标表（光标留在原地）、重绘红色范围、
+  刷新战斗预览、播放切换音。
   逻辑在 `CombatArt_SwitchArtForTarget()`（纯函数，可用测试代码断言），
-  `AttackMapSelect_CycleArt()` 只做 active_target 重指、`EndLimitView/StartLimitView` 和预览刷新。
+  `AttackMapSelect_SwitchArt()` 只做装备槽切换、`active_target` 重指、`EndLimitView/StartLimitView` 和预览刷新。
+  `MapSelectInfo` 为此新增 `on_move_input` 钩子：`HandleMapSelectSwitching()` 处理左右键之前先问它，
+  返回非 0 表示按键已被消费（不动光标）；返回 0 或钩子为空时走原版目标移动。
 - **目标选择内按 R**：有 `gAction.combat_art` 时显示该 art 的描述面板（描述里已带 +Mt/+Hit/+Crit、
   特效和 debuff 数值）；没有 art 时保持原版的 HP 帮助框。
 - **当前 art 名常驻显示**：进入目标选择后，在预览面板没有占用的那一侧用帮助框显示当前 art 名
-  （`CombatArt_RefreshHelpBox`，只在 cid 变化时重开，避免每次移动目标都重新弹出）；L 切完
+  （`CombatArt_RefreshHelpBox`，只在 cid 变化时重开，避免每次移动目标都重新弹出）；左右切完
   名字会跟着变，R 会把它换成描述。目标选择结束（`AttackMapSelect_End`）时关掉这个框。
   **注意**：帮助框是 OBJ 精灵盒，调 `StartHelpBox()` 之前必须 `LoadHelpBoxGfx(NULL, -1)`
   （加载 `Img_HelpBox` 到 OBJ VRAM + `Pal_HelpBox`），否则会用到上一个盒子的 tile/调色板，
@@ -162,15 +167,17 @@ struct CombatArtInfo {
 5. ShatterSlash 命中后目标 DEF -3（回合开始递减）；
 6. 目标选择按 B 应回到 art 列表，且不残留 art。
 7. Wolt（弓 D）现在有 **CurvedShot（射程 +1，1..4）** 和专属 **Long Shot（射程 +2，1..5）**
-   两个 art，开局两个都能用（最近的敌人在 4~5 格）：选一个进入目标选择，按 L 切换，
-   名字框会变，预览的射程/数值也会变；对着 4 格外的敌人选 CurvedShot 再切 Long Shot，
-   目标保留（Long Shot 更远）。
+   两个 art，开局两个都能用（最近的敌人在 4~5 格）：选一个进入目标选择，按左右键切换，
+   名字框会变，预览的射程/数值也会变；对着 4 格外的敌人选 CurvedShot 再按右切 Long Shot，
+   目标保留（Long Shot 更远）；按左切回去时 CurvedShot 也打得到 5 格，同样保留。
 
 ## 7. 后续期
 
-- **第二期（已完成，2026-12）**：`MapSelect` 内 `L` 切 art（`CombatArt_SwitchArtForTarget` +
-  `AttackMapSelect_CycleArt`）；按 uid/坐标保留原目标，打不到时落到新表第一个；R 显示 art 描述面板。
-  测试：case 20 的 Battle Test 增加段（切到 Encloser、回退目标、切回保留目标）。
+- **第二期（已完成，2026-12）**：`MapSelect` 内左右键切 art（`CombatArt_SwitchArtForTarget` +
+  `AttackMapSelect_SwitchArt`，经新的 `MapSelectInfo::on_move_input` 钩子），与 fe8u cskillsys 一样
+  只接受能打到当前目标的 art，打不到就让左右键回落到原版目标移动；R 显示 art 描述面板。
+  测试：case 20 的 Battle Test 增加段（4 格外只能留在 CurvedShot、3 格内 CurvedShot/Encloser
+  互切、钩子的消费与回落、上下键不经过钩子）。
   数据上 Encloser 的 `range_bonus` 归 0（CurvedShot 才是 +1 射程的 art），这样两把弓 art 的
   目标表才不同，切换逻辑才有可验证的差异。
 - **第三期**：manim/banim 的 art 演出（复用 `RegisterActorEfxSkill` 通道或给 `BattleHit` 加 art 字段）；
