@@ -140,8 +140,10 @@ struct CombatArtInfo {
     `SetBlendAlpha(8,8)` + targetA=BG2、targetB=BG3+OBJ，让地图和单位从块里透出来；
   - **BG0**：art 名文字。BG0 不在 targetA/targetB 里，所以**完全不参与混合、保持不透明**，
     压在块上清晰可读。
-  块只在面板换边或宽度变化时重画，文字每次 switch-in 重写；左右切完名字跟着变。目标选择结束
-  （`AttackMapSelect_End`）时清 BG2、清文字并还原 blend。
+  块每次 switch-in 都重画（BG2 上没有别的东西，重画比缓存省心，也不会出现"块被别处清掉后
+  再也不回来"）；文字每次重写。整个窗口的状态只有 **1 字节 EWRAM**（`sBoxState`：宽度 5 bit、
+  所在侧 1 bit、原 BG2 使能 1 bit），文字用的 `struct Text` 是局部变量、固定 chr 槽，不再常驻。
+  左右切完名字跟着变。目标选择结束（`AttackMapSelect_End`）时清 BG2、清文字并还原 blend。
   **为什么不用帮助框**：帮助框是 OBJ 精灵盒，而 GBA 的 alpha 混合按整层生效（`BLDCNT` 只能选
   BG0-3/OBJ/backdrop），给 OBJ 开混合会把地图单位、光标、飘字一起变淡；BG2 上只有这个块，
   混合就只作用于它。BG2 在地图场景本来就是淡入淡出用的层（`MapFade` 用同一套配方），目标选择

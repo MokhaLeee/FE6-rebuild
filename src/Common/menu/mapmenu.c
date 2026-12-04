@@ -724,9 +724,6 @@ fu8 AttackMapSelect_HelpBox(struct MapSelectProc *proc, struct SelectTarget *tar
 	return StartBattlePreviewHelpBox(proc, target);
 }
 
-/* Last art whose name is on the target-selection plate (CID_NONE = none). */
-static u8 sCombatArtBoxCid = CID_NONE;
-
 /*
  * The preview panel has no room for the art name, so an active art gets a
  * semi-transparent plate on the side the panel is not using.  The plate is
@@ -737,22 +734,10 @@ static u8 sCombatArtBoxCid = CID_NONE;
  */
 static void CombatArt_RefreshBox(void)
 {
-	if (!COMBART_VALID(gAction.combat_art)) {
-		if (sCombatArtBoxCid != CID_NONE) {
-			CombatArtBox_Hide();
-			sCombatArtBoxCid = CID_NONE;
-		}
-
-		return;
-	}
-
-	/*
-	 * Every switch-in repaints: the plate has to follow the battle forecast
-	 * when it changes sides, and BG0 may have been wiped in between.
-	 */
-	sCombatArtBoxCid = gAction.combat_art;
-
-	CombatArtBox_Show(gAction.combat_art);
+	if (COMBART_VALID(gAction.combat_art))
+		CombatArtBox_Show(gAction.combat_art);
+	else
+		CombatArtBox_Hide();
 }
 
 fu8 AttackMapSelect_SwitchIn(struct MapSelectProc *proc, struct SelectTarget *target)
@@ -790,7 +775,6 @@ u32 AttackMapSelect_End(struct MapSelectProc *proc)
 
 	CloseHelpBox();
 	CombatArtBox_Hide();
-	sCombatArtBoxCid = CID_NONE;
 
 	return 0;
 }

@@ -6,6 +6,7 @@
 #include "msg.h"
 #include "bm.h"
 #include "battle.h"
+#include "action.h"
 
 #include "combat-art.h"
 
@@ -22,9 +23,9 @@
  *   BG0  the art name, which is outside both blend targets and so stays
  *        perfectly opaque on top of the block
  *
- * BG0 would normally be free on the side the battle forecast is not using, and
- * the forecast only repaints its own ten columns, so the text survives a
- * target move.
+ * The block sits on the side the battle forecast is not using.  It is redrawn
+ * on every show: on the map nothing else owns BG2, but a cheap redraw is the
+ * only way to guarantee the plate is there after a map fade or a hide/show.
  */
 enum {
 	/*
@@ -44,6 +45,12 @@ enum {
 	COMBATART_BOX_TEXT_CHR = 0x80,
 	COMBATART_BOX_TEXT_W = 22,
 
+	/* Plate geometry, in tiles. */
+	COMBATART_BOX_X = 1,
+	COMBATART_BOX_Y = 2,
+	COMBATART_BOX_H = 4,
+	COMBATART_BOX_TEXT_Y = 3,
+
 	COMBATART_BOX_TILE_FILL = 0,
 	COMBATART_BOX_TILE_TOP_LEFT,
 	COMBATART_BOX_TILE_TOP_RIGHT,
@@ -57,39 +64,36 @@ enum {
 	COMBATART_BOX_TILE_COUNT,
 };
 
-static bool EWRAM_DATA sBoxShown = FALSE;
-static u8 EWRAM_DATA sBoxBg2Enable = TRUE;
-
-/* Where the name is currently drawn on BG0, so it can be erased. */
-static u8 EWRAM_DATA sBoxTextX;
-static u8 EWRAM_DATA sBoxTextY;
-static u8 EWRAM_DATA sBoxTextW;
-
-/* Side the plate was laid out on (0 left, 1 right) and its width in tiles. */
-static u8 EWRAM_DATA sBoxSide;
-static u8 EWRAM_DATA sBoxW;
-
-/* Art currently on the plate, so the caller can ask for a repaint. */
-static u8 EWRAM_DATA sBoxCid = CID_NONE;
-
 /*
- * Fixed text slot.  InitText() allocates from the font's chr_counter, so
- * calling PutDrawText() on every switch would push the counter up until it ran
- * off the end of the VRAM window.  The slot is allocated once per draw from a
- * pin-pointed chr position and the counter is put back afterwards.
+ * The whole plate state is one byte of EWRAM:
+ *
+ *   bits 0-4  width in tiles, 0 = hidden
+ *   bit  5    side (0 left, 1 right)
+ *   bit  6    BG2 was enabled before the plate went up
  */
-static struct Text EWRAM_DATA sBoxText;
+static u8 EWRAM_DATA sBoxState;
 
-static void box_clear_text(void)
+#define BOX_W(s)    ((s) & 0x1F)
+#define BOX_SIDE(s) (((s) >> 5) & 1)
+#define BOX_BG2(s)  (((s) >> 6) & 1)
+
+/* Left column of the plate, in tiles. */
+static int box_x(int side, int w)
 {
-	if (sBoxTextW == 0)
+	if (side == 0)
+		return COMBATART_BOX_X;
+
+	return (240 - w * 8 - 8) / 8;
+}
+
+static void box_clear_text(int side, int w)
+{
+	if (w == 0)
 		return;
 
 	/* PutText() writes two tile rows; clear both. */
-	TmFillRect(gBg0Tm + TM_OFFSET(sBoxTextX, sBoxTextY),
-		   sBoxTextW - 1, 1, 0);
-
-	sBoxTextW = 0;
+	TmFillRect(gBg0Tm + TM_OFFSET(box_x(side, w) + 1, COMBATART_BOX_TEXT_Y),
+		   w - 3, 1, 0);
 }
 
 static void box_set_pixel(u8 *tile, int x, int y, int color)
@@ -159,10 +163,9 @@ static void box_draw_block(int x, int y, int w, int h)
 
 void CombatArtBox_Show(u8 cid)
 {
+	struct Text text;
 	char *str;
-	int len, w, x, y;
-	int h = 4;
-	int side;
+	int len, w, x, y, side;
 
 	/* Measure with the map font, not whatever sprite font was active. */
 	SetTextFont(NULL);
@@ -177,64 +180,48 @@ void CombatArtBox_Show(u8 cid)
 	if (w > 24)
 		w = 24;
 
-	if (!sBoxShown)
-		box_load_tiles();
-
-	/* Keep the plate on the side the battle forecast is not using. */
 	side = (gBattleUnitB.unit.x * 16 - gBmSt.camera.x < 0x70) ? 0 : 1;
+	x = box_x(side, w);
+	y = COMBATART_BOX_Y;
 
-	if (side == 0)
-		x = 1;
-	else
-		x = (240 - w * 8 - 8) / 8;
+	/* Drop the previous name first; it may have been on the other side. */
+	box_clear_text(BOX_SIDE(sBoxState), BOX_W(sBoxState));
 
-	y = 2;
+	box_load_tiles();
+
+	TmFill(gBg2Tm, TILEREF(COMBATART_BOX_CHR + COMBATART_BOX_TILE_CLEAR, 0));
+	box_draw_block(x, y, w, COMBATART_BOX_H);
 
 	/*
-	 * The block only moves when the forecast changes sides (or the width
-	 * changed); the text is rewritten every call so it survives a forecast
-	 * repaint.
+	 * Fixed text slot: InitText() allocates from the font's chr_counter, so
+	 * calling PutDrawText() per repaint would push the counter up until it
+	 * ran off the end of the tile window.
 	 */
-	if (!sBoxShown || side != sBoxSide || w != sBoxW) {
-		TmFill(gBg2Tm, TILEREF(COMBATART_BOX_CHR + COMBATART_BOX_TILE_CLEAR, 0));
-		box_draw_block(x, y, w, h);
-
-		EnableBgSync(BG2_SYNC_BIT);
-
-		sBoxSide = side;
-		sBoxW = w;
-	}
-
-	/* Name on BG0: outside the blend targets, so it stays opaque. */
-	box_clear_text();
-
 	{
 		int saved_chr = gActiveFont->chr_counter;
 
 		gActiveFont->chr_counter = COMBATART_BOX_TEXT_CHR;
-		InitText(&sBoxText, COMBATART_BOX_TEXT_W);
+		InitText(&text, COMBATART_BOX_TEXT_W);
 		gActiveFont->chr_counter = saved_chr;
 
-		sBoxText.tile_width = w - 2;
+		text.tile_width = w - 2;
 
-		Text_SetCursor(&sBoxText, ((w - 2) * 8 - len) / 2);
-		Text_SetColor(&sBoxText, TEXT_COLOR_SYSTEM_WHITE);
-		Text_DrawString(&sBoxText, str);
+		Text_SetCursor(&text, ((w - 2) * 8 - len) / 2);
+		Text_SetColor(&text, TEXT_COLOR_SYSTEM_WHITE);
+		Text_DrawString(&text, str);
 
-		PutText(&sBoxText, gBg0Tm + TM_OFFSET(x + 1, y + 1));
+		PutText(&text, gBg0Tm + TM_OFFSET(x + 1, COMBATART_BOX_TEXT_Y));
 	}
 
-	sBoxTextX = x + 1;
-	sBoxTextY = y + 1;
-	sBoxTextW = w - 2;
-	sBoxCid = cid;
+	EnableBgSync(BG0_SYNC_BIT | BG2_SYNC_BIT);
 
-	EnableBgSync(BG0_SYNC_BIT);
-
-	if (!sBoxShown) {
-		sBoxBg2Enable = gDispIo.disp_ct.bg2_enable;
+	if (BOX_W(sBoxState) == 0) {
+		/* First show: remember the layer state and switch BG2 on. */
+		sBoxState = (gDispIo.disp_ct.bg2_enable ? 0x40 : 0) |
+			    (side << 5) | w;
 		gDispIo.disp_ct.bg2_enable = TRUE;
-		sBoxShown = TRUE;
+	} else {
+		sBoxState = (sBoxState & 0x40) | (side << 5) | w;
 	}
 
 	SetBlendAlpha(8, 8);
@@ -250,18 +237,20 @@ void CombatArtBox_Show(u8 cid)
  */
 void CombatArtBox_Redraw(void)
 {
-	if (!sBoxShown)
+	if (BOX_W(sBoxState) == 0 || !COMBART_VALID(gAction.combat_art))
 		return;
 
-	CombatArtBox_Show(sBoxCid);
+	CombatArtBox_Show(gAction.combat_art);
 }
 
 void CombatArtBox_Hide(void)
 {
-	if (!sBoxShown)
+	int w = BOX_W(sBoxState);
+
+	if (w == 0)
 		return;
 
-	box_clear_text();
+	box_clear_text(BOX_SIDE(sBoxState), w);
 
 	TmFill(gBg2Tm, 0);
 	EnableBgSync(BG0_SYNC_BIT | BG2_SYNC_BIT);
@@ -272,7 +261,7 @@ void CombatArtBox_Hide(void)
 	SetBlendBackdropA(0);
 	SetBlendBackdropB(0);
 
-	gDispIo.disp_ct.bg2_enable = sBoxBg2Enable;
+	gDispIo.disp_ct.bg2_enable = BOX_BG2(sBoxState);
 
-	sBoxShown = FALSE;
+	sBoxState = 0;
 }
