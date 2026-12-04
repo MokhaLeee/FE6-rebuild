@@ -638,6 +638,18 @@ static void func_fe6_0801F378(ProcPtr proc)
 
 fu8 AttackMapSelect_Cancel(struct MapSelectProc *proc, struct SelectTarget *target)
 {
+	/*
+	 * A help box sitting on top of the map select swallows B: the first press
+	 * closes the box (with its own sound) instead of backing out to the art
+	 * list.  The battle forecast's HP box locks the map select, so it never
+	 * gets here; this is the art description box.
+	 */
+	if (FindProc(ProcScr_HelpBox) != NULL) {
+		CloseHelpBox();
+
+		return MENU_ACTION_NOCURSOR;
+	}
+
 	if (!CombatArtMenu_ReopenOnCancel() && !GaidenBMagMenu_ReopenOnCancel())
 		SpawnProc(ProcScr_Unk_085C5E58, PROC_TREE_3);
 
