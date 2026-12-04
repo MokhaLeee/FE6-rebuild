@@ -659,19 +659,20 @@ fu8 AttackMapSelect_Cancel(struct MapSelectProc *proc, struct SelectTarget *targ
 static void CombatArt_OpenHelpBox(struct SelectTarget *target);
 
 /*
- * Phase 2: the horizontal keys cycle the pending combat art inside target
- * selection, the same way the fe8u cskillsys kernel does.  Up/down keep
+ * Phase 2: the horizontal keys and SELECT cycle the pending combat art inside
+ * target selection, the same way the fe8u cskillsys kernel does.  Up/down keep
  * moving between targets; only an art that still reaches the cursor's tile is
- * accepted, so the cursor never jumps.  When nothing matches (one art, or all
- * other arts are too short) the press falls through to the vanilla target
- * move and 0 is returned.
+ * accepted, so the cursor never jumps.  SELECT always walks forward, like the
+ * right key.  When nothing matches (one art, or all other arts are too short)
+ * the press falls through to the vanilla target move and 0 is returned.
  */
 fu8 AttackMapSelect_SwitchArt(struct MapSelectProc *proc, struct SelectTarget *target)
 {
 	struct Unit *unit = gActiveUnit;
 	int tx = target->x;
 	int ty = target->y;
-	int dir = (gKeySt->repeated & KEY_DPAD_RIGHT) ? 1 : -1;
+	int dir = ((gKeySt->pressed & KEY_BUTTON_SELECT) ||
+		   (gKeySt->repeated & KEY_DPAD_RIGHT)) ? 1 : -1;
 	int slot = ITEMSLOT_INV0;
 	u8 cid;
 	int i;

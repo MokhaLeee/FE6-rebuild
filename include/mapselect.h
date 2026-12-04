@@ -38,10 +38,10 @@ struct SelectTarget
 struct MapSelectProc;
 
 /*
- * on_move_input is offered the horizontal keys before the vanilla target move.
- * A non-zero result means the callback consumed the press (the combat art
- * switcher does), so the target stays where it is; zero keeps the vanilla
- * "left/right moves to the next/previous target" behaviour.
+ * on_move_input is offered the horizontal keys and SELECT before the vanilla
+ * target move.  A non-zero result means the callback consumed the press (the
+ * combat art switcher does), so the target stays where it is; zero keeps the
+ * vanilla "left/right moves to the next/previous target" behaviour.
  */
 struct MapSelectInfo
 {
