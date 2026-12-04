@@ -36,6 +36,14 @@ enum {
 	/* Fill colour on BGPAL_WINDOWFRAME, the promotion panel tone. */
 	COMBATART_BOX_FILL_COLOR = 8,
 
+	/*
+	 * Tile slot for the name.  The map font owns tiles from
+	 * BGCHR_TEXT_DEFAULT (0x80); 0x80 chr units later lands on tile 0x180,
+	 * which only the status screen uses (BGCHR_STATSCREEN_BACKMURAL).
+	 */
+	COMBATART_BOX_TEXT_CHR = 0x80,
+	COMBATART_BOX_TEXT_W = 22,
+
 	COMBATART_BOX_TILE_FILL = 0,
 	COMBATART_BOX_TILE_TOP_LEFT,
 	COMBATART_BOX_TILE_TOP_RIGHT,
@@ -63,6 +71,14 @@ static u8 EWRAM_DATA sBoxW;
 
 /* Art currently on the plate, so the caller can ask for a repaint. */
 static u8 EWRAM_DATA sBoxCid = CID_NONE;
+
+/*
+ * Fixed text slot.  InitText() allocates from the font's chr_counter, so
+ * calling PutDrawText() on every switch would push the counter up until it ran
+ * off the end of the VRAM window.  The slot is allocated once per draw from a
+ * pin-pointed chr position and the counter is put back afterwards.
+ */
+static struct Text EWRAM_DATA sBoxText;
 
 static void box_clear_text(void)
 {
@@ -192,8 +208,21 @@ void CombatArtBox_Show(u8 cid)
 	/* Name on BG0: outside the blend targets, so it stays opaque. */
 	box_clear_text();
 
-	PutDrawText(NULL, gBg0Tm + TM_OFFSET(x + 1, y + 1), TEXT_COLOR_SYSTEM_WHITE,
-		    ((w - 2) * 8 - len) / 2, w - 2, str);
+	{
+		int saved_chr = gActiveFont->chr_counter;
+
+		gActiveFont->chr_counter = COMBATART_BOX_TEXT_CHR;
+		InitText(&sBoxText, COMBATART_BOX_TEXT_W);
+		gActiveFont->chr_counter = saved_chr;
+
+		sBoxText.tile_width = w - 2;
+
+		Text_SetCursor(&sBoxText, ((w - 2) * 8 - len) / 2);
+		Text_SetColor(&sBoxText, TEXT_COLOR_SYSTEM_WHITE);
+		Text_DrawString(&sBoxText, str);
+
+		PutText(&sBoxText, gBg0Tm + TM_OFFSET(x + 1, y + 1));
+	}
 
 	sBoxTextX = x + 1;
 	sBoxTextY = y + 1;
