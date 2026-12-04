@@ -150,6 +150,19 @@ struct CombatArtInfo {
   期间空闲。
   **注意**：战斗预测面板滑动时会 `TmFill` 清掉 BG0/BG1（`BattlePreview_LoopSlideIn/Out`），
   所以滑入结束时调 `CombatArtBox_Redraw()` 把名字补回来，否则面板换边后文字会丢。
+- **SELECT 键贴图**：art 名块下面放的是 fe8u prep 的 Select 键帽贴图（`PrepUnit_DrawSMSAndObjs`
+  里那颗），不是文字：素材是 `gamedata/ui/combat-art/Img_CombatArtSelectButton.png`
+  （4bpp + 16 色 `Pal_MapBattleInfoNum` 调色板，PNG 由 gbagfx 生成 `.4bpp`/`.gbapal`）。
+  - 键帽 28×10，放在一块 32×16 的 OBJ 块里（第 3~12 行），用 `Sprite_32x16` 画；
+  - **紧贴名字块下边框、右对齐名字块右边缘**：OBJ 块顶 = 名字块底 − 3，键帽第一行正好落在
+    名字块底边上，没有空隙；x 右对齐到名字块右边缘；
+  - tile 放 OBJ chr `0x300`（第二行在 `0x320`）、调色板用 OBJ pal `9`。**OBJ 的 tile 是 32 个一行
+    的 2D 排列**：32×16 精灵的第二行 8px 在 chr+0x20，不在 chr+4（照 chr+4 摆会只显示上半截）；
+    `0x300` 这一带地图场景没人用（banim 才用），目标选择期间空闲；
+  - 精灵层每帧重建，所以由一个 `PROC_REPEAT` 小 proc（`sProcScr_CombatArtBoxButton`）每帧
+    `PutSprite`，位置每帧从 `sBoxState` 重算，名字块换边时键帽跟着走；`Hide()` 里 `Proc_EndEach`；
+  - **目前只是图形提示，SELECT 键还没接功能**。
+  R 的描述框锚点从「名字块左下角」下移到「键帽下方」，否则会盖住贴图。
 - R 的描述框仍是帮助框：调 `StartHelpBox()` 之前必须 `LoadHelpBoxGfx(NULL, -1)`
   （加载 `Img_HelpBox` 到 OBJ VRAM + `Pal_HelpBox`），否则会用到上一个盒子的 tile/调色板，
   颜色/图案就是错的。
@@ -195,5 +208,8 @@ struct CombatArtInfo {
   目标表才不同，切换逻辑才有可验证的差异。
 - **第三期**：manim/banim 的 art 演出（复用 `RegisterActorEfxSkill` 通道或给 `BattleHit` 加 art 字段）；
   状态画面 art 页；BKSEL 面板里直接显示 art 名 / `cost × N` / 特效标记（需要改面板 TSA 或加行）。
+- **SELECT 键接功能**：名字块下面的 SELECT 按钮目前只是提示图形。按下 SELECT 要做什么
+  （开 art 描述 / 回 art 列表 / 别的）还没定，定下来后在 `HandleMapSelectActions()` 加
+  SELECT 分支即可；按钮本身不用改。
 - 已知缺口：预览的「特效」标记仍只看武器；`BATTLE_HIT_MAX = 20` 下强制双击 + 勇者要留意回合上限；
   AI 暂不会用 art。

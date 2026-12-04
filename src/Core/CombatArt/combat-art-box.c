@@ -2,6 +2,9 @@
 
 #include "hardware.h"
 #include "armfunc.h"
+#include "proc.h"
+#include "sprite.h"
+#include "oam.h"
 #include "text.h"
 #include "msg.h"
 #include "bm.h"
@@ -26,6 +29,12 @@
  * The block sits on the side the battle forecast is not using.  It is redrawn
  * on every show: on the map nothing else owns BG2, but a cheap redraw is the
  * only way to guarantee the plate is there after a map fade or a hide/show.
+ *
+ * Below the plate sits the fe8u prep screen's "SELECT" key cap
+ * (PrepUnit_DrawSMSAndObjs draws the same sprite under its unit list).  It is
+ * the original button graphic, ported as an OBJ sprite: the plate is blended
+ * and would wash the cap out, and OBJ tiles keep the key itself crisp.  The key
+ * is not wired yet, the cap is only a hint.
  */
 enum {
 	/*
@@ -50,6 +59,21 @@ enum {
 	COMBATART_BOX_Y = 2,
 	COMBATART_BOX_H = 4,
 	COMBATART_BOX_TEXT_Y = 3,
+
+	/*
+	 * Select-key sprite, in pixels.  The 28x10 cap sits at rows 3..12 of a
+	 * 32x16 OBJ block.  OBJ tiles are laid out in 32-tile rows, so the block
+	 * needs two 4-tile rows (chr and chr + 0x20); both are free on the map:
+	 * 0x300 is only used by banim, and the help box stops below it.
+	 */
+	COMBATART_BOX_BUTTON_W = 28,
+	COMBATART_BOX_BUTTON_H = 10,
+	COMBATART_BOX_BUTTON_TOP = 3,
+	COMBATART_BOX_BUTTON_SPRITE_W = 32,
+	COMBATART_BOX_BUTTON_SPRITE_H = 16,
+	COMBATART_BOX_BUTTON_HALF = COMBATART_BOX_BUTTON_SPRITE_W * 8 / 2,
+	COMBATART_BOX_BUTTON_CHR = 0x300,
+	COMBATART_BOX_BUTTON_PAL = 9,
 
 	COMBATART_BOX_TILE_FILL = 0,
 	COMBATART_BOX_TILE_TOP_LEFT,
@@ -85,6 +109,61 @@ static int box_x(int side, int w)
 
 	return (240 - w * 8 - 8) / 8;
 }
+
+/* Left edge of the key cap, in pixels: right-aligned with the plate. */
+static int box_button_x(int side, int w)
+{
+	return (box_x(side, w) + w) * 8 - COMBATART_BOX_BUTTON_W;
+}
+
+/* Top edge of the 32x16 key-cap block, in pixels: the cap's top row (3) sits
+ * on the plate's bottom edge, so the cap hangs off the frame with no gap. */
+static int box_button_y(void)
+{
+	return (COMBATART_BOX_Y + COMBATART_BOX_H) * 8 - COMBATART_BOX_BUTTON_TOP;
+}
+
+static void box_load_button(void)
+{
+	u8 *chr = (u8 *)OBJ_VRAM0 + COMBATART_BOX_BUTTON_CHR * CHR_SIZE;
+
+	/*
+	 * OBJ tiles are arranged in 32-tile rows: the lower 8px row of a 32x16
+	 * sprite lives 0x20 tiles past its first row, not directly behind it.
+	 * The sheet stores the two 32x8 halves back to back, so split the copy.
+	 */
+	CpuFastCopy(Img_CombatArtSelectButton, chr,
+		    COMBATART_BOX_BUTTON_HALF);
+	CpuFastCopy(Img_CombatArtSelectButton + COMBATART_BOX_BUTTON_HALF,
+		    chr + 0x20 * CHR_SIZE, COMBATART_BOX_BUTTON_HALF);
+
+	ApplyObPalette(Pal_CombatArtSelectButton, COMBATART_BOX_BUTTON_PAL);
+}
+
+/*
+ * The key cap is an OBJ sprite and the sprite layers are rebuilt every frame,
+ * so a tiny proc repaints it while the plate is up.  It reads the plate state
+ * each frame, which keeps the cap on the plate's side when the forecast moves
+ * the plate.
+ */
+static void box_button_loop(ProcPtr proc)
+{
+	int w = BOX_W(sBoxState);
+
+	if (w == 0)
+		return;
+
+	PutSprite(4, box_button_x(BOX_SIDE(sBoxState), w), box_button_y(),
+		  Sprite_32x16,
+		  OAM2_CHR(COMBATART_BOX_BUTTON_CHR) +
+		  OAM2_PAL(COMBATART_BOX_BUTTON_PAL));
+}
+
+static struct ProcScr CONST_DATA sProcScr_CombatArtBoxButton[] = {
+	PROC_END_IF_DUP,
+	PROC_REPEAT(box_button_loop),
+	PROC_END,
+};
 
 static void box_clear_text(int side, int w)
 {
@@ -164,7 +243,8 @@ static void box_draw_block(int x, int y, int w, int h)
 /*
  * Anchor for a help box that belongs to the plate: the bottom-left corner of
  * the block, so the box opens right under the art name instead of out at the
- * target.  Returns FALSE when the plate is not up.
+ * target.  It sits below the select button so the description does not cover
+ * the hint.  Returns FALSE when the plate is not up.
  */
 bool CombatArtBox_GetAnchor(int *x_px, int *y_px)
 {
@@ -174,7 +254,7 @@ bool CombatArtBox_GetAnchor(int *x_px, int *y_px)
 		return FALSE;
 
 	*x_px = box_x(BOX_SIDE(sBoxState), w) * 8;
-	*y_px = (COMBATART_BOX_Y + COMBATART_BOX_H) * 8;
+	*y_px = box_button_y() + COMBATART_BOX_BUTTON_SPRITE_H;
 
 	return TRUE;
 }
@@ -209,6 +289,9 @@ void CombatArtBox_Show(u8 cid)
 
 	TmFill(gBg2Tm, TILEREF(COMBATART_BOX_CHR + COMBATART_BOX_TILE_CLEAR, 0));
 	box_draw_block(x, y, w, COMBATART_BOX_H);
+
+	box_load_button();
+	SpawnProc(sProcScr_CombatArtBoxButton, PROC_TREE_3);
 
 	/*
 	 * Fixed text slot: InitText() allocates from the font's chr_counter, so
@@ -264,6 +347,8 @@ void CombatArtBox_Redraw(void)
 void CombatArtBox_Hide(void)
 {
 	int w = BOX_W(sBoxState);
+
+	Proc_EndEach(sProcScr_CombatArtBoxButton);
 
 	if (w == 0)
 		return;

@@ -200,12 +200,16 @@ u8 CombatArt_SwitchArtForTarget(struct Unit *unit, u8 cur_cid,
  * name itself is drawn on BG0, which is outside the blend targets, so it stays
  * opaque.  Show() lays the plate out on the side the battle forecast is not
  * using, Redraw() repaints it after the forecast wipes the text layers, and
- * Hide() restores both layers plus the blend state.
+ * Hide() restores both layers plus the blend state.  A "SELECT" key-cap sprite
+ * (the fe8u prep screen's button) hangs below the plate.
  */
 void CombatArtBox_Show(u8 cid);
 void CombatArtBox_Redraw(void);
 void CombatArtBox_Hide(void);
 bool CombatArtBox_GetAnchor(int *x_px, int *y_px);
+
+extern u8 const Img_CombatArtSelectButton[];
+extern u16 const Pal_CombatArtSelectButton[];
 
 /*
  * Art range bonus for a unit that is currently fighting.  Only the battle
