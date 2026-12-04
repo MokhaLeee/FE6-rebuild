@@ -1058,7 +1058,25 @@ void PrepMenu_Loop(struct PrepMenuProc *proc)
 			return;
 		}
 
-		if (gKeySt->pressed & KEY_BUTTON_A) {
+		/*
+		 * START in the prep menu starts the battle directly, with the same
+		 * path the unit list uses (PrepUnitSel_Loop): refuse in link arena,
+		 * flash the panel, then go through L_PREPMENU_5 so the panel blink
+		 * gets its 60 frames before the fade out.  The unit list also checks
+		 * a_button_actions, which only means something inside its own
+		 * submenu, so it is not repeated here.
+		 */
+		if (proc->do_help == FALSE &&
+		    (gKeySt->pressed & KEY_BUTTON_START) != 0 &&
+		    (proc->link_arena_flag & PREPMENU_FLAG_MULTIARENA) == 0) {
+			if (proc->cur_counter != 0) {
+				Proc_Goto(proc, L_PREPMENU_5);
+				proc->disp_proc->start_blink_clock = 1;
+				PlaySe(SONG_6A);
+			} else {
+				PlaySe(SONG_6C);
+			}
+		} else if (gKeySt->pressed & KEY_BUTTON_A) {
 			if (proc->do_help == FALSE) {
 				if (PrepMenuOnSelected(proc) == FALSE) {
 					PlaySe(0x6C);
