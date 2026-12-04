@@ -52,7 +52,7 @@ case_17_level_map() {
 	level_late=$(probe_n_at "$log" 22000 1)
 
 	if [ "$level" = "99" ] && [ "$exp" = "255" ] &&
-	   [ "$case_id" = "11" ] && [ "$flags" = "1" ] &&
+	   [ "$case_id" = "12" ] && [ "$flags" = "1" ] &&
 	   [ "$promo_level" = "20" ] &&
 	   [ "$level_late" = "99" ]; then
 		ok "真实按键战斗后升级：level=$level, exp=$exp；转职 level=$promo_level"

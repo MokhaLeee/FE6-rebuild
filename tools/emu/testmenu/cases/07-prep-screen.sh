@@ -49,10 +49,10 @@ case_07_prep_screen() {
 	prep_colors=$(colors_at "$log" 10000)
 
 	if [ "$prep_menu" = "4" ] && [ "$prep_state" = "2" ] &&
-	   [ "$prep_category" = "4" ] && [ "$prep_case_id" = "11" ] &&
+	   [ "$prep_category" = "4" ] && [ "$prep_case_id" = "12" ] &&
 	   [ "$prep_count" = "10" ] && [ -n "$prep_flags" ] &&
 	   [ "$((prep_flags & 16))" = "16" ] && [ "$prep_chapter" = "46" ] &&
-	   [ "$prep_unit_count" = "9" ] && [ -n "$prep_red" ] && [ "$prep_red" != "0" ]; then
+	   [ "$prep_unit_count" = "12" ] && [ -n "$prep_red" ] && [ "$prep_red" != "0" ]; then
 		ok "进入 Test Prep 准备画面（gPrepMenuItemCnt=$prep_count, blue=$prep_unit_count, red=yes, flags=$prep_flags, chapter=$prep_chapter, colors=${prep_colors:-?}）"
 	else
 		bad "Prep 状态不对（menu=${prep_menu:-?}, state=${prep_state:-?}, category=${prep_category:-?}, case=${prep_case_id:-?}, prep_cnt=${prep_count:-?}, blue=${prep_unit_count:-?}, red=${prep_red:-?}, flags=${prep_flags:-?}, chapter=${prep_chapter:-?}）"
