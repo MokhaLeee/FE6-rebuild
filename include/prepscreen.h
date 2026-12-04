@@ -6,11 +6,6 @@
 
 enum
 {
-    PREPMENU_FLAG_MULTIARENA = 1 << 0,
-};
-
-enum
-{
     L_PREPMENU_5 = 0x05,
     L_PREPMENU_6 = 0x06,
     L_PREPMENU_B = 0x0B,
@@ -72,7 +67,7 @@ struct PrepMenuProc
     /* 29 */ u8 sel_unit;
     /* 2A */ u8 not_in_upper_menu;
     /* 2B */ u8 unk_2B;
-    /* 2C */ u8 link_arena_flag;
+    /* 2C */ u8 link_arena_flag; /* always 0: link arena removed, kept for layout */
     /* 2D */ u8 unk_2D; // size of gPrepUnitList?
     /* 2E */ u8 max_counter;
     /* 2F */ u8 cur_counter;
@@ -196,7 +191,6 @@ struct PrepItemListEnt {
 extern EWRAM_OVERLAY(0) struct PrepItemListEnt gPrepPageItemTable[400];
 extern EWRAM_OVERLAY(0) struct PrepItemListEnt gPrepItemListData[400];
 
-void ResetSioPidPool(void);
 void RegisterSioPid(fu8 pid);
 void RemoveSioPid(fu8 pid);
 void func_fe6_0807921C(void);
@@ -222,7 +216,6 @@ void func_fe6_08079D84(struct PrepMenuProc *proc);
 void PrepUnit_DrawPickLeftBar(struct PrepMenuProc *proc);
 void PrepUnit_DrawUnitListNames(struct PrepMenuProc *proc, fu8 row);
 void RearrangeMandatoryDeployUnits(void);
-void SioResetUnitItems(void);
 void func_fe6_0807A1C8(struct PrepMenuProc *proc, bool load_sprites);
 void PrepMenu_InitScreenExt(struct PrepMenuProc *proc);
 void PrepMenu_InitScreen(struct PrepMenuProc *proc);
@@ -246,7 +239,6 @@ void PrepMenu_Loop(struct PrepMenuProc *proc);
 // func_fe6_0807B5A0
 // func_fe6_0807B69C
 void StartPrepAtMenu(void);
-// StartSioPrepMenu
 
 struct ProcPrepFade {
     PROC_HEADER;
@@ -590,7 +582,6 @@ void PrepHbKeyListener_Loop(ProcPtr proc);
 ProcPtr StartPrepErrorHelpbox(int x, int y, int msg, ProcPtr parent);
 bool IsWeaponUsable(struct Unit *unit, int weapon);
 int CountUnitUsableWeapons(struct Unit *unit);
-bool CanUnitUseWeaponsInArena(struct Unit *unit);
 bool CheckValidLinkArenaItemSwap(struct Unit *unit1, int slot1, struct Unit *unit2, int slot2);
 bool CheckValidLinkArenaItemSupply(struct Unit *unit, int slot, int weapon);
 bool PrepCanUnitPutItemToSupply(struct Unit *unit, int slot);

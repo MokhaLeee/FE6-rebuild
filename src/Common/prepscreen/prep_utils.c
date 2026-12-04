@@ -113,17 +113,6 @@ int CountUnitUsableWeapons(struct Unit *unit)
 	return ret;
 }
 
-bool CanUnitUseWeaponsInArena(struct Unit *unit)
-{
-	if (!ArenaIsUnitAllowed(unit))
-		return false;
-
-	if (CountUnitUsableWeapons(unit) == 0)
-		return false;
-
-	return true;
-}
-
 bool CheckValidLinkArenaItemSwap(struct Unit *unit1, int slot1, struct Unit *unit2, int slot2)
 {
 	if (unit1 == unit2)

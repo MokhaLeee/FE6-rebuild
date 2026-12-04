@@ -1,13 +1,5 @@
 #include "prelude.h"
 
-int CheckInLinkArena(void)
-{
-	return false;
-}
-
-void func_fe6_08036994(void)
-{}
-
 u32 SioStrCpy(void const *_src, void *_dst)
 {
 	u8 const *src = _src;

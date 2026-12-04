@@ -89,35 +89,22 @@ void PrepScreenMenu_OnPickUnits(struct PrepMenuProc * proc)
 
             if (unit->flags & UNIT_FLAG_NOT_DEPLOYED)
             {
-                if ((proc->link_arena_flag & 1) == 0 || CanUnitUseWeaponsInArena(unit) != 0)
+                if (proc->max_counter > proc->cur_counter)
                 {
-                    if (proc->max_counter > proc->cur_counter)
-                    {
-                        GetUnitFromPrepList(proc->list_num_cur)->flags &= ~(UNIT_FLAG_TURN_ENDED | UNIT_FLAG_NOT_DEPLOYED);
-                        RegisterSioPid(UNIT_PID(GetUnitFromPrepList(proc->list_num_cur)));
-                        PlaySe(SONG_6A);
-                        proc->cur_counter++;
-                        PrepUnit_DrawUnitListNames(proc, proc->yDiff_cur / 0x10 + proc->hand_y_pos);
-                    }
-                    else
-                    {
-                        PlaySe(SONG_6C);
-                    }
+                    GetUnitFromPrepList(proc->list_num_cur)->flags &= ~(UNIT_FLAG_TURN_ENDED | UNIT_FLAG_NOT_DEPLOYED);
+                    RegisterSioPid(UNIT_PID(GetUnitFromPrepList(proc->list_num_cur)));
+                    PlaySe(SONG_6A);
+                    proc->cur_counter++;
+                    PrepUnit_DrawUnitListNames(proc, proc->yDiff_cur / 0x10 + proc->hand_y_pos);
                 }
                 else
                 {
-                    StartPrepErrorHelpbox(
-                        (proc->list_num_cur & 1) * 0x40 + 0x70,
-                        proc->hand_y_pos * 0x10 + 0x28,
-                        MSG_6C1,
-                        proc);
-
-                    return;
+                    PlaySe(SONG_6C);
                 }
             }
             else
             {
-                if ((proc->link_arena_flag & 1) || IsUnitMandatoryDeploy(unit) == FALSE)
+                if (IsUnitMandatoryDeploy(unit) == FALSE)
                 {
                     GetUnitFromPrepList(proc->list_num_cur)->flags |= UNIT_FLAG_TURN_ENDED | UNIT_FLAG_NOT_DEPLOYED;
                     RemoveSioPid(UNIT_PID(GetUnitFromPrepList(proc->list_num_cur)));

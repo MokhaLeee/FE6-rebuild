@@ -102,10 +102,7 @@ void PrepSubItemScreen_Init(struct PrepSubItemProc *proc)
 		SetPrepMenuScrollBarOam2Info(proc->proc_menuscroll,
 			OBCHR_PREPMENU_390 * CHR_SIZE, OBPAL_PREPMENU_2);
 
-		if (proc->proc_parent->link_arena_flag & PREPMENU_FLAG_MULTIARENA)
-			proc->unk_4C = 1;
-		else
-			proc->unk_4C = 0;
+		proc->unk_4C = 0;
 	} else {
 		Decompress(Img_Prep_083198CC, OBJ_VRAM0 + OBCHR_PREPMENU_280 * CHR_SIZE);
 		SetPrepMenuScrollBarOam2Info(proc->proc_menuscroll,

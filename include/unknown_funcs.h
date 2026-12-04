@@ -53,8 +53,6 @@ u32 SioStrCpy(void const * src, void * dst);
 // SIOCON_Loop
 // SetBmStLinkArenaFlag
 // UnsetBmStLinkArenaFlag
-int CheckInLinkArena(void);
-void func_fe6_08036994(void);
 // func_fe6_080369A0
 // func_fe6_080369E0
 // func_fe6_08036A40

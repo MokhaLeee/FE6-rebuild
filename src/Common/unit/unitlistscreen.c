@@ -709,7 +709,7 @@ void UnitList_Setup(struct UnitListScreenProc * proc)
 
     proc->sprites_proc = SpawnProc(ProcScr_UnitListScreenSprites, proc);
 
-    if (proc->mode == UNITLIST_MODE_PREPMENU && proc->is_link_arena == 0)
+    if (proc->mode == UNITLIST_MODE_PREPMENU)
     {
         Decompress(Img_MonologueBG, (void *) VRAM + GetBgChrOffset(3));
         ApplyPalettes(Pal_MonologueBG, BGPAL_PREP_BGSCROLL, 4);
@@ -753,31 +753,24 @@ void UnitList_ToggleDeploy(struct UnitListScreenProc * proc)
 
     if ((gSortedUnits[idx]->unit->flags & UNIT_FLAG_NOT_DEPLOYED) != 0)
     {
-        if (proc->is_link_arena == 0 || CanUnitUseWeaponsInArena(gSortedUnits[idx]->unit))
+        if (proc->max_deploy > proc->deploy_count)
         {
-            if (proc->max_deploy > proc->deploy_count)
-            {
-                gSortedUnits[idx]->unit->flags &= ~(UNIT_FLAG_TURN_ENDED | UNIT_FLAG_NOT_DEPLOYED);
-                RegisterSioPid(UNIT_PID(gSortedUnits[idx]->unit));
-                proc->deploy_count++;
-                PlaySe(SONG_6A);
-                UnitList_PutUnitRow(proc, idx, gBg0Tm, proc->page, TRUE);
-            }
-            else
-            {
-                PlaySe(SONG_6C);
-            }
+            gSortedUnits[idx]->unit->flags &= ~(UNIT_FLAG_TURN_ENDED | UNIT_FLAG_NOT_DEPLOYED);
+            RegisterSioPid(UNIT_PID(gSortedUnits[idx]->unit));
+            proc->deploy_count++;
+            PlaySe(SONG_6A);
+            UnitList_PutUnitRow(proc, idx, gBg0Tm, proc->page, TRUE);
         }
         else
         {
-            StartPrepErrorHelpbox(0, proc->cursor_row * 16 + 0x38, MSG_6C1, proc);
+            PlaySe(SONG_6C);
         }
 
         return;
     }
     else
     {
-        if (proc->is_link_arena != 0 || !IsUnitMandatoryDeploy(gSortedUnits[idx]->unit))
+        if (!IsUnitMandatoryDeploy(gSortedUnits[idx]->unit))
         {
             gSortedUnits[idx]->unit->flags |= UNIT_FLAG_TURN_ENDED | UNIT_FLAG_NOT_DEPLOYED;
             RemoveSioPid(UNIT_PID(gSortedUnits[idx]->unit));
@@ -1426,16 +1419,8 @@ void StartUnitListScreenForPrepMenu(ProcPtr parent)
 
     proc->mode = UNITLIST_MODE_PREPMENU;
 
-    if (CheckInLinkArena() == 1)
-    {
-        proc->is_link_arena = 1;
-        proc->max_deploy = 5;
-    }
-    else
-    {
-        proc->is_link_arena = 0;
-        proc->max_deploy = GetPlayerMaxDeployCount();
-    }
+    proc->is_link_arena = 0;
+    proc->max_deploy = GetPlayerMaxDeployCount();
 
     proc->deploy_count = 0;
 }
@@ -1572,7 +1557,7 @@ void UnitList_PutUnitRow(struct UnitListScreenProc * proc, fu8 unit_num, u16 * t
         ClearText(&gUnitListNameTexts[row]);
         Text_SetCursor(&gUnitListNameTexts[row], 0);
 
-        if (proc->is_link_arena == 0 && proc->mode == UNITLIST_MODE_PREPMENU && IsUnitMandatoryDeploy(gSortedUnits[unit_num]->unit))
+        if (proc->mode == UNITLIST_MODE_PREPMENU && IsUnitMandatoryDeploy(gSortedUnits[unit_num]->unit))
         {
             Text_SetColor(&gUnitListNameTexts[row], TEXT_COLOR_SYSTEM_GREEN);
         }

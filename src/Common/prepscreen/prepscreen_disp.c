@@ -421,7 +421,7 @@ void PrepMenu_DrawGmapSprites(struct ProcPrepUpperDisp * proc)
     if (proc->cursor_y < 0x20)
         ypos = 0x74;
 
-    if ((proc->proc_parent->link_arena_flag & PREPMENU_FLAG_MULTIARENA) == 0 && proc->index_gaiden != 0)
+    if (proc->index_gaiden != 0)
     {
         u8 index_gaiden;
         if ((1 & proc->index_gaiden) != 0)
@@ -720,9 +720,8 @@ void PrepDisp_PutTitleSprite(struct ProcPrepUpperDisp * proc)
 
     PutSprite(0xD, OAM1_X(x + 8), 8, Sprite_PrepTitleMenuSelect, OAM2_PAL(OBPAL_PREPMENU_2));
 
-    if ((proc->menu_item == 0 ||
-         (proc->proc_parent->sel_unit == 0 && proc->proc_parent->submenu_level == 0)) &&
-        (proc->proc_parent->link_arena_flag & PREPMENU_FLAG_MULTIARENA) == 0)
+    if (proc->menu_item == 0 ||
+        (proc->proc_parent->sel_unit == 0 && proc->proc_parent->submenu_level == 0))
         PrepDisp_PutPressStart(proc);
 
     if (proc->menu_item != 0)
@@ -734,14 +733,7 @@ L0:
     func_fe6_08082DA4(proc->proc_parent->unk_60, OAM1_X(0x100 - proc->desc_scroll), 7, proc->desc_scale);
     proc->desc_scroll++;
 
-L1:
-    if ((proc->proc_parent->link_arena_flag & PREPMENU_FLAG_MULTIARENA) == 0)
-        return;
-
-    if (proc->proc_parent->submenu_level != 0)
-        return;
-
-    PutSpriteExt(4, OAM1_X((x >> 1) + 0xBC), 8, Sprite_PrepBackHint, OAM2_PAL(OBPAL_PREPMENU_4));
+L1:;
 }
 
 void PrepUpperDisp_Init(struct ProcPrepUpperDisp * proc)

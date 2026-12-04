@@ -60,14 +60,6 @@ EWRAM_OVERLAY(0) u16 gPrepMenuScrollPos = 0;
 
 EWRAM_DATA u8 SioPidPool[SID_PID_POOL_SIZE];
 
-void ResetSioPidPool(void)
-{
-	int i;
-
-	for (i = 0; i < SID_PID_POOL_SIZE; i++)
-		SioPidPool[i] = 0;
-}
-
 void RegisterSioPid(fu8 pid)
 {
 	int i;
@@ -185,33 +177,26 @@ void InitPrepScreenMainMenu(struct PrepMenuProc *proc)
 	SetPrepScreenMenuItem(PrepScreenMenu_OnPickUnits, 0, MSG_6AE, 0, MSG_659, PREPMENUITEM_UNITSEL);
 	SetPrepScreenMenuItem(PrepScreenMenu_OnItems, 0, MSG_6AF, 0, MSG_65A, PREPMENUITEM_ITEMSEL);
 
-	if (GetAuguryIndex() != 0xFF && (proc->link_arena_flag & PREPMENU_FLAG_MULTIARENA) == 0 && (gPlaySt.flags & PLAY_FLAG_COMPLETE) == 0) {
+	if (GetAuguryIndex() != 0xFF && (gPlaySt.flags & PLAY_FLAG_COMPLETE) == 0) {
 		// 占い
 		SetPrepScreenMenuItem(PrepScreenMenu_Augury, 0, MSG_6B7, 0, MSG_6A3, PREPMENUITEM_AUGURY);
 	}
 
 	SetPrepScreenMenuItem(PrepScreenSubMenu_OnTrade, 1, MSG_6B3, proc->unk_2D == 1 ? 1 : 0, MSG_65F, PREPMENUITEM_TRADE);
 
-	if ((proc->link_arena_flag & PREPMENU_FLAG_MULTIARENA) == 0) {
-		if ((gPlaySt.flags & PLAY_FLAG_COMPLETE) == 0)
-			SetPrepScreenMenuItem(PrepScreenMenu_OnSave, 0, MSG_6B1, 0, MSG_65C, PREPMENUITEM_SAVE);
+	if ((gPlaySt.flags & PLAY_FLAG_COMPLETE) == 0)
+		SetPrepScreenMenuItem(PrepScreenMenu_OnSave, 0, MSG_6B1, 0, MSG_65C, PREPMENUITEM_SAVE);
 
-		SetPrepScreenMenuItem(PrepScreenMenu_OnCheckMap, 0, MSG_6B2, 0, MSG_65D, PREPMENUITEM_CHECKMAP);
-		SetPrepScreenMenuItem(PrepScreenSubMenu_OnDiscard, 1, MSG_6B4, 0, MSG_660, PREPMENUITEM_DISCARD);
-	}
+	SetPrepScreenMenuItem(PrepScreenMenu_OnCheckMap, 0, MSG_6B2, 0, MSG_65D, PREPMENUITEM_CHECKMAP);
+	SetPrepScreenMenuItem(PrepScreenSubMenu_OnDiscard, 1, MSG_6B4, 0, MSG_660, PREPMENUITEM_DISCARD);
 
 	SetPrepScreenMenuItem(PrepScreenSubMenu_Convoy, 1, MSG_6B5, 0, MSG_661, PREPMENUITEM_CONVOY);
 	SetPrepScreenMenuItem(PrepScreenSubMenu_AllItems, 1, MSG_6B6, 0, MSG_662, PREPMENUITEM_ALLITEMS);
 
-	if ((proc->link_arena_flag & PREPMENU_FLAG_MULTIARENA) == 0) {
-		if ((gPlaySt.flags & (PLAY_FLAG_COMPLETE | PLAY_FLAG_HARD)) == 0)
-			SetPrepScreenMenuItem(PrepScreenSubMenu_Shop, 1, MSG_6B9, 0, MSG_663, PREPMENUITEM_SHOP);
-	}
+	if ((gPlaySt.flags & (PLAY_FLAG_COMPLETE | PLAY_FLAG_HARD)) == 0)
+		SetPrepScreenMenuItem(PrepScreenSubMenu_Shop, 1, MSG_6B9, 0, MSG_663, PREPMENUITEM_SHOP);
 
-	if ((proc->link_arena_flag & PREPMENU_FLAG_MULTIARENA) != 0)
-		SetPrepScreenMenuItem(PrepScreenSubMenu_StartBattle, 0, MSG_6B0, 0, MSG_6F1, PREPMENUITEM_STARTBATTLE);
-	else
-		SetPrepScreenMenuItem(PrepScreenSubMenu_StartBattle, 0, MSG_6BA, 0, MSG_65E, PREPMENUITEM_STARTBATTLE);
+	SetPrepScreenMenuItem(PrepScreenSubMenu_StartBattle, 0, MSG_6BA, 0, MSG_65E, PREPMENUITEM_STARTBATTLE);
 }
 
 void PrepUnit_DrawLeftUnitInfo(struct Unit * unit, u16 * tm)
@@ -548,7 +533,7 @@ void PrepUnit_DrawUnitListNames(struct PrepMenuProc *proc, fu8 row)
 		ClearText(&gPrepScreenTexts_Units[text_base + i]);
 		Text_SetCursor(&gPrepScreenTexts_Units[text_base + i], 0);
 
-		if ((proc->link_arena_flag & PREPMENU_FLAG_MULTIARENA) == 0 && IsUnitMandatoryDeploy(gPrepUnitList[first_ent + i]))
+		if (IsUnitMandatoryDeploy(gPrepUnitList[first_ent + i]))
 		{
 			// force deployed color
 			Text_SetColor(&gPrepScreenTexts_Units[text_base + i], TEXT_COLOR_SYSTEM_GREEN);
@@ -631,15 +616,6 @@ void RearrangeMandatoryDeployUnits(void)
 	})
 }
 
-void SioResetUnitItems(void)
-{
-	FOR_UNITS_FACTION(FACTION_BLUE, unit,
-	{
-		if ((unit->flags & UNIT_FLAG_DEAD) == 0)
-			unit->flags |= UNIT_FLAG_NOT_DEPLOYED;
-	})
-}
-
 void func_fe6_0807A1C8(struct PrepMenuProc *proc, bool load_sprites)
 {
 	proc->cur_counter = 0;
@@ -689,10 +665,7 @@ void PrepMenu_InitScreenExt(struct PrepMenuProc *proc)
 	StartGreenText(proc);
 	SetupPrepUiPalette();
 
-	if ((proc->link_arena_flag & PREPMENU_FLAG_MULTIARENA) != 0)
-		proc->max_counter = 5;
-	else
-		proc->max_counter = GetPlayerMaxDeployCount();
+	proc->max_counter = GetPlayerMaxDeployCount();
 
 	proc->unk_5C = NULL;
 
@@ -778,13 +751,9 @@ void PrepMenu_InitScreen(struct PrepMenuProc *proc)
 
 	PrepMenu_InitScreenExt(proc);
 
-	if ((proc->link_arena_flag & PREPMENU_FLAG_MULTIARENA) != 0)
-		proc->procbg = StartMuralBackground(NULL, NULL, BGPAL_PREPMENU_A);
-	else {
-		Decompress(Img_MonologueBG, (void *) VRAM + GetBgChrOffset(3));
-		ApplyBgPalettes(Pal_MonologueBG, BGPAL_PREP_BGSCROLL, 4);
-		proc->procbg = StartPrepBgScrolling(proc);
-	}
+	Decompress(Img_MonologueBG, (void *) VRAM + GetBgChrOffset(3));
+	ApplyBgPalettes(Pal_MonologueBG, BGPAL_PREP_BGSCROLL, 4);
+	proc->procbg = StartPrepBgScrolling(proc);
 
 	Decompress(Img_PrepWorldMap, ImgBuf_PrepWorldMap);
 	ApplyPalette(Pal_PrepWorldMap, BGPAL_PREPMENU_E);
@@ -868,12 +837,8 @@ void PrepMenu_InitExt(struct PrepMenuProc *proc)
 	proc->unk_2B = 0;
 	proc->hand_y_pos = 0;
 
-	if (CheckInLinkArena() == 1)
-		proc->link_arena_flag = PREPMENU_FLAG_MULTIARENA;
-	else {
-		proc->link_arena_flag = 0;
-		StartBgm(SONG_22, NULL);
-	}
+	proc->link_arena_flag = 0;
+	StartBgm(SONG_22, NULL);
 
 	proc->unk_38 = 0;
 	proc->unk_39 = 0;
@@ -909,7 +874,7 @@ fi8 PrepUnitSel_Loop(struct PrepMenuProc *proc)
 	else
 		proc->unk_3F = 1;
 
-	if ((gKeySt->pressed & KEY_BUTTON_START) != 0 && (proc->link_arena_flag & PREPMENU_FLAG_MULTIARENA) == 0) {
+	if ((gKeySt->pressed & KEY_BUTTON_START) != 0) {
 		if ((proc->a_button_actions & 1) != 0 && proc->cur_counter != 0) {
 			Proc_Goto(proc, L_PREPMENU_5);
 			proc->disp_proc->start_blink_clock = 1;
@@ -929,7 +894,7 @@ fi8 PrepUnitSel_Loop(struct PrepMenuProc *proc)
 			}
 		} else if (((gKeySt->repeated & KEY_DPAD_UP) != 0) || ((gKeySt->pressed2 & KEY_DPAD_UP) != 0 && proc->unk_3F == 2)) {
 			if ((proc->a_button_actions & 1) != 0 && proc->hand_y_pos == 0 && proc->yDiff_cur == 0) {
-				if ((gKeySt->pressed & KEY_DPAD_UP) != 0 && proc->cur_counter != 0 && (proc->link_arena_flag & PREPMENU_FLAG_MULTIARENA) == 0) {
+				if ((gKeySt->pressed & KEY_DPAD_UP) != 0 && proc->cur_counter != 0) {
 					proc->a_button_actions |= 2;
 					PlaySe(SONG_66);
 				}
@@ -1060,15 +1025,12 @@ void PrepMenu_Loop(struct PrepMenuProc *proc)
 
 		/*
 		 * START in the prep menu starts the battle directly, with the same
-		 * path the unit list uses (PrepUnitSel_Loop): refuse in link arena,
-		 * flash the panel, then go through L_PREPMENU_5 so the panel blink
-		 * gets its 60 frames before the fade out.  The unit list also checks
-		 * a_button_actions, which only means something inside its own
-		 * submenu, so it is not repeated here.
+		 * path the unit list uses (PrepUnitSel_Loop): flash the panel, then go
+		 * through L_PREPMENU_5 so the panel blink gets its 60 frames before the
+		 * fade out.  The unit list also checks a_button_actions, which only
+		 * means something inside its own submenu, so it is not repeated here.
 		 */
-		if (proc->do_help == FALSE &&
-		    (gKeySt->pressed & KEY_BUTTON_START) != 0 &&
-		    (proc->link_arena_flag & PREPMENU_FLAG_MULTIARENA) == 0) {
+		if (proc->do_help == FALSE && (gKeySt->pressed & KEY_BUTTON_START) != 0) {
 			if (proc->cur_counter != 0) {
 				Proc_Goto(proc, L_PREPMENU_5);
 				proc->disp_proc->start_blink_clock = 1;
@@ -1175,8 +1137,7 @@ void AtMenu_ResetBmUiEffect(struct PrepMenuProc *proc)
 	if (proc->end_prep != 0) {
 		ReorderPlayerUnitsBasedOnDeployment();
 		func_fe6_0802B7E4();
-	} else if (proc->link_arena_flag & 1)
-		func_fe6_08036994();
+	}
 
 	EndGreenText();
 	Proc_End(proc->procbg);
@@ -1768,9 +1729,3 @@ void StartPrepAtMenu(void)
 	SpawnProc(ProcScr_AtMenu, PROC_TREE_3);
 }
 
-void StartSioPrepMenu(void)
-{
-	SpawnProc(ProcScr_AtMenu, PROC_TREE_3);
-	SioResetUnitItems();
-	ResetSioPidPool();
-}
