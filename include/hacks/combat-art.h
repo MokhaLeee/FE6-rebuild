@@ -205,6 +205,7 @@ u8 CombatArt_SwitchArtForTarget(struct Unit *unit, u8 cur_cid,
 void CombatArtBox_Show(u8 cid);
 void CombatArtBox_Redraw(void);
 void CombatArtBox_Hide(void);
+bool CombatArtBox_GetAnchor(int *x_px, int *y_px);
 
 /*
  * Art range bonus for a unit that is currently fighting.  Only the battle

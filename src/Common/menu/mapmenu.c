@@ -644,6 +644,8 @@ fu8 AttackMapSelect_Cancel(struct MapSelectProc *proc, struct SelectTarget *targ
 	return MENU_ACTION_NOCURSOR | MENU_ACTION_END | MENU_ACTION_SE_6B;
 }
 
+static void CombatArt_OpenHelpBox(struct SelectTarget *target);
+
 /*
  * Phase 2: the horizontal keys cycle the pending combat art inside target
  * selection, the same way the fe8u cskillsys kernel does.  Up/down keep
@@ -701,6 +703,14 @@ fu8 AttackMapSelect_SwitchArt(struct MapSelectProc *proc, struct SelectTarget *t
 	if (proc->info->on_switch_in != NULL)
 		proc->info->on_switch_in(proc, proc->active_target);
 
+	/*
+	 * The R description box is a snapshot: re-open it so its text follows the
+	 * art that is now pending.  (The forecast help box locks the map select,
+	 * so this only ever runs for the art description.)
+	 */
+	if (FindProc(ProcScr_HelpBox) != NULL)
+		CombatArt_OpenHelpBox(target);
+
 	PlaySe(SONG_67);
 
 	return 1;
@@ -711,12 +721,27 @@ fu8 AttackMapSelect_SwitchArt(struct MapSelectProc *proc, struct SelectTarget *t
  * art panel instead; the description already carries the numbers (Mt/Hit/Crit
  * and the extra rules), so no extra layout is needed.
  */
+/*
+ * The art description box belongs to the name plate, not to the target, so it
+ * opens right under the plate instead of out where the cursor is.
+ */
+static void CombatArt_OpenHelpBox(struct SelectTarget *target)
+{
+	int x, y;
+
+	if (!CombatArtBox_GetAnchor(&x, &y)) {
+		x = target->x * 8;
+		y = target->y * 8;
+	}
+
+	LoadHelpBoxGfx(NULL, -1);
+	StartHelpBox(x, y, GetCombatArtDescId(gAction.combat_art));
+}
+
 fu8 AttackMapSelect_HelpBox(struct MapSelectProc *proc, struct SelectTarget *target)
 {
 	if (COMBART_VALID(gAction.combat_art)) {
-		LoadHelpBoxGfx(NULL, -1);
-		StartHelpBox(target->x * 8, target->y * 8,
-			     GetCombatArtDescId(gAction.combat_art));
+		CombatArt_OpenHelpBox(target);
 
 		return 0;
 	}

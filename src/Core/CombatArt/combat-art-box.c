@@ -161,6 +161,24 @@ static void box_draw_block(int x, int y, int w, int h)
 	box_tile(tm + (h - 1) * 0x20 + w - 1, COMBATART_BOX_TILE_BOTTOM_RIGHT);
 }
 
+/*
+ * Anchor for a help box that belongs to the plate: the bottom-left corner of
+ * the block, so the box opens right under the art name instead of out at the
+ * target.  Returns FALSE when the plate is not up.
+ */
+bool CombatArtBox_GetAnchor(int *x_px, int *y_px)
+{
+	int w = BOX_W(sBoxState);
+
+	if (w == 0)
+		return FALSE;
+
+	*x_px = box_x(BOX_SIDE(sBoxState), w) * 8;
+	*y_px = (COMBATART_BOX_Y + COMBATART_BOX_H) * 8;
+
+	return TRUE;
+}
+
 void CombatArtBox_Show(u8 cid)
 {
 	struct Text text;
