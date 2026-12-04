@@ -134,12 +134,23 @@ struct CombatArtInfo {
   返回非 0 表示按键已被消费（不动光标）；返回 0 或钩子为空时走原版目标移动。
 - **目标选择内按 R**：有 `gAction.combat_art` 时显示该 art 的描述面板（描述里已带 +Mt/+Hit/+Crit、
   特效和 debuff 数值）；没有 art 时保持原版的 HP 帮助框。
-- **当前 art 名常驻显示**：进入目标选择后，在预览面板没有占用的那一侧用帮助框显示当前 art 名
-  （`CombatArt_RefreshHelpBox`，只在 cid 变化时重开，避免每次移动目标都重新弹出）；左右切完
-  名字会跟着变，R 会把它换成描述。目标选择结束（`AttackMapSelect_End`）时关掉这个框。
-  **注意**：帮助框是 OBJ 精灵盒，调 `StartHelpBox()` 之前必须 `LoadHelpBoxGfx(NULL, -1)`
+- **当前 art 名常驻显示**：进入目标选择后，在预览面板没有占用的那一侧显示当前 art 名
+  （`CombatArtBox_Show/Redraw/Hide`，`src/Core/CombatArt/combat-art-box.c`）。**分两层画**：
+  - **BG2**：圆角块本身，画法照抄 promotion 右侧窗口（5 个自绘 tile：实心 + 四角），
+    `SetBlendAlpha(8,8)` + targetA=BG2、targetB=BG3+OBJ，让地图和单位从块里透出来；
+  - **BG0**：art 名文字。BG0 不在 targetA/targetB 里，所以**完全不参与混合、保持不透明**，
+    压在块上清晰可读。
+  块只在面板换边或宽度变化时重画，文字每次 switch-in 重写；左右切完名字跟着变。目标选择结束
+  （`AttackMapSelect_End`）时清 BG2、清文字并还原 blend。
+  **为什么不用帮助框**：帮助框是 OBJ 精灵盒，而 GBA 的 alpha 混合按整层生效（`BLDCNT` 只能选
+  BG0-3/OBJ/backdrop），给 OBJ 开混合会把地图单位、光标、飘字一起变淡；BG2 上只有这个块，
+  混合就只作用于它。BG2 在地图场景本来就是淡入淡出用的层（`MapFade` 用同一套配方），目标选择
+  期间空闲。
+  **注意**：战斗预测面板滑动时会 `TmFill` 清掉 BG0/BG1（`BattlePreview_LoopSlideIn/Out`），
+  所以滑入结束时调 `CombatArtBox_Redraw()` 把名字补回来，否则面板换边后文字会丢。
+- R 的描述框仍是帮助框：调 `StartHelpBox()` 之前必须 `LoadHelpBoxGfx(NULL, -1)`
   （加载 `Img_HelpBox` 到 OBJ VRAM + `Pal_HelpBox`），否则会用到上一个盒子的 tile/调色板，
-  颜色/图案就是错的。进入目标选择时的名字框和 R 的描述框都要先加载。
+  颜色/图案就是错的。
 - 战斗预览（BKSEL）的数值本来就按 `gAction.combat_art` 走 `BattleGenerateSimulation()`，切 art 后
   通过 `on_switch_in` 重算；预览面板本身**不显示 art 名**（面板 TSA 没有空行，要做得改 TSA）。
 

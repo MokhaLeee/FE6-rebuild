@@ -195,6 +195,18 @@ u8 CombatArt_SwitchArtForTarget(struct Unit *unit, u8 cur_cid,
 				int *slot_out);
 
 /*
+ * Target-selection name plate.  The rounded block lives on BG2 and is blended
+ * with the map through BLDCNT (the promotion screen's side-panel recipe); the
+ * name itself is drawn on BG0, which is outside the blend targets, so it stays
+ * opaque.  Show() lays the plate out on the side the battle forecast is not
+ * using, Redraw() repaints it after the forecast wipes the text layers, and
+ * Hide() restores both layers plus the blend state.
+ */
+void CombatArtBox_Show(u8 cid);
+void CombatArtBox_Redraw(void);
+void CombatArtBox_Hide(void);
+
+/*
  * Art range bonus for a unit that is currently fighting.  Only the battle
  * units carry an art; a map unit never does, so menu range display stays
  * vanilla unless the caller asks for a specific art.

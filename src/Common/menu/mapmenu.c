@@ -724,42 +724,35 @@ fu8 AttackMapSelect_HelpBox(struct MapSelectProc *proc, struct SelectTarget *tar
 	return StartBattlePreviewHelpBox(proc, target);
 }
 
-/* Last art whose name is in the target-selection help box (CID_NONE = none). */
-static u8 sCombatArtHelpCid = CID_NONE;
+/* Last art whose name is on the target-selection plate (CID_NONE = none). */
+static u8 sCombatArtBoxCid = CID_NONE;
 
 /*
- * The preview panel has no room for the art name, so an active art is shown as
- * a small help box on the side the panel is not using.  It is only re-issued
- * when the art changes, otherwise the box would re-animate on every target
- * move.  Left/right switches the art -> the box shows the new name; R shows
- * the desc.
+ * The preview panel has no room for the art name, so an active art gets a
+ * semi-transparent plate on the side the panel is not using.  The plate is
+ * repainted on every switch-in: it has to follow the forecast when that panel
+ * changes sides, and the slide animations wipe the text layers.
+ * Left/right switches the art -> the plate shows the new name; R shows the
+ * desc in a help box.
  */
-static void CombatArt_RefreshHelpBox(void)
+static void CombatArt_RefreshBox(void)
 {
-	int x;
-
 	if (!COMBART_VALID(gAction.combat_art)) {
-		if (sCombatArtHelpCid != CID_NONE) {
-			CloseHelpBox();
-			sCombatArtHelpCid = CID_NONE;
+		if (sCombatArtBoxCid != CID_NONE) {
+			CombatArtBox_Hide();
+			sCombatArtBoxCid = CID_NONE;
 		}
 
 		return;
 	}
 
-	if (gAction.combat_art == sCombatArtHelpCid)
-		return;
+	/*
+	 * Every switch-in repaints: the plate has to follow the battle forecast
+	 * when it changes sides, and BG0 may have been wiped in between.
+	 */
+	sCombatArtBoxCid = gAction.combat_art;
 
-	sCombatArtHelpCid = gAction.combat_art;
-
-	/* The help box is an OBJ sprite box: the gfx/palette have to be loaded
-	 * first, exactly like Menu_HelpBoxInit()/StartBattlePreviewHelpBox(). */
-	LoadHelpBoxGfx(NULL, -1);
-
-	/* Same side rule as the battle preview: the panel takes the other one. */
-	x = (gBattleUnitB.unit.x * 16 - gBmSt.camera.x < 0x70) ? 0 : 160;
-
-	StartHelpBox(x, 8, GetCombatArtNameId(gAction.combat_art));
+	CombatArtBox_Show(gAction.combat_art);
 }
 
 fu8 AttackMapSelect_SwitchIn(struct MapSelectProc *proc, struct SelectTarget *target)
@@ -782,7 +775,7 @@ fu8 AttackMapSelect_SwitchIn(struct MapSelectProc *proc, struct SelectTarget *ta
 		BattleGenerateSimulation(gActiveUnit, unit, -1, -1, gAction.item_slot);
 
 	UpdateBattlePreviewContents();
-	CombatArt_RefreshHelpBox();
+	CombatArt_RefreshBox();
 
 	return 0;
 }
@@ -796,7 +789,8 @@ u32 AttackMapSelect_End(struct MapSelectProc *proc)
 	CloseBattlePreview();
 
 	CloseHelpBox();
-	sCombatArtHelpCid = CID_NONE;
+	CombatArtBox_Hide();
+	sCombatArtBoxCid = CID_NONE;
 
 	return 0;
 }

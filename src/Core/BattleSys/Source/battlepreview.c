@@ -19,6 +19,8 @@
 #include "statscreen.h"
 #include "battle-damage.h"
 
+#include "combat-art.h"
+
 #include "constants/videoalloc_global.h"
 #include "constants/msg.h"
 
@@ -516,6 +518,10 @@ static void BattlePreview_LoopSlideIn(struct BattlePreviewProc *proc)
 
 	if ((u8) proc->slide_clock == 4) {
 		proc->slide_clock = 0;
+
+		/* The slide wipes both text layers; put the art name back on top. */
+		CombatArtBox_Redraw();
+
 		Proc_Break(proc);
 	}
 }
