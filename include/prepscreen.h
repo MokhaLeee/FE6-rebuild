@@ -151,7 +151,7 @@ struct ProcPrepUpperDisp
     /* 2A */ u8 start_blink_clock;
     /* 2B */ u8 prev_disp_idx;
     /* 2C */ u8 prev_submenu_level;
-    /* 2D */ u8 unused_2D;
+    /* 2D */ u8 prev_sel_unit;
     /* 2E */ u8 prev_not_in_upper_menu;
     /* 2F */ u8 prev_title_flag;
     /* 30 */ u8 title_slide_clock;

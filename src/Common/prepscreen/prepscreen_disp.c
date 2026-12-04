@@ -618,7 +618,14 @@ void PrepDisp_PutPressStart(struct ProcPrepUpperDisp * proc)
 {
     struct PrepMenuProc * parent = proc->proc_parent;
 
-    if ((parent->a_button_actions & 1) && (parent->cur_counter != 0))
+    /*
+     * Same prompt as before inside the unit list, plus the top prep menu, where
+     * START can also start the battle.  Deeper submenus (items, trade, ...)
+     * keep the old behaviour: no prompt.
+     */
+    if (((parent->sel_unit == 1 && (parent->a_button_actions & 1) != 0) ||
+         (parent->sel_unit == 0 && parent->submenu_level == 0)) &&
+        parent->cur_counter != 0)
     {
         if (proc->press_start_scale <= 0xFF)
             proc->press_start_scale += 0x20;
@@ -631,14 +638,28 @@ void PrepDisp_PutPressStart(struct ProcPrepUpperDisp * proc)
 
     if (proc->press_start_scale > 0x10)
     {
+        int x = 0x68;
+
         gPal[OBPAL_OFFSET(OBPAL_PREPMENU_3) + 0xD] = *(Pal_PrepGoldPulse + (proc->clock / 8) % 0x10);
         EnablePalSync();
 
-        if (k_umod10(proc->start_blink_clock) <= 4)
+        /*
+         * The prep menu (as opposed to the unit list) keeps the prompt at the
+         * right edge (20px margin) and folds it open sideways, like a strip
+         * unfolding, instead of stretching it vertically.
+         */
+        if (proc->proc_parent->sel_unit == 0 && proc->proc_parent->submenu_level == 0)
+        {
+            x = 0x9C;   /* 240 - 64 (two 32px tiles) - 20px margin */
+            SetObjAffineAuto(0, 0, proc->press_start_scale, 0x100);
+        }
+        else
         {
             SetObjAffineAuto(0, 0, 0x100, proc->press_start_scale);
-            PutSprite(4, 0x68, 0x1FE, Sprite_PrepPressStart, OAM2_PAL(OBPAL_PREPMENU_3));
         }
+
+        if (k_umod10(proc->start_blink_clock) <= 4)
+            PutSprite(4, x, 0x1FE, Sprite_PrepPressStart, OAM2_PAL(OBPAL_PREPMENU_3));
 
         if (proc->start_blink_clock != 0)
             proc->start_blink_clock++;
@@ -699,17 +720,13 @@ void PrepDisp_PutTitleSprite(struct ProcPrepUpperDisp * proc)
 
     PutSprite(0xD, OAM1_X(x + 8), 8, Sprite_PrepTitleMenuSelect, OAM2_PAL(OBPAL_PREPMENU_2));
 
-    if (proc->menu_item == 0)
-    {
-        if (proc->proc_parent->link_arena_flag & PREPMENU_FLAG_MULTIARENA)
-            goto L2;
-
+    if ((proc->menu_item == 0 ||
+         (proc->proc_parent->sel_unit == 0 && proc->proc_parent->submenu_level == 0)) &&
+        (proc->proc_parent->link_arena_flag & PREPMENU_FLAG_MULTIARENA) == 0)
         PrepDisp_PutPressStart(proc);
-    }
-    else
-    {
+
+    if (proc->menu_item != 0)
         PutSprite(0xD, OAM1_X(0x140 + x), 8, Sprite_PrepTitleItemEdit, OAM2_PAL(OBPAL_PREPMENU_2));
-    }
     goto L1;
 
 L0:
@@ -721,7 +738,6 @@ L1:
     if ((proc->proc_parent->link_arena_flag & PREPMENU_FLAG_MULTIARENA) == 0)
         return;
 
-L2:
     if (proc->proc_parent->submenu_level != 0)
         return;
 
@@ -740,7 +756,7 @@ void PrepUpperDisp_Init(struct ProcPrepUpperDisp * proc)
     proc->prev_disp_idx = proc->proc_parent->disp_idx[proc->proc_parent->submenu_level];
     proc->prev_submenu_level = proc->proc_parent->submenu_level;
     proc->title_slide_x = 0xA0;
-    proc->unused_2D = proc->proc_parent->sel_unit;
+    proc->prev_sel_unit = proc->proc_parent->sel_unit;
     proc->prev_not_in_upper_menu = proc->proc_parent->not_in_upper_menu;
     proc->prev_title_flag = proc->proc_parent->unk_2B;
     proc->title_slide_clock = 0;
@@ -796,6 +812,16 @@ void PrepUpperDisp_Loop(struct ProcPrepUpperDisp * proc)
             PrepDisp_PutScrollArrow(1, proc->arrow_clock, 1);
         else
             PrepDisp_PutScrollArrow(1, proc->arrow_clock, 0);
+    }
+
+    /*
+     * Entering the menu or the unit list replays the fold animation: reset the
+     * scale so the prompt folds back out instead of just being there.
+     */
+    if (proc->prev_sel_unit != proc->proc_parent->sel_unit)
+    {
+        proc->prev_sel_unit = proc->proc_parent->sel_unit;
+        proc->press_start_scale = 0;
     }
 
     PrepDisp_PutHand(proc);
