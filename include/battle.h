@@ -143,6 +143,7 @@ void BattleGenerateReal(struct Unit *instigator, struct Unit *target);
 void BattleGenerateBallistaSimulation(struct Unit *unit, struct Unit *target, int x, int y);
 void BattleGenerateBallistaReal(struct Unit *instigator, struct Unit *target);
 void BattleGenerateDisplayStats(struct Unit *unit, i8 item_slot);
+void BattleGenerateDisplayStatsArt(struct Unit *unit, i8 item_slot, u8 cid);
 bool BattleRandRoll(u16 threshold, bool simResult);
 int GetDevilReversalChance(int level);
 void InitBattleUnit(struct BattleUnit *bu, struct Unit *unit);

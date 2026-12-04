@@ -257,7 +257,8 @@ static fu8 CombatArtMenu_Entry_SwitchIn(struct MenuProc *menu,
 	it = &list->ent[ent->id];
 	slot = it->slot;
 
-	UpdateEquipInfoWindow(slot);
+	/* The panel follows the art under the cursor, not just the weapon. */
+	UpdateEquipInfoWindowForArt(slot, it->cid);
 
 	MapFill(gMapMovement, -1);
 	MapFill(gMapRange, 0);

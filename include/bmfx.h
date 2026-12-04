@@ -21,6 +21,7 @@ void SetFogVision(int vision);
 void BuildWarpDestinationMap(struct Unit * actor, struct Unit * target);
 void StartEquipInfoWindow(ProcPtr parent, struct Unit * unit, int x, int y);
 void UpdateEquipInfoWindow(int item_slot);
+void UpdateEquipInfoWindowForArt(int item_slot, u8 cid);
 void EndEquipInfoWindow(void);
 void StartUnitPrepSwapAnim(ProcPtr parent, struct Unit * unit, int x, int y);
 void MakeActiveMuWatchPosition(int x, int y);

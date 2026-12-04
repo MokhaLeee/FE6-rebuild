@@ -3,6 +3,8 @@
 
 #include "bmfx.h"
 
+#include "constants/combat-arts.h"
+
 #include "klib.h"
 
 static int bmfx_div_signed(int value, int divisor)
@@ -957,7 +959,23 @@ void StartEquipInfoWindow(ProcPtr parent, struct Unit * unit, int x, int y)
     gBattleUnitB.battle_avoid = gBattleUnitA.battle_avoid;
 }
 
+static void update_equip_info_window(int item_slot, u8 cid);
+
 void UpdateEquipInfoWindow(int item_slot)
+{
+    update_equip_info_window(item_slot, CID_NONE);
+}
+
+/*
+ * Same window, but the stat numbers include a combat art.  The art menu calls
+ * this with the art under the cursor so the panel follows it.
+ */
+void UpdateEquipInfoWindowForArt(int item_slot, u8 cid)
+{
+    update_equip_info_window(item_slot, cid);
+}
+
+static void update_equip_info_window(int item_slot, u8 cid)
 {
     struct EquipInfoWindowProc * proc = FindProc(ProcScr_EquipInfoWindow);
 
@@ -1032,7 +1050,7 @@ void UpdateEquipInfoWindow(int item_slot)
 
         int color;
 
-        BattleGenerateDisplayStats(proc->unit, item_slot);
+        BattleGenerateDisplayStatsArt(proc->unit, item_slot, cid);
 
         if (item_slot == ITEMSLOT_BALLISTA)
         {

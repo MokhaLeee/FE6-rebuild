@@ -11,6 +11,8 @@
 #include "support.h"
 #include "trap.h"
 #include "action.h"
+
+#include "combat-art.h"
 #include "chapterinfo.h"
 #include "mu.h"
 #include "manim.h"
@@ -49,7 +51,7 @@ void BattleApplyGameStateUpdates(void)
 	BattlePrintDebugHitInfo();
 }
 
-void BattleGenerateDisplayStats(struct Unit *unit, i8 item_slot)
+static void battle_display_stats(struct Unit *unit, int item_slot, u8 cid)
 {
 	gBattleSt.flags = BATTLE_FLAG_STATSONLY;
 
@@ -63,6 +65,9 @@ void BattleGenerateDisplayStats(struct Unit *unit, i8 item_slot)
 	gBattleUnitA.advantage_bonus_damage = 0;
 
 	InitBattleUnit(&gBattleUnitA, unit);
+
+	/* The art menu previews the art under the cursor, not one in force. */
+	gBattleUnitA.combat_art = cid;
 
 	/*
 	 * The stat screen has no opponent, so build the actor snapshot only and
@@ -83,6 +88,16 @@ void BattleGenerateDisplayStats(struct Unit *unit, i8 item_slot)
 
 	if (GetItemWeaponEffect(gBattleUnitA.weapon) == WEAPON_EFFECT_ECLIPSE)
 		gBattleUnitA.battle_attack = 0xFF;
+}
+
+void BattleGenerateDisplayStats(struct Unit *unit, i8 item_slot)
+{
+	battle_display_stats(unit, item_slot, CID_NONE);
+}
+
+void BattleGenerateDisplayStatsArt(struct Unit *unit, i8 item_slot, u8 cid)
+{
+	battle_display_stats(unit, item_slot, cid);
 }
 
 bool BattleRandRoll(u16 threshold, bool simulationResult)
