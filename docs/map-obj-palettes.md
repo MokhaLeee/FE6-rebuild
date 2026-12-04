@@ -28,7 +28,7 @@
    - 5 = 帮助框（框 + 文字）／ Mu 淡入淡出 ／ unit list 名字框 ／ manim 升级 3..5。
 
 3. **6..9 默认是四个脸槽**（`OBPAL_FACE_DEFAULT0..3`），但地图上还分时塞了别的：
-   - 6 = 脸 0；本仓库的战技「A」提示也借它（icon palette 1）；
+   - 6 = 脸 0；本仓库战技名块的 A 提示也借它（icon palette 1，Hide 时还原）；
    - 7 = 脸 1；地图上没别的写入者，章开场淡出会顺手淡它；
    - 8 = 脸 2 ／ 地图 HP 数字 ／ 交易菜单名字框 ／ manim 特殊 Mu 8..9；
    - 9 = 脸 3 ／ 调试文字 ／ unit list 标题/光标/排序箭头 ／ manim 特殊 Mu ／
@@ -39,7 +39,7 @@
    14 绿 / 15 灰 由 `ApplyUnitSpritePalettes()` 一次写 4 组）。
 
 5. **给地图上的新 OBJ UI 选槽**：目标选择期间 6..9 空闲（没有脸、没有 unit list、
-   没有 manim、没有交易菜单），本仓库的战技名块就用了 9（键帽）和 6（A 提示）。
+   没有 manim、没有交易菜单），本仓库的战技名块用了 9（SELECT 键帽）和 6（config 那颗 A 提示）。
    **2 不能碰**（战斗预测的倍率箭头每帧在用），10 / 12..15 也不能碰。其余时段
    优先走 BG 图层，或按 §6 的时序表挑一个不冲突的槽。
 
@@ -82,10 +82,10 @@ GBA 硬件调色板 512 字节：
 | 3 | `OBPAL_MOVEPATH` / `OBPAL_MANIM_HITFX` | 移动路线箭头；manim 命中 fx（`Pal_ManimRubble`）；旋转箭头（config、unit list）；manim 升级 3..5 | `movepath.c:208`；`manim.c:1316`；`config.c:394`（`UnpackUiVArrowGfx(0x80, 3)`）；`unitlistscreen.c:629`；`manim.c:3048` | 移动路线方块；manim；旋转箭头；升级数字 | 进入移动/攻击确认时写；离开后不还原 |
 | 4 | `OBPAL_SUBTITLEHELP_TEXT` / `OBPAL_MANIM_EFFECT` | 事件字幕/帮助文字；manim 特效图标（毒/火把/狂暴/睡眠/沉默/解锁/星光）；config 的数字；manim 升级 3..5 | `subtitlehelp.c:48`；`manim.c` 各特效；`config.c:487`（`Pal_PlayRankTimeOBJ`）；`manim.c:3048` | 字幕精灵文字；manim；config 数字；升级数字 | 事件里写；config 打开时写；manim 每次写 |
 | 5 | `OBPAL_HELPBOX_5` / `OBPAL_MU_FADE` | 帮助框（框 + 精灵文字）；Mu 淡入淡出；unit list 名字框；manim 升级 3..5 | `helpbox_display.c:39/41`（`LoadHelpBoxGfx`，默认 5）；`mu.c:957/1020/1068`；unit list 的名字框沿用打开它之前加载的 `Pal_HelpBox`；`manim.c:3048` | 帮助框 sprite；Mu；unit list 框；升级数字 | 打开帮助框/地图菜单时写；Mu 每个动作 |
-| 6 | `OBPAL_FACE_DEFAULT0` | 脸槽 0；战技名块的「A」提示（本仓库） | `face.c:314`（`ApplyPalette(info->pal, 0x10 + 6)`）；`combat-art-box.c`（`ApplyIconPalette(1, 6)`） | 96x80 脸；战技 A 提示（`PutSysAButton(..., 6)`） | 显示脸时写；战技名块显示时写 |
+| 6 | `OBPAL_FACE_DEFAULT0` | 脸槽 0；战技名块的 A 提示（本仓库） | `face.c:314`（`ApplyPalette(info->pal, 0x10 + 6)`）；`combat-art-box.c`（`ApplyIconPalette(1, 0x10 + 6)`） | 96x80 脸；战技 A 提示（`PutSysAButton(..., 6)`） | 显示脸时写；战技名块显示时写、Hide 时还原 |
 | 7 | `OBPAL_FACE_DEFAULT1` / `OBPAL_7` | 脸槽 1；地图上没有别的常规写入者 | `face.c`；`bmfx.c:2052/2158` 的淡入淡出会淡它 | 96x80 脸 | 显示脸时写 |
 | 8 | `OBPAL_FACE_DEFAULT2` / `OBPAL_MAPUI_8` / `OBPAL_TRADEMENU_8` / `OBPAL_MANIM_SPECIALMU` | 脸槽 2；地图 HP 数字；交易菜单名字框；manim 特殊 Mu 8..9 | `face.c`；`mapui.c:914`（把 `BGPAL_MAPUI_0` 复制到 OBJ 8）；`trademenu.c:186`；`manim.c` 的特殊 Mu | 96x80 脸；`OBCHR_MAPUI_NUMBERS` 数字；交易名字框；特殊 Mu | 进图时写 8；交易菜单/脸各自覆盖 |
-| 9 | `OBPAL_FACE_DEFAULT3` / `OBPAL_DEBUGTEXT` / `OBPAL_MANIM_SPECIALMU` | 脸槽 3；调试文字；unit list 标题/光标/排序箭头；manim 特殊 Mu；战技名块的 SELECT 键帽 | `face.c`；`debugtext.c`（debug 构建）；`unitlistscreen.c:639`；`manim.c`；`combat-art-box.c`（`ApplyObPalette(Pal_CombatArtSelectButton, 9)`） | 96x80 脸；调试字；unit list 标题；战技 SELECT 键帽 | 脸/列表/战技名块互斥（不同时出现） |
+| 9 | `OBPAL_FACE_DEFAULT3` / `OBPAL_DEBUGTEXT` / `OBPAL_MANIM_SPECIALMU` | 脸槽 3；调试文字；unit list 标题/光标/排序箭头；manim 特殊 Mu；战技名块的 SELECT 键帽 | `face.c`；`debugtext.c`（debug 构建）；`unitlistscreen.c:639`；`manim.c`；`combat-art-box.c`（`ApplyObPalette(Pal_CombatArtSelectButton, 9)`） | 96x80 脸；调试字；unit list 标题；战技 SELECT 键帽 | 脸/列表/战技名块互斥（不同时出现）；战技名块 Hide 时还原 |
 | 10 | `OBPAL_10` | 天气：云、火焰粒子；章开场/地图淡入淡出 | `bmio.c:622`（`Pal_FlamesParticles`）、`bmio.c:752`（`Pal_CloudWeather`）；`bmfx.c:2050/2156` | 云 chr `0x12..`、火焰 chr `0x18..` | 天气章节初始化时写 |
 | 11 | `OBPAL_UNITSPRITE_PURPLE` | link arena 的紫色单位 sprite | `unitsprite.c:119`（`BM_FLAG_LINKARENA`） | 紫色单位 sprite；sprite talk 的按键箭头也读 11（`talk.c:1177`，TODO 常量） | 章节切换/进图时写 |
 | 12 | `OBPAL_UNITSPRITE_BLUE` | 蓝方单位 sprite | `ApplyUnitSpritePalettes()`（`unitsprite.c:116`，`Pal_UnitSprites` 4 组） | 地图单位 sprite、unit panel 里的小人、救出图标 | 章节切换、unit list、prep 等处重写 |
@@ -177,7 +177,7 @@ struct FaceVramEnt CONST_DATA DefaultFaceConfig[FACE_SLOT_COUNT] =
 
 地图上 6..9 的其它占用：
 
-- 6：本仓库战技名块的 A 提示（`ApplyIconPalette(1, 6)` + `PutSysAButton(..., 6)`）。
+- 6：本仓库战技名块的 A 提示（`ApplyIconPalette(1, 0x10 + 6)` + `PutSysAButton(..., 6)`）。
 - 7：除了脸槽 1，地图上没有别的写入者；`bmfx.c` 的章开场淡出会淡 1 组。
 - 8：地图 UI 的 HP 数字（`mapui.c:914` 把 `BGPAL_MAPUI_0` 复制到 OBJ 8）、交易
   菜单的名字框（`trademenu.c`）、manim 特殊 Mu 的 8..9。
@@ -187,8 +187,10 @@ struct FaceVramEnt CONST_DATA DefaultFaceConfig[FACE_SLOT_COUNT] =
 
 **为什么战技名块可以安全用 9 / 6**：它只在目标选择里显示，那时没有脸、没有
 unit list、没有交易菜单、没有 manim；8 则还被地图 UI 的数字读，所以没选 8。
-7 虽然空着，但章开场淡出会碰它；名块最终用 9（`OBPAL_FACE_DEFAULT3`）和 6
-（`OBPAL_FACE_DEFAULT0`），和 `docs/combat-art-port.md` 的记录一致。
+7 虽然空着，但章开场淡出会碰它；名块最终用 9（`OBPAL_FACE_DEFAULT3`，SELECT
+键帽）和 6（`OBPAL_FACE_DEFAULT0`，A 提示），和 `docs/combat-art-port.md` 的
+记录一致。名块自己还会在第一次 `Show()` 前备份这两个槽、`Hide()` 时还原
+（`box_save_pals()` / `box_restore_pals()`），所以连显示之后的残留污染也没有。
 
 ### 3.5 OBJ 10：天气
 

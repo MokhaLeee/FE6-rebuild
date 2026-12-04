@@ -153,6 +153,31 @@ static void box_load_button(void)
 }
 
 /*
+ * The cap and the A key each borrow an OBJ palette (9 and 6, both face
+ * slots).  Save those slots before the plate overwrites them and put them
+ * back on hide, so showing the plate never leaves the map with a recoloured
+ * face or unit list.
+ */
+static u16 EWRAM_DATA sBoxPalBackup[2][0x10];
+
+static void box_save_pals(void)
+{
+	CpuFastCopy(gPal + OBPAL_OFFSET(COMBATART_BOX_BUTTON_PAL),
+		    sBoxPalBackup[0], 0x20);
+	CpuFastCopy(gPal + OBPAL_OFFSET(COMBATART_BOX_A_PAL),
+		    sBoxPalBackup[1], 0x20);
+}
+
+static void box_restore_pals(void)
+{
+	CpuFastCopy(sBoxPalBackup[0],
+		    gPal + OBPAL_OFFSET(COMBATART_BOX_BUTTON_PAL), 0x20);
+	CpuFastCopy(sBoxPalBackup[1],
+		    gPal + OBPAL_OFFSET(COMBATART_BOX_A_PAL), 0x20);
+	EnablePalSync();
+}
+
+/*
  * The key cap is an OBJ sprite and the sprite layers are rebuilt every frame,
  * so a tiny proc repaints it while the plate is up.  It reads the plate state
  * each frame, which keeps the cap on the plate's side when the forecast moves
@@ -310,8 +335,19 @@ void CombatArtBox_Show(u8 cid)
 	TmFill(gBg2Tm, TILEREF(COMBATART_BOX_CHR + COMBATART_BOX_TILE_CLEAR, 0));
 	box_draw_block(x, y, w, COMBATART_BOX_H);
 
+	/* First show of this plate: the borrowed OBJ palettes are still intact. */
+	if (BOX_W(sBoxState) == 0)
+		box_save_pals();
+
 	box_load_button();
-	ApplyIconPalette(1, COMBATART_BOX_A_PAL);
+
+	/*
+	 * ApplyIconPalette() takes a raw gPal group (0..31), like the config's
+	 * ApplyIconPalette(1, 0x12) for OBJ 2.  Without the 0x10 this would land
+	 * on BG palette 6 (the first map tileset palette) and the hint would read
+	 * whatever OBJ pal 6 happened to hold.
+	 */
+	ApplyIconPalette(1, 0x10 + COMBATART_BOX_A_PAL);
 	SpawnProc(sProcScr_CombatArtBoxButton, PROC_TREE_3);
 
 	/*
@@ -373,6 +409,9 @@ void CombatArtBox_Hide(void)
 
 	if (w == 0)
 		return;
+
+	/* Put the borrowed face-slot palette back before the map continues. */
+	box_restore_pals();
 
 	box_clear_text(BOX_SIDE(sBoxState), w);
 

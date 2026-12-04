@@ -163,9 +163,15 @@ struct CombatArtInfo {
     `0x300` 这一带地图场景没人用（banim 才用），目标选择期间空闲；
   - 精灵层每帧重建，所以由一个 `PROC_REPEAT` 小 proc（`sProcScr_CombatArtBoxButton`）每帧
     `PutSprite`，位置每帧从 `sBoxState` 重算，名字块换边时键帽跟着走；`Hide()` 里 `Proc_EndEach`；
-  - **键帽左边还有一颗 A 键提示**：就是 config 画面 anim=個別 时旁边那颗（`PutSysAButton()` 画
-    系统物件图的 16×16 精灵，会闪）。调色板用 icon palette 1，但装在 OBJ pal `6`（config 用 pal 2，
-    而 pal 2 在目标选择里是战斗预测的倍率箭头，不能动；face 调色板此时空闲）；
+  - **键帽左边还有一颗 A 键提示**：就是 config 画面 anim=個別 时旁边那颗，用
+    `PutSysAButton()` 原样画（config 的 16×16：手 + 星芒 + A 键帽，两帧跳动）。
+    调色板用 icon palette 1，但装在 OBJ pal `6`（config 用 pal 2，而 pal 2 在目标
+    选择里是战斗预测的倍率箭头，不能动）。注意 `ApplyIconPalette()` 的第二个参数是
+    **gPal 组号（0..31）**，写 OBJ 6 要传 `0x10 + 6`；传 6 会落到 BG 6（地图
+    tileset 的第一组），既让图标读到旧色、也会把地图染色；
+  - 键帽用 OBJ pal `9`、A 提示用 OBJ pal `6`，两个都是 face 槽：`Show()` 第一次
+    显示前 `box_save_pals()` 备份，`Hide()` 里 `box_restore_pals()` 还原，离开目标
+    选择后不会污染地图调色板；
   - **键帽已接功能**：目标选择里按 SELECT 切到下一个战技（等效右键，见上面 `on_move_input`）。
   R 的描述框锚点从「名字块左下角」下移到「键帽下方」，否则会盖住贴图。
 - R 的描述框仍是帮助框：调 `StartHelpBox()` 之前必须 `LoadHelpBoxGfx(NULL, -1)`
