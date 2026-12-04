@@ -100,3 +100,6 @@ gpCombatArtRankJTable: .word gCombatArtRankJTable
 
 .global gpCombatArtRankDefaultTable
 gpCombatArtRankDefaultTable: .word gCombatArtRankDefaultTable
+
+.global gpFaceInfo
+gpFaceInfo: .word gFaceInfo

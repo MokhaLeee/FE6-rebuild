@@ -203,7 +203,7 @@ struct FaceVramEnt EWRAM_DATA gFaceConfig[FACE_SLOT_COUNT] = { 0 };
 
 struct FaceInfo const * GetFaceInfo(int fid)
 {
-    return FaceInfoTable + fid - 1;
+    return gpFaceInfo + fid - 1;
 }
 
 int GetFace_Unk(int fid)

@@ -2,7 +2,17 @@
 #include "face.h"
 #include "constants/faces.h"
 
-struct FaceInfo CONST_DATA FaceInfoTable[] = {
+/*
+ * Portrait table: one row per FID, giving the portrait and chibi images, the
+ * palette, and the mouth anchor the talk animation uses.  It lives in the user
+ * data area (gameinfo_data) so it can be moved/resized by a ROM mod; the kernel
+ * reaches it through the gpFaceInfo cell in src/reloc/Reloc.S.
+ *
+ * The image/palette pointers inside the rows still point at the portrait assets
+ * in gamedata/portraits/face_img.s: reloc only moves the root table.
+ */
+GAMEINFO_DATA
+struct FaceInfo const gFaceInfo[] = {
 	[FID_01 - 1] = {
 		.img = Img_Portrait_0860D0D8,
 		.img_chibi = Img_Portrait_0860D474,

@@ -111,7 +111,7 @@ extern struct FaceProc * gFaces[FACE_SLOT_COUNT];
 
 extern struct FaceVramEnt gFaceConfig[FACE_SLOT_COUNT];
 
-extern struct FaceInfo CONST_DATA FaceInfoTable[];
+extern struct FaceInfo const *const gpFaceInfo;
 
 struct FaceInfo const * GetFaceInfo(int fid);
 int GetFace_Unk(int fid);

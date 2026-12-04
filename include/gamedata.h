@@ -79,7 +79,7 @@ extern i8 CONST_DATA Terrain_BanimUnk_0860CFD8[];
 
 extern char const * CONST_DATA TerrainNameStringTable[];
 
-extern struct FaceInfo CONST_DATA FaceInfoTable[];
+extern struct FaceInfo const *const gpFaceInfo;
 
 extern u8 CONST_DATA JList_HorseEffectiveness[];
 extern u8 CONST_DATA JList_ArmorEffectiveness[];
