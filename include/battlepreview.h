@@ -6,6 +6,8 @@
 #include "proc.h"
 #include "helpbox.h"
 
+int BattlePreview_GetPanelSide(void);
+
 void StartBattlePreview(struct MapSelectProc * proc);
 void UpdateBattlePreviewContents(void);
 void CloseBattlePreview(void);

@@ -62,6 +62,10 @@ struct BattlePreviewProc {
 EWRAM_OVERLAY(0) struct Text gBattlePreviewLabels[BATTLEPREVIEW_LABEL_COUNT];
 EWRAM_OVERLAY(0) u16 gBattlePreviewIconPalBuf[8][0x10];
 
+/*
+ * Side the panel would take for the current target: +1 right, -1 left,
+ * 0 when the target sits dead centre (the callers pick a default for 0).
+ */
 static int GetBattlePreviewPanelSide(void)
 {
 	int x = gBattleUnitB.unit.x*16 - gBmSt.camera.x;
@@ -73,6 +77,27 @@ static int GetBattlePreviewPanelSide(void)
 		return -1;
 
 	return 0;
+}
+
+/*
+ * Side the panel is on, or will slide to once its contents refresh: -1 left,
+ * +1 right.  A dead-centre target keeps the side the panel already has (the
+ * display loop only rebuilds when the side actually flips away from centre).
+ * Other UI that must not overlap the forecast (the combat art plate) asks
+ * this instead of recomputing the rule, so the two can never disagree.
+ */
+int BattlePreview_GetPanelSide(void)
+{
+	struct BattlePreviewProc *proc = FindProc(ProcScr_BattlePreview);
+	int side = GetBattlePreviewPanelSide();
+
+	if (side != 0)
+		return side;
+
+	if (proc != NULL && proc->ready)
+		return proc->side < 0 ? -1 : +1;
+
+	return +1;
 }
 
 static void InitBattlePreviewIconPalBuf(void)

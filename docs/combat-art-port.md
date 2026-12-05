@@ -138,6 +138,9 @@ struct CombatArtInfo {
   特效和 debuff 数值）；没有 art 时保持原版的 HP 帮助框。
 - **当前 art 名常驻显示**：进入目标选择后，在预览面板没有占用的那一侧显示当前 art 名
   （`CombatArtBox_Show/Redraw/Hide`，`src/Core/CombatArt/combat-art-box.c`）。**分两层画**：
+  - 所在侧从 `BattlePreview_GetPanelSide()` 取**反**：预览面板实际在右（目标正好在屏幕正中时
+    原版默认也是右）则名块在左，面板在左则名块在右。不要自己再按单位坐标算一遍——面板在
+    内容刷新前会保持旧侧，两套判断可能给出同一侧，名块就会和预览面板打架。
   - **BG2**：圆角块本身，画法照抄 promotion 右侧窗口（5 个自绘 tile：实心 + 四角），
     `SetBlendAlpha(8,8)` + targetA=BG2、targetB=BG3+OBJ，让地图和单位从块里透出来；
   - **BG0**：art 名文字。BG0 不在 targetA/targetB 里，所以**完全不参与混合、保持不透明**，

@@ -11,6 +11,7 @@
 #include "bm.h"
 #include "battle.h"
 #include "action.h"
+#include "battlepreview.h"
 
 #include "combat-art.h"
 
@@ -27,9 +28,14 @@
  *   BG0  the art name, which is outside both blend targets and so stays
  *        perfectly opaque on top of the block
  *
- * The block sits on the side the battle forecast is not using.  It is redrawn
- * on every show: on the map nothing else owns BG2, but a cheap redraw is the
- * only way to guarantee the plate is there after a map fade or a hide/show.
+ * The block sits on the side the battle forecast is not using.  It asks the
+ * forecast where it actually is (BattlePreview_GetPanelSide) instead of
+ * recomputing the rule: the two must never share a side, and a dead-centre
+ * target keeps the forecast where it was (right when the panel is new), so
+ * the plate takes the opposite side.
+ * It is redrawn on every show: on the map nothing else owns BG2, but a cheap
+ * redraw is the only way to guarantee the plate is there after a map fade or
+ * a hide/show.
  *
  * Below the plate sits the fe8u prep screen's "SELECT" key cap
  * (PrepUnit_DrawSMSAndObjs draws the same sprite under its unit list).  It is
@@ -323,7 +329,8 @@ void CombatArtBox_Show(u8 cid)
 	if (w > 24)
 		w = 24;
 
-	side = (gBattleUnitB.unit.x * 16 - gBmSt.camera.x < 0x70) ? 0 : 1;
+	/* The plate takes the side the forecast leaves free. */
+	side = BattlePreview_GetPanelSide() < 0 ? 1 : 0;
 	x = box_x(side, w);
 	y = COMBATART_BOX_Y;
 
