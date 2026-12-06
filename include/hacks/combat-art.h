@@ -181,18 +181,21 @@ u32 GetUnitCombatArtReach(struct Unit *unit);
 /*
  * Target-selection art switcher, the fe8u cskillsys behaviour.  Walk the
  * unit's art roster in direction `dir` (+1 = right, -1 = left, wrapping) and
- * return the first art whose own weapon still reaches (target_x, target_y),
- * leaving its inventory slot in *slot_out.  CID_NONE means "stay on the
- * current art", so the caller can leave the horizontal press to the vanilla
- * target move.
+ * return the first stop whose weapon still reaches (target_x, target_y),
+ * leaving its inventory slot in *slot_out.  The ring ends with the no-art
+ * stop: CID_NONE returned together with *plain_out = TRUE means "fight with
+ * the equipped weapon, drop the art", so the caller can toggle the art off
+ * without leaving target selection.  CID_NONE with *plain_out = FALSE means
+ * nothing matched, so the caller can leave the horizontal press to the
+ * vanilla target move.  cur_cid may be CID_NONE to start from the no-art
+ * stop and walk back into the roster.
  *
  * The roster is only read; nothing global (target list, range maps) is
  * rewritten here, so a failed attempt leaves the map select untouched.
- * cur_cid may be CID_NONE, which starts the walk at the head of the roster.
  */
 u8 CombatArt_SwitchArtForTarget(struct Unit *unit, u8 cur_cid,
 				int dir, int target_x, int target_y,
-				int *slot_out);
+				int *slot_out, bool *plain_out);
 
 /*
  * Target-selection name plate.  The rounded block lives on BG2 and is blended

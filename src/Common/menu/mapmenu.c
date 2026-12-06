@@ -658,33 +658,45 @@ fu8 AttackMapSelect_Cancel(struct MapSelectProc *proc, struct SelectTarget *targ
 
 static void CombatArt_OpenHelpBox(struct SelectTarget *target);
 
+void AttackMapSelect_Init(struct MapSelectProc *proc)
+{
+	if (COMBART_VALID(gAction.combat_art))
+		proc->flags |= MAPSELECT_FLAG_COMBATART;
+}
+
 /*
- * Phase 2: the horizontal keys and SELECT cycle the pending combat art inside
- * target selection, the same way the fe8u cskillsys kernel does.  Up/down keep
- * moving between targets; only an art that still reaches the cursor's tile is
- * accepted, so the cursor never jumps.  SELECT always walks forward, like the
- * right key.  When nothing matches (one art, or all other arts are too short)
- * the press falls through to the vanilla target move and 0 is returned.
+ * SELECT cycles the pending combat art inside target selection (fe8u
+ * cskillsys uses left/right for this; here those keys stay vanilla and only
+ * SELECT switches).  Up/down/left/right keep the vanilla target move; only a
+ * stop that still reaches the cursor's tile is accepted, so the cursor never
+ * jumps.  The ring ends with the no-art stop, so SELECT can drop the pending
+ * art for a plain attack and then pick it up again, because the selection
+ * itself remembers it was entered from the art list
+ * (MAPSELECT_FLAG_COMBATART).
  */
 fu8 AttackMapSelect_SwitchArt(struct MapSelectProc *proc, struct SelectTarget *target)
 {
 	struct Unit *unit = gActiveUnit;
 	int tx = target->x;
 	int ty = target->y;
-	int dir = ((gKeySt->pressed & KEY_BUTTON_SELECT) ||
-		   (gKeySt->repeated & KEY_DPAD_RIGHT)) ? 1 : -1;
 	int slot = ITEMSLOT_INV0;
+	bool plain = FALSE;
 	u8 cid;
 	int i;
 
-	/* Plain attacks and units without a roster keep the vanilla move. */
-	if (!COMBART_VALID(gAction.combat_art) || !CanUnitPlayCombatArt(unit))
+	/*
+	 * Only SELECT switches; the horizontal keys stay with the vanilla target
+	 * move.  Plain attack selections never set MAPSELECT_FLAG_COMBATART.
+	 */
+	if (!(gKeySt->pressed & KEY_BUTTON_SELECT) ||
+	    !(proc->flags & MAPSELECT_FLAG_COMBATART) ||
+	    !CanUnitPlayCombatArt(unit))
 		return 0;
 
-	cid = CombatArt_SwitchArtForTarget(unit, gAction.combat_art, dir, tx, ty,
-					   &slot);
+	cid = CombatArt_SwitchArtForTarget(unit, gAction.combat_art, +1, tx, ty,
+					   &slot, &plain);
 
-	if (cid == CID_NONE)
+	if (cid == CID_NONE && !plain)
 		return 0;
 
 	/* The art rides the weapon in its own slot, so equip it first. */
@@ -694,8 +706,14 @@ fu8 AttackMapSelect_SwitchArt(struct MapSelectProc *proc, struct SelectTarget *t
 	gAction.item_slot = ITEMSLOT_INV0;
 	gAction.combat_art = cid;
 
-	/* Same cursor tile, new reach: rebuild the target list for the art. */
-	ListCombatArtTargets(unit, unit->items[ITEMSLOT_INV0], cid);
+	/*
+	 * Same cursor tile, new reach: rebuild the target list for the art, or
+	 * for the plain attack when the walk stopped at the no-art stop.
+	 */
+	if (plain)
+		ListAttackTargetsForWeapon(unit, unit->items[ITEMSLOT_INV0]);
+	else
+		ListCombatArtTargets(unit, unit->items[ITEMSLOT_INV0], cid);
 
 	/* The cursor tile is still covered; take its node in the new list. */
 	proc->active_target = GetLinkedTargets();
@@ -718,11 +736,15 @@ fu8 AttackMapSelect_SwitchArt(struct MapSelectProc *proc, struct SelectTarget *t
 
 	/*
 	 * The R description box is a snapshot: re-open it so its text follows the
-	 * art that is now pending.  (The forecast help box locks the map select,
-	 * so this only ever runs for the art description.)
+	 * art that is now pending.  A plain attack has no art description, so the
+	 * box closes instead (R re-opens the HP box on demand).
 	 */
-	if (FindProc(ProcScr_HelpBox) != NULL)
-		CombatArt_OpenHelpBox(target);
+	if (FindProc(ProcScr_HelpBox) != NULL) {
+		if (plain)
+			CloseHelpBox();
+		else
+			CombatArt_OpenHelpBox(target);
+	}
 
 	PlaySe(SONG_67);
 
@@ -767,12 +789,17 @@ fu8 AttackMapSelect_HelpBox(struct MapSelectProc *proc, struct SelectTarget *tar
  * semi-transparent plate on the side the panel is not using.  The plate is
  * repainted on every switch-in: it has to follow the forecast when that panel
  * changes sides, and the slide animations wipe the text layers.
- * Left/right switches the art -> the plate shows the new name; R shows the
- * desc in a help box.
+ * SELECT switches the art -> the plate shows the new name (or "no art"); R
+ * shows the desc in a help box.
  */
-static void CombatArt_RefreshBox(void)
+static void CombatArt_RefreshBox(struct MapSelectProc *proc)
 {
-	if (COMBART_VALID(gAction.combat_art))
+	/*
+	 * Keep the plate up for the whole art selection, including at the no-art
+	 * stop, where it spells out that no art is pending.  A plain attack
+	 * selection never set the flag, so it gets no plate.
+	 */
+	if (proc->flags & MAPSELECT_FLAG_COMBATART)
 		CombatArtBox_Show(gAction.combat_art);
 	else
 		CombatArtBox_Hide();
@@ -798,7 +825,7 @@ fu8 AttackMapSelect_SwitchIn(struct MapSelectProc *proc, struct SelectTarget *ta
 		BattleGenerateSimulation(gActiveUnit, unit, -1, -1, gAction.item_slot);
 
 	UpdateBattlePreviewContents();
-	CombatArt_RefreshBox();
+	CombatArt_RefreshBox(proc);
 
 	return 0;
 }

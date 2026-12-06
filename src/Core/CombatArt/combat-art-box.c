@@ -369,7 +369,7 @@ void CombatArtBox_Show(u8 cid)
 	/* Measure with the map font, not whatever sprite font was active. */
 	SetTextFont(NULL);
 
-	str = GetCombatArtNameStr(cid);
+	str = COMBART_VALID(cid) ? GetCombatArtNameStr(cid) : TEXT("無戦技", "No Art");
 	len = GetStringTextLen(str);
 	w = (len + 7) / 8 + 2;
 
@@ -452,7 +452,7 @@ void CombatArtBox_Show(u8 cid)
  */
 void CombatArtBox_Redraw(void)
 {
-	if (BOX_W(sBoxState) == 0 || !COMBART_VALID(gAction.combat_art))
+	if (BOX_W(sBoxState) == 0)
 		return;
 
 	CombatArtBox_Show(gAction.combat_art);

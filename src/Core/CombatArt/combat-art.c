@@ -159,18 +159,32 @@ u32 GetUnitCombatArtReach(struct Unit *unit)
 	return mask;
 }
 
+/*
+ * Walk the art ring around the pending art.  CID_NONE is itself a stop at the
+ * end of the ring: "no art", i.e. the equipped weapon with its own reach, so
+ * the player can drop the art without leaving target selection.  A candidate
+ * that no longer reaches the cursor's tile is skipped so the cursor never
+ * jumps.  Because CID_NONE is also the "nothing matched" answer, the no-art
+ * stop is reported through *plain_out.
+ */
 u8 CombatArt_SwitchArtForTarget(struct Unit *unit, u8 cur_cid,
 				int dir, int target_x, int target_y,
-				int *slot_out)
+				int *slot_out, bool *plain_out)
 {
 	struct CombatArtList *list = GetCombatArtList(unit);
 	int dist = RECT_DISTANCE(unit->x, unit->y, target_x, target_y);
-	int cur = -1;
+	int amt = list->amt + 1; /* the ring: the arts plus the no-art stop */
+	int cur;
 	int step;
 	int i, n;
 
+	if (plain_out != NULL)
+		*plain_out = FALSE;
+
 	if (list->amt == 0 || dist > 31)
 		return CID_NONE;
+
+	cur = -1;
 
 	for (i = 0; i < list->amt; i++) {
 		if (list->ent[i].cid == cur_cid) {
@@ -186,23 +200,38 @@ u8 CombatArt_SwitchArtForTarget(struct Unit *unit, u8 cur_cid,
 	if (COMBART_VALID(cur_cid) && cur < 0)
 		return CID_NONE;
 
+	/* No pending art: the walk starts at the plain-attack stop. */
+	if (!COMBART_VALID(cur_cid))
+		cur = list->amt;
+
 	step = (dir > 0) ? 1 : -1;
 
-	/* No pending art: start outside the roster so n = 1 is its first/last. */
-	if (cur < 0)
-		cur = (step > 0) ? -1 : list->amt;
-
-	/* n == 0 is the current art: the walk never stops where it started. */
-	for (n = 1; n < list->amt; n++) {
+	/* n == 0 is the current stop: the walk never stops where it started. */
+	for (n = 1; n < amt; n++) {
 		struct CombatArtListEnt *ent;
 		int idx = cur + step * n;
 		u8 cid;
 
 		while (idx < 0)
-			idx += list->amt;
+			idx += amt;
 
-		while (idx >= list->amt)
-			idx -= list->amt;
+		while (idx >= amt)
+			idx -= amt;
+
+		/* The last stop fights with the equipped weapon and no art. */
+		if (idx == list->amt) {
+			if (!(GetCombatArtReach(unit, unit->items[ITEMSLOT_INV0],
+						CID_NONE) & ((u32)1 << dist)))
+				continue;
+
+			if (plain_out != NULL)
+				*plain_out = TRUE;
+
+			if (slot_out != NULL)
+				*slot_out = ITEMSLOT_INV0;
+
+			return CID_NONE;
+		}
 
 		ent = &list->ent[idx];
 		cid = ent->cid;

@@ -30,7 +30,7 @@ fe8u 那套「数据驱动 + 一堆 `switch (cid)` + 重写目标选择」的系
 | 特殊 art 钩子（战前 / 每击） | ✅ |
 | 射程修正（目标列表 + 战斗射程校验 + 行动范围预览） | ✅ |
 | 预览显示 art 名 / 消耗 ×N | ❌ 第三期 |
-| 目标选择里左右键 / SELECT 切 art | ✅ 第二期 |
+| 目标选择里 SELECT 切 art（含无战技） | ✅ 第二期 |
 | manim/banim art 演出、状态画面 | ❌ 第三期 |
 
 ### 1.1 射程展示的口径
@@ -123,16 +123,26 @@ struct CombatArtInfo {
   图标用 `BGPAL_EQUIP_INFO_ICON`（装备窗已经把同一套武器种类调色板装进这个 bank，静态），
   有专用 `info->icon` 的用 `BGPAL_ICONS`。统一走 `GetCombatArtIconPalette(cid)`，不要硬编码。
 - 选中 → 装备对应武器 → `gAction.item_slot = 0`、`gAction.combat_art = cid` → 用 art 射程建目标表 → `StartMapSelect(&MapSelectInfo_Attack)`。
-- 目标选择按 B：清 `gAction.combat_art`，重开 art 列表（对齐 gaiden magic 的 `GaidenBMagMenu_ReopenOnCancel`）。
-- **目标选择内按左右键 / SELECT 切 art**（与 fe8u cskillsys 一致）：上下键仍然在目标之间移动，左右键改成切
-  combat art；SELECT 也切，且总是「下一个」（等效右键）。只接受「换过去以后还能打到光标所在格」的 art
-  （`GetCombatArtReach()` 含该距离），
-  所以光标永远不会跳；没有 art 满足条件（只有 1 个 art，或其余 art 射程不够）时，这次左右键
-  回落到原版「移动到上一个/下一个目标」（SELECT 没有原版动作，按下就当没发生）。切成功后重建目标表
-  （光标留在原地）、重绘红色范围、刷新战斗预览、播放切换音。
-  逻辑在 `CombatArt_SwitchArtForTarget()`（纯函数，可用测试代码断言），
-  `AttackMapSelect_SwitchArt()` 只做装备槽切换、`active_target` 重指、`EndLimitView/StartLimitView` 和预览刷新。
-  `MapSelectInfo` 为此新增 `on_move_input` 钩子：`HandleMapSelectSwitching()` 处理左右键和 SELECT 之前先问它，
+- 目标选择按 B：清 `gAction.combat_art`，重开 art 列表（对齐 gaiden magic 的 `GaidenBMagMenu_ReopenOnCancel`）；
+  如果当前已经切到「无战技」（`gAction.combat_art == CID_NONE`），B 直接退出目标选择，不再重开 art 列表。
+- **目标选择内按 SELECT 切 art**：上下左右键仍然原版在目标之间移动，**只有 SELECT** 用来切
+  combat art，且总是沿环「下一个」。**环的最后一档是「无战技」**（普通攻击）：
+  切到它就清 `gAction.combat_art`，用装备武器的**基础射程**重建目标表（`ListAttackTargetsForWeapon()`），
+  预览回到普通攻击数值；名块仍然保留，名字位置显示「無戦技」，A 提示/SELECT 键帽不消失
+  （还能按 SELECT 切回去）。只接受「换过去以后
+  还能打到光标所在格」的档位（art 用 `GetCombatArtReach()`，无战技用基础射程），所以光标永远不会跳；
+  没有档位满足条件（只有 1 个 art 且无战技射程也不够，或其余 art 射程不够）时，这次 SELECT
+  当作没发生。切成功后重建目标表（光标留在原地）、
+  重绘红色范围、刷新战斗预览、播放切换音；如果 R 描述框开着，切到无战技时会关掉它（没有 art 描述）。
+  逻辑在 `CombatArt_SwitchArtForTarget()`（纯函数，可用测试代码断言；返回值 CID_NONE + `*plain_out`
+  才是「切到无战技」，CID_NONE 单独出现表示没有可切的档位），`AttackMapSelect_SwitchArt()` 只做装备槽切换、
+  `active_target` 重指、`EndLimitView/StartLimitView` 和预览刷新。
+  **「本次目标选择来自战技」这个状态挂在 `MapSelectProc::flags`**（`AttackMapSelect_Init()`
+  在 `on_init_b` 里置 `MAPSELECT_FLAG_COMBATART`）：只有从 art 列表进来的目标选择可以切，
+  切到无战技后这个 bit 还在，所以能继续切回 art；普通「攻撃」的目标选择没有这个 bit，
+  SELECT 保持原版（什么也不做），也不显示名块。
+  `MapSelectInfo` 为此新增 `on_move_input` 钩子：`HandleMapSelectSwitching()` 处理左右键和 SELECT 之前先问它
+  （本作钩子只消费 SELECT，左右键返回 0 走原版移动），
   返回非 0 表示按键已被消费（不动光标）；返回 0 或钩子为空时走原版目标移动。
 - **目标选择内按 R**：有 `gAction.combat_art` 时显示该 art 的描述面板（描述里已带 +Mt/+Hit/+Crit、
   特效和 debuff 数值）；没有 art 时保持原版的 HP 帮助框。
@@ -147,7 +157,9 @@ struct CombatArtInfo {
     压在块上清晰可读。
   块每次 switch-in 都重画；文字每次重写。整个窗口的状态只有 **1 字节 EWRAM**（`sBoxState`：宽度 5 bit、
   所在侧 1 bit、原 BG2 使能 1 bit），文字用的 `struct Text` 是局部变量、固定 chr 槽，不再常驻。
-  左右切完名字跟着变。目标选择结束（`AttackMapSelect_End`）时清 BG2、清文字并还原 blend。
+  SELECT 切完名字跟着变；切到「无战技」时块仍保留，名字位置显示 `TEXT("無戦技", "No Art")`
+  （`CombatArtBox_Show()` 在 `cid` 无效时用它），这样玩家能看出当前是普通攻击档。
+  目标选择结束（`AttackMapSelect_End`）时清 BG2、清文字并还原 blend。
   **为什么不用帮助框**：帮助框是 OBJ 精灵盒，而 GBA 的 alpha 混合按整层生效（`BLDCNT` 只能选
   BG0-3/OBJ/backdrop），给 OBJ 开混合会把地图单位、光标、飘字一起变淡；BG2 上只有块和攻击范围
   方块，混合只作用于这两者。
@@ -212,19 +224,22 @@ struct CombatArtInfo {
 5. ShatterSlash 命中后目标 DEF -3（回合开始递减）；
 6. 目标选择按 B 应回到 art 列表，且不残留 art。
 7. Wolt（弓 D）现在有 **CurvedShot（射程 +1，1..4）** 和专属 **Long Shot（射程 +2，1..5）**
-   两个 art，开局两个都能用（最近的敌人在 4~5 格）：选一个进入目标选择，按左右键（或 SELECT）
-   切换，名字框会变，预览的射程/数值也会变；对着 4 格外的敌人选 CurvedShot 再按右切 Long Shot，
-   目标保留（Long Shot 更远）；按左切回去时 CurvedShot 也打得到 5 格，同样保留。
+   两个 art，开局两个都能用（最近的敌人在 4~5 格）：选一个进入目标选择，按 SELECT 切换，
+   名字框会变，预览的射程/数值也会变；对着 4 格外的敌人选 CurvedShot 再按 SELECT 切 Long Shot，
+   目标保留（Long Shot 更远），再按 SELECT 切回去时 CurvedShot 也打得到 5 格，同样保留。
+   继续按 SELECT 会走到环尾的 **「无战技」**：名块框保留、名字位置显示「無戦技」，预览变普通攻击、
+   红范围回到武器基础射程；再按 SELECT 又能切回 art。左右键全程都是原版移动目标，光标始终留在原格。
 
 ## 7. 后续期
 
-- **第二期（已完成，2026-12）**：`MapSelect` 内左右键 / SELECT 切 art
+- **第二期（已完成，2026-12）**：`MapSelect` 内 **SELECT** 切 art（左右键保持原版移动目标）
   （`CombatArt_SwitchArtForTarget` + `AttackMapSelect_SwitchArt`，经新的
-  `MapSelectInfo::on_move_input` 钩子），与 fe8u cskillsys 一样
-  只接受能打到当前目标的 art，打不到就让左右键回落到原版目标移动（SELECT 无原版动作，按下无效）；
+  `MapSelectInfo::on_move_input` 钩子），环尾是「无战技」；只有能打到当前目标的档位才接受，
+  打不到就让 SELECT 当作没发生；
   R 显示 art 描述面板。
   测试：case 20 的 Battle Test 增加段（4 格外只能留在 CurvedShot、3 格内 CurvedShot/Encloser
-  互切、钩子的消费与回落、上下键不经过钩子）。
+  互切、无战技档位、钩子的消费与回落、上下键不经过钩子）。无战技档位下名块保留并显示「無戦技」，
+  这条只影响 UI，不在同步测试里断言。
   数据上 Encloser 的 `range_bonus` 归 0（CurvedShot 才是 +1 射程的 art），这样两把弓 art 的
   目标表才不同，切换逻辑才有可验证的差异。
 - **第三期**：manim/banim 的 art 演出（复用 `RegisterActorEfxSkill` 通道或给 `BattleHit` 加 art 字段）；

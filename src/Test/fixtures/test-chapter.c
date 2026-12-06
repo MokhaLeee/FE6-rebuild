@@ -405,6 +405,7 @@ static void TestCombatArtBattle(struct EventProc *proc)
 	u16 flags = 0;
 	int atk_art, atk_plain;
 	int cx, cy, slot;
+	bool plain;
 	u8 cid, cid2;
 	u32 uses_art;
 
@@ -481,26 +482,29 @@ static void TestCombatArtBattle(struct EventProc *proc)
 
 	/*
 	 * Phase 2: the target-selection switcher.  Rank C gives two bow arts;
-	 * right/left walk CurvedShot <-> Encloser, and only the arts that still
-	 * reach the cursor's tile are accepted.
+	 * right/left walk CurvedShot -> Encloser -> (no art), and only stops
+	 * that still reach the cursor's tile are accepted.
 	 */
 	archer->wexp[ITEM_KIND_BOW] = WEXP_C;
 	archer->x = dummy->x - 4;
 	archer->y = dummy->y;
 
-	/* 4 tiles away: Encloser (1..3) cannot follow, so nothing switches and
-	 * the press stays free for the vanilla target move. */
+	/* 4 tiles away: Encloser (1..3) and the plain iron bow (1..3) cannot
+	 * follow, so nothing switches and the press stays free for the vanilla
+	 * target move. */
 	slot = -1;
+	plain = TRUE;
 	cid = CombatArt_SwitchArtForTarget(archer, CID_CurvedShot, +1,
-					   dummy->x, dummy->y, &slot);
-	if (cid == CID_NONE)
+					   dummy->x, dummy->y, &slot, &plain);
+	if (cid == CID_NONE && !plain)
 		flags |= 0x08;
 
-	/* Left wraps to Encloser, rejected for the same reason. */
+	/* Left reaches the no-art stop first, rejected for the same reason. */
 	slot = -1;
+	plain = TRUE;
 	cid = CombatArt_SwitchArtForTarget(archer, CID_CurvedShot, -1,
-					   dummy->x, dummy->y, &slot);
-	if (cid == CID_NONE)
+					   dummy->x, dummy->y, &slot, &plain);
+	if (cid == CID_NONE && !plain)
 		flags |= 0x10;
 
 	/* 3 tiles away both arts reach, so right picks Encloser from slot 0. */
@@ -508,23 +512,37 @@ static void TestCombatArtBattle(struct EventProc *proc)
 	cy = dummy->y;
 	slot = -1;
 	cid = CombatArt_SwitchArtForTarget(archer, CID_CurvedShot, +1, cx, cy,
-					   &slot);
+					   &slot, &plain);
 	if (cid == CID_Encloser && slot == ITEMSLOT_INV0)
 		flags |= 0x20;
 
-	/* From Encloser, right walks to the other bow art, CurvedShot. */
+	/* From Encloser, right leaves the roster at the no-art stop. */
 	slot = -1;
 	cid2 = CombatArt_SwitchArtForTarget(archer, CID_Encloser, +1, cx, cy,
-					    &slot);
-	if (cid2 == CID_CurvedShot && slot == ITEMSLOT_INV0)
+					    &slot, &plain);
+	if (cid2 == CID_NONE && plain && slot == ITEMSLOT_INV0)
 		flags |= 0x40;
 
-	/* And left walks back to Encloser. */
+	/* And left from the first art also lands on the no-art stop. */
 	slot = -1;
 	cid2 = CombatArt_SwitchArtForTarget(archer, CID_CurvedShot, -1, cx, cy,
-					    &slot);
-	if (cid2 == CID_Encloser)
+					    &slot, &plain);
+	if (cid2 == CID_NONE && plain)
 		flags |= 0x80;
+
+	/* From the no-art stop, right walks back into the roster. */
+	slot = -1;
+	cid2 = CombatArt_SwitchArtForTarget(archer, CID_NONE, +1, cx, cy,
+					    &slot, &plain);
+	if (cid2 == CID_CurvedShot && !plain)
+		flags |= 0x800;
+
+	/* ... and left reaches the last art. */
+	slot = -1;
+	cid2 = CombatArt_SwitchArtForTarget(archer, CID_NONE, -1, cx, cy,
+					    &slot, &plain);
+	if (cid2 == CID_Encloser && !plain)
+		flags |= 0x1000;
 
 	/*
 	 * Key hook: a horizontal press goes to on_move_input first, a non-zero
@@ -596,7 +614,7 @@ static void TestCombatArtBattle(struct EventProc *proc)
 	test_probe_set_value(2, uses_art);
 	test_probe_set_value(3, flags);
 	test_probe_set_flags(flags);
-	test_probe_finish(flags == 0x7FF);
+	test_probe_finish(flags == 0x1FFF);
 }
 
 struct UnitInfo const UnitInfo_TestPrep_Blue[] = {
