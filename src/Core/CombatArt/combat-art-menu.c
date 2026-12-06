@@ -71,13 +71,90 @@ static const struct MenuInfo sCombatArtWeaponMenuInfo = {
 	.on_help_box = MenuHelpBoxActiveUnitInventory,
 };
 
+/*
+ * True when some art target sits outside the plain weapon reach: then the
+ * attack command cannot offer that target and the art command has to stay
+ * listed even though a plain attack is possible.
+ *
+ * Works with a 32x32 bit map of the plain reach instead of comparing target
+ * lists, because ListCombatArtTargets() rewrites gMapRange for every art.
+ */
+static bool CombatArt_HasFarTarget(struct Unit *unit)
+{
+	static EWRAM_DATA u8 plain[32][4];
+	struct CombatArtList *list;
+	int slot, d, i, t;
+	int x, y;
+
+	memset(plain, 0, sizeof(plain));
+
+	MapFill(gMapRange, 0);
+
+	for (slot = 0; slot < ITEMSLOT_INV_COUNT && unit->items[slot] != 0; slot++) {
+		int item = unit->items[slot];
+		u32 reach;
+
+		if (!(GetItemAttributes(item) & ITEM_ATTR_WEAPON))
+			continue;
+
+		if (!CanUnitUseWeapon(unit, item))
+			continue;
+
+		if (!CanUnitPayWeaponHpCost(unit, item))
+			continue;
+
+		reach = (u32)GetUnitWeaponReach(unit, slot);
+
+		for (d = 0; d < 32; d++) {
+			if (reach & ((u32)1 << d))
+				MapAddInRange(unit->x, unit->y, d, 1);
+		}
+	}
+
+	for (y = 0; y < gMapSize.y; y++) {
+		for (x = 0; x < gMapSize.x; x++) {
+			if (gMapRange[y][x])
+				plain[y][x >> 3] |= 1 << (x & 7);
+		}
+	}
+
+	list = GetCombatArtList(unit);
+
+	for (i = 0; i < list->amt; i++) {
+		int slot_art = list->ent[i].slot;
+
+		ListCombatArtTargets(unit, unit->items[slot_art], list->ent[i].cid);
+
+		for (t = 0; t < CountTargets(); t++) {
+			struct SelectTarget *it = GetTarget(t);
+
+			if (it->x < 0 || it->x >= 32 || it->y < 0 || it->y >= 32)
+				continue;
+
+			if (!(plain[it->y][it->x >> 3] & (1 << (it->x & 7))))
+				return TRUE;
+		}
+	}
+
+	return FALSE;
+}
+
 fu8 UnitActionMenu_CombatArt_Available(const struct MenuEntInfo *info, int id)
 {
 	struct CombatArtList *list;
+	bool attack_ok;
+	bool art_ok = FALSE;
 	int i;
 
 	if (gActiveUnit->flags & UNIT_FLAG_HAD_ACTION)
 		return MENU_ENTRY_HIDDEN;
+
+	/*
+	 * The attack command normally owns the menu; the art command is kept when
+	 * the plain attack cannot reach some art target, so "can attack something"
+	 * does not hide a far target the arts alone can reach.
+	 */
+	attack_ok = (UnitActionMenu_Attack_Available(info, id) == MENU_ENTRY_ENABLED);
 
 	/*
 	 * No ballista guard here.  UNIT_ATTR_BALLISTA means "may man a ballista"
@@ -94,11 +171,20 @@ fu8 UnitActionMenu_CombatArt_Available(const struct MenuEntInfo *info, int id)
 		ListCombatArtTargets(gActiveUnit, gActiveUnit->items[slot],
 				     list->ent[i].cid);
 
-		if (CountTargets() != 0)
-			return MENU_ENTRY_ENABLED;
+		if (CountTargets() != 0) {
+			art_ok = TRUE;
+			break;
+		}
 	}
 
-	return MENU_ENTRY_HIDDEN;
+	if (!art_ok)
+		return MENU_ENTRY_HIDDEN;
+
+	if (!attack_ok)
+		return MENU_ENTRY_ENABLED;
+
+	return CombatArt_HasFarTarget(gActiveUnit) ? MENU_ENTRY_ENABLED
+						   : MENU_ENTRY_HIDDEN;
 }
 
 fu8 UnitActionMenu_CombatArt_Select(struct MenuProc *menu, struct MenuEntProc *ent)
