@@ -647,7 +647,6 @@ struct MapSelectInfo CONST_DATA MapSelectInfo_Trade = {
 
 struct MapSelectInfo CONST_DATA MapSelectInfo_Attack = {
 	.on_init = StartBattlePreview, // TODO: is this MISMATCHED_SIGNATURE?
-	.on_init_b = AttackMapSelect_Init,
 	.on_end = MISMATCHED_SIGNATURE(AttackMapSelect_End),
 	.on_switch_in = AttackMapSelect_SwitchIn,
 	.on_a_press = AttackMapSelect_Select,

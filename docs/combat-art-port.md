@@ -137,10 +137,10 @@ struct CombatArtInfo {
   逻辑在 `CombatArt_SwitchArtForTarget()`（纯函数，可用测试代码断言；返回值 CID_NONE + `*plain_out`
   才是「切到无战技」，CID_NONE 单独出现表示没有可切的档位），`AttackMapSelect_SwitchArt()` 只做装备槽切换、
   `active_target` 重指、`EndLimitView/StartLimitView` 和预览刷新。
-  **「本次目标选择来自战技」这个状态挂在 `MapSelectProc::flags`**（`AttackMapSelect_Init()`
-  在 `on_init_b` 里置 `MAPSELECT_FLAG_COMBATART`）：只有从 art 列表进来的目标选择可以切，
-  切到无战技后这个 bit 还在，所以能继续切回 art；普通「攻撃」的目标选择没有这个 bit，
-  SELECT 保持原版（什么也不做），也不显示名块。
+  **普通「攻撃」的目标选择也走同一套**：名块同样显示（无 pending art 时写「無戦技」），
+  单位有可用 art 时 SELECT 也能从「無戦技」切进 art 环（所以普通攻击可以临时换成战技，再按 SELECT
+  切回普通攻击）——attack 和 combat art 两个入口的 target select 因此完全一致，不需要记录
+  “本次目标选择来自哪个入口”的状态。没有可用 art 的单位 SELECT 保持原版。
   `MapSelectInfo` 为此新增 `on_move_input` 钩子：`HandleMapSelectSwitching()` 处理左右键和 SELECT 之前先问它
   （本作钩子只消费 SELECT，左右键返回 0 走原版移动），
   返回非 0 表示按键已被消费（不动光标）；返回 0 或钩子为空时走原版目标移动。
@@ -237,6 +237,8 @@ struct CombatArtInfo {
   `MapSelectInfo::on_move_input` 钩子），环尾是「无战技」；只有能打到当前目标的档位才接受，
   打不到就让 SELECT 当作没发生；
   R 显示 art 描述面板。
+  **普通「攻撃」入口复用同一套**：名块照常显示（无 art 写「無戦技」），有可用 art 的单位
+  SELECT 也能切进 art 环，两个入口的 target select 外观与操作一致。
   测试：case 20 的 Battle Test 增加段（4 格外只能留在 CurvedShot、3 格内 CurvedShot/Encloser
   互切、无战技档位、钩子的消费与回落、上下键不经过钩子）。无战技档位下名块保留并显示「無戦技」，
   这条只影响 UI，不在同步测试里断言。

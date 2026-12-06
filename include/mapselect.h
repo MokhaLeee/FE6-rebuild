@@ -13,9 +13,6 @@ enum
     // MapSelectProc::flags
 
     MAPSELECT_FLAG_GAMELOCK = 1 << 0,
-    /* The selection was entered from the combat art list; the art ring stays
-     * switchable (SELECT) even while the pending art is CID_NONE. */
-    MAPSELECT_FLAG_COMBATART = 1 << 1,
     MAPSELECT_FLAG_FROZEN   = 1 << 6,
 };
 
@@ -43,8 +40,8 @@ struct MapSelectProc;
 /*
  * on_move_input is offered the horizontal keys and SELECT before the vanilla
  * target move.  A non-zero result means the callback consumed the press (the
- * combat art switcher does for SELECT), so the target stays where it is; zero
- * keeps the vanilla target move (left/right move, SELECT does nothing).
+ * combat art switcher does), so the target stays where it is; zero keeps the
+ * vanilla "left/right moves to the next/previous target" behaviour.
  */
 struct MapSelectInfo
 {
