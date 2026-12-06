@@ -145,14 +145,19 @@ struct CombatArtInfo {
     `SetBlendAlpha(8,8)` + targetA=BG2、targetB=BG3+OBJ，让地图和单位从块里透出来；
   - **BG0**：art 名文字。BG0 不在 targetA/targetB 里，所以**完全不参与混合、保持不透明**，
     压在块上清晰可读。
-  块每次 switch-in 都重画（BG2 上没有别的东西，重画比缓存省心，也不会出现"块被别处清掉后
-  再也不回来"）；文字每次重写。整个窗口的状态只有 **1 字节 EWRAM**（`sBoxState`：宽度 5 bit、
+  块每次 switch-in 都重画；文字每次重写。整个窗口的状态只有 **1 字节 EWRAM**（`sBoxState`：宽度 5 bit、
   所在侧 1 bit、原 BG2 使能 1 bit），文字用的 `struct Text` 是局部变量、固定 chr 槽，不再常驻。
   左右切完名字跟着变。目标选择结束（`AttackMapSelect_End`）时清 BG2、清文字并还原 blend。
   **为什么不用帮助框**：帮助框是 OBJ 精灵盒，而 GBA 的 alpha 混合按整层生效（`BLDCNT` 只能选
-  BG0-3/OBJ/backdrop），给 OBJ 开混合会把地图单位、光标、飘字一起变淡；BG2 上只有这个块，
-  混合就只作用于它。BG2 在地图场景本来就是淡入淡出用的层（`MapFade` 用同一套配方），目标选择
-  期间空闲。
+  BG0-3/OBJ/backdrop），给 OBJ 开混合会把地图单位、光标、飘字一起变淡；BG2 上只有块和攻击范围
+  方块，混合只作用于这两者。
+  **BG2 同时承载 LimitView 的攻击范围**（`PutLimitViewSquare(gBg2Tm, ...)`），所以**不能
+  `TmFill(gBg2Tm)` 清整层**——切战技时 `AttackMapSelect_SwitchArt()` 里的 `StartLimitView()`
+  刚把红范围画进 BG2，接着 `on_switch_in` 的 `Show()` 一清，范围就整个消失（之后只有相机滚动补
+  的列/行会重新出现）。现在 `Show()`/`Hide()` 调 `box_repaint_range()`：按当前相机窗口把范围方
+  块重画一遍，再把块压在上面；块本身每帧在 `box_button_loop` 里重画，防止相机滚动时
+  `RenderMapColumn/Line` 把范围方块盖到块上。混合是整层生效，所以块显示期间范围方块也会跟着
+  半透明（8/8），这是同层共用的代价。
   **注意**：战斗预测面板滑动时会 `TmFill` 清掉 BG0/BG1（`BattlePreview_LoopSlideIn/Out`），
   所以滑入结束时调 `CombatArtBox_Redraw()` 把名字补回来，否则面板换边后文字会丢。
 - **SELECT 键贴图**：art 名块下面放的是 fe8u prep 的 Select 键帽贴图（`PrepUnit_DrawSMSAndObjs`

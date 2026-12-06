@@ -11,6 +11,7 @@
 #include "bm.h"
 #include "battle.h"
 #include "action.h"
+#include "map.h"
 #include "battlepreview.h"
 
 #include "combat-art.h"
@@ -33,9 +34,9 @@
  * recomputing the rule: the two must never share a side, and a dead-centre
  * target keeps the forecast where it was (right when the panel is new), so
  * the plate takes the opposite side.
- * It is redrawn on every show: on the map nothing else owns BG2, but a cheap
- * redraw is the only way to guarantee the plate is there after a map fade or
- * a hide/show.
+ * It is redrawn on every show: BG2 is shared with the limit view (the red
+ * attack range is drawn on the same layer), so the plate has to be repainted
+ * over the range squares rather than wiping the layer.  See box_repaint_range.
  *
  * Below the plate sits the fe8u prep screen's "SELECT" key cap
  * (PrepUnit_DrawSMSAndObjs draws the same sprite under its unit list).  It is
@@ -183,6 +184,8 @@ static void box_restore_pals(void)
 	EnablePalSync();
 }
 
+static void box_draw_block(int x, int y, int w, int h);
+
 /*
  * The key cap is an OBJ sprite and the sprite layers are rebuilt every frame,
  * so a tiny proc repaints it while the plate is up.  It reads the plate state
@@ -196,6 +199,14 @@ static void box_button_loop(ProcPtr proc)
 
 	if (w == 0)
 		return;
+
+	/*
+	 * The map renderer repaints the limit-view squares over BG2 while the
+	 * camera scrolls, so put the plate back on top of them every frame.
+	 */
+	box_draw_block(box_x(BOX_SIDE(sBoxState), w), COMBATART_BOX_Y, w,
+		       COMBATART_BOX_H);
+	EnableBgSync(BG2_SYNC_BIT);
 
 	x = box_button_x(BOX_SIDE(sBoxState), w);
 
@@ -292,6 +303,45 @@ static void box_draw_block(int x, int y, int w, int h)
 }
 
 /*
+ * BG2 carries the limit-view squares, not only the plate: PutLimitViewSquare
+ * draws the red attack range on the same layer, and the map renderer repaints
+ * those squares whenever the camera scrolls.  Wiping the layer would erase the
+ * range (it only comes back for the columns the camera happens to redraw), and
+ * the scrolled squares would in turn cover the plate.  Repaint the squares for
+ * the visible window instead, and keep laying the plate on top of them (both
+ * here and once per frame in box_button_loop).
+ */
+static void box_repaint_range(void)
+{
+	int ix, iy;
+
+	if (!(gBmSt.flags & BM_FLAG_LIMITVIEW)) {
+		TmFill(gBg2Tm, TILEREF(COMBATART_BOX_CHR + COMBATART_BOX_TILE_CLEAR, 0));
+		EnableBgSync(BG2_SYNC_BIT);
+		return;
+	}
+
+	/*
+	 * Same mapping as RenderMapColumn/RenderMapLine: the camera's tile is the
+	 * map coordinate, and the tilemap slot wraps inside the 16-metatile ring.
+	 */
+	for (iy = 9; iy >= 0; iy--) {
+		int y_tm = ((gBmSt.camera.y >> 4) - gBmSt.map_render_anchor.y + iy) & 0xF;
+
+		for (ix = 14; ix >= 0; ix--) {
+			int x_tm = ((gBmSt.camera.x >> 4) - gBmSt.map_render_anchor.x + ix) & 0xF;
+
+			PutLimitViewSquare(gBg2Tm,
+					   (gBmSt.camera.x >> 4) + ix,
+					   (gBmSt.camera.y >> 4) + iy,
+					   x_tm, y_tm);
+		}
+	}
+
+	EnableBgSync(BG2_SYNC_BIT);
+}
+
+/*
  * Anchor for a help box that belongs to the plate: the bottom-left corner of
  * the block, so the box opens right under the art name instead of out at the
  * target.  It sits below the select button so the description does not cover
@@ -339,7 +389,7 @@ void CombatArtBox_Show(u8 cid)
 
 	box_load_tiles();
 
-	TmFill(gBg2Tm, TILEREF(COMBATART_BOX_CHR + COMBATART_BOX_TILE_CLEAR, 0));
+	box_repaint_range();
 	box_draw_block(x, y, w, COMBATART_BOX_H);
 
 	/* First show of this plate: the borrowed OBJ palettes are still intact. */
@@ -422,8 +472,9 @@ void CombatArtBox_Hide(void)
 
 	box_clear_text(BOX_SIDE(sBoxState), w);
 
-	TmFill(gBg2Tm, 0);
-	EnableBgSync(BG0_SYNC_BIT | BG2_SYNC_BIT);
+	/* Hand BG2 back to the limit view (or clear it when the range is gone). */
+	box_repaint_range();
+	EnableBgSync(BG0_SYNC_BIT);
 
 	SetBlendNone();
 	SetBlendTargetA(0, 0, 0, 0, 0);
