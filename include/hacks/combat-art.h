@@ -168,6 +168,7 @@ int GetCombatArtIconPalette(u8 cid);
 
 /* Roster for the unit's inventory; rebuilt when any input changes. */
 struct CombatArtList *GetCombatArtList(struct Unit *unit);
+struct CombatArtList *GetCombatArtListForItem(struct Unit *unit, int item);
 bool CanUnitPlayCombatArt(struct Unit *unit);
 
 /* Range helpers.  The bonus is 0 unless the art matches the item's kind. */
@@ -223,6 +224,8 @@ int GetUnitCombatArtRangeBonus(struct Unit *unit, int item);
 
 /* Target list for "this unit, this weapon, this art"; used by the art menu. */
 void ListCombatArtTargets(struct Unit *unit, int item, u8 cid);
+/* Weapon's own reach plus every art it grants; for the art weapon menu. */
+void ListWeaponAndArtTargets(struct Unit *unit, int item);
 
 /* Battle integration. */
 bool IsCombatArtEffectiveAgainst(struct BattleUnit *attacker,

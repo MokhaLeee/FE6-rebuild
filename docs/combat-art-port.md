@@ -41,6 +41,8 @@ art 的射程只在地图上的「可能攻击范围」里出现；具体的 `Ge
 | 展示 | 是否含 art 射程 | 实现 |
 |---|---|---|
 | 行动菜单「攻撃」hover | 否 | 普通攻击的射程，保持原版 |
+| 「戦技」武器菜单每行 hover | 是（该武器 art 的并集） | 武器射程 ∪ `GetCombatArtReach()` |
+| 「戦技」进目标选择的目标表 | 是（武器 ∪ 该武器 art） | `ListWeaponAndArtTargets()` |
 | 行动菜单「戦技」hover | 是（所有可用 art 的并集） | `GetUnitCombatArtReach()` |
 | art 列表每行 hover | 是（该 art） | `GetCombatArtReach()` |
 | 选完 art 进目标选择时的红范围 | 是（该 art） | `GetCombatArtReach()` 建的 mask 留在 `gMapRange` |
@@ -112,19 +114,23 @@ struct CombatArtInfo {
 
 ## 5. UI
 
-- 单位行动菜单新增「戦技」：条件 = 未行动、至少一个 art 在当前射程内有目标。
+- 单位行动菜单新增「戦技」：条件 = 未行动、至少一个 art（按 art 射程）有目标。
   **不要**用 `UNIT_ATTR_BALLISTA` 当「正在用弩车」的判断：它是「可以操纵弩车」的职业能力
   （弓手、狙击手都有），拿它过滤会把所有弓系的「戦技」全部隐藏。art 永远用背包武器
   开普通战斗，不会走 `ITEMSLOT_BALLISTA` 分支。
-- art 列表：图标 + 名字 + 每击耐久；R 显示描述；光标切换时显示该 art 的射程并更新装备窗。
-  **图标调色板**：`Pal_Icons` 里有两套 16 色——pal0（`BGPAL_ICONS`）给物品/技能图标，
-  pal1 给武器种类图标。但 pal1 对应的 BG 调色板是 `BGPAL_LIMITVIEW + 1`，**范围预览每帧都在
-  动画它**（攻击范围红块闪动），图标放这里会跟着闪。所以没有专用 `info->icon` 的 art 回落
-  图标用 `BGPAL_EQUIP_INFO_ICON`（装备窗已经把同一套武器种类调色板装进这个 bank，静态），
-  有专用 `info->icon` 的用 `BGPAL_ICONS`。统一走 `GetCombatArtIconPalette(cid)`，不要硬编码。
-- 选中 → 装备对应武器 → `gAction.item_slot = 0`、`gAction.combat_art = cid` → 用 art 射程建目标表 → `StartMapSelect(&MapSelectInfo_Attack)`。
-- 目标选择按 B：清 `gAction.combat_art`，重开 art 列表（对齐 gaiden magic 的 `GaidenBMagMenu_ReopenOnCancel`）；
-  如果当前已经切到「无战技」（`gAction.combat_art == CID_NONE`），B 直接退出目标选择，不再重开 art 列表。
+- **「戦技」流程与「攻撃」一致：先选武器，再进目标选择**（`src/Core/CombatArt/combat-art-menu.c`）：
+  - 第一层是武器菜单（`sCombatArtWeaponMenuInfo`）：只列「**该武器授予的 art 里至少一个能打到目标**」
+    的武器——判定用 art 射程，不看武器自身射程，所以「攻撃」菜单因为普攻打不到而没有目标时，
+    「戦技」仍然可用；行是普通武器行，hover 范围 = 武器射程 ∪ 该武器 art 射程；
+  - 选中武器 → `UnitEquipItemSlot()` 换到 `INV0` → 用 `ListWeaponAndArtTargets()`（武器 ∪ art）
+    建目标表 → 自动把 `gAction.combat_art` 设成**第一个能打到列表头目标的 art** →
+    `StartMapSelect(&MapSelectInfo_Attack)`；
+  - 目标选择里 SELECT 切 art 环（含「無戦技」）；B 与「攻撃」一致，直接退出目标选择
+    （原来 B 回 art 列表的 `CombatArtMenu_ReopenOnCancel()` 已删除）。
+  - 同一把武器授予多个 art、或同一 art 由多把武器授予时，玩家都能先选武器
+    （旧单级列表永远用第一把授予该 art 的武器）。
+- 武器菜单的行就是普通物品行（`DrawItemMenuLine`），R 是物品帮助；art 图标调色板
+  `GetCombatArtIconPalette()` 目前没有菜单在用，自检 case 仍覆盖它。
 - **目标选择内按 SELECT 切 art**：上下左右键仍然原版在目标之间移动，**只有 SELECT** 用来切
   combat art，且总是沿环「下一个」。**环的最后一档是「无战技」**（普通攻击）：
   切到它就清 `gAction.combat_art`，用装备武器的**基础射程**重建目标表（`ListAttackTargetsForWeapon()`），
@@ -224,11 +230,16 @@ struct CombatArtInfo {
 5. ShatterSlash 命中后目标 DEF -3（回合开始递减）；
 6. 目标选择按 B 应回到 art 列表，且不残留 art。
 7. Wolt（弓 D）现在有 **CurvedShot（射程 +1，1..4）** 和专属 **Long Shot（射程 +2，1..5）**
-   两个 art，开局两个都能用（最近的敌人在 4~5 格）：选一个进入目标选择，按 SELECT 切换，
-   名字框会变，预览的射程/数值也会变；对着 4 格外的敌人选 CurvedShot 再按 SELECT 切 Long Shot，
-   目标保留（Long Shot 更远），再按 SELECT 切回去时 CurvedShot 也打得到 5 格，同样保留。
+   两个 art，开局两个都能用（最近的敌人在 4~5 格）：行动菜单「戦技」→ 武器菜单只有铁弓 →
+   进入目标选择时自动是 CurvedShot，按 SELECT 切换，名字框会变，预览的射程/数值也会变；
+   对着 4 格外的敌人选 CurvedShot 再按 SELECT 切 Long Shot，目标保留（Long Shot 更远），
+   再按 SELECT 切回去时 CurvedShot 也打得到 5 格，同样保留。
    继续按 SELECT 会走到环尾的 **「无战技」**：名块框保留、名字位置显示「無戦技」，预览变普通攻击、
    红范围回到武器基础射程；再按 SELECT 又能切回 art。左右键全程都是原版移动目标，光标始终留在原格。
+8. 让一个有远射程 art 的弓手对着 4 格外的敌人（铁弓基础 1..3、CurvedShot 1..4）：
+   - 行动菜单「攻撃」应没有目标/不可用（原版行为），但「戦技」应出现；
+   - 「戦技」→ 武器菜单只列铁弓 → 选中后目标选择自动是 CurvedShot，预览/实战按战技算；
+   - 目标选择里 SELECT 可切「無戦技」/别的 art，B 直接退出（与「攻撃」一致）。
 
 ## 7. 后续期
 
@@ -239,6 +250,9 @@ struct CombatArtInfo {
   R 显示 art 描述面板。
   **普通「攻撃」入口复用同一套**：名块照常显示（无 art 写「無戦技」），有可用 art 的单位
   SELECT 也能切进 art 环，两个入口的 target select 外观与操作一致。
+  **「戦技」入口先选武器再进目标选择**（与「攻撃」一致）：武器菜单按该武器 art 射程过滤
+  （`GetCombatArtListForItem()`），`ListWeaponAndArtTargets()` 建目标表，选中武器时自动设第一个
+  可达 art；目标选择按 B 直接退出，不再回 art 列表。
   测试：case 20 的 Battle Test 增加段（4 格外只能留在 CurvedShot、3 格内 CurvedShot/Encloser
   互切、无战技档位、钩子的消费与回落、上下键不经过钩子）。无战技档位下名块保留并显示「無戦技」，
   这条只影响 UI，不在同步测试里断言。

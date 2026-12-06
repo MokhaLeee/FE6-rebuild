@@ -650,7 +650,10 @@ fu8 AttackMapSelect_Cancel(struct MapSelectProc *proc, struct SelectTarget *targ
 		return MENU_ACTION_NOCURSOR;
 	}
 
-	if (!CombatArtMenu_ReopenOnCancel() && !GaidenBMagMenu_ReopenOnCancel())
+	/* Leaving target selection drops the pending art (B is a cancel). */
+	gAction.combat_art = CID_NONE;
+
+	if (!GaidenBMagMenu_ReopenOnCancel())
 		SpawnProc(ProcScr_Unk_085C5E58, PROC_TREE_3);
 
 	return MENU_ACTION_NOCURSOR | MENU_ACTION_END | MENU_ACTION_SE_6B;

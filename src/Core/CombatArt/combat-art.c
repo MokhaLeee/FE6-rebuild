@@ -394,12 +394,104 @@ bool CanUnitPlayCombatArt(struct Unit *unit)
 	return GetCombatArtList(unit)->amt != 0;
 }
 
+/*
+ * Arts granted by one inventory weapon.  The roster cache above reports each
+ * art once (the first weapon that grants it wins), but the art weapon menu
+ * needs per-weapon answers: a weapon whose plain reach falls short may still
+ * attack through an art only that weapon grants.
+ */
+struct CombatArtList *GetCombatArtListForItem(struct Unit *unit, int item)
+{
+	static EWRAM_DATA struct CombatArtList list;
+	int rank;
+	int kind;
+	u8 pid, jid;
+
+	list.amt = 0;
+
+	if (unit == NULL || !UNIT_IS_VALID(unit) || unit->jinfo == NULL)
+		return &list;
+
+	if (!(GetItemAttributes(item) & ITEM_ATTR_WEAPON))
+		return &list;
+
+	kind = GetItemKind(item);
+
+	/* wexp[] only has one entry per weapon kind the game levels up. */
+	if (kind >= UNIT_WEAPON_EXP_COUNT)
+		return &list;
+
+	if (!CanUnitUseWeapon(unit, item))
+		return &list;
+
+	/* A weapon that cannot be paid for is no way to reach an art either. */
+	if (!CanUnitPayWeaponHpCost(unit, item))
+		return &list;
+
+	pid = UNIT_PID(unit);
+	jid = UNIT_JID(unit);
+
+	combat_art_add(&list, gpCombatArtWeaponTable[ITEM_IID(item)], item,
+		       ITEMSLOT_INV0);
+
+	for (rank = WPN_LEVEL_E; rank <= WPN_LEVEL_S; rank++) {
+		if (unit->wexp[kind] < sCombatArtRankExp[rank])
+			continue;
+
+		combat_art_add(&list, gpCombatArtRankDefaultTable->cid[kind][rank],
+			       item, ITEMSLOT_INV0);
+		combat_art_add(&list, gpCombatArtRankPTable[pid].cid[kind][rank],
+			       item, ITEMSLOT_INV0);
+		combat_art_add(&list, gpCombatArtRankJTable[jid].cid[kind][rank],
+			       item, ITEMSLOT_INV0);
+	}
+
+	return &list;
+}
+
 void ListCombatArtTargets(struct Unit *unit, int item, u8 cid)
 {
 	int min = GetItemMinRange(item, unit);
 	int max = GetItemMaxRangeForArt(unit, item, cid);
 	int x = unit->x;
 	int y = unit->y;
+
+	if (max > 31)
+		max = 31;
+
+	if (min > max)
+		min = max;
+
+	gSubjectUnit = unit;
+
+	BeginTargetList(x, y);
+	MapFill(gMapRange, 0);
+	MapIncInBoundedRange(x, y, min, max);
+	ForEachUnitInRange(TryEnlistAttackUnitTarget);
+	EnlistAttackObstacleTargets();
+}
+
+/*
+ * Target list for a weapon that may only reach through an art: the weapon's
+ * own range plus every art the weapon grants.  The art weapon menu uses it so
+ * a short weapon that can still hit via an art starts target selection with
+ * the far targets listed; the caller then picks the art for the first target.
+ */
+void ListWeaponAndArtTargets(struct Unit *unit, int item)
+{
+	struct CombatArtList *list = GetCombatArtListForItem(unit, item);
+	int min = GetItemMinRange(item, unit);
+	int max = GetItemMaxRange(item, unit);
+	int x = unit->x;
+	int y = unit->y;
+	int i;
+
+	for (i = 0; i < list->amt; i++) {
+		int art_max = GetItemMaxRangeForArt(unit, item, list->ent[i].cid);
+
+		if (art_max > max)
+			max = art_max;
+	}
 
 	if (max > 31)
 		max = 31;

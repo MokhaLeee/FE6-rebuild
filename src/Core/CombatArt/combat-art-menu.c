@@ -14,6 +14,7 @@
 #include "mapselect.h"
 #include "menuinfo.h"
 #include "mapmenu.h"
+#include "battle.h"
 #include "helpbox.h"
 #include "battlepreview.h"
 #include "bmfx.h"
@@ -27,57 +28,47 @@
 #include "constants/videoalloc_global.h"
 
 /*
- * Combat art command and art list.
+ * Combat art command and its weapon menu.
  *
- * The list is one row per usable art, not per weapon: picking a row equips the
- * weapon that grants the art (the first matching inventory slot, so the lead
- * slot wins) and then hands over to the ordinary attack target selection, which
- * already paints the art-adjusted range because the battle units carry the art.
+ * The flow mirrors the attack menu: pick a weapon, then hand over to the
+ * ordinary attack target selection.  The list criterion is the difference: a
+ * weapon is listed when one of its arts can reach a target, even if the
+ * weapon's own range cannot, so the art command stays available when the
+ * plain attack menu has nothing to offer.  Target selection starts on the
+ * first art that covers the target under the cursor, and SELECT cycles the
+ * art ring from there (the ring includes the plain attack).
  */
 
-static fu8 CombatArtMenu_Entry_Available(const struct MenuEntInfo *info, int id);
-static u32 CombatArtMenu_Entry_Display(struct MenuProc *menu,
-				       struct MenuEntProc *ent);
-static fu8 CombatArtMenu_Entry_Select(struct MenuProc *menu,
-				      struct MenuEntProc *ent);
-static fu8 CombatArtMenu_Entry_SwitchIn(struct MenuProc *menu,
-					struct MenuEntProc *ent);
-static fu8 CombatArtMenu_Entry_SwitchOut(struct MenuProc *menu,
-					 struct MenuEntProc *ent);
+static fu8 CombatArtWeaponMenu_Entry_Available(const struct MenuEntInfo *info, int id);
+static u32 CombatArtWeaponMenu_Entry_Display(struct MenuProc *menu,
+					     struct MenuEntProc *ent);
+static fu8 CombatArtWeaponMenu_Entry_Select(struct MenuProc *menu,
+					    struct MenuEntProc *ent);
+static fu8 CombatArtWeaponMenu_Entry_SwitchIn(struct MenuProc *menu,
+					      struct MenuEntProc *ent);
+static fu8 CombatArtWeaponMenu_Entry_SwitchOut(struct MenuProc *menu,
+					       struct MenuEntProc *ent);
 
-/* Eight identical rows; the entry id indexes the cached art list. */
-static const struct MenuEntInfo sCombatArtMenuEntries[] = {
-	{ .label = "", .available = CombatArtMenu_Entry_Available, .display = CombatArtMenu_Entry_Display, .on_select = CombatArtMenu_Entry_Select, .on_switch_in = CombatArtMenu_Entry_SwitchIn, .on_switch_out = CombatArtMenu_Entry_SwitchOut },
-	{ .label = "", .available = CombatArtMenu_Entry_Available, .display = CombatArtMenu_Entry_Display, .on_select = CombatArtMenu_Entry_Select, .on_switch_in = CombatArtMenu_Entry_SwitchIn, .on_switch_out = CombatArtMenu_Entry_SwitchOut },
-	{ .label = "", .available = CombatArtMenu_Entry_Available, .display = CombatArtMenu_Entry_Display, .on_select = CombatArtMenu_Entry_Select, .on_switch_in = CombatArtMenu_Entry_SwitchIn, .on_switch_out = CombatArtMenu_Entry_SwitchOut },
-	{ .label = "", .available = CombatArtMenu_Entry_Available, .display = CombatArtMenu_Entry_Display, .on_select = CombatArtMenu_Entry_Select, .on_switch_in = CombatArtMenu_Entry_SwitchIn, .on_switch_out = CombatArtMenu_Entry_SwitchOut },
-	{ .label = "", .available = CombatArtMenu_Entry_Available, .display = CombatArtMenu_Entry_Display, .on_select = CombatArtMenu_Entry_Select, .on_switch_in = CombatArtMenu_Entry_SwitchIn, .on_switch_out = CombatArtMenu_Entry_SwitchOut },
-	{ .label = "", .available = CombatArtMenu_Entry_Available, .display = CombatArtMenu_Entry_Display, .on_select = CombatArtMenu_Entry_Select, .on_switch_in = CombatArtMenu_Entry_SwitchIn, .on_switch_out = CombatArtMenu_Entry_SwitchOut },
-	{ .label = "", .available = CombatArtMenu_Entry_Available, .display = CombatArtMenu_Entry_Display, .on_select = CombatArtMenu_Entry_Select, .on_switch_in = CombatArtMenu_Entry_SwitchIn, .on_switch_out = CombatArtMenu_Entry_SwitchOut },
-	{ .label = "", .available = CombatArtMenu_Entry_Available, .display = CombatArtMenu_Entry_Display, .on_select = CombatArtMenu_Entry_Select, .on_switch_in = CombatArtMenu_Entry_SwitchIn, .on_switch_out = CombatArtMenu_Entry_SwitchOut },
+/* Eight identical rows; the entry id indexes the inventory slot. */
+static const struct MenuEntInfo sCombatArtWeaponMenuEntries[] = {
+	{ .label = "", .available = CombatArtWeaponMenu_Entry_Available, .display = CombatArtWeaponMenu_Entry_Display, .on_select = CombatArtWeaponMenu_Entry_Select, .on_switch_in = CombatArtWeaponMenu_Entry_SwitchIn, .on_switch_out = CombatArtWeaponMenu_Entry_SwitchOut },
+	{ .label = "", .available = CombatArtWeaponMenu_Entry_Available, .display = CombatArtWeaponMenu_Entry_Display, .on_select = CombatArtWeaponMenu_Entry_Select, .on_switch_in = CombatArtWeaponMenu_Entry_SwitchIn, .on_switch_out = CombatArtWeaponMenu_Entry_SwitchOut },
+	{ .label = "", .available = CombatArtWeaponMenu_Entry_Available, .display = CombatArtWeaponMenu_Entry_Display, .on_select = CombatArtWeaponMenu_Entry_Select, .on_switch_in = CombatArtWeaponMenu_Entry_SwitchIn, .on_switch_out = CombatArtWeaponMenu_Entry_SwitchOut },
+	{ .label = "", .available = CombatArtWeaponMenu_Entry_Available, .display = CombatArtWeaponMenu_Entry_Display, .on_select = CombatArtWeaponMenu_Entry_Select, .on_switch_in = CombatArtWeaponMenu_Entry_SwitchIn, .on_switch_out = CombatArtWeaponMenu_Entry_SwitchOut },
+	{ .label = "", .available = CombatArtWeaponMenu_Entry_Available, .display = CombatArtWeaponMenu_Entry_Display, .on_select = CombatArtWeaponMenu_Entry_Select, .on_switch_in = CombatArtWeaponMenu_Entry_SwitchIn, .on_switch_out = CombatArtWeaponMenu_Entry_SwitchOut },
+	{ .label = "", .available = CombatArtWeaponMenu_Entry_Available, .display = CombatArtWeaponMenu_Entry_Display, .on_select = CombatArtWeaponMenu_Entry_Select, .on_switch_in = CombatArtWeaponMenu_Entry_SwitchIn, .on_switch_out = CombatArtWeaponMenu_Entry_SwitchOut },
+	{ .label = "", .available = CombatArtWeaponMenu_Entry_Available, .display = CombatArtWeaponMenu_Entry_Display, .on_select = CombatArtWeaponMenu_Entry_Select, .on_switch_in = CombatArtWeaponMenu_Entry_SwitchIn, .on_switch_out = CombatArtWeaponMenu_Entry_SwitchOut },
+	{ .label = "", .available = CombatArtWeaponMenu_Entry_Available, .display = CombatArtWeaponMenu_Entry_Display, .on_select = CombatArtWeaponMenu_Entry_Select, .on_switch_in = CombatArtWeaponMenu_Entry_SwitchIn, .on_switch_out = CombatArtWeaponMenu_Entry_SwitchOut },
 
 	{ 0 }, /* end */
 };
 
-static fu8 CombatArtMenu_HelpBox(struct MenuProc *menu, struct MenuEntProc *ent)
-{
-	struct CombatArtList *list = GetCombatArtList(gActiveUnit);
-
-	if (ent->id >= list->amt)
-		return 0;
-
-	StartHelpBox(ent->x * 8, ent->y * 8,
-		     GetCombatArtDescId(list->ent[ent->id].cid));
-
-	return 0;
-}
-
-static const struct MenuInfo sCombatArtMenuInfo = {
+static const struct MenuInfo sCombatArtWeaponMenuInfo = {
 	.rect = { 1, 1, 14, 0 },
-	.entries = sCombatArtMenuEntries,
+	.entries = sCombatArtWeaponMenuEntries,
 	.on_b_press = MenuActionReturnToUnitActionMenu,
 	.on_r_press = MenuActionHelpBox,
-	.on_help_box = CombatArtMenu_HelpBox,
+	.on_help_box = MenuHelpBoxActiveUnitInventory,
 };
 
 fu8 UnitActionMenu_CombatArt_Available(const struct MenuEntInfo *info, int id)
@@ -117,7 +108,7 @@ fu8 UnitActionMenu_CombatArt_Select(struct MenuProc *menu, struct MenuEntProc *e
 	ClearIcons();
 	ApplyIconPalettes(BGPAL_ICONS);
 
-	proc = StartMenu(&sCombatArtMenuInfo);
+	proc = StartMenu(&sCombatArtWeaponMenuInfo);
 
 	StartFace(0, GetUnitFid(gActiveUnit), 176, 12, FACE_DISP_KIND(FACE_96x80));
 	StartEquipInfoWindow(proc, gActiveUnit, 15, 11);
@@ -155,174 +146,144 @@ fu8 UnitActionMenu_CombatArt_SwitchOut(struct MenuProc *menu, struct MenuEntProc
 	return 0;
 }
 
-static fu8 CombatArtMenu_Entry_Available(const struct MenuEntInfo *info, int id)
+static fu8 CombatArtWeaponMenu_Entry_Available(const struct MenuEntInfo *info, int id)
 {
-	struct CombatArtList *list = GetCombatArtList(gActiveUnit);
-	struct CombatArtListEnt *it;
+	struct Unit *unit = gActiveUnit;
+	struct CombatArtList *list;
 	int item;
+	int i;
 
-	if (id >= list->amt)
+	if (id >= ITEMSLOT_INV_COUNT)
 		return MENU_ENTRY_HIDDEN;
 
-	it = &list->ent[id];
-	item = gActiveUnit->items[it->slot];
+	item = unit->items[id];
 
 	if (!(GetItemAttributes(item) & ITEM_ATTR_WEAPON))
 		return MENU_ENTRY_HIDDEN;
 
-	if (!CanUnitUseWeapon(gActiveUnit, item))
+	if (!CanUnitUseWeapon(unit, item))
 		return MENU_ENTRY_HIDDEN;
 
-	if (GetItemUses(item) < GetCombatArtInfo(it->cid)->cost)
+	if (!CanUnitPayWeaponHpCost(unit, item))
 		return MENU_ENTRY_HIDDEN;
 
-	ListCombatArtTargets(gActiveUnit, item, it->cid);
+	list = GetCombatArtListForItem(unit, item);
 
-	if (CountTargets() == 0)
-		return MENU_ENTRY_HIDDEN;
+	/* The filter is the art reach, not the weapon reach: that is the point. */
+	for (i = 0; i < list->amt; i++) {
+		ListCombatArtTargets(unit, item, list->ent[i].cid);
 
-	return MENU_ENTRY_ENABLED;
+		if (CountTargets() != 0)
+			return MENU_ENTRY_ENABLED;
+	}
+
+	return MENU_ENTRY_HIDDEN;
 }
 
-static u32 CombatArtMenu_Entry_Display(struct MenuProc *menu,
-				       struct MenuEntProc *ent)
+static u32 CombatArtWeaponMenu_Entry_Display(struct MenuProc *menu,
+					     struct MenuEntProc *ent)
 {
-	struct CombatArtList *list = GetCombatArtList(gActiveUnit);
-	struct CombatArtListEnt *it;
-	int color = TEXT_COLOR_SYSTEM_WHITE;
+	int item = gActiveUnit->items[ent->id];
 
-	if (ent->id >= list->amt)
-		return 0;
-
-	it = &list->ent[ent->id];
-
-	if (ent->availability == MENU_ENTRY_DISABLED)
-		color = TEXT_COLOR_SYSTEM_GRAY;
-
-	Text_SetParams(&ent->text, 0, color);
-	Text_DrawString(&ent->text, GetCombatArtNameStr(it->cid));
-	PutText(&ent->text, gBg0Tm + TM_OFFSET(ent->x, ent->y) + 2);
-
-	PutIcon(gBg0Tm + TM_OFFSET(ent->x, ent->y),
-		COMBART_ICON(it->cid),
-		TILEREF(0, GetCombatArtIconPalette(it->cid)));
-
-	PutNumberOrBlank(gBg0Tm + TM_OFFSET(ent->x, ent->y) + 11,
-			 color, GetCombatArtInfo(it->cid)->cost);
+	DrawItemMenuLine(&ent->text, item,
+			 CanUnitUseWeapon(gActiveUnit, item),
+			 gBg0Tm + TM_OFFSET(ent->x, ent->y));
 
 	return 0;
 }
 
-static fu8 CombatArtMenu_Entry_Select(struct MenuProc *menu,
-				      struct MenuEntProc *ent)
+static fu8 CombatArtWeaponMenu_Entry_Select(struct MenuProc *menu,
+					    struct MenuEntProc *ent)
 {
-	struct CombatArtList *list = GetCombatArtList(gActiveUnit);
-	struct CombatArtListEnt *it;
+	struct CombatArtList *list;
+	struct SelectTarget *first;
+	int slot = ent->id;
+	int item;
+	int dist;
+	int i;
+	u8 cid = CID_NONE;
 
-	if (ent->id >= list->amt)
+	if (slot >= ITEMSLOT_INV_COUNT)
 		return MENU_ACTION_SE_6B;
 
-	it = &list->ent[ent->id];
-
-	if (ent->availability == MENU_ENTRY_DISABLED)
-		return MENU_ACTION_SE_6B;
-
-	UnitEquipItemSlot(gActiveUnit, it->slot);
-
+	UnitEquipItemSlot(gActiveUnit, slot);
 	gAction.item_slot = ITEMSLOT_INV0;
-	gAction.combat_art = it->cid;
+
+	item = gActiveUnit->items[ITEMSLOT_INV0];
+	gAction.combat_art = CID_NONE;
 
 	ClearUi();
 
 	/*
-	 * Build the target list with the art's extra reach.  The plain
-	 * ListAttackTargetsForWeapon() only knows the vanilla weapon range.
+	 * The art entry's target list is the weapon's own reach plus every art it
+	 * grants, so it also starts on targets the plain attack flow cannot reach.
 	 */
-	ListCombatArtTargets(gActiveUnit, gActiveUnit->items[ITEMSLOT_INV0], it->cid);
+	ListWeaponAndArtTargets(gActiveUnit, item);
+
+	/*
+	 * Start on the first art that reaches the target under the cursor; the
+	 * player can still cycle with SELECT from there.
+	 */
+	first = GetLinkedTargets();
+
+	if (first != NULL) {
+		dist = RECT_DISTANCE(gActiveUnit->x, gActiveUnit->y,
+				     first->x, first->y);
+
+		if (dist < 32) {
+			list = GetCombatArtListForItem(gActiveUnit, item);
+
+			for (i = 0; i < list->amt; i++) {
+				if (GetCombatArtReach(gActiveUnit, item,
+						      list->ent[i].cid) &
+				    ((u32)1 << dist)) {
+					cid = list->ent[i].cid;
+					break;
+				}
+			}
+		}
+	}
+
+	gAction.combat_art = cid;
+
 	StartMapSelect(&MapSelectInfo_Attack);
 
 	return MENU_ACTION_NOCURSOR | MENU_ACTION_END | MENU_ACTION_SE_6A | MENU_ACTION_ENDFACE;
 }
 
-static fu8 CombatArtMenu_Entry_SwitchIn(struct MenuProc *menu,
-					struct MenuEntProc *ent)
+static fu8 CombatArtWeaponMenu_Entry_SwitchIn(struct MenuProc *menu,
+					      struct MenuEntProc *ent)
 {
-	struct CombatArtList *list = GetCombatArtList(gActiveUnit);
-	struct CombatArtListEnt *it;
-	int slot;
+	struct CombatArtList *list;
+	u32 reach;
+	int slot = ent->id;
+	int item = gActiveUnit->items[slot];
+	int i;
 
-	if (ent->id >= list->amt)
-		return 0;
-
-	it = &list->ent[ent->id];
-	slot = it->slot;
-
-	/* The panel follows the art under the cursor, not just the weapon. */
-	UpdateEquipInfoWindowForArt(slot, it->cid);
+	UpdateEquipInfoWindow(slot);
 
 	MapFill(gMapMovement, -1);
 	MapFill(gMapRange, 0);
 
-	BuildUnitStandingRangeForReach(gActiveUnit,
-				       GetCombatArtReach(gActiveUnit,
-							 gActiveUnit->items[slot],
-							 it->cid));
+	/* Hover reach: the weapon's own range plus every art it grants. */
+	reach = (u32)GetUnitWeaponReach(gActiveUnit, slot);
+
+	list = GetCombatArtListForItem(gActiveUnit, item);
+
+	for (i = 0; i < list->amt; i++)
+		reach |= GetCombatArtReach(gActiveUnit, item, list->ent[i].cid);
+
+	BuildUnitStandingRangeForReach(gActiveUnit, reach);
 	StartLimitView(LIMITVIEW_RMAP_RED);
 
 	return 0;
 }
 
-static fu8 CombatArtMenu_Entry_SwitchOut(struct MenuProc *menu,
-					 struct MenuEntProc *ent)
+static fu8 CombatArtWeaponMenu_Entry_SwitchOut(struct MenuProc *menu,
+					       struct MenuEntProc *ent)
 {
 	if (!(menu->flags & MENU_FLAG_ENDING))
 		EndLimitView();
 
 	return 0;
-}
-
-static void combat_art_menu_camera_watch(ProcPtr proc)
-{
-	CameraMoveWatchPosition(NULL, gActiveUnit->x, gActiveUnit->y);
-}
-
-static void reopen_combat_art_menu(ProcPtr proc)
-{
-	struct MenuProc *menu;
-
-	ResetTextFont();
-	TmFill(gBg2Tm, 0);
-	EnableBgSync(BG2_SYNC_BIT);
-
-	ClearIcons();
-	ApplyIconPalettes(BGPAL_ICONS);
-
-	menu = StartMenu(&sCombatArtMenuInfo);
-
-	StartFace(0, GetUnitFid(gActiveUnit), 176, 12, FACE_DISP_KIND(FACE_96x80));
-	StartEquipInfoWindow(menu, gActiveUnit, 15, 11);
-}
-
-static const struct ProcScr sProcScr_ReturnToCombatArtMenu[] = {
-	PROC_CALL(LockGame),
-	PROC_CALL(combat_art_menu_camera_watch),
-	PROC_WHILE_EXISTS(ProcScr_BattlePreview),
-	PROC_WHILE_EXISTS(ProcScr_CamMove),
-	PROC_CALL(reopen_combat_art_menu),
-	PROC_CALL(UnlockGame),
-	PROC_END,
-};
-
-bool CombatArtMenu_ReopenOnCancel(void)
-{
-	if (!COMBART_VALID(gAction.combat_art))
-		return false;
-
-	/* Drop the pending art; the reopened list will pick it again. */
-	gAction.combat_art = CID_NONE;
-	gAction.item_slot = ITEMSLOT_INV0;
-
-	SpawnProc(sProcScr_ReturnToCombatArtMenu, PROC_TREE_3);
-
-	return true;
 }
