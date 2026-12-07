@@ -58,7 +58,6 @@ endif
 
 PYTHON := python3
 TOOLCHAIN ?= $(DEVKITARM)
-AGBCC_HOME ?= tools/agbcc
 
 ifneq (,$(TOOLCHAIN))
   export PATH := $(TOOLCHAIN)/bin:$(PATH)
@@ -101,7 +100,7 @@ S_SRCS   := $(call find-src,$(HACK_DIRS),*.S)
 ASM_SRCS := $(call find-src,$(HACK_DIRS),*.s)
 
 SRC_DIRS := $(HACK_DIRS)
-LIB_DIRS := $(DEVKITPRO)/libgba $(AGBCC_HOME)
+LIB_DIRS := $(DEVKITPRO)/libgba
 
 # =========
 # = Texts =
@@ -446,16 +445,11 @@ CC_LDFLAGS = -T $(LDS) -Wl,-Map $(MAP) $(LIBS)
 	@echo "[SYM]	$@"
 	@python3 tools/scripts/elf2sym.py $< | python3 tools/scripts/sym_modify.py > $@
 
-LIB_DIRS   := $(DEVKITPRO)/libgba
-LIB_PATHES := $(foreach dir,$(LIB_DIRS),-L$(dir)/lib)
-
 LIB_FLAGS := -lmm -lgba
-LIB_FLAGS += -lc -lgcc
 
 $(ELF): $(ALL_OBJS) lds/*.lds
 	@echo "[LD ]	$@"
-	@$(LD) $(LD_LDFLAGS) $(ALL_OBJS) $(LIB_PATHES) $(LIB_FLAGS) -o $@
-#	@$(CC) $(CC_LDFLAGS) $(ALL_OBJS) -lmm -lgba -lc -lgcc -o $@
+	@$(LD) $(LD_LDFLAGS) $(ALL_OBJS) $(LIB_FLAGS) -o $@
 
 CLEAN_FILES1 += $(ROM) $(ELF) $(MAP) $(SYM)
 

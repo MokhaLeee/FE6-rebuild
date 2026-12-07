@@ -23,7 +23,7 @@
 struct DeathDropAnimProc {
 	/* 00 */ PROC_HEADER;
 	/* 2C */ struct Unit * unit;
-	/* 30 */ i32 x_drop, y_drop;
+	/* 30 */ int x_drop, y_drop;
 	/* 38 */ i16 x_from, y_from;
 	/* 3C */ i16 x_to, y_to;
 	/* 40 */ i16 y_offset;

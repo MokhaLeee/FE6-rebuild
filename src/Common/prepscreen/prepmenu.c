@@ -1397,7 +1397,7 @@ asm("\
 	adds r4, #0x10\n\
 	ldrh r0, [r5]\n\
 	movs r1, #0xc\n\
-	bl __udivsi3\n\
+	bl k_udiv\n\
 	subs r4, r4, r0\n\
 	strh r4, [r5]			@ scroll_timer = proc->scroll_timer += 0x10 - (proc->scroll_timer / 0xC);\n\
 	lsls r4, r4, #0x10\n\
@@ -1548,7 +1548,7 @@ asm("\
 	adds r4, #0x10\n\
 	ldrh r0, [r5]\n\
 	movs r1, #0xc\n\
-	bl __udivsi3\n\
+	bl k_udiv\n\
 	subs r4, r4, r0\n\
 	strh r4, [r5]\n\
 	lsls r4, r4, #0x10\n\

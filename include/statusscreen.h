@@ -13,8 +13,8 @@ struct StatusScreenSt
     /* 00 */ i32 page;
     /* 04 */ bool8 in_transition;
     /* 05 */ bool8 put_playthrough_number;
-    /* 08 */ i32 extra_map_info_width;
-    /* 0C */ i32 extra_map_info_height;
+    /* 08 */ int extra_map_info_width;
+    /* 0C */ int extra_map_info_height;
     /* 10 */ struct Text text[14];
 };
 
