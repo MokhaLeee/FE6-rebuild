@@ -11,25 +11,23 @@ struct BattleUnit;
 
 /*
  * Combat arts, after the fe8u cskillsys kernel but reworked for this repo.
+ * The design (cost model, acquisition, balance) is docs/game-design/combat-art.md.
  *
  * An art is a data row: stat corrections, weapon cost, range, effectiveness
  * and debuff all live in struct CombatArtInfo, so adding an ordinary art is a
  * data edit.  The few arts that need code hang a struct CombatArtEffect off
  * the row instead of growing another switch in the battle core.
  *
- * Phase 1 scope (see docs/combat-art-port.md):
+ * What is in place:
  *   - acquisition from rank tables and the weapon table
  *   - battle integration: stat corrections, effectiveness, magic attack,
  *     follow-up rule, per-hit weapon cost, debuff, per-hit hook
- *   - one two-step command (art list, then the normal target selection)
- * Phase 2 (target selection):
- *   - left/right cycle the pending art in the attack map select, exactly like
- *     the fe8u cskillsys kernel: only arts whose reach still covers the
- *     current target are accepted, so the cursor never jumps; up/down keep
- *     moving between targets
- *   - R shows the art panel (its description carries the numbers)
- * The art name inside the battle preview panel and the manim/banim
- * presentation are still later phases.
+ *   - the art command: pick a weapon, then the normal target selection
+ *   - SELECT cycles the pending art in that target selection (the ring ends
+ *     with "no art"), only stops whose reach still covers the cursor are
+ *     accepted, and R shows the art panel
+ * Not done yet: the art name and price inside the battle preview panel, and
+ * the manim/banim presentation.
  */
 
 #define COMBART_VALID(cid) (((cid) > CID_NONE) && ((cid) < 0xFF))

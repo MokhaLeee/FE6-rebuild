@@ -349,7 +349,7 @@ static void combatart_test_mp(struct CombatArtTestResult *res)
 	combatart_test_unit(wolt, FACTION_BLUE + 1, PID_WOLT, JID_ARCHER);
 	wolt->items[0] = MAKE_ITEM(IID_IRONBOW, 46);
 
-	/* Prices come from the data table; see docs/game-design/combat-art-mp.md. */
+	/* Prices come from the data table; see docs/game-design/combat-art.md. */
 	CHECK(res, 40, GetCombatArtMpCost(wolt, CID_CurvedShot) == 5);
 	CHECK(res, 41, GetCombatArtMpCost(wolt, CID_Gamble) == 3);
 	CHECK(res, 42, GetCombatArtMpCost(wolt, CID_NONE) == 0);

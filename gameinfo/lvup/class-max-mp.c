@@ -15,7 +15,7 @@
  * job without touching the cost list; the top entry is 30.
  *
  * 2026-12: combat arts became the second MP consumer, and they are priced in
- * the same 3..7 band as a gaiden tome (docs/game-design/combat-art-mp.md).
+ * the same 3..7 band as a gaiden tome (docs/game-design/combat-art.md).
  * Physical jobs used to top out at 8..12, which is one or two arts per map, so
  * the whole physical half of the table was lifted by 4..6: a base job now
  * holds 12..20 and a promoted one 22..30, i.e. two to four arts from a full

@@ -16,7 +16,7 @@
  * Arts listed with wtype = COMBART_WTYPE_ANY are usable with any weapon kind,
  * and the acquisition table that grants them decides which weapon they ride.
  *
- * The price is mp_cost: paid once per attack (see docs/game-design/combat-art-mp.md).
+ * The price is mp_cost: paid once per attack (see docs/game-design/combat-art.md).
  * cost is the secondary price and stays at 1, i.e. the same wear as a plain
  * attack; a row only raises it when the art is meant to grind the weapon too.
  */

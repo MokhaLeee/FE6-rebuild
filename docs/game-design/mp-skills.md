@@ -32,7 +32,7 @@
 |---|---|---|
 | 池上限 | 职业 12~30（物理 2026-12 整体上调），角色修正，`UNIT_MP_MAX` 99 只作安全钳 | 已有 |
 | 每击消耗 | 2~5 MP，按 iid 查 `gGaidenWeaponCostList` | 已有 |
-| 战技消耗 | 每次攻击 3~7 MP（`CombatArtInfo::mp_cost`），一次性 | 已有（`docs/game-design/combat-art-mp.md`） |
+| 战技消耗 | 每次攻击 3~7 MP（`CombatArtInfo::mp_cost`），一次性 | 已有（`docs/game-design/combat-art.md`） |
 | 每回合回复 | 职业表 2~3 + 光环，每阵营 phase 开始时回自己阵营 | 已有 |
 | 每章 | 新建/跨章单位置满；SAV 不存 MP，SUS 存 | 已有 |
 | 减费 | 自身 + 阶梯光环，`GetUnitMpCostReduction()` 是唯一入口（两个消费者共用） | §2.3 已实现 |
@@ -288,7 +288,7 @@
 | 减费总量上限 | 3 | `MP_COST_REDUCTION_MAX` |
 | 减费下限 | 1 | `max(1, base - reduction)` |
 | 每回合回复封顶 | 上限的 50% | 需要新增，当前只 clamp 到上限 |
-| 战技 MP | 3~7 / 次攻击（一次性） | `docs/game-design/combat-art-mp.md` |
+| 战技 MP | 3~7 / 次攻击（一次性） | `docs/game-design/combat-art.md` |
 | 低血阈值 | HP ≤ 50% | 与现有 FE 习惯一致 |
 | 血祭 | 3 HP → 2 MP，每回合一次 | 不能致死 |
 | 汲魂 | 伤害 25%，每次最多 5 | 单次上限防爆发 |
@@ -353,7 +353,7 @@
 - **战技是第二个 MP 消费者**：每次攻击一次性扣 3~7 MP，不按 hit 计；
   耐久仍按 per hit 扣，但数据全部回到 1。物理职业的池和回复因此整体上调
   （基础 12~20、转职 22~30；回复 2~3），施法职业不动。
-  见 `docs/game-design/combat-art-mp.md`。
+  见 `docs/game-design/combat-art.md`。
 
 **待决**
 

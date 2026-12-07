@@ -10,7 +10,7 @@
 > 相关文档：`docs/banim-palettes.md`（banim 侧同样格式的文档）、
 > `src/Common/map-task/README.md`（HP 条/状态图标的 chr 与调色板）、
 > `docs/map-rendering.md`（BG 侧的地图渲染管线）、
-> `docs/combat-art-port.md`（战技名块，本仓库新加的 OBJ 槽）。
+> `docs/game-design/combat-art.md`（战技名块，本仓库新加的 OBJ 槽）。
 
 ---
 
@@ -188,7 +188,7 @@ struct FaceVramEnt CONST_DATA DefaultFaceConfig[FACE_SLOT_COUNT] =
 **为什么战技名块可以安全用 9 / 6**：它只在目标选择里显示，那时没有脸、没有
 unit list、没有交易菜单、没有 manim；8 则还被地图 UI 的数字读，所以没选 8。
 7 虽然空着，但章开场淡出会碰它；名块最终用 9（`OBPAL_FACE_DEFAULT3`，SELECT
-键帽）和 6（`OBPAL_FACE_DEFAULT0`，A 提示），和 `docs/combat-art-port.md` 的
+键帽）和 6（`OBPAL_FACE_DEFAULT0`，A 提示），和 `docs/game-design/combat-art.md` 的
 记录一致。名块自己还会在第一次 `Show()` 前备份这两个槽、`Hide()` 时还原
 （`box_save_pals()` / `box_restore_pals()`），所以连显示之后的残留污染也没有。
 
@@ -239,7 +239,7 @@ if ((gBmSt.flags & BM_FLAG_LINKARENA) != 0)
 | 移动路线 | `movepath.c` | 3 | 进移动确认时写 |
 | 战斗预测 | `battlepreview.c` | 2 | 倍率箭头；每帧画，槽被占就会变色 |
 | 帮助框 | `helpbox*.c` | 5（框 + 文字）、0（小尾巴） | 地图菜单、单位行动、R 描述都用它 |
-| 战技名块 | `combat-art-box.c` | 9（SELECT 键帽）、6（A 提示） | 名字块本身是 BG；见 `docs/combat-art-port.md` |
+| 战技名块 | `combat-art-box.c` | 9（SELECT 键帽）、6（A 提示） | 名字块本身是 BG；见 `docs/game-design/combat-art.md` |
 | 字幕帮助 | `subtitlehelp.c` | 4 | 事件字幕/帮助文字 |
 | 地图菜单（Select） | `mapmenu.c` | 0（手指）、5（帮助框） | 菜单框本身是 BG |
 | unit list | `unitlistscreen.c` | 1..3（旋转箭头）、5（名字框）、9（标题/光标/排序箭头） | 全屏 BG + 少量 OBJ |
@@ -302,7 +302,7 @@ if ((gBmSt.flags & BM_FLAG_LINKARENA) != 0)
 | 帮助框 | `src/Common/ui/helpbox_display.c` 的 `LoadHelpBoxGfx()` |
 | 脸 | `src/Common/talk/face.c` 的 `DefaultFaceConfig` / `StartFace()` |
 | 单位 sprite 调色板 | `src/Common/unit/unitsprite.c` 的 `ApplyUnitSpritePalettes()` |
-| 战技名块（9 / 6） | `src/Core/CombatArt/combat-art-box.c`、`docs/combat-art-port.md` |
+| 战技名块（9 / 6） | `src/Core/CombatArt/combat-art-box.c`、`docs/game-design/combat-art.md` |
 | 地图 UI 数字（8） | `src/Common/mapwork/mapui.c` 的 `DoStartMapUi()`（拷贝调色板）与 `UnitMapUiUpdate()`（画数字） |
 | 交易名字框（8） | `src/Common/menu/trademenu.c` |
 | unit list（1..3、5、9） | `src/Common/unit/unitlistscreen.c`、`include/unitlistscreen.h` |
