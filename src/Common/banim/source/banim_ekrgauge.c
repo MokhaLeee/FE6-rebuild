@@ -105,6 +105,26 @@ enum {
 #define EKRGAUGE_MP_FILL_VRAM 0x3500
 
 /*
+ * The readout label / arrow pieces are four separate sheets now (the old
+ * combined Img_EkrGaugeChar1/2 are gone).  Each is loaded at a fixed slot:
+ *
+ *   0x3800  HIT label    2 tiles
+ *   0x3840  DMG label    2 tiles
+ *   0x3880  CRT label    2 tiles
+ *   0x3C00  WTA arrow    8 tiles: 4 for the left side, 4 for the right
+ *
+ * The labels keep the old 0x3800 block; the arrow lives in the slot the
+ * removed second sheet used to occupy.
+ */
+enum {
+	EKRGAUGE_CHAR_HIT_VRAM = 0x3800,
+	EKRGAUGE_CHAR_DMG_VRAM = 0x3840,
+	EKRGAUGE_CHAR_CRT_VRAM = 0x3880,
+	EKRGAUGE_CHAR_ARROW_VRAM = 0x3C00,
+};
+
+
+/*
  * The MP bar has no palette of its own: it paints with the HP bar fill bank
  * (OBPAL_EFX_HPBAR_FILL_L/R).  The BLUE / EMPTY / END tiles of
  * Img_EkrGaugeHpBar only paint indices 1 / 3 / 4 / 6 / 11 / 12, and that bank
@@ -315,8 +335,12 @@ void NewEkrGauge(void)
     gEkrGaugeMpBak[0] = -1;
     gEkrGaugeMpBak[1] = -1;
 
-    LZ77UnCompVram(Img_EkrGaugeChar1, OBJ_VRAM0 + VRAMOFF_OBJ_EKRGAUGE_SUBFIX);
-    LZ77UnCompVram(Img_EkrGaugeChar2, OBJ_VRAM0 + VRAMOFF_OBJ_EKRGAUGE_ARROW);
+    /* Four separate sheets: the row labels and the arrow are independent
+     * assets now, so the old combined 0x3800/0x3C00 pair is gone. */
+    LZ77UnCompVram(Img_EkrGaugeChar_HIT, OBJ_VRAM0 + EKRGAUGE_CHAR_HIT_VRAM);
+    LZ77UnCompVram(Img_EkrGaugeChar_DMG, OBJ_VRAM0 + EKRGAUGE_CHAR_DMG_VRAM);
+    LZ77UnCompVram(Img_EkrGaugeChar_CRT, OBJ_VRAM0 + EKRGAUGE_CHAR_CRT_VRAM);
+    LZ77UnCompVram(Img_EkrGaugeChar_ARROW, OBJ_VRAM0 + EKRGAUGE_CHAR_ARROW_VRAM);
 
     /* Both sides read this one bank: the per-faction tints are gone. */
     CpuFastCopy(Pal_EkrGaugeChar, gPal + OBPAL_OFFSET(OBPAL_EFX_GAUGE_NUM), 0x10 * sizeof(u16));
@@ -476,13 +500,16 @@ enum {
 
 #define EKRGAUGE_FRAME_OAM2_L (OAM2_CHR(0x1D0) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM))
 #define EKRGAUGE_FRAME_OAM2_R (OAM2_CHR(0x1F0) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM))
-#define EKRGAUGE_ICON_OAM2_L (OAM2_CHR(0x1C0) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM))
-#define EKRGAUGE_ICON_OAM2_R (OAM2_CHR(0x1C0) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM))
+
+#define EKRGAUGE_LABEL_OAM2_HIT (OAM2_CHR(EKRGAUGE_CHAR_HIT_VRAM / 0x20) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM))
+#define EKRGAUGE_LABEL_OAM2_DMG (OAM2_CHR(EKRGAUGE_CHAR_DMG_VRAM / 0x20) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM))
+#define EKRGAUGE_LABEL_OAM2_CRT (OAM2_CHR(EKRGAUGE_CHAR_CRT_VRAM / 0x20) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM))
 
 /* The WTA arrow shares OBPAL_EFX_GAUGE_NUM with the gauge readout: it draws
- * from the same Char1 blob (tiles 10..13) and paints with indices 12 / 14 / 15
- * of that bank, so no separate OBJ palette slot is needed. */
-#define EKRGAUGE_WTA_OAM2 (OAM2_CHR(0x1CA) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM))
+ * from the arrow sheet (4 tiles per side) and paints with indices 12 / 14 /
+ * 15 of that bank, so no separate OBJ palette slot is needed. */
+#define EKRGAUGE_WTA_OAM2_L (OAM2_CHR(EKRGAUGE_CHAR_ARROW_VRAM / 0x20) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM))
+#define EKRGAUGE_WTA_OAM2_R (OAM2_CHR((EKRGAUGE_CHAR_ARROW_VRAM + 0x80) / 0x20) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM))
 #define EKRGAUGE_ITEM_OAM2_L (OAM2_CHR(0x1DC) | OAM2_PAL(OBPAL_EFX_ITEM_L))
 #define EKRGAUGE_ITEM_OAM2_R (OAM2_CHR(0x1DE) | OAM2_PAL(OBPAL_EFX_ITEM_R))
 
@@ -578,7 +605,7 @@ static void EkrGauge_PutWtaIcon(struct ProcEkrGauge *proc, struct Anim *sprite,
 
 	if (gBanimWtaBonus[pos] != 0) {
 		EkrGauge_SetWtaIconSprite(sprite, gBanimWtaBonus[pos], frame);
-		sprite->oam2 = EKRGAUGE_WTA_OAM2 | proc->oam2_layer;
+		sprite->oam2 = (pos == POS_L ? EKRGAUGE_WTA_OAM2_L : EKRGAUGE_WTA_OAM2_R) | proc->oam2_layer;
 		sprite->xPosition = icon_x;
 		sprite->yPosition = y;
 		sprite->flags2 = 0;
@@ -593,28 +620,31 @@ static void EkrGauge_PutWtaIcon(struct ProcEkrGauge *proc, struct Anim *sprite,
 	BasPutOam(sprite);
 }
 
-/* Draw the static frame around one HP bar. */
+/*
+ * Draw the readout column of one side: the three HIT / DMG / CRT digit rows
+ * and, one tile row to their left, the matching label.
+ *
+ * The labels used to be part of the Img_EkrGaugeChar1/2 sheets, baked into a
+ * 64x32 decorative box that also carried the horizontal divider lines.  They
+ * are separate 16x8 pieces now (0x1C0 HIT / 0x1C2 DMG / 0x1C4 CRT), so the
+ * box is gone and the sheets shrank from 2 x 14 tiles to 10.
+ */
 static void EkrGauge_PutFrame(struct ProcEkrGauge *proc, struct Anim *sprite,
 			      int x, int y, bool is_left)
 {
-	u16 frame_oam2, icon_oam2;
-	const void *icon_spr;
-	int frame_x, icon_x;
+	static const u16 label_oam2[3] = {
+		EKRGAUGE_LABEL_OAM2_HIT,
+		EKRGAUGE_LABEL_OAM2_DMG,
+		EKRGAUGE_LABEL_OAM2_CRT,
+	};
+	u16 frame_oam2;
+	int frame_x, label_x, i;
 
-	if (is_left) {
-		frame_oam2 = EKRGAUGE_FRAME_OAM2_L;
-		icon_oam2 = EKRGAUGE_ICON_OAM2_L;
-		icon_spr = AnimSprite_EkrGauge_4;
-		frame_x = x + 0x0F;
-		icon_x = x + 0x65;
-	} else {
-		frame_oam2 = EKRGAUGE_FRAME_OAM2_R;
-		icon_oam2 = EKRGAUGE_ICON_OAM2_R;
-		icon_spr = AnimSprite_EkrGauge_5;
-		frame_x = x + 0xD7;
-		icon_x = x + 0x87;
-	}
+	frame_oam2 = is_left ? EKRGAUGE_FRAME_OAM2_L : EKRGAUGE_FRAME_OAM2_R;
+	frame_x = is_left ? x + 0x0F : x + 0xD7;
+	label_x = frame_x - 16;
 
+	/* The three rows start at y + 0x68: the sheet blocks are 8px higher. */
 	sprite->oam01 = 0;
 	sprite->sprData = AnimSprite_EkrGauge_3;
 	sprite->oam2 = frame_oam2 | proc->oam2_layer;
@@ -623,13 +653,15 @@ static void EkrGauge_PutFrame(struct ProcEkrGauge *proc, struct Anim *sprite,
 	sprite->flags2 = 0;
 	BasPutOam(sprite);
 
-	sprite->oam01 = 0;
-	sprite->sprData = icon_spr;
-	sprite->oam2 = icon_oam2 | proc->oam2_layer;
-	sprite->xPosition = icon_x;
-	sprite->yPosition = y + 0x78;
-	sprite->flags2 = 0;
-	BasPutOam(sprite);
+	for (i = 0; i < 3; i++) {
+		sprite->oam01 = 0;
+		sprite->sprData = AnimSprite_EkrGauge_15;
+		sprite->oam2 = label_oam2[i] | proc->oam2_layer;
+		sprite->xPosition = label_x;
+		sprite->yPosition = y + 0x68 + i * 8;
+		sprite->flags2 = 0;
+		BasPutOam(sprite);
+	}
 }
 
 void EkrGauge_Loop(struct ProcEkrGauge *proc)

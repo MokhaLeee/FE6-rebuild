@@ -20,27 +20,12 @@ AnimSprite_EkrGauge_2:  @ 0x5CB5B0
 .align 2,0
 .global AnimSprite_EkrGauge_3
 AnimSprite_EkrGauge_3:  @ 0x5CB5C8
-    ANIM_SPRITE ATTR0_WIDE, ATTR1_SIZE_16, 0x0000, 0, 0
-    ANIM_SPRITE ATTR0_WIDE, ATTR1_SIZE_16, 0x0004, 0, 8
-    ANIM_SPRITE ATTR0_WIDE, ATTR1_SIZE_16, 0x0008, 0, 16
-    ANIM_SPRITE_END
-
-.align 2,0
-.global AnimSprite_EkrGauge_4
-AnimSprite_EkrGauge_4:  @ 0x5CB5F8
-    ANIM_SPRITE ATTR0_WIDE, ATTR1_SIZE_32, 0x0000, -107, -8
-    ANIM_SPRITE ATTR0_SQUARE, ATTR1_SIZE_16, 0x0008, -75, -8
-    ANIM_SPRITE ATTR0_WIDE, ATTR1_SIZE_16, 0x0004, -107, 8
-    ANIM_SPRITE ATTR0_WIDE, ATTR1_SIZE_8, 0x0008, -75, 8
-    ANIM_SPRITE_END
-
-.align 2,0
-.global AnimSprite_EkrGauge_5
-AnimSprite_EkrGauge_5:  @ 0x5CB634
-    ANIM_SPRITE ATTR0_WIDE, ATTR1_SIZE_32, 0x0000, 59, -8
-    ANIM_SPRITE ATTR0_SQUARE, ATTR1_SIZE_16, 0x0008, 91, -8
-    ANIM_SPRITE ATTR0_WIDE, ATTR1_SIZE_16, 0x0004, 59, 8
-    ANIM_SPRITE ATTR0_WIDE, ATTR1_SIZE_8, 0x0008, 91, 8
+    @ Shift the whole three-row readout up by one row (8px).  The chain is
+    @ kept as vanilla: each 32x16 piece paints one 8px row from its upper
+    @ tile row and the next piece covers its redundant lower half.
+    ANIM_SPRITE ATTR0_WIDE, ATTR1_SIZE_16, 0x0000, 0, -8
+    ANIM_SPRITE ATTR0_WIDE, ATTR1_SIZE_16, 0x0004, 0, 0
+    ANIM_SPRITE ATTR0_WIDE, ATTR1_SIZE_16, 0x0008, 0, 8
     ANIM_SPRITE_END
 
 .align 2,0
@@ -96,4 +81,14 @@ AnimSprite_EkrGauge_13:
     ANIM_SPRITE ATTR0_WIDE, ATTR1_SIZE_16, 0x01A8, 0, 0
     ANIM_SPRITE ATTR0_WIDE, ATTR1_SIZE_16, 0x01AC, 32, 0
     ANIM_SPRITE ATTR0_WIDE, ATTR1_SIZE_8,  0x01B0, 64, 0
+    ANIM_SPRITE_END
+
+.align 2,0
+/*
+ * Row label: 16x8, drawn one tile row left of the HIT / DMG / CRT numbers.
+ * The chr base selects which of the three labels (0x1C0 / 0x1C2 / 0x1C4).
+ */
+.global AnimSprite_EkrGauge_15
+AnimSprite_EkrGauge_15:
+    ANIM_SPRITE ATTR0_WIDE, ATTR1_SIZE_8, 0x0000, 0, 0
     ANIM_SPRITE_END

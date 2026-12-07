@@ -1,17 +1,27 @@
 .section .content_data.banim_data
 
 /**
- * characters: hit/crt/avo + number
+ * characters: row labels + WTA arrow + number
  */
 .align 2, 0
-.global Img_EkrGaugeChar1
-Img_EkrGaugeChar1:
-	.incbin "contents/banim-data/ekrgauge/Img_EkrGaugeChar1.4bpp.lz"
+.global Img_EkrGaugeChar_HIT
+Img_EkrGaugeChar_HIT:
+	.incbin "contents/banim-data/ekrgauge/Img_EkrGaugeChar_HIT.4bpp.lz"
 
 .align 2, 0
-.global Img_EkrGaugeChar2
-Img_EkrGaugeChar2:
-	.incbin "contents/banim-data/ekrgauge/Img_EkrGaugeChar2.4bpp.lz"
+.global Img_EkrGaugeChar_DMG
+Img_EkrGaugeChar_DMG:
+	.incbin "contents/banim-data/ekrgauge/Img_EkrGaugeChar_DMG.4bpp.lz"
+
+.align 2, 0
+.global Img_EkrGaugeChar_CRT
+Img_EkrGaugeChar_CRT:
+	.incbin "contents/banim-data/ekrgauge/Img_EkrGaugeChar_CRT.4bpp.lz"
+
+.align 2, 0
+.global Img_EkrGaugeChar_ARROW
+Img_EkrGaugeChar_ARROW:
+	.incbin "contents/banim-data/ekrgauge/Img_EkrGaugeChar_ARROW.4bpp.lz"
 
 .align 2,0
 .global Img_EkrGaugeNum
@@ -26,4 +36,4 @@ Img_EkrGaugeUnusedNum: @ 08113024
 .align 2,0
 .global Pal_EkrGaugeChar
 Pal_EkrGaugeChar: @ 081131A4
-	.incbin "contents/banim-data/ekrgauge/Img_EkrGaugeChar1.gbapal", 0, 0x20
+	.incbin "contents/banim-data/ekrgauge/Img_EkrGaugeChar_HIT.gbapal", 0, 0x20
