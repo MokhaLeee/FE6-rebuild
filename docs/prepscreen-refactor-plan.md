@@ -237,7 +237,9 @@ PROC_LABEL(PL_PREPITEM_SCROLL_OUT),
 - `PrepListScroll(proc, 方向, 目标行)`——纵向滚动（原 case 1/2）
 - `PrepListFlipPage(proc, ±1)`——换 kind 页（原 case 5/6/7/10/11/12）
 - `PrepFoldAnim(proc, 进/出)`——菜单 ↔ 人物选择（原 label 9/10）
-- `PrepConfirmDialog(proc, msg)`——Yes/No（原 case 0x14 / Discard 的 `sub_sel == 1`）
+- `PrepConfirm_Start(parent, dialog, &choice, wait_label)`——Yes/No
+  （原 case 0x14 / Discard 的 `sub_sel == 1`；确认框自己画框读键，调用方在
+  `PROC_WHILE_EXISTS` 之后的 `PROC_CALL_2` 里才应用结果）
 
 ### 3.4 状态机显式化
 
@@ -307,7 +309,7 @@ void PrepHelp_FollowCursor(struct PrepUi *ui);/* 原三处重复的 follow 逻�
 | P0 | 命名与枚举：label、unk 字段、`menu_scrolling_pos`、`func_fe6_*`（**已完成**） | 极低 | +200/-100 | 否 | L1 字节全等 ✅ + L3 + L5 |
 | P1 | 函数级拆分：大 loop 拆成 HandleInput/Render 子函数，仍留在原 proc（**已完成**） | 低 | 移动为主 | 否 | L2 + L3 + L5 ✅ |
 | P2 | 脚本重构：菜单回调返回动作、`entry_screen` 不再当 label（**已完成**） | 低 | ~150 | 否 | L2 + L3 + L5 ✅ |
-| P3 | 物品屏幕：动画拆子 proc，删死代码，提取光标/帮助框组件（**进行中**：动画/死代码/光标/help 已完成，确认框待拆） | 中 | ~600 | 否 | L2（动画窗口外精确）+ S10–S12 + L5 |
+| P3 | 物品屏幕：动画拆子 proc，删死代码，提取光标/帮助框组件（**进行中**：动画/死代码/光标/help/确认框已完成，剩 `help_open` 结构体） | 中 | ~600 | 否 | L2（动画窗口外精确）+ S10–S12 + L5 |
 | P4 | 屏幕拆分：人物选择独立 proc，`screen/prev_screen` 状态机 | 中高 | ~800 | 调度变，观感不变 | L2 + L3 + **L4** + S05–S07 |
 | P5 | 模型与接口：`struct PrepItemList`、args/result、去掉 parent unk 读取 | 中高 | ~500 | 否 | L2 + L3 + L5 |
 | P6 | 渲染层整理：`PrepUnit_DrawSMSAndObjs` / `PrepMenu_DrawGmapSprites` 按「地图/单位/标题/手」拆；`_bug_34` hack 改成正常字段比较 | 中 | ~300 | 否 | L4（像素 diff = 0）+ L2 + L5 |
@@ -973,9 +975,9 @@ sync 调用点（7 处，都是函数入口，不改变控制流）：`PrepMenu_
 
 ### 8.1 一句话状态
 
-P0 / P1 / P2 / P2.1 完成并提交；P3 完成 4/6（动画子 proc、link-arena 死代码、
-光标组件、help follow 组件），剩确认框 proc 和 `help_open` 结构体；
-P4–P7 未开始。全部改动已提交（**未推送**），工作区干净。
+P0 / P1 / P2 / P2.1 完成并提交；P3 完成 5/6（动画子 proc、link-arena 死代码、
+光标组件、help follow 组件、确认框 proc），只剩 `help_open` 结构体；
+P4–P7 未开始。已提交的部分（**未推送**）之外，工作区还有 P3-5 的改动待提交。
 
 ### 8.2 commit 列表（从旧到新）
 
@@ -989,6 +991,9 @@ P4–P7 未开始。全部改动已提交（**未推送**），工作区干净�
 | `d9911833` | `prep: let the menu callbacks return an action`（P2） |
 | `41a26dec` | `prep: share the menu item lookup and item-screen helper code`（P2.1 + P3 部分） |
 | `54603ea6` | `prep: run item list animations in child procs`（P3 动画） |
+| `d04cd5c9` | `docs: record the prep refactor progress and handoff` |
+
+> 之后是 **P3-5 确认框 proc**（工作区改动，未提交）。
 
 ### 8.3 代码现状
 
@@ -996,13 +1001,14 @@ P4–P7 未开始。全部改动已提交（**未推送**），工作区干净�
 |---|---|---|
 | `prepmenu.c` | 1799 | `ProcScr_AtMenu`、主菜单/人物选择输入、初始化与绘制、折叠动画（NAKEDFUNC 未动） |
 | `prepmenuitem.c` | 410 | 菜单项表 + 12 个**返回 `enum prep_menu_action` 的回调** + 可见项查找/helpbox/可点数 |
-| `prep_subitemscreen.c` | 191 | 两个脚本（含 `ITEM_HAND=8`、`WAIT_ANIM=9`、viewall 的 `WAIT=10`）、`HandleAction`、`OnEnd`、启动函数 |
+| `prep_subitemscreen.c` | 199 | 两个脚本（含 `ITEM_HAND=8`、`WAIT_ANIM=9`、`WAIT_CONFIRM=11`、viewall 的 `WAIT=10`）、`HandleAction`、`OnEnd`、启动函数 |
 | `prep_subitemscreen1.c` | 430 | Init（含 entry→label 映射）、交易界面、`SelLoop1` 动作菜单 |
-| `prep_subitemscreen3.c` | 657 | 输送队初始化、`SelLoop2` 的输入/模态状态分发 |
+| `prep_subitemscreen3.c` | 672 | 输送队初始化、`SelLoop2` 的输入/模态状态分发、`PrepItem_FinishConfirm`（确认框结果落地） |
 | `prep_subitemscreen_viewall.c` | 370 | 全物品界面输入 + PICK_UNIT_ITEM 模式 |
 | `prep_subitemscreen_disp.c` | 826 | 列表渲染、图标缓存、物品描述、fx proc、**光标 helper**、`PrepItem_RefreshListHelp` |
-| `prep_scroll.c` | 182 | **新增**：`ProcScr_PrepListScroll` / `ProcScr_PrepListFlip` + 两个 starter |
-| `prep_subscreen_discard.c` | 334 | 舍弃界面（含确认框，仍是 inline `sub_sel == 1`） |
+| `prep_scroll.c` | 182 | `ProcScr_PrepListScroll` / `ProcScr_PrepListFlip` + 两个 starter |
+| `prep_confirm.c` | 98 | **确认框子 proc**：`ProcScr_PrepConfirm` + `PrepConfirm_Start`，画框/读 dpad+A/B，结果写回调用方字段 |
+| `prep_subscreen_discard.c` | 329 | 舍弃界面（`PrepDiscard_FinishConfirm` 落地确认框结果） |
 | `prep_testmenu.c/.h` | 139 / 75 | 测试探针 `gPrepProbe` + `prep_probe_sync_*`（`PREP_PROBE_DISABLED` 可整体关掉） |
 | `tools/emu/prep-regress.sh` | 547 | 场景矩阵（S01–S15）、record/check/show/dump/suite |
 | `tools/emu/prep_regress_cmp.py` | 272 | probes/hashes（带 shift 重同步 + ignore 窗口）/shot（RGB 比较）/decode |
@@ -1055,12 +1061,21 @@ arm-none-eabi-nm fe6re.elf | grep '__aeabi_.*div'   # 必须无输出
    P6 决策是否换回 C 版本。
 8. `PrepMenuProc.link_arena_flag`、`PrepSubItemProc.unk_44/4D/4C/48/30` 等字段
    仍保留（布局/语义待 P3–P5 处理），头文件里已标 `unused` / `TODO`。
+9. **确认框比原来晚 2 帧**：`Proc_Break` 之后还要走一条 `PROC_END`，父 proc 才看到
+   `PROC_WHILE_EXISTS` 放行，所以「按键 → 列表重画」比内联版本晚 2 帧（§5.6 允许
+   ≤2 帧平移）。S10/S11 的 `IGNORE` 窗口如果刚好压到确认框，需要顺延。
+10. **输送队的确认框原本不刷 BG**：两个确认框的 `gBg0Tm` 写入只有舍弃那条路径
+   调了 `EnableBgSync`，输送队（`すてる`）没有，等于框和文字停在 RAM 里等下一次
+    无关的同步。P3-5 把同步收进 `PrepConfirm_Open()`，所以**输送队的确认框现在
+    会正常显示**（行为修正，不是回归）。
 
 ### 8.6 剩余 TODO（建议顺序）
 
-1. **P3-5 确认框 proc**：新增 `ProcScr_PrepConfirm`，`PrepConfirm_Start(proc, msg, x, y)`
-   返回选择结果；替换 supply 的 `PREP_ITEM_SCROLL_CONFIRM`（`SelLoop2` case 20）
-   和 discard 的 `sub_sel == 1`。闸门：15/15（动画窗口规则同前）。
+1. ~~**P3-5 确认框 proc**~~（已完成，未提交）：`prep_confirm.c` 的
+   `ProcScr_PrepConfirm` + `PrepConfirm_Start(parent, dialog, &choice, wait_label)`；
+   supply 走 `PL_PREP_SUBITEM_WAIT_CONFIRM` → `PROC_CALL_2(PrepItem_FinishConfirm)`，
+   discard 走 `PL_PREP_DISCARD_CONFIRM` → `PROC_CALL_2(PrepDiscard_FinishConfirm)`。
+   `case 20` 和 `sub_sel == 1` 的分支都删掉了。
 2. **P3-6 `help_open` 结构体**：三态（0 无 / 1 空列表提示 / 2 物品帮助框）换成
    `struct { ProcPtr proc; u8 item; bool empty_note; }`，`PrepItem_RefreshListHelp`、
    `PrepTrade_RefreshHelp`、discard 的 follow 统一走它。
@@ -1080,7 +1095,9 @@ arm-none-eabi-nm fe6re.elf | grep '__aeabi_.*div'   # 必须无输出
 
 ### 8.7 恢复工作时的 checklist
 
-1. `git log --oneline -3`：HEAD 应 ≥ `54603ea6`，工作区干净。
+1. `git log --oneline -3`：HEAD 应 ≥ `d04cd5c9`；P3-5 的改动可能还在工作区
+   （`git status` 里应只有 `include/prepscreen.h`、`prep_confirm.c`、`prep_subitemscreen*.c`、
+   `prep_subscreen_discard.c`、本文件）。
 2. `make all` + `prep-regress.sh check --shift 0` → 15/15。
 3. 若 `.build/` 已被清掉：先看 §5.2 重建基线；注意新录的基线只能作为**后续**
    对比，不能用于判断历史阶段是否等价。
