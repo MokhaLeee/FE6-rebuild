@@ -37,18 +37,27 @@ void PrepDiscardUpdateInfoWindow(struct ProcPrepDiscardScreen *proc)
 	UpdateEquipInfoWindow(proc->sel_slot);
 }
 
-void PrepDiscard_DrawConfirmDialog(struct Text *text, bool disp)
+/*
+ * The dialog itself lives in prep_confirm.c; both screens only differ in the
+ * frame column, the text handles and the strings.
+ */
+static const char *const sDiscardConfirmLines[4] = {
+	TEXT("本当に", "Are you sure"),
+	TEXT("すてますか", "Discard?"),
+	TEXT("はい", "Yes"),
+	TEXT("いいえ", "None"),
+};
+
+static const struct PrepConfirmDialog sDiscardConfirmDialog = {
+	17,                  /* frame_x */
+	gPrepTexts1[1],      /* texts */
+	sDiscardConfirmLines,/* lines */
+};
+
+static void PrepDiscard_ClearConfirmDialog(void)
 {
-	if (disp == true) {
-		PutUiWindowFrame(17, 4, 12, 7, 0);
-		PrepPutText(&text[0], gBg0Tm + TM_OFFSET(0x13, 5), TEXT_COLOR_SYSTEM_WHITE, 0, TEXT("本当に", "Are you sure"));
-		PrepPutText(&text[1], gBg0Tm + TM_OFFSET(0x16, 5), TEXT_COLOR_SYSTEM_WHITE, 0, TEXT("すてますか", "Discard?"));
-		PrepPutText(&text[2], gBg0Tm + TM_OFFSET(0x14, 8), TEXT_COLOR_SYSTEM_WHITE, 0, TEXT("はい", "Yes"));
-		PrepPutText(&text[3], gBg0Tm + TM_OFFSET(0x18, 8), TEXT_COLOR_SYSTEM_WHITE, 0, TEXT("いいえ", "None"));
-	} else {
-		TmFillRect(gBg0Tm + TM_OFFSET(18, 5), 13, 5, 0);
-		TmFillRect(gBg1Tm + TM_OFFSET(17, 4), 12, 6, 0);
-	}
+	TmFillRect(gBg0Tm + TM_OFFSET(18, 5), 13, 5, 0);
+	TmFillRect(gBg1Tm + TM_OFFSET(17, 4), 12, 6, 0);
 
 	EnableBgSync(BG0_SYNC_BIT | BG1_SYNC_BIT);
 }
@@ -124,7 +133,7 @@ void PrepDiscard_Init(struct ProcPrepDiscardScreen *proc)
 	NewPrepDiscardHand(proc);
 	LoadHelpBoxGfx(NULL, -1);
 	NewSallyCir2(proc, -1);
-	Proc_Goto(proc, 0);
+	Proc_Goto(proc, PL_PREP_DISCARD_ITEM_LIST);
 }
 
 static void PrepDiscard_HandleItemList(struct ProcPrepDiscardScreen *proc)
@@ -181,71 +190,56 @@ static void PrepDiscard_HandleItemList(struct ProcPrepDiscardScreen *proc)
 		}
 
 		PlaySe(SONG_6A);
-		PrepDiscard_DrawConfirmDialog(gPrepTexts1[1], true);
 		PrepDiscard_RemoveCursor(proc);
-		proc->sel_yes = 1;
+
+		proc->sel_yes = PREP_CONFIRM_NO;
 		proc->sub_sel = 1;
+
+		PrepConfirm_Start(proc, &sDiscardConfirmDialog, &proc->sel_yes, PL_PREP_DISCARD_CONFIRM);
 		return;
 	}
 
 	if (gKeySt->pressed & KEY_BUTTON_B) {
 		PlaySe(SONG_6B);
 		NewSallyCir2(proc, 1);
-		Proc_Goto(proc, 1);
+		Proc_Goto(proc, PL_PREP_DISCARD_END);
 	}
 }
 
-static void PrepDiscard_HandleConfirm(struct ProcPrepDiscardScreen *proc)
+/*
+ * Apply the choice the dialog left in sel_yes.  Returns false when the list is
+ * empty and the screen leaves, so the goto below wins over the script's own.
+ */
+static bool PrepDiscard_FinishConfirm(struct ProcPrepDiscardScreen *proc)
 {
-	if ((gKeySt->repeated & KEY_DPAD_RIGHT) && proc->sel_yes == 0) {
-		PlaySe(SONG_66);
-		proc->sel_yes = 1;
-		return;
-	}
+	if (proc->sel_yes == PREP_CONFIRM_YES) {
+		UnitRemoveItem(proc->units[POS_L], proc->sel_slot);
+		UnitRemoveInvalidItems(proc->units[POS_L]);
+		PrepItem_PutUnitItems(0, proc->units[POS_L]);
 
-	if ((gKeySt->repeated & KEY_DPAD_LEFT) && proc->sel_yes == 1) {
-		PlaySe(SONG_66);
-		proc->sel_yes = 0;
-		return;
-	}
+		if (GetUnitItemCount(proc->units[POS_L]) == 0) {
+			NewSallyCir2(proc, 1);
+			Proc_Goto(proc, PL_PREP_DISCARD_END);
 
-	if (gKeySt->pressed & KEY_BUTTON_A) {
-		PlaySe(SONG_6A);
-
-		if (proc->sel_yes == 0) {
-			UnitRemoveItem(proc->units[POS_L], proc->sel_slot);
-			UnitRemoveInvalidItems(proc->units[POS_L]);
-			PrepItem_PutUnitItems(0, proc->units[POS_L]);
-
-			if (GetUnitItemCount(proc->units[POS_L]) == 0) {
-				NewSallyCir2(proc, 1);
-				Proc_Goto(proc, 1);
-				return;
-			}
-
-			if (proc->sel_slot >= GetUnitItemCount(proc->units[POS_L])) {
-				PrepDiscard_RemoveCursor(proc);
-				proc->sel_slot--;
-				PrepDiscard_PutCursor(proc);
-			}
-
-			PrepDiscardUpdateInfoWindow(proc);
-			PrepDiscard_DrawConfirmDialog(gPrepTexts1[1], false);
-			proc->sub_sel = 0;
-		} else {
-			PrepDiscard_DrawConfirmDialog(gPrepTexts1[1], false);
-			proc->sub_sel = 0;
+			return FALSE;
 		}
+
+		if (proc->sel_slot >= GetUnitItemCount(proc->units[POS_L])) {
+			PrepDiscard_RemoveCursor(proc);
+			proc->sel_slot--;
+		}
+
+		PrepDiscardUpdateInfoWindow(proc);
 	}
 
-	if (gKeySt->pressed & KEY_BUTTON_B) {
-		PlaySe(SONG_6B);
-		PrepDiscard_DrawConfirmDialog(gPrepTexts1[1], false);
-		proc->sub_sel = 0;
-	}
+	PrepDiscard_ClearConfirmDialog();
 
-	if (proc->sub_sel == 0)
-		PrepDiscard_PutCursor(proc);
+	proc->sub_sel = 0;
+	PrepDiscard_PutCursor(proc);
+
+	prep_probe_sync_discard(proc);
+
+	return TRUE;
 }
 
 void PrepDiscard_Loop(struct ProcPrepDiscardScreen *proc)
@@ -260,10 +254,7 @@ void PrepDiscard_Loop(struct ProcPrepDiscardScreen *proc)
 		return;
 	}
 
-	if (proc->sub_sel == 0)
-		PrepDiscard_HandleItemList(proc);
-	else
-		PrepDiscard_HandleConfirm(proc);
+	PrepDiscard_HandleItemList(proc);
 
 	if (proc->in_helpbox && prev_slot != proc->sel_slot)
 		StartItemHelpBox(0x10, proc->sel_slot * 16 + 0x48, proc->units[POS_L]->items[proc->sel_slot]);
@@ -273,9 +264,13 @@ struct ProcScr CONST_DATA ProcScr_PrepDiscardItemScreen[] = {
 	PROC_19,
 	PROC_SLEEP(1),
 	PROC_CALL(PrepDiscard_Init),
-PROC_LABEL(0),
+PROC_LABEL(PL_PREP_DISCARD_ITEM_LIST),
 	PROC_REPEAT(PrepDiscard_Loop),
-PROC_LABEL(1),
+PROC_LABEL(PL_PREP_DISCARD_CONFIRM),
+	PROC_WHILE_EXISTS(ProcScr_PrepConfirm),
+	PROC_CALL_2(PrepDiscard_FinishConfirm),
+	PROC_GOTO(PL_PREP_DISCARD_ITEM_LIST),
+PROC_LABEL(PL_PREP_DISCARD_END),
 	PROC_CALL(PrepDiscard_End),
 	PROC_END,
 };

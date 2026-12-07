@@ -304,6 +304,77 @@ void PrepSubItem_SelLoop1(struct PrepSubItemProc *proc)
 	PrepItem_ActionMenuRefreshHelp(proc, prev_sel);
 }
 
+static const char *const sSupplyConfirmLines[4] = {
+	String_Prep_083272CC,
+	String_Prep_083272D4,
+	String_Prep_Yes,
+	String_Prep_No,
+};
+
+static const struct PrepConfirmDialog sSupplyConfirmDialog = {
+	2,                  /* frame_x */
+	gPrepTexts1[0],     /* texts */
+	sSupplyConfirmLines,/* lines */
+};
+
+/*
+ * The dialog proc is gone: tear the window down and redraw the row it covered.
+ * Kept apart from PrepItem_FinishConfirm so the drop path can still leave with
+ * the list consistent.
+ */
+static void PrepItem_CloseConfirm(struct PrepSubItemProc *proc)
+{
+	proc->scroll_state = PREP_ITEM_SCROLL_IDLE;
+
+	PrepItemCursor_Put(proc);
+
+	TmFillRect(gBg0Tm, 0xE, 0x13, 0);
+	TmFillRect(gBg1Tm, 0xE, 0x13, 0);
+
+	PrepItem_PutItemDesc(1, 0xB, gPrepItemListData[proc->scroll_y / 16 + proc->cursor_row].item,
+		proc->subproc1);
+
+	EnableBgSync(BG0_SYNC_BIT | BG1_SYNC_BIT);
+
+	if (gPrepAllItemsCount == 0)
+		proc->scroll_state = PREP_ITEM_SCROLL_LEAVE;
+
+	prep_probe_sync_item(proc);
+}
+
+/*
+ * Apply the choice the dialog left in unk30.  Returns false on the drop path,
+ * where the goto below has to win over the script's own goto.
+ */
+bool PrepItem_FinishConfirm(struct PrepSubItemProc *proc)
+{
+	i16 i;
+
+	if (proc->unk30 == PREP_CONFIRM_YES) {
+		for (i = proc->scroll_y / 16 + proc->cursor_row; i < gPrepAllItemsCount; i++)
+			gPrepItemListData[i].item = gPrepItemListData[i + 1].item;
+
+		gPrepAllItemsCount--;
+		gPrepMenuScrollPos--;
+
+		PrepItemList_ClampCursor(&proc->cursor_row, &proc->scroll_y);
+		PrepAllItems_PutList(&gPrepTexts1[1][0], 1, proc->units[0], proc->scroll_y / 16, 0);
+		PrepAllItems_Update();
+		gAction.id = ACTION_TRADED_SUPPLY;
+
+		if (proc->drop_mode != 0) {
+			PrepItem_CloseConfirm(proc);
+			Proc_Goto(proc, PL_PREP_SUBITEM_EXIT);
+
+			return FALSE;
+		}
+	}
+
+	PrepItem_CloseConfirm(proc);
+
+	return TRUE;
+}
+
 static bool PrepItem_HandleScrollState(struct PrepSubItemProc *proc)
 {
 	i16 i;
@@ -339,59 +410,6 @@ static bool PrepItem_HandleScrollState(struct PrepSubItemProc *proc)
 			proc->proc_parent->supply_page = proc->convoy_page;
 
 		Proc_Goto(proc, PL_PREP_SUBITEM_CONVOY);
-		break;
-
-	case PREP_ITEM_SCROLL_CONFIRM:
-		if ((gKeySt->repeated & KEY_DPAD_LEFT) && proc->unk30 != 0) {
-			proc->unk30 = 0;
-			PlaySe(SONG_66);
-		}
-
-		if ((gKeySt->repeated & KEY_DPAD_RIGHT) && proc->unk30 != 1) {
-			proc->unk30 = 1;
-			PlaySe(SONG_66);
-		}
-
-		if (gKeySt->pressed & KEY_BUTTON_A) {
-			PlaySe(SONG_6A);
-
-			if (proc->unk30 == 0) {
-				for (i = proc->scroll_y / 16 + proc->cursor_row; i < gPrepAllItemsCount; i++)
-					gPrepItemListData[i].item = gPrepItemListData[i + 1].item;
-
-				gPrepAllItemsCount--;
-				gPrepMenuScrollPos--;
-
-				PrepItemList_ClampCursor(&proc->cursor_row, &proc->scroll_y);
-				PrepAllItems_PutList(&gPrepTexts1[1][0], 1, proc->units[0], proc->scroll_y / 16, 0);
-				PrepAllItems_Update();
-				gAction.id = ACTION_TRADED_SUPPLY;
-
-				if (proc->drop_mode != 0)
-					Proc_Goto(proc, PL_PREP_SUBITEM_EXIT);
-			}
-
-			proc->scroll_state = PREP_ITEM_SCROLL_IDLE;
-		} else if (gKeySt->pressed & KEY_BUTTON_B) {
-			PlaySe(SONG_6B);
-			proc->scroll_state = PREP_ITEM_SCROLL_IDLE;
-		}
-
-		if (proc->scroll_state == PREP_ITEM_SCROLL_IDLE) {
-			PrepItemCursor_Put(proc);
-
-			TmFillRect(gBg0Tm, 0xE, 0x13, 0);
-			TmFillRect(gBg1Tm, 0xE, 0x13, 0);
-
-			PrepItem_PutItemDesc(1, 0xB,
-				gPrepItemListData[proc->scroll_y / 16 + proc->cursor_row].item,
-				proc->subproc1);
-
-			EnableBgSync(BG0_SYNC_BIT | BG1_SYNC_BIT);
-
-			if (gPrepAllItemsCount == 0)
-				proc->scroll_state = PREP_ITEM_SCROLL_LEAVE;
-		}
 		break;
 
 	case PREP_ITEM_SCROLL_IDLE:
@@ -483,14 +501,11 @@ static bool PrepItem_HandleScrollState(struct PrepSubItemProc *proc)
 					} else {
 						PlaySe(SONG_6A);
 
-						proc->unk30 = 1;
+						proc->unk30 = PREP_CONFIRM_NO;
 						proc->scroll_state = PREP_ITEM_SCROLL_CONFIRM;
 
-						PutUiWindowFrame(2, 4, 12, 7, 0);
-						PrepPutText(&gPrepTexts1[0][0], gBg0Tm + TM_OFFSET(4, 5), 0, 0, String_Prep_083272CC);
-						PrepPutText(&gPrepTexts1[0][1], gBg0Tm + TM_OFFSET(7, 5), 0, 0, String_Prep_083272D4);
-						PrepPutText(&gPrepTexts1[0][2], gBg0Tm + TM_OFFSET(5, 8), 0, 0, String_Prep_Yes);
-						PrepPutText(&gPrepTexts1[0][3], gBg0Tm + TM_OFFSET(9, 8), 0, 0, String_Prep_No);
+						PrepConfirm_Start(proc, &sSupplyConfirmDialog, &proc->unk30,
+							PL_PREP_SUBITEM_WAIT_CONFIRM);
 						break;
 					}
 				} else {

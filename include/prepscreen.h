@@ -457,6 +457,14 @@ enum proclabel_prep_subitem_screen {
 	PL_PREP_SUBITEM_ITEM_HAND = 8,
 	PL_PREP_SUBITEM_WAIT_ANIM = 9,
 	PL_PREP_SUBITEM_VIEWALL_WAIT = 10,
+	PL_PREP_SUBITEM_WAIT_CONFIRM = 11,
+};
+
+/* ProcScr_PrepDiscardItemScreen labels (separate proc script) */
+enum proclabel_prep_discard_screen {
+	PL_PREP_DISCARD_ITEM_LIST = 0,
+	PL_PREP_DISCARD_CONFIRM = 1,
+	PL_PREP_DISCARD_END = 2,
 };
 
 /* ProcScr_BmSupplyScreen labels (separate proc script, separate namespace) */
@@ -496,15 +504,32 @@ enum prepscreen_item_entry {
 };
 
 /*
- * PrepSubItemProc.scroll_state — the loop's modal state.  Row scrolling and the
- * kind-page flip live in prep_scroll.c child procs now, so only these states
- * are left in the loop; P3 turns CONFIRM into a modal proc too.
+ * PrepSubItemProc.scroll_state — the loop's modal state.  Row scrolling, the
+ * kind-page flip (prep_scroll.c) and the yes/no dialog (prep_confirm.c) all run
+ * as child procs now, so the loop is parked while any of them is up; the field
+ * is left as the "dialog is open" marker the item fx procs draw against.
  */
 enum prepscreen_item_scroll {
     PREP_ITEM_SCROLL_IDLE = 0,
-    PREP_ITEM_SCROLL_CONFIRM = 20,        /* 0x14: yes/no discard dialog */
+    PREP_ITEM_SCROLL_CONFIRM = 20,        /* 0x14: yes/no discard dialog open */
     PREP_ITEM_SCROLL_PICK_UNIT_ITEM = 100, /* viewall: cursor moved to unit items */
     PREP_ITEM_SCROLL_LEAVE = 255,          /* 0xFF: list empty, leave screen */
+};
+
+/*
+ * PrepConfirmDialog — the modal yes/no window (prep_confirm.c).  The caller owns
+ * the four text handles and the choice field; the dialog only draws the frame
+ * and turns dpad / A / B into PREP_CONFIRM_*.
+ */
+enum prep_confirm_choice {
+    PREP_CONFIRM_YES = 0,
+    PREP_CONFIRM_NO = 1,
+};
+
+struct PrepConfirmDialog {
+    u8 frame_x;                 /* PutUiWindowFrame x; y/w/h are shared */
+    struct Text *texts;         /* four text slots */
+    const char *const *lines;   /* question, question, yes, no */
 };
 
 struct PrepSubItemProc {
@@ -583,7 +608,6 @@ struct ProcPrepDiscardScreen {
 };
 
 void PrepDiscardUpdateInfoWindow(struct ProcPrepDiscardScreen *proc);
-void PrepDiscard_DrawConfirmDialog(struct Text *text, bool disp);
 void PrepDiscard_Init(struct ProcPrepDiscardScreen *proc);
 void PrepDiscard_Loop(struct ProcPrepDiscardScreen *proc);
 void PrepDiscard_End(struct ProcPrepDiscardScreen *proc);
@@ -766,6 +790,10 @@ extern struct ProcScr const ProcScr_PrepListFlip[];
 void PrepItem_StartListScroll(struct PrepSubItemProc *proc, int step, u8 wait_label);
 void PrepItem_StartListFlip(struct PrepSubItemProc *proc, int direction, u8 prev_row,
 	u8 prev_page, bool on_unit_items, bool show_pname, u8 wait_label);
+bool PrepItem_FinishConfirm(struct PrepSubItemProc *proc);
+extern struct ProcScr const ProcScr_PrepConfirm[];
+void PrepConfirm_Start(ProcPtr parent, const struct PrepConfirmDialog *dialog, u8 *result,
+	u8 wait_label);
 extern struct ProcScr ProcScr_BmSupplyScreen[];
 extern struct ProcScr ProcScr_PrepDiscardItemScreen[];
 extern struct ProcScr ProcScr_PrepDiscardHand[];
