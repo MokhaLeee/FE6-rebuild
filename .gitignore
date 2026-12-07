@@ -60,7 +60,6 @@ Temporary Items
 *.o
 *.asm
 *.dump
-tools/agbcc
 *.exe
 .dep
 *.4bpp
