@@ -128,12 +128,12 @@ void EkrDispUP_Loop(struct ProcEkrDispUP *proc)
 
 	if (height > 0) {
 		if (proc->unk4C == 0) { 
-			EfxTmCpyBG(&Tsa_EkrDispUP_08112968[map_idx], &gBg0Tm[iy + ix1], 15, height, -1, -1);
+			EfxTmCpyBG(&Tsa_EkrDispUp_1[map_idx], &gBg0Tm[iy + ix1], 15, height, -1, -1);
 			FillBGSafelyRect(&gBg0Tm[iy + ix1], 15, height, BGPAL_EFX_NAME_L, 128);
 		}
 
 		if (proc->unk50 == 0) {
-			EfxTmCpyBG(&Tsa_EkrDispUP_08112A1C[map_idx], &gBg0Tm[iy + ix2], ix2, height, -1, -1);
+			EfxTmCpyBG(&Tsa_EkrDispUp_2[map_idx], &gBg0Tm[iy + ix2], ix2, height, -1, -1);
 			FillBGSafelyRect(&gBg0Tm[iy + ix2], 15, height, BGPAL_EFX_NAME_R, 128);
 		}
 	}

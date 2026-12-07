@@ -21,8 +21,9 @@ TsaConf_BanimTmA_08112548:	@ 0x08112548
 	.incbin "fe6-base.gba", 0x112548, 0x1125E0 - 0x112548
 
 .align 2,0
-.global Img_081125E0
-Img_081125E0: @ 081125E0
+.global Img_EkrBoxFrame
+/* Name box / gauge panel tile set, loaded at BGCHR_BANIM_080 (chr 0x80). */
+Img_EkrBoxFrame: @ 081125E0
 	.incbin "fe6-base.gba", 0x1125E0, (0x1127F0 - 0x1125E0) @ length: 0210
 
 .align 2,0
@@ -46,33 +47,27 @@ Img_EfxRightItemBox: @ 081128FC
 	.incbin "fe6-base.gba", 0x1128FC, (0x112968 - 0x1128FC) @ length: 006C
 
 .align 2,0
-.global Tsa_EkrDispUP_08112968
-Tsa_EkrDispUP_08112968: @ 08112968
+.global Tsa_EkrDispUp_1
+/* Name box slide-in strips (15 columns), one row block per height step. */
+Tsa_EkrDispUp_1: @ 08112968
 	.incbin "fe6-base.gba", 0x112968, (0x112A1C - 0x112968) @ length: 00B4
 
 .align 2,0
-.global Tsa_EkrDispUP_08112A1C
-Tsa_EkrDispUP_08112A1C: @ 08112A1C
+.global Tsa_EkrDispUp_2
+/* Right hand slide-in strips; same layout as Tsa_EkrDispUp_1. */
+Tsa_EkrDispUp_2: @ 08112A1C
 	.incbin "fe6-base.gba", 0x112A1C, (0x112AD0 - 0x112A1C) @ length: 00B4
 
 .align 2,0
-.global gUnk_08112AD0
-gUnk_08112AD0: @ 08112AD0
-	.incbin "fe6-base.gba", 0x112AD0, (0x112BA4 - 0x112AD0) @ length: 00D4
-
-.align 2,0
-.global gUnk_08112BA4
-gUnk_08112BA4: @ 08112BA4
-	.incbin "fe6-base.gba", 0x112BA4, (0x112C84 - 0x112BA4) @ length: 00E0
-
-.align 2,0
-.global Tsa_08112C84
-Tsa_08112C84: @ 08112C84
+.global Tsa_EkrNameBoxCenter
+/* 2x20 tile divider between the two name boxes. */
+Tsa_EkrNameBoxCenter: @ 08112C84
 	.incbin "fe6-base.gba", 0x112C84, (0x112CD4 - 0x112C84) @ length: 0050
 
 .align 2,0
-.global Pal_08112CD4
-Pal_08112CD4: @ 08112CD4
+.global Pal_EkrNameBox
+/* Name box palettes, one 16 colour bank per faction (gBanimFactionPal). */
+Pal_EkrNameBox: @ 08112CD4
 	.incbin "fe6-base.gba", 0x112CD4, (0x112D54 - 0x112CD4) @ length: 0080
 
 .align 2,0
@@ -106,8 +101,9 @@ Pal_EkrExpBar: @ 08113D50
 	.incbin "fe6-base.gba", 0x113D50, (0x113D70 - 0x113D50) @ length: 0020
 
 .align 2,0
-.global gUnk_08113D70
-gUnk_08113D70: @ 08113D70
+.global Img_EfxDamageMoji
+/* MISS / NO DAMAGE glyphs, loaded at OBJ chr 0x100 (EkrEfxStatusClear). */
+Img_EfxDamageMoji: @ 08113D70
 	.incbin "fe6-base.gba", 0x113D70, (0x113F98 - 0x113D70) @ length: 0228
 
 .align 2,0

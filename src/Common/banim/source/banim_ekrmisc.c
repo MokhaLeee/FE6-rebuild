@@ -111,7 +111,7 @@ void EfxPrepareScreenFx(void)
 	ApplyPalette(Pal_Text, BGPAL_EFX_NAME_R);
 	InitTextFont(&gBanimFont, (u8 *)BG_VRAM + BGCHR_BANIM_PNAME_L * CHR_SIZE, BGCHR_BANIM_PNAME_L, BGPAL_EFX_NAME_L);
 	SetTextDrawNoClear();
-	LZ77UnCompVram(Img_081125E0, (u8 *)BG_VRAM + BGCHR_BANIM_080 * CHR_SIZE);
+	LZ77UnCompVram(Img_EkrBoxFrame, (u8 *)BG_VRAM + BGCHR_BANIM_080 * CHR_SIZE);
 
 	/* left unit name */
 	if (gBanimValid[POS_L] == false)
@@ -158,13 +158,13 @@ void EfxPrepareScreenFx(void)
 	Text_DrawString(&gBanimText[1], str);
 
 	TmFill(gBg0Tm, BGCHR_BANIM_PNAME_L - 1);
-	EfxTmCpyBG(Tsa_08112C84, gBg0Tm + 0x1E, 2, 20, -1, -1);
+	EfxTmCpyBG(Tsa_EkrNameBoxCenter, gBg0Tm + 0x1E, 2, 20, -1, -1);
 	FillBGSafelyRect(gBg0Tm + 0x1F, 1, 20, BGPAL_EFX_NAME_L, 128);
 	FillBGSafelyRect(gBg0Tm + 0x1E, 1, 20, BGPAL_EFX_NAME_R, 128);
 	EnableBgSync(BG0_SYNC_BIT);
 
-	CpuFastCopy(&Pal_08112CD4[gBanimFactionPal[POS_L] * 0x10], PAL_BG(BGPAL_EFX_NAME_L), 0x20);
-	CpuFastCopy(&Pal_08112CD4[gBanimFactionPal[POS_R] * 0x10], PAL_BG(BGPAL_EFX_NAME_R), 0x20);
+	CpuFastCopy(&Pal_EkrNameBox[gBanimFactionPal[POS_L] * 0x10], PAL_BG(BGPAL_EFX_NAME_L), 0x20);
+	CpuFastCopy(&Pal_EkrNameBox[gBanimFactionPal[POS_R] * 0x10], PAL_BG(BGPAL_EFX_NAME_R), 0x20);
 	EnablePalSync();
 
 	gEkrBg0QuakeVec.x = 0;
@@ -231,6 +231,6 @@ void EkrEfxStatusClear(void)
 	gpProcEfxSpellCast = NULL;
 	gpProcEfxHpBarColorChange = NULL;
 
-	LZ77UnCompVram(gUnk_08113D70, OBJ_VRAM0 + 0x2000);
+	LZ77UnCompVram(Img_EfxDamageMoji, OBJ_VRAM0 + 0x2000);
 	gEfxMagicChk_N = 0;
 }
