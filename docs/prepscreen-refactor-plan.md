@@ -1,0 +1,817 @@
+# prepscreen 结构 review 与重构方案
+
+覆盖范围：`src/Common/prepscreen/`（8 个 .c，约 8.1k 行）+ `include/prepscreen.h`（708 行）。
+本文只提方案，不改代码。所有行号以 2026-12-07 的 HEAD 为准。
+
+## 0. 一句话结论
+
+prepscreen 的病根不是「函数太长」，而是**没有屏幕这个概念**：一个 `struct PrepMenuProc`
+用 `sel_unit` / `not_in_upper_menu` / `submenu_level` / `sub2_action` / `enum(label)` 五个
+字段同时表达「现在是哪个屏幕」，一个 `struct PrepSubItemProc` 用 `unk2D` / `unk2A` /
+`menu_scrolling_pos` 同时表达「哪个界面 / 进哪个子界面 / 正在播哪段动画」，于是所有
+输入、动画、重绘都只能挤进最大的那个函数里。
+
+因此方案分两层：
+
+1. **先做不改变行为的机械拆解**（P0–P3）：把大函数拆成「输入 / 渲染 / 动画」三类，
+   把 label 和 unk 命名成枚举，把复制了 3–4 遍的光标/帮助框/滚动动画收成组件。
+2. **再做屏幕级拆分**（P4–P6）：每个界面一个 proc + 一个 `ProcScr`，父 proc 只做屏幕
+   切换，跨屏通信从「读 parent 的 unk 字段」改成显式参数。
+
+先动结构不动行为，每一步都能 `make all` + 跑现有 testmenu case 回归。
+
+---
+
+## 1. 现状地图
+
+### 1.1 文件 / 函数责任
+
+| 文件 | 行数 | 主要内容 | 评价 |
+|---|---|---|---|
+| `prepmenu.c` | 1731 | prep 顶层脚本 `ProcScr_AtMenu`、主菜单、人物选择、左侧人物信息、菜单展开/折叠动画、全局数据 | **最杂**，一份文件里 3 个屏幕 + 1 个全局状态机 |
+| `prepmenuitem.c` | 486 | 菜单项表（`gPrepMenuItems`）、12 个 `OnXxx` 回调、帮助框、可点数统计 | 相对干净；回调里直接 `Proc_Goto(proc, 数字)` 把 label 泄漏到外部 |
+| `prepscreen_disp.c` | 882 | 淡入淡出、上屏信息（地图 sprite / 章节牌 / 手 / PRESS START / 标题）、`ProcScr_PrepUpperDisp` | 已经是一个独立 proc，方向正确；但 `PrepUnit_DrawSMSAndObjs` 244 行、`PrepMenu_DrawGmapSprites` 164 行按「画什么」再拆会更好 |
+| `prep_subitemscreen.c` | 177 | 物品子屏幕的 `ProcScr` / Init / OnEnd / HandleAction | 一个脚本服务 4 个界面 |
+| `prep_subitemscreen1.c` | 409 | 初始化、交易界面、`PrepSubItem_Trade_Loop`（202 行） | 交易 = 独立屏幕，应该独立 proc |
+| `prep_subitemscreen3.c` | 766 | 输送队初始化、`SelLoop1`（86 行，动作菜单）、`SelLoop2`（**504 行**） | 与 viewall 前后复制粘贴 |
+| `prep_subitemscreen_viewall.c` | 538 | 全物品界面 + `ViewAll_Loop`（**427 行**） | 与 SelLoop2 共享同一套滚动/翻页动画 |
+| `prep_subitemscreen_disp.c` | 770 | 列表渲染（`PutList`/`PutListRow`/`PutPName`/`PutTotalNum`）、图标缓存、物品描述、3 个 fx proc、排序 | 模型（排序/页）和渲染混在一起 |
+| `prep_subscreen_discard.c` | 303 | 舍弃界面 + 确认框 | 又一个手写光标循环 |
+| `prep_menuscrollbar.c` | 251 | 滚动条 proc | 干净，可复用 |
+| `prep_utils.c` | 250 | 杂项 + 3 个 link arena 死函数 | 见 2.5 |
+| `prep_sallycir.c` / `prep_bgscroll.c` / `prep_080823A0.c` / `prep_img.s` | 198 / 78 / 65 / - | 小动效、光标 clamp、文本 helper、图 | 干净 |
+
+### 1.2 屏幕 → 代码的真实映射
+
+| 界面（玩家看到） | 现在由谁处理 | 状态字段 |
+|---|---|---|
+| prep 主菜单 | `PrepMenu_Loop()` `case 0`（`prepmenu.c:1019`） | `sel_unit == 0`、`submenu_level`、`disp_idx[submenu_level]`、`do_help` |
+| 人物选择 | `PrepMenu_Loop()` `case 1`（`:1077`）→ `PrepUnitSel_Loop()`（`:868`）+ `PrepUnit_HandleScrollUp/Down`（`:1158/:1178`）+ label 9/10 折叠动画 | `sel_unit == 1`、`not_in_upper_menu`、`list_num_cur`、`hand_y_pos`、`yDiff_cur`、`a_button_actions`、`unk_31/32/37/3F/40` |
+| 二级菜单（アイテム整理） | 同一个 `PrepMenu_Loop`，靠 `submenu_level = 1` 切换 | `submenu_level`、`disp_idx[1]` |
+| 物品画面公共 | `ProcScr_PrepSubItemScreen` / `ProcScr_BmSupplyScreen` | `PrepSubItemProc` |
+| 交易 | `unk2D == 1` + `ProcScr_PrepSubItemScreen` | `unk2D`、`unk2A`、`unk30`、`sel_action` |
+| 输送队 | `unk2D == 2/5` | 同上 |
+| 全物品 | `unk2D == 3` | 同上 |
+| 舍弃 | `ProcPrepDiscardScreen` | `sub_sel` |
+| 存档 / 占卜 / 地图 / 商店 / 状态 | 外部 proc（savemenu / augury / prepphase / shop / mss） | `sub2_action` |
+
+### 1.3 `ProcScr_AtMenu` 是一台裸数字状态机
+
+`prepmenu.c:1665` 起，15 个 `PROC_LABEL` 只有 3 个在头文件里有名字
+（`L_PREPMENU_5/6/B`），其余是裸数字：`1, 3, 4, 7, 8, 9, 10, 12, 13, 14, 15`。
+全目录有 **27 处** `Proc_Goto(proc, <数字>)`，分散在 `prepmenu.c`、
+`prepmenuitem.c`、`prep_subitemscreen*.c` 里——菜单项回调都要知道 prep 主 proc 的
+label 布局，屏幕和调度完全耦合。
+
+---
+
+## 2. 根因（附证据）
+
+### 2.1 一个 proc 当多个屏幕用
+
+`PrepMenu_Loop` 的 `switch (proc->sel_unit)` 只有 2 个 case，但每个 case 是一个完整
+屏幕的输入循环；人物选择还额外带「折叠/展开」两段动画（label 9/10）。同一个函数里
+同时出现菜单项导航、部署开关、START 开战、R 看状态、SELECT 进单位列表、滚动跟随——
+它们共享的是 `proc` 而不是同一个生命周期。
+
+### 2.2 一个动画字段当动画状态机用
+
+`PrepSubItem_SelLoop2` 的 `switch (proc->menu_scrolling_pos)`（`prep_subitemscreen3.c:280`）
+用同一个字节表达 **4 种不相干的东西**：
+
+| 值 | 实际含义 |
+|---|---|
+| `0` | 空闲（正常光标移动） |
+| `1` / `2` | 列表纵向滚动动画（每帧 ±4px） |
+| `5/6/7`、`10/11/12` | 输送队左右翻页动画（含换页、重排、重画） |
+| `0x14` | **「真的丢掉吗」Yes/No 确认框**（另一个模态界面） |
+| `0xFF` | 「列表空了，直接回上一屏」哨兵 |
+
+`ViewAll_Loop` 里同一套动画复制了第二份，只是多一个 `100`（「光标移到单位物品列」）。
+两处 `case 1/2/5/6/7/10/11/12` 几乎逐行相同。
+
+### 2.3 一个字段当多个语义用
+
+- `PrepSubItemProc.unk2D`：既是「入口类型」（0–5），又被运行期改写成「当前界面」
+  （交易置 1、输送置 2/5、全物品置 3、地图输送队置 4）。
+- `PrepSubItemProc.unk2A`：初始目标界面，`PrepSubItemScreen_Init()` 用
+  `Proc_Goto(proc, proc->unk2A)` 把「参数」当 label 用。
+- `unk29`：helpbox 状态（0 无 / 1 列表空 / 2 已显示），三个 loop 各写一遍判定。
+- `PrepMenuProc.link_arena_flag`：永远 0，只剩占位。
+
+### 2.4 子 proc 直接读父 proc 的字段
+
+`ProcPrepUpperDisp`、`UnkProc_08678E18`、`PrepMenuProcBug` 都用
+`PROC_HEADER_EXT(struct PrepMenuProc)` 后继续读 `proc_parent->yDiff_cur` /
+`disp_idx` / `submenu_level`。最刺眼的是 `prepscreen_disp.c:763`：
+
+```c
+struct PrepMenuProcBug { STRUCT_PAD(0, 0x34); u16 _bug_34; };
+if (((struct PrepMenuProcBug *)(proc->proc_parent))->_bug_34 == 0x100)
+```
+
+把 `disp_idx[1]` 和 `submenu_level` 当作一个 u16 读，只为复现原作的字节布局。
+这是「没有接口就把内存当接口」的典型。
+
+### 2.5 复制粘贴 4 份的输入代码
+
+「移动光标 → `RemoveUiEntryHover` → 改索引 → `PutUiEntryHover` → `PlaySe`」这套
+在 `SelLoop2`、`ViewAll_Loop`、`Trade_Loop`、`Discard_Loop` 各写一遍，连坐标公式
+`hand_disp_x * 14 + 2, hand_disp_y * 2 + 9 - hand_disp_x * 4` 都重复十几次。
+「helpbox 跟随光标」在 `SelLoop2`（`:736`）、`ViewAll_Loop`（`:506`）、
+`Trade_Loop`（`:401`）各写一遍，`(0x30 - GetTextLen(name))/2` 居中也有 5 处。
+
+### 2.6 全局变量当跨屏接口
+
+`gPrepItemListData[400]`、`gPrepAllItemsCount`、`gPrepMenuScrollPos`、
+`gPrepPageItemTable[400]`、`gPrepCursorUnitPid` 都是文件级全局，界面之间靠它们
+传状态：
+
+- `PrepAllItems_SortByKind()` 既排序又**就地重排 `gPrepItemListData`**，把「当前
+  kind 页」的物品挪到前面；
+- `gPrepMenuScrollPos` 不是滚动位置，是「当前页行数」（滚动条总量）；
+- 输送队从 `proc->proc_parent->unk_3A` 取「上次停在第几页」，全物品从
+  `proc->proc_parent->unk_39` 取，`gPrepCursorUnitPid` 由主菜单写、由
+  `func_fe6_08079928()` 读。
+
+### 2.7 死代码还在
+
+`unk_4C` 在 `PrepSubItemScreen_Init()` 的两个分支里都被赋 0（`prep_subitemscreen1.c:105/111`），
+所以 `prep_subitemscreen3.c:124/390`、`prep_subitemscreen_viewall.c:174`、
+`prep_subitemscreen1.c:320` 的 `unk_4C != 0` 分支永远不执行，
+`CheckValidLinkArenaItemSwap/Supply()`、`PrepCanUnitPutItemToSupply()` 一并是死函数。
+（`e4f1268b prep: drop the dead link-arena paths` 只清了一半。）
+
+### 2.8 命名
+
+目录里还有 **32 个** `func_fe6_08xxxxxx` 符号，包括 3 个核心函数：
+`func_fe6_08079928`（按 pid/id 定位光标）、`func_fe6_08079A94`（重画菜单 +
+START 可用性）、`func_fe6_0807B4C0/5A0`（折叠动画）、`func_fe6_080823A0`
+（列表变更后 clamp 光标）。不命名就无法在 review 时判断「这是渲染还是状态」。
+
+---
+
+## 3. 目标结构
+
+### 3.1 目录与责任
+
+```
+src/Common/prepscreen/
+  prep_screen.c        顶层 proc：屏幕切换 / 淡入淡出 / 开战 / 退出（原 ProcScr_AtMenu 的骨架）
+  prep_menu.c          主菜单屏幕：Init / Render / HandleInput / 二级菜单
+  prep_menuitem.c      菜单项表与回调（保持，回调不再自己 Proc_Goto，改为返回动作）
+  prep_unitlist.c      人物选择屏幕（原 case 1 + PrepUnitSel_Loop + label 7/8/9/10）
+  prep_unitinfo.c      左侧人物信息面板（DrawLeftUnitInfo / ReloadLeftUnitInfo / PickLeftBar）
+  prep_itemscreen.c    物品子屏幕公共生命周期（Init / OnEnd / 标题 / 面部 / 窗口骨架）
+  prep_trade.c         交易
+  prep_supply.c        输送队（含地图内的 BmSupply 变体）
+  prep_viewall.c       全物品
+  prep_discard.c       舍弃（并入公共光标组件）
+  prep_itemlist.c      列表模型：data / count / 当前 kind 页 / 每页光标缓存 / 排序 / 增删
+  prep_itemlistdisp.c  列表渲染：PutList / PutListRow / PutPName / PutTotalNum / 图标缓存
+  prep_scroll.c        列表滚动 / 翻页动画 proc（新）
+  prep_cursor.c        光标移动 + hover + 滚动跟随 + helpbox 跟随（新）
+  prep_ui.c            窗口 / 文字槽 / PBG 优先级 / TmFill 的公共封装
+  prep_disp.c          上屏信息（原 prepscreen_disp.c）
+  prep_fx.c            SallyCir / bgscroll / fade / viewcounter（原零散小 proc）
+```
+
+### 3.2 每个屏幕的统一形状
+
+```c
+/* 每个屏幕四个函数 + 一个脚本；屏幕之间不互相 goto label */
+void PrepXxx_Init(struct PrepXxxProc *proc);       /* 建屏：清 BG、加载 gfx、初始化模型 */
+void PrepXxx_Render(struct PrepXxxProc *proc);     /* 纯绘制：只读模型，不读 gKeySt */
+void PrepXxx_HandleInput(struct PrepXxxProc *proc);/* 只改模型 / 发事件，不直接画大块内容 */
+void PrepXxx_End(struct PrepXxxProc *proc);        /* 拆屏 */
+
+struct ProcScr CONST_DATA ProcScr_PrepXxx[] = {
+	PROC_YIELD,
+	PROC_CALL(PrepXxx_Init),
+PROC_LABEL(PL_PREPXXX_IDLE),
+	PROC_REPEAT(PrepXxx_HandleInput),
+	PROC_GOTO(PL_PREPXXX_IDLE),
+PROC_LABEL(PL_PREPXXX_END),
+	PROC_CALL(PrepXxx_End),
+	PROC_END,
+};
+```
+
+`PROC_REPEAT(HandleInput)` 里允许调用 `Render()` 的增量版本（例如只重画一行），
+但**不允许再出现 `switch (某个动画计数器)` 的大段 case**——动画一律是子 proc。
+
+### 3.3 动画一律拆成子 proc
+
+参照 `src/Core/Statscreen/modern-screen/README.md` §3.1 的 slide proc 写法：
+
+```c
+struct ProcScr CONST_DATA ProcScr_PrepListScroll[] = {
+	PROC_CALL(PrepListScroll_Init),
+	PROC_REPEAT(PrepListScroll_Loop),
+	PROC_END,
+};
+```
+
+主循环只做「判断需要滚动 → 起子 proc → 进等待 label」：
+
+```
+PROC_LABEL(PL_PREPITEM_SCROLL_OUT),
+	PROC_CALL(PrepItem_StartScroll),          /* SpawnProcLocking 或普通子 proc */
+	PROC_WHILE_EXISTS(ProcScr_PrepListScroll),/* 关键：不能用 PROC_CALL 直接往下走 */
+	PROC_CALL(PrepItem_FinishScroll),         /* 换页：重排 + 重画 + 重设滚动条 */
+	PROC_GOTO(PL_PREPITEM_IDLE),
+```
+
+> 已知坑（本仓库记忆）：`PROC_CALL` 返回后 `StepProcScr` **同一帧**就执行下一条命令，
+> 所以只 `SpawnProcLocking` 挡不住紧随的 `PROC_CALL`，必须让脚本停在
+> `PROC_WHILE_EXISTS()` 上。这也是现在动画只能内联在 `case` 里的历史原因。
+
+这样 `menu_scrolling_pos` 的 9 个动画态、viewall 的第二份复制、折叠动画的
+`func_fe6_0807B4C0/5A0` 都能变成「参数化的动画 proc」：
+
+- `PrepListScroll(proc, 方向, 目标行)`——纵向滚动（原 case 1/2）
+- `PrepListFlipPage(proc, ±1)`——换 kind 页（原 case 5/6/7/10/11/12）
+- `PrepFoldAnim(proc, 进/出)`——菜单 ↔ 人物选择（原 label 9/10）
+- `PrepConfirmDialog(proc, msg)`——Yes/No（原 case 0x14 / Discard 的 `sub_sel == 1`）
+
+### 3.4 状态机显式化
+
+把 `sel_unit` / `not_in_upper_menu` / `submenu_level` / `sub2_action` 合成两个字段：
+
+```c
+enum prep_screen_id {
+	PREP_SCREEN_MENU,        /* 右侧菜单 + 左侧地图信息 */
+	PREP_SCREEN_UNITLIST,    /* 人物选择（含左右两侧人物卡） */
+	PREP_SCREEN_ITEM_MENU,   /* 二级菜单：アイテム整理 */
+};
+```
+
+父 proc 持有 `screen` 与 `prev_screen`，上层 disp proc 只比较这两个值决定画哪套上屏
+信息（现在的 `prev_sel_unit` / `prev_not_in_upper_menu` / `prev_submenu_level`
+三个「上一帧快照」自然消失）。
+
+### 3.5 模型收进结构体，跨屏传参
+
+```c
+struct PrepItemList {
+	struct PrepItemListEnt data[PREP_ITEM_LIST_MAX]; /* 原 gPrepItemListData */
+	u16 total_items;       /* 原 gPrepAllItemsCount（所有 kind 的总数） */
+	u16 page_rows;         /* 原 gPrepMenuScrollPos（当前 kind 页行数） */
+	u8 kind_page;          /* 0..8 */
+	struct prep_page_cursor page[PREP_ITEMKIND_PAGE_COUNT]; /* 原 unk_32/unk_3B */
+};
+```
+
+界面之间改为：
+
+```c
+struct PrepItemScreenArgs {
+	struct Unit *unit;
+	enum prep_item_mode mode;   /* TRADE / SUPPLY / VIEW_ALL / BM_SUPPLY */
+	u8 kind_page;               /* 从哪个 kind 页开始 */
+	u8 row;                     /* 从哪一行开始 */
+};
+```
+
+父屏幕把 args 交给子 proc，子 proc 结束时把「最后停在哪一页/哪一行」写回自己
+的 `struct PrepItemScreenResult`，父屏幕再 decide 下一步——不再读 `parent->unk_39/3A`。
+
+### 3.6 光标 / 帮助框组件
+
+```c
+void PrepCursor_Put(struct PrepUi *ui);        /* 原 PutUiEntryHover 坐标公式 */
+void PrepCursor_Remove(struct PrepUi *ui);
+bool PrepCursor_Move(struct PrepCursor *cur, int count, int visible_rows); /* 上下 + 环绕 + 滚动跟随 */
+void PrepHelp_Open(struct PrepUi *ui, int item);
+bool PrepHelp_HandleClose(struct PrepUi *ui); /* 返回 true 表示本帧已消费按键 */
+void PrepHelp_FollowCursor(struct PrepUi *ui);/* 原三处重复的 follow 逻辑 */
+```
+
+四个界面的「移动光标」代码预计从 ~4×60 行缩到 ~4×10 行。
+
+---
+
+## 4. 分阶段计划
+
+原则：**每一步都能单独编译、单独 review、单独回退**；先改名/拆函数（不改行为），
+再拆 proc（行为不变但调度变了），最后才动数据模型。
+
+| 阶段 | 内容 | 风险 | 预估改动 | 是否改行为 | 验证闸门（§5.4） |
+|---|---|---|---|---|---|
+| V0 | 验证基建：prep 探针 + `prep-regress.sh` + 基线快照（**已完成**，见 §5.8） | 极低 | ~250 | 否（只写内存） | 加探针前后帧哈希序列一致 ✅ |
+| P0 | 命名与枚举：label、unk 字段、`menu_scrolling_pos`、`func_fe6_*` | 极低 | +200/-100 | 否 | L1 字节全等 + L3 + L5 |
+| P1 | 函数级拆分：大 loop 拆成 HandleInput/Render 子函数，仍留在原 proc | 低 | 移动为主 | 否 | L2 + L3 + L5 |
+| P2 | 脚本重构：`ProcScr_AtMenu` label 全枚举化，菜单回调返回动作而不是 goto | 低 | ~150 | 否 | L2 + L3 + L5 |
+| P3 | 物品屏幕：动画拆子 proc，删死代码，提取光标/帮助框组件 | 中 | ~600 | 否 | L2（`SHIFT ≤2`）+ S10–S12 + L5 |
+| P4 | 屏幕拆分：人物选择独立 proc，`screen/prev_screen` 状态机 | 中高 | ~800 | 调度变，观感不变 | L2 + L3 + **L4** + S05–S07 |
+| P5 | 模型与接口：`struct PrepItemList`、args/result、去掉 parent unk 读取 | 中高 | ~500 | 否 | L2 + L3 + L5 |
+| P6 | 渲染层整理：`PrepUnit_DrawSMSAndObjs` / `PrepMenu_DrawGmapSprites` 按「地图/单位/标题/手」拆；`_bug_34` hack 改成正常字段比较 | 中 | ~300 | 否 | L4（像素 diff = 0）+ L2 + L5 |
+| P7 | 回归 case：交易/输送/全物品/舍弃/大列表滚动 | 低 | ~250 | 否 | 新 case 在 HEAD 上先跑绿 |
+
+### P0 命名与枚举（1–2 个 commit）
+
+1. `include/prepscreen.h` 增加：
+
+```c
+enum prep_menu_label {
+	PL_PREPMENU_IDLE = 1,
+	PL_PREPMENU_SUBMENU_START = 3,
+	PL_PREPMENU_SUBMENU_END = 4,
+	PL_PREPMENU_EXIT_BLINK = 5,    /* START：闪 60 帧再退出 */
+	PL_PREPMENU_EXIT = 6,          /* B 取消 / マップを見る：淡入后拆屏 */
+	PL_PREPMENU_SCROLL_UP = 7,
+	PL_PREPMENU_SCROLL_DOWN = 8,
+	PL_PREPMENU_FOLD_IN = 9,       /* 菜单 -> 人物选择 */
+	PL_PREPMENU_FOLD_OUT = 10,     /* 人物选择 -> 菜单 */
+	PL_PREPMENU_TEARDOWN = 11,
+	PL_PREPMENU_FADE_BACK = 12,    /* 子界面返回：淡出后回 IDLE */
+	PL_PREPMENU_FADE_TO_SUBMENU = 13, /* 进子界面：淡入后去 SUBMENU_START */
+	PL_PREPMENU_START_BATTLE = 14, /* 菜单选「ゲームを始める」 */
+	PL_PREPMENU_FROM_STATSCREEN = 15,
+};
+```
+
+2. `menu_scrolling_pos` → 先原样改名 `scroll_state`，再加枚举
+   `enum prep_scroll_state { PREP_SCROLL_IDLE = 0, PREP_SCROLL_UP, PREP_SCROLL_DOWN,
+   PREP_SCROLL_FLIP_OUT, ... }`（值保持 0/1/2/5/6/7/10/11/12，先不动逻辑）。
+3. `unk2D` → `screen_kind`、`unk2A` → `entry_screen`、`unk29` → `help_state`、
+   `unk30` → `held_item`、`unk_32/unk_3B` → `page_row[]/page_cursor[]`、
+   `hand_disp_x/y` → `cursor_x/y`、`menu_scroll_bar_disp_idx` → `scroll_pos`、
+   `sel_action`/`unk_49` → `action/action_count`。
+4. `PrepMenuProc`：`sel_unit` → `screen`（先保留 0/1 取值），`not_in_upper_menu` →
+   `show_unit_list`（语义就是「左面板显示人物列表」），`unk_31/32/37/3F/40` 按实际语义
+   改名（`saved_cursor` / `saved_row` / `saved_hand_y` / `scroll_speed` / `saved_y_diff`）。
+5. `func_fe6_08079928` → `PrepUnit_SelectByPidOrId`、`func_fe6_08079A94` →
+   `PrepMenu_DrawMenuItemList`、`func_fe6_0807B4C0` → `PrepUnitList_FoldIn`、
+   `func_fe6_0807B5A0` → `PrepUnitList_FoldOut`、`func_fe6_080823A0` →
+   `PrepItemList_ClampCursor`、`func_fe6_0807C840` → `PrepUnit_SelectPartnerSlot`。
+   注意：`func_fe6_0807B4C0/5A0` 还有 `NAKEDFUNC` 版本，改名时两个定义一起改。
+
+验收（P0 的闸门）：`make all`；
+`cmp tools/emu/.build/prep-baseline/fe6re.gba fe6re.gba` **必须为 0**；
+`git diff` 只有标识符和注释。
+
+> P0 的三条纪律，破坏任一条 `cmp` 就会失败：
+> 1. 枚举**必须写显式值**（`= 0/1/2/5/6/7/10/11/12`），不能依赖自增顺序；
+> 2. 只改名字，**不重排** `PrepMenuProc` / `PrepSubItemProc` 的字段（EWRAM 布局和
+>    `PROC_HEADER_EXT` 的强转都依赖偏移）；
+> 3. 不改任何常量、不改分支顺序、不动 `NAKEDFUNC`。
+
+### P1 函数级拆分（不动 proc）
+
+`PrepMenu_Loop`（116 行）拆成：
+
+```c
+static void PrepMenu_MenuScreenInput(struct PrepMenuProc *proc);   /* 原 case 0 */
+static void PrepMenu_UnitListInput(struct PrepMenuProc *proc);     /* 原 case 1 */
+void PrepMenu_Loop(struct PrepMenuProc *proc)
+{
+	if (proc->screen == PREP_SCREEN_UNITLIST)
+		PrepMenu_UnitListInput(proc);
+	else
+		PrepMenu_MenuScreenInput(proc);
+}
+```
+
+`PrepSubItem_SelLoop2`（504 行）先按 `scroll_state` 拆成：
+
+```c
+static void PrepItem_UpdateScrollAnim(struct PrepSubItemProc *proc); /* 原 case 1/2/5/6/7/10/11/12 */
+static void PrepItem_HandleIdleInput(struct PrepSubItemProc *proc);  /* 原 case 0 */
+static void PrepItem_HandleDiscardConfirm(struct PrepSubItemProc *proc); /* 原 case 0x14 */
+static void PrepItem_HandleLeave(struct PrepSubItemProc *proc);      /* 原 case 0xFF */
+void PrepSubItem_SelLoop2(struct PrepSubItemProc *proc)
+{
+	if (PrepHelp_HandleClose(proc)) return;
+	PrepItem_HandleInputByState(proc);   /* switch 只做 4 个分支转发 */
+	PrepItem_RefreshHelp(proc);          /* 原函数尾的 follow */
+}
+```
+
+`ViewAll_Loop` 同样处理，把两边的 `case 1/2/5/6/7/10/11/12` 抽到
+`PrepItem_UpdateScrollAnim()` 一份实现（先通过 `#define`/参数区分偏移，行为保持）。
+
+验收：`make all`；`git diff` 主要是函数搬家，逻辑行基本原样。
+
+### P2 脚本重构
+
+1. `ProcScr_AtMenu` 全部用 P0 的 label 枚举；`prepmenuitem.c` 的 `OnXxx` 回调改为
+   返回 `enum prep_menu_action`（`PROCEED / OPEN_SUBMENU / START_BATTLE / EXIT ...`），
+   由 `PrepMenu_MenuScreenInput()` 统一 `Proc_Goto`。这样 `prepmenuitem.c` 不再需要
+   知道 label 编号。
+2. `ProcScr_PrepSubItemScreen` / `ProcScr_BmSupplyScreen` 的 `PROC_LABEL(1/3/5/6/7/8)`
+   全部换成 `enum prep_subitem_label`（`PL_PREPITEM_VIEWALL_IDLE` 等）。
+3. `unk2A` 不再当 label：`PrepSubItemScreen_Init()` 改成
+   `Proc_Goto(proc, PrepItemScreen_EntryLabel(proc->entry_screen))`。
+
+验收：`make all`；testmenu 07/08/09/10/11/13/21 全绿。
+
+### P3 物品屏幕组件化（收益最大的阶段）
+
+1. **动画子 proc**：新增 `prep_scroll.c`：
+   - `ProcScr_PrepListScroll`：按 `dir`（1/2）每帧 ±4px，粘到 16 的边界后 `Proc_Break`；
+   - `ProcScr_PrepListFlip`：按 `±1` 页走 0x38/0xE 三帧动画 + 换页重排 + 重画；
+   - 主脚本用 `PL_PREPITEM_SCROLL` label + `PROC_WHILE_EXISTS` 等待（见 §3.3 的坑）。
+2. **确认框子 proc**：`ProcScr_PrepConfirm`，`PrepConfirm_Start(proc, msg)` 返回选择结果；
+   替换 `SelLoop2` 的 `case 0x14` 和 `Discard_Loop` 的 `sub_sel == 1`。
+3. **光标组件**：`prep_cursor.c`（§3.6）。
+4. **帮助框组件**：三处 follow 逻辑合并；`help_state` 三态改成
+   `struct { ProcPtr proc; u8 item; bool empty_note; }`。
+5. **删死代码**：`unk_4C` 及其 5 处分支、`CheckValidLinkArenaItemSwap/Supply`、
+   `PrepCanUnitPutItemToSupply`、`PrepMenuProc.link_arena_flag`、`RegisterSioPid/RemoveSioPid`
+   的 link arena 语义（保留函数但在 unitlistscreen 侧另想办法——需确认，见 §6）。
+
+验收：`make all`；新增 testmenu case：输送队进出、全物品翻页、舍弃确认框各一条。
+
+### P4 屏幕拆分（结构性的一步）
+
+1. 新建 `prep_unitlist.c`：`struct PrepUnitListProc { PROC_HEADER_EXT(struct PrepMenuProc);
+   ... }` + `ProcScr_PrepUnitList`，把 `PrepUnitSel_Loop`、`PrepUnit_HandleScrollUp/Down`、
+   label 7/8/9/10 的折叠动画、`a_button_actions` 全部搬进去。
+2. `PrepMenu` 在 `PrepScreenMenu_OnPickUnits` 里改成
+   `SpawnProcLocking(ProcScr_PrepUnitList, proc)`，脚本停在同一帧之后的
+   `PROC_WHILE_EXISTS(ProcScr_PrepUnitList)` 上；人物选择结束时把结果（是否开战、
+   最后光标单位 pid）写进 `struct PrepUnitListResult`。
+3. `PrepMenuProc` 里把 `sel_unit` 换成 `screen`，`not_in_upper_menu` 保留
+   （它是「左面板内容」而不是屏幕），并让 `PrepUpperDisp` 只比较 `screen`。
+4. `PrepScreen_DrawScreenInfo()` 按 `screen` 分支（原按 `not_in_upper_menu` 分支的
+   两套绘制不动）。
+
+风险点：人物选择与主菜单共享 `cur_counter` / `max_counter` / `list_num_cur` /
+`yDiff_cur` / `hand_y_pos`，必须先把这些字段的归属理清（清单见 §3.4 表），
+否则拆 proc 会把「部署开关」状态丢在子 proc 里。
+
+验收：09/21（开战）、08（进出人物选择）、11（R 进状态）、07（准备画面就绪）全绿 +
+人工/截图确认折叠动画与原来一致。
+
+### P5 模型与接口
+
+1. `struct PrepItemList`（§3.5）替换 4 个全局；`PrepAllItems_SortByKind()` 拆成
+   `PrepItemList_SortPage(list, page)`（纯排序，不碰 `gBg*`）和渲染。
+2. `StartPrepSubItemScreen(parent, const struct PrepItemScreenArgs *args)`；
+   `PrepSubItem_OnEnd()` 的「写回 parent unk_39/3A」改成 `result`。
+3. `gPrepCursorUnitPid` 收进 `struct PrepUnitListResult`（`unitlistscreen.c:235/1139`
+   的两处读写一起改）。
+
+### P6 渲染层整理
+
+- `prepscreen_disp.c` 按内容拆 `PrepUnit_DrawSMSAndObjs`（地图上己方单位头像/血条）、
+  `PrepMenu_DrawGmapSprites`（地图小图/战场/连线/章节牌）；`PrepDisp_PutHand` /
+  `PutPressStart` / `PutTitleSprite` 已经是独立函数，保持。
+- `prep_subitemscreen_disp.c` 拆成 `prep_itemlistdisp.c`（列表/图标/物品描述）与
+  `prep_itemfx.c`（`ProcPrepSubItemfx` 的 init/loop）。
+- `_bug_34` hack 改成正常读 `submenu_level == 1 && disp_idx[1] == 0`（行为等价，
+  去掉 `struct PrepMenuProcBug`）。**注意**：这一处会改变生成代码，如果还想保留
+  逐字节匹配的函数，需要单独放一个 commit 说明。
+- 若届时确定放弃 NAKEDFUNC 匹配：删掉 `#if NONMATCHING` 的两个 asm 版本，
+  只留 C 版（`func_fe6_0807B4C0/5A0`）。
+
+### P7 回归 case（最后补，但必须先跑绿）
+
+现有覆盖：07 准备画面、08 人物选择/二级菜单往返、09 开战路径、10 帮助框、
+11 R 状态、13 存档/地图、21 START 快捷键。**交易 / 输送队 / 全物品 / 舍弃 /
+人物列表滚动没有 case**，而这几处正是 P3/P4 动得最多的地方。
+
+建议（顺序：先在 HEAD 上把 case 写绿，再让它当重构的护栏）：
+
+1. prep 探针已在 V0 落地（§5.2），断言只读 probe，不看像素。
+2. 新增 4 条 testmenu case：`22-prep-trade`、`23-prep-supply`、`24-prep-viewall`、
+   `25-prep-discard`，用真实按键进子界面 + probe 断言（被测对象本身是 UI，按键脚本
+   仍是最合适形态）。
+3. 新增 `26-prep-unitlist-scroll`：需要先加「Prep+（16 单位）」testmenu 入口
+   （见 §5.3 覆盖不到的说明）——这是唯一能触发 `PrepUnit_HandleScrollUp/Down`
+   和 `yDiff_cur` 的路径。
+4. 每个阶段结束跑一次 `./tools/emu/testmenu-tests.sh`（需用户批准后执行）。
+
+---
+
+## 5. 验证方案：怎么证明重构没改行为
+
+### 5.0 总原则
+
+「确认没问题」不能靠肉眼看截图，需要三样东西：
+
+1. **重构前的 ROM 基线**（不是 git 状态，是编译产物 `fe6re.gba` + `fe6re.sym`）；
+2. **可重复的输入脚本**（同一组按键帧号 → 同一组画面）；
+3. **与「看起来对」无关的判据**（ROM 字节 / 帧哈希 / 模型状态）。
+
+顺序很关键：**验证基建（V0）先于第一行重构代码**。V0 只加探针和脚本、不改行为，
+跑完之后每个阶段都有护栏。
+
+### 5.1 判据分层（L1–L5）
+
+| 层 | 手段 | 强度 | 适用阶段 | 通过标准 |
+|---|---|---|---|---|
+| L1 字节 | `cmp baseline.gba new.gba` | 最强 | P0 纯改名 | **完全一致** |
+| L2 帧序列 | `--hash-every 1` 的 `HASH frame=N xxxxxxxx` 序列 | 强 | P1–P5 | 序列完全相同；纯动画窗口允许整体平移 Δ∈[-2,+2] 帧后序列等价 |
+| L3 模型状态 | `--probe` 读 prep 探针 + `gPrepUnitCount` / `gPrepMenuScrollPos` / `gPlaySt` / `gBmSt` | 强 | 全程 | 固定脚本点**数值完全相同** |
+| L4 像素 | 静止帧 PNG 逐像素 diff（Pillow 10 已装） | 强 | P4 / P6 | 差异像素数 = 0 |
+| L5 冒烟 | `./tools/emu/testmenu-tests.sh` 全套 | 中 | 全程 | 与基线失败集**完全一致**，且不新增失败 |
+
+说明：
+
+- `frameHash()` 是 240x160 帧缓冲的哈希（`tools/emu/gbarun.c:374`），**L2 已经覆盖了
+  L4 能发现的一切像素差异**，L4 的作用是差异可解释、可定位，不是更强的判据。
+- 现有 testmenu 套件本身有已知失败（`tools/emu/SKILL.md` §5 在 2026-12-01 记录过
+  34 通过 / 7 失败，以实际基线为准），所以 **L5 必须先记录基线失败清单**，
+  否则「本来红的」会被误判成回归。
+- 探针只写内存、不画图，L2 可以为它担保：加探针前后帧哈希序列必须完全一致，
+  这一步本身就是一次 L2 的演练。
+
+### 5.2 V0：验证基建（单独 commit，先于 P0）
+
+**(a) 加 prep 探针**
+
+`include/hacks/prep_testmenu.h`（`#if CONFIG_TEST_MENU`，本仓库 `CONFIG_USE_DEBUG=1`
+所以常规构建也编译进来）：
+
+```c
+struct PrepProbe {
+	/* 0x00 */ u8 screen;        /* enum prep_screen_id */
+	/* 0x01 */ u8 cursor;        /* 当前菜单/列表光标行 */
+	/* 0x02 */ u8 submenu;       /* 0 主菜单 / 1 二级菜单 */
+	/* 0x03 */ u8 unit_row;      /* list_num_cur */
+	/* 0x04 */ u8 unit_count;    /* unk_2D */
+	/* 0x05 */ u8 deploy_count;  /* cur_counter */
+	/* 0x06 */ u8 item_mode;     /* 交易 / 输送 / 全物品 / 地图输送 */
+	/* 0x07 */ u8 item_action;   /* あずける / うけとる / すてる */
+	/* 0x08 */ u8 item_row;      /* 光标在列表中的行 */
+	/* 0x09 */ u8 scroll_state;  /* 原 menu_scrolling_pos */
+	/* 0x0A */ u8 help_state;    /* 原 unk29 */
+	/* 0x0C */ u16 item_rows;    /* 当前 kind 页行数（原 gPrepMenuScrollPos） */
+	/* 0x0E */ u16 item_total;   /* 物品总数（原 gPrepAllItemsCount） */
+};
+```
+
+在 prep 各屏幕主 loop 末尾同步一次（`PrepMenu_Loop`、`PrepSubItem_SelLoop2`、
+`ViewAll_Loop`、`Trade_Loop`、`Discard_Loop`；滚动/折叠函数
+`PrepUnit_HandleScrollUp/Down`、`func_fe6_0807B4C0/5A0` 里也补一次，否则动画期间
+探针值会冻结在上一帧）。`--probe` 语法是 `符号[+偏移]:宽度`，宽度只认 8/16，
+所以字段按 8/16 位排布；`EWRAM_OVERLAY(0)` 的全局在 `fe6re.sym` 里能查到
+（已验证 `gPrepUnitCount` / `gPrepMenuScrollPos` 都在，`tools/emu/SKILL.md` 的
+「符号缺失」坑只影响部分 statscreen 符号）。
+
+**(b) 记录基线**
+
+先做一次**确定性自检**（整套 L2 成立的前提）：
+
+```bash
+run_scenario() {   # 就是 S01 的参数
+  ./tools/emu/.build/gbarun fe6re.gba --quiet --frames 12000 --sym fe6re.sym \
+    --hash-every 1 --stats 11000 --out "/tmp/det$1" \
+    --hold 300:DOWN:5 --hold 400:A:5 --hold 500:DOWN:5 --hold 600:DOWN:5 --hold 700:A:5 \
+    --press-when "gPlaySt+0xE:8:=46,gPrepMenuItemCnt:8:=0;A;3;30"
+}
+run_scenario 1 > /tmp/det1.log 2>&1
+run_scenario 2 > /tmp/det2.log 2>&1
+diff <(grep '^HASH' /tmp/det1.log) <(grep '^HASH' /tmp/det2.log)   # 必须无输出
+```
+
+如果不确定（例如 RTC / 音频混入 / 未初始化的 EWRAM 被读进画面），方案降级：
+L2 只用「静止窗口的最终若干帧」，判据以 L3（probe，确定性只依赖逻辑）+ L4
+（静止帧逐像素）为主，并在报告里写明 L2 已降级。
+
+```bash
+# 重构开始前，在干净的 HEAD 上（V0 代码已落地之后）
+make all
+mkdir -p tools/emu/.build/prep-baseline
+cp fe6re.gba fe6re.sym tools/emu/.build/prep-baseline/
+sha256sum fe6re.gba fe6re.sym > tools/emu/.build/prep-baseline/SHA256
+./tools/emu/prep-regress.sh record
+./tools/emu/prep-regress.sh suite-record    # 记录已知失败
+```
+
+`record` 产物落在 `tools/emu/.build/prep-golden/`（`.build/` 已在 `.gitignore`，
+不会污染提交）：
+
+```
+prep-golden/
+  meta.txt                 # commit、rom/sym 的 sha256、gbarun 参数
+  testmenu-baseline.txt    # 基线失败清单
+  S01-menu-idle/
+    hashes.txt             # HASH frame=... 逐帧
+    probes.txt             # PROBE frame=... 逐点
+    shot_11000.png         # 静止帧（人工排查用）
+  S02-menu-cursor/ ...
+```
+
+**(c) 新脚本 `tools/emu/prep-regress.sh`**
+
+```bash
+./tools/emu/prep-regress.sh record [--rom R --sym S]   # 写 golden
+./tools/emu/prep-regress.sh check                      # 当前 ROM 对比 golden
+./tools/emu/prep-regress.sh check --scenario S11       # 只跑一个场景
+./tools/emu/prep-regress.sh dump --scenario S11 --frame 14300
+                                                       # --gdb-at 导出 VRAM/pal/OAM 到 /tmp
+```
+
+`check` 的判定逻辑（关键实现点）：
+
+1. **probe**：同一 `--stats` 帧的每个 probe 值必须逐字节相等，否则报
+   `[FAIL] S11 probe@14300 #7 12 -> 13`。
+2. **hash**：先直接比；不等则尝试 `k = -2..+2` 的平移对齐，若存在某个 k 使
+   基线序列是新序列的子序列（允许首尾各缺 k 帧），报 `[SHIFT k]` 并记为通过；
+   否则报第一个不一致的帧号。
+3. **shot**：只比记录过的静止帧，逐像素 diff（`Pillow` 的 `ImageChops.difference`），
+   输出差异像素数和差异坐标的包围盒。
+4. 汇总表 + 退出码（任一 FAIL 非 0），和 `testmenu-tests.sh` 的 `assert_completed`
+   风格保持一致。
+
+### 5.3 场景矩阵
+
+公共前缀（`boot_to_prep`，现有 7 个 prep case 都在用，帧号已验证）：
+
+```
+--hold 300:DOWN:5 --hold 400:A:5 --hold 500:DOWN:5 --hold 600:DOWN:5 --hold 700:A:5
+--press-when "gPlaySt+0xE:8:=46,gPrepMenuItemCnt:8:=0;A;3;30"
+```
+
+准备画面在 10000 帧就绪；Test Prep 有 12 个蓝方单位、每人 1 件武器、菜单 10 项。
+
+| id | 场景 | 覆盖的代码 | 关键观察点 |
+|---|---|---|---|
+| S01 | 菜单静止 | `PrepMenu_Loop` 空转、`PrepUpperDisp_Loop` | 画面稳定、probe 初值 |
+| S02 | 菜单上下移动 + 环绕 | `PrepMenu_Loop` case 0、`PrepDisp_ChangeSubmenuDesc`、帮助框跟随 | `cursor`、`disp_idx`、帧哈希 |
+| S03 | R 帮助框开/跟随/关 | `PrepMenuHelpbox`、`do_help`、`PrepUpperDisp_Loop` | `help_state`、菜单项描述 |
+| S04 | B 取消退出准备 | `PrepMenu_CancelAction`→label 6→11 | `gBmSt` / `gPlaySt`、帧哈希 |
+| S05 | A 进人物选择、B 返回 | label 9/10 折叠动画、`PrepScreen_DrawScreenInfo` 两分支、`PrepUnit_DrawPickLeftBar` | `screen`、折叠动画逐帧 |
+| S06 | 人物选择内 A 切换部署 | `PrepScreenMenu_OnPickUnits`（sel_unit==1）、`PrepUnit_DrawUnitListNames` | `deploy_count`、unit flags |
+| S07 | 人物选择内 START 开战 | `PrepUnitSel_Loop` START→label 5（60 帧闪烁）→11 | `gBmSt`、帧哈希 |
+| S08 | 二级菜单打开/取消 | `submenu_level=1`、`func_fe6_0807C840`、`PrepSubMenu_FinishMoving` | `submenu`、`cursor`、折叠 |
+| S09 | 交易（选人 → 双方交换） | `PrepScreenSubMenu_OnTrade`、`PrepSubItem_Trade_Loop` 全部按键 | `item_mode`、双方 items、`gAction.id` |
+| S10 | 输送队（拿/放/翻页/滚动） | `SelLoop1` 三个动作、`SelLoop2` case 0/1/2/5–7/10–12/0xFF、`PrepSupply_SwitchToItemKindPage` | `item_rows`、`item_total`、`scroll_state` |
+| S11 | 全物品（翻页 + 进单位列 + 交换） | `ViewAll_Loop` case 0/100 + 全部滚动动画、`PrepAllItems_SwapItems`、`PutPName` | `item_rows`、交换后 items |
+| S12 | 舍弃（Yes / No 两条） | `Discard_Loop`、`func_fe6_0808166C`、`unk_4C` 死分支位置 | items、确认框帧哈希 |
+| S13 | 记录 / 地图（返回路径） | label 12/13 淡入淡出、`AtMenu_OnSubmenuEnd` 各分支 | 帧哈希、`gBmSt` |
+| S14 | R 状态画面往返 | label 15、`PrepScreen_ReloadLeftUnitInfoFromStatscreen`、mss-prep | 帧哈希、`screen` |
+| S15 | 菜单 START 开战（回归 case 21） | label 5/6 | 与 case 21 同判据 |
+
+每个场景的 emulator 时间约 1–2 万帧。S10/S11 需要按住 L（加速滚动）和
+LEFT/RIGHT（翻 kind 页），按键脚本要按「一次只改一个变量」的原则单独调帧号。
+
+**实现状态（V0 已落地）**：S01–S08、S13–S15 已实现并录了 golden（11 个场景，
+`prep-regress.sh check` 自检 11/11 PASS）。**S09 交易 / S10 输送队 / S11 全物品 /
+S12 舍弃仍是 TODO**，它们正是 P3 的主要改动面，进入 P3 前必须先补齐并录基线。
+
+几个已经踩过的路由坑（写场景时别再踩）：
+
+- `アイテム整理`（菜单第 2 项）第一次按 A 不是打开二级菜单，而是**先折进人物选择**
+  （`PrepScreenMenu_OnItems` 在 `sel_unit==0` 时 `Proc_Goto(9)`）；进列表后再按 A
+  才 `submenu_level=1`。所以 S08 是「DOWN → A → 等折叠结束 → A」。
+- 折叠动画期间（label 9/10）按键会被吞，A 至少要等 800 帧。
+- 人物选择里 A 切部署时，Roy 是 `IsUnitMandatoryDeploy()`，按 A 只会响错误音；
+  S06 必须先 DOWN 到第 2 个单位。
+- 主菜单 B 退出（label 6）**不清 `BM_FLAG_PREP`**（只有 `end_prep` 路径会调
+  `func_fe6_0802B7E4`），所以退出后地图上仍带准备标志——这是原作行为。
+  此时 probe 会冻结在退出前最后一次同步值，判定只能用帧哈希/截图。
+- `PrepMenu_Loop` 的 `sel_unit==1` 时才同步 UNITLIST 探针；折叠过程中 probe 不更新，
+  这也是预期行为。
+
+**覆盖不到的地方（必须单独处理）**：
+
+- **人物列表滚动**（`PrepUnit_HandleScrollUp/Down`、`yDiff_cur`）：Test Prep 只有
+  12 个单位，窗口能显示 7 行 = 14 个，滚不起来。需要给 testmenu 加一个
+  「Prep+（16 单位）」入口：新 `UnitInfo_TestPrepFull_Blue[]` + `test_scene_start_prep_full()`，
+  **不要动** `UnitInfo_TestPrep_Blue`（它是 `ChapterEventInfo_Test.units_blue`，
+  改了会影响 case 07/17/20 的计数断言）。
+- **地图内输送队**（`unk2D == 4`，`StartBmSupply`）：从地图菜单进，需要一条
+  Test Chapter → 出撃 → 地图菜单 → 輸送隊 的路线；优先级低于 S10，可放到 P5 之后补。
+- **`PrepUpperDisp` 的标题/PRESS START 动画**：S01/S05 的逐帧哈希已覆盖。
+
+### 5.4 每阶段闸门
+
+| 阶段 | 必须通过 | 额外动作 |
+|---|---|---|
+| P0 改名/枚举 | **L1（ROM 字节相同）** + L3 + L5 | `cmp` 不一致说明有语义变化，立刻停；`git diff` 只应有标识符/注释 |
+| P1 拆函数 | L2 + L3 + L5 | 允许 ROM 变化；帧序列必须**完全相同**（无时序改动） |
+| P2 label/回调 | L2 + L3 + L5 | 同上 |
+| P3 动画子 proc / 删死代码 | L2（允许动画窗口 `[SHIFT ≤2]`）+ L3 + L5 | S10/S11/S12 必跑（场景待补）；`nm` 确认 `CheckValidLinkArena*` 已删 |
+| P4 人物选择独立 proc | L2（`SHIFT ≤2`）+ L3 + **L4（折叠帧逐帧）** + L5 | S05/S06/S07 必须逐帧对齐；折叠动画人工看一遍 |
+| P5 模型/接口 | L2 + L3 + L5 | `gPrepMenuScrollPos` 等旧符号若删除，探针映射同步更新 |
+| P6 渲染整理 | L4 + L2 + L5 | `_bug_34` hack 换掉后要单独确认上屏信息分支；像素 diff 必须为 0 |
+| P7 新测试 | 新 case 在**重构前 HEAD** 上先跑绿 | 顺序是「写测试 → 跑绿 → 再重构」，不是「重构后补测试」 |
+
+每个阶段结束固定动作：
+
+```bash
+make all
+arm-none-eabi-nm fe6re.elf | grep '__aeabi_.*div'          # 必须无输出
+./tools/emu/prep-regress.sh check                           # 需要用户批准后执行
+./tools/emu/testmenu-tests.sh                               # 需要用户批准后执行
+arm-none-eabi-size fe6re.elf                                # 记录 text/data 增量
+```
+
+### 5.5 失败定位 playbook
+
+1. **先看 `CRASH` 和缺失的 `DONE`**：说明路由/启动就坏了，与画面无关。
+2. **probe 差 vs hash 差**：probe 差 ⇒ 模型逻辑回归（最严重）；probe 相同、只有动画
+   窗口 hash 差 ⇒ 时序差，确认 `SHIFT` 是否在允许范围。
+3. **hash 差且不在动画窗口** ⇒ 渲染回归。用
+   `./tools/emu/prep-regress.sh dump --scenario Sxx --frame N` 通过 `--gdb-at`
+   导出 `0x06000000..0x06018000`（VRAM）、`0x05000000..0x05000400`（pal）、
+   `0x07000000..0x07000400`（OAM），和基线的同类 dump `cmp`/`xxd` 比对，
+   定位到具体 tile；色调问题看 pal，位置问题看 OAM/BG offset。
+4. **截图差异**：`--shot` 抽帧后用 Pillow 做 diff 图，按 `tools/emu/SKILL.md` §4.2
+   的原则——先拿准确调色板值、打印差异坐标分布，不要用「颜色数变少」这种粗判据。
+5. **想证明「不是我的改动」**：用 `git show HEAD:path > path` 临时还原单个文件
+   重新编译对比（只读 git 命令 + 普通写文件，不要 `git stash` / `git checkout --`）。
+
+### 5.6 什么算「没问题」
+
+通过（全部满足）：
+
+- P0 的 ROM 字节全等；P1–P6 的 L2 序列等价（不超允许的 `SHIFT`）；
+- 所有场景 L3 探针逐值相同；
+- L5 与基线失败集完全一致，无新增失败；
+- 无 `CRASH`，每个场景都有 `DONE`；
+- P4/P6 的静止帧像素 diff = 0。
+
+允许的差异（白名单，需在阶段性报告里写明）：
+
+- 动画整体平移 ≤ 2 帧（子 proc 多一帧 `PROC_YIELD` 的代价）；
+- ROM 尺寸变化（只记录，不设阈值；给 P6 留余量）；
+- EWRAM 布局变化（加探针、结构体重排）；**但** `EWRAM_OVERLAY(0)` 是叠加区，
+  改布局必须确认没有越界覆盖别的模块数据，用 `nm` 前后对比地址区间。
+
+不允许：
+
+- 任一 probe 值差异；任一 testmenu 新失败；任何 `CRASH`/卡死；
+- 静止帧出现任何像素差；
+- `arm-none-eabi-nm | grep __aeabi_.*div` 有输出（除法没走 klib）。
+
+### 5.7 验收记录
+
+每阶段的 `check` 输出存到 `tools/emu/.build/prep-regress/report-P<N>.txt`（不入库），
+汇报时贴汇总行（场景数 / PASS / SHIFT / FAIL），并说明哪些差异属于 §5.6 白名单。
+不提交任何东西，等确认。
+
+### 5.8 V0 实测结果（2026-12-07）
+
+落地内容：
+
+| 文件 | 作用 |
+|---|---|
+| `include/hacks/prep_testmenu.h` | `struct PrepProbe`（0x14 字节）+ 5 个 sync 原型；`CONFIG_TEST_MENU` 且未定义 `PREP_PROBE_DISABLED` 时生效，否则展开成 no-op 宏 |
+| `src/Common/prepscreen/prep_testmenu.c` | `gPrepProbe`（`EWRAM_DATA`）和 5 个 sync 实现 |
+| `tools/emu/prep-regress.sh` | `list / record / check / show / dump / suite-record / suite-check` |
+| `tools/emu/prep_regress_cmp.py` | `probes / hashes / shot / decode` 比较器 |
+| `tools/emu/gbarun.c` | `--probe` / `--press-when` 越界检查（原来第 17 个 probe 直接踩内存 → 假 CRASH frame=0） |
+| `tools/emu/build.sh` | 无头核心不需要 `-lGL -lelf`；只装了运行时库的机器也能重编 gbarun |
+
+sync 调用点（7 处，都是函数入口，不改变控制流）：`PrepMenu_Loop`、
+`PrepUnit_HandleScrollUp/Down`、`PrepSubItem_SelLoop1/2`、`ViewAll_Loop`、
+`Trade_Loop`、`Discard_Loop`。折叠动画 `func_fe6_0807B4C0/5A0` 是 NAKEDFUNC asm，
+没有插入同步（动画期间 probe 冻结，属预期）。
+
+实测结论：
+
+1. **确定性**：同一 ROM 跑两遍 S01（11000 帧，`--hash-every 1`），逐帧 HASH 完全一致。
+   L2 可用，不需要降级。
+2. **探针无副作用（A/B）**：用 `#if 0` 临时关掉探针编一版（`gPrepProbe` 符号消失），
+   11 个场景的帧哈希序列与探针版**逐帧相同**（`check --skip-probes` 11/11 PASS）；
+   恢复探针后 ROM sha256 回到基线 `a6daa8b9…`（`cmp` 全等）。
+3. **自检**：`prep-regress.sh check` 11/11 PASS（probe + hash + 静止帧 pixel diff 全过）。
+4. **场景路由已验证**：S06 探针 `deploy_count` 12→11→12；S08 `submenu` 0→1 且
+   取消后回到 `UNITLIST`；S04 退出后画面变亮（colors 170→339）但 `BM_FLAG_PREP` 仍在。
+5. **testmenu 基线**：`suite-record` = **44 通过 / 4 失败**。失败集（原本就红，
+   不是回归）：
+
+   - Character Ending 状态不对
+   - Combat Art 真实战斗失败
+   - MSS 状态不对
+   - Statscreen 状态不对（`unit=0`）
+
+   注意其中 **case 11（prep → R → statscreen）本身就在失败集里**，
+   所以这个路径的回归只能看 S14 的帧哈希/截图，不能靠 case 11 变绿。
+
+基线产物：`tools/emu/.build/prep-baseline/{fe6re.gba,fe6re.sym,SHA256}`（P0 的 `cmp` 用它）、
+`tools/emu/.build/prep-golden/`（11 个场景 + `testmenu-baseline.txt`）。两者都在
+`.gitignore` 覆盖的 `.build/` 下。
+
+---
+
+## 6. 需要先决策的点
+
+1. ~~**prep 探针**~~（已批准并落地，见 §5.8）。`PREP_PROBE_DISABLED` 开关保留，
+   用于每次大改后重做 A/B。
+2. **匹配策略**：`func_fe6_0807B4C0/5A0` 目前保留 NAKEDFUNC 逐字节匹配。重构到 P6 时
+   是否允许删掉 asm、只留 C 版？（只影响这两个函数，不影响其它屏幕。）
+3. **link arena 残留**：`RegisterSioPid/RemoveSioPid` 除了 prep 还服务
+   `unitlistscreen.c`。是要彻底删（需要改 unitlistscreen 的两处调用），还是先只删
+   `unk_4C` 死分支？
+4. **文件命名**：是否接受把 `prep_subitemscreen*.c` 拆成 `prep_trade.c` /
+   `prep_supply.c` / `prep_viewall.c`（git 会显示为删除+新增，`git log --follow`
+   仍可追）。
+5. **测试授权**：V0 已按「做 V0」的授权跑过完整套件；后续每阶段的
+   `prep-regress.sh check` 与 `suite-check` 仍会先说明再跑。
+6. **起点**：建议顺序 V0（已完成）→ P0+P1 一个 commit，确认 diff 与 L1/L2 结果之后
+   再继续 P2/P3。
+
+## 7. 参考
+
+- `src/Core/Statscreen/modern-screen/README.md` §3：slide 子 proc + `PROC_CALL` 后必须
+  `PROC_YIELD`/`PROC_WHILE` 的写法。
+- `src/Common/prepscreen/prep_menuscrollbar.c`：已经是一个干净的「数据 + 每帧绘制」
+  proc，新组件按它的形状写。
+- 本仓库记忆：`PROC_CALL` 返回后同一帧继续执行，`SpawnProcLocking` 挡不住下一条
+  `PROC_CALL`，必须 `PROC_WHILE(ExistsFn)` / `PROC_WHILE_EXISTS(scr)` 等子 proc。
