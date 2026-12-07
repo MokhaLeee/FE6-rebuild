@@ -36,6 +36,20 @@ void PrepItem_DrawKindBar(bool act)
 	EnableBgSync(BG0_SYNC_BIT | BG1_SYNC_BIT);
 }
 
+static u8 PrepItemScreen_EntryLabel(u8 entry)
+{
+	switch (entry) {
+	case PREP_ITEM_ENTRY_VIEWALL:
+		return PL_PREP_SUBITEM_VIEWALL;
+	case PREP_ITEM_ENTRY_TRADE:
+		return PL_PREP_SUBITEM_TRADE;
+	case PREP_ITEM_ENTRY_CONVOY:
+		return PL_PREP_SUBITEM_CONVOY;
+	default:
+		return PL_PREP_SUBITEM_VIEWALL;
+	}
+}
+
 void PrepSubItemScreen_Init(struct PrepSubItemProc *proc)
 {
 	u8 i;
@@ -138,8 +152,8 @@ void PrepSubItemScreen_Init(struct PrepSubItemProc *proc)
 
 	EnableBgSync(BG0_SYNC_BIT | BG1_SYNC_BIT | BG2_SYNC_BIT);
 
-	if (proc->screen_kind <= 3)
-		Proc_Goto(proc, proc->entry_screen);
+	if (proc->screen_kind <= PREP_ITEM_SCREEN_VIEWALL)
+		Proc_Goto(proc, PrepItemScreen_EntryLabel(proc->entry_screen));
 
 	LoadHelpBoxGfx(NULL, -1);
 }
@@ -406,7 +420,7 @@ static bool PrepTrade_HandleCancel(struct PrepSubItemProc *proc)
 		PlaySe(0x6B);
 
 		if (proc->unk30 == 0xFF) {
-			if (proc->entry_screen == 0)
+			if (proc->entry_screen == PREP_ITEM_ENTRY_VIEWALL)
 				Proc_Goto(proc, PL_PREP_SUBITEM_HANDLE_ACTION);
 			else {
 				NewSallyCir2(proc, 1);

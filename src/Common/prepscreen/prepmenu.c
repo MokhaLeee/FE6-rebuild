@@ -1010,6 +1010,35 @@ void PrepMenu_Init(struct PrepMenuProc *proc)
 	PrepMenu_InitExt(proc);
 }
 
+static void PrepMenu_DoAction(struct PrepMenuProc *proc, enum prep_menu_action action)
+{
+	switch (action) {
+	case PREP_MENU_ACTION_FOLD_TO_UNITLIST:
+		Proc_Goto(proc, L_PREPMENU_FOLD_TO_UNITLIST);
+		break;
+	case PREP_MENU_ACTION_FOLD_TO_MENU:
+		Proc_Goto(proc, L_PREPMENU_FOLD_TO_MENU);
+		break;
+	case PREP_MENU_ACTION_EXIT_BLINK:
+		Proc_Goto(proc, L_PREPMENU_EXIT_BLINK);
+		break;
+	case PREP_MENU_ACTION_EXIT:
+		Proc_Goto(proc, L_PREPMENU_EXIT);
+		break;
+	case PREP_MENU_ACTION_OPEN_SUBSCREEN:
+		Proc_Goto(proc, L_PREPMENU_OPEN_SUBSCREEN);
+		break;
+	case PREP_MENU_ACTION_SUBMENU_START:
+		Proc_Goto(proc, L_PREPMENU_SUBMENU_START);
+		break;
+	case PREP_MENU_ACTION_START_BATTLE:
+		Proc_Goto(proc, L_PREPMENU_START_BATTLE);
+		break;
+	default:
+		break;
+	}
+}
+
 static void PrepMenu_MenuScreenInput(struct PrepMenuProc *proc)
 {
 	u8 pre_item = proc->disp_idx[proc->menu_level];
@@ -1040,8 +1069,15 @@ static void PrepMenu_MenuScreenInput(struct PrepMenuProc *proc)
 	}
 
 	if (gKeySt->pressed & KEY_BUTTON_A) {
-		if (proc->help_open == FALSE && PrepMenuOnSelected(proc) == FALSE)
-			PlaySe(0x6C);
+		if (proc->help_open == FALSE) {
+			enum prep_menu_action action = PrepMenuOnSelected(proc);
+
+			if (action == PREP_MENU_ACTION_NONE) {
+				PlaySe(0x6C);
+			} else {
+				PrepMenu_DoAction(proc, action);
+			}
+		}
 		return;
 	}
 
@@ -1082,8 +1118,13 @@ static void PrepMenu_UnitListInput(struct PrepMenuProc *proc)
 	u8 pre_idx = proc->menu_level;
 
 	if (gKeySt->pressed & KEY_BUTTON_A) {
-		if (PrepMenuOnSelected(proc) == FALSE)
+		enum prep_menu_action action = PrepMenuOnSelected(proc);
+
+		if (action == PREP_MENU_ACTION_NONE) {
 			PlaySe(0x6C);
+		} else {
+			PrepMenu_DoAction(proc, action);
+		}
 		return;
 	}
 
@@ -1227,7 +1268,7 @@ void AtMenu_StartSubmenu(struct PrepMenuProc *proc)
 {
 	switch (proc->sub_action) {
 	case PREP_SUB_ACTION_TRADE:
-		StartPrepSubItemScreen(proc, PL_PREP_SUBITEM_TRADE);
+		StartPrepSubItemScreen(proc, PREP_ITEM_ENTRY_TRADE);
 		PrepItem_BlockUpperfxDisp(proc);
 		break;
 
@@ -1237,12 +1278,12 @@ void AtMenu_StartSubmenu(struct PrepMenuProc *proc)
 		break;
 
 	case PREP_SUB_ACTION_CONVOY:
-		StartPrepSubItemScreen(proc, PL_PREP_SUBITEM_CONVOY);
+		StartPrepSubItemScreen(proc, PREP_ITEM_ENTRY_CONVOY);
 		PrepItem_BlockUpperfxDisp(proc);
 		break;
 
 	case PREP_SUB_ACTION_VIEW_ALL:
-		StartPrepSubItemScreen(proc, PL_PREP_SUBITEM_VIEWALL);
+		StartPrepSubItemScreen(proc, PREP_ITEM_ENTRY_VIEWALL);
 		PrepItem_BlockUpperfxDisp(proc);
 		break;
 

@@ -58,11 +58,11 @@ void PrepSubItem_HandleAction(struct PrepSubItemProc *proc)
 
 void PrepSubItem_OnEnd(struct PrepSubItemProc *proc)
 {
-	if (proc->screen_kind != PL_PREP_SUBITEM_ACTION_MENU) {
-		if (proc->entry_screen == 0)
+	if (proc->screen_kind != PREP_ITEM_SCREEN_SUPPLY_DROP) {
+		if (proc->entry_screen == PREP_ITEM_ENTRY_VIEWALL)
 			proc->proc_parent->viewall_page = proc->convoy_page;
 
-		if (proc->entry_screen == 4)
+		if (proc->entry_screen == PREP_ITEM_ENTRY_CONVOY)
 			proc->proc_parent->supply_page = proc->convoy_page;
 
 		InitBmBgLayers();
@@ -104,13 +104,13 @@ PROC_LABEL(PL_PREP_SUBITEM_EXIT),
 	PROC_END,
 };
 
-void StartPrepSubItemScreen(struct PrepMenuProc *parent, u8 type)
+void StartPrepSubItemScreen(struct PrepMenuProc *parent, enum prepscreen_item_entry entry)
 {
 	struct PrepSubItemProc *proc;
 
 	proc = SpawnProcLocking(ProcScr_PrepSubItemScreen, parent);
-	proc->entry_screen = type;
-	proc->screen_kind = PREP_ITEM_SCREEN_ENTRY; // TODO: enum
+	proc->entry_screen = entry;
+	proc->screen_kind = PREP_ITEM_SCREEN_ENTRY;
 }
 
 struct ProcScr CONST_DATA ProcScr_BmSupplyScreen[] = {

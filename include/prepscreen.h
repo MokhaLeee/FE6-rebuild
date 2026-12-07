@@ -33,6 +33,24 @@ enum prepscreen_abutton_flag {
 	PREP_ABUTTON_START_BATTLE = 1 << 1,
 };
 
+/*
+ * What a prep menu callback wants the proc script to do.  Callbacks return this
+ * instead of calling Proc_Goto() themselves; PrepMenu_DoAction() maps it to the
+ * L_PREPMENU_* label, so prepmenuitem.c does not know the script layout.
+ * NONE means "selection rejected", DONE means "callback ran, stay in the loop".
+ */
+enum prep_menu_action {
+	PREP_MENU_ACTION_NONE = 0,
+	PREP_MENU_ACTION_DONE,
+	PREP_MENU_ACTION_FOLD_TO_UNITLIST,
+	PREP_MENU_ACTION_FOLD_TO_MENU,
+	PREP_MENU_ACTION_EXIT_BLINK,
+	PREP_MENU_ACTION_EXIT,
+	PREP_MENU_ACTION_OPEN_SUBSCREEN,
+	PREP_MENU_ACTION_SUBMENU_START,
+	PREP_MENU_ACTION_START_BATTLE,
+};
+
 enum prepscreen_text_idx {
     TEXT_PREP_PICK_LEFT_BAR = 0,
 };
@@ -310,7 +328,7 @@ void PrepUpperDisp_Block(struct ProcPrepUpperDisp *proc);
 ProcPtr StartPrepUpperDisp(ProcPtr parent);
 
 struct PrepMenuItem {
-    /* 00 */ void (* func)(struct PrepMenuProc *proc);
+    /* 00 */ enum prep_menu_action (* func)(struct PrepMenuProc *proc);
     /* 04 */ int desc;
     /* 08 */ u8 color;
     /* 09 */ fu8 is_submenu;
@@ -341,23 +359,24 @@ enum PrepMenuItemIndex {
 extern struct PrepMenuItem gPrepMenuItems[0x10];
 
 // func_fe6_0807C520
-void PrepScreenMenu_OnPickUnits(struct PrepMenuProc *proc);
-void PrepScreenMenu_OnItems(struct PrepMenuProc *proc);
+enum prep_menu_action PrepScreenMenu_OnPickUnits(struct PrepMenuProc *proc);
+enum prep_menu_action PrepScreenMenu_OnItems(struct PrepMenuProc *proc);
 void PrepUnit_SelectTradePartner(struct PrepMenuProc *proc);
-void PrepScreenSubMenu_OnTrade(struct PrepMenuProc *proc);
-void PrepScreenSubMenu_OnDiscard(struct PrepMenuProc *proc);
-void PrepScreenSubMenu_Convoy(struct PrepMenuProc *proc);
-void PrepScreenSubMenu_AllItems(struct PrepMenuProc *proc);
-void PrepScreenSubMenu_Shop(struct PrepMenuProc *proc);
+enum prep_menu_action PrepScreenSubMenu_OnTrade(struct PrepMenuProc *proc);
+enum prep_menu_action PrepScreenSubMenu_OnDiscard(struct PrepMenuProc *proc);
+enum prep_menu_action PrepScreenSubMenu_Convoy(struct PrepMenuProc *proc);
+enum prep_menu_action PrepScreenSubMenu_AllItems(struct PrepMenuProc *proc);
+enum prep_menu_action PrepScreenSubMenu_Shop(struct PrepMenuProc *proc);
 // func_fe6_0807CAD4
-void PrepScreenMenu_Augury(struct PrepMenuProc *proc);
+enum prep_menu_action PrepScreenMenu_Augury(struct PrepMenuProc *proc);
 // func_fe6_0807CB40
-void PrepScreenMenu_OnSave(struct PrepMenuProc *proc);
-void PrepScreenMenu_OnCheckMap(struct PrepMenuProc *proc);
-void PrepScreenSubMenu_StartBattle(struct PrepMenuProc *proc);
+enum prep_menu_action PrepScreenMenu_OnSave(struct PrepMenuProc *proc);
+enum prep_menu_action PrepScreenMenu_OnCheckMap(struct PrepMenuProc *proc);
+enum prep_menu_action PrepScreenSubMenu_StartBattle(struct PrepMenuProc *proc);
 void ResetPrepMenuItem(void);
-void SetPrepScreenMenuItem(void(*func)(struct PrepMenuProc *proc), fu8 is_submenu, int name, fu8 color, int desc, fu8 index);
-bool PrepMenuOnSelected(struct PrepMenuProc *proc);
+void SetPrepScreenMenuItem(enum prep_menu_action (*func)(struct PrepMenuProc *proc),
+		fu8 is_submenu, int name, fu8 color, int desc, fu8 index);
+enum prep_menu_action PrepMenuOnSelected(struct PrepMenuProc *proc);
 fu8 GetPrepMenuItemAmount(fu8 arg_0);
 void PutPrepScreenMenuItems(struct Text * text, fu8 arg_1, u16 * tm, fu8 arg_3);
 void PrepMenuHelpbox(struct PrepMenuProc *proc);
@@ -450,6 +469,16 @@ enum prepscreen_item_screen {
 };
 
 /*
+ * PrepSubItemProc.entry_screen — which item screen this proc was opened from.
+ * PrepSubItemScreen_Init() maps it to the PL_PREP_SUBITEM_* label it starts at.
+ */
+enum prepscreen_item_entry {
+    PREP_ITEM_ENTRY_VIEWALL = 0,
+    PREP_ITEM_ENTRY_TRADE = 1,
+    PREP_ITEM_ENTRY_CONVOY = 2,
+};
+
+/*
  * PrepSubItemProc.scroll_state — one byte that the loops use as a small state
  * machine: idle, row scrolling, kind-page flip animations, and two modal
  * states (confirm dialog / leave-when-empty).  P3 splits the modal states out.
@@ -473,7 +502,7 @@ struct PrepSubItemProc {
     PROC_HEADER_EXT(struct PrepMenuProc);
 
     /* 29 */ u8 help_open;          /* 0 none, 1 no-item note, 2 item help box */
-    /* 2A */ u8 entry_screen;       /* enum prepscreen_item_screen to goto on init */
+    /* 2A */ u8 entry_screen;       /* enum prepscreen_item_entry */
     /* 2B */ u8 action_menu_open;   /* action menu (あずける/うけとる/すてる) shown */
     /* 2C */ u8 scroll_state;       /* enum prepscreen_item_scroll */
     /* 2D */ u8 screen_kind;        /* enum prepscreen_item_screen */
@@ -514,7 +543,7 @@ void PrepSubItem_SelLoop1(struct PrepSubItemProc *proc);
 void PrepSubItem_SelLoop2(struct PrepSubItemProc *proc);
 void PrepSubItem_HandleAction(struct PrepSubItemProc *proc);
 void PrepSubItem_OnEnd(struct PrepSubItemProc *proc);
-void StartPrepSubItemScreen(struct PrepMenuProc *parent, u8 type);
+void StartPrepSubItemScreen(struct PrepMenuProc *parent, enum prepscreen_item_entry entry);
 void StartBmSupply(struct Unit *unit, ProcPtr parent);
 void StartBmSupplyForDrop(struct Unit *unit, ProcPtr parent);
 

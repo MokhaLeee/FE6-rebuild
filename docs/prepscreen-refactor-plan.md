@@ -301,7 +301,7 @@ void PrepHelp_FollowCursor(struct PrepUi *ui);/* 原三处重复的 follow 逻�
 | V0 | 验证基建：prep 探针 + `prep-regress.sh` + 基线快照（**已完成**，见 §5.8） | 极低 | ~250 | 否（只写内存） | 加探针前后帧哈希序列一致 ✅ |
 | P0 | 命名与枚举：label、unk 字段、`menu_scrolling_pos`、`func_fe6_*`（**已完成**） | 极低 | +200/-100 | 否 | L1 字节全等 ✅ + L3 + L5 |
 | P1 | 函数级拆分：大 loop 拆成 HandleInput/Render 子函数，仍留在原 proc（**已完成**） | 低 | 移动为主 | 否 | L2 + L3 + L5 ✅ |
-| P2 | 脚本重构：`ProcScr_AtMenu` label 全枚举化，菜单回调返回动作而不是 goto | 低 | ~150 | 否 | L2 + L3 + L5 |
+| P2 | 脚本重构：菜单回调返回动作、`entry_screen` 不再当 label（**已完成**） | 低 | ~150 | 否 | L2 + L3 + L5 ✅ |
 | P3 | 物品屏幕：动画拆子 proc，删死代码，提取光标/帮助框组件 | 中 | ~600 | 否 | L2（`SHIFT ≤2`）+ S10–S12 + L5 |
 | P4 | 屏幕拆分：人物选择独立 proc，`screen/prev_screen` 状态机 | 中高 | ~800 | 调度变，观感不变 | L2 + L3 + **L4** + S05–S07 |
 | P5 | 模型与接口：`struct PrepItemList`、args/result、去掉 parent unk 读取 | 中高 | ~500 | 否 | L2 + L3 + L5 |
@@ -467,20 +467,38 @@ void PrepSubItem_Trade_Loop(struct PrepSubItemProc *proc)
 `SHIFT budget = 0`）。ROM 不再保证字节相同（拆函数改变了代码布局），
 但画面与模型状态逐帧一致。
 
-### P2 脚本重构
+### P2 脚本重构（已完成，未提交）
 
-> P0 已经先做了 1、2 两项的一半：所有脚本 label 都有枚举，`Proc_Goto` 也不再写数字。
-> P2 剩下的是「调度权收拢」。
+**调度权收拢**：
 
-1. `prepmenuitem.c` 的 `OnXxx` 回调改为返回 `enum prep_menu_action`
-   （`PROCEED / OPEN_SUBMENU / START_BATTLE / EXIT ...`），由
-   `PrepMenu_MenuScreenInput()` 统一 `Proc_Goto`。这样 `prepmenuitem.c` 不再需要
-   知道 label 编号。
-2. `entry_screen` 不再当 label：`PrepSubItemScreen_Init()` 改成
-   `Proc_Goto(proc, PrepItemScreen_EntryLabel(proc->entry_screen))`
-   （`entry_screen` 现在是 `enum prepscreen_item_screen` 的别名，P0 已改名）。
+1. 菜单回调不再自己跳 label。`prepmenuitem.c` 的 12 个 `OnXxx` 回调签名从
+   `void f(struct PrepMenuProc *)` 改成 `enum prep_menu_action f(...)`，返回值
+   （`enum prep_menu_action`）语义分明：
 
-验收：`make all`；`prep-regress.sh check` 15/15。
+   | 返回值 | 含义 |
+   |---|---|
+   | `PREP_MENU_ACTION_NONE` | 选中项不可用（灰字/没有匹配项），调用方响错误音 |
+   | `PREP_MENU_ACTION_DONE` | 回调执行完，留在当前循环（部署开关、打开二级菜单等） |
+   | `FOLD_TO_UNITLIST` / `FOLD_TO_MENU` / `EXIT_BLINK` / `EXIT` / `OPEN_SUBSCREEN` / `SUBMENU_START` / `START_BATTLE` | 需要跳脚本 label |
+
+   `PrepMenuOnSelected()` 直接返回回调的动作；`PrepMenu_MenuScreenInput` /
+   `PrepMenu_UnitListInput` 拿到动作后调用 `PrepMenu_DoAction()`，由它统一
+   `Proc_Goto` 到 `L_PREPMENU_*`。`prepmenuitem.c` 里已经没有任何
+   `Proc_Goto`/`L_PREPMENU_*`。
+
+2. `entry_screen` 不再存 label：新增 `enum prepscreen_item_entry`
+   （`VIEWALL / TRADE / CONVOY`），`StartPrepSubItemScreen()` 参数改成枚举；
+   `PrepSubItemScreen_Init()` 用 `PrepItemScreen_EntryLabel()` 把 entry 映射成
+   `PL_PREP_SUBITEM_*` 再 `Proc_Goto`。`PrepSubItem_OnEnd()` 的
+   `entry_screen == 0 / 4` 也改成枚举比较。
+   顺带修掉 `OnEnd` 里拿 `PL_PREP_SUBITEM_ACTION_MENU`（label 5）和
+   `screen_kind` 比较的巧合，改为 `PREP_ITEM_SCREEN_SUPPLY_DROP`。
+
+3. `prepmenuitem.c` 整体缩进从 4 空格改为 tab（这次回调几乎全部重写，按仓库
+   kernel style 统一）。
+
+验收：`make all` 无 warning；`prep-regress.sh check` **15/15 PASS**（probe +
+逐帧 hash + 静止帧像素，budget 0）。
 
 ### P3 物品屏幕组件化（收益最大的阶段）
 
