@@ -113,7 +113,8 @@ enum {
  *   0x3840  DMG label    2 tiles
  *   0x3880  CRT label    2 tiles
  *   0x38C0  MP label     2 tiles
- *   0x3C00  WTA arrow    8 tiles: 4 for the left side, 4 for the right
+ *   0x3C00  WTA arrow up   2 tiles (16x8)
+ *   0x3C40  WTA arrow down 2 tiles (16x8)
  *
  * The labels keep the old 0x3800 block; the arrow lives in the slot the
  * removed second sheet used to occupy.
@@ -123,7 +124,8 @@ enum {
 	EKRGAUGE_CHAR_DMG_VRAM = 0x3840,
 	EKRGAUGE_CHAR_CRT_VRAM = 0x3880,
 	EKRGAUGE_CHAR_MP_VRAM = 0x38C0,
-	EKRGAUGE_CHAR_ARROW_VRAM = 0x3C00,
+	EKRGAUGE_CHAR_ARROW_UP_VRAM = 0x3C00,
+	EKRGAUGE_CHAR_ARROW_DOWN_VRAM = 0x3C40,
 };
 
 /*
@@ -394,7 +396,8 @@ void NewEkrGauge(void)
                      EKRGAUGE_MPNUM_BUF_SIZE);
     RegisterDataMove(gEkrGaugeMpNumImgBuf + 0x20, OBJ_VRAM0 + EKRGAUGE_MPNUM_VRAM_R,
                      EKRGAUGE_MPNUM_BUF_SIZE);
-    LZ77UnCompVram(Img_EkrGaugeChar_ARROW, OBJ_VRAM0 + EKRGAUGE_CHAR_ARROW_VRAM);
+    LZ77UnCompVram(Img_EkrGaugeChar_ARROW_up, OBJ_VRAM0 + EKRGAUGE_CHAR_ARROW_UP_VRAM);
+    LZ77UnCompVram(Img_EkrGaugeChar_ARROW_down, OBJ_VRAM0 + EKRGAUGE_CHAR_ARROW_DOWN_VRAM);
 
     /* Both sides read this one bank: the per-faction tints are gone. */
     CpuFastCopy(Pal_EkrGaugeChar, gPal + OBPAL_OFFSET(OBPAL_EFX_GAUGE_NUM), 0x10 * sizeof(u16));
@@ -595,8 +598,8 @@ enum {
 /* The WTA arrow shares OBPAL_EFX_GAUGE_NUM with the gauge readout: it draws
  * from the arrow sheet (4 tiles per side) and paints with indices 12 / 14 /
  * 15 of that bank, so no separate OBJ palette slot is needed. */
-#define EKRGAUGE_WTA_OAM2_L (OAM2_CHR(EKRGAUGE_CHAR_ARROW_VRAM / 0x20) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM))
-#define EKRGAUGE_WTA_OAM2_R (OAM2_CHR((EKRGAUGE_CHAR_ARROW_VRAM + 0x80) / 0x20) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM))
+#define EKRGAUGE_WTA_OAM2_UP (OAM2_CHR(EKRGAUGE_CHAR_ARROW_UP_VRAM / 0x20) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM))
+#define EKRGAUGE_WTA_OAM2_DOWN (OAM2_CHR(EKRGAUGE_CHAR_ARROW_DOWN_VRAM / 0x20) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM))
 #define EKRGAUGE_ITEM_OAM2_L (OAM2_CHR(0x1DC) | OAM2_PAL(OBPAL_EFX_ITEM_L))
 #define EKRGAUGE_ITEM_OAM2_R (OAM2_CHR(0x1DE) | OAM2_PAL(OBPAL_EFX_ITEM_R))
 
@@ -692,9 +695,11 @@ static void EkrGauge_PutWtaIcon(struct ProcEkrGauge *proc, struct Anim *sprite,
 
 	if (gBanimWtaBonus[pos] != 0) {
 		EkrGauge_SetWtaIconSprite(sprite, gBanimWtaBonus[pos], frame);
-		sprite->oam2 = (pos == POS_L ? EKRGAUGE_WTA_OAM2_L : EKRGAUGE_WTA_OAM2_R) | proc->oam2_layer;
+		sprite->oam2 = (gBanimWtaBonus[pos] > 0 ? EKRGAUGE_WTA_OAM2_UP : EKRGAUGE_WTA_OAM2_DOWN) | proc->oam2_layer;
 		sprite->xPosition = icon_x;
-		sprite->yPosition = y;
+		/* One tile below the item icon, so the bouncing arrow sits under
+		 * the weapon icon instead of on top of it. */
+		sprite->yPosition = y + 8;
 		sprite->flags2 = 0;
 		BasPutOam(sprite);
 	}

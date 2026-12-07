@@ -19,9 +19,14 @@ Img_EkrGaugeChar_CRT:
 	.incbin "contents/banim-data/ekrgauge/Img_EkrGaugeChar_CRT.4bpp.lz"
 
 .align 2, 0
-.global Img_EkrGaugeChar_ARROW
-Img_EkrGaugeChar_ARROW:
-	.incbin "contents/banim-data/ekrgauge/Img_EkrGaugeChar_ARROW.4bpp.lz"
+.global Img_EkrGaugeChar_ARROW_up
+Img_EkrGaugeChar_ARROW_up:
+	.incbin "contents/banim-data/ekrgauge/Img_EkrGaugeChar_ARROW_up.4bpp.lz"
+
+.align 2, 0
+.global Img_EkrGaugeChar_ARROW_down
+Img_EkrGaugeChar_ARROW_down:
+	.incbin "contents/banim-data/ekrgauge/Img_EkrGaugeChar_ARROW_down.4bpp.lz"
 
 .align 2, 0
 .global Img_EkrGaugeChar_MP

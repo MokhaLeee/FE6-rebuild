@@ -35,39 +35,46 @@ AnimSprite_EkrGauge_6:  @ 0x5CB670
     ANIM_SPRITE_END
 
 .align 2,0
+/*
+ * WTA arrow: each sheet is 16x8, i.e. TWO 8x8 frames of the same arrow at
+ * slightly different heights.  The sprite is 8x8 and alternates the two
+ * tiles (chr 0 / chr 1), which reads as one arrow bouncing.  Frames 7..9
+ * use the "up" sheet, 10..12 the "down" one; the chr base is picked by the
+ * bonus sign in EkrGauge_PutWtaIcon().
+ */
 .global AnimSprite_EkrGauge_7
 AnimSprite_EkrGauge_7:  @ 0x5CB688
-    ANIM_SPRITE ATTR0_TALL, ATTR1_SIZE_8, 0x0000, 0, 0
+    ANIM_SPRITE ATTR0_SQUARE, ATTR1_SIZE_8, 0x0000, 0, 0
     ANIM_SPRITE_END
 
 .align 2,0
 .global AnimSprite_EkrGauge_8
 AnimSprite_EkrGauge_8:  @ 0x5CB6A0
-    ANIM_SPRITE ATTR0_TALL, ATTR1_SIZE_8, 0x0001, 0, 0
+    ANIM_SPRITE ATTR0_SQUARE, ATTR1_SIZE_8, 0x0001, 0, 0
     ANIM_SPRITE_END
 
 .align 2,0
 .global AnimSprite_EkrGauge_9
 AnimSprite_EkrGauge_9:  @ 0x5CB6B8
-    ANIM_SPRITE ATTR0_TALL, ATTR1_SIZE_8, 0x0001, 0, -1
+    ANIM_SPRITE ATTR0_SQUARE, ATTR1_SIZE_8, 0x0000, 0, -1
     ANIM_SPRITE_END
 
 .align 2,0
 .global AnimSprite_EkrGauge_10
 AnimSprite_EkrGauge_10:  @ 0x5CB6D0
-    ANIM_SPRITE ATTR0_TALL, ATTR1_SIZE_8, 0x0002, 0, 0
+    ANIM_SPRITE ATTR0_SQUARE, ATTR1_SIZE_8, 0x0000, 0, 0
     ANIM_SPRITE_END
 
 .align 2,0
 .global AnimSprite_EkrGauge_11
 AnimSprite_EkrGauge_11:  @ 0x5CB6E8
-    ANIM_SPRITE ATTR0_TALL, ATTR1_SIZE_8, 0x0003, 0, 0
+    ANIM_SPRITE ATTR0_SQUARE, ATTR1_SIZE_8, 0x0001, 0, 0
     ANIM_SPRITE_END
 
 .align 2,0
 .global AnimSprite_EkrGauge_12
 AnimSprite_EkrGauge_12:  @ 0x5CB700
-    ANIM_SPRITE ATTR0_TALL, ATTR1_SIZE_8, 0x0003, 0, 1
+    ANIM_SPRITE ATTR0_SQUARE, ATTR1_SIZE_8, 0x0000, 0, 1
     ANIM_SPRITE_END
 
 .align 2,0
