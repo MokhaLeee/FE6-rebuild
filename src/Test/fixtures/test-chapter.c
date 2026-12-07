@@ -403,10 +403,11 @@ static void TestCombatArtBattle(struct EventProc *proc)
 	struct JInfo const *saved_jinfo;
 	s16 x0, y0;
 	u16 flags = 0;
-	int atk_art, atk_plain;
+	int atk_art, atk_plain, mp_art;
 	int cx, cy, slot;
 	bool plain;
 	u8 cid, cid2;
+	u8 saved_mp;
 	u32 uses_art;
 
 	if (gTestMenuProbe.case_id != TEST_CASE_COMBAT_ART_BATTLE)
@@ -425,10 +426,15 @@ static void TestCombatArtBattle(struct EventProc *proc)
 	x0 = archer->x;
 	y0 = archer->y;
 	saved_jinfo = archer->jinfo;
+	saved_mp = archer->mp;
 
 	archer->jinfo = GetJInfo(JID_ARCHER);
 	archer->wexp[ITEM_KIND_BOW] = WEXP_D;
 	archer->items[0] = MAKE_ITEM(IID_IRONBOW, 46);
+
+	/* Arts are paid in MP, and the borrowed Alen carries 4, which CurvedShot
+	 * (5) cannot afford; lift the pool for the duration and put it back below. */
+	archer->mp = 30;
 	archer->level = 10;
 	archer->pow = 20;
 	archer->skl = 30;
@@ -453,12 +459,17 @@ static void TestCombatArtBattle(struct EventProc *proc)
 
 	atk_art = gBattleUnitA.battle_attack;
 	uses_art = ITEM_USES(gBattleUnitA.weapon);
+	mp_art = gBattleUnitA.unit.mp;
 
 	if (gAction.combat_art == CID_NONE
 	    && gBattleUnitA.combat_art == CID_CurvedShot
 	    && gBattleUnitA.weapon != 0
-	    && uses_art == 43)
+	    && uses_art == 45)
 		flags |= 0x01;
+
+	/* The art is charged once, on the battle copy: 30 - 5. */
+	if (mp_art == 25)
+		flags |= 0x2000;
 
 	/* Battle 2: same distance, no art: the reach check drops the weapon. */
 	gAction.combat_art = CID_NONE;
@@ -608,13 +619,14 @@ static void TestCombatArtBattle(struct EventProc *proc)
 	archer->x = x0;
 	archer->y = y0;
 	archer->jinfo = saved_jinfo;
+	archer->mp = saved_mp;
 
 	test_probe_set_value(0, atk_art);
 	test_probe_set_value(1, atk_plain);
 	test_probe_set_value(2, uses_art);
 	test_probe_set_value(3, flags);
 	test_probe_set_flags(flags);
-	test_probe_finish(flags == 0x1FFF);
+	test_probe_finish(flags == 0x3FFF);
 }
 
 struct UnitInfo const UnitInfo_TestPrep_Blue[] = {

@@ -12,6 +12,8 @@
 #include "utf8.h"
 #include "combat-art.h"
 
+#include "gaiden-magic.h"
+
 #include "constants/combat-arts.h"
 
 /*
@@ -85,6 +87,58 @@ char *GetCombatArtNameStr(u8 cid)
 char *GetCombatArtDescStr(u8 cid)
 {
 	return combat_art_str(GetCombatArtDescId(cid));
+}
+
+/*
+ * The art's MP price, after the shared discount valve.  Everything that asks
+ * "can this unit use this art" goes through here, so the number the name plate
+ * shows is exactly the number the battle charges.
+ */
+int GetCombatArtMpCost(struct Unit *unit, u8 cid)
+{
+	int cost;
+
+	if (!COMBART_VALID(cid))
+		return 0;
+
+	cost = GetCombatArtInfo(cid)->mp_cost;
+
+	/* A free art stays free, and nothing can make a one-point art cheaper. */
+	if (cost <= MP_COST_MIN)
+		return cost;
+
+	cost -= GetUnitMpCostReduction(unit);
+
+	if (cost < MP_COST_MIN)
+		cost = MP_COST_MIN;
+
+	return cost;
+}
+
+bool CanUnitPayCombatArt(struct Unit *unit, u8 cid)
+{
+	if (unit == NULL)
+		return false;
+
+	return unit->mp >= GetCombatArtMpCost(unit, cid);
+}
+
+/* The only place MP may be spent for an art. */
+bool TryPayCombatArtMpCost(struct Unit *unit, u8 cid)
+{
+	int cost;
+
+	if (unit == NULL)
+		return false;
+
+	cost = GetCombatArtMpCost(unit, cid);
+
+	if (unit->mp < cost)
+		return false;
+
+	unit->mp -= cost;
+
+	return true;
 }
 
 int GetCombatArtRangeBonus(u8 cid, int item)
@@ -239,10 +293,15 @@ u8 CombatArt_SwitchArtForTarget(struct Unit *unit, u8 cur_cid,
 		/*
 		 * Skip anything that no longer reaches the cursor's tile, so the
 		 * cursor never jumps; the press then falls through to the vanilla
-		 * target move.
+		 * target move.  An art the unit cannot pay for is skipped the same
+		 * way — MP cannot change while target selection is open, so this only
+		 * filters stops the player could never commit to.
 		 */
 		if (!(GetCombatArtReach(unit, unit->items[ent->slot], cid) &
 		      ((u32)1 << dist)))
+			continue;
+
+		if (!CanUnitPayCombatArt(unit, cid))
 			continue;
 
 		if (slot_out != NULL)

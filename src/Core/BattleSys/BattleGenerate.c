@@ -76,6 +76,54 @@ static int battle_take_actor_art(struct Unit *instigator)
 	return cid;
 }
 
+/*
+ * A combat art is paid once per attack, before the first hit, on the battle
+ * copy that battle_to_unit_hook() writes back.  MP cannot drop while target
+ * selection is open, so the only way to get here without enough MP is a
+ * scripted battle: drop the art rather than hand out a free technique, so the
+ * exchange runs as a plain attack with plain numbers.
+ *
+ * Returns the price that was paid (0 when no art was pending or it was
+ * dropped).
+ */
+static int battle_charge_combat_art(struct BattleUnit *bu)
+{
+	int cost;
+
+	if (!COMBART_VALID(bu->combat_art))
+		return 0;
+
+	cost = GetCombatArtMpCost(&bu->unit, bu->combat_art);
+
+	if (!TryPayCombatArtMpCost(&bu->unit, bu->combat_art)) {
+		bu->combat_art = CID_NONE;
+		return 0;
+	}
+
+	return cost;
+}
+
+/*
+ * Hand the price to the banim MP gauge.  The bar starts from previous_mp,
+ * which InitBattleUnit() copied before the payment, and this stage walks it
+ * down, so the cost has to ride the side that pays: the first hit that side
+ * threw, not simply hit 0 (a vantage puts the defender first).
+ */
+static void battle_attach_art_mp_cost(int cost)
+{
+	struct BattleHit *hit;
+
+	if (cost <= 0)
+		return;
+
+	for (hit = gBattleHits; !(hit->info & BATTLE_HIT_INFO_END); hit++) {
+		if (!(hit->info & BATTLE_HIT_INFO_ACTORB)) {
+			hit->mp_cost = cost;
+			return;
+		}
+	}
+}
+
 static void BattleGenerateSimulationInternal(struct Unit *instigator, struct Unit *target, int x, int y, int item_slot)
 {
 	InitBattleUnit(&gBattleUnitA, instigator);
@@ -137,6 +185,8 @@ static int battle_actor_slot(void)
 
 static void BattleGenerateRealInternal(struct Unit *instigator, struct Unit *target)
 {
+	int art_cost;
+
 	InitBattleUnit(&gBattleUnitA, instigator);
 	InitBattleUnit(&gBattleUnitB, target);
 
@@ -148,6 +198,12 @@ static void BattleGenerateRealInternal(struct Unit *instigator, struct Unit *tar
 
 	/* Consumed: a left-behind art would be picked up by an unrelated battle. */
 	gBattleUnitA.combat_art = battle_take_actor_art(instigator);
+
+	/*
+	 * The art's MP price, paid once.  Dropping an unaffordable art here also
+	 * drops its stat corrections, so the exchange stays consistent.
+	 */
+	art_cost = battle_charge_combat_art(&gBattleUnitA);
 
 	gBattleSt.range = RECT_DISTANCE(
 		gBattleUnitA.unit.x, gBattleUnitA.unit.y,
@@ -167,6 +223,8 @@ static void BattleGenerateRealInternal(struct Unit *instigator, struct Unit *tar
 	SetBattleUnitTerrainBonusesAuto(&gBattleUnitB);
 
 	BattleGenerate(instigator, target);
+
+	battle_attach_art_mp_cost(art_cost);
 
 	BattleUnitTargetCheckCanCounter(&gBattleUnitB);
 	BattleUnitTargetSetEquippedWeapon(&gBattleUnitB);

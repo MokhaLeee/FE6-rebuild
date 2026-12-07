@@ -14,36 +14,44 @@
  * so doubling the whole table buys the same number of extra casts for every
  * job without touching the cost list; the top entry is 30.
  *
+ * 2026-12: combat arts became the second MP consumer, and they are priced in
+ * the same 3..7 band as a gaiden tome (docs/game-design/combat-art-mp.md).
+ * Physical jobs used to top out at 8..12, which is one or two arts per map, so
+ * the whole physical half of the table was lifted by 4..6: a base job now
+ * holds 12..20 and a promoted one 22..30, i.e. two to four arts from a full
+ * pool.  Casters and supports are untouched -- their pool is already sized for
+ * per-hit tome costs, and lifting them would only make casting cheaper.
+ *
  * The ceiling is UNIT_MP_MAX (99, the stat screen's two-digit field), not this
  * table: keep new values well below it.  Unlisted jobs (ballista, dismounted,
  * civilians...) default to 0.
  */
 GAMEINFO_DATA
 const struct ClassMaxMpConfig gClassMaxMpConfigTable[0x100] = {
-	[JID_ROY] = { .mp = 20 },
+	[JID_ROY] = { .mp = 24 },
 
-	[JID_MERCENARY] = { .mp = 12 },
-	[JID_MERCENARY_F] = { .mp = 12 },
-	[JID_HERO] = { .mp = 18 },
-	[JID_HERO_F] = { .mp = 18 },
+	[JID_MERCENARY] = { .mp = 18 },
+	[JID_MERCENARY_F] = { .mp = 18 },
+	[JID_HERO] = { .mp = 24 },
+	[JID_HERO_F] = { .mp = 24 },
 
-	[JID_MYRMIDON] = { .mp = 12 },
-	[JID_MYRMIDON_F] = { .mp = 12 },
-	[JID_SWORDMASTER] = { .mp = 18 },
-	[JID_SWORDMASTER_F] = { .mp = 18 },
+	[JID_MYRMIDON] = { .mp = 18 },
+	[JID_MYRMIDON_F] = { .mp = 18 },
+	[JID_SWORDMASTER] = { .mp = 24 },
+	[JID_SWORDMASTER_F] = { .mp = 24 },
 
-	[JID_FIGHTER] = { .mp = 8 },
-	[JID_WARRIOR] = { .mp = 16 },
+	[JID_FIGHTER] = { .mp = 16 },
+	[JID_WARRIOR] = { .mp = 22 },
 
-	[JID_ARMOR] = { .mp = 8 },
-	[JID_ARMOR_F] = { .mp = 8 },
-	[JID_GENERAL] = { .mp = 16 },
-	[JID_GENERAL_F] = { .mp = 16 },
+	[JID_ARMOR] = { .mp = 14 },
+	[JID_ARMOR_F] = { .mp = 14 },
+	[JID_GENERAL] = { .mp = 22 },
+	[JID_GENERAL_F] = { .mp = 22 },
 
-	[JID_ARCHER] = { .mp = 10 },
-	[JID_ARCHER_F] = { .mp = 10 },
-	[JID_SNIPER] = { .mp = 16 },
-	[JID_SNIPER_F] = { .mp = 16 },
+	[JID_ARCHER] = { .mp = 16 },
+	[JID_ARCHER_F] = { .mp = 16 },
+	[JID_SNIPER] = { .mp = 22 },
+	[JID_SNIPER_F] = { .mp = 22 },
 
 	[JID_PRIEST] = { .mp = 24 },
 	[JID_CLERIC] = { .mp = 24 },
@@ -60,34 +68,34 @@ const struct ClassMaxMpConfig gClassMaxMpConfigTable[0x100] = {
 	[JID_DRUID] = { .mp = 30 },
 	[JID_DRUID_F] = { .mp = 30 },
 
-	[JID_CAVALIER] = { .mp = 12 },
-	[JID_CAVALIER_F] = { .mp = 12 },
-	[JID_PALADIN] = { .mp = 18 },
-	[JID_PALADIN_F] = { .mp = 18 },
+	[JID_CAVALIER] = { .mp = 18 },
+	[JID_CAVALIER_F] = { .mp = 18 },
+	[JID_PALADIN] = { .mp = 24 },
+	[JID_PALADIN_F] = { .mp = 24 },
 
 	[JID_TROUBADOUR] = { .mp = 24 },
 	[JID_VALKYRIE] = { .mp = 30 },
 
-	[JID_NOMAD] = { .mp = 12 },
-	[JID_NOMAD_F] = { .mp = 12 },
-	[JID_NOMADTROOPER] = { .mp = 18 },
-	[JID_NOMADTROOPER_F] = { .mp = 18 },
+	[JID_NOMAD] = { .mp = 18 },
+	[JID_NOMAD_F] = { .mp = 18 },
+	[JID_NOMADTROOPER] = { .mp = 24 },
+	[JID_NOMADTROOPER_F] = { .mp = 24 },
 
-	[JID_PEGASUSKNIGHT] = { .mp = 14 },
-	[JID_FALCONKNIGHT] = { .mp = 20 },
+	[JID_PEGASUSKNIGHT] = { .mp = 20 },
+	[JID_FALCONKNIGHT] = { .mp = 26 },
 
-	[JID_WYVERNRIDER] = { .mp = 10 },
-	[JID_WYVERNRIDER_F] = { .mp = 10 },
-	[JID_WYVERNLORD] = { .mp = 16 },
-	[JID_WYVERNLORD_F] = { .mp = 16 },
+	[JID_WYVERNRIDER] = { .mp = 16 },
+	[JID_WYVERNRIDER_F] = { .mp = 16 },
+	[JID_WYVERNLORD] = { .mp = 22 },
+	[JID_WYVERNLORD_F] = { .mp = 22 },
 
-	[JID_SOLDIER] = { .mp = 8 },
-	[JID_BRIGAND] = { .mp = 6 },
-	[JID_PIRATE] = { .mp = 6 },
-	[JID_BERSERKER] = { .mp = 12 },
+	[JID_SOLDIER] = { .mp = 14 },
+	[JID_BRIGAND] = { .mp = 12 },
+	[JID_PIRATE] = { .mp = 12 },
+	[JID_BERSERKER] = { .mp = 18 },
 
-	[JID_THIEF] = { .mp = 10 },
-	[JID_THIEF_F] = { .mp = 10 },
+	[JID_THIEF] = { .mp = 16 },
+	[JID_THIEF_F] = { .mp = 16 },
 
 	[JID_BARD] = { .mp = 16 },
 	[JID_DANCER] = { .mp = 16 },
@@ -100,5 +108,5 @@ const struct ClassMaxMpConfig gClassMaxMpConfigTable[0x100] = {
 
 	[JID_KING] = { .mp = 20 },
 	[JID_SUPPLY] = { .mp = 10 },
-	[JID_ROY_PROMOTED] = { .mp = 26 },
+	[JID_ROY_PROMOTED] = { .mp = 30 },
 };

@@ -8,36 +8,41 @@
  * the only input of GetUnitMpRecovery(); character and skill modifiers can
  * be folded into that getter later without touching the recovery loop.
  *
- * The values roughly follow the cap: one point per ten points of cap, rounded
- * up, so a 30 MP caster gets 3 and a 6 MP brigand gets 1.  Unlisted jobs
- * restore nothing, which keeps ballista, dismounted and civilian classes out.
+ * The values follow the cap: one point per ten points of cap, rounded up, so a
+ * 30 MP caster gets 3 and a 12 MP brigand gets 2.  Unlisted jobs restore
+ * nothing, which keeps ballista, dismounted and civilian classes out.
+ *
+ * 2026-12: the physical half follows the cap lift in class-max-mp.c, so a
+ * physical unit restores 2..3 instead of 1..2.  Combat arts cost 3..7 MP per
+ * attack, which makes this the difference between "one art per map" and "one
+ * art every other turn".
  */
 GAMEINFO_DATA
 const struct ClassMpRecoveryConfig gClassMpRecoveryConfigTable[0x100] = {
-	[JID_ROY] = { .mp = 2 },
+	[JID_ROY] = { .mp = 3 },
 
 	[JID_MERCENARY] = { .mp = 2 },
 	[JID_MERCENARY_F] = { .mp = 2 },
-	[JID_HERO] = { .mp = 2 },
-	[JID_HERO_F] = { .mp = 2 },
+	[JID_HERO] = { .mp = 3 },
+	[JID_HERO_F] = { .mp = 3 },
 
 	[JID_MYRMIDON] = { .mp = 2 },
 	[JID_MYRMIDON_F] = { .mp = 2 },
-	[JID_SWORDMASTER] = { .mp = 2 },
-	[JID_SWORDMASTER_F] = { .mp = 2 },
+	[JID_SWORDMASTER] = { .mp = 3 },
+	[JID_SWORDMASTER_F] = { .mp = 3 },
 
-	[JID_FIGHTER] = { .mp = 1 },
-	[JID_WARRIOR] = { .mp = 2 },
+	[JID_FIGHTER] = { .mp = 2 },
+	[JID_WARRIOR] = { .mp = 3 },
 
-	[JID_ARMOR] = { .mp = 1 },
-	[JID_ARMOR_F] = { .mp = 1 },
-	[JID_GENERAL] = { .mp = 2 },
-	[JID_GENERAL_F] = { .mp = 2 },
+	[JID_ARMOR] = { .mp = 2 },
+	[JID_ARMOR_F] = { .mp = 2 },
+	[JID_GENERAL] = { .mp = 3 },
+	[JID_GENERAL_F] = { .mp = 3 },
 
-	[JID_ARCHER] = { .mp = 1 },
-	[JID_ARCHER_F] = { .mp = 1 },
-	[JID_SNIPER] = { .mp = 2 },
-	[JID_SNIPER_F] = { .mp = 2 },
+	[JID_ARCHER] = { .mp = 2 },
+	[JID_ARCHER_F] = { .mp = 2 },
+	[JID_SNIPER] = { .mp = 3 },
+	[JID_SNIPER_F] = { .mp = 3 },
 
 	[JID_PRIEST] = { .mp = 3 },
 	[JID_CLERIC] = { .mp = 3 },
@@ -56,32 +61,32 @@ const struct ClassMpRecoveryConfig gClassMpRecoveryConfigTable[0x100] = {
 
 	[JID_CAVALIER] = { .mp = 2 },
 	[JID_CAVALIER_F] = { .mp = 2 },
-	[JID_PALADIN] = { .mp = 2 },
-	[JID_PALADIN_F] = { .mp = 2 },
+	[JID_PALADIN] = { .mp = 3 },
+	[JID_PALADIN_F] = { .mp = 3 },
 
 	[JID_TROUBADOUR] = { .mp = 3 },
 	[JID_VALKYRIE] = { .mp = 3 },
 
 	[JID_NOMAD] = { .mp = 2 },
 	[JID_NOMAD_F] = { .mp = 2 },
-	[JID_NOMADTROOPER] = { .mp = 2 },
-	[JID_NOMADTROOPER_F] = { .mp = 2 },
+	[JID_NOMADTROOPER] = { .mp = 3 },
+	[JID_NOMADTROOPER_F] = { .mp = 3 },
 
 	[JID_PEGASUSKNIGHT] = { .mp = 2 },
-	[JID_FALCONKNIGHT] = { .mp = 2 },
+	[JID_FALCONKNIGHT] = { .mp = 3 },
 
-	[JID_WYVERNRIDER] = { .mp = 1 },
-	[JID_WYVERNRIDER_F] = { .mp = 1 },
-	[JID_WYVERNLORD] = { .mp = 2 },
-	[JID_WYVERNLORD_F] = { .mp = 2 },
+	[JID_WYVERNRIDER] = { .mp = 2 },
+	[JID_WYVERNRIDER_F] = { .mp = 2 },
+	[JID_WYVERNLORD] = { .mp = 3 },
+	[JID_WYVERNLORD_F] = { .mp = 3 },
 
-	[JID_SOLDIER] = { .mp = 1 },
-	[JID_BRIGAND] = { .mp = 1 },
-	[JID_PIRATE] = { .mp = 1 },
+	[JID_SOLDIER] = { .mp = 2 },
+	[JID_BRIGAND] = { .mp = 2 },
+	[JID_PIRATE] = { .mp = 2 },
 	[JID_BERSERKER] = { .mp = 2 },
 
-	[JID_THIEF] = { .mp = 1 },
-	[JID_THIEF_F] = { .mp = 1 },
+	[JID_THIEF] = { .mp = 2 },
+	[JID_THIEF_F] = { .mp = 2 },
 
 	[JID_BARD] = { .mp = 2 },
 	[JID_DANCER] = { .mp = 2 },

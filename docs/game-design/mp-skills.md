@@ -19,8 +19,9 @@
 > 依赖与背景：
 > - MP 的存储、上限、消耗、每回合回复见 `docs/gaiden-magic-mp.md`；
 > - 技能框架与“技能 = 触发器 + 决策”的原则见 `docs/game-design/技能分配.md`；
-> - 当前 MP 只由 `GetUnitMpRecovery()` 按职业回复（外加光环），消耗只走
->   `GetGaidenWeaponMpCost()`，每阵营 phase 开始调用一次 `RecoverUnitMp()`。
+> - 当前 MP 只由 `GetUnitMpRecovery()` 按职业回复（外加光环），消耗走两个入口：
+>   `GetGaidenWeaponMpCost()`（法术，每击）和 `GetCombatArtMpCost()`（战技，
+>   每次攻击一次）；每阵营 phase 开始调用一次 `RecoverUnitMp()`。
 >
 > 目标：**单个技能只是零件；玩家把多个零件拼起来，在条件满足时把 MP
 > 负循环翻成正循环。** 条件越苛刻，正循环可以越强；条件一破，循环立刻断。
@@ -29,11 +30,12 @@
 
 | 项 | 现状 | 实现 |
 |---|---|---|
-| 池上限 | 职业 6~30，角色修正，`UNIT_MP_MAX` 99 只作安全钳 | 已有 |
+| 池上限 | 职业 12~30（物理 2026-12 整体上调），角色修正，`UNIT_MP_MAX` 99 只作安全钳 | 已有 |
 | 每击消耗 | 2~5 MP，按 iid 查 `gGaidenWeaponCostList` | 已有 |
-| 每回合回复 | 职业表 1~3 + 光环，每阵营 phase 开始时回自己阵营 | 已有 |
+| 战技消耗 | 每次攻击 3~7 MP（`CombatArtInfo::mp_cost`），一次性 | 已有（`docs/game-design/combat-art-mp.md`） |
+| 每回合回复 | 职业表 2~3 + 光环，每阵营 phase 开始时回自己阵营 | 已有 |
 | 每章 | 新建/跨章单位置满；SAV 不存 MP，SUS 存 | 已有 |
-| 减费 | 自身 + 阶梯光环，`GetGaidenWeaponMpCost()` 是唯一入口 | §2.3 已实现 |
+| 减费 | 自身 + 阶梯光环，`GetUnitMpCostReduction()` 是唯一入口（两个消费者共用） | §2.3 已实现 |
 | 击杀/战后回复 | `MpHunter` / `MpVengeance` / `MpRefresh` | §2.1 已实现 |
 | 低血联动 | `Vantage` / `Wrath` | §2.2 已实现 |
 | 光环 | `{sid, kind, 数值槽, 范围槽}` 表，扫描与技能无关 | §2.3/§2.4 已实现 |
@@ -54,9 +56,12 @@
 |---|---|---|
 | 池上限 | `GetUnitMaxStatusMp()` | +5/+10、临时超载 |
 | 回复速率 | `GetUnitMpRecovery()` | 自身/光环 +回蓝 |
-| 消耗 | `GetGaidenWeaponMpCost()` | 减费、条件减费 |
+| 消耗 | `GetGaidenWeaponMpCost()`（法术）、`GetCombatArtMpCost()`（战技） | 减费、条件减费 |
 | 触发条件 | 每阵营 phase | 击杀、战后、待机、被击 |
 | 转化 | 无 | HP→MP、MP→护盾、溢出转护盾 |
+
+两个消耗入口共用 `GetUnitMpCostReduction()` 这一个减费阀门，所以
+「站在法师光环旁边」对物理职业放战技同样有效。
 
 ### 1.2 五条阀门（系统层先定死，防止叠乘爆炸）
 
@@ -283,6 +288,7 @@
 | 减费总量上限 | 3 | `MP_COST_REDUCTION_MAX` |
 | 减费下限 | 1 | `max(1, base - reduction)` |
 | 每回合回复封顶 | 上限的 50% | 需要新增，当前只 clamp 到上限 |
+| 战技 MP | 3~7 / 次攻击（一次性） | `docs/game-design/combat-art-mp.md` |
 | 低血阈值 | HP ≤ 50% | 与现有 FE 习惯一致 |
 | 血祭 | 3 HP → 2 MP，每回合一次 | 不能致死 |
 | 汲魂 | 伤害 25%，每次最多 5 | 单次上限防爆发 |
@@ -344,6 +350,10 @@
 - `MpOverflow` 的护盾吸收伤害，命中时先于 HP 扣除。
 - 敌人只做干扰/反制技能，不参与构筑。
 - 新 SID 统一 `SID_Mp*` 前缀，放在 `skills.h` 的“MP skills”组。
+- **战技是第二个 MP 消费者**：每次攻击一次性扣 3~7 MP，不按 hit 计；
+  耐久仍按 per hit 扣，但数据全部回到 1。物理职业的池和回复因此整体上调
+  （基础 12~20、转职 22~30；回复 2~3），施法职业不动。
+  见 `docs/game-design/combat-art-mp.md`。
 
 **待决**
 

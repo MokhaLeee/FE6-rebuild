@@ -123,6 +123,10 @@ static bool CombatArt_HasFarTarget(struct Unit *unit)
 	for (i = 0; i < list->amt; i++) {
 		int slot_art = list->ent[i].slot;
 
+		/* An art the unit cannot pay for is no way to reach a target. */
+		if (!CanUnitPayCombatArt(unit, list->ent[i].cid))
+			continue;
+
 		ListCombatArtTargets(unit, unit->items[slot_art], list->ent[i].cid);
 
 		for (t = 0; t < CountTargets(); t++) {
@@ -167,6 +171,10 @@ fu8 UnitActionMenu_CombatArt_Available(const struct MenuEntInfo *info, int id)
 
 	for (i = 0; i < list->amt; i++) {
 		int slot = list->ent[i].slot;
+
+		/* No MP, no art command: the plain attack menu still works. */
+		if (!CanUnitPayCombatArt(gActiveUnit, list->ent[i].cid))
+			continue;
 
 		ListCombatArtTargets(gActiveUnit, gActiveUnit->items[slot],
 				     list->ent[i].cid);
@@ -255,8 +263,12 @@ static fu8 CombatArtWeaponMenu_Entry_Available(const struct MenuEntInfo *info, i
 
 	list = GetCombatArtListForItem(unit, item);
 
-	/* The filter is the art reach, not the weapon reach: that is the point. */
+	/* The filter is the art reach, not the weapon reach: that is the point.
+	 * An unaffordable art is no way into this weapon's target selection. */
 	for (i = 0; i < list->amt; i++) {
+		if (!CanUnitPayCombatArt(unit, list->ent[i].cid))
+			continue;
+
 		ListCombatArtTargets(unit, item, list->ent[i].cid);
 
 		if (CountTargets() != 0)
@@ -320,6 +332,10 @@ static fu8 CombatArtWeaponMenu_Entry_Select(struct MenuProc *menu,
 			list = GetCombatArtListForItem(gActiveUnit, item);
 
 			for (i = 0; i < list->amt; i++) {
+				/* Never park the selection on an art that cannot be paid. */
+				if (!CanUnitPayCombatArt(gActiveUnit, list->ent[i].cid))
+					continue;
+
 				if (GetCombatArtReach(gActiveUnit, item,
 						      list->ent[i].cid) &
 				    ((u32)1 << dist)) {

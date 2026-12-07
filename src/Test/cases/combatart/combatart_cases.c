@@ -11,6 +11,8 @@
 #include "combat-art.h"
 #include "str-mag.h"
 
+#include "gaiden-magic.h"
+
 #include "constants/chapters.h"
 #include "constants/combat-arts.h"
 #include "constants/iids.h"
@@ -81,6 +83,11 @@ static void combatart_test_unit(struct Unit *unit, int id, int pid, int jid)
 	unit->def = 5;
 	unit->res = 5;
 	unit->lck = 10;
+
+	/* Arts are paid in MP, so a unit built from scratch needs a pool: the
+	 * helpers below set it explicitly, but a full pool is the realistic default
+	 * and keeps the roster / ring cases from depending on 0. */
+	unit->mp = GetUnitMaxStatusMp(unit);
 }
 
 static void combatart_test_roster(struct CombatArtTestResult *res)
@@ -125,9 +132,11 @@ static void combatart_test_roster(struct CombatArtTestResult *res)
 	wolt->wexp[ITEM_KIND_BOW] = WEXP_E;
 	CHECK(res, 5, GetCombatArtList(wolt)->amt == 0);
 
-	/* Durability gate: two uses cannot pay CurvedShot's three. */
+	/* Durability gate: a weapon with no uses left grants nothing.  Every art
+	 * now wears the weapon exactly like a plain attack (cost 1), so this is the
+	 * only durability stop. */
 	wolt->wexp[ITEM_KIND_BOW] = WEXP_D;
-	wolt->items[0] = MAKE_ITEM(IID_IRONBOW, 2);
+	wolt->items[0] = MAKE_ITEM(IID_IRONBOW, 0);
 	CHECK(res, 6, GetCombatArtList(wolt)->amt == 0);
 
 	/* Weapon-kind gate: a sword art is not offered for an axe-only hero. */
@@ -159,8 +168,8 @@ static void combatart_test_roster(struct CombatArtTestResult *res)
 
 	CHECK(res, 8, i < list->amt);
 
-	/* Cache invalidation: one use pays for no art any more. */
-	roy->items[0] = MAKE_ITEM(IID_SLIMSWORD, 1);
+	/* Cache invalidation: a spent weapon offers no art any more. */
+	roy->items[0] = MAKE_ITEM(IID_SLIMSWORD, 0);
 	CHECK(res, 9, GetCombatArtList(roy)->amt == 0);
 }
 
@@ -251,13 +260,18 @@ static void combatart_test_battle(struct CombatArtTestResult *res)
 	InitBattleUnit(&gBattleUnitB, wyvern);
 	CHECK(res, 27, IsCombatArtEffectiveAgainst(&gBattleUnitA, &gBattleUnitB) != 0);
 
-	/* Per-hit weapon cost. */
+	/* Per-hit weapon cost.  An art now wears the weapon exactly like a plain
+	 * attack: the price moved to MP (see combatart_test_mp). */
 	InitBattleUnit(&gBattleUnitA, wolt);
 	gBattleUnitA.combat_art = CID_WrathStrike;
-	CHECK(res, 28, GetCombatArtWeaponCost(&gBattleUnitA) == 3);
+	CHECK(res, 28, GetCombatArtWeaponCost(&gBattleUnitA) == 1);
 
 	gBattleUnitA.combat_art = CID_NONE;
 	CHECK(res, 29, GetCombatArtWeaponCost(&gBattleUnitA) == 1);
+
+	/* An unbreakable weapon never pays durability, art or not. */
+	gBattleUnitA.weapon = MAKE_ITEM(IID_FIRESTONE, 1);
+	CHECK(res, 49, GetCombatArtWeaponCost(&gBattleUnitA) == 0);
 
 	/* Follow-up rule.  The wrapper reads gBattleUnitA/B only. */
 	gBattleUnitA.weapon = MAKE_ITEM(IID_IRONBOW, 46);
@@ -328,6 +342,46 @@ static void combatart_test_battle(struct CombatArtTestResult *res)
 	gAction.target = 0;
 }
 
+static void combatart_test_mp(struct CombatArtTestResult *res)
+{
+	struct Unit *wolt = &gUnitArrayBlue[0];
+
+	combatart_test_unit(wolt, FACTION_BLUE + 1, PID_WOLT, JID_ARCHER);
+	wolt->items[0] = MAKE_ITEM(IID_IRONBOW, 46);
+
+	/* Prices come from the data table; see docs/game-design/combat-art-mp.md. */
+	CHECK(res, 40, GetCombatArtMpCost(wolt, CID_CurvedShot) == 5);
+	CHECK(res, 41, GetCombatArtMpCost(wolt, CID_Gamble) == 3);
+	CHECK(res, 42, GetCombatArtMpCost(wolt, CID_NONE) == 0);
+
+	/* Exactly enough pays; one short does not (the pool never goes negative). */
+	wolt->mp = 5;
+	CHECK(res, 43, CanUnitPayCombatArt(wolt, CID_CurvedShot));
+	wolt->mp = 4;
+	CHECK(res, 44, !CanUnitPayCombatArt(wolt, CID_CurvedShot));
+
+	/* Paying is exact, and a failed payment does not touch the pool. */
+	wolt->mp = 12;
+	CHECK(res, 45, TryPayCombatArtMpCost(wolt, CID_CurvedShot) && wolt->mp == 7);
+
+	wolt->mp = 4;
+	CHECK(res, 46, !TryPayCombatArtMpCost(wolt, CID_CurvedShot) && wolt->mp == 4);
+
+	/* The cheap art stays payable when the expensive one is not. */
+	wolt->mp = 3;
+	CHECK(res, 47, CanUnitPayCombatArt(wolt, CID_Gamble)
+	      && !CanUnitPayCombatArt(wolt, CID_CurvedShot));
+
+	/* The whole table is priced: a forgotten row would silently be free. */
+	CHECK(res, 48, GetCombatArtMpCost(wolt, CID_WrathStrike) == 5
+	      && GetCombatArtMpCost(wolt, CID_Assassinate) == 7
+	      && GetCombatArtMpCost(wolt, CID_BloodTribute) == 3);
+
+	/* No discount skills on this unit, so the shared valve reports nothing
+	 * and the price above is the table value untouched. */
+	CHECK(res, 50, GetUnitMpCostReduction(wolt) == 0);
+}
+
 static fu8 combatart_on_select_self(struct MenuProc *menu,
 				    struct MenuEntProc *ent)
 {
@@ -341,6 +395,7 @@ static fu8 combatart_on_select_self(struct MenuProc *menu,
 	combatart_test_range(&res);
 	combatart_test_icon(&res);
 	combatart_test_battle(&res);
+	combatart_test_mp(&res);
 
 	/* Report what the roster actually produced next to the pass/fail count. */
 	combatart_test_unit(&gUnitArrayBlue[0], FACTION_BLUE + 1, PID_CHAPTER1_ARCHER, JID_ARCHER);

@@ -25,7 +25,8 @@ fe8u 那套「数据驱动 + 一堆 `switch (cid)` + 重写目标选择」的系
 | 效果（`eff_list`，复用 JList） | ✅ |
 | 魔法化（不改 `weapon_attributes`） | ✅ |
 | 双击规则（禁 / 按速度 / 强制） | ✅ |
-| 每击武器耐久消耗（`cost`） | ✅ |
+| 每次攻击一次性 MP 消耗（`mp_cost`，主代价） | ✅ |
+| 每击武器耐久消耗（`cost`，辅代价，数据全为 1） | ✅ |
 | 战后 debuff（耐久型，可选 AoE） | ✅ |
 | 特殊 art 钩子（战前 / 每击） | ✅ |
 | 射程修正（目标列表 + 战斗射程校验 + 行动范围预览） | ✅ |
@@ -69,7 +70,8 @@ struct CombatArtInfo {
 	i8 atk, def, hit, avo, crit, dodge;
 	i8 param_a, param_b;   /* effect 钩子的参数，对齐 SKILL_EFF0/1 */
 
-	u8 cost;               /* 每击消耗的武器耐久，0 = 免费 */
+	u8 cost;               /* 每击消耗的武器耐久；1 = 与普攻相同，0 = 不磨损 */
+	u8 mp_cost;            /* 每次攻击一次性消耗的 MP；0 = 免费 */
 	u8 wtype;              /* ITEM_KIND_*，或 COMBART_WTYPE_ANY */
 	u8 double_attack;      /* COMBART_DOUBLE_* */
 	u8 magic_attack;
@@ -83,6 +85,25 @@ struct CombatArtInfo {
 - 数据放 `gameinfo/combatart/`，走 `GAMEINFO_DATA` + `src/reloc/Reloc.S` 的 `gpCombatArt*` 单元格。
 - 获取来源三种：角色/职业/通用「等级表」（`gCombatArtRankPTable` / `JTable` / `DefaultTable`，按 `[武器种类][等级]` 稀疏填写）、武器表（iid → cid）。
 - 技能授予 art 暂未接入：FE6 每单位只有 8 个技能槽，把 art 塞进技能会挤占真实技能；后续要做的话是给列表再加一个 provider，不影响现有结构。
+
+### 2.1 代价：MP 为主，耐久为辅
+
+**2026-12 改版**：战技的主代价从「每击几点耐久」换成「每次攻击一次 MP」，
+完整设计见 `docs/game-design/combat-art-mp.md`。要点：
+
+- `mp_cost` 在**真实战斗入口**（`BattleGenerateRealInternal()`，紧接
+  `battle_take_actor_art()`）一次性扣除，扣在 `gBattleUnitA.unit.mp` 上，
+  由已有的 `battle_to_unit_hook()` 写回真单位。**不按 hit 计**，所以强制双击 /
+  勇者 / 追击都不会翻倍；预览（simulation）不付。
+- 价格唯一入口是 `GetCombatArtMpCost()`，内部走 gaiden 的减费阀门
+  `GetUnitMpCostReduction()`（自身 `MpCostDown` + 3/2/1 格阶梯光环，
+  上限 3、最低 1），所以物理职业吃法师光环的减费。
+- `cost`（耐久）保留，但数据全部回到 1，即「用战技和普攻一样磨损一刀」。
+  `GetCombatArtWeaponCost()` 一行未改，`ITEM_ATTR_UNBREAKABLE` 仍然免费。
+- 付不起的 art 在**五处**被过滤：行动菜单「戦技」是否显示、远目标判定、
+  武器菜单行、进目标选择的自动选档、SELECT 切换环。MP 在地图侧才会变，
+  所以「选的时候付得起 = 打的时候付得起」。
+- 目标选择的名块右侧显示**实际价格**（蓝色数字，已算减费）。
 
 ## 3. 状态与生命周期
 
@@ -105,7 +126,7 @@ struct CombatArtInfo {
 | `PreBattleCalc.c` | `PreBattleCalc_CombatArt()` 数值修正 + `IsCombatArtEffectiveAgainst()` 特效回退 |
 | `StrMag/strmag.c` | `IsMagicAttack()` 认 art 的 `magic_attack`，不动 `weapon_attributes` |
 | `BattleOrder.c` | `CheckCanTwiceAttackOrder()` 认 `double_attack` |
-| `BattleHit.c` | 每击按 `GetCombatArtWeaponCost()` 循环扣耐久 |
+| `BattleHit.c` | 每击按 `GetCombatArtWeaponCost()` 循环扣耐久（数据已回到 1，机制保留） |
 | `BattleDamage.c` | 每击钩子 `CombatArt_OnHit()`（血契类 art） |
 | `WeaponRange/range-getter.c` | `GetItemMaxRange()` 加战斗单位的 art 射程；`GetItemMaxRangeForArt()` 是显式 cid 的版本 |
 | `WeaponRange/range-display.c` | `BuildUnitCompleteAttackRangeExt()` 让「移动+攻击」预览带上 art 并集射程 |
@@ -217,30 +238,38 @@ struct CombatArtInfo {
 - 结构体大小：`gBattleUnitB` 与 `gBattleUnitA` 仍相差 `0x100`。
 - 常驻测试（代码驱动，不需要按键）：
   - `Test → Combat Art → Self Test`：同步跑 roster / 过滤 / 射程 / 战前修正 /
-    魔法化 / 双击 / 耐久 / HP 消耗 / debuff / 图标调色板，`fails=0` 即全过。
+    魔法化 / 双击 / 耐久 / MP 定价与扣费 / HP 消耗 / debuff / 图标调色板，
+    `fails=0` 即全过。
   - `Test → Combat Art → Battle Test`：选完入口后由 `CHAPTER_TEST` 的 turn-1 事件
     直接调 `BattleGenerateReal()` 打四场真实战斗：4 格外普通弓射不到、战技射得到；
-    战技每击扣 3 耐久（46→43）；3 格外两者都到、战技多 +1 攻。
+    战技每击扣 1 耐久（46→45），并且**整场只扣一次 5 MP**（30→25）；
+    3 格外两者都到、战技多 +1 攻。
   - 跑法：`./tools/emu/testmenu-tests.sh --case 20`（`--list` 看全部）。
 - 注意：弓手职业自带 `SID_RangeBonusBow1`（射程 +1），所以铁弓基础是 1..3，
   CurvedShot 是 1..4；写测试时不要按「铁弓 1..2」算。
+- 注意：夹具单位的 MP 是 0（`ClearUnit()`）或测试章节写死的值，
+  战技改成付 MP 后**必须先给单位配 MP**，否则 art 会在战斗入口被丢掉
+  （`docs/game-design/combat-art-mp.md` §12.1）。
 
 建议手测（UI 手感）：
 
-1. 罗伊（剑 E）应出现「戦技」，选 Wrath（3 耐久）后目标选择/预览数值 +5 攻 +10 命中；
+1. 罗伊（剑 E）应出现「戦技」，选 Wrath（5 MP）后目标选择/预览数值 +5 攻 +10 命中，
+   名块右侧显示 `5`；
 2. Soulblade（Slim Sword 授予）应打 RES，且预览威力随之变化；
 3. CurvedShot 应把弓的射程再 +1，并且目标列表里能选到最远格的敌人；
-4. SwiftStrikes 应强制双击（预览/实战回合数一致），武器耐久按每击 2 扣；
+4. SwiftStrikes 应强制双击（预览/实战回合数一致），耐久按每击 1 扣、MP 只扣一次；
 5. ShatterSlash 命中后目标 DEF -3（回合开始递减）；
-6. 目标选择按 B 应回到 art 列表，且不残留 art。
-7. Wolt（弓 D）现在有 **CurvedShot（射程 +1，1..4）** 和专属 **Long Shot（射程 +2，1..5）**
+6. MP 不够时「戦技」命令整体消失，普攻不受影响；
+7. 目标选择里按 SELECT 只会停在付得起的 art 上；
+8. 目标选择按 B 应回到 art 列表，且不残留 art。
+9. Wolt（弓 D）现在有 **CurvedShot（射程 +1，1..4）** 和专属 **Long Shot（射程 +2，1..5）**
    两个 art，开局两个都能用（最近的敌人在 4~5 格）：行动菜单「戦技」→ 武器菜单只有铁弓 →
    进入目标选择时自动是 CurvedShot，按 SELECT 切换，名字框会变，预览的射程/数值也会变；
    对着 4 格外的敌人选 CurvedShot 再按 SELECT 切 Long Shot，目标保留（Long Shot 更远），
    再按 SELECT 切回去时 CurvedShot 也打得到 5 格，同样保留。
    继续按 SELECT 会走到环尾的 **「无战技」**：名块框保留、名字位置显示「無戦技」，预览变普通攻击、
    红范围回到武器基础射程；再按 SELECT 又能切回 art。左右键全程都是原版移动目标，光标始终留在原格。
-8. 让一个有远射程 art 的弓手对着 4 格外的敌人（铁弓基础 1..3、CurvedShot 1..4）：
+10. 让一个有远射程 art 的弓手对着 4 格外的敌人（铁弓基础 1..3、CurvedShot 1..4）：
    - 行动菜单「攻撃」应没有目标/不可用（原版行为），但「戦技」应出现；
    - 「戦技」→ 武器菜单只列铁弓 → 选中后目标选择自动是 CurvedShot，预览/实战按战技算；
    - 目标选择里 SELECT 可切「無戦技」/别的 art，B 直接退出（与「攻撃」一致）。
@@ -264,6 +293,9 @@ struct CombatArtInfo {
   数据上 Encloser 的 `range_bonus` 归 0（CurvedShot 才是 +1 射程的 art），这样两把弓 art 的
   目标表才不同，切换逻辑才有可验证的差异。
 - **第三期**：manim/banim 的 art 演出（复用 `RegisterActorEfxSkill` 通道或给 `BattleHit` 加 art 字段）；
-  状态画面 art 页；BKSEL 面板里直接显示 art 名 / `cost × N` / 特效标记（需要改面板 TSA 或加行）。
+  状态画面 art 页；BKSEL 面板里直接显示 art 名 / `mp_cost` / 特效标记（需要改面板 TSA 或加行）。
+- **代价改版（已完成，2026-12）**：主代价换成「每次攻击一次性 MP」，耐久降为辅助
+  （数据全为 1）。定价、支付点、五处门槛、名块价格见
+  `docs/game-design/combat-art-mp.md`；物理职业 MP 上限/回复同时整体上调。
 - 已知缺口：预览的「特效」标记仍只看武器；`BATTLE_HIT_MAX = 20` 下强制双击 + 勇者要留意回合上限；
   AI 暂不会用 art。

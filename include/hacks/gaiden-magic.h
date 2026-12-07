@@ -86,6 +86,22 @@ int GetGaidenMagicAutoEquipSlot(struct Unit *unit);
 
 int GetGaidenWeaponMpCost(struct Unit *unit, int item);
 
+/*
+ * Shared price floor and reduction cap for every MP consumer (gaiden magic and
+ * combat arts).  The reduction ladder's top step is -3, so the cap has to allow
+ * it; the floor keeps a paid action from ever becoming free.
+ */
+#define MP_COST_MIN 1
+#define MP_COST_REDUCTION_MAX 3
+
+/*
+ * The discount a unit gets on any MP price right now: its own SID_MpCostDown
+ * plus the best SID_MpCostAura* step in range, clamped to
+ * MP_COST_REDUCTION_MAX.  Both price functions (gaiden and combat art) go
+ * through this so the reduction valve stays a single rule.
+ */
+int GetUnitMpCostReduction(struct Unit *unit);
+
 /* Spend one hit's MP.  False when the unit cannot pay. */
 bool TryPayGaidenWeaponMpCost(struct Unit *unit, int item);
 

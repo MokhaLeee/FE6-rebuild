@@ -164,13 +164,10 @@ int GetGaidenMagicItem(struct Unit *unit, int slot)
  *   already costs MP_COST_MIN never reaches this at all (see the caller);
  * - the scan keeps the best value per skill and only walks the tiles that some
  *   aura of this kind can reach, so it is at most 24 cheap iterations.
+ *
+ * The floor and cap themselves live in gaiden-magic.h, because combat arts
+ * price their MP through the same valve.
  */
-
-#define MP_COST_MIN 1
-
-/* The ladder's top step is -3, so the cap has to allow it; the floor keeps a
- * paid book from ever becoming free. */
-#define MP_COST_REDUCTION_MAX 3
 
 /*
  * Whether the unit owns the given MP-cost skill right now.
@@ -195,7 +192,7 @@ static bool mp_cost_skill_active(struct Unit *unit, u16 sid)
 	return SkillTester(unit, sid);
 }
 
-static int get_mp_cost_reduction(struct Unit *unit)
+int GetUnitMpCostReduction(struct Unit *unit)
 {
 	int reduction = 0;
 
@@ -224,7 +221,7 @@ int GetGaidenWeaponMpCost(struct Unit *unit, int item)
 	if (cost <= MP_COST_MIN)
 		return cost;
 
-	cost -= get_mp_cost_reduction(unit);
+	cost -= GetUnitMpCostReduction(unit);
 
 	if (cost < MP_COST_MIN)
 		cost = MP_COST_MIN;

@@ -93,8 +93,15 @@ struct CombatArtInfo {
 	/* Parameters for effect->prebattle / effect->hit. */
 	i8 param_a, param_b;
 
-	/* Weapon uses spent per hit; 0 means free. */
+	/* Weapon uses spent per hit; 1 = the same as a plain attack, 0 = free. */
 	u8 cost;
+
+	/*
+	 * MP spent once per attack (not per hit), before the first hit.  This is
+	 * the art's main price; weapon durability is the secondary one.  0 means
+	 * free.
+	 */
+	u8 mp_cost;
 
 	/* ITEM_KIND_*, or COMBART_WTYPE_ANY. */
 	u8 wtype;
@@ -170,6 +177,21 @@ int GetCombatArtIconPalette(u8 cid);
 struct CombatArtList *GetCombatArtList(struct Unit *unit);
 struct CombatArtList *GetCombatArtListForItem(struct Unit *unit, int item);
 bool CanUnitPlayCombatArt(struct Unit *unit);
+
+/*
+ * MP price of one art.  This is the only place the price is computed, so the
+ * discount ladder (own SID_MpCostDown plus the best aura in range) reaches
+ * every consumer: the art command, the target-selection ring, the name plate
+ * and the battle entry.  A priced art never drops below MP_COST_MIN.
+ *
+ * The price is charged once per attack, not once per hit: an art is a single
+ * technique per exchange, so a forced follow-up does not double it.  The
+ * battle entry is the only payer (BattleGenerateRealInternal), which keeps the
+ * forecast free.
+ */
+int GetCombatArtMpCost(struct Unit *unit, u8 cid);
+bool CanUnitPayCombatArt(struct Unit *unit, u8 cid);
+bool TryPayCombatArtMpCost(struct Unit *unit, u8 cid);
 
 /* Range helpers.  The bonus is 0 unless the art matches the item's kind. */
 int GetCombatArtRangeBonus(u8 cid, int item);

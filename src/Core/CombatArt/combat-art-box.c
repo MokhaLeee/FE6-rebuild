@@ -16,6 +16,8 @@
 
 #include "combat-art.h"
 
+#include "klib.h"
+
 #include "constants/videoalloc_global.h"
 
 /*
@@ -360,18 +362,56 @@ bool CombatArtBox_GetAnchor(int *x_px, int *y_px)
 	return TRUE;
 }
 
+/*
+ * Decimal price, most significant digit first, as a map-font string.  The plate
+ * only ever shows a single art's price, so two digits is the whole field; a
+ * designer setting a bigger number gets it clamped rather than a layout change.
+ */
+static int box_cost_str(char *buf, int cost)
+{
+	if (cost > 99)
+		cost = 99;
+
+	if (cost >= 10) {
+		buf[0] = '0' + k_udiv10(cost);
+		buf[1] = '0' + k_umod10(cost);
+		buf[2] = '\0';
+
+		return 2;
+	}
+
+	buf[0] = '0' + cost;
+	buf[1] = '\0';
+
+	return 1;
+}
+
 void CombatArtBox_Show(u8 cid)
 {
 	struct Text text;
 	char *str;
+	char cost_buf[3];
 	int len, w, x, y, side;
+	int cost, digits, inner, name_x, cost_x;
 
 	/* Measure with the map font, not whatever sprite font was active. */
 	SetTextFont(NULL);
 
+	/*
+	 * The plate shows the price the player would actually pay, so it has to ask
+	 * the same pricing entry the battle charges.  The plate only exists inside
+	 * the attack target selection, where gActiveUnit is the attacker.
+	 */
+	cost = COMBART_VALID(cid) ? GetCombatArtMpCost(gActiveUnit, cid) : 0;
+	digits = (cost >= 10) ? 2 : 1;
+
 	str = COMBART_VALID(cid) ? GetCombatArtNameStr(cid) : TEXT("無戦技", "No Art");
 	len = GetStringTextLen(str);
 	w = (len + 7) / 8 + 2;
+
+	/* Room on the right for the price, plus one tile of gap. */
+	if (cost != 0)
+		w += digits + 1;
 
 	if (w < 6)
 		w = 6;
@@ -411,9 +451,28 @@ void CombatArtBox_Show(u8 cid)
 	 * Fixed text slot: InitText() allocates from the font's chr_counter, so
 	 * calling PutDrawText() per repaint would push the counter up until it
 	 * ran off the end of the tile window.
+	 *
+	 * Two strings go into one buffer: the name in white, centred in the room
+	 * the price leaves, and the price right-aligned in blue (the colour gaiden
+	 * magic uses for its MP numbers).  Text draws each glyph with the colour
+	 * that was current, so the two colours coexist in the same text object.
 	 */
 	{
 		int saved_chr = gActiveFont->chr_counter;
+
+		inner = (w - 2) * 8;
+		name_x = (inner - len) / 2;
+		cost_x = 0;
+
+		if (cost != 0) {
+			box_cost_str(cost_buf, cost);
+
+			cost_x = inner - digits * 8;
+			name_x = (cost_x - 8 - len) / 2;
+
+			if (name_x < 0)
+				name_x = 0;
+		}
 
 		gActiveFont->chr_counter = COMBATART_BOX_TEXT_CHR;
 		InitText(&text, COMBATART_BOX_TEXT_W);
@@ -421,9 +480,15 @@ void CombatArtBox_Show(u8 cid)
 
 		text.tile_width = w - 2;
 
-		Text_SetCursor(&text, ((w - 2) * 8 - len) / 2);
+		Text_SetCursor(&text, name_x);
 		Text_SetColor(&text, TEXT_COLOR_SYSTEM_WHITE);
 		Text_DrawString(&text, str);
+
+		if (cost != 0) {
+			Text_SetCursor(&text, cost_x);
+			Text_SetColor(&text, TEXT_COLOR_SYSTEM_BLUE);
+			Text_DrawString(&text, cost_buf);
+		}
 
 		PutText(&text, gBg0Tm + TM_OFFSET(x + 1, COMBATART_BOX_TEXT_Y));
 	}
