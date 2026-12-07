@@ -24,6 +24,7 @@ EWRAM_OVERLAY(banim) u16 Buf_EkrGaugeNumImg[0x200];
 EWRAM_OVERLAY(banim) u16 gEkrGaugeHpNumImgBuf[0x80];
 EWRAM_OVERLAY(banim) u8 gEkrGaugeBuf[0x400];
 EWRAM_OVERLAY(banim) u8 gEkrGaugeMpBuf[0x140 * 2];
+EWRAM_OVERLAY(banim) u16 gEkrGaugeMpNumImgBuf[0x40];
 EWRAM_OVERLAY(banim) u16 gEkrGaugeDecoder[18];
 
 /*
@@ -123,6 +124,16 @@ enum {
 	EKRGAUGE_CHAR_CRT_VRAM = 0x3880,
 	EKRGAUGE_CHAR_MP_VRAM = 0x38C0,
 	EKRGAUGE_CHAR_ARROW_VRAM = 0x3C00,
+};
+
+/*
+ * MP readout row: two digits per side (UNIT_MP_MAX is 99), one tile per
+ * digit, in the free block right after the MP label.
+ */
+enum {
+	EKRGAUGE_MPNUM_VRAM_L = 0x3960,
+	EKRGAUGE_MPNUM_VRAM_R = 0x39A0,
+	EKRGAUGE_MPNUM_BUF_SIZE = 0x40,
 };
 
 
@@ -254,6 +265,38 @@ static void EkrGauge_BuildMpFillTiles(u8 *dst, int mp, int max_mp)
 }
 
 /*
+ * Split one side's MP into the two glyphs the fourth readout row shows: tens
+ * and ones.  UNIT_MP_MAX is 99, so two digits always fit; a leading zero
+ * turns into the blank glyph the HP readout uses for its own leading zeroes.
+ */
+static void EkrGauge_MakeMpNum(int mp, u16 *out)
+{
+	if (mp < 0)
+		mp = 0;
+
+	if (mp > 99)
+		mp = 99;
+
+	out[0] = k_udiv10(mp);
+	out[1] = k_umod10(mp);
+
+	if (out[0] == 0)
+		out[0] = EKRGAUGE_HPNUM_BLANK;
+}
+
+/* Build the two-glyph MP readout of one side; dst is one 0x40-byte block. */
+static void EkrGauge_BuildMpNumImg(u16 *dst, int mp)
+{
+	u16 digits[2];
+	int i;
+
+	EkrGauge_MakeMpNum(mp, digits);
+
+	for (i = 0; i < 2; i++)
+		CpuCopy16(Img_EkrGaugeNum + digits[i] * 0x10, dst + i * 0x10, 0x20);
+}
+
+/*
  * Split one side's HP into the four glyphs the number sprite shows: hundreds,
  * tens, ones and a blank tail.  Leading zeroes turn into the blank glyph, and a
  * value that would need a fourth digit falls back to "??".
@@ -343,6 +386,14 @@ void NewEkrGauge(void)
     LZ77UnCompVram(Img_EkrGaugeChar_DMG, OBJ_VRAM0 + EKRGAUGE_CHAR_DMG_VRAM);
     LZ77UnCompVram(Img_EkrGaugeChar_CRT, OBJ_VRAM0 + EKRGAUGE_CHAR_CRT_VRAM);
     LZ77UnCompVram(Img_EkrGaugeChar_MP, OBJ_VRAM0 + EKRGAUGE_CHAR_MP_VRAM);
+
+    EkrGauge_BuildMpNumImg(gEkrGaugeMpNumImgBuf + 0x00, gEkrGaugeMp[POS_L]);
+    EkrGauge_BuildMpNumImg(gEkrGaugeMpNumImgBuf + 0x20, gEkrGaugeMp[POS_R]);
+
+    RegisterDataMove(gEkrGaugeMpNumImgBuf + 0x00, OBJ_VRAM0 + EKRGAUGE_MPNUM_VRAM_L,
+                     EKRGAUGE_MPNUM_BUF_SIZE);
+    RegisterDataMove(gEkrGaugeMpNumImgBuf + 0x20, OBJ_VRAM0 + EKRGAUGE_MPNUM_VRAM_R,
+                     EKRGAUGE_MPNUM_BUF_SIZE);
     LZ77UnCompVram(Img_EkrGaugeChar_ARROW, OBJ_VRAM0 + EKRGAUGE_CHAR_ARROW_VRAM);
 
     /* Both sides read this one bank: the per-faction tints are gone. */
@@ -509,6 +560,9 @@ enum {
 #define EKRGAUGE_LABEL_OAM2_CRT (OAM2_CHR(EKRGAUGE_CHAR_CRT_VRAM / 0x20) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM))
 #define EKRGAUGE_LABEL_OAM2_MP (OAM2_CHR(EKRGAUGE_CHAR_MP_VRAM / 0x20) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM))
 
+#define EKRGAUGE_MPNUM_OAM2_L (OAM2_CHR(EKRGAUGE_MPNUM_VRAM_L / 0x20) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM))
+#define EKRGAUGE_MPNUM_OAM2_R (OAM2_CHR(EKRGAUGE_MPNUM_VRAM_R / 0x20) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM))
+
 /* The WTA arrow shares OBPAL_EFX_GAUGE_NUM with the gauge readout: it draws
  * from the arrow sheet (4 tiles per side) and paints with indices 12 / 14 /
  * 15 of that bank, so no separate OBJ palette slot is needed. */
@@ -666,6 +720,38 @@ static void EkrGauge_PutFrame(struct ProcEkrGauge *proc, struct Anim *sprite,
 		sprite->flags2 = 0;
 		BasPutOam(sprite);
 	}
+
+	/*
+	 * MP row: label plus the two-digit pool, one row below CRT.  Like the
+	 * MP bar it only shows for a class with an MP pool and follows the same
+	 * config switch.
+	 */
+	if (gpSysConfig->banim_mp_bar == 0)
+		return;
+
+	if (gBanimMaxMP[is_left ? POS_L : POS_R] <= 0)
+		return;
+
+	sprite->oam01 = 0;
+	sprite->sprData = AnimSprite_EkrGauge_15;
+	sprite->oam2 = EKRGAUGE_LABEL_OAM2_MP | proc->oam2_layer;
+	sprite->xPosition = label_x;
+	sprite->yPosition = y + 0x80;
+	sprite->flags2 = 0;
+	BasPutOam(sprite);
+
+	/*
+	 * The MP number is two tiles wide while the three rows above are three,
+	 * so it starts one tile in and its ones digit lands on the same column
+	 * as theirs (right aligned).
+	 */
+	sprite->oam01 = 0;
+	sprite->sprData = AnimSprite_EkrGauge_15;
+	sprite->oam2 = (is_left ? EKRGAUGE_MPNUM_OAM2_L : EKRGAUGE_MPNUM_OAM2_R) | proc->oam2_layer;
+	sprite->xPosition = frame_x + 8;
+	sprite->yPosition = y + 0x80;
+	sprite->flags2 = 0;
+	BasPutOam(sprite);
 }
 
 void EkrGauge_Loop(struct ProcEkrGauge *proc)
@@ -843,6 +929,14 @@ void EkrGauge_Loop(struct ProcEkrGauge *proc)
 
 		RegisterDataMove(gEkrGaugeMpBuf, OBJ_VRAM0 + EKRGAUGE_MP_FILL_VRAM,
 				 2 * EKRGAUGE_MP_BUF_SIZE);
+
+		EkrGauge_BuildMpNumImg(gEkrGaugeMpNumImgBuf + 0x00, mp_l);
+		EkrGauge_BuildMpNumImg(gEkrGaugeMpNumImgBuf + 0x20, mp_r);
+
+		RegisterDataMove(gEkrGaugeMpNumImgBuf + 0x00, OBJ_VRAM0 + EKRGAUGE_MPNUM_VRAM_L,
+				 EKRGAUGE_MPNUM_BUF_SIZE);
+		RegisterDataMove(gEkrGaugeMpNumImgBuf + 0x20, OBJ_VRAM0 + EKRGAUGE_MPNUM_VRAM_R,
+				 EKRGAUGE_MPNUM_BUF_SIZE);
 	}
 
 	EkrGauge_PutHpBar(proc, &sprite, x + 0x1D, y, proc->hide_left != 0,
