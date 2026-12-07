@@ -300,7 +300,7 @@ void PrepHelp_FollowCursor(struct PrepUi *ui);/* 原三处重复的 follow 逻�
 |---|---|---|---|---|---|
 | V0 | 验证基建：prep 探针 + `prep-regress.sh` + 基线快照（**已完成**，见 §5.8） | 极低 | ~250 | 否（只写内存） | 加探针前后帧哈希序列一致 ✅ |
 | P0 | 命名与枚举：label、unk 字段、`menu_scrolling_pos`、`func_fe6_*`（**已完成**） | 极低 | +200/-100 | 否 | L1 字节全等 ✅ + L3 + L5 |
-| P1 | 函数级拆分：大 loop 拆成 HandleInput/Render 子函数，仍留在原 proc | 低 | 移动为主 | 否 | L2 + L3 + L5 |
+| P1 | 函数级拆分：大 loop 拆成 HandleInput/Render 子函数，仍留在原 proc（**已完成**） | 低 | 移动为主 | 否 | L2 + L3 + L5 ✅ |
 | P2 | 脚本重构：`ProcScr_AtMenu` label 全枚举化，菜单回调返回动作而不是 goto | 低 | ~150 | 否 | L2 + L3 + L5 |
 | P3 | 物品屏幕：动画拆子 proc，删死代码，提取光标/帮助框组件 | 中 | ~600 | 否 | L2（`SHIFT ≤2`）+ S10–S12 + L5 |
 | P4 | 屏幕拆分：人物选择独立 proc，`screen/prev_screen` 状态机 | 中高 | ~800 | 调度变，观感不变 | L2 + L3 + **L4** + S05–S07 |
@@ -415,54 +415,72 @@ enum prepscreen_menulabel {
 >    `PROC_HEADER_EXT` 的强转都依赖偏移）；
 > 3. 不改任何常量、不改分支顺序、不动 `NAKEDFUNC`。
 
-### P1 函数级拆分（不动 proc）
+### P1 函数级拆分（已完成，未提交）
 
-`PrepMenu_Loop`（116 行）拆成：
+覆盖先行：P1 要动物品子界面的循环，而原来的 11 个场景完全没进过这些界面，
+所以先补了 **S09 交易 / S10 输送队（拿、放、翻页）/ S11 全物品（移动、翻页）/
+S12 舍弃（No 取消 + Yes 丢弃）** 并录了 golden，然后才开始拆分。
+
+拆分结果（全部是纯提取，帧哈希与基线逐帧相同）：
+
+| 原函数 | 拆成 |
+|---|---|
+| `PrepMenu_Loop`（116 行） | `PrepMenu_MenuScreenInput`（原 case MENU）+ `PrepMenu_UnitListInput`（原 case UNITLIST）；`PrepMenu_Loop` 只做 probe sync + 按 `screen` 转发 |
+| `PrepSubItem_SelLoop2`（504 行） | `PrepItem_HandleScrollState`（原 `switch (scroll_state)` 整体，返回 `TRUE` 表示原 `return` 分支）+ `PrepItem_RefreshHelp`（原函数尾的 help 跟随）；主函数只剩 probe sync / help 关闭 / 转发 / 尾巴 |
+| `PrepSubItem_ViewAll_Loop`（427 行） | `PrepItem_ViewAll_HandleScrollState` + `PrepItem_ViewAll_RefreshHelp` + `PrepItem_ViewAll_UpdateWindow` |
+| `PrepSubItem_Trade_Loop`（202 行） | `PrepTrade_HandleMove`（左右上下）/ `PrepTrade_HandleConfirm`（A）/ `PrepTrade_HandleCancel`（B）/ `PrepTrade_HandleHelp`（R）+ `PrepTrade_RefreshHelp` |
+| `PrepSubItem_SelLoop1`（86 行） | `PrepItem_ActionMenuMove` / `PrepItem_ActionMenuSelect` / `PrepItem_ActionMenuHelp` + `PrepItem_ActionMenuRefreshHelp` |
+| `PrepDiscard_Loop`（117 行） | `PrepDiscard_HandleItemList`（原 case 0）/ `PrepDiscard_HandleConfirm`（原 case 1） |
+
+**输入处理统一用早返回风格**：每个按键分支处理完就 `return`（或返回 `TRUE` 表示
+「本帧已消费」），不再用 `} else if (...B) {` 这种链式写法；需要每帧收尾的
+help 跟随/描述刷新放进了各分支调用的 `*_RefreshHelp()`。
 
 ```c
-static void PrepMenu_MenuScreenInput(struct PrepMenuProc *proc);   /* 原 case 0 */
-static void PrepMenu_UnitListInput(struct PrepMenuProc *proc);     /* 原 case 1 */
-void PrepMenu_Loop(struct PrepMenuProc *proc)
+void PrepSubItem_Trade_Loop(struct PrepSubItemProc *proc)
 {
-	if (proc->screen == PREP_SCREEN_UNITLIST)
-		PrepMenu_UnitListInput(proc);
-	else
-		PrepMenu_MenuScreenInput(proc);
+	prep_probe_sync_trade(proc);
+	PrepTrade_UpdateCounts(proc);
+
+	if (proc->help_open == 2 && (gKeySt->pressed & (KEY_BUTTON_B | KEY_BUTTON_R)))
+		return PrepTrade_CloseHelp(proc);          /* 实际写成 if + return */
+
+	if (PrepTrade_HandleMove(proc) != FALSE)
+		return;
+
+	if (PrepTrade_HandleConfirm(proc) != FALSE)
+		return;
+
+	if (PrepTrade_HandleCancel(proc) != FALSE)
+		return;
+
+	PrepTrade_HandleHelp(proc);
 }
 ```
 
-`PrepSubItem_SelLoop2`（504 行）先按 `scroll_state` 拆成：
+还没拆的：`PrepItem_HandleScrollState` / `PrepItem_ViewAll_HandleScrollState` 里的
+`case IDLE` 仍然是原来那套 `if (A) ... else if (R) ... else { DPAD ... }` 链。
+它们正是 P3 要换成「动画子 proc + 纯输入」的部分，届时连 case 一起重写，
+现在先不为了风格再动一遍。
 
-```c
-static void PrepItem_UpdateScrollAnim(struct PrepSubItemProc *proc); /* 原 case 1/2/5/6/7/10/11/12 */
-static void PrepItem_HandleIdleInput(struct PrepSubItemProc *proc);  /* 原 case 0 */
-static void PrepItem_HandleDiscardConfirm(struct PrepSubItemProc *proc); /* 原 case 0x14 */
-static void PrepItem_HandleLeave(struct PrepSubItemProc *proc);      /* 原 case 0xFF */
-void PrepSubItem_SelLoop2(struct PrepSubItemProc *proc)
-{
-	if (PrepHelp_HandleClose(proc)) return;
-	PrepItem_HandleInputByState(proc);   /* switch 只做 4 个分支转发 */
-	PrepItem_RefreshHelp(proc);          /* 原函数尾的 follow */
-}
-```
-
-`ViewAll_Loop` 同样处理，把两边的 `case 1/2/5/6/7/10/11/12` 抽到
-`PrepItem_UpdateScrollAnim()` 一份实现（先通过 `#define`/参数区分偏移，行为保持）。
-
-验收：`make all`；`git diff` 主要是函数搬家，逻辑行基本原样。
+验收：`make all`；**S01–S15 全部 PASS**（probe + 逐帧 hash + 静止帧像素，
+`SHIFT budget = 0`）。ROM 不再保证字节相同（拆函数改变了代码布局），
+但画面与模型状态逐帧一致。
 
 ### P2 脚本重构
 
-1. `ProcScr_AtMenu` 全部用 P0 的 label 枚举；`prepmenuitem.c` 的 `OnXxx` 回调改为
-   返回 `enum prep_menu_action`（`PROCEED / OPEN_SUBMENU / START_BATTLE / EXIT ...`），
-   由 `PrepMenu_MenuScreenInput()` 统一 `Proc_Goto`。这样 `prepmenuitem.c` 不再需要
-   知道 label 编号。
-2. `ProcScr_PrepSubItemScreen` / `ProcScr_BmSupplyScreen` 的 `PROC_LABEL(1/3/5/6/7/8)`
-   全部换成 `enum prep_subitem_label`（`PL_PREPITEM_VIEWALL_IDLE` 等）。
-3. `unk2A` 不再当 label：`PrepSubItemScreen_Init()` 改成
-   `Proc_Goto(proc, PrepItemScreen_EntryLabel(proc->entry_screen))`。
+> P0 已经先做了 1、2 两项的一半：所有脚本 label 都有枚举，`Proc_Goto` 也不再写数字。
+> P2 剩下的是「调度权收拢」。
 
-验收：`make all`；testmenu 07/08/09/10/11/13/21 全绿。
+1. `prepmenuitem.c` 的 `OnXxx` 回调改为返回 `enum prep_menu_action`
+   （`PROCEED / OPEN_SUBMENU / START_BATTLE / EXIT ...`），由
+   `PrepMenu_MenuScreenInput()` 统一 `Proc_Goto`。这样 `prepmenuitem.c` 不再需要
+   知道 label 编号。
+2. `entry_screen` 不再当 label：`PrepSubItemScreen_Init()` 改成
+   `Proc_Goto(proc, PrepItemScreen_EntryLabel(proc->entry_screen))`
+   （`entry_screen` 现在是 `enum prepscreen_item_screen` 的别名，P0 已改名）。
+
+验收：`make all`；`prep-regress.sh check` 15/15。
 
 ### P3 物品屏幕组件化（收益最大的阶段）
 
@@ -707,9 +725,10 @@ prep-golden/
 每个场景的 emulator 时间约 1–2 万帧。S10/S11 需要按住 L（加速滚动）和
 LEFT/RIGHT（翻 kind 页），按键脚本要按「一次只改一个变量」的原则单独调帧号。
 
-**实现状态（V0 已落地）**：S01–S08、S13–S15 已实现并录了 golden（11 个场景，
-`prep-regress.sh check` 自检 11/11 PASS）。**S09 交易 / S10 输送队 / S11 全物品 /
-S12 舍弃仍是 TODO**，它们正是 P3 的主要改动面，进入 P3 前必须先补齐并录基线。
+**实现状态**：S01–S15 全部实现并录了 golden（15 个场景，
+`prep-regress.sh check` 自检 15/15 PASS）。S09–S12 是 P1 之前补的，覆盖了
+`PrepSubItem_SelLoop1/2`、`ViewAll_Loop`、`Trade_Loop`、`PrepDiscard_Loop`
+的输入路径；P3 拆动画时可以直接拿它们当闸门。
 
 几个已经踩过的路由坑（写场景时别再踩）：
 

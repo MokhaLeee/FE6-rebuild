@@ -205,23 +205,24 @@ void PrepTrade_UpdateCounts(struct PrepSubItemProc *proc)
 				proc->page_cursor_y[1]++;
 }
 
-void PrepSubItem_Trade_Loop(struct PrepSubItemProc *proc)
+static void PrepTrade_RefreshHelp(struct PrepSubItemProc *proc, char pre_column, int pre_row)
 {
-	char pre_sel_x;
-	int pre_sel_y;
-
-	pre_sel_x = proc->cursor_column;
-	pre_sel_y = proc->cursor_row;
-
-	prep_probe_sync_trade(proc);
-
-	PrepTrade_UpdateCounts(proc);
-
-	if (proc->help_open == 2 && (gKeySt->pressed & (KEY_BUTTON_B | KEY_BUTTON_R))) {
-		CloseHelpBox();
-		proc->help_open = 0;
+	if (proc->help_open != 2)
 		return;
-	}
+
+	if (pre_column == proc->cursor_column && pre_row == proc->cursor_row)
+		return;
+
+	StartItemHelpBox(
+		proc->cursor_column * 0x70 + 0x10,
+		proc->cursor_row * 0x10 + 0x48,
+		proc->units[proc->cursor_column]->items[proc->cursor_row]);
+}
+
+static bool PrepTrade_HandleMove(struct PrepSubItemProc *proc)
+{
+	char pre_column = proc->cursor_column;
+	int pre_row = proc->cursor_row;
 
 	if ((gKeySt->repeated & KEY_DPAD_LEFT) && (proc->cursor_column == 1)) {
 		if (proc->page_cursor_y[0] != 0) {
@@ -242,7 +243,11 @@ void PrepSubItem_Trade_Loop(struct PrepSubItemProc *proc)
 				proc->cursor_row * 2 + 9,
 				0xC);
 		}
-	} else if ((gKeySt->repeated & KEY_DPAD_RIGHT) && (proc->cursor_column == 0)) {
+		PrepTrade_RefreshHelp(proc, pre_column, pre_row);
+		return TRUE;
+	}
+
+	if ((gKeySt->repeated & KEY_DPAD_RIGHT) && (proc->cursor_column == 0)) {
 		if (proc->page_cursor_y[1] != 0) {
 			PlaySe(0x67);
 
@@ -261,7 +266,11 @@ void PrepSubItem_Trade_Loop(struct PrepSubItemProc *proc)
 				proc->cursor_row * 2 + 9,
 				0xC);
 		}
-	} else if ((gKeySt->repeated & KEY_DPAD_UP) && (proc->page_cursor_y[proc->cursor_column] != 0)) {
+		PrepTrade_RefreshHelp(proc, pre_column, pre_row);
+		return TRUE;
+	}
+
+	if ((gKeySt->repeated & KEY_DPAD_UP) && (proc->page_cursor_y[proc->cursor_column] != 0)) {
 		RemoveUiEntryHover(
 			proc->cursor_column * 14 + 2,
 			proc->cursor_row * 2 + 9,
@@ -279,7 +288,11 @@ void PrepSubItem_Trade_Loop(struct PrepSubItemProc *proc)
 			proc->cursor_column * 14 + 2,
 			proc->cursor_row * 2 + 9,
 			0xC);
-	} else if ((gKeySt->repeated & KEY_DPAD_DOWN) && (proc->page_cursor_y[proc->cursor_column] != 0)) {
+		PrepTrade_RefreshHelp(proc, pre_column, pre_row);
+		return TRUE;
+	}
+
+	if ((gKeySt->repeated & KEY_DPAD_DOWN) && (proc->page_cursor_y[proc->cursor_column] != 0)) {
 		RemoveUiEntryHover(
 			proc->cursor_column * 14 + 2,
 			proc->cursor_row * 2 + 9,
@@ -297,7 +310,19 @@ void PrepSubItem_Trade_Loop(struct PrepSubItemProc *proc)
 			proc->cursor_column * 14 + 2,
 			proc->cursor_row * 2 + 9,
 			0xC);
-	} else if ((gKeySt->pressed & KEY_BUTTON_A) && (proc->help_open == 0)) {
+		PrepTrade_RefreshHelp(proc, pre_column, pre_row);
+		return TRUE;
+	}
+
+	return FALSE;
+}
+
+static bool PrepTrade_HandleConfirm(struct PrepSubItemProc *proc)
+{
+	char pre_column = proc->cursor_column;
+	int pre_row = proc->cursor_row;
+
+	if ((gKeySt->pressed & KEY_BUTTON_A) && (proc->help_open == 0)) {
 		PlaySe(0x6A);
 
 		if (proc->unk30 == 0xFF) {
@@ -365,7 +390,19 @@ void PrepSubItem_Trade_Loop(struct PrepSubItemProc *proc)
 					0xC);
 			}
 		}
-	} else if ((gKeySt->pressed & KEY_BUTTON_B)) {
+		PrepTrade_RefreshHelp(proc, pre_column, pre_row);
+		return TRUE;
+	}
+
+	return FALSE;
+}
+
+static bool PrepTrade_HandleCancel(struct PrepSubItemProc *proc)
+{
+	char pre_column = proc->cursor_column;
+	int pre_row = proc->cursor_row;
+
+	if ((gKeySt->pressed & KEY_BUTTON_B)) {
 		PlaySe(0x6B);
 
 		if (proc->unk30 == 0xFF) {
@@ -390,7 +427,16 @@ void PrepSubItem_Trade_Loop(struct PrepSubItemProc *proc)
 				proc->cursor_row * 2 + 9,
 				0xC);
 		}
-	} else if ((gKeySt->pressed & KEY_BUTTON_R) && (proc->help_open == 0)) {
+		PrepTrade_RefreshHelp(proc, pre_column, pre_row);
+		return TRUE;
+	}
+
+	return FALSE;
+}
+
+static void PrepTrade_HandleHelp(struct PrepSubItemProc *proc)
+{
+	if ((gKeySt->pressed & KEY_BUTTON_R) && (proc->help_open == 0)) {
 		if (proc->units[proc->cursor_column]->items[proc->cursor_row]) {
 			proc->help_open = 2;
 			StartItemHelpBox(
@@ -400,12 +446,28 @@ void PrepSubItem_Trade_Loop(struct PrepSubItemProc *proc)
 		}
 	}
 
-	if (proc->help_open == 2) {
-		if ((pre_sel_x != proc->cursor_column) || (pre_sel_y != proc->cursor_row)) {
-			StartItemHelpBox(
-				proc->cursor_column * 0x70 + 0x10,
-				proc->cursor_row * 0x10 + 0x48,
-				proc->units[proc->cursor_column]->items[proc->cursor_row]);
-		}
+}
+
+void PrepSubItem_Trade_Loop(struct PrepSubItemProc *proc)
+{
+	prep_probe_sync_trade(proc);
+
+	PrepTrade_UpdateCounts(proc);
+
+	if (proc->help_open == 2 && (gKeySt->pressed & (KEY_BUTTON_B | KEY_BUTTON_R))) {
+		CloseHelpBox();
+		proc->help_open = 0;
+		return;
 	}
+
+	if (PrepTrade_HandleMove(proc) != FALSE)
+		return;
+
+	if (PrepTrade_HandleConfirm(proc) != FALSE)
+		return;
+
+	if (PrepTrade_HandleCancel(proc) != FALSE)
+		return;
+
+	PrepTrade_HandleHelp(proc);
 }

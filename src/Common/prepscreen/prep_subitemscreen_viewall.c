@@ -109,23 +109,9 @@ void PrepSubItem_StartViewAllScreen(struct PrepSubItemProc *proc)
 	proc->screen_kind = PREP_ITEM_SCREEN_VIEWALL;
 }
 
-void PrepSubItem_ViewAll_Loop(struct PrepSubItemProc *proc)
+static bool PrepItem_ViewAll_HandleScrollState(struct PrepSubItemProc *proc)
 {
 	u8 invalid_pid = 0xFF;
-	int prev_page = proc->convoy_page;
-	int prev_idx = proc->cursor_row + proc->scroll_y / 0x10;
-
-	prep_probe_sync_item(proc);
-
-	if (proc->help_open != 0 && (gKeySt->pressed & (KEY_BUTTON_B | KEY_BUTTON_R))) {
-		if (proc->help_open != 1) {
-			CloseHelpBox();
-			proc->help_open = 0;
-			return;
-		}
-
-		proc->help_open = 0;
-	}
 
 	switch (proc->scroll_state) {
 	case PREP_ITEM_SCROLL_PICK_UNIT_ITEM: {
@@ -281,7 +267,7 @@ void PrepSubItem_ViewAll_Loop(struct PrepSubItemProc *proc)
 			PlaySe(SONG_6B);
 			NewSallyCir2(proc, 1);
 			Proc_Goto(proc, PL_PREP_SUBITEM_EXIT);
-			return;
+		return true;
 		}
 
 		if ((gKeySt->pressed & KEY_BUTTON_R) && proc->help_open == 0) {
@@ -503,8 +489,11 @@ void PrepSubItem_ViewAll_Loop(struct PrepSubItemProc *proc)
 		break;
 	}
 
-	SetBgOffset(BG_2, proc->scroll_x, (proc->scroll_y - 0x28) & 0xFF);
+	return false;
+}
 
+static void PrepItem_ViewAll_RefreshHelp(struct PrepSubItemProc *proc, int prev_page, int prev_idx)
+{
 	if (proc->help_open != 0) {
 		if (prev_page != proc->convoy_page || prev_idx != proc->cursor_row + proc->scroll_y / 0x10) {
 			if (proc->cursor_column == 0) {
@@ -527,7 +516,10 @@ void PrepSubItem_ViewAll_Loop(struct PrepSubItemProc *proc)
 			}
 		}
 	}
+}
 
+static void PrepItem_ViewAll_UpdateWindow(struct PrepSubItemProc *proc)
+{
 	if (proc->timer == 1) {
 		SetWinEnable(1, 0, 0);
 		SetWin0Box(0x80, 0x28, 0xE0, 0x98);
@@ -537,4 +529,32 @@ void PrepSubItem_ViewAll_Loop(struct PrepSubItemProc *proc)
 	} else if (proc->timer < 2) {
 		proc->timer++;
 	}
+}
+
+void PrepSubItem_ViewAll_Loop(struct PrepSubItemProc *proc)
+{
+	int prev_page = proc->convoy_page;
+	int prev_idx = proc->cursor_row + proc->scroll_y / 0x10;
+
+
+	prep_probe_sync_item(proc);
+
+	if (proc->help_open != 0 && (gKeySt->pressed & (KEY_BUTTON_B | KEY_BUTTON_R))) {
+		if (proc->help_open != 1) {
+			CloseHelpBox();
+			proc->help_open = 0;
+			return;
+		}
+
+		proc->help_open = 0;
+	}
+
+	if (PrepItem_ViewAll_HandleScrollState(proc))
+		return;
+
+	SetBgOffset(BG_2, proc->scroll_x, (proc->scroll_y - 0x28) & 0xFF);
+
+	PrepItem_ViewAll_RefreshHelp(proc, prev_page, prev_idx);
+
+	PrepItem_ViewAll_UpdateWindow(proc);
 }

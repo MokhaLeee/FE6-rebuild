@@ -1010,125 +1010,143 @@ void PrepMenu_Init(struct PrepMenuProc *proc)
 	PrepMenu_InitExt(proc);
 }
 
-void PrepMenu_Loop(struct PrepMenuProc *proc)
+static void PrepMenu_MenuScreenInput(struct PrepMenuProc *proc)
 {
 	u8 pre_item = proc->disp_idx[proc->menu_level];
 	u8 pre_idx = proc->menu_level;
 
-	if (proc->screen == PREP_SCREEN_MENU)
-		prep_probe_sync_menu(proc);
-	else
-		prep_probe_sync_unitlist(proc);
+	if (proc->help_open != FALSE && (gKeySt->pressed & (KEY_BUTTON_B | KEY_BUTTON_R)) != 0) {
+		CloseHelpBox();
+		proc->help_open = FALSE;
+		return;
+	}
 
-	switch (proc->screen) {
-	case PREP_SCREEN_MENU:
-		if (proc->help_open && (gKeySt->pressed & (KEY_BUTTON_B | KEY_BUTTON_R))) {
-			CloseHelpBox();
-			proc->help_open = FALSE;
+	/*
+	 * START in the prep menu starts the battle directly, with the same path
+	 * the unit list uses (PrepUnitSel_Loop): flash the panel, then go through
+	 * L_PREPMENU_EXIT_BLINK so the panel blink gets its 60 frames before the
+	 * fade out.  The unit list also checks a_button_state, which only means
+	 * something inside its own submenu, so it is not repeated here.
+	 */
+	if (proc->help_open == FALSE && (gKeySt->pressed & KEY_BUTTON_START) != 0) {
+		if (proc->cur_counter != 0) {
+			Proc_Goto(proc, L_PREPMENU_EXIT_BLINK);
+			proc->disp_proc->start_blink_clock = 1;
+			PlaySe(SONG_6A);
+		} else {
+			PlaySe(SONG_6C);
+		}
+		return;
+	}
+
+	if (gKeySt->pressed & KEY_BUTTON_A) {
+		if (proc->help_open == FALSE && PrepMenuOnSelected(proc) == FALSE)
+			PlaySe(0x6C);
+		return;
+	}
+
+	if (gKeySt->pressed & KEY_BUTTON_R) {
+		if (proc->help_open == FALSE)
+			PrepMenuHelpbox(proc);
+		return;
+	}
+
+	if (gKeySt->repeated & KEY_DPAD_UP) {
+		if (proc->disp_idx[proc->menu_level] != 0)
+			proc->disp_idx[proc->menu_level]--;
+		else if (gKeySt->pressed & KEY_DPAD_UP)
+			proc->disp_idx[proc->menu_level] = GetPrepMenuItemAmount(proc->menu_level) - 1;
+	} else if (gKeySt->repeated & KEY_DPAD_DOWN) {
+		if (proc->disp_idx[proc->menu_level] < GetPrepMenuItemAmount(proc->menu_level) - 1)
+			proc->disp_idx[proc->menu_level]++;
+		else if (gKeySt->pressed & KEY_DPAD_DOWN)
+			proc->disp_idx[proc->menu_level] = 0;
+	} else if (gKeySt->pressed & KEY_BUTTON_B) {
+		PrepMenu_CancelAction(proc);
+		return;
+	}
+
+	/* cursor moved: refresh the description and the upper display */
+	if (pre_idx == proc->menu_level && pre_item != proc->disp_idx[proc->menu_level]) {
+		if (proc->help_open != FALSE)
+			PrepMenuHelpbox(proc);
+		if (proc->menu_level == 1)
+			PrepDisp_ChangeSubmenuDesc(proc->disp_proc, GetPrepScreenMenuDispItemIndex(proc->disp_idx[1], 1) - 5);
+
+		PlaySe(0x66);
+	}
+}
+
+static void PrepMenu_UnitListInput(struct PrepMenuProc *proc)
+{
+	u8 pre_idx = proc->menu_level;
+
+	if (gKeySt->pressed & KEY_BUTTON_A) {
+		if (PrepMenuOnSelected(proc) == FALSE)
+			PlaySe(0x6C);
+		return;
+	}
+
+	if (gKeySt->pressed & KEY_BUTTON_B) {
+		if (pre_idx == 0) {
+			TmFillRect(gBg0Tm + TM_OFFSET(0x14, 0), 10, 3, 0);
+			EnableBgSync(BG0_SYNC_BIT);
+
+			proc->a_button_state &= PREP_ABUTTON_START_BATTLE;
+			if (proc->menu_unit_index != 0xFF)
+				proc->menu_unit_index = 0xFF;
+			else
+				Proc_Goto(proc, L_PREPMENU_FOLD_TO_MENU);
+		} else if (pre_idx == 1) {
+			proc->screen = PREP_SCREEN_MENU;
+			PrepDisp_ChangeSubmenuDesc(proc->disp_proc, GetPrepScreenMenuDispItemIndex(proc->disp_idx[1], 1) - 5);
+			PrepMenu_DrawMenuItems(proc);
+			proc->saved_unit_index = proc->unit_index;
+			proc->unit_index = proc->menu_unit_index;
+			PrepUnit_UpdateLeftInfoPanel(proc);
+		}
+		PlaySe(0x6B);
+		return;
+	}
+
+	{
+		int ret = PrepUnitSel_Loop(proc);
+		i8 signed_ret = ret;
+
+		if (ret != 0) {
+			if (signed_ret == -1)
+				Proc_Goto(proc, L_PREPMENU_SCROLL_UP);
+			if (signed_ret == 1)
+				Proc_Goto(proc, L_PREPMENU_SCROLL_DOWN);
 			return;
 		}
 
-		/*
-		 * START in the prep menu starts the battle directly, with the same
-		 * path the unit list uses (PrepUnitSel_Loop): flash the panel, then go
-		 * through L_PREPMENU_EXIT_BLINK so the panel blink gets its 60 frames before the
-		 * fade out.  The unit list also checks a_button_state, which only
-		 * means something inside its own submenu, so it is not repeated here.
-		 */
-		if (proc->help_open == FALSE && (gKeySt->pressed & KEY_BUTTON_START) != 0) {
-			if (proc->cur_counter != 0) {
-				Proc_Goto(proc, L_PREPMENU_EXIT_BLINK);
-				proc->disp_proc->start_blink_clock = 1;
-				PlaySe(SONG_6A);
-			} else {
-				PlaySe(SONG_6C);
-			}
-		} else if (gKeySt->pressed & KEY_BUTTON_A) {
-			if (proc->help_open == FALSE) {
-				if (PrepMenuOnSelected(proc) == FALSE) {
-					PlaySe(0x6C);
-				}
-			}
-		} else if (gKeySt->pressed & KEY_BUTTON_R) {
-			if (proc->help_open == FALSE)
-				PrepMenuHelpbox(proc);
-		} else {
-			if (gKeySt->repeated & KEY_DPAD_UP) {
-				if (proc->disp_idx[proc->menu_level] != 0)
-					proc->disp_idx[proc->menu_level]--;
-				else if (gKeySt->pressed & KEY_DPAD_UP)
-					proc->disp_idx[proc->menu_level] = GetPrepMenuItemAmount(proc->menu_level) - 1;
-			} else if (gKeySt->repeated & KEY_DPAD_DOWN) {
-				if (proc->disp_idx[proc->menu_level] < GetPrepMenuItemAmount(proc->menu_level) - 1)
-					proc->disp_idx[proc->menu_level]++;
-				else if (gKeySt->pressed & KEY_DPAD_DOWN)
-					proc->disp_idx[proc->menu_level] = 0;
-			} else if (gKeySt->pressed & KEY_BUTTON_B)
-				PrepMenu_CancelAction(proc);
+		if ((gKeySt->pressed & KEY_BUTTON_R) &&
+		    (proc->a_button_state & (PREP_ABUTTON_UNIT_SELECTED | PREP_ABUTTON_START_BATTLE)) !=
+			    (PREP_ABUTTON_UNIT_SELECTED | PREP_ABUTTON_START_BATTLE)) {
+			proc->sub_action = 6;
+			Proc_Goto(proc, L_PREPMENU_SUBMENU_START);
+			return;
 		}
 
-		if (pre_idx == proc->menu_level) {
-			if (pre_item != proc->disp_idx[proc->menu_level]) {
-				if (proc->help_open != FALSE)
-					PrepMenuHelpbox(proc);
-				if (proc->menu_level == 1)
-					PrepDisp_ChangeSubmenuDesc(proc->disp_proc, GetPrepScreenMenuDispItemIndex(proc->disp_idx[1], 1) - 5);
-	
-				PlaySe(0x66);
-			}
+		if ((gKeySt->pressed & KEY_BUTTON_SELECT) && proc->menu_level != 1) {
+			gPrepCursorUnitPid = UNIT_PID(gPrepUnitList[proc->unit_index]);
+
+			PlaySe(0x6A);
+			proc->sub_action = 9;
+			Proc_Goto(proc, L_PREPMENU_OPEN_SUBSCREEN);
 		}
-		break;
+	}
+}
 
-	case PREP_SCREEN_UNITLIST:
-		if (gKeySt->pressed & KEY_BUTTON_A) {
-			if (PrepMenuOnSelected(proc) == FALSE) {
-				PlaySe(0x6C);
-			}
-		} else if (gKeySt->pressed & KEY_BUTTON_B) {
-			i16 _pre_idx = pre_idx;
-
-			if (_pre_idx == 0) {
-				TmFillRect(gBg0Tm + TM_OFFSET(0x14, 0), 10, 3, 0);
-				EnableBgSync(BG0_SYNC_BIT);
-
-				proc->a_button_state &= PREP_ABUTTON_START_BATTLE;
-				if (proc->menu_unit_index != 0xFF)
-					proc->menu_unit_index = 0xFF;
-				else
-					Proc_Goto(proc, L_PREPMENU_FOLD_TO_MENU);
-			} else if (_pre_idx == 1) {
-				proc->screen = PREP_SCREEN_MENU;
-				PrepDisp_ChangeSubmenuDesc(proc->disp_proc, GetPrepScreenMenuDispItemIndex(proc->disp_idx[1], 1) - 5);
-				PrepMenu_DrawMenuItems(proc);
-				proc->saved_unit_index = proc->unit_index;
-				proc->unit_index = proc->menu_unit_index;
-				PrepUnit_UpdateLeftInfoPanel(proc);
-			}
-			PlaySe(0x6B);
-		} else {
-			int _ret = PrepUnitSel_Loop(proc);
-			i8 __ret = _ret;
-
-			if (_ret != 0) {
-				if (__ret == -1)
-					Proc_Goto(proc, L_PREPMENU_SCROLL_UP);
-
-				if (__ret == 1)
-					Proc_Goto(proc, L_PREPMENU_SCROLL_DOWN);
-			} else {
-				if (gKeySt->pressed & KEY_BUTTON_R && (proc->a_button_state & (PREP_ABUTTON_UNIT_SELECTED | PREP_ABUTTON_START_BATTLE)) != (PREP_ABUTTON_UNIT_SELECTED | PREP_ABUTTON_START_BATTLE)) {
-					proc->sub_action = 6;
-					Proc_Goto(proc, L_PREPMENU_SUBMENU_START);
-				} else if (gKeySt->pressed & KEY_BUTTON_SELECT && proc->menu_level != 1) {
-					gPrepCursorUnitPid = UNIT_PID(gPrepUnitList[proc->unit_index]);
-
-					PlaySe(0x6A);
-					proc->sub_action = 9;
-					Proc_Goto(proc, L_PREPMENU_OPEN_SUBSCREEN);
-				}
-			}
-		}
-		break;
+void PrepMenu_Loop(struct PrepMenuProc *proc)
+{
+	if (proc->screen == PREP_SCREEN_MENU) {
+		prep_probe_sync_menu(proc);
+		PrepMenu_MenuScreenInput(proc);
+	} else {
+		prep_probe_sync_unitlist(proc);
+		PrepMenu_UnitListInput(proc);
 	}
 }
 

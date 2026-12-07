@@ -55,7 +55,7 @@ PROBES=(
 	--probe "gPrepUnitCount:8"
 )
 
-ALL_SCENARIOS=(S01 S02 S03 S04 S05 S06 S07 S08 S13 S14 S15)
+ALL_SCENARIOS=(S01 S02 S03 S04 S05 S06 S07 S08 S09 S10 S11 S12 S13 S14 S15)
 
 # ---------------------------------------------------------------- 场景定义
 # 每个场景：FRAMES / DESC / EXTRA（10000 帧之后的操作与观测帧）
@@ -136,6 +136,63 @@ scenario_setup() {
 		)
 		STATS=(10400 11500 12000 12400 13400)
 		SHOTS=(11500 13400)
+		;;
+	S09)
+		DESC="交易：选人 → 选物品 → 换到对侧 → 交换 → 返回"
+		FRAMES=22000
+		EXTRA=(
+			--hold 10000:DOWN:5 --hold 10300:A:5
+			--hold 11200:A:5 --hold 11800:A:5
+			--hold 12600:DOWN:5 --hold 13200:A:5
+			--hold 14400:A:5 --hold 15000:UP:5
+			--hold 15600:A:5 --hold 16800:B:5
+			--hold 17800:B:5
+		)
+		STATS=(13600 14600 15300 16100 17200 18400)
+		SHOTS=(13600 16100 18400)
+		;;
+	S10)
+		DESC="输送队：あずける / うけとる / 翻页 / 退出"
+		FRAMES=24000
+		EXTRA=(
+			--hold 10000:DOWN:5 --hold 10300:A:5
+			--hold 11200:A:5 --hold 11800:DOWN:5
+			--hold 12200:DOWN:5 --hold 12800:A:5
+			--hold 13600:A:5 --hold 14200:A:5
+			--hold 15000:DOWN:5 --hold 15600:A:5
+			--hold 16400:RIGHT:5 --hold 17200:LEFT:5
+			--hold 18000:A:5 --hold 19400:B:5
+		)
+		STATS=(13400 14100 15400 16000 16440 16700 16900 17600 17800 18600 20000)
+		SHOTS=(14100 16000 17000 18600)
+		;;
+	S11)
+		DESC="全物品：移动 / 翻页 / 返回"
+		FRAMES=20000
+		EXTRA=(
+			--hold 10000:DOWN:5 --hold 10300:A:5
+			--hold 11200:A:5 --hold 11800:DOWN:5
+			--hold 12200:DOWN:5 --hold 12600:DOWN:5
+			--hold 13200:A:5 --hold 14000:DOWN:5
+			--hold 14400:RIGHT:5 --hold 15200:LEFT:5
+			--hold 16200:B:5
+		)
+		STATS=(13800 14600 15400 16400 17600)
+		SHOTS=(14600 17600)
+		;;
+	S12)
+		DESC="舍弃：确认框 No 取消 → 重开 → Yes 丢弃"
+		FRAMES=20000
+		EXTRA=(
+			--hold 10000:DOWN:5 --hold 10300:A:5
+			--hold 11200:A:5 --hold 11800:DOWN:5
+			--hold 12400:A:5 --hold 13200:A:5
+			--hold 13900:A:5 --hold 14800:A:5
+			--hold 15400:LEFT:5 --hold 16000:A:5
+			--hold 17400:B:5
+		)
+		STATS=(13000 13400 14200 14900 15800 16600 17800)
+		SHOTS=(13400 15000 16600 17800)
 		;;
 	S13)
 		DESC="記録する / マップを見る（返回路径）"

@@ -120,6 +120,127 @@ void PrepDiscard_Init(struct ProcPrepDiscardScreen *proc)
 	Proc_Goto(proc, 0);
 }
 
+static void PrepDiscard_HandleItemList(struct ProcPrepDiscardScreen *proc)
+{
+	if ((gKeySt->pressed & KEY_BUTTON_R) && proc->in_helpbox == false) {
+		proc->in_helpbox = true;
+		StartItemHelpBox(0x10, proc->sel_slot * 16 + 0x48, proc->units[POS_L]->items[proc->sel_slot]);
+		return;
+	}
+
+	if ((gKeySt->repeated & KEY_DPAD_UP) && GetUnitItemCount(proc->units[POS_L]) > 1) {
+		RemoveUiEntryHover(proc->cursor_column * 14 + 2, proc->sel_slot * 2 + 9, 12);
+
+		if (proc->sel_slot != 0) {
+			PlaySe(SONG_66);
+			proc->sel_slot--;
+			PrepDiscardUpdateInfoWindow(proc);
+		} else if (gKeySt->pressed & KEY_DPAD_UP) {
+			PlaySe(SONG_66);
+			proc->sel_slot = GetUnitItemCount(proc->units[POS_L]) - 1;
+			PrepDiscardUpdateInfoWindow(proc);
+		}
+
+		PutUiEntryHover(proc->cursor_column * 14 + 2, proc->sel_slot * 2 + 9, 12);
+		return;
+	}
+
+	if ((gKeySt->repeated & KEY_DPAD_DOWN) && GetUnitItemCount(proc->units[POS_L]) > 1) {
+		u8 last = GetUnitItemCount(proc->units[proc->cursor_column]) - 1;
+
+		RemoveUiEntryHover(proc->cursor_column * 14 + 2, proc->sel_slot * 2 + 9, 12);
+
+		if (proc->sel_slot < last && proc->sel_slot < ITEMSLOT_INV_COUNT - 1) {
+			PlaySe(SONG_66);
+			proc->sel_slot++;
+			PrepDiscardUpdateInfoWindow(proc);
+		} else if (gKeySt->pressed & KEY_DPAD_DOWN) {
+			PlaySe(SONG_66);
+			proc->sel_slot = 0;
+			PrepDiscardUpdateInfoWindow(proc);
+		}
+
+		PutUiEntryHover(proc->cursor_column * 14 + 2, proc->sel_slot * 2 + 9, 12);
+		return;
+	}
+
+	if (gKeySt->pressed & KEY_BUTTON_A) {
+		if (proc->in_helpbox != false)
+			return;
+
+		if (GetItemAttributes(proc->units[POS_L]->items[proc->sel_slot]) & ITEM_ATTR_IMPORTANT) {
+			StartPrepErrorHelpbox(0x10, proc->sel_slot * 16 + 0x48, MSG_C33, proc);
+			return;
+		}
+
+		PlaySe(SONG_6A);
+		PrepDiscard_DrawConfirmDialog(gPrepTexts1[1], true);
+		RemoveUiEntryHover(proc->cursor_column * 14 + 2, proc->sel_slot * 2 + 9, 12);
+		proc->sel_yes = 1;
+		proc->sub_sel = 1;
+		return;
+	}
+
+	if (gKeySt->pressed & KEY_BUTTON_B) {
+		PlaySe(SONG_6B);
+		NewSallyCir2(proc, 1);
+		Proc_Goto(proc, 1);
+	}
+}
+
+static void PrepDiscard_HandleConfirm(struct ProcPrepDiscardScreen *proc)
+{
+	if ((gKeySt->repeated & KEY_DPAD_RIGHT) && proc->sel_yes == 0) {
+		PlaySe(SONG_66);
+		proc->sel_yes = 1;
+		return;
+	}
+
+	if ((gKeySt->repeated & KEY_DPAD_LEFT) && proc->sel_yes == 1) {
+		PlaySe(SONG_66);
+		proc->sel_yes = 0;
+		return;
+	}
+
+	if (gKeySt->pressed & KEY_BUTTON_A) {
+		PlaySe(SONG_6A);
+
+		if (proc->sel_yes == 0) {
+			UnitRemoveItem(proc->units[POS_L], proc->sel_slot);
+			UnitRemoveInvalidItems(proc->units[POS_L]);
+			PrepItem_PutUnitItems(0, proc->units[POS_L]);
+
+			if (GetUnitItemCount(proc->units[POS_L]) == 0) {
+				NewSallyCir2(proc, 1);
+				Proc_Goto(proc, 1);
+				return;
+			}
+
+			if (proc->sel_slot >= GetUnitItemCount(proc->units[POS_L])) {
+				RemoveUiEntryHover(proc->cursor_column * 14 + 2, proc->sel_slot * 2 + 9, 12);
+				proc->sel_slot--;
+				PutUiEntryHover(proc->cursor_column * 14 + 2, proc->sel_slot * 2 + 9, 12);
+			}
+
+			PrepDiscardUpdateInfoWindow(proc);
+			PrepDiscard_DrawConfirmDialog(gPrepTexts1[1], false);
+			proc->sub_sel = 0;
+		} else {
+			PrepDiscard_DrawConfirmDialog(gPrepTexts1[1], false);
+			proc->sub_sel = 0;
+		}
+	}
+
+	if (gKeySt->pressed & KEY_BUTTON_B) {
+		PlaySe(SONG_6B);
+		PrepDiscard_DrawConfirmDialog(gPrepTexts1[1], false);
+		proc->sub_sel = 0;
+	}
+
+	if (proc->sub_sel == 0)
+		PutUiEntryHover(proc->cursor_column * 14 + 2, proc->sel_slot * 2 + 9, 12);
+}
+
 void PrepDiscard_Loop(struct ProcPrepDiscardScreen *proc)
 {
 	u8 prev_slot = proc->sel_slot;
@@ -132,112 +253,13 @@ void PrepDiscard_Loop(struct ProcPrepDiscardScreen *proc)
 		return;
 	}
 
-	switch (proc->sub_sel) {
-	case 0:
-		if ((gKeySt->pressed & KEY_BUTTON_R) && proc->in_helpbox == false) {
-			proc->in_helpbox = true;
-			StartItemHelpBox(0x10, proc->sel_slot * 16 + 0x48, proc->units[POS_L]->items[proc->sel_slot]);
-		} else if ((gKeySt->repeated & KEY_DPAD_UP) && GetUnitItemCount(proc->units[POS_L]) > 1) {
-			RemoveUiEntryHover(proc->cursor_column * 14 + 2, proc->sel_slot * 2 + 9, 12);
+	if (proc->sub_sel == 0)
+		PrepDiscard_HandleItemList(proc);
+	else
+		PrepDiscard_HandleConfirm(proc);
 
-			if (proc->sel_slot != 0) {
-				PlaySe(SONG_66);
-				proc->sel_slot--;
-				PrepDiscardUpdateInfoWindow(proc);
-			} else if (gKeySt->pressed & KEY_DPAD_UP) {
-				PlaySe(SONG_66);
-				proc->sel_slot = GetUnitItemCount(proc->units[POS_L]) - 1;
-				PrepDiscardUpdateInfoWindow(proc);
-			}
-
-			PutUiEntryHover(proc->cursor_column * 14 + 2, proc->sel_slot * 2 + 9, 12);
-		} else if ((gKeySt->repeated & KEY_DPAD_DOWN) && GetUnitItemCount(proc->units[POS_L]) > 1) {
-			u8 last = GetUnitItemCount(proc->units[proc->cursor_column]) - 1;
-
-			RemoveUiEntryHover(proc->cursor_column * 14 + 2, proc->sel_slot * 2 + 9, 12);
-
-			if (proc->sel_slot < last && proc->sel_slot < ITEMSLOT_INV_COUNT - 1) {
-				PlaySe(SONG_66);
-				proc->sel_slot++;
-				PrepDiscardUpdateInfoWindow(proc);
-			} else if (gKeySt->pressed & KEY_DPAD_DOWN) {
-				PlaySe(SONG_66);
-				proc->sel_slot = 0;
-				PrepDiscardUpdateInfoWindow(proc);
-			}
-
-			PutUiEntryHover(proc->cursor_column * 14 + 2, proc->sel_slot * 2 + 9, 12);
-		} else if (gKeySt->pressed & KEY_BUTTON_A) {
-			if (proc->in_helpbox == false) {
-				if (GetItemAttributes(proc->units[POS_L]->items[proc->sel_slot]) & ITEM_ATTR_IMPORTANT) {
-					StartPrepErrorHelpbox(0x10, proc->sel_slot * 16 + 0x48, MSG_C33, proc);
-				} else {
-					PlaySe(SONG_6A);
-					PrepDiscard_DrawConfirmDialog(gPrepTexts1[1], true);
-					RemoveUiEntryHover(proc->cursor_column * 14 + 2, proc->sel_slot * 2 + 9, 12);
-					proc->sel_yes = 1;
-					proc->sub_sel = 1;
-				}
-			}
-		} else if (gKeySt->pressed & KEY_BUTTON_B) {
-			PlaySe(SONG_6B);
-			NewSallyCir2(proc, 1);
-			Proc_Goto(proc, 1);
-		}
-		break;
-
-	case 1:
-		if ((gKeySt->repeated & KEY_DPAD_RIGHT) && proc->sel_yes == 0) {
-			PlaySe(SONG_66);
-			proc->sel_yes = 1;
-		} else if ((gKeySt->repeated & KEY_DPAD_LEFT) && proc->sel_yes == 1) {
-			PlaySe(SONG_66);
-			proc->sel_yes = 0;
-		} else {
-			if (gKeySt->pressed & KEY_BUTTON_A) {
-				PlaySe(SONG_6A);
-
-				if (proc->sel_yes == 0) {
-					UnitRemoveItem(proc->units[POS_L], proc->sel_slot);
-					UnitRemoveInvalidItems(proc->units[POS_L]);
-					PrepItem_PutUnitItems(0, proc->units[POS_L]);
-
-					if (GetUnitItemCount(proc->units[POS_L]) == 0) {
-						NewSallyCir2(proc, 1);
-						Proc_Goto(proc, 1);
-						break;
-					}
-
-					if (proc->sel_slot >= GetUnitItemCount(proc->units[POS_L])) {
-						RemoveUiEntryHover(proc->cursor_column * 14 + 2, proc->sel_slot * 2 + 9, 12);
-						proc->sel_slot--;
-						PutUiEntryHover(proc->cursor_column * 14 + 2, proc->sel_slot * 2 + 9, 12);
-					}
-
-					PrepDiscardUpdateInfoWindow(proc);
-					PrepDiscard_DrawConfirmDialog(gPrepTexts1[1], false);
-					proc->sub_sel = 0;
-				} else {
-					PrepDiscard_DrawConfirmDialog(gPrepTexts1[1], false);
-					proc->sub_sel = 0;
-				}
-			}
-
-			if (gKeySt->pressed & KEY_BUTTON_B) {
-				PlaySe(SONG_6B);
-				PrepDiscard_DrawConfirmDialog(gPrepTexts1[1], false);
-				proc->sub_sel = 0;
-			}
-
-			if (proc->sub_sel == 0)
-				PutUiEntryHover(proc->cursor_column * 14 + 2, proc->sel_slot * 2 + 9, 12);
-		}
-		break;
-	}
-
-	if (proc->in_helpbox && prev_slot != proc->sel_slot) {
+	if (proc->in_helpbox && prev_slot != proc->sel_slot)
 		StartItemHelpBox(0x10, proc->sel_slot * 16 + 0x48, proc->units[POS_L]->items[proc->sel_slot]);
-	}
 }
 
 struct ProcScr CONST_DATA ProcScr_PrepDiscardItemScreen[] = {
