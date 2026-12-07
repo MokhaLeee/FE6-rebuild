@@ -124,6 +124,8 @@ void PrepDiscard_Loop(struct ProcPrepDiscardScreen *proc)
 {
 	u8 prev_slot = proc->sel_slot;
 
+	prep_probe_sync_discard(proc);
+
 	if (proc->in_helpbox && (gKeySt->pressed & (KEY_BUTTON_B | KEY_BUTTON_R))) {
 		CloseHelpBox();
 		proc->in_helpbox = false;

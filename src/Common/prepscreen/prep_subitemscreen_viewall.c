@@ -115,6 +115,8 @@ void PrepSubItem_ViewAll_Loop(struct PrepSubItemProc *proc)
 	int prev_page = proc->convoy_page;
 	int prev_idx = proc->hand_disp_y + proc->menu_scroll_bar_disp_idx / 0x10;
 
+	prep_probe_sync_item(proc);
+
 	if (proc->unk29 != 0 && (gKeySt->pressed & (KEY_BUTTON_B | KEY_BUTTON_R))) {
 		if (proc->unk29 != 1) {
 			CloseHelpBox();

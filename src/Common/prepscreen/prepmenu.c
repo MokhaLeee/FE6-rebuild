@@ -1015,6 +1015,11 @@ void PrepMenu_Loop(struct PrepMenuProc *proc)
 	u8 pre_item = proc->disp_idx[proc->submenu_level];
 	u8 pre_idx = proc->submenu_level;
 
+	if (proc->sel_unit == 0)
+		prep_probe_sync_menu(proc);
+	else
+		prep_probe_sync_unitlist(proc);
+
 	switch (proc->sel_unit) {
 	case 0:
 		if (proc->do_help && (gKeySt->pressed & (KEY_BUTTON_B | KEY_BUTTON_R))) {
@@ -1157,6 +1162,8 @@ void AtMenu_ResetBmUiEffect(struct PrepMenuProc *proc)
 
 void PrepUnit_HandleScrollUp(struct PrepMenuProc *proc)
 {
+	prep_probe_sync_unitlist(proc);
+
 	if ((proc->yDiff_cur % 0x10) == 0)
 		PrepUnit_DrawUnitListNames(proc, proc->yDiff_cur / 0x10 - 1);
 
@@ -1177,6 +1184,8 @@ void PrepUnit_HandleScrollUp(struct PrepMenuProc *proc)
 
 void PrepUnit_HandleScrollDown(struct PrepMenuProc *proc)
 {
+	prep_probe_sync_unitlist(proc);
+
 	if ((proc->yDiff_cur % 0x10) == 0)
 		PrepUnit_DrawUnitListNames(proc, proc->yDiff_cur / 0x10 + 7);
 

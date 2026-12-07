@@ -4,6 +4,8 @@
 #include "text.h"
 #include "unit.h"
 
+#include "hacks/prep_testmenu.h"
+
 enum
 {
     L_PREPMENU_5 = 0x05,

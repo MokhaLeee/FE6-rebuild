@@ -177,6 +177,8 @@ void PrepSubItem_SelLoop1(struct PrepSubItemProc *proc)
 {
 	u8 prev_sel = proc->sel_action;
 
+	prep_probe_sync_item(proc);
+
 	if (proc->unk29 != 0 && (gKeySt->pressed & (KEY_BUTTON_B | KEY_BUTTON_R))) {
 		CloseHelpBox();
 		proc->unk29 = 0;
@@ -266,6 +268,8 @@ void PrepSubItem_SelLoop2(struct PrepSubItemProc *proc)
 	u8 prev_page = proc->convoy_page;
 	i16 i;
 	int sel;
+
+	prep_probe_sync_item(proc);
 
 	if (proc->unk29 != 0 && (gKeySt->pressed & (KEY_BUTTON_B | KEY_BUTTON_R))) {
 		if (proc->unk29 != 1) {

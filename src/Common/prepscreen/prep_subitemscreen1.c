@@ -213,6 +213,8 @@ void PrepSubItem_Trade_Loop(struct PrepSubItemProc *proc)
 	pre_sel_x = proc->hand_disp_x;
 	pre_sel_y = proc->hand_disp_y;
 
+	prep_probe_sync_trade(proc);
+
 	func_fe6_0807E544(proc);
 
 	if (proc->unk29 == 2 && (gKeySt->pressed & (KEY_BUTTON_B | KEY_BUTTON_R))) {
