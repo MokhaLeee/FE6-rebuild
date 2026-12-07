@@ -32,7 +32,11 @@ struct ProcEfxSkillBox {
 
 #define TEXT_BG_OBJ_CHR 0x50
 
-#define BOX_Y 0x5C
+/*
+ * The box hugs the top edge of the gauge panel, which now starts one tile
+ * higher (EKRGAUGE_BG_TOP 0x180), so it moves up with it.
+ */
+#define BOX_Y 0x54
 
 extern AnimScr AnimScr_EfxSkillBoxIconLeft[];
 extern AnimScr AnimScr_EfxSkillBoxIconRight[];
