@@ -121,20 +121,24 @@ struct state_cond {
 	bool is_gdb;
 };
 
-static struct state_cond g_conds[64];
+/* 参数解析时符号表还没加载，条件先存原始字符串，--sym 加载完再解析。
+ * 上限必须和下面的数组一致，越界会直接踩坏栈（表现为 frame=0 的假 CRASH）。 */
+#define MAX_PROBE_SPECS 16
+#define MAX_COND_SPECS 64
+
+static struct state_cond g_conds[MAX_COND_SPECS];
 static size_t g_nConds;
 
-/* 参数解析时符号表还没加载，条件先存原始字符串，--sym 加载完再解析 */
-static struct state_cond g_probes[16];
+static struct state_cond g_probes[MAX_PROBE_SPECS];
 static size_t g_nProbes;
-static char g_probeSpecs[16][256];
+static char g_probeSpecs[MAX_PROBE_SPECS][256];
 static size_t g_nProbeSpecs;
 
-static char g_condSpecs[64][256];
-static uint32_t g_condKeys[64];
-static unsigned g_condDur[64];
-static unsigned g_condInterval[64];
-static bool g_condIsGdb[64];
+static char g_condSpecs[MAX_COND_SPECS][256];
+static uint32_t g_condKeys[MAX_COND_SPECS];
+static unsigned g_condDur[MAX_COND_SPECS];
+static unsigned g_condInterval[MAX_COND_SPECS];
+static bool g_condIsGdb[MAX_COND_SPECS];
 static size_t g_nCondSpecs;
 
 static bool parseSymAddr(const char* spec, uint32_t* out) {
@@ -505,6 +509,10 @@ int main(int argc, char** argv) {
 			*s2 = '\0';
 			char* s3 = strchr(s2 + 1, ';');
 			if (s3) *s3 = '\0';
+			if (g_nCondSpecs >= MAX_COND_SPECS) {
+				fprintf(stderr, "gbarun: too many --press-when (max %d)\n", MAX_COND_SPECS);
+				return 2;
+			}
 			snprintf(g_condSpecs[g_nCondSpecs], sizeof(g_condSpecs[0]), "%s", spec);
 			g_condKeys[g_nCondSpecs] = parseKeys(s1 + 1);
 			g_condDur[g_nCondSpecs] = (unsigned) strtoul(s2 + 1, NULL, 10);
@@ -512,6 +520,10 @@ int main(int argc, char** argv) {
 			g_condIsGdb[g_nCondSpecs] = false;
 			g_nCondSpecs++;
 		} else if (!strcmp(argv[i], "--probe") && i + 1 < argc) {
+			if (g_nProbeSpecs >= MAX_PROBE_SPECS) {
+				fprintf(stderr, "gbarun: too many --probe (max %d)\n", MAX_PROBE_SPECS);
+				return 2;
+			}
 			snprintf(g_probeSpecs[g_nProbeSpecs], sizeof(g_probeSpecs[0]), "%s", argv[++i]);
 			g_nProbeSpecs++;
 		} else if (!strcmp(argv[i], "--sym") && i + 1 < argc) {

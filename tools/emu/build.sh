@@ -57,7 +57,9 @@ if [ "${FORCE:-0}" = "1" ] || [ ! -f "$LIB" ]; then
 fi
 
 echo "== 编译 gbarun"
+# 无头核心不引用 GL / libelf，只链这些运行时库；这样不需要 libgl1-mesa-dev、
+# libelf-dev（只装了运行时 libGL.so.1 / libelf.so.1 的机器也能重编）。
 gcc -O2 -o "$BUILD/gbarun" "$HERE/gbarun.c" \
 	-I"$MGBA_SRC/include" -I"$MGBA_SRC/build/include" \
-	"$LIB" -lz -lpng -lm -lpthread -lGL -lelf
+	"$LIB" -lz -lpng -lm -lpthread
 echo "== 完成：$BUILD/gbarun"
