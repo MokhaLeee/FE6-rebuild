@@ -763,12 +763,12 @@ void PrepUpperDisp_Init(struct ProcPrepUpperDisp * proc)
     if (((struct PrepMenuProcBug *)(proc->proc_parent))->_bug_34 == 0x100) // menu_level == 1 && disp_idx[1] == 0
     {
         proc->desc_scale = ((struct PrepMenuProcBug *)(proc->proc_parent))->_bug_34;
-        PrepDescText_SetString(proc->proc_parent->desc_text_proc, 5);
+        PrepDescText_SetString(proc->proc_parent->desc_text_proc, PREP_MENU_DESC_TRADE_PARTNER);
     }
     else
     {
         proc->desc_scale = 0;
-        PrepDescText_SetString(proc->proc_parent->desc_text_proc, GetPrepScreenMenuDispItemIndex(proc->desc_idx, 1) - 5);
+        PrepDescText_SetString(proc->proc_parent->desc_text_proc, PrepMenu_GetDescIndex(proc->desc_idx));
     }
 }
 

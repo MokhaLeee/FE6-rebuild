@@ -12,51 +12,11 @@
 #include "constants/msg.h"
 #include "constants/songs.h"
 
-void func_fe6_0807C520(int a, int b)
-{
-	int unkr6, unkr7, unkr3, unkr5, unkr8;
-	int _a = a;
-	if ((_a - 0x38) < 0)
-	{
-		unkr7 = 0;
-		unkr6 = _a;
-	}
-	else if ((_a + 0x38) > 0xF0)
-	{
-		unkr7 = 0xF;
-		unkr6 = _a - 0x78;
-	}
-	else
-	{
-		unkr7 = (_a - 0x38) >> 3;
-		unkr6 = a - unkr7 * 8;
-	}
-
-	unkr3 = b - 0x28;
-
-	if ((b + 0x30) > 0xA0)
-	{
-		unkr5 = 8;
-		unkr8 = b - 0x40;
-	}
-	else
-	{
-		int r0 = unkr3;
-		if (r0 < 0)
-		{
-			r0 = b - 0x21;
-		}
-		unkr5 = r0 >> 3;
-		unkr8 = b - (unkr5 * 8);
-	}
-
-	PutNumberOrBlank(gBg0Tm + TM_OFFSET(4, 0), TEXT_COLOR_SYSTEM_BLUE, unkr7);
-	PutNumberOrBlank(gBg0Tm + TM_OFFSET(4, 2), TEXT_COLOR_SYSTEM_BLUE, unkr5);
-	PutNumberOrBlank(gBg0Tm + TM_OFFSET(4, 4), TEXT_COLOR_SYSTEM_BLUE, unkr6);
-	PutNumberOrBlank(gBg0Tm + TM_OFFSET(4, 6), TEXT_COLOR_SYSTEM_BLUE, unkr8);
-
-	EnableBgSync(BG0_SYNC_BIT);
-}
+enum {
+	PREP_MENU_HELPBOX_X = 0xC,
+	PREP_MENU_HELPBOX_Y_MAIN = 0x28,
+	PREP_MENU_HELPBOX_Y_SUBMENU = 0x48,
+};
 
 enum prep_menu_action PrepScreenMenu_OnPickUnits(struct PrepMenuProc * proc)
 {
@@ -184,7 +144,7 @@ enum prep_menu_action PrepScreenSubMenu_OnTrade(struct PrepMenuProc * proc)
 			return PREP_MENU_ACTION_DONE;
 		}
 
-		PrepDisp_ChangeSubmenuDesc(proc->disp_proc, 5);
+		PrepDisp_ChangeSubmenuDesc(proc->disp_proc, PREP_MENU_DESC_TRADE_PARTNER);
 		proc->unit_index = proc->saved_unit_index;
 		proc->screen = PREP_SCREEN_UNITLIST;
 		PrepUnit_SelectTradePartner(proc);
@@ -267,17 +227,6 @@ enum prep_menu_action PrepScreenSubMenu_Shop(struct PrepMenuProc * proc)
 	return PREP_MENU_ACTION_OPEN_SUBSCREEN;
 }
 
-enum prep_menu_action func_fe6_0807CAD4(struct PrepMenuProc * proc)
-{
-	if (proc->screen != PREP_SCREEN_MENU)
-		return PREP_MENU_ACTION_DONE;
-
-	proc->menu_level = 2;
-	PlaySe(SONG_6A);
-	PrepMenu_DrawMenuItems(proc);
-	return PREP_MENU_ACTION_DONE;
-}
-
 enum prep_menu_action PrepScreenMenu_Augury(struct PrepMenuProc * proc)
 {
 	if (proc->screen != PREP_SCREEN_MENU)
@@ -285,16 +234,6 @@ enum prep_menu_action PrepScreenMenu_Augury(struct PrepMenuProc * proc)
 
 	PlaySe(SONG_6A);
 	proc->sub_action = 8;
-	return PREP_MENU_ACTION_OPEN_SUBSCREEN;
-}
-
-enum prep_menu_action func_fe6_0807CB40(struct PrepMenuProc * proc)
-{
-	if (proc->screen != PREP_SCREEN_MENU)
-		return PREP_MENU_ACTION_DONE;
-
-	PlaySe(SONG_6A);
-	proc->sub_action = 9;
 	return PREP_MENU_ACTION_OPEN_SUBSCREEN;
 }
 
@@ -332,6 +271,25 @@ enum prep_menu_action PrepScreenSubMenu_StartBattle(struct PrepMenuProc * proc)
 	return PREP_MENU_ACTION_START_BATTLE;
 }
 
+/* visible menu items at a level, in display order */
+static struct PrepMenuItem *PrepMenu_FindVisibleItem(u8 level, u8 disp_idx)
+{
+	int i;
+	u8 visible = 0;
+
+	for (i = 0; i < gPrepMenuItemCnt; i++) {
+		if (gPrepMenuItems[i].is_submenu != level)
+			continue;
+
+		if (visible == disp_idx)
+			return &gPrepMenuItems[i];
+
+		visible++;
+	}
+
+	return NULL;
+}
+
 void ResetPrepMenuItem(void)
 {
 	gPrepMenuItemCnt = 0;
@@ -345,8 +303,7 @@ void SetPrepScreenMenuItem(
 	int desc,
 	fu8 index)
 {
-	if (gPrepMenuItemCnt < 0x10)
-	{
+	if (gPrepMenuItemCnt < (int)ARRAY_COUNT(gPrepMenuItems)) {
 		gPrepMenuItems[gPrepMenuItemCnt].is_submenu = is_submenu;
 		gPrepMenuItems[gPrepMenuItemCnt].func = func;
 		gPrepMenuItems[gPrepMenuItemCnt].color = color;
@@ -360,113 +317,80 @@ void SetPrepScreenMenuItem(
 
 enum prep_menu_action PrepMenuOnSelected(struct PrepMenuProc * proc)
 {
-	int i;
-	u8 disp_idx = 0;
+	struct PrepMenuItem * item = PrepMenu_FindVisibleItem(proc->menu_level, proc->disp_idx[proc->menu_level]);
 
-	for (i = 0; i < gPrepMenuItemCnt; i++)
-	{
-		if (gPrepMenuItems[i].is_submenu != proc->menu_level)
-			continue;
+	if (item == NULL || item->color == TEXT_COLOR_SYSTEM_GRAY)
+		return PREP_MENU_ACTION_NONE;
 
-		if (disp_idx == proc->disp_idx[proc->menu_level])
-		{
-			if (gPrepMenuItems[i].color == TEXT_COLOR_SYSTEM_GRAY)
-				return PREP_MENU_ACTION_NONE;
-
-			return gPrepMenuItems[i].func(proc);
-		}
-
-		disp_idx++;
-	}
-
-	return PREP_MENU_ACTION_NONE;
+	return item->func(proc);
 }
 
 u8 GetPrepMenuItemAmount(fu8 is_submenu)
 {
 	int i;
-	u8 ret = 0;
-	for (i = 0; i < gPrepMenuItemCnt; i++)
-	{
+	u8 count = 0;
+
+	for (i = 0; i < gPrepMenuItemCnt; i++) {
 		if (gPrepMenuItems[i].is_submenu == is_submenu)
-			ret++;
+			count++;
 	}
-	return ret;
+
+	return count;
 }
 
 void PutPrepScreenMenuItems(struct Text * texts, fu8 is_submenu, u16 * tm, fu8 max_count)
 {
-	int i, disp_idx = 0;
-	for (i = 0; i < gPrepMenuItemCnt; i++)
-	{
+	int i, visible = 0;
+
+	for (i = 0; i < gPrepMenuItemCnt; i++) {
 		if (gPrepMenuItems[i].is_submenu != is_submenu)
 			continue;
 
-		ClearText(&texts[disp_idx]);
-		Text_SetCursor(&texts[disp_idx], 0);
+		ClearText(&texts[visible]);
+		Text_SetCursor(&texts[visible], 0);
 		Text_SetColor(
-			&texts[disp_idx],
+			&texts[visible],
 			gPrepMenuItems[i].color != TEXT_COLOR_SYSTEM_GRAY
 				? TEXT_COLOR_SYSTEM_WHITE
 				: TEXT_COLOR_SYSTEM_GRAY);
 
-		Text_DrawString(&texts[disp_idx], DecodeMsg(gPrepMenuItems[i].name));
-		PutText(&texts[disp_idx], tm + TM_OFFSET(0, 2 * disp_idx));
+		Text_DrawString(&texts[visible], DecodeMsg(gPrepMenuItems[i].name));
+		PutText(&texts[visible], tm + TM_OFFSET(0, 2 * visible));
 
-		disp_idx++;
-		if (disp_idx >= max_count)
+		visible++;
+		if (visible >= max_count)
 			break;
 	}
 }
 
 void PrepMenuHelpbox(struct PrepMenuProc * proc)
 {
-	int i;
-	u8 disp_idx = 0;
-	for (i = 0; i < gPrepMenuItemCnt; i++)
-	{
-		if (gPrepMenuItems[i].is_submenu != proc->menu_level)
-			continue;
+	struct PrepMenuItem * item = PrepMenu_FindVisibleItem(proc->menu_level, proc->disp_idx[proc->menu_level]);
+	int y;
 
-		if (disp_idx == proc->disp_idx[proc->menu_level])
-		{
-			if (proc->menu_level == 0)
-				StartHelpBox(0xC, proc->disp_idx[0] * 0x10 + 0x28, gPrepMenuItems[i].desc);
-			else
-				StartHelpBox(0xC, proc->disp_idx[proc->menu_level] * 0x10 + 0x48, gPrepMenuItems[i].desc);
+	if (item == NULL)
+		return;
 
-			proc->help_open = TRUE;
-			return;
-		}
-		disp_idx = disp_idx + 1;
-	}
+	y = proc->disp_idx[proc->menu_level] * 0x10 +
+		(proc->menu_level == 0 ? PREP_MENU_HELPBOX_Y_MAIN : PREP_MENU_HELPBOX_Y_SUBMENU);
+
+	StartHelpBox(PREP_MENU_HELPBOX_X, y, item->desc);
+	proc->help_open = TRUE;
 }
 
 u8 GetPrepScreenMenuCurrentItemIndex(struct PrepMenuProc * proc)
 {
-	int i;
-	u8 disp_idx = 0;
-	for (i = 0; i < gPrepMenuItemCnt; i++)
-	{
-		if (gPrepMenuItems[i].is_submenu != proc->menu_level)
-			continue;
+	struct PrepMenuItem * item = PrepMenu_FindVisibleItem(proc->menu_level, proc->disp_idx[proc->menu_level]);
 
-		if (disp_idx == proc->disp_idx[proc->menu_level])
-		{
-			return gPrepMenuItems[i].index;
-		}
-		disp_idx = disp_idx + 1;
-	}
-	return PREPMENUITEM_INVALID;
+	return item != NULL ? item->index : PREPMENUITEM_INVALID;
 }
 
 void SetPrepMenuItemUsability(u8 index, u8 color)
 {
 	int i;
-	for (i = 0; i < gPrepMenuItemCnt; i++)
-	{
-		if (gPrepMenuItems[i].index == index)
-		{
+
+	for (i = 0; i < gPrepMenuItemCnt; i++) {
+		if (gPrepMenuItems[i].index == index) {
 			gPrepMenuItems[i].color = color;
 			break;
 		}
@@ -475,17 +399,12 @@ void SetPrepMenuItemUsability(u8 index, u8 color)
 
 u8 GetPrepScreenMenuDispItemIndex(u8 target_disp_idx, fu8 is_submenu)
 {
-	int i;
-	u8 disp_idx = 0;
-	for (i = 0; i < gPrepMenuItemCnt; i++)
-	{
-		if (gPrepMenuItems[i].is_submenu != is_submenu)
-			continue;
+	struct PrepMenuItem * item = PrepMenu_FindVisibleItem(is_submenu, target_disp_idx);
 
-		if (disp_idx == target_disp_idx)
-			return gPrepMenuItems[i].index;
+	return item != NULL ? item->index : PREPMENUITEM_INVALID;
+}
 
-		disp_idx++;
-	}
-	return PREPMENUITEM_INVALID;
+int PrepMenu_GetDescIndex(u8 disp_idx)
+{
+	return GetPrepScreenMenuDispItemIndex(disp_idx, 1) - PREPMENUITEM_TRADE;
 }

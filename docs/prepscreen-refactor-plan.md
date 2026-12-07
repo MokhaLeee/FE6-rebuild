@@ -302,7 +302,7 @@ void PrepHelp_FollowCursor(struct PrepUi *ui);/* 原三处重复的 follow 逻�
 | P0 | 命名与枚举：label、unk 字段、`menu_scrolling_pos`、`func_fe6_*`（**已完成**） | 极低 | +200/-100 | 否 | L1 字节全等 ✅ + L3 + L5 |
 | P1 | 函数级拆分：大 loop 拆成 HandleInput/Render 子函数，仍留在原 proc（**已完成**） | 低 | 移动为主 | 否 | L2 + L3 + L5 ✅ |
 | P2 | 脚本重构：菜单回调返回动作、`entry_screen` 不再当 label（**已完成**） | 低 | ~150 | 否 | L2 + L3 + L5 ✅ |
-| P3 | 物品屏幕：动画拆子 proc，删死代码，提取光标/帮助框组件 | 中 | ~600 | 否 | L2（`SHIFT ≤2`）+ S10–S12 + L5 |
+| P3 | 物品屏幕：动画拆子 proc，删死代码，提取光标/帮助框组件（**进行中**：死代码/光标/help 已完成） | 中 | ~600 | 否 | L2（`SHIFT ≤2`）+ S10–S12 + L5 |
 | P4 | 屏幕拆分：人物选择独立 proc，`screen/prev_screen` 状态机 | 中高 | ~800 | 调度变，观感不变 | L2 + L3 + **L4** + S05–S07 |
 | P5 | 模型与接口：`struct PrepItemList`、args/result、去掉 parent unk 读取 | 中高 | ~500 | 否 | L2 + L3 + L5 |
 | P6 | 渲染层整理：`PrepUnit_DrawSMSAndObjs` / `PrepMenu_DrawGmapSprites` 按「地图/单位/标题/手」拆；`_bug_34` hack 改成正常字段比较 | 中 | ~300 | 否 | L4（像素 diff = 0）+ L2 + L5 |
@@ -500,22 +500,57 @@ void PrepSubItem_Trade_Loop(struct PrepSubItemProc *proc)
 验收：`make all` 无 warning；`prep-regress.sh check` **15/15 PASS**（probe +
 逐帧 hash + 静止帧像素，budget 0）。
 
-### P3 物品屏幕组件化（收益最大的阶段）
+**P2.1 收尾清理（同一批改动）**：
 
-1. **动画子 proc**：新增 `prep_scroll.c`：
+- 删掉 3 个全仓库无调用的死函数：`func_fe6_0807C520`（调试坐标）、
+  `func_fe6_0807CAD4`（置 `menu_level = 2`）、`func_fe6_0807CB40`
+  （`sub_action = 9`，已被人物列表 SELECT 分支取代）。
+- 5 份「遍历可见菜单项」的重复循环收成 `PrepMenu_FindVisibleItem(level, disp_idx)`：
+  `PrepMenuOnSelected` 缩到 8 行，`PrepMenuHelpbox` / `GetPrepScreenMenuCurrentItemIndex` /
+  `GetPrepScreenMenuDispItemIndex` 都只调它一次；`PutPrepScreenMenuItems` 只保留
+  「画完所有可见项」的循环，局部变量改名 `visible`。
+- 魔法数：`GetPrepScreenMenuDispItemIndex(...) - 5`（3 处）收成
+  `PrepMenu_GetDescIndex()`；`Msg_PrepSubmenuDesc` 的索引新增
+  `enum prep_menu_desc_index`，交易对手的 `PrepDisp_ChangeSubmenuDesc(..., 5)` /
+  `PrepDescText_SetString(..., 5)` 改用 `PREP_MENU_DESC_TRADE_PARTNER`。
+- `SetPrepScreenMenuItem` 的上限 `0x10` 改成 `ARRAY_COUNT(gPrepMenuItems)`。
+- 帮助框坐标 `0xC / 0x28 / 0x48` 提成 `PREP_MENU_HELPBOX_*` 常量。
+
+验收同上：`make all` 0 warning，`prep-regress.sh check` 15/15。
+
+### P3 物品屏幕组件化（进行中）
+
+**已完成（未提交）**：
+
+1. **删死代码**：`unk_4C` 恒 0，删掉 5 处死分支（SelLoop2 的 supply put / 补给动作数、
+   viewall 的 swap 校验、trade 的 swap 校验、InitScreen 的两处写 0）；
+   随之删掉 `CheckValidLinkArenaItemSwap` / `CheckValidLinkArenaItemSupply` /
+   `PrepCanUnitPutItemToSupply` 三个死函数及其声明。`unk_4C` 字段本身保留（偏移不动），
+   标成 `/* unused: link arena removed */`。`RegisterSioPid/RemoveSioPid` 仍被
+   `unitlistscreen.c` 使用，保留。
+2. **光标组件**（`prep_subitemscreen_disp.c`）：
+   `PrepItemCursor_Put/Remove`（supply/viewall，64 处调用替换）、
+   `PrepTradeCursor_Put/Remove`（trade，15 处）、
+   `PrepDiscard_PutCursor/RemoveCursor`（discard 本地 static，10 处）。
+   三套坐标公式各自只出现一次。
+3. **帮助框 follow 组件**：supply 和 viewall 的两段 20 行尾块合并成
+   `PrepItem_RefreshListHelp(proc, on_unit_items, prev_row, prev_page)`
+   （`on_unit_items` 对应 supply 的 `sel_action == 0` / viewall 的 `cursor_column == 0`）。
+   trade 的 follow 之前已单独抽成 `PrepTrade_RefreshHelp`，坐标公式不同，不强行合并。
+
+**TODO（下一步）**：
+
+4. **动画子 proc**：新增 `prep_scroll.c`：
    - `ProcScr_PrepListScroll`：按 `dir`（1/2）每帧 ±4px，粘到 16 的边界后 `Proc_Break`；
    - `ProcScr_PrepListFlip`：按 `±1` 页走 0x38/0xE 三帧动画 + 换页重排 + 重画；
    - 主脚本用 `PL_PREPITEM_SCROLL` label + `PROC_WHILE_EXISTS` 等待（见 §3.3 的坑）。
-2. **确认框子 proc**：`ProcScr_PrepConfirm`，`PrepConfirm_Start(proc, msg)` 返回选择结果；
-   替换 `SelLoop2` 的 `case 0x14` 和 `Discard_Loop` 的 `sub_sel == 1`。
-3. **光标组件**：`prep_cursor.c`（§3.6）。
-4. **帮助框组件**：三处 follow 逻辑合并；`help_state` 三态改成
-   `struct { ProcPtr proc; u8 item; bool empty_note; }`。
-5. **删死代码**：`unk_4C` 及其 5 处分支、`CheckValidLinkArenaItemSwap/Supply`、
-   `PrepCanUnitPutItemToSupply`、`PrepMenuProc.link_arena_flag`、`RegisterSioPid/RemoveSioPid`
-   的 link arena 语义（保留函数但在 unitlistscreen 侧另想办法——需确认，见 §6）。
+   完成后 `scroll_state` 的 1/2/5/6/7/10/11/12 八个 case 从两个 loop 里消失。
+5. **确认框子 proc**：`ProcScr_PrepConfirm`，`PrepConfirm_Start(proc, msg)` 返回选择结果；
+   替换 `SelLoop2` 的 `PREP_ITEM_SCROLL_CONFIRM` 和 `Discard_Loop` 的 `sub_sel == 1`。
+6. `help_open` 的三态（0/1/2）再收成一个结构体（`ProcPtr proc; u8 item; bool empty_note`）。
 
-验收：`make all`；新增 testmenu case：输送队进出、全物品翻页、舍弃确认框各一条。
+验收：`make all`；`prep-regress.sh check` 15/15（动画拆 proc 后允许 `--shift 2`，
+但当前三步都是纯提取，budget 仍是 0）。
 
 ### P4 屏幕拆分（结构性的一步）
 

@@ -356,9 +356,19 @@ enum PrepMenuItemIndex {
     PREPMENUITEM_INVALID = 0xFF,
 };
 
+/* Msg_PrepSubmenuDesc order; menu item index - PREPMENUITEM_TRADE gives 0..4,
+ * the trade partner request is the extra entry at the end. */
+enum prep_menu_desc_index {
+    PREP_MENU_DESC_TRADE = 0,
+    PREP_MENU_DESC_DISCARD,
+    PREP_MENU_DESC_CONVOY,
+    PREP_MENU_DESC_ALL_ITEMS,
+    PREP_MENU_DESC_SHOP,
+    PREP_MENU_DESC_TRADE_PARTNER,
+};
+
 extern struct PrepMenuItem gPrepMenuItems[0x10];
 
-// func_fe6_0807C520
 enum prep_menu_action PrepScreenMenu_OnPickUnits(struct PrepMenuProc *proc);
 enum prep_menu_action PrepScreenMenu_OnItems(struct PrepMenuProc *proc);
 void PrepUnit_SelectTradePartner(struct PrepMenuProc *proc);
@@ -367,9 +377,7 @@ enum prep_menu_action PrepScreenSubMenu_OnDiscard(struct PrepMenuProc *proc);
 enum prep_menu_action PrepScreenSubMenu_Convoy(struct PrepMenuProc *proc);
 enum prep_menu_action PrepScreenSubMenu_AllItems(struct PrepMenuProc *proc);
 enum prep_menu_action PrepScreenSubMenu_Shop(struct PrepMenuProc *proc);
-// func_fe6_0807CAD4
 enum prep_menu_action PrepScreenMenu_Augury(struct PrepMenuProc *proc);
-// func_fe6_0807CB40
 enum prep_menu_action PrepScreenMenu_OnSave(struct PrepMenuProc *proc);
 enum prep_menu_action PrepScreenMenu_OnCheckMap(struct PrepMenuProc *proc);
 enum prep_menu_action PrepScreenSubMenu_StartBattle(struct PrepMenuProc *proc);
@@ -383,6 +391,7 @@ void PrepMenuHelpbox(struct PrepMenuProc *proc);
 u8 GetPrepScreenMenuCurrentItemIndex(struct PrepMenuProc *proc);
 void SetPrepMenuItemUsability(u8 index, u8 color);
 u8 GetPrepScreenMenuDispItemIndex(u8 disp_idx, fu8 is_submenu);
+int PrepMenu_GetDescIndex(u8 disp_idx);
 
 struct ProcPrepItemDesc {
     PROC_HEADER;
@@ -421,6 +430,11 @@ void PrepSubItem_ResetIcon(void);
 void PrepSubItem_ClearUnusedIcons(struct PrepSubItemProc *proc);
 void PrepItem_PutItemDesc(u8 x, u8 y, int item, struct ProcPrepSubItemfx *proc);
 void PrepItem_PutUnitItems(u8 index, struct Unit *unit);
+void PrepItemCursor_Put(struct PrepSubItemProc *proc);
+void PrepItemCursor_Remove(struct PrepSubItemProc *proc);
+void PrepTradeCursor_Put(struct PrepSubItemProc *proc);
+void PrepTradeCursor_Remove(struct PrepSubItemProc *proc);
+void PrepItem_RefreshListHelp(struct PrepSubItemProc *proc, bool on_unit_items, int prev_row, int prev_page);
 void PrepAllItems_SortByKind(fu8 page);
 void PrepAllItems_PutList(struct Text *text, u8 x, struct Unit *unit, u16 off, int unused);
 void PrepAllItems_PutListRow(struct Text *texts, u8 x, u16 y, struct Unit *unit, int unused);
@@ -520,7 +534,7 @@ struct PrepSubItemProc {
     /* 49 */ u8 action_count;
     /* 4A */ u8 scroll_speed;       /* 1, or 2 while L is held */
     /* 4B */ u8 drop_mode;          /* supply started from an item drop */
-    /* 4C */ u8 unk_4C;             /* TODO: always 0 (dead link-arena branch) */
+    /* 4C */ u8 unk_4C;             /* unused: link arena removed */
     /* 4D */ u8 unk_4D;  /* unused */
     /* 4E */ u16 saved_scroll_pos;
     /* 50 */ u16 scroll_y;          /* list pixel scroll offset (16 per row) */
@@ -679,9 +693,6 @@ void PrepHbKeyListener_Loop(ProcPtr proc);
 ProcPtr StartPrepErrorHelpbox(int x, int y, int msg, ProcPtr parent);
 bool IsWeaponUsable(struct Unit *unit, int weapon);
 int CountUnitUsableWeapons(struct Unit *unit);
-bool CheckValidLinkArenaItemSwap(struct Unit *unit1, int slot1, struct Unit *unit2, int slot2);
-bool CheckValidLinkArenaItemSupply(struct Unit *unit, int slot, int weapon);
-bool PrepCanUnitPutItemToSupply(struct Unit *unit, int slot);
 void SetupPrepUiPalette(void);
 
 struct ProcPrepDescText {

@@ -1107,7 +1107,7 @@ static void PrepMenu_MenuScreenInput(struct PrepMenuProc *proc)
 		if (proc->help_open != FALSE)
 			PrepMenuHelpbox(proc);
 		if (proc->menu_level == 1)
-			PrepDisp_ChangeSubmenuDesc(proc->disp_proc, GetPrepScreenMenuDispItemIndex(proc->disp_idx[1], 1) - 5);
+			PrepDisp_ChangeSubmenuDesc(proc->disp_proc, PrepMenu_GetDescIndex(proc->disp_idx[1]));
 
 		PlaySe(0x66);
 	}
@@ -1140,7 +1140,7 @@ static void PrepMenu_UnitListInput(struct PrepMenuProc *proc)
 				Proc_Goto(proc, L_PREPMENU_FOLD_TO_MENU);
 		} else if (pre_idx == 1) {
 			proc->screen = PREP_SCREEN_MENU;
-			PrepDisp_ChangeSubmenuDesc(proc->disp_proc, GetPrepScreenMenuDispItemIndex(proc->disp_idx[1], 1) - 5);
+			PrepDisp_ChangeSubmenuDesc(proc->disp_proc, PrepMenu_GetDescIndex(proc->disp_idx[1]));
 			PrepMenu_DrawMenuItems(proc);
 			proc->saved_unit_index = proc->unit_index;
 			proc->unit_index = proc->menu_unit_index;

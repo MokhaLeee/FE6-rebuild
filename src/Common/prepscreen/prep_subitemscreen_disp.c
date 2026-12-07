@@ -7,6 +7,7 @@
 #include "icon.h"
 #include "supply.h"
 #include "ui.h"
+#include "helpbox.h"
 #include "armfunc.h"
 
 #include "klib.h"
@@ -26,6 +27,61 @@ extern const char String_PrepItem_None[];
 extern const char Msg_Prep_Supply[]; // 輸送隊
 
 CONST_DATA int HelpboxMsg_PrepSupplyActions[3] = { MSG_664, MSG_665, MSG_660 };
+
+/* cursor hover tile position: list screens (supply / viewall) */
+void PrepItemCursor_Put(struct PrepSubItemProc *proc)
+{
+	PutUiEntryHover(proc->cursor_column * 14 + 2,
+		proc->cursor_row * 2 + 9 - proc->cursor_column * 4, 12);
+}
+
+void PrepItemCursor_Remove(struct PrepSubItemProc *proc)
+{
+	RemoveUiEntryHover(proc->cursor_column * 14 + 2,
+		proc->cursor_row * 2 + 9 - proc->cursor_column * 4, 12);
+}
+
+/* cursor hover tile position: trade screen (both columns share one origin) */
+void PrepTradeCursor_Put(struct PrepSubItemProc *proc)
+{
+	PutUiEntryHover(proc->cursor_column * 14 + 2, proc->cursor_row * 2 + 9, 12);
+}
+
+void PrepTradeCursor_Remove(struct PrepSubItemProc *proc)
+{
+	RemoveUiEntryHover(proc->cursor_column * 14 + 2, proc->cursor_row * 2 + 9, 12);
+}
+
+/* item help box follows the list cursor; shared by the supply and viewall screens */
+void PrepItem_RefreshListHelp(struct PrepSubItemProc *proc, bool on_unit_items, int prev_row, int prev_page)
+{
+	int row = proc->scroll_y / 16 + proc->cursor_row;
+
+	if (proc->help_open == 0)
+		return;
+
+	if (proc->convoy_page == prev_page && row == prev_row)
+		return;
+
+	if (on_unit_items) {
+		StartItemHelpBox(
+			proc->cursor_column * 0x70 + 0x10,
+			proc->cursor_row * 0x10 + 0x48 - proc->cursor_column * 0x20,
+			proc->units[0]->items[proc->cursor_row]);
+	} else if (gPrepMenuScrollPos == 0) {
+		if (proc->help_open != 1)
+			CloseHelpBox();
+
+		proc->help_open = 1;
+	} else {
+		StartItemHelpBox(
+			proc->cursor_column * 0x70 + 0x10,
+			proc->cursor_row * 0x10 + 0x48 - proc->cursor_column * 0x20,
+			gPrepItemListData[row].item);
+
+		proc->help_open = 2;
+	}
+}
 
 u16 CONST_DATA Sprite_PrepItemNamePlate[] = {
 	2,

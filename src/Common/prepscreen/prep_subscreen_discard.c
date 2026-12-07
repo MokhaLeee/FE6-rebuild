@@ -22,6 +22,16 @@
 #include "constants/msg.h"
 #include "constants/videoalloc_global.h"
 
+static void PrepDiscard_PutCursor(struct ProcPrepDiscardScreen *proc)
+{
+	PutUiEntryHover(proc->cursor_column * 14 + 2, proc->sel_slot * 2 + 9, 12);
+}
+
+static void PrepDiscard_RemoveCursor(struct ProcPrepDiscardScreen *proc)
+{
+	RemoveUiEntryHover(proc->cursor_column * 14 + 2, proc->sel_slot * 2 + 9, 12);
+}
+
 void PrepDiscardUpdateInfoWindow(struct ProcPrepDiscardScreen *proc)
 {
 	UpdateEquipInfoWindow(proc->sel_slot);
@@ -98,10 +108,7 @@ void PrepDiscard_Init(struct ProcPrepDiscardScreen *proc)
 
 	StartFace(0, GetUnitFid(proc->units[POS_L]), 0x40, -4, FACE_DISP_KIND(FACE_96x80_FLIPPED));
 	PrepItem_PutUnitItems(0, proc->units[POS_L]);
-	PutUiEntryHover(
-		proc->cursor_column * 14 + 2,
-		proc->sel_slot * 2 + 9,
-		12);
+	PrepDiscard_PutCursor(proc);
 
 	PrepPutText(
 		&gPrepTexts3[0], gBg0Tm, TEXT_COLOR_SYSTEM_WHITE,
@@ -129,7 +136,7 @@ static void PrepDiscard_HandleItemList(struct ProcPrepDiscardScreen *proc)
 	}
 
 	if ((gKeySt->repeated & KEY_DPAD_UP) && GetUnitItemCount(proc->units[POS_L]) > 1) {
-		RemoveUiEntryHover(proc->cursor_column * 14 + 2, proc->sel_slot * 2 + 9, 12);
+		PrepDiscard_RemoveCursor(proc);
 
 		if (proc->sel_slot != 0) {
 			PlaySe(SONG_66);
@@ -141,14 +148,14 @@ static void PrepDiscard_HandleItemList(struct ProcPrepDiscardScreen *proc)
 			PrepDiscardUpdateInfoWindow(proc);
 		}
 
-		PutUiEntryHover(proc->cursor_column * 14 + 2, proc->sel_slot * 2 + 9, 12);
+		PrepDiscard_PutCursor(proc);
 		return;
 	}
 
 	if ((gKeySt->repeated & KEY_DPAD_DOWN) && GetUnitItemCount(proc->units[POS_L]) > 1) {
 		u8 last = GetUnitItemCount(proc->units[proc->cursor_column]) - 1;
 
-		RemoveUiEntryHover(proc->cursor_column * 14 + 2, proc->sel_slot * 2 + 9, 12);
+		PrepDiscard_RemoveCursor(proc);
 
 		if (proc->sel_slot < last && proc->sel_slot < ITEMSLOT_INV_COUNT - 1) {
 			PlaySe(SONG_66);
@@ -160,7 +167,7 @@ static void PrepDiscard_HandleItemList(struct ProcPrepDiscardScreen *proc)
 			PrepDiscardUpdateInfoWindow(proc);
 		}
 
-		PutUiEntryHover(proc->cursor_column * 14 + 2, proc->sel_slot * 2 + 9, 12);
+		PrepDiscard_PutCursor(proc);
 		return;
 	}
 
@@ -175,7 +182,7 @@ static void PrepDiscard_HandleItemList(struct ProcPrepDiscardScreen *proc)
 
 		PlaySe(SONG_6A);
 		PrepDiscard_DrawConfirmDialog(gPrepTexts1[1], true);
-		RemoveUiEntryHover(proc->cursor_column * 14 + 2, proc->sel_slot * 2 + 9, 12);
+		PrepDiscard_RemoveCursor(proc);
 		proc->sel_yes = 1;
 		proc->sub_sel = 1;
 		return;
@@ -217,9 +224,9 @@ static void PrepDiscard_HandleConfirm(struct ProcPrepDiscardScreen *proc)
 			}
 
 			if (proc->sel_slot >= GetUnitItemCount(proc->units[POS_L])) {
-				RemoveUiEntryHover(proc->cursor_column * 14 + 2, proc->sel_slot * 2 + 9, 12);
+				PrepDiscard_RemoveCursor(proc);
 				proc->sel_slot--;
-				PutUiEntryHover(proc->cursor_column * 14 + 2, proc->sel_slot * 2 + 9, 12);
+				PrepDiscard_PutCursor(proc);
 			}
 
 			PrepDiscardUpdateInfoWindow(proc);
@@ -238,7 +245,7 @@ static void PrepDiscard_HandleConfirm(struct ProcPrepDiscardScreen *proc)
 	}
 
 	if (proc->sub_sel == 0)
-		PutUiEntryHover(proc->cursor_column * 14 + 2, proc->sel_slot * 2 + 9, 12);
+		PrepDiscard_PutCursor(proc);
 }
 
 void PrepDiscard_Loop(struct ProcPrepDiscardScreen *proc)

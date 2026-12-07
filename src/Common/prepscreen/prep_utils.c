@@ -113,59 +113,6 @@ int CountUnitUsableWeapons(struct Unit *unit)
 	return ret;
 }
 
-bool CheckValidLinkArenaItemSwap(struct Unit *unit1, int slot1, struct Unit *unit2, int slot2)
-{
-	if (unit1 == unit2)
-		return true;
-
-	if (!(unit1->flags & UNIT_FLAG_NOT_DEPLOYED)) {
-		if (IsWeaponUsable(unit1, unit1->items[slot1]))
-			if (CountUnitUsableWeapons(unit1) <= 1)
-				if (!IsWeaponUsable(unit1, unit2->items[slot2]))
-					return false;
-	}
-
-	if (!(unit2->flags & UNIT_FLAG_NOT_DEPLOYED)) {
-		if (IsWeaponUsable(unit2, unit2->items[slot2]))
-			if (CountUnitUsableWeapons(unit2) <= 1)
-				if (!IsWeaponUsable(unit2, unit1->items[slot1]))
-					return false;
-	}
-
-	return true;
-}
-
-bool CheckValidLinkArenaItemSupply(struct Unit *unit, int slot, int weapon)
-{
-	if (unit->flags & UNIT_FLAG_NOT_DEPLOYED)
-		return true;
-
-	if (IsWeaponUsable(unit, unit->items[slot]) == false)
-		return true;
-
-	if (CountUnitUsableWeapons(unit) != 1)
-		return true;
-
-	if (IsWeaponUsable(unit, weapon) != false)
-		return true;
-
-	return false;
-}
-
-bool PrepCanUnitPutItemToSupply(struct Unit *unit, int slot)
-{
-	if (unit->flags & UNIT_FLAG_NOT_DEPLOYED)
-		return true;
-
-	if (IsWeaponUsable(unit, unit->items[slot]) == false)
-		return true;
-
-	if (CountUnitUsableWeapons(unit) != 1)
-		return true;
-
-	return false;
-}
-
 void SetupPrepUiPalette(void)
 {
 	int i = 0;
