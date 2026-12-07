@@ -5,12 +5,12 @@
 
 ## 0. 宪法（最高优先级，覆盖本文件其余条款）
 
-- **除法/取模默认走 klib**：本仓库的 lds 没有链接可用的除法例程
-  （`tools/agbcc/lib/libgcc.a` 只有 `__udivsi3` 等，没有 `__aeabi_uidiv`），
-  devkitARM GCC 编译出的运行期除法/取模会引用 `__aeabi_uidiv` /
-  `__aeabi_uidivmod` 而链接失败。因此 `/` 改用 `k_udiv(a, b)`，
-  `%` 改用 `k_umod(a, b)`（声明见 `include/hacks/klib.h`，
-  实现见 `src/Common/klib/math.c`）。
+- **除法/取模默认走 klib**：本仓库链接时只带 `libgba` / `libmm`
+  （`-lmm -lgba`），**不链接 newlib 的 `libc.a` / `libgcc.a`**，所以
+  二进制里没有任何除法例程。devkitARM GCC 为运行期除法/取模生成的
+  `__aeabi_uidiv` / `__aeabi_uidivmod` / `__udivsi3` 调用没有实现，
+  链接会直接失败。因此 `/` 改用 `k_udiv(a, b)`，`%` 改用 `k_umod(a, b)`
+  （声明见 `include/hacks/klib.h`，实现见 `src/Common/klib/math.c`）。
 - 唯一例外：除数/模数是 **2 的幂常量**（`/2`、`/4`、`/8`、`%8` 等）时
   可直接写，编译器会生成 `lsr` / `and`，不产生库调用。
   **其他常量除数不算例外**：`/10`、`/100`、`/3` 在 `arm7tdmi` + Thumb 下
