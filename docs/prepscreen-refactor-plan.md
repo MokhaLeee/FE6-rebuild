@@ -20,6 +20,11 @@ prepscreen 的病根不是「函数太长」，而是**没有屏幕这个概念*
 
 先动结构不动行为，每一步都能 `make all` + 跑现有 testmenu case 回归。
 
+> **当前状态（2026-12-08）**：P0、P1、P2、P2.1 已完成并提交；P3 完成 4/6
+> （动画子 proc、link-arena 死代码、光标组件、help follow 组件），剩确认框和
+> `help_open` 结构体；P4–P7 未开始。§1–§4 是**重构前**的现状与计划快照（保留
+> 作参考），最新代码状态、commit 列表、验证命令与已知限制见 **§8 进度与交接**。
+
 ---
 
 ## 1. 现状地图
@@ -648,7 +653,7 @@ void PrepSubItem_Trade_Loop(struct PrepSubItemProc *proc)
 | 层 | 手段 | 强度 | 适用阶段 | 通过标准 |
 |---|---|---|---|---|
 | L1 字节 | `cmp baseline.gba new.gba` | 最强 | P0 纯改名 | **完全一致** |
-| L2 帧序列 | `--hash-every 1` 的 `HASH frame=N xxxxxxxx` 序列 | 强 | P1–P5 | 序列完全相同；纯动画窗口允许整体平移 Δ∈[-2,+2] 帧后序列等价 |
+| L2 帧序列 | `--hash-every 1` 的 `HASH frame=N xxxxxxxx` 序列 | 强 | P1–P5 | 序列完全相同；纯动画窗口允许整体平移 Δ∈[-2,+2] 帧后序列等价；P3 起动画帧可用场景 `IGNORE` 窗口排除（窗口外仍必须精确） |
 | L3 模型状态 | `--probe` 读 prep 探针 + `gPrepUnitCount` / `gPrepMenuScrollPos` / `gPlaySt` / `gBmSt` | 强 | 全程 | 固定脚本点**数值完全相同** |
 | L4 像素 | 静止帧 PNG 逐像素 diff（Pillow 10 已装） | 强 | P4 / P6 | 差异像素数 = 0 |
 | L5 冒烟 | `./tools/emu/testmenu-tests.sh` 全套 | 中 | 全程 | 与基线失败集**完全一致**，且不新增失败 |
@@ -831,7 +836,7 @@ LEFT/RIGHT（翻 kind 页），按键脚本要按「一次只改一个变量」�
 | P0 改名/枚举 | **L1（ROM 字节相同）** + L3 + L5 | `cmp` 不一致说明有语义变化，立刻停；`git diff` 只应有标识符/注释 |
 | P1 拆函数 | L2 + L3 + L5 | 允许 ROM 变化；帧序列必须**完全相同**（无时序改动） |
 | P2 label/回调 | L2 + L3 + L5 | 同上 |
-| P3 动画子 proc / 删死代码 | L2（允许动画窗口 `[SHIFT ≤2]`）+ L3 + L5 | S10/S11/S12 必跑（场景待补）；`nm` 确认 `CheckValidLinkArena*` 已删 |
+| P3 动画子 proc / 删死代码 | L2：动画窗口（S10/S11 的 `IGNORE`）外**逐帧精确**，窗口内只看 probe + 静止帧；L3 + L5 | S10/S11/S12 必跑；`nm` 确认 `CheckValidLinkArena*` 已删 |
 | P4 人物选择独立 proc | L2（`SHIFT ≤2`）+ L3 + **L4（折叠帧逐帧）** + L5 | S05/S06/S07 必须逐帧对齐；折叠动画人工看一遍 |
 | P5 模型/接口 | L2 + L3 + L5 | `gPrepMenuScrollPos` 等旧符号若删除，探针映射同步更新 |
 | P6 渲染整理 | L4 + L2 + L5 | `_bug_34` hack 换掉后要单独确认上屏信息分支；像素 diff 必须为 0 |
@@ -961,3 +966,122 @@ sync 调用点（7 处，都是函数入口，不改变控制流）：`PrepMenu_
   proc，新组件按它的形状写。
 - 本仓库记忆：`PROC_CALL` 返回后同一帧继续执行，`SpawnProcLocking` 挡不住下一条
   `PROC_CALL`，必须 `PROC_WHILE(ExistsFn)` / `PROC_WHILE_EXISTS(scr)` 等子 proc。
+
+---
+
+## 8. 进度与交接（2026-12-08）
+
+### 8.1 一句话状态
+
+P0 / P1 / P2 / P2.1 完成并提交；P3 完成 4/6（动画子 proc、link-arena 死代码、
+光标组件、help follow 组件），剩确认框 proc 和 `help_open` 结构体；
+P4–P7 未开始。全部改动已提交（**未推送**），工作区干净。
+
+### 8.2 commit 列表（从旧到新）
+
+| commit | 内容 |
+|---|---|
+| `1208b61e` | `test(emu): reject extra probe specs and fix the gbarun link`（V0 工具修复） |
+| `e06c838c` | `test(prep): add prep screen probe and frame-hash regression harness`（V0） |
+| `66407b35` | `docs: add prepscreen review and refactor plan` |
+| `a1561a20` | `prep: name the prep screen procs, fields and script labels`（P0） |
+| `a916405f` | `prep: split the merged screen loops into input handlers`（P1） |
+| `d9911833` | `prep: let the menu callbacks return an action`（P2） |
+| `41a26dec` | `prep: share the menu item lookup and item-screen helper code`（P2.1 + P3 部分） |
+| `54603ea6` | `prep: run item list animations in child procs`（P3 动画） |
+
+### 8.3 代码现状
+
+| 文件 | 行数 | 现在负责什么 |
+|---|---|---|
+| `prepmenu.c` | 1799 | `ProcScr_AtMenu`、主菜单/人物选择输入、初始化与绘制、折叠动画（NAKEDFUNC 未动） |
+| `prepmenuitem.c` | 410 | 菜单项表 + 12 个**返回 `enum prep_menu_action` 的回调** + 可见项查找/helpbox/可点数 |
+| `prep_subitemscreen.c` | 191 | 两个脚本（含 `ITEM_HAND=8`、`WAIT_ANIM=9`、viewall 的 `WAIT=10`）、`HandleAction`、`OnEnd`、启动函数 |
+| `prep_subitemscreen1.c` | 430 | Init（含 entry→label 映射）、交易界面、`SelLoop1` 动作菜单 |
+| `prep_subitemscreen3.c` | 657 | 输送队初始化、`SelLoop2` 的输入/模态状态分发 |
+| `prep_subitemscreen_viewall.c` | 370 | 全物品界面输入 + PICK_UNIT_ITEM 模式 |
+| `prep_subitemscreen_disp.c` | 826 | 列表渲染、图标缓存、物品描述、fx proc、**光标 helper**、`PrepItem_RefreshListHelp` |
+| `prep_scroll.c` | 182 | **新增**：`ProcScr_PrepListScroll` / `ProcScr_PrepListFlip` + 两个 starter |
+| `prep_subscreen_discard.c` | 334 | 舍弃界面（含确认框，仍是 inline `sub_sel == 1`） |
+| `prep_testmenu.c/.h` | 139 / 75 | 测试探针 `gPrepProbe` + `prep_probe_sync_*`（`PREP_PROBE_DISABLED` 可整体关掉） |
+| `tools/emu/prep-regress.sh` | 547 | 场景矩阵（S01–S15）、record/check/show/dump/suite |
+| `tools/emu/prep_regress_cmp.py` | 272 | probes/hashes（带 shift 重同步 + ignore 窗口）/shot（RGB 比较）/decode |
+
+### 8.4 环境与验证
+
+```bash
+export DEVKITPRO=/opt/devkitpro
+export DEVKITARM=/opt/devkitpro/devkitARM
+export PATH=/opt/devkitpro/tools/bin:/opt/devkitpro/devkitARM/bin:$PATH
+
+make all
+./tools/emu/prep-regress.sh check --shift 0     # 期望 15/15 PASS
+arm-none-eabi-nm fe6re.elf | grep '__aeabi_.*div'   # 必须无输出
+```
+
+- **基线**（`.build/` 被 gitignore）：
+  - `.build/prep-baseline/{fe6re.gba,fe6re.sym,SHA256}`：P0 时的 ROM，
+    纯改名阶段可用 `cmp` 做字节闸门；**P1 之后不再字节相同**。
+  - `.build/prep-golden/`：15 个场景的逐帧 hash / probe / 静止帧截图，
+    以及 `testmenu-baseline.txt`（testmenu 全套基线）。
+- **场景**：`./tools/emu/prep-regress.sh list`；
+  `record` 会覆盖基线——**重构期间只跑 `check`**，新增场景才用
+  `record --scenario SXX`（且只适合纯提取阶段）。
+- **动画窗口**：S10 的 `IGNORE=16395-16420,17195-17220`、S11 的
+  `14395-14420,15195-15220` 是翻页动画窗口，窗口内不比帧（原因见 §5.8/P3）。
+- **探针 A/B**：定义 `PREP_PROBE_DISABLED=1` 编一版（`gPrepProbe` 消失），
+  跑 `check --skip-probes` 应该 15/15；恢复后 ROM 应与基线逻辑等价。
+  每次大改后建议重做一次。
+- **testmenu 基线**：`suite-record` 记录为 **44 通过 / 4 失败**，失败项：
+  Character Ending、Combat Art 真实战斗、MSS、Statscreen（`unit=0`）。
+  其中 **case 11（prep → R → statscreen）本来就在失败集里**，prep 状态画面的
+  回归只能看 S14。
+
+### 8.5 已知限制 / 坑
+
+1. **动画窗口内不保证逐帧一致**：子 proc 改变了动画在一帧内的执行位置，
+   中间帧可能被跳过或新增，且不是全局平移能对齐的。窗口外必须精确；
+   改 `prep_scroll.c` 时靠窗口后的 probe（`kind_page`/`total`/help）和静止帧截图。
+2. **地图内输送队（`ProcScr_BmSupplyScreen`）没有场景**：脚本已加 label 8/9，
+   但没有跑过；新增 S16 时需要一条「Test Chapter → 出撃 → 地图菜单 → 輸送隊」路线。
+3. **人物列表滚动没有场景**：Test Prep 只有 12 个单位（窗口 14 个），
+   需要「Prep+（16 单位）」fixture，见 §5.3。
+4. **`record` 覆盖基线**：重建 `.build` 后不要随手 `record`；先确认 ROM 与基线
+   等价（例如刚做完纯改名），否则历史对比失效。
+5. **`gbarun --probe` 上限 16 个**（已加越界检查）；`--probe` 只在 `--stats` 帧打印。
+6. **`PREP_PROBE_DISABLED` 的 A/B**：关掉探针后 `gPrepProbe` 符号消失，
+   必须用 `check --skip-probes`，否则 `--probe` 会报 unknown symbol。
+7. 折叠动画 `func_fe6_0807B4C0/5A0` 仍是 NAKEDFUNC asm（P0 只改符号名），
+   P6 决策是否换回 C 版本。
+8. `PrepMenuProc.link_arena_flag`、`PrepSubItemProc.unk_44/4D/4C/48/30` 等字段
+   仍保留（布局/语义待 P3–P5 处理），头文件里已标 `unused` / `TODO`。
+
+### 8.6 剩余 TODO（建议顺序）
+
+1. **P3-5 确认框 proc**：新增 `ProcScr_PrepConfirm`，`PrepConfirm_Start(proc, msg, x, y)`
+   返回选择结果；替换 supply 的 `PREP_ITEM_SCROLL_CONFIRM`（`SelLoop2` case 20）
+   和 discard 的 `sub_sel == 1`。闸门：15/15（动画窗口规则同前）。
+2. **P3-6 `help_open` 结构体**：三态（0 无 / 1 空列表提示 / 2 物品帮助框）换成
+   `struct { ProcPtr proc; u8 item; bool empty_note; }`，`PrepItem_RefreshListHelp`、
+   `PrepTrade_RefreshHelp`、discard 的 follow 统一走它。
+3. **P4 人物选择独立 proc**：新建 `prep_unitlist.c` + `ProcScr_PrepUnitList`；
+   搬 `PrepUnitSel_Loop`、`PrepUnit_HandleScrollUp/Down`、label 9/10 折叠动画、
+   `a_button_state`；主菜单只留「请求进入人物选择」。`screen` 状态机显式化，
+   `PrepUpperDisp` 只比较 `screen`/`prev_screen`。闸门：S05–S08 + L4 折叠帧。
+   注意人物选择与主菜单共享 `cur_counter`/`max_counter`/`unit_index`/`scroll_y`/
+   `cursor_row`，先理清归属（§3.4 表）。
+4. **P5 模型/接口**：`struct PrepItemList`（data/count/page caches）、
+   `StartPrepSubItemScreen(args)`、`PrepItemScreenResult`，去掉
+   `proc_parent->viewall_page/supply_page` 这类跨屏 unk 读取。
+5. **P6 渲染整理**：拆 `PrepUnit_DrawSMSAndObjs` / `PrepMenu_DrawGmapSprites`；
+   `_bug_34` hack 改成正常字段比较（会改变代码生成，单独 commit）。
+6. **P7 测试补强**：S16 地图输送队、S17 16 单位滚动；新 case 先在当前 HEAD
+   跑绿再用于后续重构。
+
+### 8.7 恢复工作时的 checklist
+
+1. `git log --oneline -3`：HEAD 应 ≥ `54603ea6`，工作区干净。
+2. `make all` + `prep-regress.sh check --shift 0` → 15/15。
+3. 若 `.build/` 已被清掉：先看 §5.2 重建基线；注意新录的基线只能作为**后续**
+   对比，不能用于判断历史阶段是否等价。
+4. 读 §5.8（V0 实测）、§8.5（坑），再按 §8.6 顺序继续。
