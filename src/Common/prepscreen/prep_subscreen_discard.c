@@ -27,7 +27,7 @@ void PrepDiscardUpdateInfoWindow(struct ProcPrepDiscardScreen *proc)
 	UpdateEquipInfoWindow(proc->sel_slot);
 }
 
-void func_fe6_0808166C(struct Text *text, bool disp)
+void PrepDiscard_DrawConfirmDialog(struct Text *text, bool disp)
 {
 	if (disp == true) {
 		PutUiWindowFrame(17, 4, 12, 7, 0);
@@ -76,7 +76,7 @@ void PrepDiscard_Init(struct ProcPrepDiscardScreen *proc)
 
 	StartEquipInfoWindow(proc, proc->units[POS_L], 0x10, 0xB);
 
-	proc->unk_2F = 0;
+	proc->cursor_column = 0;
 	proc->sel_slot = 0;
 	proc->sel_yes = 0;
 	proc->unk_31 = 0;
@@ -99,7 +99,7 @@ void PrepDiscard_Init(struct ProcPrepDiscardScreen *proc)
 	StartFace(0, GetUnitFid(proc->units[POS_L]), 0x40, -4, FACE_DISP_KIND(FACE_96x80_FLIPPED));
 	PrepItem_PutUnitItems(0, proc->units[POS_L]);
 	PutUiEntryHover(
-		proc->unk_2F * 14 + 2,
+		proc->cursor_column * 14 + 2,
 		proc->sel_slot * 2 + 9,
 		12);
 
@@ -138,7 +138,7 @@ void PrepDiscard_Loop(struct ProcPrepDiscardScreen *proc)
 			proc->in_helpbox = true;
 			StartItemHelpBox(0x10, proc->sel_slot * 16 + 0x48, proc->units[POS_L]->items[proc->sel_slot]);
 		} else if ((gKeySt->repeated & KEY_DPAD_UP) && GetUnitItemCount(proc->units[POS_L]) > 1) {
-			RemoveUiEntryHover(proc->unk_2F * 14 + 2, proc->sel_slot * 2 + 9, 12);
+			RemoveUiEntryHover(proc->cursor_column * 14 + 2, proc->sel_slot * 2 + 9, 12);
 
 			if (proc->sel_slot != 0) {
 				PlaySe(SONG_66);
@@ -150,11 +150,11 @@ void PrepDiscard_Loop(struct ProcPrepDiscardScreen *proc)
 				PrepDiscardUpdateInfoWindow(proc);
 			}
 
-			PutUiEntryHover(proc->unk_2F * 14 + 2, proc->sel_slot * 2 + 9, 12);
+			PutUiEntryHover(proc->cursor_column * 14 + 2, proc->sel_slot * 2 + 9, 12);
 		} else if ((gKeySt->repeated & KEY_DPAD_DOWN) && GetUnitItemCount(proc->units[POS_L]) > 1) {
-			u8 last = GetUnitItemCount(proc->units[proc->unk_2F]) - 1;
+			u8 last = GetUnitItemCount(proc->units[proc->cursor_column]) - 1;
 
-			RemoveUiEntryHover(proc->unk_2F * 14 + 2, proc->sel_slot * 2 + 9, 12);
+			RemoveUiEntryHover(proc->cursor_column * 14 + 2, proc->sel_slot * 2 + 9, 12);
 
 			if (proc->sel_slot < last && proc->sel_slot < ITEMSLOT_INV_COUNT - 1) {
 				PlaySe(SONG_66);
@@ -166,15 +166,15 @@ void PrepDiscard_Loop(struct ProcPrepDiscardScreen *proc)
 				PrepDiscardUpdateInfoWindow(proc);
 			}
 
-			PutUiEntryHover(proc->unk_2F * 14 + 2, proc->sel_slot * 2 + 9, 12);
+			PutUiEntryHover(proc->cursor_column * 14 + 2, proc->sel_slot * 2 + 9, 12);
 		} else if (gKeySt->pressed & KEY_BUTTON_A) {
 			if (proc->in_helpbox == false) {
 				if (GetItemAttributes(proc->units[POS_L]->items[proc->sel_slot]) & ITEM_ATTR_IMPORTANT) {
 					StartPrepErrorHelpbox(0x10, proc->sel_slot * 16 + 0x48, MSG_C33, proc);
 				} else {
 					PlaySe(SONG_6A);
-					func_fe6_0808166C(gPrepTexts1[1], true);
-					RemoveUiEntryHover(proc->unk_2F * 14 + 2, proc->sel_slot * 2 + 9, 12);
+					PrepDiscard_DrawConfirmDialog(gPrepTexts1[1], true);
+					RemoveUiEntryHover(proc->cursor_column * 14 + 2, proc->sel_slot * 2 + 9, 12);
 					proc->sel_yes = 1;
 					proc->sub_sel = 1;
 				}
@@ -209,28 +209,28 @@ void PrepDiscard_Loop(struct ProcPrepDiscardScreen *proc)
 					}
 
 					if (proc->sel_slot >= GetUnitItemCount(proc->units[POS_L])) {
-						RemoveUiEntryHover(proc->unk_2F * 14 + 2, proc->sel_slot * 2 + 9, 12);
+						RemoveUiEntryHover(proc->cursor_column * 14 + 2, proc->sel_slot * 2 + 9, 12);
 						proc->sel_slot--;
-						PutUiEntryHover(proc->unk_2F * 14 + 2, proc->sel_slot * 2 + 9, 12);
+						PutUiEntryHover(proc->cursor_column * 14 + 2, proc->sel_slot * 2 + 9, 12);
 					}
 
 					PrepDiscardUpdateInfoWindow(proc);
-					func_fe6_0808166C(gPrepTexts1[1], false);
+					PrepDiscard_DrawConfirmDialog(gPrepTexts1[1], false);
 					proc->sub_sel = 0;
 				} else {
-					func_fe6_0808166C(gPrepTexts1[1], false);
+					PrepDiscard_DrawConfirmDialog(gPrepTexts1[1], false);
 					proc->sub_sel = 0;
 				}
 			}
 
 			if (gKeySt->pressed & KEY_BUTTON_B) {
 				PlaySe(SONG_6B);
-				func_fe6_0808166C(gPrepTexts1[1], false);
+				PrepDiscard_DrawConfirmDialog(gPrepTexts1[1], false);
 				proc->sub_sel = 0;
 			}
 
 			if (proc->sub_sel == 0)
-				PutUiEntryHover(proc->unk_2F * 14 + 2, proc->sel_slot * 2 + 9, 12);
+				PutUiEntryHover(proc->cursor_column * 14 + 2, proc->sel_slot * 2 + 9, 12);
 		}
 		break;
 	}

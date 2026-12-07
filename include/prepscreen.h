@@ -6,11 +6,31 @@
 
 #include "hacks/prep_testmenu.h"
 
-enum
-{
-    L_PREPMENU_5 = 0x05,
-    L_PREPMENU_6 = 0x06,
-    L_PREPMENU_B = 0x0B,
+/*
+ * ProcScr_AtMenu labels.  Values are the original numbers; keep them
+ * explicit because the script layout must not shift.
+ */
+enum prepscreen_menulabel {
+	L_PREPMENU_IDLE = 1,
+	L_PREPMENU_SUBMENU_START = 3,
+	L_PREPMENU_SUBMENU_END = 4,
+	L_PREPMENU_EXIT_BLINK = 5,     /* START: blink 60 frames, then exit */
+	L_PREPMENU_EXIT = 6,           /* B cancel / check map: fade in, then tear down */
+	L_PREPMENU_SCROLL_UP = 7,
+	L_PREPMENU_SCROLL_DOWN = 8,
+	L_PREPMENU_FOLD_TO_UNITLIST = 9,
+	L_PREPMENU_FOLD_TO_MENU = 10,
+	L_PREPMENU_TEARDOWN = 11,
+	L_PREPMENU_FADE_BACK = 12,
+	L_PREPMENU_OPEN_SUBSCREEN = 13,
+	L_PREPMENU_START_BATTLE = 14,
+	L_PREPMENU_FROM_STATSCREEN = 15,
+};
+
+/* a_button_actions bits (PrepMenuProc) */
+enum prepscreen_abutton_flag {
+	PREP_ABUTTON_UNIT_SELECTED = 1 << 0,
+	PREP_ABUTTON_START_BATTLE = 1 << 1,
 };
 
 enum prepscreen_text_idx {
@@ -58,70 +78,76 @@ enum {
     PREP_ITEMKIND_PAGE_COUNT = 9,
 };
 
-struct UnkProc_08678E18;
+struct ProcPrepItemListDraw;
 struct ProcPrepUpperDisp;
 struct PrepSubItemProc;
 struct MenuScrollBarProc;
 
+enum prepscreen_screen {
+    PREP_SCREEN_MENU = 0,     /* prep menu (+ its item submenu) has input focus */
+    PREP_SCREEN_UNITLIST = 1, /* unit list has input focus */
+};
+
 struct PrepMenuProc
 {
     /* 00 */ PROC_HEADER;
-    /* 29 */ u8 sel_unit;
-    /* 2A */ u8 not_in_upper_menu;
-    /* 2B */ u8 unk_2B;
+    /* 29 */ u8 screen;                 /* enum prepscreen_screen */
+    /* 2A */ u8 unit_list_shown;        /* left panel shows the unit list */
+    /* 2B */ u8 title_changed;          /* upper display title needs a slide */
     /* 2C */ u8 link_arena_flag; /* always 0: link arena removed, kept for layout */
-    /* 2D */ u8 unk_2D; // size of gPrepUnitList?
-    /* 2E */ u8 max_counter;
-    /* 2F */ u8 cur_counter;
-    /* 30 */ u8 list_num_cur; // id within gPrepUnitList
-    /* 31 */ u8 unk_31;
-    /* 32 */ u8 unk_32;
-    /* 33 */ u8 disp_idx[2];
-    /* 35 */ u8 submenu_level;
-    /* 36 */ i8 hand_y_pos;
-    /* 37 */ u8 unk_37; // i8 also?
-    /* 38 */ u8 unk_38;
-    /* 39 */ u8 unk_39;
-    /* 3A */ u8 unk_3A;
-    /* 3B */ u8 sub2_action;
-    /* 3C */ u8 a_button_actions; // Bit1:selection unit, Bit2:Start battle
-    /* 3D */ u8 do_help;
+    /* 2D */ u8 unit_count;             /* number of entries in gPrepUnitList */
+    /* 2E */ u8 max_counter;            /* max deploy count */
+    /* 2F */ u8 cur_counter;            /* deployed count */
+    /* 30 */ u8 unit_index;             /* index within gPrepUnitList */
+    /* 31 */ u8 menu_unit_index;        /* unit whose item submenu is open */
+    /* 32 */ u8 saved_unit_index;       /* unit list cursor saved for partner select */
+    /* 33 */ u8 disp_idx[2];            /* cursor per menu level */
+    /* 35 */ u8 menu_level;             /* 0: main menu, 1: item submenu */
+    /* 36 */ i8 cursor_row;             /* unit list hand row */
+    /* 37 */ u8 saved_hand_y;           /* unit list hand row saved with the item menu */
+    /* 38 */ u8 unk_38;  /* unused */
+    /* 39 */ u8 viewall_page;           /* last item kind page of the viewall screen */
+    /* 3A */ u8 supply_page;            /* last item kind page of the supply screen */
+    /* 3B */ u8 sub_action;             /* enum prepscreen_sub_action */
+    /* 3C */ u8 a_button_state;         /* enum prepscreen_abutton_flag */
+    /* 3D */ u8 help_open;
     /* 3E */ u8 end_prep;
-    /* 3F */ u8 unk_3F;
-    /* 40 */ u16 unk_40;
+    /* 3F */ u8 scroll_speed;           /* 1, or 2 while L is held */
+    /* 40 */ u16 saved_y_diff;          /* unit list scroll offset saved with the item menu */
     /* 42 */ u16 scroll_timer;
-    /* 44 */ u16 yDiff_cur;
-    /* 46 */ u8 unk_46;
-    /* 47 */ u8 unk_47;
+    /* 44 */ u16 scroll_y;              /* unit list scroll offset (16 per row) */
+    /* 46 */ u8 unk_46;  /* unused */
+    /* 47 */ u8 unk_47;  /* unused */
     /* 48 */ struct Unit *unit1, *unit2;
     /* 50 */ struct ProcPrepUpperDisp * disp_proc;
     /* 54 */ STRUCT_PAD(0x54, 0x58);
     /* 58 */ ProcPtr procbg;
-    /* 5C */ struct UnkProc_08678E18 * unk_5C;
-    /* 60 */ ProcPtr unk_60;
+    /* 5C */ struct ProcPrepItemListDraw * itemlist_draw_proc;
+    /* 60 */ ProcPtr desc_text_proc;
 };
 
-enum PREP_SUB2_ACTION_IDX {
-    PREP_SUB2ACT_NONE,
-    PREP_SUB2ACT_1,
-    PREP_SUB2ACT_TRADE_ITEM = 2,
-    PREP_SUB2ACT_CONVOY,
-    PREP_SUB2ACT_DISCARD_ITEM,
-    PREP_SUB2ACT_CHECK_ALL_ITEM,
-    PREP_SUB2ACT_STATSCREEN,
-    PREP_SUB2ACT_SAVEMENU,
-    PREP_SUB2ACT_8,
-    PREP_SUB2ACT_9,
-    PREP_SUB2ACT_ARMORY,
+/* PrepMenuProc.sub_action — which sub screen starts / just returned */
+enum prepscreen_sub_action {
+    PREP_SUB_ACTION_NONE = 0,
+    PREP_SUB_ACTION_1 = 1,
+    PREP_SUB_ACTION_TRADE = 2,
+    PREP_SUB_ACTION_CONVOY = 3,
+    PREP_SUB_ACTION_DISCARD = 4,
+    PREP_SUB_ACTION_VIEW_ALL = 5,
+    PREP_SUB_ACTION_STATSCREEN = 6,
+    PREP_SUB_ACTION_SAVE_MENU = 7,
+    PREP_SUB_ACTION_8 = 8,
+    PREP_SUB_ACTION_UNIT_LIST = 9,
+    PREP_SUB_ACTION_ARMORY = 10,
 };
 
-#define SYDIFF(proc) (*((i16 *)&(proc)->yDiff_cur))
+#define SYDIFF(proc) (*((i16 *)&(proc)->scroll_y))
 
-struct UnkProc_08678DE0
+struct ProcPrepSplitWindow
 {
     /* 00 */ PROC_HEADER_EXT(struct PrepMenuProc);
     /* 29 */ STRUCT_PAD(0x29, 0x30);
-    /* 30 */ u16 unk_30;
+    /* 30 */ u16 win_height;
 };
 
 struct ProcPrepUnitPinfoAsync
@@ -131,14 +157,14 @@ struct ProcPrepUnitPinfoAsync
     /* 48 */ struct Unit *unit;
 };
 
-struct UnkProc_08678E18
+struct ProcPrepItemListDraw
 {
     /* 00 */ PROC_HEADER_EXT(struct PrepMenuProc);
     /* 29 */ STRUCT_PAD(0x29, 0x2C);
     /* 2C */ struct Unit *unit;
     /* 30 */ struct PrepMenuProc * main_proc;
-    /* 34 */ u8 unk_34;
-    /* 35 */ u8 unk_35;
+    /* 34 */ u8 row;
+    /* 35 */ u8 count;
 };
 
 struct ProcPrepUpperDisp
@@ -147,9 +173,9 @@ struct ProcPrepUpperDisp
     /* 29 */ u8 split_win;
     /* 2A */ u8 start_blink_clock;
     /* 2B */ u8 prev_disp_idx;
-    /* 2C */ u8 prev_submenu_level;
-    /* 2D */ u8 prev_sel_unit;
-    /* 2E */ u8 prev_not_in_upper_menu;
+    /* 2C */ u8 prev_menu_level;
+    /* 2D */ u8 prev_screen;
+    /* 2E */ u8 prev_unit_list_shown;
     /* 2F */ u8 prev_title_flag;
     /* 30 */ u8 title_slide_clock;
     /* 31 */ u8 menu_item;
@@ -162,7 +188,7 @@ struct ProcPrepUpperDisp
     /* 3A */ u16 title_slide_x;
     /* 3C */ u16 press_start_scale;
     /* 3E */ u16 clock;
-    /* 40 */ u16 prev_ydiff;
+    /* 40 */ u16 prev_scroll_y;
     /* 42 */ u8 padding_42;
     /* 43 */ u8 desc_idx;
     /* 44 */ u8 desc_changing;
@@ -196,29 +222,29 @@ extern EWRAM_OVERLAY(0) struct PrepItemListEnt gPrepItemListData[400];
 void RegisterSioPid(fu8 pid);
 void RemoveSioPid(fu8 pid);
 void func_fe6_0807921C(void);
-void func_fe6_08079250(struct UnkProc_08678DE0 *proc);
-void func_fe6_080792C8(struct UnkProc_08678DE0 *proc);
-void func_fe6_08079388(struct UnkProc_08678DE0 *proc);
-void func_fe6_080793F0(struct PrepMenuProc *parent);
+void PrepSplitWindow_Init(struct ProcPrepSplitWindow *proc);
+void PrepSplitWindow_Open(struct ProcPrepSplitWindow *proc);
+void PrepSplitWindow_Close(struct ProcPrepSplitWindow *proc);
+void StartPrepSplitWindow(struct PrepMenuProc *parent);
 bool IsUnitMandatoryDeploy(struct Unit *unit);
 void InitPrepScreenMainMenu(struct PrepMenuProc *proc);
 void PrepUnit_DrawLeftUnitInfo(struct Unit *unit, u16 * tm);
 void PrepScreen_ReloadLeftUnitInfo(struct Unit *unit);
 void PrepUnitUpdatePinfoAsync_work(struct ProcPrepUnitPinfoAsync *proc);
 void UpdatePrepUnitPinfoAsync(struct PrepMenuProc *parent);
-void func_fe6_08079804(struct PrepMenuProc *proc);
-void func_fe6_080798EC(struct PrepMenuProc *proc);
-void func_fe6_08079928(struct PrepMenuProc *proc, int unit_id_or_pid, bool by_pid);
+void PrepUnit_DrawLeftInfoPanel(struct PrepMenuProc *proc);
+void PrepUnit_UpdateLeftInfoPanel(struct PrepMenuProc *proc);
+void PrepUnit_SelectByPidOrId(struct PrepMenuProc *proc, int unit_id_or_pid, bool by_pid);
 void ReorderPlayerUnitsBasedOnDeployment(void);
-void func_fe6_08079A94(struct PrepMenuProc *proc);
-void func_fe6_08079BC8(struct UnkProc_08678E18 *proc);
-void func_fe6_08079C38(struct UnkProc_08678E18 *proc);
-struct UnkProc_08678E18 * func_fe6_08079D70(struct PrepMenuProc *parent);
-void func_fe6_08079D84(struct PrepMenuProc *proc);
+void PrepMenu_DrawMenuItems(struct PrepMenuProc *proc);
+void PrepItemListDraw_Init(struct ProcPrepItemListDraw *proc);
+void PrepItemListDraw_Loop(struct ProcPrepItemListDraw *proc);
+struct ProcPrepItemListDraw * StartPrepItemListDraw(struct PrepMenuProc *parent);
+void PrepUnit_DrawItemList(struct PrepMenuProc *proc);
 void PrepUnit_DrawPickLeftBar(struct PrepMenuProc *proc);
 void PrepUnit_DrawUnitListNames(struct PrepMenuProc *proc, fu8 row);
 void RearrangeMandatoryDeployUnits(void);
-void func_fe6_0807A1C8(struct PrepMenuProc *proc, bool load_sprites);
+void PrepUnitList_Init(struct PrepMenuProc *proc, bool load_sprites);
 void PrepMenu_InitScreenExt(struct PrepMenuProc *proc);
 void PrepMenu_InitScreen(struct PrepMenuProc *proc);
 void PrepScreen_DrawScreenInfo(struct PrepMenuProc *proc);
@@ -237,9 +263,9 @@ void PrepMenu_Loop(struct PrepMenuProc *proc);
 // AtMenu_StartSubmenu
 // AtMenu_OnSubmenuEnd
 // PrepScreen_ReloadLeftUnitInfoFromStatscreen
-// func_fe6_0807B4C0
-// func_fe6_0807B5A0
-// func_fe6_0807B69C
+// PrepUnitList_FoldIn
+// PrepUnitList_FoldOut
+// PrepMenu_EnableDisplay
 void StartPrepAtMenu(void);
 
 struct ProcPrepFade {
@@ -317,7 +343,7 @@ extern struct PrepMenuItem gPrepMenuItems[0x10];
 // func_fe6_0807C520
 void PrepScreenMenu_OnPickUnits(struct PrepMenuProc *proc);
 void PrepScreenMenu_OnItems(struct PrepMenuProc *proc);
-void func_fe6_0807C840(struct PrepMenuProc *proc);
+void PrepUnit_SelectTradePartner(struct PrepMenuProc *proc);
 void PrepScreenSubMenu_OnTrade(struct PrepMenuProc *proc);
 void PrepScreenSubMenu_OnDiscard(struct PrepMenuProc *proc);
 void PrepScreenSubMenu_Convoy(struct PrepMenuProc *proc);
@@ -387,12 +413,22 @@ bool PrepAllItems_SwapItems(struct Unit *unit, u8 u_slot, u16 c_slot);
 void PrepAllItems_PutKindCursor(u8 page, int timer, int obj_off);
 
 enum proclabel_prep_subitem_screen {
-    PL_PREP_SUBITEM_VIEWALL = 0,
-    PL_PREP_SUBITEM_TRADE = 2,
-    PL_PREP_SUBITEM_CONVOY = 4,
-    PL_PREP_SUBITEM_5 = 5,
-    PL_PREP_SUBITEM_6 = 6,
-    PL_PREP_SUBITEM_7 = 7,
+	PL_PREP_SUBITEM_VIEWALL = 0,
+	PL_PREP_SUBITEM_VIEWALL_IDLE = 1,
+	PL_PREP_SUBITEM_TRADE = 2,
+	PL_PREP_SUBITEM_TRADE_IDLE = 3,
+	PL_PREP_SUBITEM_CONVOY = 4,
+	PL_PREP_SUBITEM_ACTION_MENU = 5,
+	PL_PREP_SUBITEM_EXIT = 6,
+	PL_PREP_SUBITEM_HANDLE_ACTION = 7,
+};
+
+/* ProcScr_BmSupplyScreen labels (separate proc script, separate namespace) */
+enum proclabel_bm_supply_screen {
+	PL_BMSUPPLY_CONVOY = 4,
+	PL_BMSUPPLY_ACTION_MENU = 5,
+	PL_BMSUPPLY_EXIT = 6,
+	PL_BMSUPPLY_ITEM_HAND = 7,
 };
 
 enum {
@@ -403,46 +439,76 @@ enum {
     PREP_SUB2U2D_4,
 };
 
+/* PrepSubItemProc.screen_kind — which item screen the proc is showing */
+enum prepscreen_item_screen {
+    PREP_ITEM_SCREEN_ENTRY = 0,     /* just spawned from the prep menu */
+    PREP_ITEM_SCREEN_TRADE = 1,
+    PREP_ITEM_SCREEN_SUPPLY = 2,
+    PREP_ITEM_SCREEN_VIEWALL = 3,
+    PREP_ITEM_SCREEN_BM_SUPPLY = 4, /* started from the map menu */
+    PREP_ITEM_SCREEN_SUPPLY_DROP = 5, /* supply started from an item drop */
+};
+
+/*
+ * PrepSubItemProc.scroll_state — one byte that the loops use as a small state
+ * machine: idle, row scrolling, kind-page flip animations, and two modal
+ * states (confirm dialog / leave-when-empty).  P3 splits the modal states out.
+ */
+enum prepscreen_item_scroll {
+    PREP_ITEM_SCROLL_IDLE = 0,
+    PREP_ITEM_SCROLL_UP = 1,
+    PREP_ITEM_SCROLL_DOWN = 2,
+    PREP_ITEM_SCROLL_NEXT_PAGE_OUT = 5,
+    PREP_ITEM_SCROLL_NEXT_PAGE_SWAP = 6,
+    PREP_ITEM_SCROLL_NEXT_PAGE_IN = 7,
+    PREP_ITEM_SCROLL_PREV_PAGE_OUT = 10,
+    PREP_ITEM_SCROLL_PREV_PAGE_SWAP = 11,
+    PREP_ITEM_SCROLL_PREV_PAGE_IN = 12,
+    PREP_ITEM_SCROLL_CONFIRM = 20,        /* 0x14: yes/no discard dialog */
+    PREP_ITEM_SCROLL_PICK_UNIT_ITEM = 100, /* viewall: cursor moved to unit items */
+    PREP_ITEM_SCROLL_LEAVE = 255,          /* 0xFF: list empty, leave screen */
+};
+
 struct PrepSubItemProc {
     PROC_HEADER_EXT(struct PrepMenuProc);
 
-    /* 29 */ u8 unk29;
-    /* 2A */ u8 unk2A;
-    /* 2B */ u8 in_sel_action_menu;
-    /* 2C */ u8 menu_scrolling_pos;
-    /* 2D */ u8 unk2D;
-    /* 2E */ u8 hand_disp_y;
-    /* 2F */ u8 hand_disp_x;
-    /* 30 */ u8 unk30;
-    /* 31 */ u8 sel_action; /* save/load.. */
-    /* 32 */ u8 unk_32[9];
-    /* 3B */ u8 unk_3B[9];
-    /* 44 */ u8 unk_44;
-    /* 45 */ u8 convoy_scrolling_pos;
-    /* 46 */ u8 convoy_page;
-    /* 47 */ u8 unk_47;
-    /* 48 */ u8 unk_48;
-    /* 49 */ u8 unk_49;
-    /* 4A */ u8 unk_4A;
-    /* 4B */ u8 unk4B;
-    /* 4C */ u8 unk_4C;
-    /* 4D */ u8 unk_4D;
-    /* 4E */ u16 unk_4E;
-    /* 50 */ u16 menu_scroll_bar_disp_idx;
+    /* 29 */ u8 help_open;          /* 0 none, 1 no-item note, 2 item help box */
+    /* 2A */ u8 entry_screen;       /* enum prepscreen_item_screen to goto on init */
+    /* 2B */ u8 action_menu_open;   /* action menu (あずける/うけとる/すてる) shown */
+    /* 2C */ u8 scroll_state;       /* enum prepscreen_item_scroll */
+    /* 2D */ u8 screen_kind;        /* enum prepscreen_item_screen */
+    /* 2E */ u8 cursor_row;
+    /* 2F */ u8 cursor_column;
+    /* 30 */ u8 unk30;              /* TODO: trade source side / supply confirm choice */
+    /* 31 */ u8 sel_action;         /* action menu cursor; viewall reuses it as saved row */
+    /* 32 */ u8 page_scroll_pos[9]; /* per kind page: saved scroll row */
+    /* 3B */ u8 page_cursor_y[9];   /* per kind page: saved cursor row */
+    /* 44 */ u8 unk_44;  /* unused */
+    /* 45 */ u8 scroll_x;           /* BG2 horizontal scroll (convoy page flip) */
+    /* 46 */ u8 convoy_page;        /* item kind page */
+    /* 47 */ u8 saved_cursor_y;
+    /* 48 */ u8 unk_48;             /* TODO: only written in PrepSubItem_HandleAction */
+    /* 49 */ u8 action_count;
+    /* 4A */ u8 scroll_speed;       /* 1, or 2 while L is held */
+    /* 4B */ u8 drop_mode;          /* supply started from an item drop */
+    /* 4C */ u8 unk_4C;             /* TODO: always 0 (dead link-arena branch) */
+    /* 4D */ u8 unk_4D;  /* unused */
+    /* 4E */ u16 saved_scroll_pos;
+    /* 50 */ u16 scroll_y;          /* list pixel scroll offset (16 per row) */
     /* 52 */ u16 timer;
     /* 54 */ struct Unit *units[2];
     /* 5C */ struct ProcPrepSubItemfx *subproc1;
     /* 60 */ ProcPtr proc_menuscroll;
 };
 
-void func_fe6_0807E06C(bool act);
+void PrepItem_DrawKindBar(bool act);
 void PrepSubItemScreen_Init(struct PrepSubItemProc *proc);
 void PrepSubItem_StartTradeScreen(struct PrepSubItemProc *proc);
-void func_fe6_0807E544(struct PrepSubItemProc *proc);
+void PrepTrade_UpdateCounts(struct PrepSubItemProc *proc);
 void PrepSubItem_Trade_Loop(struct PrepSubItemProc *proc);
 void PrepSubItem_StartViewAllScreen(struct PrepSubItemProc *proc);
 void PrepSubItem_ViewAll_Loop(struct PrepSubItemProc *proc);
-void func_fe6_0807FBE8(struct PrepSubItemProc *proc);
+void PrepSupply_DrawItemHand(struct PrepSubItemProc *proc);
 void PrepSubItem_StartSupplyScreen(struct PrepSubItemProc *proc);
 void PrepSubItem_SelLoop1(struct PrepSubItemProc *proc);
 void PrepSubItem_SelLoop2(struct PrepSubItemProc *proc);
@@ -460,11 +526,11 @@ struct ProcPrepDiscardScreen {
 	STRUCT_PAD(0x2A, 0x2C);
 
 	/* 2C */ u8 sub_sel;
-	/* 2D */ u8 unk_2D;
+	/* 2D */ u8 unk_2D;  /* unused */
 	/* 2E */ u8 sel_slot;
-	/* 2F */ u8 unk_2F;
+	/* 2F */ u8 cursor_column;
 	/* 30 */ u8 sel_yes;
-    /* 31 */ u8 unk_31;
+    /* 31 */ u8 unk_31;  /* unused */
 
     STRUCT_PAD(0x32, 0x45);
 
@@ -472,14 +538,14 @@ struct ProcPrepDiscardScreen {
 
     STRUCT_PAD(0x46, 0x50);
 
-    /* 50 */ u16 unk_50;
-    /* 52 */ u16 unk_52;
+    /* 50 */ u16 unk_50;  /* unused */
+    /* 52 */ u16 unk_52;  /* unused */
 
     /* 54 */ struct Unit *units[2];
 };
 
 void PrepDiscardUpdateInfoWindow(struct ProcPrepDiscardScreen *proc);
-void func_fe6_0808166C(struct Text *text, bool disp);
+void PrepDiscard_DrawConfirmDialog(struct Text *text, bool disp);
 void PrepDiscard_Init(struct ProcPrepDiscardScreen *proc);
 void PrepDiscard_Loop(struct ProcPrepDiscardScreen *proc);
 void PrepDiscard_End(struct ProcPrepDiscardScreen *proc);
@@ -530,7 +596,7 @@ void SetPrepMenuScrollBarBaseInfo(struct MenuScrollBarProc *proc,
         int x, int y, int numSegments, int currentSegment, int numTotalRows, int numVisibleRows);
 void SetPrepMenuScrollBarOam2Info(struct MenuScrollBarProc *proc, int chr, u8 pal);
 void PrepPutText(struct Text *th, u16 *tm, int color, int x, const char *str);
-void func_fe6_080823A0(u8 * a, u16 * b);
+void PrepItemList_ClampCursor(u8 * a, u16 * b);
 
 struct Proc_0867968C {
     PROC_HEADER;
@@ -589,7 +655,7 @@ bool CheckValidLinkArenaItemSupply(struct Unit *unit, int slot, int weapon);
 bool PrepCanUnitPutItemToSupply(struct Unit *unit, int slot);
 void SetupPrepUiPalette(void);
 
-struct Proc_Prep_08679774 {
+struct ProcPrepDescText {
     PROC_HEADER;
 
     /* 2C */ u16 *vram;
@@ -598,10 +664,10 @@ struct Proc_Prep_08679774 {
     /* 50 */ int oam2;
 };
 
-ProcPtr func_fe6_08082CF4(ProcPtr parent);
-void func_fe6_08082D08(struct Proc_Prep_08679774 *proc, int unused_1, fu16 obpal);
-void func_fe6_08082D54(struct Proc_Prep_08679774 *proc, int msg_order_idx);
-void func_fe6_08082DA4(struct Proc_Prep_08679774 *proc, int x, int y, u32 scale);
+ProcPtr StartPrepDescText(ProcPtr parent);
+void PrepDescText_Init(struct ProcPrepDescText *proc, int unused_1, fu16 obpal);
+void PrepDescText_SetString(struct ProcPrepDescText *proc, int msg_order_idx);
+void PrepDescText_Put(struct ProcPrepDescText *proc, int x, int y, u32 scale);
 
 extern EWRAM_OVERLAY(0) u8 gPrepUnitCount;
 extern EWRAM_OVERLAY(0) struct Text gPrepScreenText_PickLeftBar;
@@ -693,9 +759,9 @@ extern struct ProcScr ProcScr_SallyCir1[];
 extern struct ProcScr ProcScr_SallyCir2[];
 extern struct ProcScr ProcScr_ViewCounter[];
 extern struct ProcScr ProcScr_PrepErrorHelpboxLister[];
-extern int Msgs_08679754[];
-extern CONST_DATA u16 Sprite_Prep_0867976C[];
-extern struct ProcScr ProcScr_Prep_08679774[];
+extern int Msg_PrepSubmenuDesc[];
+extern CONST_DATA u16 Sprite_PrepDescText[];
+extern struct ProcScr ProcScr_PrepDescText[];
 
 extern u16 const Tsa_PrepLeftUnitInfo[]; // tiles
 extern u16 const Tsa_Prep_08326EE6[]; // tiles

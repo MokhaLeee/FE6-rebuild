@@ -36,21 +36,21 @@ enum prep_probe_screen {
 
 struct PrepProbe {
 	/* 0x00 */ u8 screen;       /* enum prep_probe_screen */
-	/* 0x01 */ u8 cursor;       /* 菜单 disp_idx / 列表 hand_y_pos / 舍弃 sel_slot */
-	/* 0x02 */ u8 submenu;      /* 主菜单 submenu_level；物品界面 = 动作菜单是否打开；舍弃 = sub_sel */
-	/* 0x03 */ u8 unit_row;     /* list_num_cur */
-	/* 0x04 */ u8 unit_count;   /* proc->unk_2D（列表里的单位数） */
+	/* 0x01 */ u8 cursor;       /* 菜单 disp_idx / 列表 cursor_row / 舍弃 sel_slot */
+	/* 0x02 */ u8 submenu;      /* 主菜单 menu_level；物品界面 = action_menu_open；舍弃 = sub_sel */
+	/* 0x03 */ u8 unit_row;     /* PrepMenuProc.unit_index */
+	/* 0x04 */ u8 unit_count;   /* PrepMenuProc.unit_count（列表里的单位数） */
 	/* 0x05 */ u8 deploy_count; /* proc->cur_counter */
-	/* 0x06 */ u8 item_mode;    /* PrepSubItemProc 的屏幕种类（原 unk2D） */
-	/* 0x07 */ u8 item_action;  /* あずける/うけとる/すてる（原 sel_action）；舍弃 = sel_yes */
+	/* 0x06 */ u8 item_mode;    /* PrepSubItemProc.screen_kind */
+	/* 0x07 */ u8 item_action;  /* PrepSubItemProc.sel_action；舍弃 = sel_yes */
 	/* 0x08 */ u8 item_row;     /* 光标在物品列表中的行（含滚动偏移） */
-	/* 0x09 */ u8 item_col;     /* 交易界面左右（原 hand_disp_x） */
-	/* 0x0A */ u8 scroll_state; /* 原 menu_scrolling_pos */
-	/* 0x0B */ u8 help_state;   /* 原 unk29 / do_help / in_helpbox */
-	/* 0x0C */ u16 item_rows;   /* 当前 kind 页行数（原 gPrepMenuScrollPos） */
-	/* 0x0E */ u16 item_total;  /* 物品总数（原 gPrepAllItemsCount） */
-	/* 0x10 */ u8 kind_page;    /* 输送队的 kind 页（原 convoy_page） */
-	/* 0x11 */ u8 unit_scroll;  /* 人物列表滚动行（yDiff_cur / 16）；物品界面 = convoy_scrolling_pos */
+	/* 0x09 */ u8 item_col;     /* PrepSubItemProc.cursor_column */
+	/* 0x0A */ u8 scroll_state; /* PrepSubItemProc.scroll_state */
+	/* 0x0B */ u8 help_state;   /* help_open / in_helpbox */
+	/* 0x0C */ u16 item_rows;   /* 当前 kind 页行数（gPrepMenuScrollPos） */
+	/* 0x0E */ u16 item_total;  /* 物品总数（gPrepAllItemsCount） */
+	/* 0x10 */ u8 kind_page;    /* 输送队的 kind 页（convoy_page） */
+	/* 0x11 */ u8 unit_scroll;  /* 人物列表滚动行（scroll_y / 16）；物品界面 = scroll_x */
 	/* 0x12 */ u8 pad[2];
 }; /* size = 0x14 */
 

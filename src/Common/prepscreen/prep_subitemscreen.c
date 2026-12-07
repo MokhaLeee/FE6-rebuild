@@ -9,27 +9,27 @@
 
 void PrepSubItem_HandleAction(struct PrepSubItemProc *proc)
 {
-	if (proc->unk2D == PREP_SUB2U2D_3) {
-		proc->proc_parent->unk_39 = proc->convoy_page;
+	if (proc->screen_kind == PREP_ITEM_SCREEN_VIEWALL) {
+		proc->proc_parent->viewall_page = proc->convoy_page;
 
 		SetPrepMenuScrollBarBaseInfo(
 			proc->proc_menuscroll,
 			0, 0, 13, 0, 0, 0);
 
-		proc->unk_4E = proc->menu_scroll_bar_disp_idx;
-		proc->unk_47 = proc->hand_disp_y;
+		proc->saved_scroll_pos = proc->scroll_y;
+		proc->saved_cursor_y = proc->cursor_row;
 
-		if (gPrepItemListData[proc->hand_disp_y + proc->menu_scroll_bar_disp_idx / 16].pid == 0) {
-			proc->menu_scrolling_pos = 0;
-			proc->unk_48 = gPrepItemListData[proc->hand_disp_y + proc->menu_scroll_bar_disp_idx / 16].slot;
+		if (gPrepItemListData[proc->cursor_row + proc->scroll_y / 16].pid == 0) {
+			proc->scroll_state = PREP_ITEM_SCROLL_IDLE;
+			proc->unk_48 = gPrepItemListData[proc->cursor_row + proc->scroll_y / 16].slot;
 			return;
 		}
 	}
 
-	if (proc->hand_disp_x == 0) {
+	if (proc->cursor_column == 0) {
 		RemoveUiEntryHover(
-			proc->hand_disp_x * 14 + 2,
-			proc->hand_disp_y * 2 + 9 - proc->hand_disp_x * 4,
+			proc->cursor_column * 14 + 2,
+			proc->cursor_row * 2 + 9 - proc->cursor_column * 4,
 			12);
 	}
 
@@ -37,15 +37,15 @@ void PrepSubItem_HandleAction(struct PrepSubItemProc *proc)
 	TmFillRect(gBg1Tm + TM_OFFSET(0xF, 0), 0xF, 0x13, 0);
 	TmFillRect(gBg2Tm + TM_OFFSET(0xF, 0), 0xF, 0x1F, 0);
 
-	if (proc->unk2D == PREP_SUB2U2D_3) {
-		proc->proc_parent->unk_39 = proc->convoy_page;
+	if (proc->screen_kind == PREP_ITEM_SCREEN_VIEWALL) {
+		proc->proc_parent->viewall_page = proc->convoy_page;
 
-		if (gPrepItemListData[proc->hand_disp_y + proc->menu_scroll_bar_disp_idx / 16].pid == 0) {
-			proc->unk_48 = gPrepItemListData[proc->hand_disp_y + proc->menu_scroll_bar_disp_idx / 16].slot;
+		if (gPrepItemListData[proc->cursor_row + proc->scroll_y / 16].pid == 0) {
+			proc->unk_48 = gPrepItemListData[proc->cursor_row + proc->scroll_y / 16].slot;
 			Proc_Goto(proc, PL_PREP_SUBITEM_CONVOY);
 		} else {
-			proc->units[1] = GetUnitByPid(gPrepItemListData[proc->hand_disp_y + proc->menu_scroll_bar_disp_idx / 16].pid);
-			proc->hand_disp_y = gPrepItemListData[proc->hand_disp_y + proc->menu_scroll_bar_disp_idx / 16].slot;
+			proc->units[1] = GetUnitByPid(gPrepItemListData[proc->cursor_row + proc->scroll_y / 16].pid);
+			proc->cursor_row = gPrepItemListData[proc->cursor_row + proc->scroll_y / 16].slot;
 			Proc_Goto(proc, PL_PREP_SUBITEM_TRADE);
 		}
 	} else {
@@ -58,12 +58,12 @@ void PrepSubItem_HandleAction(struct PrepSubItemProc *proc)
 
 void PrepSubItem_OnEnd(struct PrepSubItemProc *proc)
 {
-	if (proc->unk2D != PL_PREP_SUBITEM_5) {
-		if (proc->unk2A == 0)
-			proc->proc_parent->unk_39 = proc->convoy_page;
+	if (proc->screen_kind != PL_PREP_SUBITEM_ACTION_MENU) {
+		if (proc->entry_screen == 0)
+			proc->proc_parent->viewall_page = proc->convoy_page;
 
-		if (proc->unk2A == 4)
-			proc->proc_parent->unk_3A = proc->convoy_page;
+		if (proc->entry_screen == 4)
+			proc->proc_parent->supply_page = proc->convoy_page;
 
 		InitBmBgLayers();
 	} else {
@@ -86,20 +86,20 @@ struct ProcScr CONST_DATA ProcScr_PrepSubItemScreen[] = {
 	PROC_CALL(PrepSubItemScreen_Init),
 PROC_LABEL(PL_PREP_SUBITEM_VIEWALL),
 	PROC_CALL(PrepSubItem_StartViewAllScreen),
-PROC_LABEL(1),
+PROC_LABEL(PL_PREP_SUBITEM_VIEWALL_IDLE),
 	PROC_REPEAT(PrepSubItem_ViewAll_Loop),
 PROC_LABEL(PL_PREP_SUBITEM_TRADE),
 	PROC_CALL(PrepSubItem_StartTradeScreen),
-PROC_LABEL(3),
+PROC_LABEL(PL_PREP_SUBITEM_TRADE_IDLE),
 	PROC_REPEAT(PrepSubItem_Trade_Loop),
 PROC_LABEL(PL_PREP_SUBITEM_CONVOY),
 	PROC_CALL(PrepSubItem_StartSupplyScreen),
-PROC_LABEL(5),
+PROC_LABEL(PL_PREP_SUBITEM_ACTION_MENU),
 	PROC_REPEAT(PrepSubItem_SelLoop1),
 	PROC_REPEAT(PrepSubItem_SelLoop2),
-PROC_LABEL(PL_PREP_SUBITEM_7),
+PROC_LABEL(PL_PREP_SUBITEM_HANDLE_ACTION),
 	PROC_CALL(PrepSubItem_HandleAction),
-PROC_LABEL(6),
+PROC_LABEL(PL_PREP_SUBITEM_EXIT),
 	PROC_CALL(PrepSubItem_OnEnd),
 	PROC_END,
 };
@@ -109,8 +109,8 @@ void StartPrepSubItemScreen(struct PrepMenuProc *parent, u8 type)
 	struct PrepSubItemProc *proc;
 
 	proc = SpawnProcLocking(ProcScr_PrepSubItemScreen, parent);
-	proc->unk2A = type;
-	proc->unk2D = 0; // TODO: enum
+	proc->entry_screen = type;
+	proc->screen_kind = PREP_ITEM_SCREEN_ENTRY; // TODO: enum
 }
 
 struct ProcScr CONST_DATA ProcScr_BmSupplyScreen[] = {
@@ -118,15 +118,15 @@ struct ProcScr CONST_DATA ProcScr_BmSupplyScreen[] = {
 	PROC_CALL(LockGame),
 	PROC_YIELD,
 	PROC_CALL(PrepSubItemScreen_Init),
-PROC_LABEL(4),
+PROC_LABEL(PL_BMSUPPLY_CONVOY),
 	PROC_CALL(PrepSubItem_StartSupplyScreen),
 	PROC_YIELD,
-PROC_LABEL(5),
+PROC_LABEL(PL_BMSUPPLY_ACTION_MENU),
 	PROC_REPEAT(PrepSubItem_SelLoop1),
-PROC_LABEL(7),
+PROC_LABEL(PL_BMSUPPLY_ITEM_HAND),
 	PROC_YIELD,
 	PROC_REPEAT(PrepSubItem_SelLoop2),
-PROC_LABEL(6),
+PROC_LABEL(PL_BMSUPPLY_EXIT),
 	PROC_CALL(PrepSubItem_OnEnd),
 	PROC_YIELD,
 	PROC_CALL(UnlockGame),
@@ -142,9 +142,9 @@ void StartBmSupply(struct Unit *unit, ProcPtr parent)
 	else
 		proc = SpawnProcLocking(ProcScr_BmSupplyScreen, parent);
 
-	proc->unk2D = 4; // TODO: enum
+	proc->screen_kind = PREP_ITEM_SCREEN_BM_SUPPLY; // TODO: enum
 	proc->units[0] = unit;
-	proc->unk4B = 0;
+	proc->drop_mode = 0;
 }
 
 void StartBmSupplyForDrop(struct Unit *unit, ProcPtr parent)
@@ -156,9 +156,9 @@ void StartBmSupplyForDrop(struct Unit *unit, ProcPtr parent)
 	else
 		proc = SpawnProcLocking(ProcScr_BmSupplyScreen, parent);
 
-	proc->unk2D = 4; // TODO: enum
+	proc->screen_kind = PREP_ITEM_SCREEN_BM_SUPPLY; // TODO: enum
 	proc->units[0] = unit;
-	proc->unk4B = 1;
+	proc->drop_mode = 1;
 }
 
 const char String_PrepItem_Affin[] = TEXT("属性", "Affin");

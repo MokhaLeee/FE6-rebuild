@@ -33,7 +33,7 @@ void PrepPutText(struct Text *th, u16 *tm, int color, int x, const char *str)
     PutText(th, tm);
 }
 
-void func_fe6_080823A0(u8 * a, u16 * b)
+void PrepItemList_ClampCursor(u8 * a, u16 * b)
 {
 	if (gPrepMenuScrollPos == 0) {
 		*a = 0;

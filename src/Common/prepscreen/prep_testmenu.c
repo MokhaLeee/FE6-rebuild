@@ -8,7 +8,7 @@
  * docs/prepscreen-refactor-plan.md §5).
  *
  * Each sync writes every field, so switching screens never leaves a stale
- * value behind.  The two fold animations (func_fe6_0807B4C0/5A0) keep the last
+ * value behind.  The two fold animations (PrepUnitList_FoldIn/5A0) keep the last
  * idle-frame values: they are NAKEDFUNC asm blocks, not worth touching for an
  * observation point.
  */
@@ -26,23 +26,23 @@ static void prep_probe_sync_globals(struct PrepProbe *p)
 void prep_probe_sync_menu(struct PrepMenuProc *proc)
 {
 	struct PrepProbe *p = &gPrepProbe;
-	u8 level = proc->submenu_level;
+	u8 level = proc->menu_level;
 
 	if (level > 1)
 		level = 1;
 
 	p->screen = PREP_PROBE_SCREEN_MENU;
 	p->cursor = proc->disp_idx[level];
-	p->submenu = proc->submenu_level;
-	p->unit_row = proc->list_num_cur;
-	p->unit_count = proc->unk_2D;
+	p->submenu = proc->menu_level;
+	p->unit_row = proc->unit_index;
+	p->unit_count = proc->unit_count;
 	p->deploy_count = proc->cur_counter;
 	p->item_mode = 0;
 	p->item_action = 0;
 	p->item_row = 0;
 	p->item_col = 0;
 	p->scroll_state = 0;
-	p->help_state = proc->do_help;
+	p->help_state = proc->help_open;
 	p->kind_page = 0;
 	p->unit_scroll = 0;
 	prep_probe_sync_globals(p);
@@ -53,19 +53,19 @@ void prep_probe_sync_unitlist(struct PrepMenuProc *proc)
 	struct PrepProbe *p = &gPrepProbe;
 
 	p->screen = PREP_PROBE_SCREEN_UNITLIST;
-	p->cursor = proc->hand_y_pos;
-	p->submenu = proc->submenu_level;
-	p->unit_row = proc->list_num_cur;
-	p->unit_count = proc->unk_2D;
+	p->cursor = proc->cursor_row;
+	p->submenu = proc->menu_level;
+	p->unit_row = proc->unit_index;
+	p->unit_count = proc->unit_count;
 	p->deploy_count = proc->cur_counter;
 	p->item_mode = 0;
 	p->item_action = 0;
 	p->item_row = 0;
 	p->item_col = 0;
 	p->scroll_state = 0;
-	p->help_state = proc->do_help;
+	p->help_state = proc->help_open;
 	p->kind_page = 0;
-	p->unit_scroll = proc->yDiff_cur / 16;
+	p->unit_scroll = proc->scroll_y / 16;
 	prep_probe_sync_globals(p);
 }
 
@@ -74,19 +74,19 @@ void prep_probe_sync_item(struct PrepSubItemProc *proc)
 	struct PrepProbe *p = &gPrepProbe;
 
 	p->screen = PREP_PROBE_SCREEN_ITEM;
-	p->cursor = proc->hand_disp_y;
-	p->submenu = proc->in_sel_action_menu;
+	p->cursor = proc->cursor_row;
+	p->submenu = proc->action_menu_open;
 	p->unit_row = 0;
 	p->unit_count = 0;
 	p->deploy_count = 0;
-	p->item_mode = proc->unk2D;
+	p->item_mode = proc->screen_kind;
 	p->item_action = proc->sel_action;
-	p->item_row = proc->menu_scroll_bar_disp_idx / 16 + proc->hand_disp_y;
-	p->item_col = proc->hand_disp_x;
-	p->scroll_state = proc->menu_scrolling_pos;
-	p->help_state = proc->unk29;
+	p->item_row = proc->scroll_y / 16 + proc->cursor_row;
+	p->item_col = proc->cursor_column;
+	p->scroll_state = proc->scroll_state;
+	p->help_state = proc->help_open;
 	p->kind_page = proc->convoy_page;
-	p->unit_scroll = proc->convoy_scrolling_pos;
+	p->unit_scroll = proc->scroll_x;
 	prep_probe_sync_globals(p);
 }
 
@@ -95,17 +95,17 @@ void prep_probe_sync_trade(struct PrepSubItemProc *proc)
 	struct PrepProbe *p = &gPrepProbe;
 
 	p->screen = PREP_PROBE_SCREEN_ITEM;
-	p->cursor = proc->hand_disp_y;
+	p->cursor = proc->cursor_row;
 	p->submenu = 0;
 	p->unit_row = 0;
 	p->unit_count = 0;
 	p->deploy_count = 0;
-	p->item_mode = proc->unk2D;
+	p->item_mode = proc->screen_kind;
 	p->item_action = proc->sel_action;
-	p->item_row = proc->hand_disp_y;
-	p->item_col = proc->hand_disp_x;
-	p->scroll_state = proc->menu_scrolling_pos;
-	p->help_state = proc->unk29;
+	p->item_row = proc->cursor_row;
+	p->item_col = proc->cursor_column;
+	p->scroll_state = proc->scroll_state;
+	p->help_state = proc->help_open;
 	p->kind_page = 0;
 	p->unit_scroll = 0;
 	prep_probe_sync_globals(p);
@@ -124,7 +124,7 @@ void prep_probe_sync_discard(struct ProcPrepDiscardScreen *proc)
 	p->item_mode = 0;
 	p->item_action = proc->sel_yes;
 	p->item_row = proc->sel_slot;
-	p->item_col = proc->unk_2F;
+	p->item_col = proc->cursor_column;
 	p->scroll_state = 0;
 	p->help_state = proc->in_helpbox;
 	p->kind_page = 0;

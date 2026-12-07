@@ -60,21 +60,21 @@ void func_fe6_0807C520(int a, int b)
 
 void PrepScreenMenu_OnPickUnits(struct PrepMenuProc * proc)
 {
-    if (proc->sel_unit == 0)
+    if (proc->screen == PREP_SCREEN_MENU)
     {
-        proc->a_button_actions |= 1;
-        Proc_Goto(proc, 9);
+        proc->a_button_state |= PREP_ABUTTON_UNIT_SELECTED;
+        Proc_Goto(proc, L_PREPMENU_FOLD_TO_UNITLIST);
         PlaySe(SONG_6A);
     }
-    else if (proc->sel_unit == 1)
+    else if (proc->screen == PREP_SCREEN_UNITLIST)
     {
         int cur_counter = proc->cur_counter;
 
-        if ((proc->a_button_actions & 1) && proc->a_button_actions & 2)
+        if ((proc->a_button_state & PREP_ABUTTON_UNIT_SELECTED) && proc->a_button_state & PREP_ABUTTON_START_BATTLE)
         {
             if (cur_counter != 0)
             {
-                Proc_Goto(proc, 0x5);
+                Proc_Goto(proc, L_PREPMENU_EXIT_BLINK);
                 proc->disp_proc->start_blink_clock = TRUE;
                 PlaySe(SONG_6A);
             }
@@ -85,17 +85,17 @@ void PrepScreenMenu_OnPickUnits(struct PrepMenuProc * proc)
         }
         else
         {
-            struct Unit * unit = GetUnitFromPrepList(proc->list_num_cur);
+            struct Unit * unit = GetUnitFromPrepList(proc->unit_index);
 
             if (unit->flags & UNIT_FLAG_NOT_DEPLOYED)
             {
                 if (proc->max_counter > proc->cur_counter)
                 {
-                    GetUnitFromPrepList(proc->list_num_cur)->flags &= ~(UNIT_FLAG_TURN_ENDED | UNIT_FLAG_NOT_DEPLOYED);
-                    RegisterSioPid(UNIT_PID(GetUnitFromPrepList(proc->list_num_cur)));
+                    GetUnitFromPrepList(proc->unit_index)->flags &= ~(UNIT_FLAG_TURN_ENDED | UNIT_FLAG_NOT_DEPLOYED);
+                    RegisterSioPid(UNIT_PID(GetUnitFromPrepList(proc->unit_index)));
                     PlaySe(SONG_6A);
                     proc->cur_counter++;
-                    PrepUnit_DrawUnitListNames(proc, proc->yDiff_cur / 0x10 + proc->hand_y_pos);
+                    PrepUnit_DrawUnitListNames(proc, proc->scroll_y / 0x10 + proc->cursor_row);
                 }
                 else
                 {
@@ -106,11 +106,11 @@ void PrepScreenMenu_OnPickUnits(struct PrepMenuProc * proc)
             {
                 if (IsUnitMandatoryDeploy(unit) == FALSE)
                 {
-                    GetUnitFromPrepList(proc->list_num_cur)->flags |= UNIT_FLAG_TURN_ENDED | UNIT_FLAG_NOT_DEPLOYED;
-                    RemoveSioPid(UNIT_PID(GetUnitFromPrepList(proc->list_num_cur)));
+                    GetUnitFromPrepList(proc->unit_index)->flags |= UNIT_FLAG_TURN_ENDED | UNIT_FLAG_NOT_DEPLOYED;
+                    RemoveSioPid(UNIT_PID(GetUnitFromPrepList(proc->unit_index)));
                     PlaySe(SONG_6B);
                     proc->cur_counter--;
-                    PrepUnit_DrawUnitListNames(proc, proc->yDiff_cur / 0x10 + proc->hand_y_pos);
+                    PrepUnit_DrawUnitListNames(proc, proc->scroll_y / 0x10 + proc->cursor_row);
                 }
                 else
                 {
@@ -126,61 +126,61 @@ void PrepScreenMenu_OnPickUnits(struct PrepMenuProc * proc)
 
 void PrepScreenMenu_OnItems(struct PrepMenuProc * proc)
 {
-    if (proc->sel_unit == 0)
+    if (proc->screen == PREP_SCREEN_MENU)
     {
-        Proc_Goto(proc, 0x9);
+        Proc_Goto(proc, L_PREPMENU_FOLD_TO_UNITLIST);
         PlaySe(SONG_6A);
     }
-    else if (proc->sel_unit == 1)
+    else if (proc->screen == PREP_SCREEN_UNITLIST)
     {
-        proc->unk_31 = proc->list_num_cur;
-        proc->unk_32 = proc->list_num_cur;
-        proc->unk_40 = proc->yDiff_cur;
-        proc->unk_37 = proc->hand_y_pos;
-        proc->sel_unit = 0;
-        proc->submenu_level = 1;
+        proc->menu_unit_index = proc->unit_index;
+        proc->saved_unit_index = proc->unit_index;
+        proc->saved_y_diff = proc->scroll_y;
+        proc->saved_hand_y = proc->cursor_row;
+        proc->screen = PREP_SCREEN_MENU;
+        proc->menu_level = 1;
         PlaySe(SONG_6A);
-        func_fe6_08079A94(proc);
+        PrepMenu_DrawMenuItems(proc);
     }
 }
 
-void func_fe6_0807C840(struct PrepMenuProc * proc)
+void PrepUnit_SelectTradePartner(struct PrepMenuProc * proc)
 {
-    int list_num_cur;
+    int unit_index;
 
-    if (proc->list_num_cur != proc->unk_31)
+    if (proc->unit_index != proc->menu_unit_index)
         return;
 
-    list_num_cur = proc->list_num_cur;
+    unit_index = proc->unit_index;
 
-    if ((list_num_cur & 1) == 0)
+    if ((unit_index & 1) == 0)
     {
-        if ((list_num_cur + 1) < proc->unk_2D)
-            proc->list_num_cur = list_num_cur + 1;
-        else if ((u32)list_num_cur >= 2)
+        if ((unit_index + 1) < proc->unit_count)
+            proc->unit_index = unit_index + 1;
+        else if ((u32)unit_index >= 2)
         {
-            proc->list_num_cur = list_num_cur - 2;
-            proc->hand_y_pos--;
+            proc->unit_index = unit_index - 2;
+            proc->cursor_row--;
         }
     }
     else
     {
-        proc->list_num_cur = list_num_cur - 1;
+        proc->unit_index = unit_index - 1;
     }
 }
 
 void PrepScreenSubMenu_OnTrade(struct PrepMenuProc * proc)
 {
-    if (proc->sel_unit == 0)
+    if (proc->screen == PREP_SCREEN_MENU)
     {
-        if (proc->unk_2D != 1)
+        if (proc->unit_count != 1)
         {
             PrepDisp_ChangeSubmenuDesc(proc->disp_proc, 5);
-            proc->list_num_cur = proc->unk_32;
-            proc->sel_unit = 1;
-            func_fe6_0807C840(proc);
-            func_fe6_08079D84(proc);
-            func_fe6_080798EC(proc);
+            proc->unit_index = proc->saved_unit_index;
+            proc->screen = PREP_SCREEN_UNITLIST;
+            PrepUnit_SelectTradePartner(proc);
+            PrepUnit_DrawItemList(proc);
+            PrepUnit_UpdateLeftInfoPanel(proc);
             PlaySe(SONG_6A);
         }
         else
@@ -189,19 +189,19 @@ void PrepScreenSubMenu_OnTrade(struct PrepMenuProc * proc)
             return;
         }
     }
-    else if (proc->sel_unit == 1)
+    else if (proc->screen == PREP_SCREEN_UNITLIST)
     {
-        if (proc->list_num_cur == proc->unk_31 || (GetUnitItemCount(GetUnitFromPrepList(proc->list_num_cur)) + GetUnitItemCount(GetUnitFromPrepList(proc->unk_31))) == 0)
+        if (proc->unit_index == proc->menu_unit_index || (GetUnitItemCount(GetUnitFromPrepList(proc->unit_index)) + GetUnitItemCount(GetUnitFromPrepList(proc->menu_unit_index))) == 0)
         {
             PlaySe(SONG_6C);
         }
         else
         {
-            proc->unit1 = GetUnitFromPrepList(proc->unk_31);
-            proc->unit2 = GetUnitFromPrepList(proc->list_num_cur);
+            proc->unit1 = GetUnitFromPrepList(proc->menu_unit_index);
+            proc->unit2 = GetUnitFromPrepList(proc->unit_index);
             NewSallyCir2(proc, 1);
-            proc->sub2_action = 2;
-            Proc_Goto(proc, 3);
+            proc->sub_action = 2;
+            Proc_Goto(proc, L_PREPMENU_SUBMENU_START);
             PlaySe(SONG_6A);
         }
     }
@@ -209,18 +209,18 @@ void PrepScreenSubMenu_OnTrade(struct PrepMenuProc * proc)
 
 void PrepScreenSubMenu_OnDiscard(struct PrepMenuProc * proc)
 {
-    if (proc->sel_unit == 0)
+    if (proc->screen == PREP_SCREEN_MENU)
     {
-        if (GetUnitItemCount(GetUnitFromPrepList(proc->list_num_cur)) == 0)
+        if (GetUnitItemCount(GetUnitFromPrepList(proc->unit_index)) == 0)
         {
             PlaySe(SONG_6C);
         }
         else
         {
-            proc->unit1 = GetUnitFromPrepList(proc->list_num_cur);
+            proc->unit1 = GetUnitFromPrepList(proc->unit_index);
             NewSallyCir2(proc, 1);
-            proc->sub2_action = 4;
-            Proc_Goto(proc, 3);
+            proc->sub_action = 4;
+            Proc_Goto(proc, L_PREPMENU_SUBMENU_START);
             PlaySe(SONG_6A);
         }
     }
@@ -228,94 +228,94 @@ void PrepScreenSubMenu_OnDiscard(struct PrepMenuProc * proc)
 
 void PrepScreenSubMenu_Convoy(struct PrepMenuProc * proc)
 {
-    if (proc->sel_unit == 0)
+    if (proc->screen == PREP_SCREEN_MENU)
     {
-        proc->unit1 = GetUnitFromPrepList(proc->list_num_cur);
+        proc->unit1 = GetUnitFromPrepList(proc->unit_index);
         NewSallyCir2(proc, 1);
-        proc->sub2_action = 3;
-        Proc_Goto(proc, 3);
+        proc->sub_action = 3;
+        Proc_Goto(proc, L_PREPMENU_SUBMENU_START);
         PlaySe(SONG_6A);
     }
 }
 
 void PrepScreenSubMenu_AllItems(struct PrepMenuProc * proc)
 {
-    if (proc->sel_unit == 0)
+    if (proc->screen == PREP_SCREEN_MENU)
     {
-        proc->unit1 = GetUnitFromPrepList(proc->list_num_cur);
+        proc->unit1 = GetUnitFromPrepList(proc->unit_index);
         NewSallyCir2(proc, 1);
-        proc->sub2_action = 5;
-        Proc_Goto(proc, 3);
+        proc->sub_action = 5;
+        Proc_Goto(proc, L_PREPMENU_SUBMENU_START);
         PlaySe(SONG_6A);
     }
 }
 
 void PrepScreenSubMenu_Shop(struct PrepMenuProc * proc)
 {
-    if (proc->sel_unit == 0)
+    if (proc->screen == PREP_SCREEN_MENU)
     {
         PlaySe(SONG_6A);
-        proc->sub2_action = 10;
-        Proc_Goto(proc, 0xD);
+        proc->sub_action = 10;
+        Proc_Goto(proc, L_PREPMENU_OPEN_SUBSCREEN);
     }
 }
 
 void func_fe6_0807CAD4(struct PrepMenuProc * proc)
 {
-    if (proc->sel_unit == 0)
+    if (proc->screen == PREP_SCREEN_MENU)
     {
-        proc->submenu_level = 2;
+        proc->menu_level = 2;
         PlaySe(SONG_6A);
-        func_fe6_08079A94(proc);
+        PrepMenu_DrawMenuItems(proc);
     }
 }
 
 void PrepScreenMenu_Augury(struct PrepMenuProc * proc)
 {
-    if (proc->sel_unit == 0)
+    if (proc->screen == PREP_SCREEN_MENU)
     {
         PlaySe(SONG_6A);
-        proc->sub2_action = 8;
-        Proc_Goto(proc, 0xD);
+        proc->sub_action = 8;
+        Proc_Goto(proc, L_PREPMENU_OPEN_SUBSCREEN);
     }
 }
 
 void func_fe6_0807CB40(struct PrepMenuProc * proc)
 {
-    if (proc->sel_unit == 0)
+    if (proc->screen == PREP_SCREEN_MENU)
     {
         PlaySe(SONG_6A);
-        proc->sub2_action = 9;
-        Proc_Goto(proc, 0xD);
+        proc->sub_action = 9;
+        Proc_Goto(proc, L_PREPMENU_OPEN_SUBSCREEN);
     }
 }
 
 void PrepScreenMenu_OnSave(struct PrepMenuProc * proc)
 {
-    if (proc->sel_unit == 0)
+    if (proc->screen == PREP_SCREEN_MENU)
     {
         PlaySe(SONG_6A);
-        proc->sub2_action = 7;
-        Proc_Goto(proc, 0xD);
+        proc->sub_action = 7;
+        Proc_Goto(proc, L_PREPMENU_OPEN_SUBSCREEN);
     }
 }
 
 void PrepScreenMenu_OnCheckMap(struct PrepMenuProc * proc)
 {
-    if (proc->sel_unit == 0)
+    if (proc->screen == PREP_SCREEN_MENU)
     {
-        Proc_Goto(proc, 0x6);
+        Proc_Goto(proc, L_PREPMENU_EXIT);
         PlaySe(SONG_6A);
     }
 }
 
 void PrepScreenSubMenu_StartBattle(struct PrepMenuProc * proc)
 {
-    if (proc->sel_unit == 0)
+    if (proc->screen == PREP_SCREEN_MENU)
     {
         if (proc->cur_counter != 0)
         {
-            Proc_Goto(proc, 0xE);
+            Proc_Goto(proc, L_PREPMENU_START_BATTLE);
             PlaySe(SONG_6A);
         }
         else
@@ -357,10 +357,10 @@ bool PrepMenuOnSelected(struct PrepMenuProc * proc)
     u8 disp_idx = 0;
     for (i = 0; i < gPrepMenuItemCnt; i++)
     {
-        if (gPrepMenuItems[i].is_submenu != proc->submenu_level)
+        if (gPrepMenuItems[i].is_submenu != proc->menu_level)
             continue;
 
-        if (disp_idx == proc->disp_idx[proc->submenu_level])
+        if (disp_idx == proc->disp_idx[proc->menu_level])
         {
             if (gPrepMenuItems[i].color != TEXT_COLOR_SYSTEM_GRAY)
             {
@@ -420,17 +420,17 @@ void PrepMenuHelpbox(struct PrepMenuProc * proc)
     u8 disp_idx = 0;
     for (i = 0; i < gPrepMenuItemCnt; i++)
     {
-        if (gPrepMenuItems[i].is_submenu != proc->submenu_level)
+        if (gPrepMenuItems[i].is_submenu != proc->menu_level)
             continue;
 
-        if (disp_idx == proc->disp_idx[proc->submenu_level])
+        if (disp_idx == proc->disp_idx[proc->menu_level])
         {
-            if (proc->submenu_level == 0)
+            if (proc->menu_level == 0)
                 StartHelpBox(0xC, proc->disp_idx[0] * 0x10 + 0x28, gPrepMenuItems[i].desc);
             else
-                StartHelpBox(0xC, proc->disp_idx[proc->submenu_level] * 0x10 + 0x48, gPrepMenuItems[i].desc);
+                StartHelpBox(0xC, proc->disp_idx[proc->menu_level] * 0x10 + 0x48, gPrepMenuItems[i].desc);
 
-            proc->do_help = TRUE;
+            proc->help_open = TRUE;
             return;
         }
         disp_idx = disp_idx + 1;
@@ -443,10 +443,10 @@ u8 GetPrepScreenMenuCurrentItemIndex(struct PrepMenuProc * proc)
     u8 disp_idx = 0;
     for (i = 0; i < gPrepMenuItemCnt; i++)
     {
-        if (gPrepMenuItems[i].is_submenu != proc->submenu_level)
+        if (gPrepMenuItems[i].is_submenu != proc->menu_level)
             continue;
 
-        if (disp_idx == proc->disp_idx[proc->submenu_level])
+        if (disp_idx == proc->disp_idx[proc->menu_level])
         {
             return gPrepMenuItems[i].index;
         }

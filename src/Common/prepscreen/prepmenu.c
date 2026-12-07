@@ -97,9 +97,9 @@ void func_fe6_0807921C(void)
 	})
 }
 
-void func_fe6_08079250(struct UnkProc_08678DE0 *proc)
+void PrepSplitWindow_Init(struct ProcPrepSplitWindow *proc)
 {
-	proc->unk_30 = 0;
+	proc->win_height = 0;
 
 	SetWinEnable(1, 1, 0);
 	SetWin0Layers(0, 0, 0, 1, 0);
@@ -107,25 +107,25 @@ void func_fe6_08079250(struct UnkProc_08678DE0 *proc)
 	SetWOutLayers(1, 1, 1, 1, 1);
 }
 
-void func_fe6_080792C8(struct UnkProc_08678DE0 *proc)
+void PrepSplitWindow_Open(struct ProcPrepSplitWindow *proc)
 {
-	proc->unk_30 += 8;
+	proc->win_height += 8;
 
-	if (proc->unk_30 >= 0x40)
-		proc->unk_30 = 0x40;
+	if (proc->win_height >= 0x40)
+		proc->win_height = 0x40;
 
-	SetWin0Box(0x68, 0x20, DISPLAY_WIDTH, 0x20 + proc->unk_30);
-	SetWin1Box(0x68, DISPLAY_HEIGHT - proc->unk_30, DISPLAY_WIDTH, DISPLAY_HEIGHT);
+	SetWin0Box(0x68, 0x20, DISPLAY_WIDTH, 0x20 + proc->win_height);
+	SetWin1Box(0x68, DISPLAY_HEIGHT - proc->win_height, DISPLAY_WIDTH, DISPLAY_HEIGHT);
 
-	if (proc->unk_30 == 0x40) {
+	if (proc->win_height == 0x40) {
 		Proc_Break(proc);
 
-		proc->unk_30 = 0;
+		proc->win_height = 0;
 
-		if (proc->proc_parent->not_in_upper_menu == 0)
-			proc->proc_parent->not_in_upper_menu = 1;
+		if (proc->proc_parent->unit_list_shown == 0)
+			proc->proc_parent->unit_list_shown = 1;
 		else
-			proc->proc_parent->not_in_upper_menu = 0;
+			proc->proc_parent->unit_list_shown = 0;
 
 		PrepScreen_DrawScreenInfo(proc->proc_parent);
 
@@ -134,31 +134,31 @@ void func_fe6_080792C8(struct UnkProc_08678DE0 *proc)
 	}
 }
 
-void func_fe6_08079388(struct UnkProc_08678DE0 *proc)
+void PrepSplitWindow_Close(struct ProcPrepSplitWindow *proc)
 {
-	proc->unk_30 += 8;
+	proc->win_height += 8;
 
-	if (proc->unk_30 >= 0x40)
-		proc->unk_30 = 0x40;
+	if (proc->win_height >= 0x40)
+		proc->win_height = 0x40;
 
-	SetWin0Box(0x68, 0x20 + proc->unk_30, DISPLAY_WIDTH, DISPLAY_HEIGHT - proc->unk_30);
+	SetWin0Box(0x68, 0x20 + proc->win_height, DISPLAY_WIDTH, DISPLAY_HEIGHT - proc->win_height);
 
-	if (proc->unk_30 == 0x40) {
+	if (proc->win_height == 0x40) {
 		Proc_Break(proc);
 		SetWinEnable(0, 0, 0);
 	}
 }
 
-struct ProcScr CONST_DATA ProcScr_Unk_08678DE0[] = {
-	PROC_CALL(func_fe6_08079250),
-	PROC_REPEAT(func_fe6_080792C8),
-	PROC_REPEAT(func_fe6_08079388),
+struct ProcScr CONST_DATA ProcScr_PrepSplitWindow[] = {
+	PROC_CALL(PrepSplitWindow_Init),
+	PROC_REPEAT(PrepSplitWindow_Open),
+	PROC_REPEAT(PrepSplitWindow_Close),
 	PROC_END,
 };
 
-void func_fe6_080793F0(struct PrepMenuProc *parent)
+void StartPrepSplitWindow(struct PrepMenuProc *parent)
 {
-	SpawnProc(ProcScr_Unk_08678DE0, parent);
+	SpawnProc(ProcScr_PrepSplitWindow, parent);
 }
 
 bool IsUnitMandatoryDeploy(struct Unit *unit)
@@ -182,7 +182,7 @@ void InitPrepScreenMainMenu(struct PrepMenuProc *proc)
 		SetPrepScreenMenuItem(PrepScreenMenu_Augury, 0, MSG_6B7, 0, MSG_6A3, PREPMENUITEM_AUGURY);
 	}
 
-	SetPrepScreenMenuItem(PrepScreenSubMenu_OnTrade, 1, MSG_6B3, proc->unk_2D == 1 ? 1 : 0, MSG_65F, PREPMENUITEM_TRADE);
+	SetPrepScreenMenuItem(PrepScreenSubMenu_OnTrade, 1, MSG_6B3, proc->unit_count == 1 ? 1 : 0, MSG_65F, PREPMENUITEM_TRADE);
 
 	if ((gPlaySt.flags & PLAY_FLAG_COMPLETE) == 0)
 		SetPrepScreenMenuItem(PrepScreenMenu_OnSave, 0, MSG_6B1, 0, MSG_65C, PREPMENUITEM_SAVE);
@@ -267,10 +267,10 @@ void UpdatePrepUnitPinfoAsync(struct PrepMenuProc * parent)
 	struct ProcPrepUnitPinfoAsync *proc;
 
 	proc = SpawnProc(ProcScr_PrepUnitUpdatePinfoAsync, parent);
-	proc->unit = gPrepUnitList[parent->list_num_cur];
+	proc->unit = gPrepUnitList[parent->unit_index];
 }
 
-void func_fe6_08079804(struct PrepMenuProc *proc)
+void PrepUnit_DrawLeftInfoPanel(struct PrepMenuProc *proc)
 {
 	u16 const * tiles = Tsa_PrepLeftUnitInfo;
 	int ix, iy;
@@ -286,7 +286,7 @@ void func_fe6_08079804(struct PrepMenuProc *proc)
 		for (ix = 0; ix < 13; ix++)
 			(gBg1Tm + TM_OFFSET(0, iy))[ix] = tiles[13 * (7 - iy) + ix] + TILEREF(0, 1);
 
-	PutFaceChibi(GetUnitFid(gPrepUnitList[proc->list_num_cur]), gBg0Tm + TM_OFFSET(1, 1),
+	PutFaceChibi(GetUnitFid(gPrepUnitList[proc->unit_index]), gBg0Tm + TM_OFFSET(1, 1),
 		BGCHR_PREPMENU_230, BGPAL_PREPMENU_2, FALSE);
 
 	UpdatePrepUnitPinfoAsync(proc);
@@ -294,48 +294,48 @@ void func_fe6_08079804(struct PrepMenuProc *proc)
 	EnableBgSync(BG0_SYNC_BIT | BG1_SYNC_BIT);
 }
 
-void func_fe6_080798EC(struct PrepMenuProc *proc)
+void PrepUnit_UpdateLeftInfoPanel(struct PrepMenuProc *proc)
 {
-	PutFaceChibi(GetUnitFid(gPrepUnitList[proc->list_num_cur]), gBg0Tm + TM_OFFSET(1, 1),
+	PutFaceChibi(GetUnitFid(gPrepUnitList[proc->unit_index]), gBg0Tm + TM_OFFSET(1, 1),
 		BGCHR_PREPMENU_230, BGPAL_PREPMENU_2, FALSE);
 
 	UpdatePrepUnitPinfoAsync(proc);
 }
 
-void func_fe6_08079928(struct PrepMenuProc *proc, int unit_id_or_pid, bool by_pid)
+void PrepUnit_SelectByPidOrId(struct PrepMenuProc *proc, int unit_id_or_pid, bool by_pid)
 {
 	fu8 i;
 
-	for (i = 0; i < proc->unk_2D; i++) {
+	for (i = 0; i < proc->unit_count; i++) {
 		if ((by_pid && UNIT_PID(gPrepUnitList[i]) == unit_id_or_pid) || (!by_pid && gPrepUnitList[i]->id == unit_id_or_pid)) {
-			proc->list_num_cur = i;
+			proc->unit_index = i;
 
 			if (i / 2 == 0) {
-				proc->hand_y_pos = 0;
-				proc->yDiff_cur = 0;
-			} else if (i / 2 == (proc->unk_2D - 1) / 2) {
-				if (proc->unk_2D < 15) {
-					proc->hand_y_pos = i / 2;
-					proc->yDiff_cur = 0;
+				proc->cursor_row = 0;
+				proc->scroll_y = 0;
+			} else if (i / 2 == (proc->unit_count - 1) / 2) {
+				if (proc->unit_count < 15) {
+					proc->cursor_row = i / 2;
+					proc->scroll_y = 0;
 				} else {
-					proc->hand_y_pos = 6;
-					proc->yDiff_cur = ((proc->unk_2D - 0xd) / 2) * 16;
+					proc->cursor_row = 6;
+					proc->scroll_y = ((proc->unit_count - 0xd) / 2) * 16;
 				}
-			} else if (i / 2 > proc->yDiff_cur / 16 && i / 2 < proc->yDiff_cur / 16 + 6)
-				proc->hand_y_pos = i / 2 - proc->yDiff_cur / 16;
-			else if (proc->yDiff_cur / 16 > i / 2 - 1) {
-				proc->hand_y_pos = 1;
-				proc->yDiff_cur = (i / 2 - 1) * 16;
-			} else if (proc->yDiff_cur / 16 < i / 2 - 5) {
-				proc->hand_y_pos = 5;
-				proc->yDiff_cur = (i / 2 - 5) * 16;
+			} else if (i / 2 > proc->scroll_y / 16 && i / 2 < proc->scroll_y / 16 + 6)
+				proc->cursor_row = i / 2 - proc->scroll_y / 16;
+			else if (proc->scroll_y / 16 > i / 2 - 1) {
+				proc->cursor_row = 1;
+				proc->scroll_y = (i / 2 - 1) * 16;
+			} else if (proc->scroll_y / 16 < i / 2 - 5) {
+				proc->cursor_row = 5;
+				proc->scroll_y = (i / 2 - 5) * 16;
 			}
 
 			break;
 		}
 	}
 
-	SetBgOffset(2, 0, proc->yDiff_cur - 0x28);
+	SetBgOffset(2, 0, proc->scroll_y - 0x28);
 }
 
 void ReorderPlayerUnitsBasedOnDeployment(void)
@@ -355,11 +355,11 @@ void ReorderPlayerUnitsBasedOnDeployment(void)
 	UnitRearrangeApply();
 }
 
-void func_fe6_08079A94(struct PrepMenuProc *proc)
+void PrepMenu_DrawMenuItems(struct PrepMenuProc *proc)
 {
-	fu8 r7 = GetPrepMenuItemAmount(proc->submenu_level);
+	fu8 r7 = GetPrepMenuItemAmount(proc->menu_level);
 
-	if (proc->submenu_level == 0) {
+	if (proc->menu_level == 0) {
 		if (proc->cur_counter == 0)
 			SetPrepMenuItemUsability(PREPMENUITEM_STARTBATTLE, TEXT_COLOR_SYSTEM_GRAY);
 		else
@@ -370,9 +370,9 @@ void func_fe6_08079A94(struct PrepMenuProc *proc)
 
 		PutUiWindowFrame(0, 4, 12, 2 + r7 * 2, UI_WINDOW_REGULAR);
 		PutPrepScreenMenuItems(gPrepItemTexts, 0, gBg0Tm + TM_OFFSET(2, 5), r7);
-		PutUiEntryHover(1, 5 + proc->disp_idx[proc->submenu_level] * 2, 10);
+		PutUiEntryHover(1, 5 + proc->disp_idx[proc->menu_level] * 2, 10);
 	} else {
-		if (GetUnitItemCount(gPrepUnitList[proc->list_num_cur]) > 0)
+		if (GetUnitItemCount(gPrepUnitList[proc->unit_index]) > 0)
 			SetPrepMenuItemUsability(PREPMENUITEM_DISCARD, TEXT_COLOR_SYSTEM_WHITE);
 		else
 			SetPrepMenuItemUsability(PREPMENUITEM_DISCARD, TEXT_COLOR_SYSTEM_GRAY);
@@ -381,89 +381,89 @@ void func_fe6_08079A94(struct PrepMenuProc *proc)
 		TmFillRect(gBg1Tm + TM_OFFSET(0, 8), 12, 11, 0);
 
 		PutUiWindowFrame(0, 8, 13, 2 + r7 * 2, UI_WINDOW_REGULAR);
-		PutPrepScreenMenuItems(gPrepItemTexts, proc->submenu_level, gBg0Tm + TM_OFFSET(2, 9), r7);
-		PutUiEntryHover(1, 9 + proc->disp_idx[proc->submenu_level] * 2, 10);
+		PutPrepScreenMenuItems(gPrepItemTexts, proc->menu_level, gBg0Tm + TM_OFFSET(2, 9), r7);
+		PutUiEntryHover(1, 9 + proc->disp_idx[proc->menu_level] * 2, 10);
 	}
 
 	EnableBgSync(BG0_SYNC_BIT | BG1_SYNC_BIT);
 }
 
-void func_fe6_08079BC8(struct UnkProc_08678E18 *proc)
+void PrepItemListDraw_Init(struct ProcPrepItemListDraw *proc)
 {
 	proc->main_proc = proc->proc_parent;
-	proc->unit = gPrepUnitList[proc->main_proc->list_num_cur];
+	proc->unit = gPrepUnitList[proc->main_proc->unit_index];
 
 	TmFillRect(gBg0Tm + TM_OFFSET(0, 8), 12, 11, 0);
 	PutUiWindowFrame(0, 8, 13, 12, UI_WINDOW_REGULAR);
 	EnableBgSync(BG0_SYNC_BIT | BG1_SYNC_BIT);
 
-	proc->unk_34 = 0;
-	proc->unk_35 = GetUnitItemCount(proc->unit);
+	proc->row = 0;
+	proc->count = GetUnitItemCount(proc->unit);
 
 	ClearIcons();
 
-	if (proc->unk_35 == 0) {
-		proc->main_proc->unk_5C = NULL;
+	if (proc->count == 0) {
+		proc->main_proc->itemlist_draw_proc = NULL;
 		Proc_End(proc);
 	}
 }
 
-void func_fe6_08079C38(struct UnkProc_08678E18 *proc)
+void PrepItemListDraw_Loop(struct ProcPrepItemListDraw *proc)
 {
 	int i;
 
 	for (i = 0; i < 5; i++)
 	{
-		ClearText(&gPrepItemTexts[proc->unk_34]);
+		ClearText(&gPrepItemTexts[proc->row]);
 
-		PutIcon(gBg0Tm + TM_OFFSET(1, 9 + proc->unk_34 * 2),
-			GetItemIcon(proc->unit->items[proc->unk_34]), TILEREF(0, BGPAL_ICONS));
+		PutIcon(gBg0Tm + TM_OFFSET(1, 9 + proc->row * 2),
+			GetItemIcon(proc->unit->items[proc->row]), TILEREF(0, BGPAL_ICONS));
 
-		Text_SetColor(&gPrepItemTexts[proc->unk_34],
-			IsItemDisplayUsable(proc->unit, proc->unit->items[proc->unk_34])
+		Text_SetColor(&gPrepItemTexts[proc->row],
+			IsItemDisplayUsable(proc->unit, proc->unit->items[proc->row])
 				? TEXT_COLOR_SYSTEM_WHITE : TEXT_COLOR_SYSTEM_GRAY);
-		Text_SetCursor(&gPrepItemTexts[proc->unk_34], 0);
-		Text_DrawString(&gPrepItemTexts[proc->unk_34], GetItemName(proc->unit->items[proc->unk_34]));
-		PutText(&gPrepItemTexts[proc->unk_34], gBg0Tm + TM_OFFSET(3, 9 + proc->unk_34 * 2));
+		Text_SetCursor(&gPrepItemTexts[proc->row], 0);
+		Text_DrawString(&gPrepItemTexts[proc->row], GetItemName(proc->unit->items[proc->row]));
+		PutText(&gPrepItemTexts[proc->row], gBg0Tm + TM_OFFSET(3, 9 + proc->row * 2));
 
-		PutNumberOrBlank(gBg0Tm + TM_OFFSET(11, 9 + proc->unk_34 * 2),
-			IsItemDisplayUsable(proc->unit, proc->unit->items[proc->unk_34])
+		PutNumberOrBlank(gBg0Tm + TM_OFFSET(11, 9 + proc->row * 2),
+			IsItemDisplayUsable(proc->unit, proc->unit->items[proc->row])
 				? TEXT_COLOR_SYSTEM_BLUE : TEXT_COLOR_SYSTEM_GRAY,
-			GetItemUses(proc->unit->items[proc->unk_34]));
+			GetItemUses(proc->unit->items[proc->row]));
 
-		proc->unk_34++;
+		proc->row++;
 
-		if (proc->unk_34 >= proc->unk_35)
+		if (proc->row >= proc->count)
 		{
-			proc->main_proc->unk_5C = NULL;
+			proc->main_proc->itemlist_draw_proc = NULL;
 			Proc_Break(proc);
 			break;
 		}
 	}
 }
 
-struct ProcScr CONST_DATA ProcScr_Unk_08678E18[] =
+struct ProcScr CONST_DATA ProcScr_PrepItemListDraw[] =
 {
 	PROC_YIELD,
-	PROC_CALL(func_fe6_08079BC8),
-	PROC_REPEAT(func_fe6_08079C38),
+	PROC_CALL(PrepItemListDraw_Init),
+	PROC_REPEAT(PrepItemListDraw_Loop),
 	PROC_END,
 };
 
-struct UnkProc_08678E18 * func_fe6_08079D70(struct PrepMenuProc * parent)
+struct ProcPrepItemListDraw * StartPrepItemListDraw(struct PrepMenuProc * parent)
 {
-	return SpawnProc(ProcScr_Unk_08678E18, parent);
+	return SpawnProc(ProcScr_PrepItemListDraw, parent);
 }
 
-void func_fe6_08079D84(struct PrepMenuProc *proc)
+void PrepUnit_DrawItemList(struct PrepMenuProc *proc)
 {
-	struct Unit * unit = gPrepUnitList[proc->list_num_cur];
+	struct Unit * unit = gPrepUnitList[proc->unit_index];
 	int i, count;
 
 	TmFillRect(gBg0Tm + TM_OFFSET(0, 8), 12, 11, 0);
 	PutUiWindowFrame(0, 8, 13, 12, UI_WINDOW_REGULAR);
 
-	count = GetUnitItemCount(gPrepUnitList[proc->list_num_cur]);
+	count = GetUnitItemCount(gPrepUnitList[proc->unit_index]);
 
 	ClearIcons();
 
@@ -528,7 +528,7 @@ void PrepUnit_DrawUnitListNames(struct PrepMenuProc *proc, fu8 row)
 
 	TmFillRect(gBg2Tm + TM_OFFSET(0, first_ent % 0x20), 15, 1, 0);
 
-	for (i = 0; i < 2 && first_ent + i < proc->unk_2D; i++)
+	for (i = 0; i < 2 && first_ent + i < proc->unit_count; i++)
 	{
 		ClearText(&gPrepScreenTexts_Units[text_base + i]);
 		Text_SetCursor(&gPrepScreenTexts_Units[text_base + i], 0);
@@ -616,10 +616,10 @@ void RearrangeMandatoryDeployUnits(void)
 	})
 }
 
-void func_fe6_0807A1C8(struct PrepMenuProc *proc, bool load_sprites)
+void PrepUnitList_Init(struct PrepMenuProc *proc, bool load_sprites)
 {
 	proc->cur_counter = 0;
-	proc->unk_2D = 0;
+	proc->unit_count = 0;
 	gPrepUnitCount = 0;
 
 	FOR_UNITS_FACTION(FACTION_BLUE, unit,
@@ -627,7 +627,7 @@ void func_fe6_0807A1C8(struct PrepMenuProc *proc, bool load_sprites)
 		if ((unit->flags & UNIT_FLAG_DEAD) != 0)
 			continue;
 
-		gPrepUnitList[proc->unk_2D] = unit;
+		gPrepUnitList[proc->unit_count] = unit;
 
 		if ((unit->flags & UNIT_FLAG_NOT_DEPLOYED) == 0)
 		{
@@ -640,7 +640,7 @@ void func_fe6_0807A1C8(struct PrepMenuProc *proc, bool load_sprites)
 		}
 
 		gPrepUnitCount++;
-		proc->unk_2D++;
+		proc->unit_count++;
 
 		if (load_sprites)
 			UseUnitSprite(GetUnitMapSprite(unit));
@@ -667,17 +667,17 @@ void PrepMenu_InitScreenExt(struct PrepMenuProc *proc)
 
 	proc->max_counter = GetPlayerMaxDeployCount();
 
-	proc->unk_5C = NULL;
+	proc->itemlist_draw_proc = NULL;
 
-	func_fe6_0807A1C8(proc, TRUE);
+	PrepUnitList_Init(proc, TRUE);
 
-	if (proc->max_counter > proc->unk_2D)
-		proc->max_counter = proc->unk_2D;
+	if (proc->max_counter > proc->unit_count)
+		proc->max_counter = proc->unit_count;
 
-	if (proc->sub2_action == 6)
-		func_fe6_08079928(proc, GetLastStatScreenUnitId(), FALSE);
-	else if (proc->sub2_action == 9)
-		func_fe6_08079928(proc, gPrepCursorUnitPid, TRUE);
+	if (proc->sub_action == 6)
+		PrepUnit_SelectByPidOrId(proc, GetLastStatScreenUnitId(), FALSE);
+	else if (proc->sub_action == 9)
+		PrepUnit_SelectByPidOrId(proc, gPrepCursorUnitPid, TRUE);
 
 	TmFill(gBg0Tm, 0);
 	TmFill(gBg1Tm, 0);
@@ -721,7 +721,7 @@ void PrepMenu_InitScreenExt(struct PrepMenuProc *proc)
 
 	SetBgOffset(0, 0, 0);
 	SetBgOffset(1, 0, 0);
-	SetBgOffset(2, 0, proc->yDiff_cur - 0x28);
+	SetBgOffset(2, 0, proc->scroll_y - 0x28);
 
 	Decompress(Img_VeriticalSpinningArrow, (void *) VRAM + CHR_SIZE * BGCHR_PREPMENU_240);
 	ApplyBgPalette(Pal_SpinningArrow, BGPAL_PREPMENU_F);
@@ -730,17 +730,17 @@ void PrepMenu_InitScreenExt(struct PrepMenuProc *proc)
 
 	InitPrepScreenMainMenu(proc);
 
-	if (proc->not_in_upper_menu == 1)
-		func_fe6_08079804(proc);
+	if (proc->unit_list_shown == 1)
+		PrepUnit_DrawLeftInfoPanel(proc);
 
-	if (proc->sel_unit == 0)
-		func_fe6_08079A94(proc);
-	else if (proc->sel_unit == 1)
-		func_fe6_08079D84(proc);
+	if (proc->screen == PREP_SCREEN_MENU)
+		PrepMenu_DrawMenuItems(proc);
+	else if (proc->screen == PREP_SCREEN_UNITLIST)
+		PrepUnit_DrawItemList(proc);
 
 	PrepScreen_DrawScreenInfo(proc);
 	EnableBgSync(BG0_SYNC_BIT | BG1_SYNC_BIT | BG2_SYNC_BIT | BG3_SYNC_BIT);
-	func_fe6_08082D08(proc->unk_60, 0x6000, OBPAL_PREPMENU_D);
+	PrepDescText_Init(proc->desc_text_proc, 0x6000, OBPAL_PREPMENU_D);
 }
 
 void PrepMenu_InitScreen(struct PrepMenuProc *proc)
@@ -775,7 +775,7 @@ void PrepScreen_DrawScreenInfo(struct PrepMenuProc *proc)
 {
 	int i, j;
 
-	if (proc->not_in_upper_menu == 0) {
+	if (proc->unit_list_shown == 0) {
 		u16 const * tiles = Tsa_Prep_08326EE6;
 
 		SetBgChrOffset(2, 0x8000);
@@ -807,12 +807,12 @@ void PrepScreen_DrawScreenInfo(struct PrepMenuProc *proc)
 		SetBgChrOffset(2, 0x0000);
 		TmFill(gBg2Tm, 0);
 
-		for (i = proc->yDiff_cur / 16; i < proc->yDiff_cur / 16 + 7; i++)
+		for (i = proc->scroll_y / 16; i < proc->scroll_y / 16 + 7; i++)
 			PrepUnit_DrawUnitListNames(proc, i);
 
 		PutUiWindowFrame(13, 4, 17, 16, UI_WINDOW_REGULAR);
 
-		SetBgOffset(2, -0x80, (proc->yDiff_cur - 0x28) & 0xFF);
+		SetBgOffset(2, -0x80, (proc->scroll_y - 0x28) & 0xFF);
 
 		if (proc->disp_idx[0] == 0)
 			PrepUnit_DrawPickLeftBar(proc);
@@ -829,33 +829,33 @@ void PrepMenu_InitExt(struct PrepMenuProc *proc)
 
 	proc->unit1 = 0;
 	proc->unit2 = 0;
-	proc->yDiff_cur = 0;
-	proc->list_num_cur = 0;
-	proc->unk_31 = 0xFF;
-	proc->sel_unit = 0;
-	proc->not_in_upper_menu = 0;
-	proc->unk_2B = 0;
-	proc->hand_y_pos = 0;
+	proc->scroll_y = 0;
+	proc->unit_index = 0;
+	proc->menu_unit_index = 0xFF;
+	proc->screen = PREP_SCREEN_MENU;
+	proc->unit_list_shown = 0;
+	proc->title_changed = 0;
+	proc->cursor_row = 0;
 
 	proc->link_arena_flag = 0;
 	StartBgm(SONG_22, NULL);
 
 	proc->unk_38 = 0;
-	proc->unk_39 = 0;
-	proc->unk_3A = 0;
-	proc->sub2_action = 0;
-	proc->do_help = 0;
-	proc->a_button_actions = 0;
+	proc->viewall_page = 0;
+	proc->supply_page = 0;
+	proc->sub_action = 0;
+	proc->help_open = 0;
+	proc->a_button_state = 0;
 	proc->end_prep = 0;
 
 	/* disp_idx has two entries; the original bound of 3 also cleared
-	 * submenu_level, which is zeroed right below anyway. */
+	 * menu_level, which is zeroed right below anyway. */
 	for (i = 0; i < 2; i++)
 		proc->disp_idx[i] = 0;
 
-	proc->submenu_level = 0;
+	proc->menu_level = 0;
 
-	proc->unk_60 = func_fe6_08082CF4(proc);
+	proc->desc_text_proc = StartPrepDescText(proc);
 
 	PrepMenu_InitScreen(proc);
 
@@ -867,68 +867,68 @@ void PrepMenu_InitExt(struct PrepMenuProc *proc)
 
 fi8 PrepUnitSel_Loop(struct PrepMenuProc *proc)
 {
-	int old_list_num_cur = proc->list_num_cur;
+	int old_unit_index = proc->unit_index;
 
 	if ((gKeySt->held & KEY_BUTTON_L) != 0)
-		proc->unk_3F = 2;
+		proc->scroll_speed = 2;
 	else
-		proc->unk_3F = 1;
+		proc->scroll_speed = 1;
 
 	if ((gKeySt->pressed & KEY_BUTTON_START) != 0) {
-		if ((proc->a_button_actions & 1) != 0 && proc->cur_counter != 0) {
-			Proc_Goto(proc, L_PREPMENU_5);
+		if ((proc->a_button_state & PREP_ABUTTON_UNIT_SELECTED) != 0 && proc->cur_counter != 0) {
+			Proc_Goto(proc, L_PREPMENU_EXIT_BLINK);
 			proc->disp_proc->start_blink_clock = 1;
 			PlaySe(SONG_6A);
 		} else {
 			PlaySe(SONG_6C);
 		}
 	} else {
-		if (((gKeySt->repeated & KEY_DPAD_DOWN) != 0) || ((gKeySt->pressed2 & KEY_DPAD_DOWN) != 0 && proc->unk_3F == 2)) {
-			if ((proc->a_button_actions & 2) != 0 && (proc->a_button_actions & 1) != 0) {
-				proc->a_button_actions &= 1;
+		if (((gKeySt->repeated & KEY_DPAD_DOWN) != 0) || ((gKeySt->pressed2 & KEY_DPAD_DOWN) != 0 && proc->scroll_speed == 2)) {
+			if ((proc->a_button_state & PREP_ABUTTON_START_BATTLE) != 0 && (proc->a_button_state & PREP_ABUTTON_UNIT_SELECTED) != 0) {
+				proc->a_button_state &= PREP_ABUTTON_UNIT_SELECTED;
 				PlaySe(SONG_66);
-			} else if (proc->list_num_cur + 2 < proc->unk_2D) {
-				proc->list_num_cur = proc->list_num_cur + 2;
-				proc->hand_y_pos++;
-				proc->a_button_actions &= 1;
+			} else if (proc->unit_index + 2 < proc->unit_count) {
+				proc->unit_index = proc->unit_index + 2;
+				proc->cursor_row++;
+				proc->a_button_state &= PREP_ABUTTON_UNIT_SELECTED;
 			}
-		} else if (((gKeySt->repeated & KEY_DPAD_UP) != 0) || ((gKeySt->pressed2 & KEY_DPAD_UP) != 0 && proc->unk_3F == 2)) {
-			if ((proc->a_button_actions & 1) != 0 && proc->hand_y_pos == 0 && proc->yDiff_cur == 0) {
+		} else if (((gKeySt->repeated & KEY_DPAD_UP) != 0) || ((gKeySt->pressed2 & KEY_DPAD_UP) != 0 && proc->scroll_speed == 2)) {
+			if ((proc->a_button_state & PREP_ABUTTON_UNIT_SELECTED) != 0 && proc->cursor_row == 0 && proc->scroll_y == 0) {
 				if ((gKeySt->pressed & KEY_DPAD_UP) != 0 && proc->cur_counter != 0) {
-					proc->a_button_actions |= 2;
+					proc->a_button_state |= PREP_ABUTTON_START_BATTLE;
 					PlaySe(SONG_66);
 				}
-			} else if (proc->list_num_cur - 2 >= 0) {
-				proc->list_num_cur = proc->list_num_cur - 2;
-				proc->hand_y_pos--;
+			} else if (proc->unit_index - 2 >= 0) {
+				proc->unit_index = proc->unit_index - 2;
+				proc->cursor_row--;
 			}
 		} else if ((gKeySt->repeated & KEY_DPAD_LEFT) != 0) {
-			if ((proc->list_num_cur % 2) != 0 && (proc->a_button_actions & (1 | 2)) != (1 | 2))
-				proc->list_num_cur--;
+			if ((proc->unit_index % 2) != 0 && (proc->a_button_state & (PREP_ABUTTON_UNIT_SELECTED | PREP_ABUTTON_START_BATTLE)) != (PREP_ABUTTON_UNIT_SELECTED | PREP_ABUTTON_START_BATTLE))
+				proc->unit_index--;
 		} else if ((gKeySt->repeated & KEY_DPAD_RIGHT) != 0) {
-			if ((proc->a_button_actions & (1 | 2)) != (1 | 2) && (proc->list_num_cur % 2) == 0 && (proc->list_num_cur + 1) < proc->unk_2D)
-				proc->list_num_cur++;
+			if ((proc->a_button_state & (PREP_ABUTTON_UNIT_SELECTED | PREP_ABUTTON_START_BATTLE)) != (PREP_ABUTTON_UNIT_SELECTED | PREP_ABUTTON_START_BATTLE) && (proc->unit_index % 2) == 0 && (proc->unit_index + 1) < proc->unit_count)
+				proc->unit_index++;
 		}
 	}
 
-	if (proc->list_num_cur != old_list_num_cur) {
-		func_fe6_080798EC(proc);
+	if (proc->unit_index != old_unit_index) {
+		PrepUnit_UpdateLeftInfoPanel(proc);
 
-		if (proc->unk_5C != NULL)
-			Proc_End(proc->unk_5C);
+		if (proc->itemlist_draw_proc != NULL)
+			Proc_End(proc->itemlist_draw_proc);
 
-		proc->unk_5C = func_fe6_08079D70(proc);
+		proc->itemlist_draw_proc = StartPrepItemListDraw(proc);
 
 		PlaySe(SONG_66);
 	}
 
-	if (proc->hand_y_pos == 6 && ((proc->list_num_cur + 2) / 2) <= (proc->unk_2D - 1) / 2) {
-		proc->hand_y_pos = 5;
+	if (proc->cursor_row == 6 && ((proc->unit_index + 2) / 2) <= (proc->unit_count - 1) / 2) {
+		proc->cursor_row = 5;
 		return +1;
 	}
 
-	if (proc->hand_y_pos == 0 && proc->list_num_cur / 2 != 0) {
-		proc->hand_y_pos = 1;
+	if (proc->cursor_row == 0 && proc->unit_index / 2 != 0) {
+		proc->cursor_row = 1;
 		return -1;
 	}
 
@@ -937,24 +937,24 @@ fi8 PrepUnitSel_Loop(struct PrepMenuProc *proc)
 
 void PrepSubMenu_FinishMoving(struct PrepMenuProc *proc)
 {
-	int i, r4 = proc->yDiff_cur / 16;
+	int i, r4 = proc->scroll_y / 16;
 
-	proc->list_num_cur = proc->unk_31;
-	proc->unk_31 = 0xFF;
+	proc->unit_index = proc->menu_unit_index;
+	proc->menu_unit_index = 0xFF;
 
-	if (proc->yDiff_cur == proc->unk_40 || (proc->list_num_cur / 2 > r4 && proc->list_num_cur / 2 < r4 + 6))
+	if (proc->scroll_y == proc->saved_y_diff || (proc->unit_index / 2 > r4 && proc->unit_index / 2 < r4 + 6))
 	{
-		proc->hand_y_pos = proc->list_num_cur / 2 - r4;
+		proc->cursor_row = proc->unit_index / 2 - r4;
 		return;
 	}
 
-	proc->yDiff_cur = proc->unk_40;
-	proc->hand_y_pos = proc->unk_37;
+	proc->scroll_y = proc->saved_y_diff;
+	proc->cursor_row = proc->saved_hand_y;
 
 	TmFill(gBg2Tm, 0);
-	SetBgOffset(2, -0x80, (proc->yDiff_cur - 0x28) & 0xFF);
+	SetBgOffset(2, -0x80, (proc->scroll_y - 0x28) & 0xFF);
 
-	for (i = proc->yDiff_cur / 16; i < proc->yDiff_cur / 16 + 7; i++)
+	for (i = proc->scroll_y / 16; i < proc->scroll_y / 16 + 7; i++)
 	{
 		PrepUnit_DrawUnitListNames(proc, i);
 	}
@@ -964,13 +964,13 @@ void PrepSubMenu_FinishMoving(struct PrepMenuProc *proc)
 
 void PrepMenu_CancelAction(struct PrepMenuProc *proc)
 {
-	if (proc->submenu_level == 0) {
-		Proc_Goto(proc, L_PREPMENU_6);
-	} else if (proc->submenu_level == 1) {
+	if (proc->menu_level == 0) {
+		Proc_Goto(proc, L_PREPMENU_EXIT);
+	} else if (proc->menu_level == 1) {
 		PrepSubMenu_FinishMoving(proc);
-		proc->sel_unit = 1;
-		func_fe6_08079D84(proc);
-		proc->submenu_level = 0;
+		proc->screen = PREP_SCREEN_UNITLIST;
+		PrepUnit_DrawItemList(proc);
+		proc->menu_level = 0;
 	}
 
 	PlaySe(SONG_6B);
@@ -978,7 +978,7 @@ void PrepMenu_CancelAction(struct PrepMenuProc *proc)
 
 void PrepItem_BlockUpperfxDisp(struct PrepMenuProc *proc)
 {
-	Proc_Goto(proc->disp_proc, 2);
+	Proc_Goto(proc->disp_proc, L_PREPUPPERDISP_BLOCK);
 	EndGreenText();
 }
 
@@ -999,7 +999,7 @@ void PrepMenu_EndIfNoUnit(struct PrepMenuProc *proc)
 		proc->procbg = NULL;
 		proc->end_prep = 1;
 
-		Proc_Goto(proc, L_PREPMENU_B);
+		Proc_Goto(proc, L_PREPMENU_TEARDOWN);
 
 		proc->disp_proc = NULL;
 	}
@@ -1012,66 +1012,66 @@ void PrepMenu_Init(struct PrepMenuProc *proc)
 
 void PrepMenu_Loop(struct PrepMenuProc *proc)
 {
-	u8 pre_item = proc->disp_idx[proc->submenu_level];
-	u8 pre_idx = proc->submenu_level;
+	u8 pre_item = proc->disp_idx[proc->menu_level];
+	u8 pre_idx = proc->menu_level;
 
-	if (proc->sel_unit == 0)
+	if (proc->screen == PREP_SCREEN_MENU)
 		prep_probe_sync_menu(proc);
 	else
 		prep_probe_sync_unitlist(proc);
 
-	switch (proc->sel_unit) {
-	case 0:
-		if (proc->do_help && (gKeySt->pressed & (KEY_BUTTON_B | KEY_BUTTON_R))) {
+	switch (proc->screen) {
+	case PREP_SCREEN_MENU:
+		if (proc->help_open && (gKeySt->pressed & (KEY_BUTTON_B | KEY_BUTTON_R))) {
 			CloseHelpBox();
-			proc->do_help = FALSE;
+			proc->help_open = FALSE;
 			return;
 		}
 
 		/*
 		 * START in the prep menu starts the battle directly, with the same
 		 * path the unit list uses (PrepUnitSel_Loop): flash the panel, then go
-		 * through L_PREPMENU_5 so the panel blink gets its 60 frames before the
-		 * fade out.  The unit list also checks a_button_actions, which only
+		 * through L_PREPMENU_EXIT_BLINK so the panel blink gets its 60 frames before the
+		 * fade out.  The unit list also checks a_button_state, which only
 		 * means something inside its own submenu, so it is not repeated here.
 		 */
-		if (proc->do_help == FALSE && (gKeySt->pressed & KEY_BUTTON_START) != 0) {
+		if (proc->help_open == FALSE && (gKeySt->pressed & KEY_BUTTON_START) != 0) {
 			if (proc->cur_counter != 0) {
-				Proc_Goto(proc, L_PREPMENU_5);
+				Proc_Goto(proc, L_PREPMENU_EXIT_BLINK);
 				proc->disp_proc->start_blink_clock = 1;
 				PlaySe(SONG_6A);
 			} else {
 				PlaySe(SONG_6C);
 			}
 		} else if (gKeySt->pressed & KEY_BUTTON_A) {
-			if (proc->do_help == FALSE) {
+			if (proc->help_open == FALSE) {
 				if (PrepMenuOnSelected(proc) == FALSE) {
 					PlaySe(0x6C);
 				}
 			}
 		} else if (gKeySt->pressed & KEY_BUTTON_R) {
-			if (proc->do_help == FALSE)
+			if (proc->help_open == FALSE)
 				PrepMenuHelpbox(proc);
 		} else {
 			if (gKeySt->repeated & KEY_DPAD_UP) {
-				if (proc->disp_idx[proc->submenu_level] != 0)
-					proc->disp_idx[proc->submenu_level]--;
+				if (proc->disp_idx[proc->menu_level] != 0)
+					proc->disp_idx[proc->menu_level]--;
 				else if (gKeySt->pressed & KEY_DPAD_UP)
-					proc->disp_idx[proc->submenu_level] = GetPrepMenuItemAmount(proc->submenu_level) - 1;
+					proc->disp_idx[proc->menu_level] = GetPrepMenuItemAmount(proc->menu_level) - 1;
 			} else if (gKeySt->repeated & KEY_DPAD_DOWN) {
-				if (proc->disp_idx[proc->submenu_level] < GetPrepMenuItemAmount(proc->submenu_level) - 1)
-					proc->disp_idx[proc->submenu_level]++;
+				if (proc->disp_idx[proc->menu_level] < GetPrepMenuItemAmount(proc->menu_level) - 1)
+					proc->disp_idx[proc->menu_level]++;
 				else if (gKeySt->pressed & KEY_DPAD_DOWN)
-					proc->disp_idx[proc->submenu_level] = 0;
+					proc->disp_idx[proc->menu_level] = 0;
 			} else if (gKeySt->pressed & KEY_BUTTON_B)
 				PrepMenu_CancelAction(proc);
 		}
 
-		if (pre_idx == proc->submenu_level) {
-			if (pre_item != proc->disp_idx[proc->submenu_level]) {
-				if (proc->do_help != FALSE)
+		if (pre_idx == proc->menu_level) {
+			if (pre_item != proc->disp_idx[proc->menu_level]) {
+				if (proc->help_open != FALSE)
 					PrepMenuHelpbox(proc);
-				if (proc->submenu_level == 1)
+				if (proc->menu_level == 1)
 					PrepDisp_ChangeSubmenuDesc(proc->disp_proc, GetPrepScreenMenuDispItemIndex(proc->disp_idx[1], 1) - 5);
 	
 				PlaySe(0x66);
@@ -1079,7 +1079,7 @@ void PrepMenu_Loop(struct PrepMenuProc *proc)
 		}
 		break;
 
-	case 1:
+	case PREP_SCREEN_UNITLIST:
 		if (gKeySt->pressed & KEY_BUTTON_A) {
 			if (PrepMenuOnSelected(proc) == FALSE) {
 				PlaySe(0x6C);
@@ -1091,18 +1091,18 @@ void PrepMenu_Loop(struct PrepMenuProc *proc)
 				TmFillRect(gBg0Tm + TM_OFFSET(0x14, 0), 10, 3, 0);
 				EnableBgSync(BG0_SYNC_BIT);
 
-				proc->a_button_actions &= 2;
-				if (proc->unk_31 != 0xFF)
-					proc->unk_31 = 0xFF;
+				proc->a_button_state &= PREP_ABUTTON_START_BATTLE;
+				if (proc->menu_unit_index != 0xFF)
+					proc->menu_unit_index = 0xFF;
 				else
-					Proc_Goto(proc, 0xA);
+					Proc_Goto(proc, L_PREPMENU_FOLD_TO_MENU);
 			} else if (_pre_idx == 1) {
-				proc->sel_unit = 0;
+				proc->screen = PREP_SCREEN_MENU;
 				PrepDisp_ChangeSubmenuDesc(proc->disp_proc, GetPrepScreenMenuDispItemIndex(proc->disp_idx[1], 1) - 5);
-				func_fe6_08079A94(proc);
-				proc->unk_32 = proc->list_num_cur;
-				proc->list_num_cur = proc->unk_31;
-				func_fe6_080798EC(proc);
+				PrepMenu_DrawMenuItems(proc);
+				proc->saved_unit_index = proc->unit_index;
+				proc->unit_index = proc->menu_unit_index;
+				PrepUnit_UpdateLeftInfoPanel(proc);
 			}
 			PlaySe(0x6B);
 		} else {
@@ -1111,20 +1111,20 @@ void PrepMenu_Loop(struct PrepMenuProc *proc)
 
 			if (_ret != 0) {
 				if (__ret == -1)
-					Proc_Goto(proc, 7);
+					Proc_Goto(proc, L_PREPMENU_SCROLL_UP);
 
 				if (__ret == 1)
-					Proc_Goto(proc, 8);
+					Proc_Goto(proc, L_PREPMENU_SCROLL_DOWN);
 			} else {
-				if (gKeySt->pressed & KEY_BUTTON_R && (proc->a_button_actions & 3) != 3) {
-					proc->sub2_action = 6;
-					Proc_Goto(proc, 0x3);
-				} else if (gKeySt->pressed & KEY_BUTTON_SELECT && proc->submenu_level != 1) {
-					gPrepCursorUnitPid = UNIT_PID(gPrepUnitList[proc->list_num_cur]);
+				if (gKeySt->pressed & KEY_BUTTON_R && (proc->a_button_state & (PREP_ABUTTON_UNIT_SELECTED | PREP_ABUTTON_START_BATTLE)) != (PREP_ABUTTON_UNIT_SELECTED | PREP_ABUTTON_START_BATTLE)) {
+					proc->sub_action = 6;
+					Proc_Goto(proc, L_PREPMENU_SUBMENU_START);
+				} else if (gKeySt->pressed & KEY_BUTTON_SELECT && proc->menu_level != 1) {
+					gPrepCursorUnitPid = UNIT_PID(gPrepUnitList[proc->unit_index]);
 
 					PlaySe(0x6A);
-					proc->sub2_action = 9;
-					Proc_Goto(proc, 0xD);
+					proc->sub_action = 9;
+					Proc_Goto(proc, L_PREPMENU_OPEN_SUBSCREEN);
 				}
 			}
 		}
@@ -1148,7 +1148,7 @@ void AtMenu_ResetBmUiEffect(struct PrepMenuProc *proc)
 	Proc_End(proc->procbg);
 
 	if (proc->disp_proc)
-		Proc_Goto(proc->disp_proc, 0x5);
+		Proc_Goto(proc->disp_proc, L_PREPUPPERDISP_END);
 
 	InitPlayerDeployUnitPositions();
 	ResetUnitSprites();
@@ -1164,20 +1164,20 @@ void PrepUnit_HandleScrollUp(struct PrepMenuProc *proc)
 {
 	prep_probe_sync_unitlist(proc);
 
-	if ((proc->yDiff_cur % 0x10) == 0)
-		PrepUnit_DrawUnitListNames(proc, proc->yDiff_cur / 0x10 - 1);
+	if ((proc->scroll_y % 0x10) == 0)
+		PrepUnit_DrawUnitListNames(proc, proc->scroll_y / 0x10 - 1);
 
-	proc->yDiff_cur -= proc->unk_3F * 4;
+	proc->scroll_y -= proc->scroll_speed * 4;
 
-	if ((proc->yDiff_cur % 0x10) == 0) {
+	if ((proc->scroll_y % 0x10) == 0) {
 		i8 _ret = PrepUnitSel_Loop(proc);
 		if (_ret == 0)
-			Proc_Goto(proc, 0x1);
+			Proc_Goto(proc, L_PREPMENU_IDLE);
 
 		if (_ret == 1)
-			Proc_Goto(proc, 0x8);
+			Proc_Goto(proc, L_PREPMENU_SCROLL_DOWN);
 
-		TmFillRect(gBg2Tm + TM_OFFSET(0, (proc->yDiff_cur / 8 + 14) & 0x1F), 12, 1, 0);
+		TmFillRect(gBg2Tm + TM_OFFSET(0, (proc->scroll_y / 8 + 14) & 0x1F), 12, 1, 0);
 		EnableBgSync(BG2_SYNC_BIT);
 	}
 }
@@ -1186,56 +1186,56 @@ void PrepUnit_HandleScrollDown(struct PrepMenuProc *proc)
 {
 	prep_probe_sync_unitlist(proc);
 
-	if ((proc->yDiff_cur % 0x10) == 0)
-		PrepUnit_DrawUnitListNames(proc, proc->yDiff_cur / 0x10 + 7);
+	if ((proc->scroll_y % 0x10) == 0)
+		PrepUnit_DrawUnitListNames(proc, proc->scroll_y / 0x10 + 7);
 
-	proc->yDiff_cur += proc->unk_3F * 4;
+	proc->scroll_y += proc->scroll_speed * 4;
 
-	if ((proc->yDiff_cur % 0x10) == 0) {
+	if ((proc->scroll_y % 0x10) == 0) {
 		i8 _ret = PrepUnitSel_Loop(proc);
 
 		if (_ret == 0)
-			Proc_Goto(proc, 0x1);
+			Proc_Goto(proc, L_PREPMENU_IDLE);
 
 		if (_ret == -1)
-			Proc_Goto(proc, 0x7);
+			Proc_Goto(proc, L_PREPMENU_SCROLL_UP);
 
-		TmFillRect(gBg2Tm + TM_OFFSET(0, (proc->yDiff_cur / 8 - 2) & 0x1F), 12, 1, 0);
+		TmFillRect(gBg2Tm + TM_OFFSET(0, (proc->scroll_y / 8 - 2) & 0x1F), 12, 1, 0);
 		EnableBgSync(BG2_SYNC_BIT);
 	}
 }
 
 void AtMenu_StartSubmenu(struct PrepMenuProc *proc)
 {
-	switch (proc->sub2_action) {
-	case PREP_SUB2ACT_TRADE_ITEM:
+	switch (proc->sub_action) {
+	case PREP_SUB_ACTION_TRADE:
 		StartPrepSubItemScreen(proc, PL_PREP_SUBITEM_TRADE);
 		PrepItem_BlockUpperfxDisp(proc);
 		break;
 
-	case PREP_SUB2ACT_DISCARD_ITEM:
+	case PREP_SUB_ACTION_DISCARD:
 		StartPrepDiscardItemScreen(proc);
 		PrepItem_BlockUpperfxDisp(proc);
 		break;
 
-	case PREP_SUB2ACT_CONVOY:
+	case PREP_SUB_ACTION_CONVOY:
 		StartPrepSubItemScreen(proc, PL_PREP_SUBITEM_CONVOY);
 		PrepItem_BlockUpperfxDisp(proc);
 		break;
 
-	case PREP_SUB2ACT_CHECK_ALL_ITEM:
+	case PREP_SUB_ACTION_VIEW_ALL:
 		StartPrepSubItemScreen(proc, PL_PREP_SUBITEM_VIEWALL);
 		PrepItem_BlockUpperfxDisp(proc);
 		break;
 
-	case PREP_SUB2ACT_8:
+	case PREP_SUB_ACTION_8:
 		Proc_End(proc->procbg);
 		SpawnProcLocking(ProcScr_Augury, proc);
 		PrepItem_BlockUpperfxDisp(proc);
 		SetDispEnable(0, 0, 0, 0, 0);
 		break;
 
-	case PREP_SUB2ACT_SAVEMENU:
+	case PREP_SUB_ACTION_SAVE_MENU:
 		Proc_End(proc->procbg);
 		StartBgmVolumeChange(0x100, 0x80, 0x20, NULL);
 		InitPlayerDeployUnitPositions();
@@ -1244,26 +1244,26 @@ void AtMenu_StartSubmenu(struct PrepMenuProc *proc)
 		SetDispEnable(0, 0, 0, 0, 0);
 		break;
 
-	case PREP_SUB2ACT_9:
+	case PREP_SUB_ACTION_UNIT_LIST:
 		Proc_End(proc->procbg);
 		StartUnitListScreenForPrepMenu(proc);
 		PrepItem_BlockUpperfxDisp(proc);
 		SetDispEnable(0, 0, 0, 0, 0);
 		break;
 
-	case PREP_SUB2ACT_ARMORY:
+	case PREP_SUB_ACTION_ARMORY:
 		Proc_End(proc->procbg);
-		StartDefaultArmoryScreen(GetUnitFromPrepList(proc->list_num_cur), proc);
+		StartDefaultArmoryScreen(GetUnitFromPrepList(proc->unit_index), proc);
 		PrepItem_BlockUpperfxDisp(proc);
 		SetDispEnable(0, 0, 0, 0, 0);
 		break;
 
-	case PREP_SUB2ACT_STATSCREEN:
+	case PREP_SUB_ACTION_STATSCREEN:
 		Proc_End(proc->procbg);
 		PrepItem_BlockUpperfxDisp(proc);
 		SetDispEnable(0, 0, 0, 0, 0);
 		SetStatScreenExcludedUnitFlags(UNIT_FLAG_DEAD);
-		StartModernPrepStatScreen(GetUnitFromPrepList(proc->list_num_cur), proc);
+		StartModernPrepStatScreen(GetUnitFromPrepList(proc->unit_index), proc);
 		break;
 
 	default:
@@ -1275,72 +1275,72 @@ void AtMenu_StartSubmenu(struct PrepMenuProc *proc)
 
 void AtMenu_OnSubmenuEnd(struct PrepMenuProc *proc)
 {
-	switch (proc->sub2_action) {
-	case PREP_SUB2ACT_TRADE_ITEM:
-	case PREP_SUB2ACT_CONVOY:
-	case PREP_SUB2ACT_DISCARD_ITEM:
-	case PREP_SUB2ACT_CHECK_ALL_ITEM:
+	switch (proc->sub_action) {
+	case PREP_SUB_ACTION_TRADE:
+	case PREP_SUB_ACTION_CONVOY:
+	case PREP_SUB_ACTION_DISCARD:
+	case PREP_SUB_ACTION_VIEW_ALL:
 		PrepMenu_InitScreenExt(proc);
-		Proc_Goto(proc->disp_proc, 0x0);
+		Proc_Goto(proc->disp_proc, L_PREPUPPERDISP_INIT);
 		NewSallyCir2(proc, -1);
 		break;
 
-	case PREP_SUB2ACT_SAVEMENU:
+	case PREP_SUB_ACTION_SAVE_MENU:
 		StartBgmVolumeChange(0x80, 0x100, 0x20, NULL);
 
 		/* Fall through */
 
-	case PREP_SUB2ACT_ARMORY:
+	case PREP_SUB_ACTION_ARMORY:
 		StartBgm(0x22, NULL);
 		PrepMenu_InitScreen(proc);
-		Proc_Goto(proc->disp_proc, 0x0);
+		Proc_Goto(proc->disp_proc, L_PREPUPPERDISP_INIT);
 		break;
 
-	case PREP_SUB2ACT_STATSCREEN:
-	case PREP_SUB2ACT_8:
-	case PREP_SUB2ACT_9:
+	case PREP_SUB_ACTION_STATSCREEN:
+	case PREP_SUB_ACTION_8:
+	case PREP_SUB_ACTION_UNIT_LIST:
 		PrepMenu_InitScreen(proc);
-		Proc_Goto(proc->disp_proc, 0x0);
+		Proc_Goto(proc->disp_proc, L_PREPUPPERDISP_INIT);
 		break;
 
 	default:
 		break;
 	}
 
-	if (proc->sub2_action == PREP_SUB2ACT_STATSCREEN)
-		Proc_Goto(proc, 0xF);
-	else if (proc->sub2_action > PREP_SUB2ACT_STATSCREEN)
-		Proc_Goto(proc, 0xC);
+	if (proc->sub_action == PREP_SUB_ACTION_STATSCREEN)
+		Proc_Goto(proc, L_PREPMENU_FROM_STATSCREEN);
+	else if (proc->sub_action > PREP_SUB_ACTION_STATSCREEN)
+		Proc_Goto(proc, L_PREPMENU_FADE_BACK);
 	else
 		Proc_Break(proc);
 
-	proc->sub2_action = PREP_SUB2ACT_NONE;
+	proc->sub_action = PREP_SUB_ACTION_NONE;
 }
 
 void PrepScreen_ReloadLeftUnitInfoFromStatscreen(struct PrepMenuProc *proc)
 {
-	PrepScreen_ReloadLeftUnitInfo(GetUnitFromPrepList(proc->list_num_cur));
+	PrepScreen_ReloadLeftUnitInfo(GetUnitFromPrepList(proc->unit_index));
 	proc->scroll_timer = 0;
 }
 
 /* https://decomp.me/scratch/UR3Es */
 #if NONMATCHING
 
-void func_fe6_0807B4C0(struct PrepMenuProc *proc)
+void PrepUnitList_FoldIn(struct PrepMenuProc *proc)
 {
 	int i, j;
 	int scroll_timer;
 
 	if (proc->scroll_timer == 0)
 	{
-		proc->sel_unit = TRUE;
-		proc->not_in_upper_menu = TRUE;
-		proc->unk_2B = TRUE;
+		proc->screen = PREP_SCREEN_UNITLIST;
+		proc->unit_list_shown = TRUE;
+		proc->title_changed = TRUE;
 
 		PrepScreen_DrawScreenInfo(proc);
 		TmFillRect(gBg0Tm, 12, 19, 0);
 		TmFillRect(gBg1Tm, 12, 19, 0);
-		func_fe6_08079D84(proc);
+		PrepUnit_DrawItemList(proc);
 	}
 
 	scroll_timer = (proc->scroll_timer += 0x10 - (proc->scroll_timer / 0xC)) >> 3;
@@ -1363,7 +1363,7 @@ void func_fe6_0807B4C0(struct PrepMenuProc *proc)
 #else
 
 NAKEDFUNC
-void func_fe6_0807B4C0(struct PrepMenuProc *proc)
+void PrepUnitList_FoldIn(struct PrepMenuProc *proc)
 {
 asm("\
 	.syntax unified\n\
@@ -1400,7 +1400,7 @@ asm("\
 	movs r3, #0\n\
 	bl TmFillRect\n\
 	mov r0, r8\n\
-	bl func_fe6_08079D84\n\
+	bl PrepUnit_DrawItemList\n\
 .L0807B50C:\n\
 	ldrh r4, [r5]\n\
 	adds r4, #0x10\n\
@@ -1483,13 +1483,13 @@ asm("\
 /* https://decomp.me/scratch/JZCk9 */
 #if NONMATCHING
 
-void func_fe6_0807B5A0(struct PrepMenuProc *proc)
+void PrepUnitList_FoldOut(struct PrepMenuProc *proc)
 {
 	int i, j, r8;
 	u16 scroll_timer;
 	if (proc->scroll_timer == 0)
 	{
-		proc->unk_2B = 0;
+		proc->title_changed = 0;
 	}
 
 	scroll_timer = (proc->scroll_timer += 0x10 - (proc->scroll_timer / 0xC)) / 8;
@@ -1518,16 +1518,16 @@ void func_fe6_0807B5A0(struct PrepMenuProc *proc)
 	{
 		u8 pid;
 
-		proc->sel_unit = 0;
-		proc->not_in_upper_menu = 0;
-		func_fe6_08079A94(proc);
+		proc->screen = PREP_SCREEN_MENU;
+		proc->unit_list_shown = 0;
+		PrepMenu_DrawMenuItems(proc);
 		Proc_Break(proc);
 
-		pid = UNIT_PID(gPrepUnitList[proc->list_num_cur]);
+		pid = UNIT_PID(gPrepUnitList[proc->unit_index]);
 
 		ReorderPlayerUnitsBasedOnDeployment();
-		func_fe6_0807A1C8(proc, FALSE);
-		func_fe6_08079928(proc, pid, 1);
+		PrepUnitList_Init(proc, FALSE);
+		PrepUnit_SelectByPidOrId(proc, pid, 1);
 		PrepScreen_DrawScreenInfo(proc);
 	}
 }
@@ -1535,7 +1535,7 @@ void func_fe6_0807B5A0(struct PrepMenuProc *proc)
 #else
 
 NAKEDFUNC
-void func_fe6_0807B5A0(struct PrepMenuProc *proc)
+void PrepUnitList_FoldOut(struct PrepMenuProc *proc)
 {
 asm("\
 	.syntax unified\n\
@@ -1628,7 +1628,7 @@ asm("\
 	adds r1, #1\n\
 	strb r0, [r1]\n\
 	adds r0, r6, #0\n\
-	bl func_fe6_08079A94\n\
+	bl PrepMenu_DrawMenuItems\n\
 	adds r0, r6, #0\n\
 	bl Proc_Break\n\
 	ldr r1, .L0807B698 @ =gPrepUnitList\n\
@@ -1643,11 +1643,11 @@ asm("\
 	bl ReorderPlayerUnitsBasedOnDeployment\n\
 	adds r0, r6, #0\n\
 	movs r1, #0\n\
-	bl func_fe6_0807A1C8\n\
+	bl PrepUnitList_Init\n\
 	adds r0, r6, #0\n\
 	adds r1, r4, #0\n\
 	movs r2, #1\n\
-	bl func_fe6_08079928\n\
+	bl PrepUnit_SelectByPidOrId\n\
 	adds r0, r6, #0\n\
 	bl PrepScreen_DrawScreenInfo\n\
 .L0807B68A:\n\
@@ -1666,7 +1666,7 @@ asm("\
 
 #endif
 
-void func_fe6_0807B69C(struct PrepMenuProc *proc)
+void PrepMenu_EnableDisplay(struct PrepMenuProc *proc)
 {
 	SetDispEnable(1, 1, 1, 1, 1);
 }
@@ -1683,48 +1683,48 @@ struct ProcScr CONST_DATA ProcScr_AtMenu[] =
 	PROC_CALL(PrepMenu_Init),
 	PROC_CALL(StartPrepMenuFadeOut),
 	PROC_YIELD,
-PROC_LABEL(1),
+PROC_LABEL(L_PREPMENU_IDLE),
 	PROC_REPEAT(PrepMenu_Loop),
-	PROC_GOTO(L_PREPMENU_5),
-PROC_LABEL(7),
+	PROC_GOTO(L_PREPMENU_EXIT_BLINK),
+PROC_LABEL(L_PREPMENU_SCROLL_UP),
 	PROC_REPEAT(PrepUnit_HandleScrollUp),
-PROC_LABEL(8),
+PROC_LABEL(L_PREPMENU_SCROLL_DOWN),
 	PROC_REPEAT(PrepUnit_HandleScrollDown),
-PROC_LABEL(3),
+PROC_LABEL(L_PREPMENU_SUBMENU_START),
 	PROC_REPEAT(AtMenu_StartSubmenu),
-PROC_LABEL(4),
+PROC_LABEL(L_PREPMENU_SUBMENU_END),
 	PROC_REPEAT(AtMenu_OnSubmenuEnd),
-	PROC_GOTO(1),
-PROC_LABEL(15),
+	PROC_GOTO(L_PREPMENU_IDLE),
+PROC_LABEL(L_PREPMENU_FROM_STATSCREEN),
 	PROC_SLEEP(1),
-	PROC_CALL(func_fe6_0807B69C),
-	PROC_GOTO(1),
-PROC_LABEL(9),
+	PROC_CALL(PrepMenu_EnableDisplay),
+	PROC_GOTO(L_PREPMENU_IDLE),
+PROC_LABEL(L_PREPMENU_FOLD_TO_UNITLIST),
 	PROC_CALL(PrepScreen_ReloadLeftUnitInfoFromStatscreen),
-	PROC_REPEAT(func_fe6_0807B4C0),
-	PROC_GOTO(1),
-PROC_LABEL(10),
+	PROC_REPEAT(PrepUnitList_FoldIn),
+	PROC_GOTO(L_PREPMENU_IDLE),
+PROC_LABEL(L_PREPMENU_FOLD_TO_MENU),
 	PROC_CALL(PrepScreen_ReloadLeftUnitInfoFromStatscreen),
-	PROC_REPEAT(func_fe6_0807B5A0),
-	PROC_GOTO(1),
-PROC_LABEL(13),
+	PROC_REPEAT(PrepUnitList_FoldOut),
+	PROC_GOTO(L_PREPMENU_IDLE),
+PROC_LABEL(L_PREPMENU_OPEN_SUBSCREEN),
 	PROC_CALL(StartPrepMenuFadeIn),
 	PROC_YIELD,
-	PROC_GOTO(3),
-PROC_LABEL(12),
+	PROC_GOTO(L_PREPMENU_SUBMENU_START),
+PROC_LABEL(L_PREPMENU_FADE_BACK),
 	PROC_CALL(StartPrepMenuFadeOut),
 	PROC_YIELD,
-	PROC_GOTO(1),
-PROC_LABEL(14),
+	PROC_GOTO(L_PREPMENU_IDLE),
+PROC_LABEL(L_PREPMENU_START_BATTLE),
 	PROC_CALL(AtMenu_SetEndFlag),
-	PROC_GOTO(6),
-PROC_LABEL(L_PREPMENU_5),
+	PROC_GOTO(L_PREPMENU_EXIT),
+PROC_LABEL(L_PREPMENU_EXIT_BLINK),
 	PROC_CALL(AtMenu_SetEndFlag),
 	PROC_SLEEP(60),
-PROC_LABEL(L_PREPMENU_6),
+PROC_LABEL(L_PREPMENU_EXIT),
 	PROC_CALL(StartPrepMenuFadeIn),
 	PROC_SLEEP(1),
-PROC_LABEL(11),
+PROC_LABEL(L_PREPMENU_TEARDOWN),
 	PROC_CALL(AtMenu_ResetBmUiEffect),
 	PROC_YIELD,
 	PROC_CALL(EndAllMus),

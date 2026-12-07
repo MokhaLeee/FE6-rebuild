@@ -154,7 +154,7 @@ void PrepTradeFx_Init(struct ProcPrepSubItemfx *proc)
 {
 	proc->timer = 0;
 
-	if (proc->proc_parent->unk2D <= 3)
+	if (proc->proc_parent->screen_kind <= 3)
 		proc->obj_offset = OBCHR_PREPMENU_390 * CHR_SIZE;
 	else
 		proc->obj_offset = OBCHR_PREPMENU_280 * CHR_SIZE;
@@ -166,8 +166,8 @@ void PrepTradeFx_Loop(struct ProcPrepSubItemfx *proc)
 	PutSpriteExt(0xB, 0xB0,	   0, Sprite_PrepItemNamePlate, proc->obj_offset / CHR_SIZE);
 
 	PutUiHand(
-		proc->proc_parent->hand_disp_x * 0x70 + 0x10,
-		proc->proc_parent->hand_disp_y * 0x10 + 0x48);
+		proc->proc_parent->cursor_column * 0x70 + 0x10,
+		proc->proc_parent->cursor_row * 0x10 + 0x48);
 
 	if (proc->proc_parent->unk30 != 0xFF)
 	{
@@ -196,7 +196,7 @@ void PrepViewAllFx_Init(struct ProcPrepSubItemfx *proc)
 {
 	proc->timer = 0;
 
-	if (proc->proc_parent->unk2D <= 3)
+	if (proc->proc_parent->screen_kind <= 3)
 		proc->obj_offset = OBCHR_PREPMENU_390 * CHR_SIZE;
 	else
 		proc->obj_offset = OBCHR_PREPMENU_280 * CHR_SIZE;
@@ -207,7 +207,7 @@ void PrepViewAllFx_Loop(struct ProcPrepSubItemfx *proc)
 	PutSpriteExt(0xB, OAM1_HFLIP, 0, Sprite_PrepItemNamePlateFlipped, proc->obj_offset / CHR_SIZE);
 	PutSpriteExt(0xB, 0xB0,	   0, Sprite_PrepItemNamePlate, proc->obj_offset / CHR_SIZE);
 
-	if (proc->proc_parent->menu_scrolling_pos == 100)
+	if (proc->proc_parent->scroll_state == PREP_ITEM_SCROLL_PICK_UNIT_ITEM)
 		PutFrozenUiHand(
 			0x80,
 			proc->proc_parent->sel_action * 0x10 + 0x28);
@@ -215,15 +215,15 @@ void PrepViewAllFx_Loop(struct ProcPrepSubItemfx *proc)
 	PrepAllItems_PutKindCursor(proc->proc_parent->convoy_page, proc->timer, proc->obj_offset);
 
 	PutUiHand(
-		proc->proc_parent->hand_disp_x * 0x70 + 0x10,
-		proc->proc_parent->hand_disp_y * 0x10 + 0x48 - (proc->proc_parent->hand_disp_x * 0x20));
+		proc->proc_parent->cursor_column * 0x70 + 0x10,
+		proc->proc_parent->cursor_row * 0x10 + 0x48 - (proc->proc_parent->cursor_column * 0x20));
 
 	SetPrepMenuScrollBarBaseInfo(
 		proc->proc_parent->proc_menuscroll,
 		0xE0,
 		0x30,
 		0xC,
-		proc->proc_parent->menu_scroll_bar_disp_idx,
+		proc->proc_parent->scroll_y,
 		gPrepMenuScrollPos,
 		7);
 
@@ -250,7 +250,7 @@ void PrepSupplyFx_Init(struct ProcPrepSubItemfx *proc)
 
 	proc->desc_proc = StartPrepItemDesc(proc);
 
-	if (proc->proc_parent->unk2D <= 3)
+	if (proc->proc_parent->screen_kind <= 3)
 		proc->obj_offset = OBCHR_PREPMENU_390 * CHR_SIZE;
 	else
 		proc->obj_offset = OBCHR_PREPMENU_280 * CHR_SIZE;
@@ -260,7 +260,7 @@ void PrepSupplyFx_Loop(struct ProcPrepSubItemfx *proc)
 {
 	PutSpriteExt(0xB, 0x88,	   0, Sprite_PrepItemNamePlateWide, proc->obj_offset / CHR_SIZE);
 
-	if (proc->proc_parent->in_sel_action_menu == 0) {
+	if (proc->proc_parent->action_menu_open == 0) {
 		PutSpriteExt(0xB, OAM1_HFLIP, 0, Sprite_PrepItemNamePlateFlipped, proc->obj_offset / CHR_SIZE);
 
 		PutUiHand(
@@ -270,18 +270,18 @@ void PrepSupplyFx_Loop(struct ProcPrepSubItemfx *proc)
 		if (proc->proc_parent->sel_action != 2)
 			PutSpriteExt(0xB, OAM1_HFLIP, 0, Sprite_PrepItemNamePlateFlipped, proc->obj_offset / CHR_SIZE);
 
-		if (proc->proc_parent->menu_scrolling_pos == 20) {
+		if (proc->proc_parent->scroll_state == PREP_ITEM_SCROLL_CONFIRM) {
 			PutFrozenUiHand(
-				proc->proc_parent->hand_disp_x * 0x70 + 0x10,
-				proc->proc_parent->hand_disp_y * 0x10 + 0x48 - (proc->proc_parent->hand_disp_x * 0x20));
+				proc->proc_parent->cursor_column * 0x70 + 0x10,
+				proc->proc_parent->cursor_row * 0x10 + 0x48 - (proc->proc_parent->cursor_column * 0x20));
 
 			PutUiHand(
 				proc->proc_parent->unk30 * 0x20 + 0x24,
 				0x40);
 		} else {
 			PutUiHand(
-				proc->proc_parent->hand_disp_x * 0x70 + 0x10,
-				proc->proc_parent->hand_disp_y * 0x10 + 0x48 - (proc->proc_parent->hand_disp_x * 0x20));
+				proc->proc_parent->cursor_column * 0x70 + 0x10,
+				proc->proc_parent->cursor_row * 0x10 + 0x48 - (proc->proc_parent->cursor_column * 0x20));
 		}
 
 		PrepAllItems_PutKindCursor(proc->proc_parent->convoy_page, proc->timer, proc->obj_offset);
@@ -291,12 +291,12 @@ void PrepSupplyFx_Loop(struct ProcPrepSubItemfx *proc)
 			0xE0,
 			0x30,
 			0xC,
-			proc->proc_parent->menu_scroll_bar_disp_idx,
+			proc->proc_parent->scroll_y,
 			gPrepMenuScrollPos,
 			7);
 	}
 
-	if (proc->proc_parent->unk2D <= 3)
+	if (proc->proc_parent->screen_kind <= 3)
 		PrepItemFx_Dummy(2, 4, proc->timer);
 
 	proc->timer++;
@@ -337,7 +337,7 @@ void PrepSubItem_ClearUnusedIcons(struct PrepSubItemProc *proc)
 {
 	u16 i, j, k;
 	int icons[PREP_ICON_SLOT_COUNT];
-	u16 bar_disp = proc->menu_scroll_bar_disp_idx / 0x10;
+	u16 bar_disp = proc->scroll_y / 0x10;
 	struct Unit *unit = proc->units[0];
 	u16 item_amt = GetUnitItemCount(unit);
 
@@ -349,7 +349,7 @@ void PrepSubItem_ClearUnusedIcons(struct PrepSubItemProc *proc)
 
 	if (gPrepMenuScrollPos != 0) {
 		icons[j] = ICON_ITEM_KIND_BASE + GetItemKind(gPrepItemListData[
-			proc->menu_scroll_bar_disp_idx / 0x10 + proc->hand_disp_y].item);
+			proc->scroll_y / 0x10 + proc->cursor_row].item);
 
 		j++;
 	}
@@ -718,10 +718,10 @@ void PrepSupply_SwitchToItemKindPage(struct PrepSubItemProc *proc, u16 item)
 
 	if (proc->convoy_page != i) {
 		proc->convoy_page = i;
-		proc->menu_scroll_bar_disp_idx = proc->unk_32[proc->convoy_page] * 0x10;
+		proc->scroll_y = proc->page_scroll_pos[proc->convoy_page] * 0x10;
 		PrepAllItems_SortByKind(proc->convoy_page);
-		func_fe6_080823A0(proc->unk_3B + proc->convoy_page, &proc->menu_scroll_bar_disp_idx);
-		PrepAllItems_PutList(&gPrepTexts1[1][0], 1, proc->units[0], proc->menu_scroll_bar_disp_idx / 0x10, 1);
+		PrepItemList_ClampCursor(proc->page_cursor_y + proc->convoy_page, &proc->scroll_y);
+		PrepAllItems_PutList(&gPrepTexts1[1][0], 1, proc->units[0], proc->scroll_y / 0x10, 1);
 		PrepSubItem_ClearUnusedIcons(proc);
 	}
 }

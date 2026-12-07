@@ -299,7 +299,7 @@ void PrepHelp_FollowCursor(struct PrepUi *ui);/* 原三处重复的 follow 逻�
 | 阶段 | 内容 | 风险 | 预估改动 | 是否改行为 | 验证闸门（§5.4） |
 |---|---|---|---|---|---|
 | V0 | 验证基建：prep 探针 + `prep-regress.sh` + 基线快照（**已完成**，见 §5.8） | 极低 | ~250 | 否（只写内存） | 加探针前后帧哈希序列一致 ✅ |
-| P0 | 命名与枚举：label、unk 字段、`menu_scrolling_pos`、`func_fe6_*` | 极低 | +200/-100 | 否 | L1 字节全等 + L3 + L5 |
+| P0 | 命名与枚举：label、unk 字段、`menu_scrolling_pos`、`func_fe6_*`（**已完成**） | 极低 | +200/-100 | 否 | L1 字节全等 ✅ + L3 + L5 |
 | P1 | 函数级拆分：大 loop 拆成 HandleInput/Render 子函数，仍留在原 proc | 低 | 移动为主 | 否 | L2 + L3 + L5 |
 | P2 | 脚本重构：`ProcScr_AtMenu` label 全枚举化，菜单回调返回动作而不是 goto | 低 | ~150 | 否 | L2 + L3 + L5 |
 | P3 | 物品屏幕：动画拆子 proc，删死代码，提取光标/帮助框组件 | 中 | ~600 | 否 | L2（`SHIFT ≤2`）+ S10–S12 + L5 |
@@ -308,51 +308,109 @@ void PrepHelp_FollowCursor(struct PrepUi *ui);/* 原三处重复的 follow 逻�
 | P6 | 渲染层整理：`PrepUnit_DrawSMSAndObjs` / `PrepMenu_DrawGmapSprites` 按「地图/单位/标题/手」拆；`_bug_34` hack 改成正常字段比较 | 中 | ~300 | 否 | L4（像素 diff = 0）+ L2 + L5 |
 | P7 | 回归 case：交易/输送/全物品/舍弃/大列表滚动 | 低 | ~250 | 否 | 新 case 在 HEAD 上先跑绿 |
 
-### P0 命名与枚举（1–2 个 commit）
+### P0 命名与枚举（已完成，未提交）
 
-1. `include/prepscreen.h` 增加：
+参考上游 `~/fe6`：它对这些字段/函数**还没有**命名（`include/prepscreen.h` 仍是
+`unk_*`、`func_fe6_*`），所以 P0 采用上游同类结构体的命名风格
+（`UnitListScreenProc`：`state` / `help_open` / `cursor_row` / `scroll_speed` /
+`deploy_count` / `mode` / `page`），全部用 `Prep*` / `PREP_*` 前缀，避免将来上游
+命名 PR 落到同名符号上。
+
+实际落地：
+
+1. **proc 脚本 label 全部枚举化**（`include/prepscreen.h`）：
 
 ```c
-enum prep_menu_label {
-	PL_PREPMENU_IDLE = 1,
-	PL_PREPMENU_SUBMENU_START = 3,
-	PL_PREPMENU_SUBMENU_END = 4,
-	PL_PREPMENU_EXIT_BLINK = 5,    /* START：闪 60 帧再退出 */
-	PL_PREPMENU_EXIT = 6,          /* B 取消 / マップを見る：淡入后拆屏 */
-	PL_PREPMENU_SCROLL_UP = 7,
-	PL_PREPMENU_SCROLL_DOWN = 8,
-	PL_PREPMENU_FOLD_IN = 9,       /* 菜单 -> 人物选择 */
-	PL_PREPMENU_FOLD_OUT = 10,     /* 人物选择 -> 菜单 */
-	PL_PREPMENU_TEARDOWN = 11,
-	PL_PREPMENU_FADE_BACK = 12,    /* 子界面返回：淡出后回 IDLE */
-	PL_PREPMENU_FADE_TO_SUBMENU = 13, /* 进子界面：淡入后去 SUBMENU_START */
-	PL_PREPMENU_START_BATTLE = 14, /* 菜单选「ゲームを始める」 */
-	PL_PREPMENU_FROM_STATSCREEN = 15,
+enum prepscreen_menulabel {
+	L_PREPMENU_IDLE = 1,
+	L_PREPMENU_SUBMENU_START = 3,
+	L_PREPMENU_SUBMENU_END = 4,
+	L_PREPMENU_EXIT_BLINK = 5,        /* START：闪 60 帧再退出 */
+	L_PREPMENU_EXIT = 6,              /* B 取消 / マップを見る */
+	L_PREPMENU_SCROLL_UP = 7,
+	L_PREPMENU_SCROLL_DOWN = 8,
+	L_PREPMENU_FOLD_TO_UNITLIST = 9,
+	L_PREPMENU_FOLD_TO_MENU = 10,
+	L_PREPMENU_TEARDOWN = 11,
+	L_PREPMENU_FADE_BACK = 12,
+	L_PREPMENU_OPEN_SUBSCREEN = 13,
+	L_PREPMENU_START_BATTLE = 14,
+	L_PREPMENU_FROM_STATSCREEN = 15,
 };
 ```
 
-2. `menu_scrolling_pos` → 先原样改名 `scroll_state`，再加枚举
-   `enum prep_scroll_state { PREP_SCROLL_IDLE = 0, PREP_SCROLL_UP, PREP_SCROLL_DOWN,
-   PREP_SCROLL_FLIP_OUT, ... }`（值保持 0/1/2/5/6/7/10/11/12，先不动逻辑）。
-3. `unk2D` → `screen_kind`、`unk2A` → `entry_screen`、`unk29` → `help_state`、
-   `unk30` → `held_item`、`unk_32/unk_3B` → `page_row[]/page_cursor[]`、
-   `hand_disp_x/y` → `cursor_x/y`、`menu_scroll_bar_disp_idx` → `scroll_pos`、
-   `sel_action`/`unk_49` → `action/action_count`。
-4. `PrepMenuProc`：`sel_unit` → `screen`（先保留 0/1 取值），`not_in_upper_menu` →
-   `show_unit_list`（语义就是「左面板显示人物列表」），`unk_31/32/37/3F/40` 按实际语义
-   改名（`saved_cursor` / `saved_row` / `saved_hand_y` / `scroll_speed` / `saved_y_diff`）。
-5. `func_fe6_08079928` → `PrepUnit_SelectByPidOrId`、`func_fe6_08079A94` →
-   `PrepMenu_DrawMenuItemList`、`func_fe6_0807B4C0` → `PrepUnitList_FoldIn`、
-   `func_fe6_0807B5A0` → `PrepUnitList_FoldOut`、`func_fe6_080823A0` →
-   `PrepItemList_ClampCursor`、`func_fe6_0807C840` → `PrepUnit_SelectPartnerSlot`。
-   注意：`func_fe6_0807B4C0/5A0` 还有 `NAKEDFUNC` 版本，改名时两个定义一起改。
+   `ProcScr_PrepSubItemScreen` / `ProcScr_BmSupplyScreen` 的 label 也各自成枚举
+   （`PL_PREP_SUBITEM_*` / `PL_BMSUPPLY_*`）；`Proc_Goto(proc->disp_proc, N)` 改用
+   `L_PREPUPPERDISP_*`。`a_button_actions` 的两个位用 `PREP_ABUTTON_*`。
+
+2. **`PrepSubItemProc` 字段**（偏移不变）：
+
+   | 旧 | 新 |
+   |---|---|
+   | `unk29` | `help_open` |
+   | `unk2A` | `entry_screen` |
+   | `unk2D` | `screen_kind`（`enum prepscreen_item_screen`：ENTRY/TRADE/SUPPLY/VIEWALL/BM_SUPPLY/SUPPLY_DROP） |
+   | `in_sel_action_menu` | `action_menu_open` |
+   | `menu_scrolling_pos` | `scroll_state`（`enum prepscreen_item_scroll`，含 `CONFIRM=20`、`PICK_UNIT_ITEM=100`、`LEAVE=255`） |
+   | `hand_disp_x/y` | `cursor_column` / `cursor_row` |
+   | `menu_scroll_bar_disp_idx` | `scroll_y`（列表像素滚动，16/行） |
+   | `convoy_scrolling_pos` | `scroll_x`（BG2 横滚） |
+   | `unk_32[9]` / `unk_3B[9]` | `page_scroll_pos[9]` / `page_cursor_y[9]` |
+   | `unk_49` / `unk_4A` / `unk4B` | `action_count` / `scroll_speed` / `drop_mode` |
+   | `unk_47` / `unk_4E` | `saved_cursor_y` / `saved_scroll_pos` |
+   | `unk44`（原 0x44，无使用） | 保持 `unk_44`（未用） |
+
+3. **`PrepMenuProc` 字段**：
+
+   | 旧 | 新 |
+   |---|---|
+   | `sel_unit` | `screen`（`enum prepscreen_screen`：MENU/UNITLIST） |
+   | `not_in_upper_menu` | `unit_list_shown` |
+   | `submenu_level` | `menu_level` |
+   | `sub2_action` | `sub_action`（`enum prepscreen_sub_action`） |
+   | `a_button_actions` | `a_button_state` |
+   | `do_help` | `help_open` |
+   | `unk_2B` / `unk_2D` | `title_changed` / `unit_count` |
+   | `unk_31` / `unk_32` | `menu_unit_index` / `saved_unit_index` |
+   | `unk_37` / `unk_3F` / `unk_40` | `saved_hand_y` / `scroll_speed` / `saved_y_diff` |
+   | `unk_39` / `unk_3A` | `viewall_page` / `supply_page` |
+   | `list_num_cur` / `hand_y_pos` / `yDiff_cur` | `unit_index` / `cursor_row` / `scroll_y`（`SYDIFF` 一并改） |
+   | `unk_5C` / `unk_60` | `itemlist_draw_proc` / `desc_text_proc` |
+
+   `ProcPrepUpperDisp` 的 `prev_sel_unit` / `prev_submenu_level` /
+   `prev_not_in_upper_menu` / `prev_ydiff` → `prev_screen` / `prev_menu_level` /
+   `prev_unit_list_shown` / `prev_scroll_y`。
+
+4. **结构体 / 函数改名**（全部只影响符号名）：
+
+   - `UnkProc_08678DE0` → `ProcPrepSplitWindow`（`ProcScr_PrepSplitWindow`），
+     `unk_30` → `win_height`；
+   - `UnkProc_08678E18` → `ProcPrepItemListDraw`（`ProcScr_PrepItemListDraw`），
+     `unk_34/unk_35` → `row/count`；
+   - `Proc_Prep_08679774` → `ProcPrepDescText`（`ProcScr_PrepDescText`、
+     `Sprite_PrepDescText`、`Msg_PrepSubmenuDesc`）；
+   - 函数：`PrepSplitWindow_Init/Open/Close`、`StartPrepSplitWindow`、
+     `PrepUnit_DrawLeftInfoPanel`、`PrepUnit_UpdateLeftInfoPanel`、
+     `PrepUnit_SelectByPidOrId`、`PrepMenu_DrawMenuItems`、
+     `PrepItemListDraw_Init/Loop`、`StartPrepItemListDraw`、
+     `PrepUnit_DrawItemList`、`PrepUnitList_Init`、`PrepUnitList_FoldIn/Out`、
+     `PrepMenu_EnableDisplay`、`PrepUnit_SelectTradePartner`、
+     `PrepItem_DrawKindBar`、`PrepTrade_UpdateCounts`、`PrepSupply_DrawItemHand`、
+     `PrepDiscard_DrawConfirmDialog`、`PrepItemList_ClampCursor`、
+     `StartPrepDescText`、`PrepDescText_Init/SetString/Put`。
+
+5. **故意留到 P3/P4 的**（字段语义重载，改名只会误导）：
+   `PrepSubItemProc.unk30`（交易：来源侧 / 输送：确认框选择）、`unk_48`（只写）、
+   `unk_4C`（恒 0 的死分支）、`unk_44/unk_4D`（未用）、未调用的
+   `func_fe6_0807921C` / `0807C520` / `0807CAD4` / `0807CB40`。
+   已加 `/* unused */` / `TODO` 注释。
 
 验收（P0 的闸门）：`make all`；
-`cmp tools/emu/.build/prep-baseline/fe6re.gba fe6re.gba` **必须为 0**；
-`git diff` 只有标识符和注释。
+`cmp tools/emu/.build/prep-baseline/fe6re.gba fe6re.gba` **为 0**
+（实际结果：`a6daa8b9…` 与基线完全一致）；`git diff` 只有标识符和注释。
 
 > P0 的三条纪律，破坏任一条 `cmp` 就会失败：
-> 1. 枚举**必须写显式值**（`= 0/1/2/5/6/7/10/11/12`），不能依赖自增顺序；
+> 1. 枚举**必须写显式值**（`= 0/1/2/5/6/7/10/11/12/20/100/255`），不能依赖自增顺序；
 > 2. 只改名字，**不重排** `PrepMenuProc` / `PrepSubItemProc` 的字段（EWRAM 布局和
 >    `PROC_HEADER_EXT` 的强转都依赖偏移）；
 > 3. 不改任何常量、不改分支顺序、不动 `NAKEDFUNC`。
