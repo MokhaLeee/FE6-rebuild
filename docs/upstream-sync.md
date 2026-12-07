@@ -1,14 +1,15 @@
-# 上游同步状态（fe6 @ 8df37fd）
+# 上游同步状态（fe6 @ 234ae37）
 
 记录本仓库与 `MokhaLeee/fe6` 主线的同步情况，便于下次跟进时知道做到哪、还剩什么、哪些是故意不跟的。
 
-- 上游基线：`8df37fd`（2026-11-26，#176 合并）
+- 上游基线：`234ae37`（2026-12-02）
 - 本仓库在上游的最后一次整体快照：`6546afd`（#114，2026-10-30）
-- 当前跟进目标：`8df37fd`。`7927a77` 那一轮的 17 个 PR 已清（批 1–4、批 6、#140，计划见
-  `upstream-sync-plan-7927a77.md`）；#152–#160 这一轮已跟进，只整批跳过 #152（xmap）
-  与 #156（opinfo_classdemo），原因见「有意未同步」；#161–#174 这一轮已处理完
-  （#161 / #163 / #164 / #165 / #166 / #168 / #170 / #172 / #173 全量跟进，#174 只取
-  `IsTutorialAvailable`，其余见「有意未同步」）
+- 当前跟进目标：`234ae37`。
+  - `7927a77` 那一轮的 17 个 PR 已清（批 1–4、批 6、#140）；
+  - #152–#160 这一轮已跟进，只整批跳过 #152（xmap）与 #156（opinfo_classdemo）；
+  - #161–#174 这一轮已处理完（#161 / #163 / #164 / #165 / #166 / #168 / #170 / #172 / #173
+    全量跟进，#174 只取 `IsTutorialAvailable`）；
+  - `8df37fd` → `234ae37` 的 7 个提交已逐个核对，见「基线之后的 7 个提交」。
 
 ## 已同步
 
@@ -64,6 +65,24 @@
 | #166 | 结局独白滚动 BG 几何常量（`MONOLOGUE_BG_WIDTH`/`_HEIGHT`/`_SCROLL_WRAP`）、`BGPAL_PREP_BGSCROLL`、`BG_SCREEN_ADDR(15)`、`func_fe6_08082560` → `StartPrepBgScrolling`。行偏移修复留在 `#if BUGFIX`（本仓库未定义 → 行为不变）；`xmap.c` 本仓库没有 | `7413691` |
 | #172 | ending_monologue 命名（4 张控制表 → `Ctrl_EndingMonologueText_{TrueEnding,NormalEnding,NormalClosing,FalseEnding}` + `ENDING_MONOLOGUE_LINE_*`、4 张图 → `_FinalChapter`/`_NormalClosing`/`_FalseEnding`/`_FalseEnding2`、`lines`/`end_timer` 字段、`gEndingMonologueState` → `gEndingMonologueId` + `ENDING_MONOLOGUE_*`、`MoveText(row, line)` 的 tile 表达式） | `7413691` |
 
+## 基线之后的 7 个提交（`8df37fd` → `234ae37`）
+
+这 7 个提交是 11-27 ~ 12-02 上游直接推的，没走 PR；逐个核对结果：
+
+| 上游 | 内容 | 本仓库状态 |
+|---|---|---|
+| `798683b` | `gEkrBarfxBuf` 并到 `gSpellAnimBgfx` 尾部 | 等价：`e87c7a3` 修越界时已把缓冲落到 `gSpellAnimBgfx + 0x1D00`（`banim_ekrbattle.c` 的 `gEkrBarfxBuf` 宏） |
+| `82d0ce0` | manim hpbar 图 dump（`Img_ManimBar2` / `Img_ManimHpBar`） | **未跟进**：`gamedata/map-animation/manim_img2.s` 仍从 `fe6-base.gba` 切 blob |
+| `8f62ee0` | icon dump（163 个 PNG + `dump_icons.py`） | 等价：`273205fa`；但本地把 `dump_icons.py` 删了（PNG 成了唯一源），这个脚本不跟 |
+| `fc71226` | icon 枚举命名（`iinfo.h` / `include/constants/icons.h`） | 等价：`02f1d3fb`。核对：上游 128 个 `ICON_ITEM_*` 全在本地，本地另加 `ICON_ITEM_MPCOST` |
+| `951777f` | `Img_EkrGaugeHpBar` 图 dump、`Pal_08113224` / `gPalEfxHpBarPurple` 改名 | 等价：`4afe50e6` / `bf733fec`，本地按 `Pal_EkrGaugeHpBar1/2/3` 三档命名（`contents/banim-data/ekrgauge/`） |
+| `26a371d` | ekrgauge 数据 dump（`Img_EkrGaugeUnusedNum` 等） | 等价：`bf733fec` / `d3ed07cb` |
+| `234ae37` | `EkrGauge` 填充图索引从 `BGPAL_OFFSET(val)` 改成 `val * 0x10` | 不适用：本地 `EkrGauge_BuildFillTiles()` 已整体重写（12-02 "one row of four tiers"），不再用那个表达式 |
+
+唯一还欠的是 `82d0ce0`：只动素材不动符号，补的时候把 `manim_img2.s` 里 `Img_ManimHpBar`
+那段换成 `gamedata/map-animation/assets/` 下的 PNG 派生产物（照同文件 `Img_ManimRubble`
+的写法），再在 `assets/` 里补两张 `.png`。
+
 ## 有意未同步
 
 - **#174（savemenu_2 命名）主体**：`src/Common/menu/savemenu_2.c` 在本仓库已自行重构
@@ -86,6 +105,9 @@
 - **#115 主体**：`asm/arm.s` → `src/armfunc.s`、`crt0`/`gbasyscall` 迁移属于上游的 asm 布局调整，本仓库的 asm 组织（`src/Common/crt0`、`*.iwram.c`）不同。
 
 ## 剩余差异（去空白后对比 HEAD）
+
+统计口径是 `8df37fd`；`8df37fd` → `234ae37` 没有增删 `.c/.h`，只改了 `iinfo.h` / `banim.h` /
+`icons.h` 与四个 banim 源文件，所以下面的分类数量不变。
 
 上游 `src/`+`include/`+`data/` 下 440 个 `.c/.h` 文件：
 
