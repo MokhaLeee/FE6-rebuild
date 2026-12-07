@@ -2887,6 +2887,7 @@ extern u8 const Img_EkrGaugeChar_HIT[];
 extern u8 const Img_EkrGaugeChar_DMG[];
 extern u8 const Img_EkrGaugeChar_CRT[];
 extern u8 const Img_EkrGaugeChar_ARROW[];
+extern u8 const Img_EkrGaugeChar_MP[];
 extern u16 Img_EkrGaugeNum[];
 extern u16 Img_EkrGaugeUnusedNum[];
 extern u16 Pal_EkrGaugeChar[];

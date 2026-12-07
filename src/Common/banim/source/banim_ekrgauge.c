@@ -111,6 +111,7 @@ enum {
  *   0x3800  HIT label    2 tiles
  *   0x3840  DMG label    2 tiles
  *   0x3880  CRT label    2 tiles
+ *   0x38C0  MP label     2 tiles
  *   0x3C00  WTA arrow    8 tiles: 4 for the left side, 4 for the right
  *
  * The labels keep the old 0x3800 block; the arrow lives in the slot the
@@ -120,6 +121,7 @@ enum {
 	EKRGAUGE_CHAR_HIT_VRAM = 0x3800,
 	EKRGAUGE_CHAR_DMG_VRAM = 0x3840,
 	EKRGAUGE_CHAR_CRT_VRAM = 0x3880,
+	EKRGAUGE_CHAR_MP_VRAM = 0x38C0,
 	EKRGAUGE_CHAR_ARROW_VRAM = 0x3C00,
 };
 
@@ -340,6 +342,7 @@ void NewEkrGauge(void)
     LZ77UnCompVram(Img_EkrGaugeChar_HIT, OBJ_VRAM0 + EKRGAUGE_CHAR_HIT_VRAM);
     LZ77UnCompVram(Img_EkrGaugeChar_DMG, OBJ_VRAM0 + EKRGAUGE_CHAR_DMG_VRAM);
     LZ77UnCompVram(Img_EkrGaugeChar_CRT, OBJ_VRAM0 + EKRGAUGE_CHAR_CRT_VRAM);
+    LZ77UnCompVram(Img_EkrGaugeChar_MP, OBJ_VRAM0 + EKRGAUGE_CHAR_MP_VRAM);
     LZ77UnCompVram(Img_EkrGaugeChar_ARROW, OBJ_VRAM0 + EKRGAUGE_CHAR_ARROW_VRAM);
 
     /* Both sides read this one bank: the per-faction tints are gone. */
@@ -504,6 +507,7 @@ enum {
 #define EKRGAUGE_LABEL_OAM2_HIT (OAM2_CHR(EKRGAUGE_CHAR_HIT_VRAM / 0x20) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM))
 #define EKRGAUGE_LABEL_OAM2_DMG (OAM2_CHR(EKRGAUGE_CHAR_DMG_VRAM / 0x20) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM))
 #define EKRGAUGE_LABEL_OAM2_CRT (OAM2_CHR(EKRGAUGE_CHAR_CRT_VRAM / 0x20) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM))
+#define EKRGAUGE_LABEL_OAM2_MP (OAM2_CHR(EKRGAUGE_CHAR_MP_VRAM / 0x20) | OAM2_PAL(OBPAL_EFX_GAUGE_NUM))
 
 /* The WTA arrow shares OBPAL_EFX_GAUGE_NUM with the gauge readout: it draws
  * from the arrow sheet (4 tiles per side) and paints with indices 12 / 14 /

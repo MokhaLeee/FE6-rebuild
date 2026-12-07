@@ -23,6 +23,11 @@ Img_EkrGaugeChar_CRT:
 Img_EkrGaugeChar_ARROW:
 	.incbin "contents/banim-data/ekrgauge/Img_EkrGaugeChar_ARROW.4bpp.lz"
 
+.align 2, 0
+.global Img_EkrGaugeChar_MP
+Img_EkrGaugeChar_MP:
+	.incbin "contents/banim-data/ekrgauge/Img_EkrGaugeChar_MP.4bpp.lz"
+
 .align 2,0
 .global Img_EkrGaugeNum
 Img_EkrGaugeNum: @ 08113024
