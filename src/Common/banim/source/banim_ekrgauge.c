@@ -519,10 +519,10 @@ static void EkrGauge_PutHitSprite(struct ProcEkrGauge *proc, struct Anim *sprite
 
 /*
  * Draw one HP bar.  The cell data is rebuilt by EkrGauge_BuildFillTiles() when
- * HP or max HP changes; here we only emit the sprite.  y + 0x8E is the row the
- * vanilla gauge used for the overflow panel, which is the upper row of the
- * HP / MP pair; the MP bar sits on y + 0x95, the row the vanilla main bar
- * dropped to when that overflow panel was shown.
+ * HP or max HP changes; here we only emit the sprite.  With the MP bar on the
+ * pair takes the two rows the vanilla overflow / main bars used (HP on
+ * y + 0x8E, MP on y + 0x95); with the MP bar off the HP bar goes back to the
+ * single row it showed alone, y + 0x91.
  */
 static void EkrGauge_PutHpBar(struct ProcEkrGauge *proc, struct Anim *sprite,
 			      int x, int y, bool hidden, u16 oam2_base)
@@ -530,7 +530,7 @@ static void EkrGauge_PutHpBar(struct ProcEkrGauge *proc, struct Anim *sprite,
 	sprite->oam2 = oam2_base | proc->oam2_layer;
 	sprite->oam01 = 0;
 	sprite->xPosition = x;
-	sprite->yPosition = y + 0x8E;
+	sprite->yPosition = y + (gpSysConfig->banim_mp_bar ? 0x8E : 0x91);
 	sprite->sprData = AnimSprite_EkrGauge_1;
 	sprite->flags2 = 0;
 
@@ -542,10 +542,16 @@ static void EkrGauge_PutHpBar(struct ProcEkrGauge *proc, struct Anim *sprite,
  * Draw one MP bar.  Same sprite shape and same palette bank as the HP bar
  * (OBPAL_EFX_HPBAR_FILL_L/R), on the lower row of the pair (y + 0x95); the
  * cell data is rebuilt by EkrGauge_BuildMpFillTiles() when MP changes.
+ *
+ * gpSysConfig->banim_mp_bar only gates this sprite: the pool, the cost / hit
+ * stages and the bar proc keep running, the row just stays empty.
  */
 static void EkrGauge_PutMpBar(struct ProcEkrGauge *proc, struct Anim *sprite,
 			      int x, int y, bool hidden, u16 oam2_base)
 {
+	if (!gpSysConfig->banim_mp_bar)
+		return;
+
 	sprite->oam2 = oam2_base | proc->oam2_layer;
 	sprite->oam01 = 0;
 	sprite->xPosition = x;
