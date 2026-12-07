@@ -531,21 +531,27 @@ void EkrGauge_SetWtaIconSprite(struct Anim *anim, int bonus, int frame)
  *   hide_left/right : hide the left / right half of the gauge
  */
 
-/* Placement of the gauge BG frame in the BG0 tilemap: the box top sits on
- * the first readout row. */
-#define EKRGAUGE_BG_TOP 0x1A0
+/*
+ * Placement of the gauge BG frame in the BG0 tilemap.  The eight row panel
+ * starts one row above the first readout row, so the four numeric rows
+ * (HIT / DMG / CRT / MP) sit inside it while the bottom border keeps the
+ * row it had when the panel was seven rows tall.
+ */
+#define EKRGAUGE_BG_TOP 0x180
 #define EKRGAUGE_BG_WIDTH 30
 #define EKRGAUGE_BG_HEIGHT 8
 
 /*
- * BG0 frame of the gauge side panel, dumped from fe6-base.gba so the layout
- * can be edited here instead of in a raw ROM slice.  EkrGauge_Loop() copies
+ * BG0 frame of the gauge side panel, dumped from fe6-base.gba and then
+ * extended by one body row on the readout columns (left: 0..5, right: 9..15)
+ * so the four numeric rows HIT / DMG / CRT / MP fit inside the panel.  The
+ * name strip columns keep the original seven rows.  EkrGauge_Loop() copies
  * them into gBg0Tm at gBg0Tm + EKRGAUGE_BG_TOP, remapping the palette to
  * BGPAL_EFX_NAME_L/R and adding 0x80 to the tile number (Img_EkrBoxFrame).
- * The left one is 15x7 tiles, the right one 16x7.
  */
-static const u16 tsa_ekrgauge_frame_l[105] = {
+static const u16 tsa_ekrgauge_frame_l[120] = {
 	0x140E, 0x140E, 0x140E, 0x140E, 0x140E, 0x1409, 0x001F, 0x001F, 0x001F, 0x001F, 0x001F, 0x001F, 0x001F, 0x001F, 0x001F,
+	0x140F, 0x140F, 0x140F, 0x140F, 0x140F, 0x140A, 0x001F, 0x001F, 0x001F, 0x001F, 0x001F, 0x001F, 0x001F, 0x001F, 0x001F,
 	0x140F, 0x140F, 0x140F, 0x140F, 0x140F, 0x140A, 0x001F, 0x001F, 0x001F, 0x001F, 0x001F, 0x001F, 0x001F, 0x001F, 0x001F,
 	0x140F, 0x140F, 0x140F, 0x140F, 0x140F, 0x140B, 0x1401, 0x102C, 0x102E, 0x1030, 0x1032, 0x1034, 0x1036, 0x1038, 0x1400,
 	0x140F, 0x140F, 0x140F, 0x140F, 0x141C, 0x140C, 0x1406, 0x102D, 0x102F, 0x1031, 0x1033, 0x1035, 0x1037, 0x1039, 0x1402,
@@ -554,8 +560,9 @@ static const u16 tsa_ekrgauge_frame_l[105] = {
 	0x1413, 0x1408, 0x1408, 0x1408, 0x1408, 0x1408, 0x1408, 0x1408, 0x1408, 0x1408, 0x1408, 0x1408, 0x1408, 0x1408, 0x1405,
 };
 
-static const u16 tsa_ekrgauge_frame_r[112] = {
+static const u16 tsa_ekrgauge_frame_r[128] = {
 	0x001F, 0x001F, 0x001F, 0x001F, 0x001F, 0x001F, 0x001F, 0x001F, 0x001F, 0x0009, 0x000E, 0x000E, 0x000E, 0x000E, 0x000E, 0x0409,
+	0x001F, 0x001F, 0x001F, 0x001F, 0x001F, 0x001F, 0x001F, 0x001F, 0x001F, 0x000A, 0x000F, 0x000F, 0x000F, 0x000F, 0x000F, 0x040A,
 	0x001F, 0x001F, 0x001F, 0x001F, 0x001F, 0x001F, 0x001F, 0x001F, 0x001F, 0x000A, 0x000F, 0x000F, 0x000F, 0x000F, 0x000F, 0x040A,
 	0x0000, 0x0001, 0x0046, 0x0048, 0x004A, 0x004C, 0x004E, 0x0050, 0x0052, 0x000B, 0x000F, 0x000F, 0x000F, 0x000F, 0x000F, 0x040A,
 	0x0002, 0x0006, 0x0047, 0x0049, 0x004B, 0x004D, 0x004F, 0x0051, 0x0053, 0x000C, 0x001C, 0x000F, 0x000F, 0x000F, 0x000F, 0x0C0A,
@@ -817,11 +824,11 @@ void EkrGauge_Loop(struct ProcEkrGauge *proc)
 		if (tm_top < 0)
 			tm_top = 0;
 
-		rows = bg_row + 7;
-		if (rows > 7)
-			rows = 7;
+		rows = bg_row + 8;
+		if (rows > 8)
+			rows = 8;
 
-		tsa_skip = 7 - rows;
+		tsa_skip = 8 - rows;
 
 		switch (gEkrDistanceType) {
 		case EKR_DISTANCE_CLOSE:
@@ -850,10 +857,9 @@ void EkrGauge_Loop(struct ProcEkrGauge *proc)
 		}
 
 		if (proc->hide_right == 0) {
-			const u16 *ptr = &tsa_ekrgauge_frame_r[tsa_skip * 16];
-
-			EfxTmCpyBG(ptr, &gBg0Tm[tm_top + right_col], 16, rows,
-				   -1, -1);
+			EfxTmCpyBG(
+				&tsa_ekrgauge_frame_r[tsa_skip * 16],
+				&gBg0Tm[tm_top + right_col], 16, rows, -1, -1);
 			FillBGSafelyRect(&gBg0Tm[tm_top + right_col], 16, rows,
 					 BGPAL_EFX_NAME_R, 128);
 		}
