@@ -43,7 +43,7 @@ enum {
 };
 
 /*
- * The sprite data of AnimSprite_EkrGauge_1 points at the first block, and
+ * The sprite data of AnimSprite_EkrGaugeHpBar points at the first block, and
  * BasPutOam() adds the chr bits of the OAM2 base of the sprite, so the right
  * hand bar only has to bias its chr field by one block.
  */
@@ -508,18 +508,18 @@ void EkrGauge_SetWtaIconSprite(struct Anim *anim, int bonus, int frame)
 {
 	if (bonus > 0) {
 		if (frame == 1)
-			anim->sprData = AnimSprite_EkrGauge_8;
+			anim->sprData = AnimSprite_EkrGaugeWtaUp2;
 		else if (frame < 1)
-			anim->sprData = AnimSprite_EkrGauge_7;
+			anim->sprData = AnimSprite_EkrGaugeWtaUp1;
 		else
-			anim->sprData = AnimSprite_EkrGauge_9;
+			anim->sprData = AnimSprite_EkrGaugeWtaUp3;
 	} else {
 		if (frame == 1)
-			anim->sprData = AnimSprite_EkrGauge_11;
+			anim->sprData = AnimSprite_EkrGaugeWtaDown2;
 		else if (frame < 1)
-			anim->sprData = AnimSprite_EkrGauge_10;
+			anim->sprData = AnimSprite_EkrGaugeWtaDown1;
 		else
-			anim->sprData = AnimSprite_EkrGauge_12;
+			anim->sprData = AnimSprite_EkrGaugeWtaDown3;
 	}
 }
 
@@ -619,14 +619,14 @@ static void EkrGauge_PutHitSprite(struct ProcEkrGauge *proc, struct Anim *sprite
 	sprite->flags2 = 0;
 
 	if (CheckEkrHitNow(pos) != 1) {
-		sprite->sprData = AnimSprite_EkrGauge_2;
+		sprite->sprData = AnimSprite_EkrGaugeHpNum;
 		sprite->oam01 = 0;
 	} else {
 		sprite->sprData = spr_data;
 		sprite->oam01 = 0x200;
 		sprite->xPosition -= 8;
 		sprite->yPosition -= 8;
-		BanimUpdateSpriteRotScale(AnimSprite_EkrGauge_2, spr_data,
+		BanimUpdateSpriteRotScale(AnimSprite_EkrGaugeHpNum, spr_data,
 					  0x100, 0x80, 1);
 	}
 
@@ -648,7 +648,7 @@ static void EkrGauge_PutHpBar(struct ProcEkrGauge *proc, struct Anim *sprite,
 	sprite->oam01 = 0;
 	sprite->xPosition = x;
 	sprite->yPosition = y + (gpSysConfig->banim_mp_bar ? 0x8E : 0x91);
-	sprite->sprData = AnimSprite_EkrGauge_1;
+	sprite->sprData = AnimSprite_EkrGaugeHpBar;
 	sprite->flags2 = 0;
 
 	if (!hidden)
@@ -673,7 +673,7 @@ static void EkrGauge_PutMpBar(struct ProcEkrGauge *proc, struct Anim *sprite,
 	sprite->oam01 = 0;
 	sprite->xPosition = x;
 	sprite->yPosition = y + 0x95;
-	sprite->sprData = AnimSprite_EkrGauge_13;
+	sprite->sprData = AnimSprite_EkrGaugeMpBar;
 	sprite->flags2 = 0;
 
 	if (!hidden)
@@ -704,7 +704,7 @@ static void EkrGauge_PutWtaIcon(struct ProcEkrGauge *proc, struct Anim *sprite,
 		BasPutOam(sprite);
 	}
 
-	sprite->sprData = AnimSprite_EkrGauge_6;
+	sprite->sprData = AnimSprite_EkrGaugeItemIcon;
 	sprite->oam2 = item_oam2 | proc->oam2_layer;
 	sprite->xPosition = item_x;
 	sprite->yPosition = y;
@@ -738,7 +738,7 @@ static void EkrGauge_PutFrame(struct ProcEkrGauge *proc, struct Anim *sprite,
 
 	/* The three rows start at y + 0x68: the sheet blocks are 8px higher. */
 	sprite->oam01 = 0;
-	sprite->sprData = AnimSprite_EkrGauge_3;
+	sprite->sprData = AnimSprite_EkrGaugeReadout;
 	sprite->oam2 = frame_oam2 | proc->oam2_layer;
 	sprite->xPosition = frame_x;
 	sprite->yPosition = y + 0x70;
@@ -747,7 +747,7 @@ static void EkrGauge_PutFrame(struct ProcEkrGauge *proc, struct Anim *sprite,
 
 	for (i = 0; i < 3; i++) {
 		sprite->oam01 = 0;
-		sprite->sprData = AnimSprite_EkrGauge_15;
+		sprite->sprData = AnimSprite_EkrGaugeLabel;
 		sprite->oam2 = label_oam2[i] | proc->oam2_layer;
 		sprite->xPosition = label_x;
 		sprite->yPosition = y + 0x68 + i * 8;
@@ -767,7 +767,7 @@ static void EkrGauge_PutFrame(struct ProcEkrGauge *proc, struct Anim *sprite,
 		return;
 
 	sprite->oam01 = 0;
-	sprite->sprData = AnimSprite_EkrGauge_15;
+	sprite->sprData = AnimSprite_EkrGaugeLabel;
 	sprite->oam2 = EKRGAUGE_LABEL_OAM2_MP | proc->oam2_layer;
 	sprite->xPosition = label_x;
 	sprite->yPosition = y + 0x80;
@@ -780,7 +780,7 @@ static void EkrGauge_PutFrame(struct ProcEkrGauge *proc, struct Anim *sprite,
 	 * as theirs (right aligned).
 	 */
 	sprite->oam01 = 0;
-	sprite->sprData = AnimSprite_EkrGauge_15;
+	sprite->sprData = AnimSprite_EkrGaugeLabel;
 	sprite->oam2 = (is_left ? EKRGAUGE_MPNUM_OAM2_L : EKRGAUGE_MPNUM_OAM2_R) | proc->oam2_layer;
 	sprite->xPosition = frame_x + 8;
 	sprite->yPosition = y + 0x80;
