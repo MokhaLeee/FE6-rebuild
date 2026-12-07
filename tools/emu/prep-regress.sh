@@ -65,6 +65,7 @@ scenario_setup() {
 	EXTRA=()
 	STATS=()
 	SHOTS=()
+	IGNORE=""
 
 	case "$1" in
 	S01)
@@ -165,6 +166,9 @@ scenario_setup() {
 		)
 		STATS=(13400 14100 15400 16000 16440 16700 16900 17600 17800 18600 20000)
 		SHOTS=(14100 16000 17000 18600)
+		# item list animations run in child procs: the frames inside the flip
+		# windows may differ by one frame, everything outside must match exactly
+		IGNORE="16395-16420,17195-17220"
 		;;
 	S11)
 		DESC="全物品：移动 / 翻页 / 返回"
@@ -179,6 +183,7 @@ scenario_setup() {
 		)
 		STATS=(13800 14600 15400 16400 17600)
 		SHOTS=(14600 17600)
+		IGNORE="14395-14420,15195-15220"
 		;;
 	S12)
 		DESC="舍弃：确认框 No 取消 → 重开 → Yes 丢弃"
@@ -366,11 +371,11 @@ cmd_check() {
 		fi
 
 		local ok=1 detail=""
-		if [ "$RUN_PROBES" = "1" ] && ! line=$(python3 "$CMP" probes "$GOLDEN/$id/probes.txt" "$TMP/$id/probes.txt"); then
+		if [ "$RUN_PROBES" = "1" ] && ! line=$(python3 "$CMP" probes "$GOLDEN/$id/probes.txt" "$TMP/$id/probes.txt" "$IGNORE"); then
 			ok=0
 			detail+=" probes: $(echo "$line" | head -1);"
 		fi
-		if ! line=$(python3 "$CMP" hashes "$GOLDEN/$id/hashes.txt" "$TMP/$id/hashes.txt" "$budget"); then
+		if ! line=$(python3 "$CMP" hashes "$GOLDEN/$id/hashes.txt" "$TMP/$id/hashes.txt" "$budget" "$IGNORE"); then
 			ok=0
 			detail+=" hash: $(echo "$line" | head -1);"
 		fi

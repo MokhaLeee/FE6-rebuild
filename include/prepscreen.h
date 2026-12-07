@@ -454,6 +454,9 @@ enum proclabel_prep_subitem_screen {
 	PL_PREP_SUBITEM_ACTION_MENU = 5,
 	PL_PREP_SUBITEM_EXIT = 6,
 	PL_PREP_SUBITEM_HANDLE_ACTION = 7,
+	PL_PREP_SUBITEM_ITEM_HAND = 8,
+	PL_PREP_SUBITEM_WAIT_ANIM = 9,
+	PL_PREP_SUBITEM_VIEWALL_WAIT = 10,
 };
 
 /* ProcScr_BmSupplyScreen labels (separate proc script, separate namespace) */
@@ -493,20 +496,12 @@ enum prepscreen_item_entry {
 };
 
 /*
- * PrepSubItemProc.scroll_state — one byte that the loops use as a small state
- * machine: idle, row scrolling, kind-page flip animations, and two modal
- * states (confirm dialog / leave-when-empty).  P3 splits the modal states out.
+ * PrepSubItemProc.scroll_state — the loop's modal state.  Row scrolling and the
+ * kind-page flip live in prep_scroll.c child procs now, so only these states
+ * are left in the loop; P3 turns CONFIRM into a modal proc too.
  */
 enum prepscreen_item_scroll {
     PREP_ITEM_SCROLL_IDLE = 0,
-    PREP_ITEM_SCROLL_UP = 1,
-    PREP_ITEM_SCROLL_DOWN = 2,
-    PREP_ITEM_SCROLL_NEXT_PAGE_OUT = 5,
-    PREP_ITEM_SCROLL_NEXT_PAGE_SWAP = 6,
-    PREP_ITEM_SCROLL_NEXT_PAGE_IN = 7,
-    PREP_ITEM_SCROLL_PREV_PAGE_OUT = 10,
-    PREP_ITEM_SCROLL_PREV_PAGE_SWAP = 11,
-    PREP_ITEM_SCROLL_PREV_PAGE_IN = 12,
     PREP_ITEM_SCROLL_CONFIRM = 20,        /* 0x14: yes/no discard dialog */
     PREP_ITEM_SCROLL_PICK_UNIT_ITEM = 100, /* viewall: cursor moved to unit items */
     PREP_ITEM_SCROLL_LEAVE = 255,          /* 0xFF: list empty, leave screen */
@@ -766,6 +761,11 @@ extern struct ProcScr ProcScr_PrepTradeFx[];
 extern struct ProcScr ProcScr_PrepViewAllFx[];
 extern struct ProcScr ProcScr_PrepSupplyFx[];
 extern struct ProcScr ProcScr_PrepSubItemScreen[];
+extern struct ProcScr const ProcScr_PrepListScroll[];
+extern struct ProcScr const ProcScr_PrepListFlip[];
+void PrepItem_StartListScroll(struct PrepSubItemProc *proc, int step, u8 wait_label);
+void PrepItem_StartListFlip(struct PrepSubItemProc *proc, int direction, u8 prev_row,
+	u8 prev_page, bool on_unit_items, bool show_pname, u8 wait_label);
 extern struct ProcScr ProcScr_BmSupplyScreen[];
 extern struct ProcScr ProcScr_PrepDiscardItemScreen[];
 extern struct ProcScr ProcScr_PrepDiscardHand[];

@@ -249,8 +249,7 @@ static bool PrepItem_ViewAll_HandleScrollState(struct PrepSubItemProc *proc)
 				if (invalid_pid != gPrepItemListData[proc->scroll_y / 0x10 + proc->cursor_row - 1].pid)
 					PrepAllItems_PutPName(&gPrepTexts3[1], gPrepItemListData[proc->scroll_y / 0x10 + proc->cursor_row - 1].pid, 0x18, 0);
 
-				proc->scroll_y -= proc->scroll_speed * 4;
-				proc->scroll_state = PREP_ITEM_SCROLL_UP;
+				PrepItem_StartListScroll(proc, -proc->scroll_speed * 4, PL_PREP_SUBITEM_VIEWALL_WAIT);
 				break;
 			}
 
@@ -273,8 +272,7 @@ static bool PrepItem_ViewAll_HandleScrollState(struct PrepSubItemProc *proc)
 				if (invalid_pid != gPrepItemListData[proc->scroll_y / 0x10 + proc->cursor_row + 1].pid)
 					PrepAllItems_PutPName(&gPrepTexts3[1], gPrepItemListData[proc->scroll_y / 0x10 + proc->cursor_row + 1].pid, 0x18, 0);
 
-				proc->scroll_y += proc->scroll_speed * 4;
-				proc->scroll_state = PREP_ITEM_SCROLL_DOWN;
+				PrepItem_StartListScroll(proc, proc->scroll_speed * 4, PL_PREP_SUBITEM_VIEWALL_WAIT);
 			} else {
 				if (proc->scroll_y / 0x10 + proc->cursor_row + 1 >= gPrepMenuScrollPos)
 					break;
@@ -301,8 +299,10 @@ static bool PrepItem_ViewAll_HandleScrollState(struct PrepSubItemProc *proc)
 
 			PrepItemCursor_Remove(proc);
 
-			proc->scroll_x = 0x38;
-			proc->scroll_state = PREP_ITEM_SCROLL_NEXT_PAGE_OUT;
+			PrepItem_StartListFlip(proc, 1,
+				proc->cursor_row + proc->scroll_y / 16,
+				proc->convoy_page, proc->cursor_column == 0, TRUE,
+				PL_PREP_SUBITEM_VIEWALL_WAIT);
 		} else if (gKeySt->repeated & KEY_DPAD_LEFT) {
 			PlaySe(SONG_67);
 
@@ -311,112 +311,13 @@ static bool PrepItem_ViewAll_HandleScrollState(struct PrepSubItemProc *proc)
 
 			PrepItemCursor_Remove(proc);
 
-			proc->scroll_x = 0xC8;
-			proc->scroll_state = PREP_ITEM_SCROLL_PREV_PAGE_OUT;
+			PrepItem_StartListFlip(proc, -1,
+				proc->cursor_row + proc->scroll_y / 16,
+				proc->convoy_page, proc->cursor_column == 0, TRUE,
+				PL_PREP_SUBITEM_VIEWALL_WAIT);
 		}
 		break;
 
-	case PREP_ITEM_SCROLL_UP:
-		proc->scroll_y -= proc->scroll_speed * 4;
-
-		if ((proc->scroll_y % 16) == 0) {
-			TmFillRect(gBg2Tm + TM_OFFSET(15, ((proc->scroll_y / 0x10 + 7) * 2) & 0x1F), 15, 1, 0);
-			EnableBgSync(BG2_SYNC_BIT);
-			proc->scroll_state = PREP_ITEM_SCROLL_IDLE;
-		}
-		break;
-
-	case PREP_ITEM_SCROLL_DOWN:
-		proc->scroll_y += proc->scroll_speed * 4;
-
-		if ((proc->scroll_y % 16) == 0) {
-			TmFillRect(gBg2Tm + TM_OFFSET(15, ((proc->scroll_y / 0x10 - 1) * 2) & 0x1F), 15, 1, 0);
-			EnableBgSync(BG2_SYNC_BIT);
-			proc->scroll_state = PREP_ITEM_SCROLL_IDLE;
-		}
-		break;
-
-	case PREP_ITEM_SCROLL_NEXT_PAGE_OUT:
-		proc->scroll_x += 0x38;
-
-		if (proc->scroll_x == 0x70)
-			proc->scroll_state = PREP_ITEM_SCROLL_NEXT_PAGE_SWAP;
-		break;
-
-	case PREP_ITEM_SCROLL_NEXT_PAGE_SWAP:
-		proc->scroll_x = 0x90;
-
-		if (proc->convoy_page == 8)
-			proc->convoy_page = 0;
-		else
-			proc->convoy_page++;
-
-		proc->scroll_y = proc->page_scroll_pos[proc->convoy_page] * 0x10;
-		proc->cursor_row = proc->page_cursor_y[proc->convoy_page];
-
-		PrepAllItems_SortByKind(proc->convoy_page);
-		PrepItemList_ClampCursor(&proc->cursor_row, &proc->scroll_y);
-		PrepAllItems_PutList(&gPrepTexts1[1][0], 1, proc->units[0], proc->scroll_y / 0x10, 0);
-
-		PrepItemCursor_Put(proc);
-
-		if (invalid_pid != gPrepItemListData[proc->scroll_y / 0x10 + proc->cursor_row].pid || gPrepMenuScrollPos == 0)
-			PrepAllItems_PutPName(&gPrepTexts3[1], gPrepItemListData[proc->scroll_y / 0x10 + proc->cursor_row].pid, 0x18, 0);
-
-		PrepSubItem_ClearUnusedIcons(proc);
-
-		proc->scroll_x += 0xE;
-		proc->scroll_state = PREP_ITEM_SCROLL_NEXT_PAGE_IN;
-		break;
-
-	case PREP_ITEM_SCROLL_NEXT_PAGE_IN:
-		proc->scroll_x += 0xE;
-
-		if (proc->scroll_x == 0)
-			proc->scroll_state = PREP_ITEM_SCROLL_IDLE;
-		break;
-
-	case PREP_ITEM_SCROLL_PREV_PAGE_OUT:
-		proc->scroll_x -= 0x38;
-
-		if (proc->scroll_x == 0x90)
-			proc->scroll_state = PREP_ITEM_SCROLL_PREV_PAGE_SWAP;
-		break;
-
-	case PREP_ITEM_SCROLL_PREV_PAGE_SWAP:
-		proc->scroll_x = 0x70;
-
-		if (proc->convoy_page == 0)
-			proc->convoy_page = 8;
-		else
-			proc->convoy_page--;
-
-		PrepItemCursor_Remove(proc);
-
-		proc->scroll_y = proc->page_scroll_pos[proc->convoy_page] * 0x10;
-		proc->cursor_row = proc->page_cursor_y[proc->convoy_page];
-
-		PrepAllItems_SortByKind(proc->convoy_page);
-		PrepItemList_ClampCursor(&proc->cursor_row, &proc->scroll_y);
-		PrepAllItems_PutList(&gPrepTexts1[1][0], 1, proc->units[0], proc->scroll_y / 0x10, 0);
-
-		PrepItemCursor_Put(proc);
-
-		if (invalid_pid != gPrepItemListData[proc->scroll_y / 0x10 + proc->cursor_row].pid || gPrepMenuScrollPos == 0)
-			PrepAllItems_PutPName(&gPrepTexts3[1], gPrepItemListData[proc->scroll_y / 0x10 + proc->cursor_row].pid, 0x18, 0);
-
-		PrepSubItem_ClearUnusedIcons(proc);
-
-		proc->scroll_x -= 0xE;
-		proc->scroll_state = PREP_ITEM_SCROLL_PREV_PAGE_IN;
-		break;
-
-	case PREP_ITEM_SCROLL_PREV_PAGE_IN:
-		proc->scroll_x -= 0xE;
-
-		if (proc->scroll_x == 0)
-			proc->scroll_state = PREP_ITEM_SCROLL_IDLE;
-		break;
 	}
 
 	return false;

@@ -15,25 +15,53 @@ import re
 import sys
 
 HASH_RE = re.compile(r"^HASH frame=(\d+) ([0-9a-fA-F]{8})")
+PROBE_FRAME_RE = re.compile(r"^PROBE frame=(\d+) ")
 
 
-def load_hashes(path):
+def parse_ignore(spec):
+    """'16400-16415,17200-17215' -> list of (first, last) frame ranges."""
+    ranges = []
+    if not spec:
+        return ranges
+    for part in spec.split(","):
+        part = part.strip()
+        if not part:
+            continue
+        a, _, b = part.partition("-")
+        ranges.append((int(a), int(b) if b else int(a)))
+    return ranges
+
+
+def ignored(frame, ranges):
+    return any(a <= frame <= b for a, b in ranges)
+
+
+def load_hashes(path, ranges=None):
     out = []
     with open(path, errors="replace") as fp:
         for line in fp:
             m = HASH_RE.match(line)
-            if m:
+            if m and not (ranges and ignored(int(m.group(1)), ranges)):
                 out.append(m.group(2).lower())
     return out
 
 
-def load_probes(path):
+def load_probes(path, ranges=None):
+    out = []
     with open(path, errors="replace") as fp:
-        return [line.strip() for line in fp if line.startswith("PROBE ")]
+        for line in fp:
+            if not line.startswith("PROBE "):
+                continue
+            m = PROBE_FRAME_RE.match(line)
+            if m and ranges and ignored(int(m.group(1)), ranges):
+                continue
+            out.append(line.strip())
+    return out
 
 
-def cmp_probes(base, new):
-    a, b = load_probes(base), load_probes(new)
+def cmp_probes(base, new, ignore_spec=""):
+    ranges = parse_ignore(ignore_spec)
+    a, b = load_probes(base, ranges), load_probes(new, ranges)
     if not a or not b:
         print("PROBES empty (缺 --stats 或 log)")
         return 1
@@ -56,8 +84,9 @@ def cmp_probes(base, new):
     return 0
 
 
-def cmp_hashes(base, new, budget=0):
-    a, b = load_hashes(base), load_hashes(new)
+def cmp_hashes(base, new, budget=0, ignore_spec=""):
+    ranges = parse_ignore(ignore_spec)
+    a, b = load_hashes(base, ranges), load_hashes(new, ranges)
     if not a or not b:
         print("HASHES empty (缺 --hash-every 或 log)")
         return 1
@@ -132,8 +161,10 @@ def cmp_shot(base, new):
         print("SHOT skipped (没有 Pillow)")
         return 0
 
-    a = Image.open(base).convert("RGBA")
-    b = Image.open(new).convert("RGBA")
+    # RGB (not RGBA): Image.getbbox() looks at the alpha channel for RGBA
+    # images, which would report "no difference" whenever only RGB differs.
+    a = Image.open(base).convert("RGB")
+    b = Image.open(new).convert("RGB")
     if a.size != b.size:
         print(f"SHOT size {a.size} != {b.size}")
         return 1
@@ -144,14 +175,15 @@ def cmp_shot(base, new):
         print("SHOT ok (0 px)")
         return 0
 
-    count = sum(1 for px in diff.getdata() if px != (0, 0, 0, 0))
+    count = sum(1 for px in diff.getdata() if px != (0, 0, 0))
     print(f"SHOT {count} px differ bbox={bbox}")
     return 1
 
 
 USAGE = """用法：
-  prep_regress_cmp.py probes <base.txt> <new.txt>
-  prep_regress_cmp.py hashes <base.txt> <new.txt> [budget]
+  prep_regress_cmp.py probes <base.txt> <new.txt> [ignore_ranges]
+  prep_regress_cmp.py hashes <base.txt> <new.txt> [budget] [ignore_ranges]
+     ignore_ranges: 'a-b,c-d'，这些帧不参与比较（动画窗口）
   prep_regress_cmp.py shot   <base.png> <new.png>
   prep_regress_cmp.py decode <probes.txt>       # 人读：把 gPrepProbe 拆成字段
 """
@@ -223,10 +255,12 @@ def main(argv):
         print(USAGE, file=sys.stderr)
         return 2
     if cmd == "probes":
-        return cmp_probes(argv[2], argv[3])
+        ignore = argv[4] if len(argv) > 4 else ""
+        return cmp_probes(argv[2], argv[3], ignore)
     if cmd == "hashes":
         budget = int(argv[4]) if len(argv) > 4 else 0
-        return cmp_hashes(argv[2], argv[3], budget)
+        ignore = argv[5] if len(argv) > 5 else ""
+        return cmp_hashes(argv[2], argv[3], budget, ignore)
     if cmd == "shot":
         return cmp_shot(argv[2], argv[3])
 

@@ -302,7 +302,7 @@ void PrepHelp_FollowCursor(struct PrepUi *ui);/* 原三处重复的 follow 逻�
 | P0 | 命名与枚举：label、unk 字段、`menu_scrolling_pos`、`func_fe6_*`（**已完成**） | 极低 | +200/-100 | 否 | L1 字节全等 ✅ + L3 + L5 |
 | P1 | 函数级拆分：大 loop 拆成 HandleInput/Render 子函数，仍留在原 proc（**已完成**） | 低 | 移动为主 | 否 | L2 + L3 + L5 ✅ |
 | P2 | 脚本重构：菜单回调返回动作、`entry_screen` 不再当 label（**已完成**） | 低 | ~150 | 否 | L2 + L3 + L5 ✅ |
-| P3 | 物品屏幕：动画拆子 proc，删死代码，提取光标/帮助框组件（**进行中**：死代码/光标/help 已完成） | 中 | ~600 | 否 | L2（`SHIFT ≤2`）+ S10–S12 + L5 |
+| P3 | 物品屏幕：动画拆子 proc，删死代码，提取光标/帮助框组件（**进行中**：动画/死代码/光标/help 已完成，确认框待拆） | 中 | ~600 | 否 | L2（动画窗口外精确）+ S10–S12 + L5 |
 | P4 | 屏幕拆分：人物选择独立 proc，`screen/prev_screen` 状态机 | 中高 | ~800 | 调度变，观感不变 | L2 + L3 + **L4** + S05–S07 |
 | P5 | 模型与接口：`struct PrepItemList`、args/result、去掉 parent unk 读取 | 中高 | ~500 | 否 | L2 + L3 + L5 |
 | P6 | 渲染层整理：`PrepUnit_DrawSMSAndObjs` / `PrepMenu_DrawGmapSprites` 按「地图/单位/标题/手」拆；`_bug_34` hack 改成正常字段比较 | 中 | ~300 | 否 | L4（像素 diff = 0）+ L2 + L5 |
@@ -538,13 +538,29 @@ void PrepSubItem_Trade_Loop(struct PrepSubItemProc *proc)
    （`on_unit_items` 对应 supply 的 `sel_action == 0` / viewall 的 `cursor_column == 0`）。
    trade 的 follow 之前已单独抽成 `PrepTrade_RefreshHelp`，坐标公式不同，不强行合并。
 
+**动画子 proc（已完成，未提交）**：新增 `src/Common/prepscreen/prep_scroll.c`：
+
+- `ProcScr_PrepListScroll`：行滚动。每帧 `scroll_y ± scroll_speed*4` 并自己
+  `SetBgOffset()`（父 loop 在等待，不能指望它的尾巴）；粘到 16 边界那一帧做
+  `TmFillRect` + `EnableBgSync` 后 `Proc_Break`。
+- `ProcScr_PrepListFlip`：翻页。`OUT`（±0x38）→ `SWAP`（换页/重排/重画/光标/
+  `PutPName`）→ `IN`（±0xE）三段，每帧 `SetBgOffset()`；viewall 通过 `show_pname`
+  参数额外刷新右上角单位名。
+- 脚本：`ProcScr_PrepSubItemScreen` 与 `ProcScr_BmSupplyScreen` 增加
+  `PL_PREP_SUBITEM_ITEM_HAND=8` / `PL_PREP_SUBITEM_WAIT_ANIM=9`，viewall 用自己的
+  `PL_PREP_SUBITEM_VIEWALL_WAIT=10`；等待用 `PROC_WHILE_EXISTS` 等两个动画 proc。
+- 两个 loop 里 `scroll_state` 的 UP/DOWN/NEXT_PAGE_*/PREV_PAGE_* 共 8 个 case 全部删除，
+  输入分支改成 `PrepItem_StartListScroll/Flip()` + `Proc_Goto(wait_label)`。
+
+> **帧级限制**：动画搬进子 proc 后，动画窗口内的帧序无法与旧实现逐帧对齐
+> （子 proc 在同一帧内的执行位置不同，中间帧的绘制/BG offset 组合会差 1 帧，
+> 而且不是全局平移能对齐的）。因此 `prep-regress.sh` 给 S10/S11 加了 `IGNORE`
+> 动画窗口（`16395-16420,17195-17220` / `14395-14420,15195-15220`），窗口内不比较；
+> 窗口外仍然逐帧精确（`--shift 0` 即可通过），动画的**终态**由窗口后的 probe
+> （`kind_page`、`total`、help 等）和静止帧截图断言。
+
 **TODO（下一步）**：
 
-4. **动画子 proc**：新增 `prep_scroll.c`：
-   - `ProcScr_PrepListScroll`：按 `dir`（1/2）每帧 ±4px，粘到 16 的边界后 `Proc_Break`；
-   - `ProcScr_PrepListFlip`：按 `±1` 页走 0x38/0xE 三帧动画 + 换页重排 + 重画；
-   - 主脚本用 `PL_PREPITEM_SCROLL` label + `PROC_WHILE_EXISTS` 等待（见 §3.3 的坑）。
-   完成后 `scroll_state` 的 1/2/5/6/7/10/11/12 八个 case 从两个 loop 里消失。
 5. **确认框子 proc**：`ProcScr_PrepConfirm`，`PrepConfirm_Start(proc, msg)` 返回选择结果；
    替换 `SelLoop2` 的 `PREP_ITEM_SCROLL_CONFIRM` 和 `Discard_Loop` 的 `sub_sel == 1`。
 6. `help_open` 的三态（0/1/2）再收成一个结构体（`ProcPtr proc; u8 item; bool empty_note`）。
