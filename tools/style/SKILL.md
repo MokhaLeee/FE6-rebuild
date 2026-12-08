@@ -122,6 +122,12 @@ EventScr CONST_DATA EventScr_SuspendPrompt[] = {
 再拆。脚本第 6 步粘回去。涉及 `EWRAM_OVERLAY(n)`、`IWRAM_DATA`、`EWRAM_DATA`、
 `GAMEINFO_DATA`、`CONTENT_DATA`、`CONST_DATA`。
 
+**具名 overlay 也算**：`EWRAM_OVERLAY(banim)` / `(opinfo)` / `(savemenu)` /
+`(worldmap)` 和带编号的写法一样会被拆。这条 2026-12-08 才补上——在那之前
+`ATTRIBUTE_MACRO` 只认 `EWRAM_OVERLAY(\d+)`，banim 目录一次转换后被拆出 111 行
+（`src/Common/banim/source/banim_ekrmain.c` 一个文件就 47 行）。自己写
+attribute 宏时正则记得用 `[^)]+` 而不是 `\d+`，粘回时也别把行首缩进当成隔断。
+
 ### 3.4 多行调用被拉平成一行一个参数
 
 ```c
@@ -168,6 +174,12 @@ clang-format 按 C++ 语法解析，`a < b >> c` 里的 `<` 和 `>>` 会命中�
 `convert.py` 也调用 clang-format，这类表达式常见于滚动条/像素计算，但目前没有
 专门的后处理。遇到时报错行把移位加括号即可：`j < ((n - i * 4) >> 1)`——
 这也更贴近 kernel 风格里「移位加括号」的写法。
+
+同一类误判还有「圆括号被当成类型转换」：`((n) * 2 + off)` 里的 `(n) * 2` 会被
+读成「强制转换 + 解引用」，空格被吃掉，变成 `((n)*2 + off)`。它和 `>>` 一样
+不报错、只污染格式，跑完 `grep -nP '\)\*'` 能看出来。这类行**不要**指望
+convert.py 修好（再跑一次还会被改回去）：保持手写形式，在转换记录里注明该行
+不幂等即可（`include/banim.h` 的 `ANIM_REF_OFFSET` 就是这种情况）。
 
 ### 3.7 换目录风格一定走 convert.py
 
@@ -367,8 +379,8 @@ python3 tools/style/check-decl-blank.py 'src/Common/prepscreen/*.c'
 - 多行声明的续行、`struct`/`union`/`enum` 体内的字段、函数参数列表已经排除；
 - `#if 0` 里的死代码同样会被查出来，改不改看情况。
 
-2026-12-08 的现状：`src/Common/prepscreen/` 已清零；`src/Common/banim/` 里还有
-约 50 处，按当时的要求先不动。
+2026-12-08 的现状：`src/Common/prepscreen/` 与 `src/Common/banim/` 都已清零
+（banim 那 52 处随同目录的风格转换一并补齐）。
 
 ---
 
@@ -394,3 +406,11 @@ python3 tools/style/check-decl-blank.py 'src/Common/prepscreen/*.c'
 
 那次转换的结果可以直接当样本：数据表、`ProcScr`/`EventScr` 表、手写多行调用
 都保持原换行，只有缩进字符和大括号位置变了。
+
+`src/Common/banim/` 在 2026-12-08 按同一流程整体过了一遍（45 个 `.c` 加 7 个
+banim 头文件，含 `include/banim.h`）。那次额外做了三件事，后续目录可以照抄：
+
+- `check-decl-blank.py` 报的 52 处声明块空行是一并补的（脚本只报位置，插入要自己写）；
+- 顺手修了 `proc->timer = 0,` 这类逗号当分号的笔误（2 处，token 会变，但生成代码不变）；
+- 头文件里被 convert.py 吃掉的 `* CONST_DATA`、`* name` 间距和续行注释对齐是手工
+  补的，补完重跑 convert.py 仍是这个形状（除上面 §3.6 提到的那一行）。

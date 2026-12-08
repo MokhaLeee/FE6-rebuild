@@ -28,8 +28,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 STYLE_FILE = os.path.join(HERE, '.clang-format')
 
 ATTRIBUTE_MACRO = re.compile(
-    r'^(EWRAM_OVERLAY\(\d+\)|IWRAM_DATA|EWRAM_DATA|GAMEINFO_DATA|'
-    r'CONTENT_DATA|CONST_DATA)$')
+    r'^(\s*(?:EWRAM_OVERLAY\([^)]+\)|IWRAM_DATA|EWRAM_DATA|GAMEINFO_DATA|'
+    r'CONTENT_DATA|CONST_DATA))$')
 
 
 def die(msg):
@@ -188,7 +188,9 @@ def drop_markers(text):
 
 
 def merge_attribute_macros(text):
-    """clang-format 会把 'EWRAM_OVERLAY(0)' 和下一行的声明拆开, 粘回去。"""
+    """clang-format 会把 'EWRAM_OVERLAY(0)' 和下一行的声明拆开, 粘回去。
+
+    具名 overlay 同样要粘: EWRAM_OVERLAY(banim) / (opinfo) / (savemenu)。"""
     lines = text.split('\n')
     out = []
     i = 0
