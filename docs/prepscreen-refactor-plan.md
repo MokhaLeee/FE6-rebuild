@@ -955,8 +955,9 @@ sync 调用点（7 处，都是函数入口，不改变控制流）：`PrepMenu_
 
 1. ~~**prep 探针**~~（已批准并落地，见 §5.8）。`PREP_PROBE_DISABLED` 开关保留，
    用于每次大改后重做 A/B。
-2. **匹配策略**：`func_fe6_0807B4C0/5A0` 目前保留 NAKEDFUNC 逐字节匹配。重构到 P6 时
-   是否允许删掉 asm、只留 C 版？（只影响这两个函数，不影响其它屏幕。）
+2. ~~**匹配策略**~~（已决定并落地）：`func_fe6_0807B4C0/5A0`（现
+   `PrepUnitList_FoldIn/FoldOut`）的 NAKEDFUNC asm 已删除，只留 C 版；
+   这两个函数放弃逐字节匹配，换取可维护性。
 3. **link arena 残留**：`RegisterSioPid/RemoveSioPid` 除了 prep 还服务
    `unitlistscreen.c`。是要彻底删（需要改 unitlistscreen 的两处调用），还是先只删
    `unk_4C` 死分支？
@@ -1068,8 +1069,9 @@ arm-none-eabi-nm fe6re.elf | grep '__aeabi_.*div'   # 必须无输出
 5. **`gbarun --probe` 上限 16 个**（已加越界检查）；`--probe` 只在 `--stats` 帧打印。
 6. **`PREP_PROBE_DISABLED` 的 A/B**：关掉探针后 `gPrepProbe` 符号消失，
    必须用 `check --skip-probes`，否则 `--probe` 会报 unknown symbol。
-7. 折叠动画 `func_fe6_0807B4C0/5A0` 仍是 NAKEDFUNC asm（P0 只改符号名），
-   P6 决策是否换回 C 版本。
+7. 折叠动画（`PrepUnitList_FoldIn/FoldOut`，原 `func_fe6_0807B4C0/5A0`）已从
+   NAKEDFUNC asm 换回 C 版：BG0/BG1 的源行、定时器公式、循环边界逐项与 asm 核对过，
+   行为一致；代价是这两个函数不再逐字节匹配原版（§6 第 2 条的决策因此提前完成）。
 8. `PrepMenuProc.link_arena_flag`、`PrepSubItemProc.unk_44/4D/4C/48/30` 等字段
    仍保留（布局/语义待 P3–P5 处理），头文件里已标 `unused` / `TODO`。
 9. **确认框比原来晚 2 帧**：`Proc_Break` 之后还要走一条 `PROC_END`，父 proc 才看到
