@@ -28,14 +28,16 @@ u8 GetTotalSupplyItemCount(void)
 	return ret;
 }
 
-struct ProcScr CONST_DATA ProcScr_ViewCounter[] = {
+static void ViewCounter_Loop(struct ViewCounterProc *proc);
+
+static struct ProcScr CONST_DATA ProcScr_ViewCounter[] = {
 	PROC_NAME_DEBUG("ViewCounter"),
 	PROC_SLEEP(0),
 	PROC_REPEAT(ViewCounter_Loop),
 	PROC_END,
 };
 
-void ViewCounter_Loop(struct ViewCounterProc *proc)
+static void ViewCounter_Loop(struct ViewCounterProc *proc)
 {
 	if (proc->targetFrameCount == proc->counter) {
 		SetDispEnable(1, 1, 1, 1, 1);
@@ -70,13 +72,15 @@ void TryUnlockProc(ProcPtr proc)
 		p->proc_lock_cnt--;
 }
 
-struct ProcScr CONST_DATA ProcScr_PrepErrorHelpboxLister[] = {
+static void PrepHbKeyListener_Loop(ProcPtr proc);
+
+static struct ProcScr CONST_DATA ProcScr_PrepErrorHelpboxLister[] = {
 	PROC_SLEEP(1),
 	PROC_REPEAT(PrepHbKeyListener_Loop),
 	PROC_END,
 };
 
-void PrepHbKeyListener_Loop(ProcPtr proc)
+static void PrepHbKeyListener_Loop(ProcPtr proc)
 {
 	if (gKeySt->pressed & (KEY_BUTTON_A | KEY_BUTTON_B | KEY_DPAD_ANY)) {
 		CloseHelpBox();
@@ -91,7 +95,7 @@ ProcPtr StartPrepErrorHelpbox(int x, int y, int msg, ProcPtr parent)
 	return SpawnProcLocking(ProcScr_PrepErrorHelpboxLister, parent);
 }
 
-bool IsWeaponUsable(struct Unit *unit, int weapon)
+static bool IsWeaponUsable(struct Unit *unit, int weapon)
 {
 	if (!CanUnitUseWeapon(unit, weapon))
 		return false;
@@ -122,6 +126,8 @@ void SetupPrepUiPalette(void)
 		gPrepUiPal[i] = gUnk_Ui_Pal_08321F24[play_st->config_window_theme * 0x10 + i];
 }
 
+static struct ProcScr CONST_DATA ProcScr_PrepDescText[];
+
 ProcPtr StartPrepDescText(ProcPtr parent)
 {
 	return SpawnProc(ProcScr_PrepDescText, parent);
@@ -140,7 +146,7 @@ void PrepDescText_Init(struct ProcPrepDescText *proc, int unused_1, fu16 obpal)
 	proc->oam2 = (((u32)proc->vram & 0xFFFF) >> 5) + OAM2_PAL(obpal);
 }
 
-int CONST_DATA Msg_PrepSubmenuDesc[6] = {
+static int CONST_DATA Msg_PrepSubmenuDesc[6] = {
 	MSG_6BB, // ２人のユニットを選んでアイテムを交換します
 	MSG_6BD, // いらなくなったアイテムを捨てます
 	MSG_6BE, // 輸送隊が管理しているアイテムとのやりとりができます
@@ -160,7 +166,7 @@ void PrepDescText_SetString(struct ProcPrepDescText *proc, int msg_order_idx)
 	SetTextFont(NULL);
 }
 
-u16 CONST_DATA Sprite_PrepDescText[] = {
+static u16 CONST_DATA Sprite_PrepDescText[] = {
 	1,
 	OAM0_SHAPE_32x16 + OAM0_AFFINE_ENABLE, OAM1_SIZE_32x16 + OAM1_AFFINE_ID(1), OAM2_LAYER(3),
 };
@@ -190,19 +196,19 @@ void PrepDescText_Put(struct ProcPrepDescText *proc, int x, int y, u32 scale)
 	}
 }
 
-struct ProcScr CONST_DATA ProcScr_PrepDescText[] = {
+static struct ProcScr CONST_DATA ProcScr_PrepDescText[] = {
 	PROC_SLEEP(0),
 	PROC_BLOCK,
 	PROC_END
 };
 
-void PrepPutText(struct Text *th, u16 *tm, int color, int x, const char *str)
+void PrepPutText(struct Text *text, u16 *tm, int color, int x, const char *str)
 {
-	ClearText(th);
-	Text_SetColor(th, color);
-	Text_SetCursor(th, x);
-	Text_DrawString(th, str);
-	PutText(th, tm);
+	ClearText(text);
+	Text_SetColor(text, color);
+	Text_SetCursor(text, x);
+	Text_DrawString(text, str);
+	PutText(text, tm);
 }
 
 void PrepItemList_ClampCursor(u8 *a, u16 *b)

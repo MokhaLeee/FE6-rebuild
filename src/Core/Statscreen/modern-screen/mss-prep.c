@@ -36,7 +36,7 @@ void Mss_Prep_BgStart(void)
 	Decompress(Img_MonologueBG, (void *)VRAM + GetBgChrOffset(BG_3));
 	ApplyPalettes(Pal_MonologueBG, BGPAL_PREP_BGSCROLL, 4);
 
-	s_mss_prep_bg = StartPrepBgScrolling(NULL);
+	s_mss_prep_bg = StartPrepBgScrolling();
 }
 
 /*

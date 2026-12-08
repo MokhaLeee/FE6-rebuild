@@ -19,14 +19,9 @@
 
 /*
  * Unit selection (人物选择).  The idle loop, the two scroll loops and the fold
- * animations run inside ProcScr_PrepUnitList; the screen state itself stays in
- * the parent PrepMenuProc because ProcPrepUpperDisp reads it every frame.
- */
-
-/*
- * Unit selection (人物选择) runs its input loop in this child proc, but every
- * field it reads or writes lives in the parent PrepMenuProc: the upper display
- * proc reads the parent, so there is exactly one copy of the screen state.
+ * animations run inside ProcScr_PrepUnitList, but every field they read or
+ * write lives in the parent PrepMenuProc: the upper display proc reads the
+ * parent every frame, so there is exactly one copy of the screen state.
  */
 struct ProcPrepUnitList
 {

@@ -31,7 +31,7 @@ static u8 PrepItemScreen_EntryLabel(u8 entry)
 	}
 }
 
-void PrepSubItemScreen_Init(struct PrepSubItemProc *proc)
+static void PrepSubItemScreen_Init(struct PrepSubItemProc *proc)
 {
 	u8 i;
 
@@ -136,7 +136,7 @@ void PrepSubItemScreen_Init(struct PrepSubItemProc *proc)
 	LoadHelpBoxGfx(NULL, -1);
 }
 
-void PrepSubItem_HandleAction(struct PrepSubItemProc *proc)
+static void PrepSubItem_HandleAction(struct PrepSubItemProc *proc)
 {
 	if (proc->screen_kind == PREP_ITEM_SCREEN_VIEWALL) {
 		proc->proc_parent->viewall_page = proc->convoy_page;
@@ -183,7 +183,7 @@ void PrepSubItem_HandleAction(struct PrepSubItemProc *proc)
 	EnableBgSync(BG0_SYNC_BIT | BG1_SYNC_BIT | BG2_SYNC_BIT);
 }
 
-void PrepSubItem_OnEnd(struct PrepSubItemProc *proc)
+static void PrepSubItem_OnEnd(struct PrepSubItemProc *proc)
 {
 	if (proc->screen_kind != PREP_ITEM_SCREEN_SUPPLY_DROP) {
 		if (proc->entry_screen == PREP_ITEM_ENTRY_VIEWALL)
@@ -207,7 +207,7 @@ void PrepSubItem_OnEnd(struct PrepSubItemProc *proc)
 	EnableBgSync(BG0_SYNC_BIT | BG1_SYNC_BIT | BG2_SYNC_BIT);
 }
 
-struct ProcScr CONST_DATA ProcScr_PrepSubItemScreen[] = {
+static struct ProcScr CONST_DATA ProcScr_PrepSubItemScreen[] = {
 	PROC_19,
 	PROC_YIELD,
 	PROC_CALL(PrepSubItemScreen_Init),
@@ -292,7 +292,7 @@ void StartBmSupply(struct Unit *unit, ProcPtr parent)
 	else
 		proc = SpawnProcLocking(ProcScr_BmSupplyScreen, parent);
 
-	proc->screen_kind = PREP_ITEM_SCREEN_BM_SUPPLY; // TODO: enum
+	proc->screen_kind = PREP_ITEM_SCREEN_BM_SUPPLY;
 	proc->units[0] = unit;
 	proc->drop_mode = 0;
 }
@@ -306,22 +306,7 @@ void StartBmSupplyForDrop(struct Unit *unit, ProcPtr parent)
 	else
 		proc = SpawnProcLocking(ProcScr_BmSupplyScreen, parent);
 
-	proc->screen_kind = PREP_ITEM_SCREEN_BM_SUPPLY; // TODO: enum
+	proc->screen_kind = PREP_ITEM_SCREEN_BM_SUPPLY;
 	proc->units[0] = unit;
 	proc->drop_mode = 1;
 }
-
-const char String_PrepItem_Affin[] = TEXT("属性", "Affin");
-const char String_PrepItem_Might[] = TEXT("威力", "Mt");
-const char String_PrepItem_Hit[] = TEXT("命中", "Hit");
-const char String_PrepItem_Crit[] = TEXT("必殺", "Crt");
-const char String_PrepItem_Weight[] = TEXT("重さ", "Wt");
-const char String_PrepItem_None[] = TEXT("何もありません", "None");
-const char Msg_Prep_Supply[] = TEXT("輸送隊", "Supply");
-const char String_Prep_083272AC[] = "あずける";
-const char String_Prep_083272B8[] = "うけとる";
-const char String_Prep_083272C4[] = "すてる";
-const char String_Prep_083272CC[] = "本当に";
-const char String_Prep_083272D4[] = "すてますか";
-const char String_Prep_Yes[] = TEXT("はい", "Yes");
-const char String_Prep_No[] = TEXT("いいえ", "No");

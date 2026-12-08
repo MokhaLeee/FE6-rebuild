@@ -39,15 +39,16 @@
 EWRAM_OVERLAY(0) struct Unit *gPrepUnitList[64];
 EWRAM_OVERLAY(0) u8 gPrepUnitCount = 0;
 EWRAM_OVERLAY(0) int gPrepCursorUnitPid = 0;
-EWRAM_OVERLAY(0) struct Text gPrepScreenText_PickLeftBar;
-EWRAM_OVERLAY(0) struct Text gPrepScreenTexts_Units[16];
-EWRAM_OVERLAY(0) struct Text gPrepItemTexts[5];
-EWRAM_OVERLAY(0) struct Text gUnk_0200E88C[2];
-EWRAM_OVERLAY(0) struct Text gPrepScreenText_LeftPersonName;
+static EWRAM_OVERLAY(0) struct Text gPrepScreenText_PickLeftBar;
+static EWRAM_OVERLAY(0) struct Text gPrepScreenTexts_Units[16];
+static EWRAM_OVERLAY(0) struct Text gPrepItemTexts[ITEMSLOT_INV_COUNT];
+/* write-only text handles kept to preserve the EWRAM overlay layout */
+static EWRAM_OVERLAY(0) struct Text gPrepTextsUnused[2];
+static EWRAM_OVERLAY(0) struct Text gPrepScreenText_LeftPersonName;
 EWRAM_OVERLAY(0) u16 gPrepTsaBuf[0x400];
-EWRAM_OVERLAY(0) u8 gPrepUnitPool[0x1000];
+static EWRAM_OVERLAY(0) u8 gPrepUnitPool[0x1000];
 EWRAM_OVERLAY(0) u16 gPrepFadePal[0x200];
-EWRAM_OVERLAY(0) u8 ImgBuf_PrepWorldMap[0x5000];
+static EWRAM_OVERLAY(0) u8 ImgBuf_PrepWorldMap[0x5000];
 EWRAM_OVERLAY(0) struct PrepMenuItem gPrepMenuItems[0x10];
 EWRAM_OVERLAY(0) u8 gPrepMenuItemCnt = 0;
 EWRAM_OVERLAY(0) struct Text gPrepTexts1[2][10];
@@ -84,7 +85,7 @@ void RemoveSioPid(fu8 pid)
 	}
 }
 
-void PrepSplitWindow_Init(struct ProcPrepSplitWindow *proc)
+static void PrepSplitWindow_Init(struct ProcPrepSplitWindow *proc)
 {
 	proc->win_height = 0;
 
@@ -94,7 +95,7 @@ void PrepSplitWindow_Init(struct ProcPrepSplitWindow *proc)
 	SetWOutLayers(1, 1, 1, 1, 1);
 }
 
-void PrepSplitWindow_Open(struct ProcPrepSplitWindow *proc)
+static void PrepSplitWindow_Open(struct ProcPrepSplitWindow *proc)
 {
 	proc->win_height += 8;
 
@@ -121,7 +122,7 @@ void PrepSplitWindow_Open(struct ProcPrepSplitWindow *proc)
 	}
 }
 
-void PrepSplitWindow_Close(struct ProcPrepSplitWindow *proc)
+static void PrepSplitWindow_Close(struct ProcPrepSplitWindow *proc)
 {
 	proc->win_height += 8;
 
@@ -136,7 +137,7 @@ void PrepSplitWindow_Close(struct ProcPrepSplitWindow *proc)
 	}
 }
 
-struct ProcScr CONST_DATA ProcScr_PrepSplitWindow[] = {
+static struct ProcScr CONST_DATA ProcScr_PrepSplitWindow[] = {
 	PROC_CALL(PrepSplitWindow_Init),
 	PROC_REPEAT(PrepSplitWindow_Open),
 	PROC_REPEAT(PrepSplitWindow_Close),
@@ -159,7 +160,7 @@ bool IsUnitMandatoryDeploy(struct Unit *unit)
 	return FALSE;
 }
 
-void InitPrepScreenMainMenu(struct PrepMenuProc *proc)
+static void InitPrepScreenMainMenu(struct PrepMenuProc *proc)
 {
 	SetPrepScreenMenuItem(PrepScreenMenu_OnPickUnits, 0, MSG_6AE, 0, MSG_659, PREPMENUITEM_UNITSEL);
 	SetPrepScreenMenuItem(PrepScreenMenu_OnItems, 0, MSG_6AF, 0, MSG_65A, PREPMENUITEM_ITEMSEL);
@@ -186,7 +187,7 @@ void InitPrepScreenMainMenu(struct PrepMenuProc *proc)
 	SetPrepScreenMenuItem(PrepScreenSubMenu_StartBattle, 0, MSG_6BA, 0, MSG_65E, PREPMENUITEM_STARTBATTLE);
 }
 
-void PrepUnit_DrawLeftUnitInfo(struct Unit * unit, u16 * tm)
+static void PrepUnit_DrawLeftUnitInfo(struct Unit * unit, u16 * tm)
 {
 	int text_offset;
 
@@ -229,7 +230,7 @@ void PrepScreen_ReloadLeftUnitInfo(struct Unit * unit)
 		BGCHR_PREPMENU_230, BGPAL_PREPMENU_2, FALSE);
 }
 
-void PrepUnitUpdatePinfoAsync_work(struct ProcPrepUnitPinfoAsync *proc)
+static void PrepUnitUpdatePinfoAsync_work(struct ProcPrepUnitPinfoAsync *proc)
 {
 	struct Unit * unit = proc->unit;
 
@@ -242,13 +243,13 @@ void PrepUnitUpdatePinfoAsync_work(struct ProcPrepUnitPinfoAsync *proc)
 	Proc_Break(proc);
 }
 
-struct ProcScr CONST_DATA ProcScr_PrepUnitUpdatePinfoAsync[] = {
+static struct ProcScr CONST_DATA ProcScr_PrepUnitUpdatePinfoAsync[] = {
 	PROC_YIELD,
 	PROC_REPEAT(PrepUnitUpdatePinfoAsync_work),
 	PROC_END,
 };
 
-void UpdatePrepUnitPinfoAsync(struct PrepMenuProc * parent)
+static void UpdatePrepUnitPinfoAsync(struct PrepMenuProc * parent)
 {
 	struct ProcPrepUnitPinfoAsync *proc;
 
@@ -256,7 +257,7 @@ void UpdatePrepUnitPinfoAsync(struct PrepMenuProc * parent)
 	proc->unit = gPrepUnitList[parent->unit_index];
 }
 
-void PrepUnit_DrawLeftInfoPanel(struct PrepMenuProc *proc)
+static void PrepUnit_DrawLeftInfoPanel(struct PrepMenuProc *proc)
 {
 	u16 const * tiles = Tsa_PrepLeftUnitInfo;
 	int ix, iy;
@@ -374,7 +375,7 @@ void PrepMenu_DrawMenuItems(struct PrepMenuProc *proc)
 	EnableBgSync(BG0_SYNC_BIT | BG1_SYNC_BIT);
 }
 
-void PrepItemListDraw_Init(struct ProcPrepItemListDraw *proc)
+static void PrepItemListDraw_Init(struct ProcPrepItemListDraw *proc)
 {
 	proc->main_proc = proc->proc_parent;
 	proc->unit = gPrepUnitList[proc->main_proc->unit_index];
@@ -394,11 +395,11 @@ void PrepItemListDraw_Init(struct ProcPrepItemListDraw *proc)
 	}
 }
 
-void PrepItemListDraw_Loop(struct ProcPrepItemListDraw *proc)
+static void PrepItemListDraw_Loop(struct ProcPrepItemListDraw *proc)
 {
 	int i;
 
-	for (i = 0; i < 5; i++) {
+	for (i = 0; i < ITEMSLOT_INV_COUNT; i++) {
 		ClearText(&gPrepItemTexts[proc->row]);
 
 		PutIcon(gBg0Tm + TM_OFFSET(1, 9 + proc->row * 2),
@@ -426,7 +427,7 @@ void PrepItemListDraw_Loop(struct ProcPrepItemListDraw *proc)
 	}
 }
 
-struct ProcScr CONST_DATA ProcScr_PrepItemListDraw[] = {
+static struct ProcScr CONST_DATA ProcScr_PrepItemListDraw[] = {
 	PROC_YIELD,
 	PROC_CALL(PrepItemListDraw_Init),
 	PROC_REPEAT(PrepItemListDraw_Loop),
@@ -583,7 +584,7 @@ void RearrangeMandatoryDeployUnits(void)
 	})
 }
 
-void PrepMenu_InitScreenExt(struct PrepMenuProc *proc)
+static void PrepMenu_InitScreenExt(struct PrepMenuProc *proc)
 {
 	int i;
 
@@ -619,11 +620,11 @@ void PrepMenu_InitScreenExt(struct PrepMenuProc *proc)
 	TmFill(gBg1Tm, 0);
 	TmFill(gBg2Tm, 0);
 
-	for (i = 0; i < 5; i++)
+	for (i = 0; i < ITEMSLOT_INV_COUNT; i++)
 		InitTextDb(&gPrepItemTexts[i], 7);
 
-	InitText(&gUnk_0200E88C[0], 7);
-	InitText(&gUnk_0200E88C[1], 7);
+	InitText(&gPrepTextsUnused[0], 7);
+	InitText(&gPrepTextsUnused[1], 7);
 
 	for (i = 0; i < 16; i++)
 		InitText(&gPrepScreenTexts_Units[i], 5);
@@ -679,7 +680,7 @@ void PrepMenu_InitScreenExt(struct PrepMenuProc *proc)
 	PrepDescText_Init(proc->desc_text_proc, 0x6000, OBPAL_PREPMENU_D);
 }
 
-void PrepMenu_InitScreen(struct PrepMenuProc *proc)
+static void PrepMenu_InitScreen(struct PrepMenuProc *proc)
 {
 	int i, j;
 
@@ -689,7 +690,7 @@ void PrepMenu_InitScreen(struct PrepMenuProc *proc)
 
 	Decompress(Img_MonologueBG, (void *) VRAM + GetBgChrOffset(3));
 	ApplyBgPalettes(Pal_MonologueBG, BGPAL_PREP_BGSCROLL, 4);
-	proc->procbg = StartPrepBgScrolling(proc);
+	proc->procbg = StartPrepBgScrolling();
 
 	Decompress(Img_PrepWorldMap, ImgBuf_PrepWorldMap);
 	ApplyPalette(Pal_PrepWorldMap, BGPAL_PREPMENU_E);
@@ -757,7 +758,7 @@ void PrepScreen_DrawScreenInfo(struct PrepMenuProc *proc)
 	EnableBgSync(BG0_SYNC_BIT | BG1_SYNC_BIT | BG2_SYNC_BIT);
 }
 
-void PrepMenu_InitExt(struct PrepMenuProc *proc)
+static void PrepMenu_Init(struct PrepMenuProc *proc)
 {
 	int i;
 
@@ -773,7 +774,6 @@ void PrepMenu_InitExt(struct PrepMenuProc *proc)
 	proc->title_changed = 0;
 	proc->cursor_row = 0;
 
-	proc->link_arena_flag = 0;
 	StartBgm(SONG_22, NULL);
 
 	proc->viewall_page = 0;
@@ -801,7 +801,7 @@ void PrepMenu_InitExt(struct PrepMenuProc *proc)
 		GetChapterInfo(gPlaySt.chapter)->index_gaiden);
 }
 
-void PrepSubMenu_FinishMoving(struct PrepMenuProc *proc)
+static void PrepSubMenu_FinishMoving(struct PrepMenuProc *proc)
 {
 	int i, r4 = proc->scroll_y / 16;
 
@@ -826,7 +826,7 @@ void PrepSubMenu_FinishMoving(struct PrepMenuProc *proc)
 	EnableBgSync(BG2_SYNC_BIT);
 }
 
-void PrepMenu_CancelAction(struct PrepMenuProc *proc)
+static void PrepMenu_CancelAction(struct PrepMenuProc *proc)
 {
 	if (proc->menu_level == 0) {
 		Proc_Goto(proc, L_PREPMENU_EXIT);
@@ -840,13 +840,13 @@ void PrepMenu_CancelAction(struct PrepMenuProc *proc)
 	PlaySe(SONG_6B);
 }
 
-void PrepItem_BlockUpperfxDisp(struct PrepMenuProc *proc)
+static void PrepItem_BlockUpperfxDisp(struct PrepMenuProc *proc)
 {
 	Proc_Goto(proc->disp_proc, L_PREPUPPERDISP_BLOCK);
 	EndGreenText();
 }
 
-void PrepMenu_EndIfNoUnit(struct PrepMenuProc *proc)
+static void PrepMenu_EndIfNoUnit(struct PrepMenuProc *proc)
 {
 	fu8 dead_count = 0;
 
@@ -866,11 +866,6 @@ void PrepMenu_EndIfNoUnit(struct PrepMenuProc *proc)
 
 		proc->disp_proc = NULL;
 	}
-}
-
-void PrepMenu_Init(struct PrepMenuProc *proc)
-{
-	PrepMenu_InitExt(proc);
 }
 
 static void PrepMenu_DoAction(struct PrepMenuProc *proc, enum prep_menu_action action)
@@ -1027,16 +1022,16 @@ static void PrepMenu_Loop(struct PrepMenuProc *proc)
 		Proc_Goto(proc, L_PREPMENU_RESUME_UNITLIST);
 }
 
-void AtMenu_SetEndFlag(struct PrepMenuProc *proc)
+static void AtMenu_SetEndFlag(struct PrepMenuProc *proc)
 {
 	proc->end_prep = 1;
 }
 
-void AtMenu_ResetBmUiEffect(struct PrepMenuProc *proc)
+static void AtMenu_ResetBmUiEffect(struct PrepMenuProc *proc)
 {
 	if (proc->end_prep != 0) {
 		ReorderPlayerUnitsBasedOnDeployment();
-		func_fe6_0802B7E4();
+		EndPrepPhase();
 	}
 
 	EndGreenText();
@@ -1055,7 +1050,7 @@ void AtMenu_ResetBmUiEffect(struct PrepMenuProc *proc)
 	SetBlendBackdropA(1);
 }
 
-void AtMenu_StartSubmenu(struct PrepMenuProc *proc)
+static void AtMenu_StartSubmenu(struct PrepMenuProc *proc)
 {
 	switch (proc->sub_action) {
 	case PREP_SUB_ACTION_TRADE: {
@@ -1132,7 +1127,7 @@ void AtMenu_StartSubmenu(struct PrepMenuProc *proc)
 	Proc_Break(proc);
 }
 
-void AtMenu_OnSubmenuEnd(struct PrepMenuProc *proc)
+static void AtMenu_OnSubmenuEnd(struct PrepMenuProc *proc)
 {
 	switch (proc->sub_action) {
 	case PREP_SUB_ACTION_TRADE:
@@ -1176,12 +1171,12 @@ void AtMenu_OnSubmenuEnd(struct PrepMenuProc *proc)
 	proc->sub_action = PREP_SUB_ACTION_NONE;
 }
 
-void PrepMenu_EnableDisplay(struct PrepMenuProc *proc)
+static void PrepMenu_EnableDisplay(struct PrepMenuProc *proc)
 {
 	SetDispEnable(1, 1, 1, 1, 1);
 }
 
-struct ProcScr CONST_DATA ProcScr_AtMenu[] = {
+static struct ProcScr CONST_DATA ProcScr_AtMenu[] = {
 	PROC_19,
 	PROC_CALL(LockGame),
 	PROC_CALL(StartMidFadeToBlack),

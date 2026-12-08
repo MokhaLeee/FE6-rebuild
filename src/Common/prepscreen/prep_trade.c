@@ -79,7 +79,7 @@ void PrepSubItem_StartTradeScreen(struct PrepSubItemProc *proc)
 	proc->screen_kind = PREP_ITEM_SCREEN_TRADE;
 }
 
-void PrepTrade_UpdateCounts(struct PrepSubItemProc *proc)
+static void PrepTrade_UpdateCounts(struct PrepSubItemProc *proc)
 {
 	proc->page_cursor_y[0] = GetUnitItemCount(proc->units[0]);
 	proc->page_cursor_y[1] = GetUnitItemCount(proc->units[1]);

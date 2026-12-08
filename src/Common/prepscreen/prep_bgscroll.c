@@ -4,7 +4,11 @@
 #include "klib.h"
 #include "prepscreen.h"
 
-struct ProcScr CONST_DATA ProcScr_PrepBgScrolling[] = {
+static void PrepBgScrolling_Init(struct ProcPrepBgScrolling *proc);
+static void PrepBgScrolling_Loop(struct ProcPrepBgScrolling *proc);
+static void PrepBgScrolling_End(struct ProcPrepBgScrolling *proc);
+
+static struct ProcScr CONST_DATA ProcScr_PrepBgScrolling[] = {
 	PROC_SLEEP(0),
 	PROC_CALL(PrepBgScrolling_Init),
 	PROC_SLEEP(0),
@@ -14,7 +18,7 @@ PROC_LABEL(0),
 	PROC_END,
 };
 
-void PrepBgScrolling_Init(struct Proc_0867968C *proc)
+static void PrepBgScrolling_Init(struct ProcPrepBgScrolling *proc)
 {
 	fu16 ix, iy;
 	u16 const *src;
@@ -37,10 +41,9 @@ void PrepBgScrolling_Init(struct Proc_0867968C *proc)
 	REG_BG3VOFS = proc->pos & 0xFF;
 
 	proc->timer = 0;
-	proc->pos = 0;
 }
 
-void PrepBgScrolling_Loop(struct Proc_0867968C *proc)
+static void PrepBgScrolling_Loop(struct ProcPrepBgScrolling *proc)
 {
 	if (proc->timer == 3) {
 		if (++proc->pos == MONOLOGUE_BG_SCROLL_WRAP)
@@ -68,10 +71,10 @@ void PrepBgScrolling_Loop(struct Proc_0867968C *proc)
 }
 
 
-void PrepBgScrolling_End(struct Proc_0867968C *proc)
+static void PrepBgScrolling_End(struct ProcPrepBgScrolling *proc)
 {}
 
-ProcPtr StartPrepBgScrolling(ProcPtr parent)
+ProcPtr StartPrepBgScrolling(void)
 {
 	return SpawnProc(ProcScr_PrepBgScrolling, PROC_TREE_VSYNC);
 }

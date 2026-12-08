@@ -713,7 +713,7 @@ void UnitList_Setup(struct UnitListScreenProc * proc)
     {
         Decompress(Img_MonologueBG, (void *) VRAM + GetBgChrOffset(3));
         ApplyPalettes(Pal_MonologueBG, BGPAL_PREP_BGSCROLL, 4);
-        proc->bg_proc = StartPrepBgScrolling(proc);
+        proc->bg_proc = StartPrepBgScrolling();
     }
     else
     {

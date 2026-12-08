@@ -9,7 +9,7 @@
 #include "klib.h"
 #include "prepscreen.h"
 
-void PrepMenuFade_Init(struct ProcPrepFade * proc)
+static void PrepMenuFade_Init(struct ProcPrepFade * proc)
 {
 	int i;
 	u16 * src, * dst;
@@ -26,7 +26,7 @@ void PrepMenuFade_Init(struct ProcPrepFade * proc)
 	}
 }
 
-void PrepMenuFadeOut_Loop(struct ProcPrepFade * proc)
+static void PrepMenuFadeOut_Loop(struct ProcPrepFade * proc)
 {
 	#define SCALE 0x10
 	int i;
@@ -55,7 +55,7 @@ void PrepMenuFadeOut_Loop(struct ProcPrepFade * proc)
 	#undef SCALE
 }
 
-void PrepMenuFadeIn_Loop(struct ProcPrepFade * proc)
+static void PrepMenuFadeIn_Loop(struct ProcPrepFade * proc)
 {
 	#define SCALE 0x10
 	int i;
@@ -84,14 +84,14 @@ void PrepMenuFadeIn_Loop(struct ProcPrepFade * proc)
 	#undef SCALE
 }
 
-struct ProcScr CONST_DATA ProcScr_PrepMenuFadeOut[] = {
+static struct ProcScr CONST_DATA ProcScr_PrepMenuFadeOut[] = {
 	PROC_19,
 	PROC_CALL(PrepMenuFade_Init),
 	PROC_REPEAT(PrepMenuFadeOut_Loop),
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_PrepMenuFadeIn[] = {
+static struct ProcScr CONST_DATA ProcScr_PrepMenuFadeIn[] = {
 	PROC_19,
 	PROC_CALL(PrepMenuFade_Init),
 	PROC_REPEAT(PrepMenuFadeIn_Loop),
@@ -127,7 +127,7 @@ void PrepDisp_SetWorldMapInfo(struct ProcPrepUpperDisp * proc, fu8 x, fu8 y, int
 	proc->disp_y = GetChapterInfo(gPlaySt.chapter)->gmap_dispy;
 }
 
-void PrepDisp_PutScrollArrow(u8 bottom, u8 clock, int visible)
+static void PrepDisp_PutScrollArrow(u8 bottom, u8 clock, int visible)
 {
 	u8 frame = (k_umod(clock / 8, PREPDISP_ARROW_FRAMES)) * 2;
 
@@ -234,7 +234,7 @@ static void PrepUnit_PutListSprites(struct ProcPrepUpperDisp * proc, u32 ydiff_q
 	}
 }
 
-void PrepUnit_DrawSMSAndObjs(struct ProcPrepUpperDisp * proc)
+static void PrepUnit_DrawSMSAndObjs(struct ProcPrepUpperDisp * proc)
 {
 	i16 ydiff_mod = -proc->proc_parent->scroll_y % 16;
 	u32 ydiff_quo = (u8)(proc->proc_parent->scroll_y / 16);
@@ -244,12 +244,12 @@ void PrepUnit_DrawSMSAndObjs(struct ProcPrepUpperDisp * proc)
 	PrepUnit_PutListSprites(proc, ydiff_quo, ydiff_mod);
 }
 
-u16 CONST_DATA Sprite_PrepGmapMarker[] = {
+static u16 CONST_DATA Sprite_PrepGmapMarker[] = {
 	1,
 	OAM0_SHAPE_32x16, OAM1_SIZE_32x16, OAM2_CHR(OBCHR_PREPMENU_380) + OAM2_LAYER(1) + OAM2_PAL(OBPAL_PREPMENU_6 + 1),
 };
 
-u16 CONST_DATA Sprite_PrepGmapBattleground[] = {
+static u16 CONST_DATA Sprite_PrepGmapBattleground[] = {
 	2,
 	OAM0_SHAPE_32x16, OAM1_SIZE_32x16, OAM2_CHR(OBCHR_PREPMENU_380 + 0x40) + OAM2_LAYER(1) + OAM2_PAL(OBPAL_PREPMENU_6 + 1),
 	OAM0_SHAPE_32x16, OAM1_SIZE_32x16 + OAM1_X(32), OAM2_CHR(OBCHR_PREPMENU_380 + 0x44) + OAM2_LAYER(1) + OAM2_PAL(OBPAL_PREPMENU_6 + 1),
@@ -267,28 +267,28 @@ u16 CONST_DATA Sprite_PrepGmapLineHFlip[] = {
 	OAM0_SHAPE_32x16, OAM1_SIZE_32x16 + OAM1_HFLIP, OAM2_CHR(OBCHR_PREPMENU_380 + 0x1C) + OAM2_LAYER(1) + OAM2_PAL(OBPAL_PREPMENU_6),
 };
 
-u16 CONST_DATA Sprite_PrepGmapLine[] = {
+static u16 CONST_DATA Sprite_PrepGmapLine[] = {
 	1,
 	OAM0_SHAPE_32x16, OAM1_SIZE_32x16, OAM2_CHR(OBCHR_PREPMENU_380 + 0x18) + OAM2_LAYER(1) + OAM2_PAL(OBPAL_PREPMENU_6),
 };
 
-u16 CONST_DATA Sprite_PrepGmapLineEnd[] = {
+static u16 CONST_DATA Sprite_PrepGmapLineEnd[] = {
 	1,
 	OAM0_SHAPE_32x16, OAM1_SIZE_32x16, OAM2_CHR(OBCHR_PREPMENU_380 + 0x1C) + OAM2_LAYER(1) + OAM2_PAL(OBPAL_PREPMENU_6),
 };
 
-u16 CONST_DATA Sprite_PrepChapterLabel[] = {
+static u16 CONST_DATA Sprite_PrepChapterLabel[] = {
 	2,
 	OAM0_SHAPE_32x16, OAM1_SIZE_32x16, OAM2_CHR(OBCHR_PREPMENU_380 + 0x48) + OAM2_LAYER(1) + OAM2_PAL(OBPAL_PREPMENU_6 + 2),
 	OAM0_SHAPE_8x16, OAM1_SIZE_8x16 + OAM1_X(32), OAM2_CHR(OBCHR_PREPMENU_380 + 0x4C) + OAM2_LAYER(1) + OAM2_PAL(OBPAL_PREPMENU_6 + 2),
 };
 
-u16 CONST_DATA Sprite_PrepChapterPlateEnd[] = {
+static u16 CONST_DATA Sprite_PrepChapterPlateEnd[] = {
 	1,
 	OAM0_SHAPE_8x16, OAM1_SIZE_8x16, OAM2_CHR(OBCHR_PREPMENU_380 + 0x57) + OAM2_LAYER(1) + OAM2_PAL(OBPAL_PREPMENU_6 + 2),
 };
 
-u16 CONST_DATA Sprite_PrepChapterPlate[] = {
+static u16 CONST_DATA Sprite_PrepChapterPlate[] = {
 	4,
 	OAM0_SHAPE_16x16, OAM1_SIZE_16x16, OAM2_CHR(OBCHR_PREPMENU_380 + 0x5C) + OAM2_LAYER(1) + OAM2_PAL(OBPAL_PREPMENU_6 + 2),
 	OAM0_SHAPE_16x16, OAM1_SIZE_16x16 + OAM1_X(16), OAM2_CHR(OBCHR_PREPMENU_380 + 0x5D) + OAM2_LAYER(1) + OAM2_PAL(OBPAL_PREPMENU_6 + 2),
@@ -296,7 +296,7 @@ u16 CONST_DATA Sprite_PrepChapterPlate[] = {
 	OAM0_SHAPE_16x16, OAM1_SIZE_16x16 + OAM1_X(48), OAM2_CHR(OBCHR_PREPMENU_380 + 0x5E) + OAM2_LAYER(1) + OAM2_PAL(OBPAL_PREPMENU_6 + 2),
 };
 
-u16 CONST_DATA Sprite_PrepChapterPlateWide[] = {
+static u16 CONST_DATA Sprite_PrepChapterPlateWide[] = {
 	5,
 	OAM0_SHAPE_16x16, OAM1_SIZE_16x16, OAM2_CHR(OBCHR_PREPMENU_380 + 0x5C) + OAM2_LAYER(1) + OAM2_PAL(OBPAL_PREPMENU_6 + 2),
 	OAM0_SHAPE_16x16, OAM1_SIZE_16x16 + OAM1_X(16), OAM2_CHR(OBCHR_PREPMENU_380 + 0x5D) + OAM2_LAYER(1) + OAM2_PAL(OBPAL_PREPMENU_6 + 2),
@@ -305,67 +305,67 @@ u16 CONST_DATA Sprite_PrepChapterPlateWide[] = {
 	OAM0_SHAPE_16x16, OAM1_SIZE_16x16 + OAM1_X(54), OAM2_CHR(OBCHR_PREPMENU_380 + 0x5E) + OAM2_LAYER(1) + OAM2_PAL(OBPAL_PREPMENU_6 + 2),
 };
 
-u16 CONST_DATA Sprite_PrepChapterDigit0[] = {
+static u16 CONST_DATA Sprite_PrepChapterDigit0[] = {
 	1,
 	OAM0_SHAPE_8x16, OAM1_SIZE_8x16, OAM2_CHR(OBCHR_PREPMENU_380 + 0x4D) + OAM2_LAYER(1) + OAM2_PAL(OBPAL_PREPMENU_6 + 2),
 };
 
-u16 CONST_DATA Sprite_PrepChapterDigit1[] = {
+static u16 CONST_DATA Sprite_PrepChapterDigit1[] = {
 	1,
 	OAM0_SHAPE_8x16, OAM1_SIZE_8x16, OAM2_CHR(OBCHR_PREPMENU_380 + 0x4E) + OAM2_LAYER(1) + OAM2_PAL(OBPAL_PREPMENU_6 + 2),
 };
 
-u16 CONST_DATA Sprite_PrepChapterDigit2[] = {
+static u16 CONST_DATA Sprite_PrepChapterDigit2[] = {
 	1,
 	OAM0_SHAPE_8x16, OAM1_SIZE_8x16, OAM2_CHR(OBCHR_PREPMENU_380 + 0x4F) + OAM2_LAYER(1) + OAM2_PAL(OBPAL_PREPMENU_6 + 2),
 };
 
-u16 CONST_DATA Sprite_PrepChapterDigit3[] = {
+static u16 CONST_DATA Sprite_PrepChapterDigit3[] = {
 	1,
 	OAM0_SHAPE_8x16, OAM1_SIZE_8x16, OAM2_CHR(OBCHR_PREPMENU_380 + 0x50) + OAM2_LAYER(1) + OAM2_PAL(OBPAL_PREPMENU_6 + 2),
 };
 
-u16 CONST_DATA Sprite_PrepChapterDigit4[] = {
+static u16 CONST_DATA Sprite_PrepChapterDigit4[] = {
 	1,
 	OAM0_SHAPE_8x16, OAM1_SIZE_8x16, OAM2_CHR(OBCHR_PREPMENU_380 + 0x51) + OAM2_LAYER(1) + OAM2_PAL(OBPAL_PREPMENU_6 + 2),
 };
 
-u16 CONST_DATA Sprite_PrepChapterDigit5[] = {
+static u16 CONST_DATA Sprite_PrepChapterDigit5[] = {
 	1,
 	OAM0_SHAPE_8x16, OAM1_SIZE_8x16, OAM2_CHR(OBCHR_PREPMENU_380 + 0x52) + OAM2_LAYER(1) + OAM2_PAL(OBPAL_PREPMENU_6 + 2),
 };
 
-u16 CONST_DATA Sprite_PrepChapterDigit6[] = {
+static u16 CONST_DATA Sprite_PrepChapterDigit6[] = {
 	1,
 	OAM0_SHAPE_8x16, OAM1_SIZE_8x16, OAM2_CHR(OBCHR_PREPMENU_380 + 0x53) + OAM2_LAYER(1) + OAM2_PAL(OBPAL_PREPMENU_6 + 2),
 };
 
-u16 CONST_DATA Sprite_PrepChapterDigit7[] = {
+static u16 CONST_DATA Sprite_PrepChapterDigit7[] = {
 	1,
 	OAM0_SHAPE_8x16, OAM1_SIZE_8x16, OAM2_CHR(OBCHR_PREPMENU_380 + 0x54) + OAM2_LAYER(1) + OAM2_PAL(OBPAL_PREPMENU_6 + 2),
 };
 
-u16 CONST_DATA Sprite_PrepChapterDigit8[] = {
+static u16 CONST_DATA Sprite_PrepChapterDigit8[] = {
 	1,
 	OAM0_SHAPE_8x16, OAM1_SIZE_8x16, OAM2_CHR(OBCHR_PREPMENU_380 + 0x55) + OAM2_LAYER(1) + OAM2_PAL(OBPAL_PREPMENU_6 + 2),
 };
 
-u16 CONST_DATA Sprite_PrepChapterDigit9[] = {
+static u16 CONST_DATA Sprite_PrepChapterDigit9[] = {
 	1,
 	OAM0_SHAPE_8x16, OAM1_SIZE_8x16, OAM2_CHR(OBCHR_PREPMENU_380 + 0x56) + OAM2_LAYER(1) + OAM2_PAL(OBPAL_PREPMENU_6 + 2),
 };
 
-u16 CONST_DATA Sprite_PrepChapterSuffixX[] = {
+static u16 CONST_DATA Sprite_PrepChapterSuffixX[] = {
 	1,
 	OAM0_SHAPE_8x16, OAM1_SIZE_8x16, OAM2_CHR(OBCHR_PREPMENU_380 + 0x58) + OAM2_LAYER(1) + OAM2_PAL(OBPAL_PREPMENU_6 + 2),
 };
 
-u16 CONST_DATA Sprite_PrepChapterDigitBlank[] = {
+static u16 CONST_DATA Sprite_PrepChapterDigitBlank[] = {
 	1,
 	OAM0_SHAPE_8x16, OAM1_SIZE_8x16, OAM2_CHR(OBCHR_PREPMENU_380 + 0x59) + OAM2_LAYER(1) + OAM2_PAL(OBPAL_PREPMENU_6 + 2),
 };
 
-u16 CONST_DATA * Sprites_PrepChapterDigits[12] = {
+static u16 CONST_DATA * Sprites_PrepChapterDigits[12] = {
 	Sprite_PrepChapterDigit0,
 	Sprite_PrepChapterDigit1,
 	Sprite_PrepChapterDigit2,
@@ -452,7 +452,7 @@ static void PrepMenu_FadeMarkerPal(struct ProcPrepUpperDisp * proc)
 	EnablePalSync();
 }
 
-void PrepMenu_DrawGmapSprites(struct ProcPrepUpperDisp * proc)
+static void PrepMenu_DrawGmapSprites(struct ProcPrepUpperDisp * proc)
 {
 	u32 marker_anim;
 	int ypos = 0x28;
@@ -466,18 +466,18 @@ void PrepMenu_DrawGmapSprites(struct ProcPrepUpperDisp * proc)
 	PrepMenu_FadeMarkerPal(proc);
 }
 
-u16 CONST_DATA Sprite_PrepUnitHighlight[] = {
+static u16 CONST_DATA Sprite_PrepUnitHighlight[] = {
 	2,
 	OAM0_SHAPE_32x8, OAM1_SIZE_32x8, OAM2_CHR(OBCHR_PREPMENU_240 + 0x80) + OAM2_LAYER(2),
 	OAM0_SHAPE_32x8, OAM1_SIZE_32x8 + OAM1_X(32), OAM2_CHR(OBCHR_PREPMENU_240 + 0x83) + OAM2_LAYER(2),
 };
 
-u16 CONST_DATA Sprite_PrepTitleBar[] = {
+static u16 CONST_DATA Sprite_PrepTitleBar[] = {
 	1,
 	OAM0_SHAPE_32x32 + OAM0_BLEND, OAM1_SIZE_32x32, OAM2_CHR(OBCHR_PREPMENU_240) + OAM2_LAYER(3),
 };
 
-u16 CONST_DATA Sprite_PrepTitleMenuSelect[] = {
+static u16 CONST_DATA Sprite_PrepTitleMenuSelect[] = {
 	5,
 	OAM0_SHAPE_32x16 + OAM0_BLEND, OAM1_SIZE_32x16, OAM2_CHR(OBCHR_PREPMENU_240 + 0xE) + OAM2_LAYER(3),
 	OAM0_SHAPE_32x16 + OAM0_BLEND, OAM1_SIZE_32x16 + OAM1_X(32), OAM2_CHR(OBCHR_PREPMENU_240 + 0x12) + OAM2_LAYER(3),
@@ -486,13 +486,13 @@ u16 CONST_DATA Sprite_PrepTitleMenuSelect[] = {
 	OAM0_SHAPE_16x16 + OAM0_BLEND, OAM1_SIZE_16x16 + OAM1_X(128), OAM2_CHR(OBCHR_PREPMENU_240 + 0x1E) + OAM2_LAYER(3),
 };
 
-u16 CONST_DATA Sprite_PrepPressStart[] = {
+static u16 CONST_DATA Sprite_PrepPressStart[] = {
 	2,
 	OAM0_SHAPE_32x32 + OAM0_AFFINE_ENABLE, OAM1_SIZE_32x32, OAM2_CHR(OBCHR_PREPMENU_240 + 0x6) + OAM2_LAYER(1),
 	OAM0_SHAPE_32x32 + OAM0_AFFINE_ENABLE, OAM1_SIZE_32x32 + OAM1_X(32), OAM2_CHR(OBCHR_PREPMENU_240 + 0xA) + OAM2_LAYER(1),
 };
 
-u16 CONST_DATA Sprite_PrepTitleItemEdit[] = {
+static u16 CONST_DATA Sprite_PrepTitleItemEdit[] = {
 	2,
 	OAM0_SHAPE_32x16 + OAM0_BLEND, OAM1_SIZE_32x16, OAM2_CHR(OBCHR_PREPMENU_240 + 0x4E) + OAM2_LAYER(3),
 	OAM0_SHAPE_32x16 + OAM0_BLEND, OAM1_SIZE_32x16 + OAM1_X(40), OAM2_CHR(OBCHR_PREPMENU_240 + 0x52) + OAM2_LAYER(3),
@@ -546,7 +546,7 @@ u16 CONST_DATA * Sprites_PrepItemTitles[] = {
 	Sprite_PrepTitleViewAll,
 };
 
-void PrepDisp_PutHand(struct ProcPrepUpperDisp * proc)
+static void PrepDisp_PutHand(struct ProcPrepUpperDisp * proc)
 {
 	struct PrepMenuProc * parent = proc->proc_parent;
 
@@ -583,7 +583,7 @@ void PrepDisp_PutHand(struct ProcPrepUpperDisp * proc)
 	}
 }
 
-void PrepDisp_PutPressStart(struct ProcPrepUpperDisp * proc)
+static void PrepDisp_PutPressStart(struct ProcPrepUpperDisp * proc)
 {
 	struct PrepMenuProc * parent = proc->proc_parent;
 
@@ -628,7 +628,7 @@ void PrepDisp_PutPressStart(struct ProcPrepUpperDisp * proc)
 	}
 }
 
-void PrepDisp_PutTitleSprite(struct ProcPrepUpperDisp * proc)
+static void PrepDisp_PutTitleSprite(struct ProcPrepUpperDisp * proc)
 {
 	int i, x;
 
@@ -691,7 +691,7 @@ L0:
 L1:;
 }
 
-void PrepUpperDisp_Init(struct ProcPrepUpperDisp * proc)
+static void PrepUpperDisp_Init(struct ProcPrepUpperDisp * proc)
 {
 	proc->start_blink_clock = 0;
 	proc->clock = 0;
@@ -726,7 +726,7 @@ void PrepUpperDisp_Init(struct ProcPrepUpperDisp * proc)
 	}
 }
 
-void PrepUpperDisp_Loop(struct ProcPrepUpperDisp * proc)
+static void PrepUpperDisp_Loop(struct ProcPrepUpperDisp * proc)
 {
 	if (proc->proc_parent->unit_list_shown != proc->prev_unit_list_shown)
 		proc->prev_unit_list_shown = proc->proc_parent->unit_list_shown;
@@ -790,17 +790,17 @@ void PrepUpperDisp_Loop(struct ProcPrepUpperDisp * proc)
 	proc->clock++;
 }
 
-void PrepUpperDisp_End(struct ProcPrepUpperDisp * proc)
+static void PrepUpperDisp_End(struct ProcPrepUpperDisp * proc)
 {
 	return;
 }
 
-void PrepUpperDisp_Block(struct ProcPrepUpperDisp * proc)
+static void PrepUpperDisp_Block(struct ProcPrepUpperDisp * proc)
 {
 	return;
 }
 
-struct ProcScr CONST_DATA ProcScr_PrepUpperDisp[] = {
+static struct ProcScr CONST_DATA ProcScr_PrepUpperDisp[] = {
 	PROC_19,
 PROC_LABEL(L_PREPUPPERDISP_INIT),
 	PROC_SLEEP(1),

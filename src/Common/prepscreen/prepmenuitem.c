@@ -92,7 +92,7 @@ enum prep_menu_action PrepScreenMenu_OnItems(struct PrepMenuProc * proc)
 	return PREP_MENU_ACTION_DONE;
 }
 
-void PrepUnit_SelectTradePartner(struct PrepMenuProc * proc)
+static void PrepUnit_SelectTradePartner(struct PrepMenuProc * proc)
 {
 	int unit_index;
 
@@ -370,7 +370,7 @@ void SetPrepMenuItemUsability(u8 index, u8 color)
 	}
 }
 
-u8 GetPrepScreenMenuDispItemIndex(u8 target_disp_idx, fu8 is_submenu)
+static u8 GetPrepScreenMenuDispItemIndex(u8 target_disp_idx, fu8 is_submenu)
 {
 	struct PrepMenuItem * item = PrepMenu_FindVisibleItem(is_submenu, target_disp_idx);
 

@@ -480,7 +480,7 @@ static void PrepPhase_MapSwapSelectFogFadeB(struct Proc * proc)
 	}
 }
 
-void func_fe6_0802B784(void)
+static void PrepPhase_ReorderUnits(void)
 {
 	if (gPlaySt.flags & PLAY_FLAG_COMPLETE && !(gBmSt.flags & BM_FLAG_LINKARENA)) {
 		UnitRearrangeInit((struct Unit *) gBuf);
@@ -495,9 +495,9 @@ void func_fe6_0802B784(void)
 	}
 }
 
-void func_fe6_0802B7E4(void)
+void EndPrepPhase(void)
 {
-	func_fe6_0802B784();
+	PrepPhase_ReorderUnits();
 
 	Proc_EndEach(ProcScr_PrepPhase);
 

@@ -4,11 +4,15 @@
 #include "klib.h"
 #include "prepscreen.h"
 
-EWRAM_OVERLAY(0) struct Win1H sSallyCirWinH_obj[2][160];
-EWRAM_OVERLAY(0) struct Win1H *sSallyCirWinH[2];
+static EWRAM_OVERLAY(0) struct Win1H sSallyCirWinH_obj[2][160];
+static EWRAM_OVERLAY(0) struct Win1H *sSallyCirWinH[2];
 EWRAM_OVERLAY(0) u16 gPrepUiPal[0x3E];
 
-struct ProcScr CONST_DATA ProcScr_SallyCir1[] = {
+static void SallyCir1_Init(struct ProcSallyCir *proc);
+static void SallyCir1_Loop(struct ProcSallyCir *proc);
+static void SallyCir1_End(struct ProcSallyCir *proc);
+
+static struct ProcScr CONST_DATA ProcScr_SallyCir1[] = {
 	PROC_NAME_DEBUG("SallyCir"),
 	PROC_SLEEP(1),
 	PROC_CALL(SallyCir1_Init),
@@ -17,7 +21,7 @@ struct ProcScr CONST_DATA ProcScr_SallyCir1[] = {
 	PROC_END,
 };
 
-void SallyCir1_HBlank(void)
+static void SallyCir1_HBlank(void)
 {
 	u16 vcount = REG_VCOUNT;
 
@@ -35,7 +39,7 @@ void SallyCir1_HBlank(void)
 	REG_WIN1H = ((*sSallyCirWinH + vcount)->left << 8) | (*sSallyCirWinH + vcount)->right;
 }
 
-void SallyCir1_Init(struct ProcSallyCir *proc)
+static void SallyCir1_Init(struct ProcSallyCir *proc)
 {
 	u16 i;
 
@@ -78,7 +82,7 @@ void SallyCir1_Init(struct ProcSallyCir *proc)
 	SetOnHBlankA(SallyCir1_HBlank);
 }
 
-void SallyCir1_Loop(struct ProcSallyCir *proc)
+static void SallyCir1_Loop(struct ProcSallyCir *proc)
 {
 	i16 i;
 
@@ -92,17 +96,17 @@ void SallyCir1_Loop(struct ProcSallyCir *proc)
 
 		if (proc->pos < 1 ||
 			((var = (proc->pos * proc->pos) - ((i - 80) * (i - 80))) < 0)) {
-				sSallyCirWinH[1][i].left = 120;
-				sSallyCirWinH[1][i].right = 120;
-				continue;
-			}
+			sSallyCirWinH[1][i].left = 120;
+			sSallyCirWinH[1][i].right = 120;
+			continue;
+		}
 
-			distance = Sqrt(var);
-			if (distance > 120)
-				distance = 120;
+		distance = Sqrt(var);
+		if (distance > 120)
+			distance = 120;
 
-			sSallyCirWinH[1][i].left = 120 - distance;
-			sSallyCirWinH[1][i].right = distance + 120;
+		sSallyCirWinH[1][i].left = 120 - distance;
+		sSallyCirWinH[1][i].right = distance + 120;
 	}
 
 	proc->timer++;
@@ -110,7 +114,7 @@ void SallyCir1_Loop(struct ProcSallyCir *proc)
 		Proc_Break(proc);
 }
 
-void SallyCir1_End(struct ProcSallyCir *proc)
+static void SallyCir1_End(struct ProcSallyCir *proc)
 {
 	SetOnHBlankA(NULL);
 }
@@ -125,7 +129,10 @@ ProcPtr NewSallyCir1(ProcPtr parent, i8 direct)
 	return proc;
 }
 
-struct ProcScr CONST_DATA ProcScr_SallyCir2[] = {
+static void SallyCir2_Init(struct ProcSallyCir *proc);
+static void SallyCir2_Loop(struct ProcSallyCir *proc);
+
+static struct ProcScr CONST_DATA ProcScr_SallyCir2[] = {
 	PROC_SLEEP(0),
 	PROC_CALL(SallyCir2_Init),
 	PROC_SLEEP(0),
@@ -133,7 +140,7 @@ struct ProcScr CONST_DATA ProcScr_SallyCir2[] = {
 	PROC_END,
 };
 
-void SallyCir2_Init(struct ProcSallyCir *proc)
+static void SallyCir2_Init(struct ProcSallyCir *proc)
 {
 	proc->timer = 0;
 
@@ -149,7 +156,7 @@ void SallyCir2_Init(struct ProcSallyCir *proc)
 	}
 }
 
-void SallyCir2_Loop(struct ProcSallyCir *proc)
+static void SallyCir2_Loop(struct ProcSallyCir *proc)
 {
 	int a, t;
 

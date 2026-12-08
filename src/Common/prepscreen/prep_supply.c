@@ -22,15 +22,18 @@
 #include "constants/msg.h"
 #include "constants/songs.h"
 
-extern const char String_Prep_083272AC[];
-extern const char String_Prep_083272B8[];
-extern const char String_Prep_083272C4[];
-extern const char String_Prep_083272CC[];
-extern const char String_Prep_083272D4[];
-extern const char String_Prep_Yes[];
-extern const char String_Prep_No[];
+/* action menu (あずける / うけとる / すてる) and the discard dialog */
+static const char String_PrepSupplyDeposit[] = "あずける";
+static const char String_PrepSupplyTake[] = "うけとる";
+static const char String_PrepSupplyDiscard[] = "すてる";
+static const char String_PrepSupplyConfirmLine[] = "本当に";
+static const char String_PrepSupplyDiscardQuestion[] = "すてますか";
+static const char String_PrepSupplyYes[] = TEXT("はい", "Yes");
+static const char String_PrepSupplyNo[] = TEXT("いいえ", "No");
 
-void PrepSupply_DrawItemHand(struct PrepSubItemProc *proc)
+static CONST_DATA int HelpboxMsg_PrepSupplyActions[3] = { MSG_664, MSG_665, MSG_660 };
+
+static void PrepSupply_DrawItemHand(struct PrepSubItemProc *proc)
 {
 	SetWinEnable(1, 0, 0);
 	SetWin0Box(0x80, 0x28, 0xE0, 0x98);
@@ -105,7 +108,7 @@ void PrepSubItem_StartSupplyScreen(struct PrepSubItemProc *proc)
 				? TEXT_COLOR_SYSTEM_WHITE
 				: TEXT_COLOR_SYSTEM_GRAY,
 			0,
-			String_Prep_083272AC
+			String_PrepSupplyDeposit
 		);
 
 		PrepPutText(
@@ -115,7 +118,7 @@ void PrepSubItem_StartSupplyScreen(struct PrepSubItemProc *proc)
 				? TEXT_COLOR_SYSTEM_WHITE
 				: TEXT_COLOR_SYSTEM_GRAY,
 			0,
-			String_Prep_083272B8
+			String_PrepSupplyTake
 		);
 
 		PrepPutText(
@@ -125,7 +128,7 @@ void PrepSubItem_StartSupplyScreen(struct PrepSubItemProc *proc)
 				? TEXT_COLOR_SYSTEM_WHITE
 				: TEXT_COLOR_SYSTEM_GRAY,
 			0,
-			String_Prep_083272C4
+			String_PrepSupplyDiscard
 		);
 		proc->action_count = 3;
 	}
@@ -303,10 +306,10 @@ void PrepSubItem_SelLoop1(struct PrepSubItemProc *proc)
 }
 
 static const char *const sSupplyConfirmLines[4] = {
-	String_Prep_083272CC,
-	String_Prep_083272D4,
-	String_Prep_Yes,
-	String_Prep_No,
+	String_PrepSupplyConfirmLine,
+	String_PrepSupplyDiscardQuestion,
+	String_PrepSupplyYes,
+	String_PrepSupplyNo,
 };
 
 static const struct PrepConfirmDialog sSupplyConfirmDialog = {

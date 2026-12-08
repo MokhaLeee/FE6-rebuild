@@ -8,8 +8,8 @@
  * docs/prepscreen-refactor-plan.md §5).
  *
  * Each sync writes every field, so switching screens never leaves a stale
- * value behind.  The two fold animations (PrepUnitList_FoldIn/5A0) keep the last
- * idle-frame values: they are NAKEDFUNC asm blocks, not worth touching for an
+ * value behind.  The fold animations (PrepUnitList_FoldIn/FoldOut) keep the last
+ * idle-frame values: they are not an input loop, so they are not a useful
  * observation point.
  */
 

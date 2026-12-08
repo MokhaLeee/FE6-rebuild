@@ -159,8 +159,6 @@ extern u16 const * CONST_DATA gUnitListPageTitleSpriteLut[]; // sprites
 extern u16 CONST_DATA Sprite_08678758[]; // sprite
 extern u16 CONST_DATA Sprite_08678760[]; // sprite
 
-extern u16 gPrepUiPal[0x3E];
-
 extern u8 const Img_Prep_083198CC[]; // img
 extern u16 const Pal_SpinningArrow[]; // pal
 extern u32 const Img_UnitList_Title[]; // img
@@ -235,6 +233,5 @@ void UnitList_PutUnitRow(struct UnitListScreenProc * proc, fu8 unit_num, u16 * t
 int GetUnitSoloAnimFlags(struct Unit * unit);
 bool SortUnitList(fu8 key, fu8 order);
 
-extern int gPrepCursorUnitPid; // unit id
 
 #endif // UNITLISTSCREEN_H

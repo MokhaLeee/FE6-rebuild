@@ -22,6 +22,8 @@
 #include "constants/msg.h"
 #include "constants/videoalloc_global.h"
 
+static ProcPtr NewPrepDiscardHand(ProcPtr parent);
+
 static void PrepDiscard_PutCursor(struct ProcPrepDiscardScreen *proc)
 {
 	PutUiEntryHover(proc->cursor_column * 14 + 2, proc->sel_slot * 2 + 9, 12);
@@ -32,7 +34,7 @@ static void PrepDiscard_RemoveCursor(struct ProcPrepDiscardScreen *proc)
 	RemoveUiEntryHover(proc->cursor_column * 14 + 2, proc->sel_slot * 2 + 9, 12);
 }
 
-void PrepDiscardUpdateInfoWindow(struct ProcPrepDiscardScreen *proc)
+static void PrepDiscardUpdateInfoWindow(struct ProcPrepDiscardScreen *proc)
 {
 	UpdateEquipInfoWindow(proc->sel_slot);
 }
@@ -62,7 +64,7 @@ static void PrepDiscard_ClearConfirmDialog(void)
 	EnableBgSync(BG0_SYNC_BIT | BG1_SYNC_BIT);
 }
 
-void PrepDiscard_Init(struct ProcPrepDiscardScreen *proc)
+static void PrepDiscard_Init(struct ProcPrepDiscardScreen *proc)
 {
 	u8 i;
 
@@ -98,9 +100,7 @@ void PrepDiscard_Init(struct ProcPrepDiscardScreen *proc)
 	proc->cursor_column = 0;
 	proc->sel_slot = 0;
 	proc->sel_yes = 0;
-	proc->unk_45 = 0;
 	proc->sub_sel = 0;
-	proc->unk_52 = 0;
 	proc->in_helpbox = false;
 
 	SetBgOffset(BG_0, 0, 0);
@@ -239,7 +239,7 @@ static bool PrepDiscard_FinishConfirm(struct ProcPrepDiscardScreen *proc)
 	return TRUE;
 }
 
-void PrepDiscard_Loop(struct ProcPrepDiscardScreen *proc)
+static void PrepDiscard_Loop(struct ProcPrepDiscardScreen *proc)
 {
 	u8 prev_slot = proc->sel_slot;
 
@@ -257,7 +257,9 @@ void PrepDiscard_Loop(struct ProcPrepDiscardScreen *proc)
 		StartItemHelpBox(0x10, proc->sel_slot * 16 + 0x48, proc->units[POS_L]->items[proc->sel_slot]);
 }
 
-struct ProcScr CONST_DATA ProcScr_PrepDiscardItemScreen[] = {
+static void PrepDiscard_End(struct ProcPrepDiscardScreen *proc);
+
+static struct ProcScr CONST_DATA ProcScr_PrepDiscardItemScreen[] = {
 	PROC_19,
 	PROC_SLEEP(1),
 	PROC_CALL(PrepDiscard_Init),
@@ -272,7 +274,7 @@ PROC_LABEL(PL_PREP_DISCARD_END),
 	PROC_END,
 };
 
-void PrepDiscard_End(struct ProcPrepDiscardScreen *proc)
+static void PrepDiscard_End(struct ProcPrepDiscardScreen *proc)
 {
 	EndFaceById(0);
 
@@ -292,19 +294,22 @@ void StartPrepDiscardItemScreen(ProcPtr parent)
 	SpawnProcLocking(ProcScr_PrepDiscardItemScreen, parent);
 }
 
-struct ProcScr CONST_DATA ProcScr_PrepDiscardHand[] = {
+static void PrepDiscardHand_Init(struct ProcPrepDiscardHand *proc);
+static void PrepDiscardHand_Loop(struct ProcPrepDiscardHand *proc);
+
+static struct ProcScr CONST_DATA ProcScr_PrepDiscardHand[] = {
 	PROC_19,
 	PROC_CALL(PrepDiscardHand_Init),
 	PROC_REPEAT(PrepDiscardHand_Loop),
 	PROC_END,
 };
 
-void PrepDiscardHand_Init(struct ProcPrepDiscardHand *proc)
+static void PrepDiscardHand_Init(struct ProcPrepDiscardHand *proc)
 {
 	proc->timer = 0;
 }
 
-void PrepDiscardHand_Loop(struct ProcPrepDiscardHand *proc)
+static void PrepDiscardHand_Loop(struct ProcPrepDiscardHand *proc)
 {
 	PrepItemFx_Dummy(1, 4, proc->timer);
 
@@ -320,7 +325,7 @@ void PrepDiscardHand_Loop(struct ProcPrepDiscardHand *proc)
 	proc->timer++;
 }
 
-ProcPtr NewPrepDiscardHand(ProcPtr parent)
+static ProcPtr NewPrepDiscardHand(ProcPtr parent)
 {
 	return SpawnProc(ProcScr_PrepDiscardHand, parent);
 }
