@@ -6,15 +6,12 @@
 
 static void PrepBgScrolling_Init(struct ProcPrepBgScrolling *proc);
 static void PrepBgScrolling_Loop(struct ProcPrepBgScrolling *proc);
-static void PrepBgScrolling_End(struct ProcPrepBgScrolling *proc);
 
 static struct ProcScr CONST_DATA ProcScr_PrepBgScrolling[] = {
 	PROC_SLEEP(0),
 	PROC_CALL(PrepBgScrolling_Init),
 	PROC_SLEEP(0),
 	PROC_REPEAT(PrepBgScrolling_Loop),
-PROC_LABEL(0),
-	PROC_CALL(PrepBgScrolling_End),
 	PROC_END,
 };
 
@@ -69,10 +66,6 @@ static void PrepBgScrolling_Loop(struct ProcPrepBgScrolling *proc)
 		CpuFastCopy(gBg3Tm + dst_row_off, (u16 *)BG_SCREEN_ADDR(15) + dst_row_off, MONOLOGUE_BG_WIDTH * sizeof(u16));
 	}
 }
-
-
-static void PrepBgScrolling_End(struct ProcPrepBgScrolling *proc)
-{}
 
 ProcPtr StartPrepBgScrolling(void)
 {

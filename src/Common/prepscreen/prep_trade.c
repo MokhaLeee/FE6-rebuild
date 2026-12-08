@@ -71,7 +71,7 @@ void PrepSubItem_StartTradeScreen(struct PrepSubItemProc *proc)
 	proc->scroll_state = PREP_ITEM_SCROLL_IDLE;
 
 	if (proc->screen_kind == PREP_ITEM_SCREEN_ENTRY)
-		NewSallyCir2(proc, -1);
+		StartWindowBox(proc, -1);
 	else if (proc->screen_kind == PREP_ITEM_SCREEN_VIEWALL)
 		Proc_End(proc->subproc1);
 
@@ -253,7 +253,7 @@ static bool PrepTrade_HandleCancel(struct PrepSubItemProc *proc)
 			if (proc->entry_screen == PREP_ITEM_ENTRY_VIEWALL)
 				Proc_Goto(proc, PL_PREP_SUBITEM_HANDLE_ACTION);
 			else {
-				NewSallyCir2(proc, 1);
+				StartWindowBox(proc, 1);
 				Proc_Goto(proc, PL_PREP_SUBITEM_EXIT);
 			}
 		} else {

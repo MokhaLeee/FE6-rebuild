@@ -1,6 +1,7 @@
 #pragma once
 
 #include "prelude.h"
+#include "proc.h"
 
 enum
 {
@@ -35,3 +36,17 @@ void PutUiEntryHover(int x, int y, int width);
 void RemoveUiEntryHover(int x, int y, int width);
 void UnpackUiUnitNameFrameGraphics(void * vram, int palid, int palcount);
 void UnpackUiWindowFrameGraphics(void);
+
+/*
+ * Window (WIN1) transitions.  Both park the caller's proc until the wipe has
+ * finished, and both start by programming WIN1 themselves; the caller must not
+ * be using WIN1 for anything else at the same time.
+ */
+
+/* circular wipe: direction > 0 opens from the centre, < 0 closes onto it;
+ * uses EWRAM overlay 0, so BM only -- never call it from a banim */
+ProcPtr StartWindowIris(ProcPtr parent, i8 direction);
+
+/* rectangular wipe: direction > 0 collapses to the centre (display off),
+ * < 0 opens from the centre */
+ProcPtr StartWindowBox(ProcPtr parent, i8 direction);

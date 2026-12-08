@@ -250,11 +250,6 @@ static struct ProcScr CONST_DATA ProcScr_PrepTradeFx[] = {
 	PROC_END,
 };
 
-void PrepItemFx_Dummy(int a, int b, int c)
-{
-	return;
-}
-
 static void PrepTradeFx_Init(struct ProcPrepSubItemfx *proc)
 {
 	proc->timer = 0;
@@ -280,7 +275,6 @@ static void PrepTradeFx_Loop(struct ProcPrepSubItemfx *proc)
 			proc->proc_parent->sel_action * 0x10 + 0x48);
 	}
 
-	PrepItemFx_Dummy(0, 4, proc->timer);
 	proc->timer++;
 }
 
@@ -330,8 +324,6 @@ static void PrepViewAllFx_Loop(struct ProcPrepSubItemfx *proc)
 		proc->proc_parent->scroll_y,
 		gPrepItemList.page_rows,
 		7);
-
-	PrepItemFx_Dummy(3, 4, proc->timer);
 
 	proc->timer++;
 }
@@ -399,9 +391,6 @@ static void PrepSupplyFx_Loop(struct ProcPrepSubItemfx *proc)
 			gPrepItemList.page_rows,
 			7);
 	}
-
-	if (proc->proc_parent->screen_kind <= 3)
-		PrepItemFx_Dummy(2, 4, proc->timer);
 
 	proc->timer++;
 }

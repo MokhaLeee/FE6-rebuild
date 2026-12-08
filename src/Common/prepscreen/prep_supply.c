@@ -140,7 +140,7 @@ void PrepSubItem_StartSupplyScreen(struct PrepSubItemProc *proc)
 	EnableBgSync(BG0_SYNC_BIT | BG1_SYNC_BIT | BG2_SYNC_BIT);
 
 	if (proc->screen_kind == PREP_ITEM_SCREEN_ENTRY) {
-		NewSallyCir2(proc, -1);
+		StartWindowBox(proc, -1);
 		proc->subproc1 = StartPrepSupplyFx(proc);
 	}
 
@@ -227,7 +227,7 @@ static bool PrepItem_ActionMenuSelect(struct PrepSubItemProc *proc)
 		PlaySe(SONG_6B);
 
 		if (proc->screen_kind <= 3)
-			NewSallyCir2(proc, 1);
+			StartWindowBox(proc, 1);
 
 		Proc_Goto(proc, PL_PREP_SUBITEM_EXIT);
 		return TRUE;

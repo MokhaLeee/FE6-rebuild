@@ -8,6 +8,7 @@
 #include "sound.h"
 #include "sprite.h"
 #include "helpbox.h"
+#include "ui.h"
 #include "prepscreen.h"
 #include "constants/msg.h"
 #include "constants/songs.h"
@@ -141,7 +142,7 @@ enum prep_menu_action PrepScreenSubMenu_OnTrade(struct PrepMenuProc * proc)
 
 		proc->unit1 = GetUnitFromPrepList(proc->menu_unit_index);
 		proc->unit2 = GetUnitFromPrepList(proc->unit_index);
-		NewSallyCir2(proc, 1);
+		StartWindowBox(proc, 1);
 		proc->sub_action = 2;
 		PlaySe(SONG_6A);
 		return PREP_MENU_ACTION_SUBMENU_START;
@@ -161,7 +162,7 @@ enum prep_menu_action PrepScreenSubMenu_OnDiscard(struct PrepMenuProc * proc)
 	}
 
 	proc->unit1 = GetUnitFromPrepList(proc->unit_index);
-	NewSallyCir2(proc, 1);
+	StartWindowBox(proc, 1);
 	proc->sub_action = 4;
 	PlaySe(SONG_6A);
 	return PREP_MENU_ACTION_SUBMENU_START;
@@ -173,7 +174,7 @@ enum prep_menu_action PrepScreenSubMenu_Convoy(struct PrepMenuProc * proc)
 		return PREP_MENU_ACTION_DONE;
 
 	proc->unit1 = GetUnitFromPrepList(proc->unit_index);
-	NewSallyCir2(proc, 1);
+	StartWindowBox(proc, 1);
 	proc->sub_action = 3;
 	PlaySe(SONG_6A);
 	return PREP_MENU_ACTION_SUBMENU_START;
@@ -185,7 +186,7 @@ enum prep_menu_action PrepScreenSubMenu_AllItems(struct PrepMenuProc * proc)
 		return PREP_MENU_ACTION_DONE;
 
 	proc->unit1 = GetUnitFromPrepList(proc->unit_index);
-	NewSallyCir2(proc, 1);
+	StartWindowBox(proc, 1);
 	proc->sub_action = 5;
 	PlaySe(SONG_6A);
 	return PREP_MENU_ACTION_SUBMENU_START;

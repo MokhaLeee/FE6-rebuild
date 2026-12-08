@@ -129,7 +129,7 @@ static void PrepDiscard_Init(struct ProcPrepDiscardScreen *proc)
 
 	NewPrepDiscardHand(proc);
 	LoadHelpBoxGfx(NULL, -1);
-	NewSallyCir2(proc, -1);
+	StartWindowBox(proc, -1);
 	Proc_Goto(proc, PL_PREP_DISCARD_ITEM_LIST);
 }
 
@@ -198,7 +198,7 @@ static void PrepDiscard_HandleItemList(struct ProcPrepDiscardScreen *proc)
 
 	if (gKeySt->pressed & KEY_BUTTON_B) {
 		PlaySe(SONG_6B);
-		NewSallyCir2(proc, 1);
+		StartWindowBox(proc, 1);
 		Proc_Goto(proc, PL_PREP_DISCARD_END);
 	}
 }
@@ -215,7 +215,7 @@ static bool PrepDiscard_FinishConfirm(struct ProcPrepDiscardScreen *proc)
 		PrepItem_PutUnitItems(0, proc->units[POS_L]);
 
 		if (GetUnitItemCount(proc->units[POS_L]) == 0) {
-			NewSallyCir2(proc, 1);
+			StartWindowBox(proc, 1);
 			Proc_Goto(proc, PL_PREP_DISCARD_END);
 
 			return FALSE;
@@ -311,8 +311,6 @@ static void PrepDiscardHand_Init(struct ProcPrepDiscardHand *proc)
 
 static void PrepDiscardHand_Loop(struct ProcPrepDiscardHand *proc)
 {
-	PrepItemFx_Dummy(1, 4, proc->timer);
-
 	PutSpriteExt(0xB, OAM1_HFLIP, 0, Sprite_PrepItemNamePlateFlipped, OAM2_CHR(OBCHR_PREPMENU_390));
 
 	if (proc->proc_parent->sub_sel == true) {

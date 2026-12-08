@@ -202,12 +202,6 @@ enum prepscreen_sub_action {
 	PREP_SUB_ACTION_ARMORY = 10,
 };
 
-struct ProcPrepSplitWindow {
-	/* 00 */ PROC_HEADER_EXT(struct PrepMenuProc);
-	/* 29 */ STRUCT_PAD(0x29, 0x30);
-	/* 30 */ u16 win_height;
-};
-
 struct ProcPrepUnitPinfoAsync {
 	/* 00 */ PROC_HEADER;
 	/* 29 */ STRUCT_PAD(0x29, 0x48);
@@ -279,7 +273,6 @@ struct PrepItemList {
 
 extern EWRAM_OVERLAY(0) struct PrepItemList gPrepItemList;
 
-void StartPrepSplitWindow(struct PrepMenuProc *parent);
 void PrepScreen_ReloadLeftUnitInfo(struct Unit *unit);
 void PrepUnit_UpdateLeftInfoPanel(struct PrepMenuProc *proc);
 void PrepUnit_SelectByPidOrId(struct PrepMenuProc *proc, int unit_id_or_pid, bool by_pid);
@@ -403,8 +396,6 @@ struct ProcPrepSubItemfx {
 	/* 2C */ struct ProcPrepItemDesc *desc_proc;
 	/* 30 */ int obj_offset;
 };
-
-void PrepItemFx_Dummy(int a, int b, int c);
 
 ProcPtr StartPrepTradeFx(ProcPtr parent);
 ProcPtr StartPrepViewAllFx(ProcPtr parent);
@@ -642,34 +633,9 @@ struct ProcPrepBgScrolling {
 	/* 2C */ u8 timer;
 };
 
-struct Win1H {
-	/* 00 */ u8 left;
-	/* 01 */ u8 right;
-};
-
-struct ProcSallyCir {
-	PROC_HEADER;
-
-	/* 29 */ u8 timer;
-	/* 2A */ i8 direct;
-	/* 2C */ int pos;
-};
-
-ProcPtr NewSallyCir1(ProcPtr parent, i8 direct);
-ProcPtr NewSallyCir2(ProcPtr parent, i8 direct);
 u8 GetTotalSupplyItemCount(void);
 
-struct ViewCounterProc {
-	/* 00 */ PROC_HEADER;
-	/* 2A */ u16 targetFrameCount;
-	/* 2C */ u16 counter;
-};
-
-void StartViewCounter(u16 frames, ProcPtr parent);
-void TryLockProc(ProcPtr);
-void TryUnlockProc(ProcPtr);
 ProcPtr StartPrepErrorHelpbox(int x, int y, int msg, ProcPtr parent);
-int CountUnitUsableWeapons(struct Unit *unit);
 
 struct ProcPrepDescText {
 	PROC_HEADER;

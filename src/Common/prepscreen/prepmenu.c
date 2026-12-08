@@ -85,70 +85,6 @@ void RemoveSioPid(fu8 pid)
 	}
 }
 
-static void PrepSplitWindow_Init(struct ProcPrepSplitWindow *proc)
-{
-	proc->win_height = 0;
-
-	SetWinEnable(1, 1, 0);
-	SetWin0Layers(0, 0, 0, 1, 0);
-	SetWin1Layers(0, 0, 0, 1, 0);
-	SetWOutLayers(1, 1, 1, 1, 1);
-}
-
-static void PrepSplitWindow_Open(struct ProcPrepSplitWindow *proc)
-{
-	proc->win_height += 8;
-
-	if (proc->win_height >= 0x40)
-		proc->win_height = 0x40;
-
-	SetWin0Box(0x68, 0x20, DISPLAY_WIDTH, 0x20 + proc->win_height);
-	SetWin1Box(0x68, DISPLAY_HEIGHT - proc->win_height, DISPLAY_WIDTH, DISPLAY_HEIGHT);
-
-	if (proc->win_height == 0x40) {
-		Proc_Break(proc);
-
-		proc->win_height = 0;
-
-		if (proc->proc_parent->unit_list_shown == 0)
-			proc->proc_parent->unit_list_shown = 1;
-		else
-			proc->proc_parent->unit_list_shown = 0;
-
-		PrepScreen_DrawScreenInfo(proc->proc_parent);
-
-		SetWinEnable(1, 0, 0);
-		SetWin0Box(0x68, 0x20, DISPLAY_WIDTH, DISPLAY_HEIGHT);
-	}
-}
-
-static void PrepSplitWindow_Close(struct ProcPrepSplitWindow *proc)
-{
-	proc->win_height += 8;
-
-	if (proc->win_height >= 0x40)
-		proc->win_height = 0x40;
-
-	SetWin0Box(0x68, 0x20 + proc->win_height, DISPLAY_WIDTH, DISPLAY_HEIGHT - proc->win_height);
-
-	if (proc->win_height == 0x40) {
-		Proc_Break(proc);
-		SetWinEnable(0, 0, 0);
-	}
-}
-
-static struct ProcScr CONST_DATA ProcScr_PrepSplitWindow[] = {
-	PROC_CALL(PrepSplitWindow_Init),
-	PROC_REPEAT(PrepSplitWindow_Open),
-	PROC_REPEAT(PrepSplitWindow_Close),
-	PROC_END,
-};
-
-void StartPrepSplitWindow(struct PrepMenuProc *parent)
-{
-	SpawnProc(ProcScr_PrepSplitWindow, parent);
-}
-
 bool IsUnitMandatoryDeploy(struct Unit *unit)
 {
 	if (UNIT_PID(unit) == PID_ROY)
@@ -1136,7 +1072,7 @@ static void AtMenu_OnSubmenuEnd(struct PrepMenuProc *proc)
 	case PREP_SUB_ACTION_VIEW_ALL:
 		PrepMenu_InitScreenExt(proc);
 		Proc_Goto(proc->disp_proc, L_PREPUPPERDISP_INIT);
-		NewSallyCir2(proc, -1);
+		StartWindowBox(proc, -1);
 		break;
 
 	case PREP_SUB_ACTION_SAVE_MENU:

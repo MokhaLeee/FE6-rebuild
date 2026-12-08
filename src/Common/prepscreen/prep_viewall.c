@@ -97,7 +97,7 @@ void PrepSubItem_StartViewAllScreen(struct PrepSubItemProc *proc)
 	proc->scroll_state = PREP_ITEM_SCROLL_IDLE;
 
 	if (proc->screen_kind == PREP_ITEM_SCREEN_ENTRY)
-		NewSallyCir2(proc, -1);
+		StartWindowBox(proc, -1);
 	else if (proc->screen_kind == PREP_ITEM_SCREEN_TRADE)
 		Proc_End(proc->subproc1);
 
@@ -221,7 +221,7 @@ static bool PrepItem_ViewAll_HandleScrollState(struct PrepSubItemProc *proc)
 
 		if (gKeySt->pressed & KEY_BUTTON_B) {
 			PlaySe(SONG_6B);
-			NewSallyCir2(proc, 1);
+			StartWindowBox(proc, 1);
 			Proc_Goto(proc, PL_PREP_SUBITEM_EXIT);
 		return true;
 		}

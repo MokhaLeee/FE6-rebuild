@@ -790,11 +790,6 @@ static void PrepUpperDisp_Loop(struct ProcPrepUpperDisp * proc)
 	proc->clock++;
 }
 
-static void PrepUpperDisp_End(struct ProcPrepUpperDisp * proc)
-{
-	return;
-}
-
 static void PrepUpperDisp_Block(struct ProcPrepUpperDisp * proc)
 {
 	return;
@@ -811,7 +806,6 @@ PROC_LABEL(L_PREPUPPERDISP_LOOP),
 PROC_LABEL(L_PREPUPPERDISP_BLOCK),
 	PROC_REPEAT(PrepUpperDisp_Block),
 PROC_LABEL(L_PREPUPPERDISP_END),
-	PROC_CALL(PrepUpperDisp_End),
 	PROC_END,
 };
 

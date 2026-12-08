@@ -28,50 +28,6 @@ u8 GetTotalSupplyItemCount(void)
 	return ret;
 }
 
-static void ViewCounter_Loop(struct ViewCounterProc *proc);
-
-static struct ProcScr CONST_DATA ProcScr_ViewCounter[] = {
-	PROC_NAME_DEBUG("ViewCounter"),
-	PROC_SLEEP(0),
-	PROC_REPEAT(ViewCounter_Loop),
-	PROC_END,
-};
-
-static void ViewCounter_Loop(struct ViewCounterProc *proc)
-{
-	if (proc->targetFrameCount == proc->counter) {
-		SetDispEnable(1, 1, 1, 1, 1);
-		Proc_Break(proc);
-	}
-
-	proc->counter++;
-}
-
-void StartViewCounter(u16 frames, ProcPtr parent)
-{
-	struct ViewCounterProc *proc = SpawnProc(ProcScr_ViewCounter, parent);
-
-	proc->counter = 0;
-	proc->targetFrameCount = frames;
-
-	SetDispEnable(0, 0, 0, 0, 0);
-}
-
-void TryLockProc(ProcPtr proc)
-{
-	struct Proc *p = proc;
-
-	p->proc_lock_cnt++;
-}
-
-void TryUnlockProc(ProcPtr proc)
-{
-	struct Proc *p = proc;
-
-	if (p->proc_lock_cnt != 0)
-		p->proc_lock_cnt--;
-}
-
 static void PrepHbKeyListener_Loop(ProcPtr proc);
 
 static struct ProcScr CONST_DATA ProcScr_PrepErrorHelpboxLister[] = {
@@ -95,27 +51,7 @@ ProcPtr StartPrepErrorHelpbox(int x, int y, int msg, ProcPtr parent)
 	return SpawnProcLocking(ProcScr_PrepErrorHelpboxLister, parent);
 }
 
-static bool IsWeaponUsable(struct Unit *unit, int weapon)
-{
-	if (!CanUnitUseWeapon(unit, weapon))
-		return false;
-
-	if (GetItemAttributes(weapon) & ITEM_ATTR_UNCOUNTERABLE)
-		return false;
-
-	return true;
-}
-
-int CountUnitUsableWeapons(struct Unit *unit)
-{
-	int i, ret = 0;
-
-	for (i = 0; i < ITEMSLOT_INV_COUNT; i++)
-		if (IsWeaponUsable(unit, unit->items[i]) == true)
-			ret++;
-
-	return ret;
-}
+EWRAM_OVERLAY(0) u16 gPrepUiPal[0x3E];
 
 void SetupPrepUiPalette(void)
 {
