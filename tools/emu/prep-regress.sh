@@ -56,7 +56,7 @@ PROBES=(
 	--probe "gPrepUnitCount:8"
 )
 
-ALL_SCENARIOS=(S01 S02 S03 S04 S05 S06 S07 S08 S09 S10 S11 S12 S13 S14 S15 S16)
+ALL_SCENARIOS=(S01 S02 S03 S04 S05 S06 S07 S08 S09 S10 S11 S12 S13 S14 S15 S16 S17)
 
 # ---------------------------------------------------------------- 场景定义
 # 每个场景：FRAMES / DESC / EXTRA（10000 帧之后的操作与观测帧）
@@ -239,6 +239,26 @@ scenario_setup() {
 		)
 		STATS=(2000 3000 5000 8000 12000)
 		SHOTS=(5000 12000)
+		;;
+	S17)
+		# "Test Prep+" entry: 16 units, more rows than the 14-row window
+		DESC="人物选择：16 单位列表滚动"
+		FRAMES=18000
+		PREFIX_OVERRIDE=(
+			--hold 300:DOWN:5 --hold 400:A:5
+			--hold 500:DOWN:5 --hold 600:DOWN:5 --hold 700:DOWN:5
+			--hold 800:DOWN:5 --hold 900:DOWN:5 --hold 1000:DOWN:5
+			--hold 1100:DOWN:5 --hold 1200:A:5
+		)
+		EXTRA=(
+			--hold 10000:A:5
+			--hold 11000:DOWN:5 --hold 11200:DOWN:5 --hold 11400:DOWN:5
+			--hold 11600:DOWN:5 --hold 11800:DOWN:5 --hold 12000:DOWN:5
+			--hold 12200:DOWN:5 --hold 12400:DOWN:5
+			--hold 14000:UP:5 --hold 14200:UP:5 --hold 14400:UP:5
+		)
+		STATS=(10200 10500 11000 11500 12000 12500 13000 14500 15000)
+		SHOTS=(13000 15000)
 		;;
 	*)
 		echo "prep-regress: 未知场景 '$1'（用 list 查看）" >&2

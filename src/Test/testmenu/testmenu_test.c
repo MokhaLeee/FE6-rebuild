@@ -31,6 +31,8 @@ static fu8 testmenu_test_on_select_combat_art(struct MenuProc *menu,
 					      struct MenuEntProc *ent);
 static fu8 testmenu_test_on_select_bm_supply(struct MenuProc *menu,
 					     struct MenuEntProc *ent);
+static fu8 testmenu_test_on_select_prep_full(struct MenuProc *menu,
+					     struct MenuEntProc *ent);
 static fu8 testmenu_test_on_select_system(struct MenuProc *menu,
 					  struct MenuEntProc *ent);
 static fu8 testmenu_test_on_back(struct MenuProc *menu, struct MenuEntProc *ent);
@@ -72,6 +74,11 @@ static struct MenuEntInfo CONST_DATA test_root_entries[] = {
 		.label = " BM Supply",
 		.available = MenuEntryEnabled,
 		.on_select = testmenu_test_on_select_bm_supply,
+	},
+	{
+		.label = " Test Prep+",
+		.available = MenuEntryEnabled,
+		.on_select = testmenu_test_on_select_prep_full,
 	},
 	{
 		.label = " Back",
@@ -162,6 +169,16 @@ static fu8 testmenu_test_on_select_bm_supply(struct MenuProc *menu,
 {
 	test_probe_set_case(TEST_CATEGORY_PREP, TEST_CASE_BM_SUPPLY);
 	test_scene_start_chapter(CHAPTER_TEST);
+
+	return MENU_ACTION_NOCURSOR | MENU_ACTION_END | MENU_ACTION_SE_6A;
+}
+
+/* prep with 16 units, so the unit list window (14 rows) can scroll */
+static fu8 testmenu_test_on_select_prep_full(struct MenuProc *menu,
+					     struct MenuEntProc *ent)
+{
+	test_probe_set_case(TEST_CATEGORY_PREP, TEST_CASE_PREP_FULL);
+	test_scene_start_prep_full();
 
 	return MENU_ACTION_NOCURSOR | MENU_ACTION_END | MENU_ACTION_SE_6A;
 }
