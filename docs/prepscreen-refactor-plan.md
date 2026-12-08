@@ -984,10 +984,9 @@ sync 调用点（7 处，都是函数入口，不改变控制流）：`PrepMenu_
 
 ### 8.1 一句话状态
 
-P0 / P1 / P2 / P2.1 / **P3** 完成并提交；**P4 代码完成但回归未通过**：
-`prep_unitlist.c` + `ProcScr_PrepUnitList` 已在 HEAD 里，但 `check` 暴露了
-子 proc 执行顺序带来的帧相位差（6/15，见 §8.8）；P5–P7 未开始。
-全部改动已提交（**未推送**），工作区干净。
+**P0–P7 全部完成并提交**。场景矩阵 17 个（新增 S16 地图内输送队、
+S17 16 单位滚动），`check --shift 0` 17/17；确认框的 SpawnProc 时序 bug 已修
+（§8.8），文件按职责重排（§8.3）。全部改动已提交（**未推送**），工作区干净。
 
 ### 8.2 commit 列表（从旧到新）
 
@@ -1010,27 +1009,43 @@ P0 / P1 / P2 / P2.1 / **P3** 完成并提交；**P4 代码完成但回归未通�
 | `da78ba9a` | `prep: use kernel style braces in PrepUnitList_Init` |
 | `137f0500` | `prep: give the unit list screen its own proc`（P4：`ProcScr_PrepUnitList`） |
 | `8d92cf22` | `prep: use tabs in prep_080823A0.c` |
+| `2d46b23c` | `prep: fix the confirm dialog spawn timing`（确认框时序 bug） |
+| `0ce99af9` | `test(emu): add a prep shot contact sheet`（`prep-report.py` + 坑 #14） |
+| `9e324da7` | `prep: use kernel style braces in the item sort` |
+| `6e13b7bd` | `prep: fold the item list globals into a struct`（P5a） |
+| `0c55250d` | `prep: pass the item screen args explicitly`（P5b） |
+| `aea587be` | `docs: mark P5 done and record the plan review` |
+| `8f10f36d` | `prep: split the upper display drawing and drop the _bug_34 hack`（P6） |
+| `fa740263` | `prep: clean up the dead prep code and reorganise the files` |
+| `a7a8c4e2` | `test(prep): add a 16-unit prep fixture` |
+| `f4f3220e` | `test(prep): cover the map supply screen from a chapter event`（S16） |
+| `a7bde1c4` | `prep: move the item screen init next to its script` |
+| `2db9802c` | `test(prep): cover the 16-unit unit list scrolling`（S17） |
 
-> 上表到 P4 结束为止；P5 起的新提交接在 `8d92cf22` 之后。
+> 上表到 P7 结束为止；后续 commit 接在 `2db9802c` 之后。
 
 ### 8.3 代码现状
 
 | 文件 | 行数 | 现在负责什么 |
 |---|---|---|
-| `prepmenu.c` | 1277 | `ProcScr_AtMenu`、主菜单输入、初始化与绘制、`PrepMenu_AfterUnitList` |
-| `prep_unitlist.c` | 447 | **人物选择**：`PrepUnitList_Init`、`PrepUnitSel_Loop`、滚动、折叠动画（C 版，已删 asm）、`ProcScr_PrepUnitList` |
-| `prepmenuitem.c` | 410 | 菜单项表 + 12 个**返回 `enum prep_menu_action` 的回调** + 可见项查找/helpbox/可点数 |
-| `prep_subitemscreen.c` | 199 | 两个脚本（含 `ITEM_HAND=8`、`WAIT_ANIM=9`、`WAIT_CONFIRM=11`、viewall 的 `WAIT=10`）、`HandleAction`、`OnEnd`、启动函数 |
-| `prep_subitemscreen1.c` | 426 | Init（含 entry→label 映射）、交易界面、`SelLoop1` 动作菜单 |
-| `prep_subitemscreen3.c` | 661 | 输送队初始化、`SelLoop2` 的输入/模态状态分发、`PrepItem_FinishConfirm`（确认框结果落地） |
-| `prep_subitemscreen_viewall.c` | 361 | 全物品界面输入 + PICK_UNIT_ITEM 模式 |
-| `prep_subitemscreen_disp.c` | 866 | 列表渲染、图标缓存、物品描述、fx proc、**光标 helper**、`PrepHelp_*` 帮助框入口、`PrepItem_RefreshListHelp` |
+| `prepmenu.c` | 1272 | `ProcScr_AtMenu`、主菜单输入、初始化与绘制、`PrepMenu_AfterUnitList` |
+| `prep_unitlist.c` | 447 | **人物选择**：`PrepUnitList_Init`、`PrepUnitSel_Loop`、滚动、折叠动画（C 版）、`ProcScr_PrepUnitList` |
+| `prepmenuitem.c` | 410 | 菜单项表 + 返回 `enum prep_menu_action` 的回调 + 可见项查找/helpbox/可点数 |
+| `prep_subitemscreen.c` | 327 | **物品子屏公共层**：`PrepSubItemScreen_Init`、两个脚本、`HandleAction`、`OnEnd`、启动函数 |
+| `prep_trade.c` | 307 | 交易界面、`SelLoop1` 动作菜单 |
+| `prep_supply.c` | 661 | 输送队初始化、`SelLoop2` 的输入/模态状态分发、`PrepItem_FinishConfirm` |
+| `prep_viewall.c` | 361 | 全物品界面输入 + PICK_UNIT_ITEM 模式 |
+| `prep_subitemscreen_disp.c` | 853 | 列表渲染、图标缓存、物品描述、fx proc、光标 helper、`PrepHelp_*`、`PrepItem_RefreshListHelp` |
 | `prep_scroll.c` | 182 | `ProcScr_PrepListScroll` / `ProcScr_PrepListFlip` + 两个 starter |
-| `prep_confirm.c` | 98 | **确认框子 proc**：`ProcScr_PrepConfirm` + `PrepConfirm_Start`，画框/读 dpad+A/B，结果写回调用方字段 |
-| `prep_subscreen_discard.c` | 329 | 舍弃界面（`PrepDiscard_FinishConfirm` 落地确认框结果） |
+| `prep_confirm.c` | 105 | 确认框子 proc：`ProcScr_PrepConfirm` + `PrepConfirm_Start`（YIELD + Open + SLEEP(1) + Loop） |
+| `prep_subscreen_discard.c` | 326 | 舍弃界面（`PrepDiscard_FinishConfirm` 落地确认框结果） |
+| `prep_utils.c` | 238 | 杂项工具；收进 `PrepPutText` / `PrepItemList_ClampCursor` |
+| `prep_menuscrollbar.c` | 272 | 滚动条 proc + `SetPrepMenuScrollBarBaseInfo/Oam2Info` |
+| `prepscreen_disp.c` | 917 | 上屏信息；两个大函数按「画什么」拆成 static helper |
 | `prep_testmenu.c/.h` | 139 / 75 | 测试探针 `gPrepProbe` + `prep_probe_sync_*`（`PREP_PROBE_DISABLED` 可整体关掉） |
-| `tools/emu/prep-regress.sh` | 547 | 场景矩阵（S01–S15）、record/check/show/dump/suite |
-| `tools/emu/prep_regress_cmp.py` | 272 | probes/hashes（带 shift 重同步 + ignore 窗口）/shot（RGB 比较）/decode |
+| `tools/emu/prep-regress.sh` | 588 | 场景矩阵（S01–S17）、record/check/show/dump/suite/report、每场景前缀覆盖 |
+| `tools/emu/prep_regress_cmp.py` | 278 | probes（忽略地址）/hashes（带 shift + ignore 窗口）/shot（RGB 比较）/decode |
+| `tools/emu/prep-report.py` | 152 | golden 截图汇总：`report.html` + `sheet.png` |
 
 ### 8.4 环境与验证
 
@@ -1081,9 +1096,11 @@ arm-none-eabi-nm fe6re.elf | grep '__aeabi_.*div'   # 必须无输出
    行为一致；代价是这两个函数不再逐字节匹配原版（§6 第 2 条的决策因此提前完成）。
 8. `PrepMenuProc.link_arena_flag`、`PrepSubItemProc.unk_44/4D/4C/48/30` 等字段
    仍保留（布局/语义待 P3–P5 处理），头文件里已标 `unused` / `TODO`。
-9. **确认框比原来晚 2 帧**：`Proc_Break` 之后还要走一条 `PROC_END`，父 proc 才看到
-   `PROC_WHILE_EXISTS` 放行，所以「按键 → 列表重画」比内联版本晚 2 帧（§5.6 允许
-   ≤2 帧平移）。S10/S11 的 `IGNORE` 窗口如果刚好压到确认框，需要顺延。
+9. **确认框比内联版本晚几帧**：`PrepConfirm_Start` 之后脚本是
+   `PROC_YIELD`（等字段设好）→ `PROC_CALL(Open)` → `PROC_SLEEP(1)`（跳过开框那帧
+   的 A）→ `PROC_REPEAT(Loop)`，退出还要走一条 `PROC_END` 父 proc 才看到
+   `PROC_WHILE_EXISTS` 放行。合计比内联版本晚约 3 帧，S10/S12 的 IGNORE 窗口
+   已按实际录的基线对齐。
 10. **输送队的确认框原本不刷 BG**：两个确认框的 `gBg0Tm` 写入只有舍弃那条路径
    调了 `EnableBgSync`，输送队（`すてる`）没有，等于框和文字停在 RAM 里等下一次
     无关的同步。P3-5 把同步收进 `PrepConfirm_Open()`，所以**输送队的确认框现在
@@ -1140,16 +1157,18 @@ arm-none-eabi-nm fe6re.elf | grep '__aeabi_.*div'   # 必须无输出
      全局更差；overlay 0 的收益不足以抵这层耦合。
    - **`struct PrepItemList.page[9]` 不做**：`PrepSubItemProc` 已经有
      `page_scroll_pos[9]` / `page_cursor_y[9]`，搬过去只是换存放位置。
-5. **P6 渲染整理（收窄）**：只保留「按画什么拆」的低风险部分（
-   `PrepUnit_DrawSMSAndObjs` / `PrepMenu_DrawGmapSprites`），优先级低；
-   `_bug_34` hack **不改写**——会改变代码生成，收益只是可读性，建议加注释说明即可；
-   `prep_subitemscreen_disp.c` 再拆文件也不做（见 §8.9）。
-6. **P7 测试补强**：S16 地图输送队、S17 16 单位滚动；新 case 先在当前 HEAD
-   跑绿再用于后续重构。
+5. ~~**P6 渲染整理**~~（已完成，收窄版）：`PrepUnit_DrawSMSAndObjs` 拆成
+   split window / frozen hand / list sprites 三个 helper，`PrepMenu_DrawGmapSprites`
+   拆成 chapter plate / marker anim / gmap cursor / palette fade；`_bug_34` 的
+   0x34 强转换成了 `menu_level == 1 && disp_idx[1] == 0`，`PrepMenuProcBug` 已删。
+   `prep_subitemscreen_disp.c` 没有再拆文件（§8.9）。
+6. ~~**P7 测试补强**~~（已完成）：S16 地图内输送队（章节 turn-1 事件直接调
+   `StartBmSupply`，不走地图菜单按键）、S17 16 单位滚动（`UnitInfo_TestPrepFull_Blue`
+   + testmenu「Test Prep+」+ probe 观察 `unit_row` 2→6→10→4）。
 
 ### 8.7 恢复工作时的 checklist
 
-1. `git log --oneline -2`：HEAD 应 ≥ `8d92cf22`，工作区干净。
+1. `git log --oneline -2`：HEAD 应 ≥ `2db9802c`，工作区干净。
 2. `make all` + `prep-regress.sh check --shift 0` → 15/15。
 3. 若 `.build/` 已被清掉：先看 §5.2 重建基线；注意新录的基线只能作为**后续**
    对比，不能用于判断历史阶段是否等价。
@@ -1225,3 +1244,16 @@ P4 人物选择独立 proc（换来 1 帧相位差，见 §8.8）。如果重来
 
 **方法论**：V0 的探针 + prep-regress 是这次最大的功臣（确认框 bug 就是 S12 截图
 逼出来的）。教训是每一步都要跑 `check`，不能只做 `make all`。
+
+**收尾（2026-12-08 晚）**：
+
+- P7 的两个盲区已补：S16（地图内输送队，章节 turn-1 事件直接调 `StartBmSupply`，
+  不依赖地图菜单按键）、S17（16 单位滚动，probe 观察到 `unit_row` 2→6→10→4）。
+  场景矩阵 17 个，`check --shift 0` 17/17。
+- 代码清理：`func_fe6_0807921C`（零调用）删除，5 个只写字段的写入删除（字节保留，
+  布局不动）。
+- 文件按要求重排：`prep_080823A0.c` 拆进 `prep_menuscrollbar.c` / `prep_utils.c`，
+  `prepscreen_.c`（空壳）删除，物品子屏改名 `prep_trade.c` / `prep_supply.c` /
+  `prep_viewall.c`，`PrepSubItemScreen_Init` 移到 `prep_subitemscreen.c`。
+- `PREP_PROBE_DISABLED` 的 A/B 自检**没有重跑**（V0 时 11/11 逐帧相同；探针只写
+  自己的 EWRAM 块，不影响画面），本次决定跳过。

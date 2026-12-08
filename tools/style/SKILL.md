@@ -151,6 +151,81 @@ EventScr CONST_DATA EventScr_SuspendPrompt[] = {
 `\t *`，正好对上。但如果文件里混了 Tab+空格的对齐，格式化后要人工看一眼
 `grep -nP '^ +\*'`。
 
+### 3.6 别裸跑 clang-format：`>>` 会被当成模板闭合
+
+clang-format 按 C++ 语法解析，`a < b >> c` 里的 `<` 和 `>>` 会命中「模板参数闭合」
+规则，直接输出成语法错误：
+
+```c
+/* 改动前 */  for (j = 0; j < (n - i * 4) >> 1; j++)
+/* 裸跑 */    for (j = 0; j < (n - i * 4)> > 1; j++)     // error: expected expression
+```
+
+`convert.py` 也调用 clang-format，这类表达式常见于滚动条/像素计算，但目前没有
+专门的后处理。遇到时报错行把移位加括号即可：`j < ((n - i * 4) >> 1)`——
+这也更贴近 kernel 风格里「移位加括号」的写法。
+
+### 3.7 换目录风格一定走 convert.py
+
+2026-12-08 有一次直接 `clang-format -i --style=...` 扫 `src/Common/prepscreen/`，
+四类问题一次全踩：
+
+| 症状 | 原因 |
+|---|---|
+| `Sprite_X[] =` 和 `{` 被拆成两行 | `BreakBeforeBraces: Linux` 也覆盖 braced list |
+| 数组元素一行一个 | 3.1 的老问题，脚本第 3 步本来会包 off/on |
+| `#include "prelude.h"` 被挤到中间 | `SortIncludes` 默认 true |
+| `a < b >> c` 变成 `a<b> > c` | 3.6 的 C++ 模板误判 |
+
+`convert.py` 对这四类都有后处理（`= {` 保护、调用分组还原、`IncludeBlocks: Preserve`
++ `SortIncludes: false`、属性宏粘回），所以**换目录风格时先跑脚本**，clang-format
+只是它内部的一步。裸跑完再手工修，diff 会大出一截。
+
+### 3.8 宏参数里的 `{ ... }` 被拆行
+
+`FOR_UNITS(...)` / `FOR_UNITS_FACTION(...)` 的块体是宏参数，clang-format 会把它当
+braced list 处理：
+
+```c
+/* 改动前 */  FOR_UNITS_FACTION(FACTION_BLUE, unit, {
+                  if (cond)
+                      continue;
+              })
+
+/* 裸跑 */    FOR_UNITS_FACTION(FACTION_BLUE, unit,
+                        {
+                                if (cond)
+                                 continue;      // 缩进也乱了
+                        })
+```
+
+块内被 dedent 成「tab + 空格混排」，`continue` 比 `if` 还浅。`convert.py` 目前
+不覆盖这一类，遇到时把 4 个块（`prepmenu.c` 三处、`prepphase.c` 一处）手工恢复成
+`unit, {` 同行；也可以用 `git show HEAD:<file>` 取原块整体替换。
+
+### 3.9 多语句宏被删掉单语句大括号
+
+`SetDispEnable(...)` 在 `hardware.h` 里展开成多条赋值。脚本「删单语句大括号」的
+规则会把
+
+```c
+if (proc->direct > 0)
+    SetDispEnable(0, 0, 0, 0, 0);
+```
+
+的大括号当多余删掉，然后 `-Werror=multistatement-macros` 直接失败。遇到这种
+报错，把大括号加回去；**注意 `prep_sallycir.c` 这类用宏控制显示层的文件**。
+
+### 3.10 批量改完必须逐行确认
+
+上面 3.1–3.9 都是「工具跑完才发现」的，所以流程上强制两条：
+
+1. `git diff -U3 <files>` 逐 hunk 看，每个可疑处对照 `git show HEAD:<file>` 原版；
+2. 重点扫：`FOR_UNITS*` 块、`= {` 是否拆行、`> >`、多语句宏、`#include` 顺序、
+   初始化表是否被拆成一行一个。
+
+**只跑工具不复核的批量格式化视为未完成。**
+
 ---
 
 ## 4. 验证
