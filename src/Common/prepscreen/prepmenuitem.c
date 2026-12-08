@@ -20,60 +20,45 @@ enum {
 
 enum prep_menu_action PrepScreenMenu_OnPickUnits(struct PrepMenuProc * proc)
 {
-	if (proc->screen == PREP_SCREEN_MENU)
-	{
+	if (proc->screen == PREP_SCREEN_MENU) {
 		proc->a_button_state |= PREP_ABUTTON_UNIT_SELECTED;
 		PlaySe(SONG_6A);
 		return PREP_MENU_ACTION_FOLD_TO_UNITLIST;
 	}
 
-	if (proc->screen == PREP_SCREEN_UNITLIST)
-	{
+	if (proc->screen == PREP_SCREEN_UNITLIST) {
 		int cur_counter = proc->cur_counter;
 
 		if ((proc->a_button_state & PREP_ABUTTON_UNIT_SELECTED) &&
-			(proc->a_button_state & PREP_ABUTTON_START_BATTLE))
-		{
-			if (cur_counter != 0)
-			{
+			(proc->a_button_state & PREP_ABUTTON_START_BATTLE)) {
+			if (cur_counter != 0) {
 				proc->disp_proc->start_blink_clock = TRUE;
 				PlaySe(SONG_6A);
 				return PREP_MENU_ACTION_EXIT_BLINK;
 			}
 
 			PlaySe(SONG_6C);
-		}
-		else
-		{
+		} else {
 			struct Unit * unit = GetUnitFromPrepList(proc->unit_index);
 
-			if (unit->flags & UNIT_FLAG_NOT_DEPLOYED)
-			{
-				if (proc->max_counter > proc->cur_counter)
-				{
+			if (unit->flags & UNIT_FLAG_NOT_DEPLOYED) {
+				if (proc->max_counter > proc->cur_counter) {
 					GetUnitFromPrepList(proc->unit_index)->flags &= ~(UNIT_FLAG_TURN_ENDED | UNIT_FLAG_NOT_DEPLOYED);
 					RegisterSioPid(UNIT_PID(GetUnitFromPrepList(proc->unit_index)));
 					PlaySe(SONG_6A);
 					proc->cur_counter++;
 					PrepUnit_DrawUnitListNames(proc, proc->scroll_y / 0x10 + proc->cursor_row);
-				}
-				else
-				{
+				} else {
 					PlaySe(SONG_6C);
 				}
-			}
-			else
-			{
-				if (IsUnitMandatoryDeploy(unit) == FALSE)
-				{
+			} else {
+				if (IsUnitMandatoryDeploy(unit) == FALSE) {
 					GetUnitFromPrepList(proc->unit_index)->flags |= UNIT_FLAG_TURN_ENDED | UNIT_FLAG_NOT_DEPLOYED;
 					RemoveSioPid(UNIT_PID(GetUnitFromPrepList(proc->unit_index)));
 					PlaySe(SONG_6B);
 					proc->cur_counter--;
 					PrepUnit_DrawUnitListNames(proc, proc->scroll_y / 0x10 + proc->cursor_row);
-				}
-				else
-				{
+				} else {
 					PlaySe(SONG_6C);
 				}
 			}
@@ -88,14 +73,12 @@ enum prep_menu_action PrepScreenMenu_OnPickUnits(struct PrepMenuProc * proc)
 
 enum prep_menu_action PrepScreenMenu_OnItems(struct PrepMenuProc * proc)
 {
-	if (proc->screen == PREP_SCREEN_MENU)
-	{
+	if (proc->screen == PREP_SCREEN_MENU) {
 		PlaySe(SONG_6A);
 		return PREP_MENU_ACTION_FOLD_TO_UNITLIST;
 	}
 
-	if (proc->screen == PREP_SCREEN_UNITLIST)
-	{
+	if (proc->screen == PREP_SCREEN_UNITLIST) {
 		proc->menu_unit_index = proc->unit_index;
 		proc->saved_unit_index = proc->unit_index;
 		proc->saved_y_diff = proc->scroll_y;
@@ -118,28 +101,22 @@ void PrepUnit_SelectTradePartner(struct PrepMenuProc * proc)
 
 	unit_index = proc->unit_index;
 
-	if ((unit_index & 1) == 0)
-	{
+	if ((unit_index & 1) == 0) {
 		if ((unit_index + 1) < proc->unit_count)
 			proc->unit_index = unit_index + 1;
-		else if ((u32)unit_index >= 2)
-		{
+		else if ((u32)unit_index >= 2) {
 			proc->unit_index = unit_index - 2;
 			proc->cursor_row--;
 		}
-	}
-	else
-	{
+	} else {
 		proc->unit_index = unit_index - 1;
 	}
 }
 
 enum prep_menu_action PrepScreenSubMenu_OnTrade(struct PrepMenuProc * proc)
 {
-	if (proc->screen == PREP_SCREEN_MENU)
-	{
-		if (proc->unit_count == 1)
-		{
+	if (proc->screen == PREP_SCREEN_MENU) {
+		if (proc->unit_count == 1) {
 			PlaySe(SONG_6C);
 			return PREP_MENU_ACTION_DONE;
 		}
@@ -154,12 +131,10 @@ enum prep_menu_action PrepScreenSubMenu_OnTrade(struct PrepMenuProc * proc)
 		return PREP_MENU_ACTION_DONE;
 	}
 
-	if (proc->screen == PREP_SCREEN_UNITLIST)
-	{
+	if (proc->screen == PREP_SCREEN_UNITLIST) {
 		if (proc->unit_index == proc->menu_unit_index ||
 			(GetUnitItemCount(GetUnitFromPrepList(proc->unit_index)) +
-			 GetUnitItemCount(GetUnitFromPrepList(proc->menu_unit_index))) == 0)
-		{
+			 GetUnitItemCount(GetUnitFromPrepList(proc->menu_unit_index))) == 0) {
 			PlaySe(SONG_6C);
 			return PREP_MENU_ACTION_DONE;
 		}
@@ -180,8 +155,7 @@ enum prep_menu_action PrepScreenSubMenu_OnDiscard(struct PrepMenuProc * proc)
 	if (proc->screen != PREP_SCREEN_MENU)
 		return PREP_MENU_ACTION_DONE;
 
-	if (GetUnitItemCount(GetUnitFromPrepList(proc->unit_index)) == 0)
-	{
+	if (GetUnitItemCount(GetUnitFromPrepList(proc->unit_index)) == 0) {
 		PlaySe(SONG_6C);
 		return PREP_MENU_ACTION_DONE;
 	}
@@ -261,8 +235,7 @@ enum prep_menu_action PrepScreenSubMenu_StartBattle(struct PrepMenuProc * proc)
 	if (proc->screen != PREP_SCREEN_MENU)
 		return PREP_MENU_ACTION_DONE;
 
-	if (proc->cur_counter == 0)
-	{
+	if (proc->cur_counter == 0) {
 		PlaySe(SONG_6C);
 		return PREP_MENU_ACTION_DONE;
 	}

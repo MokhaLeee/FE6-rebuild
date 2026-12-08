@@ -32,9 +32,9 @@
 
 enum
 {
-    // L_PLAYERPHASE_... labels are also valid
+	// L_PLAYERPHASE_... labels are also valid
 
-    L_PREPPHASE_BEGINMAP = 0x32,
+	L_PREPPHASE_BEGINMAP = 0x32,
 };
 
 static void PrepPhase_RightInitCamera(struct Proc * proc);
@@ -52,478 +52,455 @@ static void PrepPhase_MapSwapSelectApply(struct Proc * proc);
 static void PrepPhase_MapSwapSelectFogFadeA(struct Proc * proc);
 static void PrepPhase_MapSwapSelectFogFadeB(struct Proc * proc);
 
-struct ProcScr CONST_DATA ProcScr_PrepPhase[] =
-{
-    PROC_19,
+struct ProcScr CONST_DATA ProcScr_PrepPhase[] = {
+	PROC_19,
 
-    PROC_CALL(PrepPhase_Init),
+	PROC_CALL(PrepPhase_Init),
 
-    PROC_CALL(StartMidFadeFromBlack),
-    PROC_REPEAT(WhileFadeExists),
+	PROC_CALL(StartMidFadeFromBlack),
+	PROC_REPEAT(WhileFadeExists),
 
-    PROC_CALL(PrepPhase_RightInitCamera),
-    PROC_REPEAT(PrepPhase_InitCameraLoop),
-    PROC_CALL(PrepPhase_DownInitCamera),
-    PROC_REPEAT(PrepPhase_InitCameraLoop),
-    PROC_CALL(PrepPhase_LeftInitCamera),
-    PROC_REPEAT(PrepPhase_InitCameraLoop),
-    PROC_CALL(PrepPhase_UpInitCamera),
-    PROC_REPEAT(PrepPhase_InitCameraLoop),
+	PROC_CALL(PrepPhase_RightInitCamera),
+	PROC_REPEAT(PrepPhase_InitCameraLoop),
+	PROC_CALL(PrepPhase_DownInitCamera),
+	PROC_REPEAT(PrepPhase_InitCameraLoop),
+	PROC_CALL(PrepPhase_LeftInitCamera),
+	PROC_REPEAT(PrepPhase_InitCameraLoop),
+	PROC_CALL(PrepPhase_UpInitCamera),
+	PROC_REPEAT(PrepPhase_InitCameraLoop),
 
-    // fallthrough
+	// fallthrough
 
 PROC_LABEL(L_PLAYERPHASE_ACTION_SELECT),
-    PROC_CALL(StartPrepAtMenu),
-    PROC_YIELD,
+	PROC_CALL(StartPrepAtMenu),
+	PROC_YIELD,
 
-    PROC_CALL(PrepPhase_WatchRoy),
+	PROC_CALL(PrepPhase_WatchRoy),
 
-    // fallthrough
+	// fallthrough
 
 PROC_LABEL(L_PREPPHASE_BEGINMAP),
-    PROC_CALL(InitBmDisplay),
-    PROC_CALL(RefreshEntityMaps),
-    PROC_CALL(RenderMap),
-    PROC_CALL(RefreshUnitSprites),
+	PROC_CALL(InitBmDisplay),
+	PROC_CALL(RefreshEntityMaps),
+	PROC_CALL(RenderMap),
+	PROC_CALL(RefreshUnitSprites),
 
-    PROC_CALL(StartMidFadeFromBlack),
-    PROC_REPEAT(WhileFadeExists),
+	PROC_CALL(StartMidFadeFromBlack),
+	PROC_REPEAT(WhileFadeExists),
 
-    // fallthrough
+	// fallthrough
 
 PROC_LABEL(L_PLAYERPHASE_BEGIN),
-    // fallthrough
+	// fallthrough
 
 PROC_LABEL(L_PLAYERPHASE_IDLE),
-    PROC_WHILE(IsSubtitleHelpActive),
+	PROC_WHILE(IsSubtitleHelpActive),
 
-    PROC_CALL(RefreshEntityMaps),
-    PROC_CALL(StartMapUi),
+	PROC_CALL(RefreshEntityMaps),
+	PROC_CALL(StartMapUi),
 
-    PROC_REPEAT(PrepPhase_MapIdle),
+	PROC_REPEAT(PrepPhase_MapIdle),
 
-    // fallthrough
+	// fallthrough
 
 PROC_LABEL(L_PLAYERPHASE_MOVE),
-    PROC_CALL(EndMapUi),
+	PROC_CALL(EndMapUi),
 
-    PROC_CALL(PlayerPhase_BeginSeeActionRange),
-    PROC_REPEAT(PlayerPhase_MoveSelectLoop),
+	PROC_CALL(PlayerPhase_BeginSeeActionRange),
+	PROC_REPEAT(PlayerPhase_MoveSelectLoop),
 
-    PROC_GOTO(L_PLAYERPHASE_BEGIN),
+	PROC_GOTO(L_PLAYERPHASE_BEGIN),
 
 PROC_LABEL(L_PLAYERPHASE_5),
-    PROC_CALL(InitBmDisplay),
+	PROC_CALL(InitBmDisplay),
 
-    PROC_START_CHILD_LOCKING(ProcScr_ReturnFromStatScreen),
+	PROC_START_CHILD_LOCKING(ProcScr_ReturnFromStatScreen),
 
-    PROC_GOTO(L_PLAYERPHASE_BEGIN),
+	PROC_GOTO(L_PLAYERPHASE_BEGIN),
 
 PROC_LABEL(L_PLAYERPHASE_6),
-    PROC_CALL(PlayerPhase_0801BC84),
+	PROC_CALL(PlayerPhase_0801BC84),
 
-    PROC_GOTO(L_PLAYERPHASE_MOVE),
+	PROC_GOTO(L_PLAYERPHASE_MOVE),
 
 PROC_LABEL(L_PLAYERPHASE_END),
-    PROC_CALL(EndMapUi),
-    PROC_CALL(PrepPhase_MapSwapSelectBegin),
+	PROC_CALL(EndMapUi),
+	PROC_CALL(PrepPhase_MapSwapSelectBegin),
 
-    PROC_WHILE_EXISTS(ProcScr_CamMove),
+	PROC_WHILE_EXISTS(ProcScr_CamMove),
 
-    PROC_REPEAT(PrepPhase_MapSwapSelectIdle),
+	PROC_REPEAT(PrepPhase_MapSwapSelectIdle),
 
-    PROC_CALL(PrepPhase_MapSwapSelectApply),
-    PROC_CALL(EndLimitView),
+	PROC_CALL(PrepPhase_MapSwapSelectApply),
+	PROC_CALL(EndLimitView),
 
-    PROC_WHILE_EXISTS(ProcScr_CamMove),
+	PROC_WHILE_EXISTS(ProcScr_CamMove),
 
-    PROC_CALL(PrepPhase_MapSwapSelectFogFadeA),
-    PROC_YIELD,
-    PROC_CALL(PrepPhase_MapSwapSelectFogFadeB),
+	PROC_CALL(PrepPhase_MapSwapSelectFogFadeA),
+	PROC_YIELD,
+	PROC_CALL(PrepPhase_MapSwapSelectFogFadeB),
 
-    PROC_GOTO(L_PLAYERPHASE_BEGIN),
+	PROC_GOTO(L_PLAYERPHASE_BEGIN),
 
 PROC_LABEL(L_PLAYERPHASE_MAPFADE_MOVE),
-    PROC_CALL(EndLimitView),
+	PROC_CALL(EndLimitView),
 
-    PROC_WHILE_EXISTS(ProcScr_CamMove),
+	PROC_WHILE_EXISTS(ProcScr_CamMove),
 
-    PROC_CALL(PrepPhase_MapSwapSelectCancel),
-    PROC_YIELD,
+	PROC_CALL(PrepPhase_MapSwapSelectCancel),
+	PROC_YIELD,
 
-    PROC_GOTO(L_PLAYERPHASE_BEGIN),
+	PROC_GOTO(L_PLAYERPHASE_BEGIN),
 
 PROC_LABEL(L_PLAYERPHASE_SEE_RANGE),
-    PROC_GOTO(L_PLAYERPHASE_MOVE),
+	PROC_GOTO(L_PLAYERPHASE_MOVE),
 
-    PROC_END,
+	PROC_END,
 };
 
 static void PrepPhase_RightInitCamera(struct Proc * proc)
 {
-    StartBgm(SONG_22, NULL);
+	StartBgm(SONG_22, NULL);
 
-    proc->unk4A = FALSE;
+	proc->unk4A = FALSE;
 
-    proc->x = 0;
-    proc->y = 0;
+	proc->x = 0;
+	proc->y = 0;
 
-    proc->unk34 = 2;
-    proc->unk38 = 0;
+	proc->unk34 = 2;
+	proc->unk38 = 0;
 
-    proc->unk4C = (gMapSize.x*16 - DISPLAY_WIDTH)/2;
+	proc->unk4C = (gMapSize.x*16 - DISPLAY_WIDTH)/2;
 }
 
 static void PrepPhase_DownInitCamera(struct Proc * proc)
 {
-    proc->unk34 = 0;
-    proc->unk38 = 2;
+	proc->unk34 = 0;
+	proc->unk38 = 2;
 
-    proc->unk4C = (gMapSize.y*16 - DISPLAY_HEIGHT)/2;
+	proc->unk4C = (gMapSize.y*16 - DISPLAY_HEIGHT)/2;
 }
 
 static void PrepPhase_LeftInitCamera(struct Proc * proc)
 {
-    proc->unk34 = -2;
-    proc->unk38 = 0;
+	proc->unk34 = -2;
+	proc->unk38 = 0;
 
-    proc->unk4C = (gMapSize.x*16 - DISPLAY_WIDTH)/2;
+	proc->unk4C = (gMapSize.x*16 - DISPLAY_WIDTH)/2;
 }
 
 static void PrepPhase_UpInitCamera(struct Proc * proc)
 {
-    proc->unk34 = 0;
-    proc->unk38 = -2;
+	proc->unk34 = 0;
+	proc->unk38 = -2;
 
-    proc->unk4C = (gMapSize.y*16 - DISPLAY_HEIGHT)/2;
+	proc->unk4C = (gMapSize.y*16 - DISPLAY_HEIGHT)/2;
 }
 
 static void PrepPhase_InitCameraLoop(struct Proc * proc)
 {
-    if (gKeySt->pressed & (KEY_BUTTON_A | KEY_BUTTON_B | KEY_BUTTON_START))
-        proc->unk4A = TRUE;
+	if (gKeySt->pressed & (KEY_BUTTON_A | KEY_BUTTON_B | KEY_BUTTON_START))
+		proc->unk4A = TRUE;
 
-    if (proc->unk4A && (proc->x & 0x0F) == 0 && (proc->y & 0x0F) == 0)
-    {
-        Proc_Goto(proc, L_PLAYERPHASE_ACTION_SELECT);
-        return;
-    }
+	if (proc->unk4A && (proc->x & 0x0F) == 0 && (proc->y & 0x0F) == 0) {
+		Proc_Goto(proc, L_PLAYERPHASE_ACTION_SELECT);
+		return;
+	}
 
-    proc->x += proc->unk34;
-    proc->y += proc->unk38;
+	proc->x += proc->unk34;
+	proc->y += proc->unk38;
 
-    gBmSt.camera.x = proc->x;
-    gBmSt.camera.y = proc->y;
+	gBmSt.camera.x = proc->x;
+	gBmSt.camera.y = proc->y;
 
-    --proc->unk4C;
+	--proc->unk4C;
 
-    if (proc->unk4C <= 0)
-        Proc_Break(proc);
+	if (proc->unk4C <= 0)
+		Proc_Break(proc);
 }
 
 static void PrepPhase_Init(struct Proc * proc)
 {
 #if CONFIG_TEST_MENU
-    extern bool gTestSkipPrep;
+	extern bool gTestSkipPrep;
 
-    if (gTestSkipPrep)
-    {
-        Proc_End(proc);
-        return;
-    }
+	if (gTestSkipPrep) {
+		Proc_End(proc);
+		return;
+	}
 #endif
 
-    if (!GetChapterInfo(gPlaySt.chapter)->has_prep)
-    {
-        Proc_End(proc);
-        return;
-    }
+	if (!GetChapterInfo(gPlaySt.chapter)->has_prep) {
+		Proc_End(proc);
+		return;
+	}
 
-    if (!(gPlaySt.flags & PLAY_FLAG_PREP))
-    {
-        RearrangeMandatoryDeployUnits();
-        InitPlayerDeployUnits();
+	if (!(gPlaySt.flags & PLAY_FLAG_PREP)) {
+		RearrangeMandatoryDeployUnits();
+		InitPlayerDeployUnits();
 
-        gPlaySt.flags |= PLAY_FLAG_PREP;
-    }
+		gPlaySt.flags |= PLAY_FLAG_PREP;
+	}
 
-    gBmSt.flags |= BM_FLAG_PREP;
+	gBmSt.flags |= BM_FLAG_PREP;
 
-    gPlaySt.vision = GetChapterInfo(gPlaySt.chapter)->fog;
+	gPlaySt.vision = GetChapterInfo(gPlaySt.chapter)->fog;
 
-    RefreshEntityMaps();
-    RenderMap();
+	RefreshEntityMaps();
+	RenderMap();
 }
 
 static void PrepPhase_WatchRoy(struct Proc * proc)
 {
-    struct Unit * roy = GetUnitByPid(PID_ROY);
+	struct Unit * roy = GetUnitByPid(PID_ROY);
 
-    SetMapCursorPosition(roy->x, roy->y);
+	SetMapCursorPosition(roy->x, roy->y);
 
-    gBmSt.camera.x = GetCameraCenteredX(gBmSt.cursor.x*16);
-    gBmSt.camera.y = GetCameraCenteredY(gBmSt.cursor.y*16);
+	gBmSt.camera.x = GetCameraCenteredX(gBmSt.cursor.x*16);
+	gBmSt.camera.y = GetCameraCenteredY(gBmSt.cursor.y*16);
 }
 
 static void PrepPhase_MapIdle(struct Proc * proc)
 {
-    HandlePlayerMapCursor();
+	HandlePlayerMapCursor();
 
-    if (!IsMapFadeActive())
-    {
-        if (gKeySt->pressed & KEY_BUTTON_L)
-        {
-            TrySwitchViewedUnit(gBmSt.cursor.x, gBmSt.cursor.y);
-            PlaySe(SONG_6B);
+	if (!IsMapFadeActive()) {
+		if (gKeySt->pressed & KEY_BUTTON_L) {
+			TrySwitchViewedUnit(gBmSt.cursor.x, gBmSt.cursor.y);
+			PlaySe(SONG_6B);
 
-            goto put_map_cursor;
-        }
+			goto put_map_cursor;
+		}
 
-        if ((gKeySt->pressed & KEY_BUTTON_R) && gMapUnit[gBmSt.cursor.y][gBmSt.cursor.x] != 0)
-        {
-            EndAllMus();
-            EndMapUi();
-            SetStatScreenExcludedUnitFlags(UNIT_FLAG_DEAD | UNIT_FLAG_NOT_DEPLOYED | UNIT_FLAG_UNDER_ROOF | UNIT_FLAG_CONCEALED);
+		if ((gKeySt->pressed & KEY_BUTTON_R) && gMapUnit[gBmSt.cursor.y][gBmSt.cursor.x] != 0) {
+			EndAllMus();
+			EndMapUi();
+			SetStatScreenExcludedUnitFlags(UNIT_FLAG_DEAD | UNIT_FLAG_NOT_DEPLOYED | UNIT_FLAG_UNDER_ROOF | UNIT_FLAG_CONCEALED);
 
-            StartModernStatScreen(GetUnit(gMapUnit[gBmSt.cursor.y][gBmSt.cursor.x]), proc);
-            Proc_Goto(proc, L_PLAYERPHASE_5);
+			StartModernStatScreen(GetUnit(gMapUnit[gBmSt.cursor.y][gBmSt.cursor.x]), proc);
+			Proc_Goto(proc, L_PLAYERPHASE_5);
 
-            return;
-        }
+			return;
+		}
 
-        if (gKeySt->pressed & KEY_BUTTON_A)
-        {
-            struct Unit * unit = GetUnit(gMapUnit[gBmSt.cursor.y][gBmSt.cursor.x]);
+		if (gKeySt->pressed & KEY_BUTTON_A) {
+			struct Unit * unit = GetUnit(gMapUnit[gBmSt.cursor.y][gBmSt.cursor.x]);
 
-            switch (GetPlayerSelectKind(unit))
-            {
+			switch (GetPlayerSelectKind(unit)) {
 
-            case PLAYER_SELECT_NOUNIT:
-            case PLAYER_SELECT_TURNENDED:
-                EndMapUi();
+			case PLAYER_SELECT_NOUNIT:
+			case PLAYER_SELECT_TURNENDED:
+				EndMapUi();
 
-                gPlaySt.x_cursor = gBmSt.cursor.x;
-                gPlaySt.y_cursor = gBmSt.cursor.y;
+				gPlaySt.x_cursor = gBmSt.cursor.x;
+				gPlaySt.y_cursor = gBmSt.cursor.y;
 
-                StartMenu(&MenuInfo_PrepMap);
+				StartMenu(&MenuInfo_PrepMap);
 
-                Proc_Goto(proc, L_PLAYERPHASE_BEGIN);
+				Proc_Goto(proc, L_PLAYERPHASE_BEGIN);
 
-                return;
+				return;
 
-            case PLAYER_SELECT_CONTROL:
-                UnitBeginAction(unit);
-                gActiveUnit->flags &= ~UNIT_FLAG_HIDDEN;
+			case PLAYER_SELECT_CONTROL:
+				UnitBeginAction(unit);
+				gActiveUnit->flags &= ~UNIT_FLAG_HIDDEN;
 
-                Proc_Goto(proc, L_PLAYERPHASE_END);
+				Proc_Goto(proc, L_PLAYERPHASE_END);
 
-                return;
+				return;
 
-            case PLAYER_SELECT_NOCONTROL:
-                UnitBeginAction(unit);
-                gActiveUnit->flags &= ~UNIT_FLAG_HIDDEN;
+			case PLAYER_SELECT_NOCONTROL:
+				UnitBeginAction(unit);
+				gActiveUnit->flags &= ~UNIT_FLAG_HIDDEN;
 
-                Proc_Goto(proc, L_PLAYERPHASE_MOVE);
+				Proc_Goto(proc, L_PLAYERPHASE_MOVE);
 
-                return;
+				return;
 
-            case PLAYER_SELECT_4:
-                PlaySe(SONG_6C);
+			case PLAYER_SELECT_4:
+				PlaySe(SONG_6C);
 
-                return;
+				return;
 
-            }
-        }
+			}
+		}
 
-        if (gKeySt->pressed & KEY_BUTTON_SELECT)
-        {
-            EndMapUi();
-            ResetTextFont();
+		if (gKeySt->pressed & KEY_BUTTON_SELECT) {
+			EndMapUi();
+			ResetTextFont();
 
-            gPlaySt.x_cursor = gBmSt.cursor.x;
-            gPlaySt.y_cursor = gBmSt.cursor.y;
+			gPlaySt.x_cursor = gBmSt.cursor.x;
+			gPlaySt.y_cursor = gBmSt.cursor.y;
 
-            StartMenu(&MenuInfo_PrepMap);
+			StartMenu(&MenuInfo_PrepMap);
 
-            Proc_Goto(proc, L_PLAYERPHASE_BEGIN);
+			Proc_Goto(proc, L_PLAYERPHASE_BEGIN);
 
-            return;
-        }
+			return;
+		}
 
-        if (gKeySt->pressed & KEY_BUTTON_START)
-        {
-            EndMapUi();
-            StartMinimap();
+		if (gKeySt->pressed & KEY_BUTTON_START) {
+			EndMapUi();
+			StartMinimap();
 
-            Proc_Goto(proc, L_PLAYERPHASE_BEGIN);
+			Proc_Goto(proc, L_PLAYERPHASE_BEGIN);
 
-            return;
-        }
-    }
+			return;
+		}
+	}
 
 put_map_cursor:
-    PutMapCursor(gBmSt.cursor_sprite.x, gBmSt.cursor_sprite.y, MAP_CURSOR_DEFAULT);
+	PutMapCursor(gBmSt.cursor_sprite.x, gBmSt.cursor_sprite.y, MAP_CURSOR_DEFAULT);
 }
 
 fu8 PrepMapMenuConfirm(struct MenuProc * menu, struct MenuEntProc * ent)
 {
-    ProcPtr proc = FindProc(ProcScr_PrepPhase);
+	ProcPtr proc = FindProc(ProcScr_PrepPhase);
 
-    StartPrepAtMenu();
-    Proc_Goto(proc, L_PREPPHASE_BEGINMAP);
+	StartPrepAtMenu();
+	Proc_Goto(proc, L_PREPPHASE_BEGINMAP);
 
-    return MENU_ACTION_NOCURSOR | MENU_ACTION_END | MENU_ACTION_SE_6A | MENU_ACTION_CLEAR;
+	return MENU_ACTION_NOCURSOR | MENU_ACTION_END | MENU_ACTION_SE_6A | MENU_ACTION_CLEAR;
 }
 
 static void PrepPhase_MapSwapSelectBegin(struct Proc * proc)
 {
-    struct UnitInfo const * info;
-    struct SpriteAnim * anim;
+	struct UnitInfo const * info;
+	struct SpriteAnim * anim;
 
-    info = GetDeployUnitInfoList();
-    info++;
+	info = GetDeployUnitInfoList();
+	info++;
 
-    MapFill(gMapRange, 0);
-    MapFill(gMapMovement, -1);
+	MapFill(gMapRange, 0);
+	MapFill(gMapMovement, -1);
 
-    while (info->pid != 0)
-    {
-        gMapMovement[info->y_move][info->x_move] = 0;
-        info++;
-    }
+	while (info->pid != 0) {
+		gMapMovement[info->y_move][info->x_move] = 0;
+		info++;
+	}
 
-    StartLimitView(LIMITVIEW_MMAP_BLUE);
+	StartLimitView(LIMITVIEW_MMAP_BLUE);
 
-    anim = StartSpriteAnim(SpriteAnim_08102450, 0);
-    anim->oam2 = OAM2_CHR(OBCHR_SYSTEM_OBJECTS) + OAM2_PAL(OBPAL_SYSTEM_OBJECTS);
-    SetSpriteAnimId(anim, 0);
-    proc->ptr = anim;
+	anim = StartSpriteAnim(SpriteAnim_08102450, 0);
+	anim->oam2 = OAM2_CHR(OBCHR_SYSTEM_OBJECTS) + OAM2_PAL(OBPAL_SYSTEM_OBJECTS);
+	SetSpriteAnimId(anim, 0);
+	proc->ptr = anim;
 
-    proc->unk4A = 2;
+	proc->unk4A = 2;
 
-    proc->unk3C = gBmSt.cursor.x;
-    proc->unk40 = gBmSt.cursor.y;
+	proc->unk3C = gBmSt.cursor.x;
+	proc->unk40 = gBmSt.cursor.y;
 
-    StartSubtitleHelp(proc, DecodeMsg(MSG_C25));
-    CameraMoveWatchPosition(proc, gActiveUnit->x, gActiveUnit->y);
-    PlaySe(SONG_69);
+	StartSubtitleHelp(proc, DecodeMsg(MSG_C25));
+	CameraMoveWatchPosition(proc, gActiveUnit->x, gActiveUnit->y);
+	PlaySe(SONG_69);
 }
 
 static void PrepPhase_MapSwapSelectIdle(struct Proc * proc)
 {
-    int x, y;
+	int x, y;
 
-    bool isValid = ~gMapMovementSigned[gBmSt.cursor.y][gBmSt.cursor.x] ? TRUE : FALSE;
+	bool isValid = ~gMapMovementSigned[gBmSt.cursor.y][gBmSt.cursor.x] ? TRUE : FALSE;
 
-    HandlePlayerMapCursor();
+	HandlePlayerMapCursor();
 
-    x = proc->unk3C*16 - gBmSt.camera.x;
-    y = proc->unk40*16 - gBmSt.camera.y;
+	x = proc->unk3C*16 - gBmSt.camera.x;
+	y = proc->unk40*16 - gBmSt.camera.y;
 
-    if ((x + 0x10 >= 0) && (x <= DISPLAY_WIDTH))
-        if ((y + 0x20 >= 0) && (y <= DISPLAY_HEIGHT))
-            PutSprite(4, x, y-12, Sprite_16x16, OAM2_CHR(OBCHR_SYSTEM_OBJECTS + 6) + OAM2_PAL(OBPAL_SYSTEM_OBJECTS));
+	if ((x + 0x10 >= 0) && (x <= DISPLAY_WIDTH))
+		if ((y + 0x20 >= 0) && (y <= DISPLAY_HEIGHT))
+			PutSprite(4, x, y-12, Sprite_16x16, OAM2_CHR(OBCHR_SYSTEM_OBJECTS + 6) + OAM2_PAL(OBPAL_SYSTEM_OBJECTS));
 
-    if (gKeySt->pressed & KEY_BUTTON_A)
-    {
-        if (isValid)
-        {
-            EndSpriteAnim(proc->ptr);
-            Proc_Break(proc);
+	if (gKeySt->pressed & KEY_BUTTON_A) {
+		if (isValid) {
+			EndSpriteAnim(proc->ptr);
+			Proc_Break(proc);
 
-            EndSubtitleHelp();
+			EndSubtitleHelp();
 
-            return;
-        }
-        else
-        {
-            PlaySe(0x6C);
+			return;
+		} else {
+			PlaySe(0x6C);
 
-            return;
-        }
-    }
+			return;
+		}
+	}
 
-    if (gKeySt->pressed & KEY_BUTTON_B)
-    {
-        EndSpriteAnim(proc->ptr);
-        Proc_Goto(proc, L_PLAYERPHASE_MAPFADE_MOVE);
+	if (gKeySt->pressed & KEY_BUTTON_B) {
+		EndSpriteAnim(proc->ptr);
+		Proc_Goto(proc, L_PLAYERPHASE_MAPFADE_MOVE);
 
-        EndSubtitleHelp();
+		EndSubtitleHelp();
 
-        PlaySe(0x6B);
+		PlaySe(0x6B);
 
-        return;
-    }
+		return;
+	}
 
-    if (isValid != proc->unk4A)
-        SetSpriteAnimId(proc->ptr, isValid ? 0 : 1);
+	if (isValid != proc->unk4A)
+		SetSpriteAnimId(proc->ptr, isValid ? 0 : 1);
 
-    DisplaySpriteAnim(proc->ptr, gBmSt.cursor_sprite.x-gBmSt.camera.x, gBmSt.cursor_sprite.y-gBmSt.camera.y);
+	DisplaySpriteAnim(proc->ptr, gBmSt.cursor_sprite.x-gBmSt.camera.x, gBmSt.cursor_sprite.y-gBmSt.camera.y);
 
-    proc->unk4A = isValid;
+	proc->unk4A = isValid;
 }
 
 static void PrepPhase_MapSwapSelectCancel(struct Proc * proc)
 {
-    SetMapCursorPosition(gActiveUnit->x, gActiveUnit->y);
-    CameraMoveWatchPosition(proc, gActiveUnit->x, gActiveUnit->y);
+	SetMapCursorPosition(gActiveUnit->x, gActiveUnit->y);
+	CameraMoveWatchPosition(proc, gActiveUnit->x, gActiveUnit->y);
 }
 
 static void PrepPhase_MapSwapSelectApply(struct Proc * proc)
 {
-    struct Unit * unit_a = gActiveUnit;
-    struct Unit * unit_b = GetUnit(gMapUnit[gBmSt.cursor.y][gBmSt.cursor.x]);
+	struct Unit * unit_a = gActiveUnit;
+	struct Unit * unit_b = GetUnit(gMapUnit[gBmSt.cursor.y][gBmSt.cursor.x]);
 
-    if (unit_b == NULL)
-    {
-        StartUnitPrepSwapAnim(proc, unit_a, gBmSt.cursor.x, gBmSt.cursor.y);
-    }
-    else
-    {
-        StartUnitPrepSwapAnim(proc, unit_a, unit_b->x, unit_b->y);
-        StartUnitPrepSwapAnim(proc, unit_b, unit_a->x, unit_a->y);
-    }
+	if (unit_b == NULL) {
+		StartUnitPrepSwapAnim(proc, unit_a, gBmSt.cursor.x, gBmSt.cursor.y);
+	} else {
+		StartUnitPrepSwapAnim(proc, unit_a, unit_b->x, unit_b->y);
+		StartUnitPrepSwapAnim(proc, unit_b, unit_a->x, unit_a->y);
+	}
 
-    PlaySe(SONG_61);
+	PlaySe(SONG_61);
 }
 
 static void PrepPhase_MapSwapSelectFogFadeA(struct Proc * proc)
 {
-    if (gPlaySt.vision != 0)
-        RenderMapForFade();
+	if (gPlaySt.vision != 0)
+		RenderMapForFade();
 }
 
 static void PrepPhase_MapSwapSelectFogFadeB(struct Proc * proc)
 {
-    if (gPlaySt.vision != 0)
-    {
-        RenderMap();
-        StartMapFade(FALSE);
-    }
+	if (gPlaySt.vision != 0) {
+		RenderMap();
+		StartMapFade(FALSE);
+	}
 }
 
 void func_fe6_0802B784(void)
 {
-    if (gPlaySt.flags & PLAY_FLAG_COMPLETE && !(gBmSt.flags & BM_FLAG_LINKARENA))
-    {
-        UnitRearrangeInit((struct Unit *) gBuf);
+	if (gPlaySt.flags & PLAY_FLAG_COMPLETE && !(gBmSt.flags & BM_FLAG_LINKARENA)) {
+		UnitRearrangeInit((struct Unit *) gBuf);
 
-        FOR_UNITS(1, 0x40, unit,
-        {
-            if (!(unit->flags & UNIT_FLAG_UNAVAILABLE))
-                UnitRearrangeAdd(unit);
-        })
+		FOR_UNITS(1, 0x40, unit,
+		{
+			if (!(unit->flags & UNIT_FLAG_UNAVAILABLE))
+				UnitRearrangeAdd(unit);
+		})
 
-        UnitRearrangeApply2();
-    }
+		UnitRearrangeApply2();
+	}
 }
 
 void func_fe6_0802B7E4(void)
 {
-    func_fe6_0802B784();
+	func_fe6_0802B784();
 
-    Proc_EndEach(ProcScr_PrepPhase);
+	Proc_EndEach(ProcScr_PrepPhase);
 
-    gBmSt.flags &= ~BM_FLAG_PREP;
-    gPlaySt.flags &= ~PLAY_FLAG_PREP;
+	gBmSt.flags &= ~BM_FLAG_PREP;
+	gPlaySt.flags &= ~PLAY_FLAG_PREP;
 }

@@ -242,8 +242,7 @@ void PrepUnitUpdatePinfoAsync_work(struct ProcPrepUnitPinfoAsync *proc)
 	Proc_Break(proc);
 }
 
-struct ProcScr CONST_DATA ProcScr_PrepUnitUpdatePinfoAsync[] =
-{
+struct ProcScr CONST_DATA ProcScr_PrepUnitUpdatePinfoAsync[] = {
 	PROC_YIELD,
 	PROC_REPEAT(PrepUnitUpdatePinfoAsync_work),
 	PROC_END,
@@ -399,8 +398,7 @@ void PrepItemListDraw_Loop(struct ProcPrepItemListDraw *proc)
 {
 	int i;
 
-	for (i = 0; i < 5; i++)
-	{
+	for (i = 0; i < 5; i++) {
 		ClearText(&gPrepItemTexts[proc->row]);
 
 		PutIcon(gBg0Tm + TM_OFFSET(1, 9 + proc->row * 2),
@@ -420,8 +418,7 @@ void PrepItemListDraw_Loop(struct ProcPrepItemListDraw *proc)
 
 		proc->row++;
 
-		if (proc->row >= proc->count)
-		{
+		if (proc->row >= proc->count) {
 			proc->main_proc->itemlist_draw_proc = NULL;
 			Proc_Break(proc);
 			break;
@@ -429,8 +426,7 @@ void PrepItemListDraw_Loop(struct ProcPrepItemListDraw *proc)
 	}
 }
 
-struct ProcScr CONST_DATA ProcScr_PrepItemListDraw[] =
-{
+struct ProcScr CONST_DATA ProcScr_PrepItemListDraw[] = {
 	PROC_YIELD,
 	PROC_CALL(PrepItemListDraw_Init),
 	PROC_REPEAT(PrepItemListDraw_Loop),
@@ -454,8 +450,7 @@ void PrepUnit_DrawItemList(struct PrepMenuProc *proc)
 
 	ClearIcons();
 
-	for (i = 0; i < count; i++)
-	{
+	for (i = 0; i < count; i++) {
 		ClearText(&gPrepItemTexts[i]);
 
 		PutIcon(gBg0Tm + TM_OFFSET(1, 9 + i * 2),
@@ -515,23 +510,17 @@ void PrepUnit_DrawUnitListNames(struct PrepMenuProc *proc, fu8 row)
 
 	TmFillRect(gBg2Tm + TM_OFFSET(0, first_ent % 0x20), 15, 1, 0);
 
-	for (i = 0; i < 2 && first_ent + i < proc->unit_count; i++)
-	{
+	for (i = 0; i < 2 && first_ent + i < proc->unit_count; i++) {
 		ClearText(&gPrepScreenTexts_Units[text_base + i]);
 		Text_SetCursor(&gPrepScreenTexts_Units[text_base + i], 0);
 
-		if (IsUnitMandatoryDeploy(gPrepUnitList[first_ent + i]))
-		{
+		if (IsUnitMandatoryDeploy(gPrepUnitList[first_ent + i])) {
 			// force deployed color
 			Text_SetColor(&gPrepScreenTexts_Units[text_base + i], TEXT_COLOR_SYSTEM_GREEN);
-		}
-		else if ((gPrepUnitList[first_ent + i]->flags & UNIT_FLAG_NOT_DEPLOYED) != 0)
-		{
+		} else if ((gPrepUnitList[first_ent + i]->flags & UNIT_FLAG_NOT_DEPLOYED) != 0) {
 			// not selected color
 			Text_SetColor(&gPrepScreenTexts_Units[text_base + i], TEXT_COLOR_SYSTEM_GRAY);
-		}
-		else
-		{
+		} else {
 			// selected color
 			Text_SetColor(&gPrepScreenTexts_Units[text_base + i], TEXT_COLOR_SYSTEM_WHITE);
 		}
@@ -559,20 +548,14 @@ void RearrangeMandatoryDeployUnits(void)
 		order_count++;
 	})
 
-	for (i = 0; i < order_count; i++)
-	{
-		if ((order[i]->flags & UNIT_FLAG_DEAD) == 0 && IsUnitMandatoryDeploy(order[i]))
-		{
-			for (j = i - 1; i > 0; i--, j--)
-			{
-				if (!IsUnitMandatoryDeploy(order[i - 1]))
-				{
+	for (i = 0; i < order_count; i++) {
+		if ((order[i]->flags & UNIT_FLAG_DEAD) == 0 && IsUnitMandatoryDeploy(order[i])) {
+			for (j = i - 1; i > 0; i--, j--) {
+				if (!IsUnitMandatoryDeploy(order[i - 1])) {
 					struct Unit * tmp = order[i];
 					order[i] = order[i - 1];
 					order[i - 1] = tmp;
-				}
-				else
-				{
+				} else {
 					break;
 				}
 			}
@@ -591,13 +574,10 @@ void RearrangeMandatoryDeployUnits(void)
 		if ((unit->flags & UNIT_FLAG_DEAD) != 0)
 			continue;
 
-		if (deploy_max > deploy_count)
-		{
+		if (deploy_max > deploy_count) {
 			unit->flags &= ~UNIT_FLAG_NOT_DEPLOYED;
 			deploy_count++;
-		}
-		else
-		{
+		} else {
 			unit->flags |= UNIT_FLAG_NOT_DEPLOYED;
 		}
 	})
@@ -828,8 +808,7 @@ void PrepSubMenu_FinishMoving(struct PrepMenuProc *proc)
 	proc->unit_index = proc->menu_unit_index;
 	proc->menu_unit_index = 0xFF;
 
-	if (proc->scroll_y == proc->saved_y_diff || (proc->unit_index / 2 > r4 && proc->unit_index / 2 < r4 + 6))
-	{
+	if (proc->scroll_y == proc->saved_y_diff || (proc->unit_index / 2 > r4 && proc->unit_index / 2 < r4 + 6)) {
 		proc->cursor_row = proc->unit_index / 2 - r4;
 		return;
 	}
@@ -840,8 +819,7 @@ void PrepSubMenu_FinishMoving(struct PrepMenuProc *proc)
 	TmFill(gBg2Tm, 0);
 	SetBgOffset(2, -0x80, (proc->scroll_y - 0x28) & 0xFF);
 
-	for (i = proc->scroll_y / 16; i < proc->scroll_y / 16 + 7; i++)
-	{
+	for (i = proc->scroll_y / 16; i < proc->scroll_y / 16 + 7; i++) {
 		PrepUnit_DrawUnitListNames(proc, i);
 	}
 
@@ -880,8 +858,7 @@ void PrepMenu_EndIfNoUnit(struct PrepMenuProc *proc)
 			dead_count++;
 	})
 
-	if (dead_count == 0)
-	{
+	if (dead_count == 0) {
 		proc->procbg = NULL;
 		proc->end_prep = 1;
 
@@ -1204,8 +1181,7 @@ void PrepMenu_EnableDisplay(struct PrepMenuProc *proc)
 	SetDispEnable(1, 1, 1, 1, 1);
 }
 
-struct ProcScr CONST_DATA ProcScr_AtMenu[] =
-{
+struct ProcScr CONST_DATA ProcScr_AtMenu[] = {
 	PROC_19,
 	PROC_CALL(LockGame),
 	PROC_CALL(StartMidFadeToBlack),

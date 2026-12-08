@@ -432,8 +432,7 @@ void StartPrepUnitListScreen(struct PrepMenuProc *parent, bool fold_in)
 	self->fold_in = fold_in;
 }
 
-struct ProcScr CONST_DATA ProcScr_PrepUnitList[] =
-{
+struct ProcScr CONST_DATA ProcScr_PrepUnitList[] = {
 	PROC_REPEAT(PrepUnitList_FoldInLoop),
 PROC_LABEL(PL_PREP_UNITLIST_IDLE),
 	PROC_REPEAT(PrepUnitList_Idle),

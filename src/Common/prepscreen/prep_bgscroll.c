@@ -4,15 +4,14 @@
 #include "klib.h"
 #include "prepscreen.h"
 
-struct ProcScr CONST_DATA ProcScr_PrepBgScrolling[] =
-{
-    PROC_SLEEP(0),
-    PROC_CALL(PrepBgScrolling_Init),
-    PROC_SLEEP(0),
-    PROC_REPEAT(PrepBgScrolling_Loop),
+struct ProcScr CONST_DATA ProcScr_PrepBgScrolling[] = {
+	PROC_SLEEP(0),
+	PROC_CALL(PrepBgScrolling_Init),
+	PROC_SLEEP(0),
+	PROC_REPEAT(PrepBgScrolling_Loop),
 PROC_LABEL(0),
-    PROC_CALL(PrepBgScrolling_End),
-    PROC_END,
+	PROC_CALL(PrepBgScrolling_End),
+	PROC_END,
 };
 
 void PrepBgScrolling_Init(struct Proc_0867968C *proc)

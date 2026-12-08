@@ -265,8 +265,7 @@ void PrepTradeFx_Loop(struct ProcPrepSubItemfx *proc)
 		proc->proc_parent->cursor_column * 0x70 + 0x10,
 		proc->proc_parent->cursor_row * 0x10 + 0x48);
 
-	if (proc->proc_parent->unk30 != 0xFF)
-	{
+	if (proc->proc_parent->unk30 != 0xFF) {
 		PutFrozenUiHand(
 			proc->proc_parent->unk30 * 0x70 + 0x10,
 			proc->proc_parent->sel_action * 0x10 + 0x48);
