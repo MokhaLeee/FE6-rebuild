@@ -77,7 +77,14 @@ static void PrepConfirm_Loop(struct ProcPrepConfirm *proc)
 }
 
 struct ProcScr const ProcScr_PrepConfirm[] = {
+	/* SpawnProc() runs the first command before PrepConfirm_Start() can set
+	 * dialog / result, so draw on the next frame instead of reading garbage.
+	 * The extra sleep skips the frame the dialog was opened in: the A press
+	 * that opened it is still in gKeySt->pressed, and without this the dialog
+	 * would close in the very same frame. */
+	PROC_YIELD,
 	PROC_CALL(PrepConfirm_Open),
+	PROC_SLEEP(1),
 	PROC_REPEAT(PrepConfirm_Loop),
 	PROC_END,
 };
