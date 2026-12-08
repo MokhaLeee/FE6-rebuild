@@ -14,6 +14,8 @@
 #include "../cases/system/system_cases.h"
 #include "../cases/combatart/combatart_cases.h"
 
+#include "constants/chapters.h"
+
 #if CONFIG_TEST_MENU
 
 static fu8 testmenu_test_on_init(struct MenuProc *menu);
@@ -27,6 +29,8 @@ static fu8 testmenu_test_on_select_ending(struct MenuProc *menu,
 					  struct MenuEntProc *ent);
 static fu8 testmenu_test_on_select_combat_art(struct MenuProc *menu,
 					      struct MenuEntProc *ent);
+static fu8 testmenu_test_on_select_bm_supply(struct MenuProc *menu,
+					     struct MenuEntProc *ent);
 static fu8 testmenu_test_on_select_system(struct MenuProc *menu,
 					  struct MenuEntProc *ent);
 static fu8 testmenu_test_on_back(struct MenuProc *menu, struct MenuEntProc *ent);
@@ -63,6 +67,11 @@ static struct MenuEntInfo CONST_DATA test_root_entries[] = {
 		.label = " Combat Art",
 		.available = MenuEntryEnabled,
 		.on_select = testmenu_test_on_select_combat_art,
+	},
+	{
+		.label = " BM Supply",
+		.available = MenuEntryEnabled,
+		.on_select = testmenu_test_on_select_bm_supply,
 	},
 	{
 		.label = " Back",
@@ -140,6 +149,19 @@ static fu8 testmenu_test_on_select_combat_art(struct MenuProc *menu,
 {
 	ClearUi();
 	StartMenu(&MenuInfo_TestCombatArt);
+
+	return MENU_ACTION_NOCURSOR | MENU_ACTION_END | MENU_ACTION_SE_6A;
+}
+
+/*
+ * Map supply case: start CHAPTER_TEST without prep, then let the turn-1 event
+ * open the BM supply screen.  No key script is needed for the map menu.
+ */
+static fu8 testmenu_test_on_select_bm_supply(struct MenuProc *menu,
+					     struct MenuEntProc *ent)
+{
+	test_probe_set_case(TEST_CATEGORY_PREP, TEST_CASE_BM_SUPPLY);
+	test_scene_start_chapter(CHAPTER_TEST);
 
 	return MENU_ACTION_NOCURSOR | MENU_ACTION_END | MENU_ACTION_SE_6A;
 }

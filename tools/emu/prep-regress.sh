@@ -56,13 +56,14 @@ PROBES=(
 	--probe "gPrepUnitCount:8"
 )
 
-ALL_SCENARIOS=(S01 S02 S03 S04 S05 S06 S07 S08 S09 S10 S11 S12 S13 S14 S15)
+ALL_SCENARIOS=(S01 S02 S03 S04 S05 S06 S07 S08 S09 S10 S11 S12 S13 S14 S15 S16)
 
 # ---------------------------------------------------------------- 场景定义
 # 每个场景：FRAMES / DESC / EXTRA（10000 帧之后的操作与观测帧）
 scenario_setup() {
 	FRAMES=0
 	DESC=""
+	PREFIX_OVERRIDE=()
 	EXTRA=()
 	STATS=()
 	SHOTS=()
@@ -225,6 +226,20 @@ scenario_setup() {
 		STATS=(10200 11500 14000)
 		SHOTS=(14000)
 		;;
+	S16)
+		# the map supply screen is opened by the chapter's turn-1 event, so
+		# this scenario boots CHAPTER_TEST straight from the test menu
+		DESC="地图内输送队（章节 turn-1 事件直接打开）"
+		FRAMES=14000
+		PREFIX_OVERRIDE=(
+			--hold 300:DOWN:5 --hold 400:A:5
+			--hold 500:DOWN:5 --hold 600:DOWN:5 --hold 700:DOWN:5
+			--hold 800:DOWN:5 --hold 900:DOWN:5 --hold 1000:DOWN:5
+			--hold 1100:A:5
+		)
+		STATS=(2000 3000 5000 8000 12000)
+		SHOTS=(5000 12000)
+		;;
 	*)
 		echo "prep-regress: 未知场景 '$1'（用 list 查看）" >&2
 		return 1
@@ -246,8 +261,11 @@ run_one() {
 	for f in "${SHOTS[@]}"; do shots+=(--shot "$f"); done
 	[ "$RUN_PROBES" = "1" ] && probes=("${PROBES[@]}")
 
+	local prefix=("${PREFIX[@]}")
+	[ ${#PREFIX_OVERRIDE[@]} -gt 0 ] && prefix=("${PREFIX_OVERRIDE[@]}")
+
 	"$RUN" "$ROM" --quiet --frames "$FRAMES" --sym "$SYM" \
-		"${PREFIX[@]}" "${EXTRA[@]}" "${probes[@]}" \
+		"${prefix[@]}" "${EXTRA[@]}" "${probes[@]}" \
 		--hash-every 1 "${stats[@]}" "${shots[@]}" \
 		--out "$out" >"$out/run.log" 2>&1
 

@@ -17,6 +17,7 @@
 #include "menuinfo.h"
 
 #include "combat-art.h"
+#include "prepscreen.h"
 
 #include "constants/combat-arts.h"
 #include "constants/iids.h"
@@ -56,9 +57,29 @@ static fu8 TestMapSelectSwitch(struct MapSelectProc *proc, struct SelectTarget *
 	return 0;
 }
 
+/*
+ * Map supply case: instead of driving the map menu by hand, the turn-1 event
+ * opens the BM supply screen on Roy directly.  That exercises the same
+ * ProcScr_BmSupplyScreen path the menu would, without a fragile key script.
+ */
+static void TestBmSupply_Setup(struct EventProc *proc)
+{
+	struct Unit *unit;
+
+	if (gTestMenuProbe.case_id != TEST_CASE_BM_SUPPLY)
+		return;
+
+	unit = GetUnitByPid(PID_ROY);
+	if (unit == NULL)
+		return;
+
+	StartBmSupply(unit, NULL);
+}
+
 static EventScr const EventScr_TestBattle_Opening[] = {
 	EvtLoadUnits(UnitInfo_TestLevel_Blue)
 	EvtMoveWait
+	EvtFunc(TestBmSupply_Setup)
 	EvtFunc(TestLevelCap_SetupBattle)
 	EvtFunc(TestHpBar_SetupDummy)
 	EvtFunc(TestCombatArtBattle)
