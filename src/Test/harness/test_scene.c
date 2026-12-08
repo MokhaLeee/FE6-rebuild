@@ -63,6 +63,28 @@ void test_scene_start_prep(void)
 	test_scene_restart_game_and_chapter();
 }
 
+/*
+ * Same as test_scene_start_prep() but with 16 units, so the unit list has more
+ * entries than its 14-row window and the scroll paths can be exercised.
+ */
+void test_scene_start_prep_full(void)
+{
+	RandInit(GetGameTime());
+
+	gTestSkipPrep = false;
+
+	InitUnits();
+
+	WriteNewGameSave(SAVE_GAME0, FALSE);
+	BatchCreateUnits(UnitInfo_TestPrepFull_Blue);
+
+	gPlaySt.chapter = CHAPTER_TEST;
+	gPlaySt.turn = 1;
+	WriteGameSave(SAVE_GAME0);
+
+	test_scene_restart_game_and_chapter();
+}
+
 void test_scene_restart_game_and_chapter(void)
 {
 	EndMuralBackground();

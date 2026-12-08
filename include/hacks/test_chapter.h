@@ -7,5 +7,6 @@
 
 extern struct ChapterEventInfo const ChapterEventInfo_Test;
 extern struct UnitInfo const UnitInfo_TestPrep_Blue[];
+extern struct UnitInfo const UnitInfo_TestPrepFull_Blue[];
 
 #endif /* CONFIG_TEST_MENU */
