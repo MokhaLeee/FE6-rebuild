@@ -168,17 +168,8 @@ void PrepDisp_PutScrollArrow(u8 bottom, u8 clock, int visible)
     EnableBgSync(BG0_SYNC_BIT);
 }
 
-void PrepUnit_DrawSMSAndObjs(struct ProcPrepUpperDisp * proc)
+static void PrepUnit_UpdateSplitWindow(struct ProcPrepUpperDisp * proc)
 {
-    u8 i;
-    int r6, r8;
-    u32 y;
-    i16 ydiff_mod;
-    u32 ydiff_quo;
-
-    ydiff_mod = -proc->proc_parent->scroll_y % 16;
-    ydiff_quo = (u8)(proc->proc_parent->scroll_y / 16);
-
     if (proc->prev_scroll_y != proc->proc_parent->scroll_y)
     {
         SetWinEnable(1, 1, 0);
@@ -198,7 +189,10 @@ void PrepUnit_DrawSMSAndObjs(struct ProcPrepUpperDisp * proc)
         SetWOutLayers(1, 1, 0, 1, 1);
         proc->split_win = FALSE;
     }
+}
 
+static void PrepUnit_PutFrozenMenuHand(struct ProcPrepUpperDisp * proc, u32 ydiff_quo, i16 ydiff_mod)
+{
     if (proc->proc_parent->menu_unit_index != 0xFF)
     {
         u32 tmp = proc->proc_parent->menu_unit_index / 2 - ydiff_quo;
@@ -209,6 +203,14 @@ void PrepUnit_DrawSMSAndObjs(struct ProcPrepUpperDisp * proc)
                 tmp * 0x10 + ydiff_mod + 0x28
             );
     }
+}
+
+/* the unit sprites that stick out of the scrolling list window */
+static void PrepUnit_PutListSprites(struct ProcPrepUpperDisp * proc, u32 ydiff_quo, i16 ydiff_mod)
+{
+    u8 i;
+    int r6, r8;
+    u32 y;
 
     i = 0;
     r6 = ydiff_quo << 1;
@@ -251,6 +253,16 @@ void PrepUnit_DrawSMSAndObjs(struct ProcPrepUpperDisp * proc)
             GetUnitFromPrepList(list_idx)
         );
     }
+}
+
+void PrepUnit_DrawSMSAndObjs(struct ProcPrepUpperDisp * proc)
+{
+    i16 ydiff_mod = -proc->proc_parent->scroll_y % 16;
+    u32 ydiff_quo = (u8)(proc->proc_parent->scroll_y / 16);
+
+    PrepUnit_UpdateSplitWindow(proc);
+    PrepUnit_PutFrozenMenuHand(proc, ydiff_quo, ydiff_mod);
+    PrepUnit_PutListSprites(proc, ydiff_quo, ydiff_mod);
 }
 
 u16 CONST_DATA Sprite_PrepGmapMarker[] =
@@ -412,43 +424,43 @@ u16 CONST_DATA * Sprites_PrepChapterDigits[12] =
     Sprite_PrepChapterDigitBlank,
 };
 
-void PrepMenu_DrawGmapSprites(struct ProcPrepUpperDisp * proc)
+/* the chapter plate / gaiden number in the upper left */
+static void PrepMenu_PutChapterPlate(struct ProcPrepUpperDisp * proc, int ypos)
+{
+    int xpos;
+
+    if (proc->index_gaiden == 0)
+        return;
+
+    if ((1 & proc->index_gaiden) != 0)
+    {
+        xpos = 0xA4;
+
+        PutSpriteExt(4, 0xA6, ypos + 2, Sprite_PrepChapterPlateWide, 0);
+        PutSpriteExt(4, 0xDC, ypos + 0, Sprites_PrepChapterDigits[PREPDISP_CHAPTER_DIGIT_X], 0);
+    }
+    else
+    {
+        xpos = 0xA8;
+
+        PutSpriteExt(4, 0xAA, ypos + 2, Sprite_PrepChapterPlate, 0);
+        PutSpriteExt(4, 0xE0, ypos + 0, Sprite_PrepChapterPlateEnd, 0);
+    }
+
+    PutSpriteExt(4, xpos, ypos, Sprite_PrepChapterLabel, 0);
+
+    if ((u8)(proc->index_gaiden / 2) < 10)
+        PutSpriteExt(4, xpos + 0x28, ypos, Sprites_PrepChapterDigits[PREPDISP_CHAPTER_DIGIT_BLANK], 0);
+    else
+        PutSpriteExt(4, xpos + 0x28, ypos, Sprites_PrepChapterDigits[k_udiv10(proc->index_gaiden / 2)], 0);
+
+    PutSpriteExt(4, xpos + 0x30, ypos, Sprites_PrepChapterDigits[k_umod10(proc->index_gaiden / 2)], 0);
+}
+
+/* the four-step marker spin on the gmap cursor */
+static u32 PrepMenu_UpdateMarkerAnim(struct ProcPrepUpperDisp * proc)
 {
     u8 order[6] = { 8, 5, 4, 3, 4, 5 };
-    u32 marker_anim;
-    int i, xpos, ypos = 0x28;
-
-    if (proc->cursor_y < 0x20)
-        ypos = 0x74;
-
-    if (proc->index_gaiden != 0)
-    {
-        u8 index_gaiden;
-        if ((1 & proc->index_gaiden) != 0)
-        {
-            xpos = 0xA4;
-
-            PutSpriteExt(4, 0xA6, ypos + 2, Sprite_PrepChapterPlateWide, 0);
-            PutSpriteExt(4, 0xDC, ypos + 0, Sprites_PrepChapterDigits[PREPDISP_CHAPTER_DIGIT_X], 0);
-        }
-        else
-        {
-            xpos = 0xA8;
-
-            PutSpriteExt(4, 0xAA, ypos + 2, Sprite_PrepChapterPlate, 0);
-            PutSpriteExt(4, 0xE0, ypos + 0, Sprite_PrepChapterPlateEnd, 0);
-        }
-
-        PutSpriteExt(4, xpos, ypos, Sprite_PrepChapterLabel, 0);
-
-        index_gaiden = proc->index_gaiden / 2;
-        if (index_gaiden < 10)
-            PutSpriteExt(4, xpos + 0x28, ypos, Sprites_PrepChapterDigits[PREPDISP_CHAPTER_DIGIT_BLANK], 0);
-        else
-            PutSpriteExt(4, xpos + 0x28, ypos, Sprites_PrepChapterDigits[k_udiv10(index_gaiden)], 0);
-
-        PutSpriteExt(4, xpos + 0x30, ypos, Sprites_PrepChapterDigits[k_umod10(proc->index_gaiden / 2)], 0);
-    }
 
     if ((0xF & proc->marker_anim) == 0)
     {
@@ -459,9 +471,12 @@ void PrepMenu_DrawGmapSprites(struct ProcPrepUpperDisp * proc)
         proc->marker_anim = (proc->marker_anim & 0xF0) + order[proc->marker_anim >> 4];
     }
 
-    marker_anim = proc->marker_anim - 1;
-    proc->marker_anim = marker_anim;
+    proc->marker_anim = proc->marker_anim - 1;
+    return proc->marker_anim;
+}
 
+static void PrepMenu_PutGmapCursor(struct ProcPrepUpperDisp * proc, u32 marker_anim)
+{
     if (proc->cursor_x < 0x20)
     {
         PutSpriteExt(4, proc->cursor_x + 0x68, proc->cursor_y + 0x26, Sprite_PrepGmapMarker, ((marker_anim << 0x18) >> 0x1C) * 4);
@@ -476,12 +491,30 @@ void PrepMenu_DrawGmapSprites(struct ProcPrepUpperDisp * proc)
         PutSpriteExt(4, proc->cursor_x + 0x62, proc->cursor_y + 0x1E, Sprite_PrepGmapLineEnd, 0);
         PutSpriteExt(4, proc->cursor_x + 0x42, proc->cursor_y + 0x16, Sprite_PrepGmapBattleground, 0);
     }
+}
+
+static void PrepMenu_FadeMarkerPal(struct ProcPrepUpperDisp * proc)
+{
+    int i;
 
     for (i = 0; i < 10; i++)
-    {
         gPal[OBPAL_OFFSET(OBPAL_PREPMENU_6) + 5 + i] = gPal[OBPAL_OFFSET(OBPAL_PREPMENU_6 + 3) + ((proc->clock / 2 + i) & 0xF)];
-    }
+
     EnablePalSync();
+}
+
+void PrepMenu_DrawGmapSprites(struct ProcPrepUpperDisp * proc)
+{
+    u32 marker_anim;
+    int ypos = 0x28;
+
+    if (proc->cursor_y < 0x20)
+        ypos = 0x74;
+
+    PrepMenu_PutChapterPlate(proc, ypos);
+    marker_anim = PrepMenu_UpdateMarkerAnim(proc);
+    PrepMenu_PutGmapCursor(proc, marker_anim);
+    PrepMenu_FadeMarkerPal(proc);
 }
 
 u16 CONST_DATA Sprite_PrepUnitHighlight[] =
@@ -760,9 +793,11 @@ void PrepUpperDisp_Init(struct ProcPrepUpperDisp * proc)
     proc->desc_idx = proc->proc_parent->disp_idx[1];
     proc->desc_scroll = 0x60;
 
-    if (((struct PrepMenuProcBug *)(proc->proc_parent))->_bug_34 == 0x100) // menu_level == 1 && disp_idx[1] == 0
+    /* the original read the two bytes at 0x34 as one u16, which meant
+     * "item submenu open, cursor on its first row" */
+    if (proc->proc_parent->menu_level == 1 && proc->proc_parent->disp_idx[1] == 0)
     {
-        proc->desc_scale = ((struct PrepMenuProcBug *)(proc->proc_parent))->_bug_34;
+        proc->desc_scale = 0x100;
         PrepDescText_SetString(proc->proc_parent->desc_text_proc, PREP_MENU_DESC_TRADE_PARTNER);
     }
     else

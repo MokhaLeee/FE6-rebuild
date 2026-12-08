@@ -215,11 +215,6 @@ struct ProcPrepUpperDisp
     /* 48 */ u16 desc_scroll;
 };
 
-struct PrepMenuProcBug {
-    STRUCT_PAD(0, 0x34);
-    u16 _bug_34;
-};
-
 extern struct Unit * gPrepUnitList[];
 #define GetUnitFromPrepList(index) (gPrepUnitList[(index)])
 #define RegisterPrepUnitList(index, unit) (gPrepUnitList[(index)] = (unit))
