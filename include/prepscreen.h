@@ -25,6 +25,7 @@ enum prepscreen_menulabel {
 	L_PREPMENU_OPEN_SUBSCREEN = 13,
 	L_PREPMENU_START_BATTLE = 14,
 	L_PREPMENU_FROM_STATSCREEN = 15,
+	L_PREPMENU_RESUME_UNITLIST = 16, /* item submenu / trade cancel back to the unit list */
 };
 
 /* a_button_actions bits (PrepMenuProc) */
@@ -135,7 +136,7 @@ struct PrepMenuProc
     /* 42 */ u16 scroll_timer;
     /* 44 */ u16 scroll_y;              /* unit list scroll offset (16 per row) */
     /* 46 */ u8 unk_46;  /* unused */
-    /* 47 */ u8 unk_47;  /* unused */
+    /* 47 */ u8 pending_action;      /* enum prep_menu_action set by ProcScr_PrepUnitList */
     /* 48 */ struct Unit *unit1, *unit2;
     /* 50 */ struct ProcPrepUpperDisp * disp_proc;
     /* 54 */ STRUCT_PAD(0x54, 0x58);
@@ -267,22 +268,17 @@ void PrepMenu_InitScreenExt(struct PrepMenuProc *proc);
 void PrepMenu_InitScreen(struct PrepMenuProc *proc);
 void PrepScreen_DrawScreenInfo(struct PrepMenuProc *proc);
 void PrepMenu_InitExt(struct PrepMenuProc *proc);
-fi8 PrepUnitSel_Loop(struct PrepMenuProc *proc);
 void PrepSubMenu_FinishMoving(struct PrepMenuProc *proc);
 void PrepMenu_CancelAction(struct PrepMenuProc *proc);
 void PrepItem_BlockUpperfxDisp(struct PrepMenuProc *proc);
 void PrepMenu_EndIfNoUnit(struct PrepMenuProc *proc);
 void PrepMenu_Init(struct PrepMenuProc *proc);
-void PrepMenu_Loop(struct PrepMenuProc *proc);
 // AtMenu_SetEndFlag
 // AtMenu_ResetBmUiEffect
-void PrepUnit_HandleScrollUp(struct PrepMenuProc *proc);
-void PrepUnit_HandleScrollDown(struct PrepMenuProc *proc);
+void StartPrepUnitListScreen(struct PrepMenuProc *parent, bool fold_in);
 // AtMenu_StartSubmenu
 // AtMenu_OnSubmenuEnd
 void PrepScreen_ReloadLeftUnitInfoFromStatscreen(struct PrepMenuProc *proc);
-void PrepUnitList_FoldIn(struct PrepMenuProc *proc);
-void PrepUnitList_FoldOut(struct PrepMenuProc *proc);
 // PrepMenu_EnableDisplay
 void StartPrepAtMenu(void);
 
@@ -758,6 +754,7 @@ extern EWRAM_OVERLAY(0) u16 gPrepAllItemsCount;
 extern EWRAM_OVERLAY(0) u16 gPrepMenuScrollPos;
 
 extern CONST_DATA struct ProcScr ProcScr_AtMenu[];
+extern CONST_DATA struct ProcScr ProcScr_PrepUnitList[];
 extern CONST_DATA struct ProcScr ProcScr_PrepMenuFadeOut[];
 extern CONST_DATA struct ProcScr ProcScr_PrepMenuFadeIn[];
 extern CONST_DATA u16 Sprite_PrepGmapMarker[];

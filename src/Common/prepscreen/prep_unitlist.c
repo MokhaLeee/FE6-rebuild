@@ -12,15 +12,43 @@
 #include "ui.h"
 #include "helpbox.h"
 #include "prepscreen.h"
+#include "unitlistscreen.h"
 #include "klib.h"
 
 #include "constants/songs.h"
 
 /*
- * Unit selection (人物选择).  For now the loops are still driven by
- * ProcScr_AtMenu; the point of moving them here is to give the screen its own
- * file before it gets its own proc.
+ * Unit selection (人物选择).  The idle loop, the two scroll loops and the fold
+ * animations run inside ProcScr_PrepUnitList; the screen state itself stays in
+ * the parent PrepMenuProc because ProcPrepUpperDisp reads it every frame.
  */
+
+/*
+ * Unit selection (人物选择) runs its input loop in this child proc, but every
+ * field it reads or writes lives in the parent PrepMenuProc: the upper display
+ * proc reads the parent, so there is exactly one copy of the screen state.
+ */
+struct ProcPrepUnitList
+{
+	/* 00 */ PROC_HEADER;
+	/* 2C */ struct PrepMenuProc *parent;
+	/* 30 */ u8 fold_in;        /* play the fold-in animation first */
+};
+
+/* what PrepUnitSel_Loop asks its loop to do next */
+enum prep_unitlist_result {
+	PREP_UNITLIST_RESULT_NONE = 0,
+	PREP_UNITLIST_RESULT_SCROLL_UP = -1,
+	PREP_UNITLIST_RESULT_SCROLL_DOWN = 1,
+	PREP_UNITLIST_RESULT_EXIT_BLINK = 2,
+};
+
+enum {
+	PL_PREP_UNITLIST_IDLE = 1,
+	PL_PREP_UNITLIST_SCROLL_UP,
+	PL_PREP_UNITLIST_SCROLL_DOWN,
+	PL_PREP_UNITLIST_FOLD_OUT,
+};
 
 void PrepUnitList_Init(struct PrepMenuProc *proc, bool load_sprites)
 {
@@ -49,8 +77,9 @@ void PrepUnitList_Init(struct PrepMenuProc *proc, bool load_sprites)
 	})
 }
 
-fi8 PrepUnitSel_Loop(struct PrepMenuProc *proc)
+static enum prep_unitlist_result PrepUnitSel_Loop(struct PrepMenuProc *proc)
 {
+	enum prep_unitlist_result result = PREP_UNITLIST_RESULT_NONE;
 	int old_unit_index = proc->unit_index;
 
 	if ((gKeySt->held & KEY_BUTTON_L) != 0)
@@ -60,9 +89,9 @@ fi8 PrepUnitSel_Loop(struct PrepMenuProc *proc)
 
 	if ((gKeySt->pressed & KEY_BUTTON_START) != 0) {
 		if ((proc->a_button_state & PREP_ABUTTON_UNIT_SELECTED) != 0 && proc->cur_counter != 0) {
-			Proc_Goto(proc, L_PREPMENU_EXIT_BLINK);
 			proc->disp_proc->start_blink_clock = 1;
 			PlaySe(SONG_6A);
+			result = PREP_UNITLIST_RESULT_EXIT_BLINK;
 		} else {
 			PlaySe(SONG_6C);
 		}
@@ -104,61 +133,186 @@ fi8 PrepUnitSel_Loop(struct PrepMenuProc *proc)
 		PlaySe(SONG_66);
 	}
 
+	/* the scroll checks come last: they used to override the EXIT_BLINK goto */
 	if (proc->cursor_row == 6 && ((proc->unit_index + 2) / 2) <= (proc->unit_count - 1) / 2) {
 		proc->cursor_row = 5;
-		return +1;
+		return PREP_UNITLIST_RESULT_SCROLL_DOWN;
 	}
 
 	if (proc->cursor_row == 0 && proc->unit_index / 2 != 0) {
 		proc->cursor_row = 1;
-		return -1;
+		return PREP_UNITLIST_RESULT_SCROLL_UP;
 	}
 
-	return 0;
+	return result;
 }
 
-void PrepUnit_HandleScrollUp(struct PrepMenuProc *proc)
+static void PrepUnitList_Exit(struct ProcPrepUnitList *self, enum prep_menu_action action)
 {
-	prep_probe_sync_unitlist(proc);
+	self->parent->pending_action = action;
+	Proc_End(self);
+}
 
-	if ((proc->scroll_y % 0x10) == 0)
-		PrepUnit_DrawUnitListNames(proc, proc->scroll_y / 0x10 - 1);
+static void PrepUnitList_ScrollUp(ProcPtr proc)
+{
+	struct ProcPrepUnitList *self = proc;
+	struct PrepMenuProc *parent = self->parent;
 
-	proc->scroll_y -= proc->scroll_speed * 4;
+	prep_probe_sync_unitlist(parent);
 
-	if ((proc->scroll_y % 0x10) == 0) {
-		i8 _ret = PrepUnitSel_Loop(proc);
-		if (_ret == 0)
-			Proc_Goto(proc, L_PREPMENU_IDLE);
+	if ((parent->scroll_y % 0x10) == 0)
+		PrepUnit_DrawUnitListNames(parent, parent->scroll_y / 0x10 - 1);
 
-		if (_ret == 1)
-			Proc_Goto(proc, L_PREPMENU_SCROLL_DOWN);
+	parent->scroll_y -= parent->scroll_speed * 4;
 
-		TmFillRect(gBg2Tm + TM_OFFSET(0, (proc->scroll_y / 8 + 14) & 0x1F), 12, 1, 0);
+	if ((parent->scroll_y % 0x10) == 0) {
+		switch (PrepUnitSel_Loop(parent)) {
+		case PREP_UNITLIST_RESULT_NONE:
+			Proc_Goto(proc, PL_PREP_UNITLIST_IDLE);
+			break;
+		case PREP_UNITLIST_RESULT_SCROLL_DOWN:
+			Proc_Goto(proc, PL_PREP_UNITLIST_SCROLL_DOWN);
+			break;
+		case PREP_UNITLIST_RESULT_EXIT_BLINK:
+			PrepUnitList_Exit(self, PREP_MENU_ACTION_EXIT_BLINK);
+			break;
+		default:
+			break;
+		}
+
+		TmFillRect(gBg2Tm + TM_OFFSET(0, (parent->scroll_y / 8 + 14) & 0x1F), 12, 1, 0);
 		EnableBgSync(BG2_SYNC_BIT);
 	}
 }
 
-void PrepUnit_HandleScrollDown(struct PrepMenuProc *proc)
+static void PrepUnitList_ScrollDown(ProcPtr proc)
 {
-	prep_probe_sync_unitlist(proc);
+	struct ProcPrepUnitList *self = proc;
+	struct PrepMenuProc *parent = self->parent;
 
-	if ((proc->scroll_y % 0x10) == 0)
-		PrepUnit_DrawUnitListNames(proc, proc->scroll_y / 0x10 + 7);
+	prep_probe_sync_unitlist(parent);
 
-	proc->scroll_y += proc->scroll_speed * 4;
+	if ((parent->scroll_y % 0x10) == 0)
+		PrepUnit_DrawUnitListNames(parent, parent->scroll_y / 0x10 + 7);
 
-	if ((proc->scroll_y % 0x10) == 0) {
-		i8 _ret = PrepUnitSel_Loop(proc);
+	parent->scroll_y += parent->scroll_speed * 4;
 
-		if (_ret == 0)
-			Proc_Goto(proc, L_PREPMENU_IDLE);
+	if ((parent->scroll_y % 0x10) == 0) {
+		switch (PrepUnitSel_Loop(parent)) {
+		case PREP_UNITLIST_RESULT_NONE:
+			Proc_Goto(proc, PL_PREP_UNITLIST_IDLE);
+			break;
+		case PREP_UNITLIST_RESULT_SCROLL_UP:
+			Proc_Goto(proc, PL_PREP_UNITLIST_SCROLL_UP);
+			break;
+		case PREP_UNITLIST_RESULT_EXIT_BLINK:
+			PrepUnitList_Exit(self, PREP_MENU_ACTION_EXIT_BLINK);
+			break;
+		default:
+			break;
+		}
 
-		if (_ret == -1)
-			Proc_Goto(proc, L_PREPMENU_SCROLL_UP);
-
-		TmFillRect(gBg2Tm + TM_OFFSET(0, (proc->scroll_y / 8 - 2) & 0x1F), 12, 1, 0);
+		TmFillRect(gBg2Tm + TM_OFFSET(0, (parent->scroll_y / 8 - 2) & 0x1F), 12, 1, 0);
 		EnableBgSync(BG2_SYNC_BIT);
+	}
+}
+
+static void PrepUnitList_DoAction(struct ProcPrepUnitList *self, enum prep_menu_action action)
+{
+	switch (action) {
+	case PREP_MENU_ACTION_FOLD_TO_MENU:
+		Proc_Goto(self, PL_PREP_UNITLIST_FOLD_OUT);
+		break;
+	case PREP_MENU_ACTION_EXIT_BLINK:
+	case PREP_MENU_ACTION_OPEN_SUBSCREEN:
+	case PREP_MENU_ACTION_SUBMENU_START:
+		PrepUnitList_Exit(self, action);
+		break;
+	default:
+		break;
+	}
+}
+
+static void PrepUnitList_Idle(ProcPtr proc)
+{
+	struct ProcPrepUnitList *self = proc;
+	struct PrepMenuProc *parent = self->parent;
+	u8 pre_idx = parent->menu_level;
+
+	prep_probe_sync_unitlist(parent);
+
+	/* the item submenu switches the screen back to the menu; the parent
+	 * loop takes over from here */
+	if (parent->screen == PREP_SCREEN_MENU) {
+		PrepUnitList_Exit(self, PREP_MENU_ACTION_DONE);
+		return;
+	}
+
+	if (gKeySt->pressed & KEY_BUTTON_A) {
+		enum prep_menu_action action = PrepMenuOnSelected(parent);
+
+		if (action == PREP_MENU_ACTION_NONE) {
+			PlaySe(0x6C);
+		} else {
+			PrepUnitList_DoAction(self, action);
+		}
+
+		return;
+	}
+
+	if (gKeySt->pressed & KEY_BUTTON_B) {
+		if (pre_idx == 0) {
+			TmFillRect(gBg0Tm + TM_OFFSET(0x14, 0), 10, 3, 0);
+			EnableBgSync(BG0_SYNC_BIT);
+
+			parent->a_button_state &= PREP_ABUTTON_START_BATTLE;
+			if (parent->menu_unit_index != 0xFF)
+				parent->menu_unit_index = 0xFF;
+			else
+				Proc_Goto(proc, PL_PREP_UNITLIST_FOLD_OUT);
+		} else if (pre_idx == 1) {
+			parent->screen = PREP_SCREEN_MENU;
+			PrepDisp_ChangeSubmenuDesc(parent->disp_proc, PrepMenu_GetDescIndex(parent->disp_idx[1]));
+			PrepMenu_DrawMenuItems(parent);
+			parent->saved_unit_index = parent->unit_index;
+			parent->unit_index = parent->menu_unit_index;
+			PrepUnit_UpdateLeftInfoPanel(parent);
+
+			PrepUnitList_Exit(self, PREP_MENU_ACTION_DONE);
+		}
+
+		PlaySe(0x6B);
+		return;
+	}
+
+	switch (PrepUnitSel_Loop(parent)) {
+	case PREP_UNITLIST_RESULT_SCROLL_UP:
+		Proc_Goto(proc, PL_PREP_UNITLIST_SCROLL_UP);
+		return;
+	case PREP_UNITLIST_RESULT_SCROLL_DOWN:
+		Proc_Goto(proc, PL_PREP_UNITLIST_SCROLL_DOWN);
+		return;
+	case PREP_UNITLIST_RESULT_EXIT_BLINK:
+		PrepUnitList_Exit(self, PREP_MENU_ACTION_EXIT_BLINK);
+		return;
+	default:
+		break;
+	}
+
+	if ((gKeySt->pressed & KEY_BUTTON_R) &&
+	    (parent->a_button_state & (PREP_ABUTTON_UNIT_SELECTED | PREP_ABUTTON_START_BATTLE)) !=
+		    (PREP_ABUTTON_UNIT_SELECTED | PREP_ABUTTON_START_BATTLE)) {
+		parent->sub_action = 6;
+		PrepUnitList_Exit(self, PREP_MENU_ACTION_SUBMENU_START);
+		return;
+	}
+
+	if ((gKeySt->pressed & KEY_BUTTON_SELECT) && parent->menu_level != 1) {
+		gPrepCursorUnitPid = UNIT_PID(gPrepUnitList[parent->unit_index]);
+
+		PlaySe(0x6A);
+		parent->sub_action = 9;
+		PrepUnitList_Exit(self, PREP_MENU_ACTION_OPEN_SUBSCREEN);
 	}
 }
 
@@ -168,7 +322,33 @@ void PrepScreen_ReloadLeftUnitInfoFromStatscreen(struct PrepMenuProc *proc)
 	proc->scroll_timer = 0;
 }
 
-void PrepUnitList_FoldIn(struct PrepMenuProc *proc)
+static bool PrepUnitList_FoldIn(struct PrepMenuProc *proc);
+static bool PrepUnitList_FoldOut(struct PrepMenuProc *proc);
+
+static void PrepUnitList_FoldInLoop(ProcPtr proc)
+{
+	struct ProcPrepUnitList *self = proc;
+
+	if (!self->fold_in) {
+		Proc_Goto(proc, PL_PREP_UNITLIST_IDLE);
+		return;
+	}
+
+	if (PrepUnitList_FoldIn(self->parent))
+		Proc_Goto(proc, PL_PREP_UNITLIST_IDLE);
+}
+
+static void PrepUnitList_FoldOutLoop(ProcPtr proc)
+{
+	struct ProcPrepUnitList *self = proc;
+
+	if (PrepUnitList_FoldOut(self->parent)) {
+		self->parent->pending_action = PREP_MENU_ACTION_NONE;
+		Proc_End(proc);
+	}
+}
+
+static bool PrepUnitList_FoldIn(struct PrepMenuProc *proc)
 {
 	int i, j;
 	int scroll_timer;
@@ -195,12 +375,11 @@ void PrepUnitList_FoldIn(struct PrepMenuProc *proc)
 
 	EnableBgSync(BG0_SYNC_BIT | BG1_SYNC_BIT);
 
-	if ((scroll_timer) > 12)
-		Proc_Break(proc);
+	return scroll_timer > 12;
 }
 
 /* https://decomp.me/scratch/JZCk9 */
-void PrepUnitList_FoldOut(struct PrepMenuProc *proc)
+static bool PrepUnitList_FoldOut(struct PrepMenuProc *proc)
 {
 	int i, j, r8;
 	u16 scroll_timer;
@@ -231,7 +410,6 @@ void PrepUnitList_FoldOut(struct PrepMenuProc *proc)
 		proc->screen = PREP_SCREEN_MENU;
 		proc->unit_list_shown = 0;
 		PrepMenu_DrawMenuItems(proc);
-		Proc_Break(proc);
 
 		pid = UNIT_PID(gPrepUnitList[proc->unit_index]);
 
@@ -239,6 +417,31 @@ void PrepUnitList_FoldOut(struct PrepMenuProc *proc)
 		PrepUnitList_Init(proc, FALSE);
 		PrepUnit_SelectByPidOrId(proc, pid, 1);
 		PrepScreen_DrawScreenInfo(proc);
+
+		return TRUE;
 	}
+
+	return FALSE;
 }
 
+void StartPrepUnitListScreen(struct PrepMenuProc *parent, bool fold_in)
+{
+	struct ProcPrepUnitList *self = SpawnProc(ProcScr_PrepUnitList, parent);
+
+	self->parent = parent;
+	self->fold_in = fold_in;
+}
+
+struct ProcScr CONST_DATA ProcScr_PrepUnitList[] =
+{
+	PROC_REPEAT(PrepUnitList_FoldInLoop),
+PROC_LABEL(PL_PREP_UNITLIST_IDLE),
+	PROC_REPEAT(PrepUnitList_Idle),
+PROC_LABEL(PL_PREP_UNITLIST_SCROLL_UP),
+	PROC_REPEAT(PrepUnitList_ScrollUp),
+PROC_LABEL(PL_PREP_UNITLIST_SCROLL_DOWN),
+	PROC_REPEAT(PrepUnitList_ScrollDown),
+PROC_LABEL(PL_PREP_UNITLIST_FOLD_OUT),
+	PROC_REPEAT(PrepUnitList_FoldOutLoop),
+	PROC_END,
+};

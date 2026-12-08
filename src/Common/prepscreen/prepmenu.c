@@ -815,6 +815,7 @@ void PrepMenu_InitExt(struct PrepMenuProc *proc)
 	proc->sub_action = 0;
 	proc->help_open = 0;
 	proc->a_button_state = 0;
+	proc->pending_action = PREP_MENU_ACTION_NONE;
 	proc->end_prep = 0;
 
 	/* disp_idx has two entries; the original bound of 3 also cleared
@@ -916,7 +917,7 @@ static void PrepMenu_DoAction(struct PrepMenuProc *proc, enum prep_menu_action a
 		Proc_Goto(proc, L_PREPMENU_FOLD_TO_UNITLIST);
 		break;
 	case PREP_MENU_ACTION_FOLD_TO_MENU:
-		Proc_Goto(proc, L_PREPMENU_FOLD_TO_MENU);
+		/* only the unit list proc returns this; it folds out by itself */
 		break;
 	case PREP_MENU_ACTION_EXIT_BLINK:
 		Proc_Goto(proc, L_PREPMENU_EXIT_BLINK);
@@ -1012,82 +1013,55 @@ static void PrepMenu_MenuScreenInput(struct PrepMenuProc *proc)
 	}
 }
 
-static void PrepMenu_UnitListInput(struct PrepMenuProc *proc)
+static void PrepMenu_StartUnitListFoldIn(struct PrepMenuProc *proc)
 {
-	u8 pre_idx = proc->menu_level;
+	StartPrepUnitListScreen(proc, TRUE);
+}
 
-	if (gKeySt->pressed & KEY_BUTTON_A) {
-		enum prep_menu_action action = PrepMenuOnSelected(proc);
+static void PrepMenu_StartUnitListResume(struct PrepMenuProc *proc)
+{
+	StartPrepUnitListScreen(proc, FALSE);
+}
 
-		if (action == PREP_MENU_ACTION_NONE) {
-			PlaySe(0x6C);
-		} else {
-			PrepMenu_DoAction(proc, action);
-		}
-		return;
-	}
-
-	if (gKeySt->pressed & KEY_BUTTON_B) {
-		if (pre_idx == 0) {
-			TmFillRect(gBg0Tm + TM_OFFSET(0x14, 0), 10, 3, 0);
-			EnableBgSync(BG0_SYNC_BIT);
-
-			proc->a_button_state &= PREP_ABUTTON_START_BATTLE;
-			if (proc->menu_unit_index != 0xFF)
-				proc->menu_unit_index = 0xFF;
-			else
-				Proc_Goto(proc, L_PREPMENU_FOLD_TO_MENU);
-		} else if (pre_idx == 1) {
-			proc->screen = PREP_SCREEN_MENU;
-			PrepDisp_ChangeSubmenuDesc(proc->disp_proc, PrepMenu_GetDescIndex(proc->disp_idx[1]));
-			PrepMenu_DrawMenuItems(proc);
-			proc->saved_unit_index = proc->unit_index;
-			proc->unit_index = proc->menu_unit_index;
-			PrepUnit_UpdateLeftInfoPanel(proc);
-		}
-		PlaySe(0x6B);
-		return;
-	}
-
-	{
-		int ret = PrepUnitSel_Loop(proc);
-		i8 signed_ret = ret;
-
-		if (ret != 0) {
-			if (signed_ret == -1)
-				Proc_Goto(proc, L_PREPMENU_SCROLL_UP);
-			if (signed_ret == 1)
-				Proc_Goto(proc, L_PREPMENU_SCROLL_DOWN);
-			return;
-		}
-
-		if ((gKeySt->pressed & KEY_BUTTON_R) &&
-		    (proc->a_button_state & (PREP_ABUTTON_UNIT_SELECTED | PREP_ABUTTON_START_BATTLE)) !=
-			    (PREP_ABUTTON_UNIT_SELECTED | PREP_ABUTTON_START_BATTLE)) {
-			proc->sub_action = 6;
-			Proc_Goto(proc, L_PREPMENU_SUBMENU_START);
-			return;
-		}
-
-		if ((gKeySt->pressed & KEY_BUTTON_SELECT) && proc->menu_level != 1) {
-			gPrepCursorUnitPid = UNIT_PID(gPrepUnitList[proc->unit_index]);
-
-			PlaySe(0x6A);
-			proc->sub_action = 9;
-			Proc_Goto(proc, L_PREPMENU_OPEN_SUBSCREEN);
-		}
+/* the unit list proc is gone; continue wherever it asked us to */
+static void PrepMenu_AfterUnitList(struct PrepMenuProc *proc)
+{
+	switch (proc->pending_action) {
+	case PREP_MENU_ACTION_EXIT_BLINK:
+		proc->pending_action = PREP_MENU_ACTION_NONE;
+		Proc_Goto(proc, L_PREPMENU_EXIT_BLINK);
+		break;
+	case PREP_MENU_ACTION_SUBMENU_START:
+		proc->pending_action = PREP_MENU_ACTION_NONE;
+		Proc_Goto(proc, L_PREPMENU_SUBMENU_START);
+		break;
+	case PREP_MENU_ACTION_OPEN_SUBSCREEN:
+		proc->pending_action = PREP_MENU_ACTION_NONE;
+		Proc_Goto(proc, L_PREPMENU_OPEN_SUBSCREEN);
+		break;
+	default:
+		proc->pending_action = PREP_MENU_ACTION_NONE;
+		break;
 	}
 }
 
-void PrepMenu_Loop(struct PrepMenuProc *proc)
+/*
+ * The unit list runs in ProcScr_PrepUnitList while it has input focus; this
+ * loop only handles the menu screens and hands over when the item submenu or a
+ * cancelled trade switches the screen back to the unit list.
+ */
+static void PrepMenu_Loop(struct PrepMenuProc *proc)
 {
-	if (proc->screen == PREP_SCREEN_MENU) {
-		prep_probe_sync_menu(proc);
-		PrepMenu_MenuScreenInput(proc);
-	} else {
-		prep_probe_sync_unitlist(proc);
-		PrepMenu_UnitListInput(proc);
+	if (proc->screen == PREP_SCREEN_UNITLIST) {
+		Proc_Goto(proc, L_PREPMENU_RESUME_UNITLIST);
+		return;
 	}
+
+	prep_probe_sync_menu(proc);
+	PrepMenu_MenuScreenInput(proc);
+
+	if (proc->screen == PREP_SCREEN_UNITLIST)
+		Proc_Goto(proc, L_PREPMENU_RESUME_UNITLIST);
 }
 
 void AtMenu_SetEndFlag(struct PrepMenuProc *proc)
@@ -1250,10 +1224,6 @@ struct ProcScr CONST_DATA ProcScr_AtMenu[] =
 PROC_LABEL(L_PREPMENU_IDLE),
 	PROC_REPEAT(PrepMenu_Loop),
 	PROC_GOTO(L_PREPMENU_EXIT_BLINK),
-PROC_LABEL(L_PREPMENU_SCROLL_UP),
-	PROC_REPEAT(PrepUnit_HandleScrollUp),
-PROC_LABEL(L_PREPMENU_SCROLL_DOWN),
-	PROC_REPEAT(PrepUnit_HandleScrollDown),
 PROC_LABEL(L_PREPMENU_SUBMENU_START),
 	PROC_REPEAT(AtMenu_StartSubmenu),
 PROC_LABEL(L_PREPMENU_SUBMENU_END),
@@ -1265,11 +1235,14 @@ PROC_LABEL(L_PREPMENU_FROM_STATSCREEN),
 	PROC_GOTO(L_PREPMENU_IDLE),
 PROC_LABEL(L_PREPMENU_FOLD_TO_UNITLIST),
 	PROC_CALL(PrepScreen_ReloadLeftUnitInfoFromStatscreen),
-	PROC_REPEAT(PrepUnitList_FoldIn),
+	PROC_CALL(PrepMenu_StartUnitListFoldIn),
+	PROC_WHILE_EXISTS(ProcScr_PrepUnitList),
+	PROC_CALL(PrepMenu_AfterUnitList),
 	PROC_GOTO(L_PREPMENU_IDLE),
-PROC_LABEL(L_PREPMENU_FOLD_TO_MENU),
-	PROC_CALL(PrepScreen_ReloadLeftUnitInfoFromStatscreen),
-	PROC_REPEAT(PrepUnitList_FoldOut),
+PROC_LABEL(L_PREPMENU_RESUME_UNITLIST),
+	PROC_CALL(PrepMenu_StartUnitListResume),
+	PROC_WHILE_EXISTS(ProcScr_PrepUnitList),
+	PROC_CALL(PrepMenu_AfterUnitList),
 	PROC_GOTO(L_PREPMENU_IDLE),
 PROC_LABEL(L_PREPMENU_OPEN_SUBSCREEN),
 	PROC_CALL(StartPrepMenuFadeIn),

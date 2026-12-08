@@ -1085,6 +1085,22 @@ arm-none-eabi-nm fe6re.elf | grep '__aeabi_.*div'   # 必须无输出
    `on_unit_items` 分支只调 `StartItemHelpBox()`，不把 `help` 设成 `ITEM`。
    这是原行为（`PICK_UNIT_ITEM` 里的 `count <= 4` 判定依赖 `help == NONE`），
    代价是那个框没法用 B/R 关（要按 A/B 换回列表列）。P3-6 原样保留并加了注释。
+12. **prep 期间进入 banim 会踩 EWRAM overlay 0**：prepscreen 的全局数据
+   （`gPrepUnitList`、`gPrepItemListData`、`gPrepTsaBuf`、`gPrepItemTexts`、
+   `gPrepUnitPool`、`ImgBuf_PrepWorldMap` 等）全部声明为 `EWRAM_OVERLAY(0)`；
+   而 `lds/gba_cart.lds` 里 `.ov0` 与 `.ov1`（`ewram_overlay_banim`，装
+   `gBanimText` / `gEkrTsaBuffer` / `gBanimPalette*` / `gBanimOamBufs` 等）
+   **都从 `__ewram_overlay_start` = 0x02000000 开始，完全重叠**（ov0 结束
+   0x02017CF8，ov1 结束 0x02019440，见 `fe6re.map`）。
+   目前 **prepscreen 自身不调用 banim**（转职道具的使用走
+   `src/Common/item-sys/source/itemaction.c` 的 `DoItemPromoteAction()` →
+   `StartBmDemoPromotion()` / `StartUnitPromotionAction()` → banim），所以现有
+   prep 流程不会踩；但一旦 prep 内触发 banim（转职动画、升级动画，或将来把
+   道具使用搬进 prep），banim 会覆盖整个 overlay 0，返回后 prepscreen 的数据
+   必须重建，否则就是脏数据。
+   - **重构约束**：新增的 prep 状态不要放 `EWRAM_OVERLAY(0)`；proc 池
+     （`sProcArray`，普通 `.ewdata`，在 overlay 之后）不受影响，子 proc 的
+     字段可以放心放那里；但「banim 期间仍要存活」的数据不能留在 overlay 0。
 
 ### 8.6 剩余 TODO（建议顺序）
 
