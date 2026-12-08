@@ -597,12 +597,10 @@ void PrepAllItems_SortByKind(fu8 page)
 
 	gPrepMenuScrollPos = 0;
 
-	for (i = 0; i < gPrepAllItemsCount; i++)
-	{
+	for (i = 0; i < gPrepAllItemsCount; i++) {
 		fu8 item_kind = GetItemKind(gPrepItemListData[i].item);
 
-		if (item_kind >= PrepItemKindRefTable[category_offset + 0] && item_kind <= PrepItemKindRefTable[category_offset + 1])
-		{
+		if (item_kind >= PrepItemKindRefTable[category_offset + 0] && item_kind <= PrepItemKindRefTable[category_offset + 1]) {
 			gPrepPageItemTable[gPrepMenuScrollPos] = gPrepItemListData[i];
 			gPrepMenuScrollPos++;
 		}
@@ -614,30 +612,21 @@ void PrepAllItems_SortByKind(fu8 page)
 	gap = 1;
 
 	while (gap < (int)k_udiv(gPrepMenuScrollPos, 3))
-	{
 		gap = gap * 3 + 1;
-	}
 
-	while (gap > 0)
-	{
-		for (i = gap; i < gPrepMenuScrollPos; i++)
-		{
-			for (j = i - gap; j >= 0; j -= gap)
-			{
-				if (GetItemIid(gPrepPageItemTable[j].item) > GetItemIid(gPrepPageItemTable[j + gap].item))
-				{
+	while (gap > 0) {
+		for (i = gap; i < gPrepMenuScrollPos; i++) {
+			for (j = i - gap; j >= 0; j -= gap) {
+				if (GetItemIid(gPrepPageItemTable[j].item) > GetItemIid(gPrepPageItemTable[j + gap].item)) {
 					/* swap if greater IID */
 					struct PrepItemListEnt tmp = gPrepPageItemTable[j];
 					gPrepPageItemTable[j] = gPrepPageItemTable[j + gap];
 					gPrepPageItemTable[j + gap] = tmp;
-				}
-				else
-				{
+				} else {
 					if (GetItemIid(gPrepPageItemTable[j].item) != GetItemIid(gPrepPageItemTable[j + gap].item))
 						break;
 
-					if (gPrepPageItemTable[j].item > gPrepPageItemTable[j + gap].item)
-					{
+					if (gPrepPageItemTable[j].item > gPrepPageItemTable[j + gap].item) {
 						/* swap if greater item value (=> greater uses) */
 						struct PrepItemListEnt tmp = gPrepPageItemTable[j];
 						gPrepPageItemTable[j] = gPrepPageItemTable[j + gap];
@@ -654,12 +643,10 @@ void PrepAllItems_SortByKind(fu8 page)
 
 	j = 0;
 
-	for (i = 0; i < gPrepAllItemsCount; i++)
-	{
+	for (i = 0; i < gPrepAllItemsCount; i++) {
 		fu8 item_kind = GetItemKind(gPrepItemListData[i].item);
 
-		if (item_kind < PrepItemKindRefTable[category_offset + 0] || item_kind > PrepItemKindRefTable[category_offset + 1])
-		{
+		if (item_kind < PrepItemKindRefTable[category_offset + 0] || item_kind > PrepItemKindRefTable[category_offset + 1]) {
 			gPrepPageItemTable[gPrepMenuScrollPos + j] = gPrepItemListData[i];
 			j++;
 		}
