@@ -1131,11 +1131,19 @@ arm-none-eabi-nm fe6re.elf | grep '__aeabi_.*div'   # 必须无输出
    **状态仍留在 `PrepMenuProc`**：子 proc 只持 `parent` 指针，因为
    `ProcPrepUpperDisp` 每帧读父 proc，两份副本会各走各的。
    闸门：S05–S08 + L4 折叠帧（回归结果见 §8.8）。
-4. **P5 模型/接口**：`struct PrepItemList`（data/count/page caches）、
-   `StartPrepSubItemScreen(args)`、`PrepItemScreenResult`，去掉
-   `proc_parent->viewall_page/supply_page` 这类跨屏 unk 读取。
-5. **P6 渲染整理**：拆 `PrepUnit_DrawSMSAndObjs` / `PrepMenu_DrawGmapSprites`；
-   `_bug_34` hack 改成正常字段比较（会改变代码生成，单独 commit）。
+4. ~~**P5 模型/接口**~~（已完成）：`struct PrepItemList`（data / page_table /
+   total_items / page_rows）替掉 4 个全局；`StartPrepSubItemScreen(parent, args)`，
+   进入方向不再读 `proc_parent->viewall_page/supply_page`（退出写回保留，那是
+   result 落地）。
+   - **`gPrepCursorUnitPid` 不做**（原计划 P5 第 3 点）：它要跨模块把
+     `unitlistscreen.c` 的 `proc_parent` 强转回 `PrepMenuProc`，比一个命名良好的
+     全局更差；overlay 0 的收益不足以抵这层耦合。
+   - **`struct PrepItemList.page[9]` 不做**：`PrepSubItemProc` 已经有
+     `page_scroll_pos[9]` / `page_cursor_y[9]`，搬过去只是换存放位置。
+5. **P6 渲染整理（收窄）**：只保留「按画什么拆」的低风险部分（
+   `PrepUnit_DrawSMSAndObjs` / `PrepMenu_DrawGmapSprites`），优先级低；
+   `_bug_34` hack **不改写**——会改变代码生成，收益只是可读性，建议加注释说明即可；
+   `prep_subitemscreen_disp.c` 再拆文件也不做（见 §8.9）。
 6. **P7 测试补强**：S16 地图输送队、S17 16 单位滚动；新 case 先在当前 HEAD
    跑绿再用于后续重构。
 
@@ -1192,3 +1200,28 @@ arm-none-eabi-nm fe6re.elf | grep '__aeabi_.*div'   # 必须无输出
 - 若后续发现相位差掩盖了真实回归，再回到本文档的三个候选（IDLE 回父 repeat /
   接受 / 回退）。
 
+### 8.9 方案评审（2026-12-08，P5 之后）
+
+按实际收益重新过了一遍计划，结论如下。
+
+**值得做且已做**：P0 命名、P1 函数拆分、P2 回调返回动作、P2.1 重复代码收敛、
+P3 死代码/光标/help/确认框、P5a `struct PrepItemList`、P5b args。这些要么字节级
+可证等价（P0），要么 `check` 逐帧可证（P1/P2/P3/P5），收益与风险匹配。
+
+**收益边际、但已落地**：P3 动画子 proc（换来 S10/S11 的 IGNORE 窗口）、
+P4 人物选择独立 proc（换来 1 帧相位差，见 §8.8）。如果重来一次，P4 可能会选择
+「只拆文件、不拆调度」——但既然已经接受相位差并重录了基线，不再回退。
+
+**不做**：
+
+- `gPrepCursorUnitPid` 收进 result（P5c）：跨模块 `proc_parent` 强转比全局更差，
+  已回退。
+- `struct PrepItemList.page[9]`：`PrepSubItemProc` 已有同样功能的数组，搬家无收益。
+- `_bug_34` 改写：改变代码生成，收益只是可读性。
+- §3.1 的 13 文件拆分：当前 15 个文件 + 已拆的 `prep_unitlist.c` / `prep_confirm.c` /
+  `prep_scroll.c` 已经够用，继续按目录清单拆只会让 include 更碎。
+
+**值得补**：P7 的 S16（地图内输送队）、S17（16 单位滚动）——覆盖 §8.5 第 2/3 条的盲区。
+
+**方法论**：V0 的探针 + prep-regress 是这次最大的功臣（确认框 bug 就是 S12 截图
+逼出来的）。教训是每一步都要跑 `check`，不能只做 `make all`。
