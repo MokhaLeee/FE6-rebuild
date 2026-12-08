@@ -509,19 +509,8 @@ static void SoloAnim_Scroll(struct ProcSoloAnim *proc)
 	}
 }
 
-static void SoloAnim_Loop(struct ProcSoloAnim *proc)
+static void SoloAnim_HandleKeys(struct ProcSoloAnim *proc)
 {
-	SoloAnim_ProbeSync(proc);
-	SoloAnim_PutSprites(proc);
-
-	if (sUnitCount == 0)
-		return;
-
-	if (proc->state != PL_SOLOANIM_ROWS) {
-		SoloAnim_Scroll(proc);
-		return;
-	}
-
 	if ((gKeySt->held & KEY_BUTTON_L) != 0)
 		proc->scroll_speed = 2;
 	else
@@ -562,6 +551,28 @@ static void SoloAnim_Loop(struct ProcSoloAnim *proc)
 		((gKeySt->held & KEY_BUTTON_L) != 0 && (gKeySt->pressed2 & KEY_DPAD_DOWN) != 0)) {
 		SoloAnim_MoveDown(proc);
 	}
+}
+
+/*
+ * Input and the scroll step run before the sprites are put, so a frame draws
+ * its sprites with the same scroll_y that the bg offset and the window
+ * clipping use.  Putting them first left the last frame of every scroll one
+ * step behind: the windows were already back to their non-scrolling form
+ * while the sprites were still offset by up to 12 pixels, which let the top
+ * row stick out above the list.
+ */
+static void SoloAnim_Loop(struct ProcSoloAnim *proc)
+{
+	SoloAnim_ProbeSync(proc);
+
+	if (sUnitCount != 0) {
+		if (proc->state != PL_SOLOANIM_ROWS)
+			SoloAnim_Scroll(proc);
+		else
+			SoloAnim_HandleKeys(proc);
+	}
+
+	SoloAnim_PutSprites(proc);
 }
 
 static void SoloAnim_End(struct ProcSoloAnim *proc)
