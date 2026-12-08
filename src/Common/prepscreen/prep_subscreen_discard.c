@@ -98,13 +98,10 @@ void PrepDiscard_Init(struct ProcPrepDiscardScreen *proc)
 	proc->cursor_column = 0;
 	proc->sel_slot = 0;
 	proc->sel_yes = 0;
-	proc->unk_31 = 0;
 	proc->unk_45 = 0;
-	proc->unk_50 = 0;
 	proc->sub_sel = 0;
 	proc->unk_52 = 0;
 	proc->in_helpbox = false;
-	proc->unk_2D = 0;
 
 	SetBgOffset(BG_0, 0, 0);
 	SetBgOffset(BG_1, 0, 0);

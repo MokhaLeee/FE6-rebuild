@@ -248,7 +248,6 @@ extern EWRAM_OVERLAY(0) struct PrepItemList gPrepItemList;
 
 void RegisterSioPid(fu8 pid);
 void RemoveSioPid(fu8 pid);
-void func_fe6_0807921C(void);
 void PrepSplitWindow_Init(struct ProcPrepSplitWindow *proc);
 void PrepSplitWindow_Open(struct ProcPrepSplitWindow *proc);
 void PrepSplitWindow_Close(struct ProcPrepSplitWindow *proc);
@@ -575,7 +574,7 @@ struct PrepSubItemProc {
     /* 45 */ u8 scroll_x;           /* BG2 horizontal scroll (convoy page flip) */
     /* 46 */ u8 convoy_page;        /* item kind page */
     /* 47 */ u8 saved_cursor_y;
-    /* 48 */ u8 unk_48;             /* TODO: only written in PrepSubItem_HandleAction */
+    /* 48 */ u8 unk_48;             /* unused: was write-only */
     /* 49 */ u8 action_count;
     /* 4A */ u8 scroll_speed;       /* 1, or 2 while L is held */
     /* 4B */ u8 drop_mode;          /* supply started from an item drop */

@@ -98,7 +98,6 @@ void PrepSubItemScreen_Init(struct PrepSubItemProc *proc)
 	proc->cursor_row = 0;
 	proc->unk30 |= 0xFF;
 	proc->sel_action |= 0xFF;
-	proc->unk_48 = 0;
 	proc->scroll_state = PREP_ITEM_SCROLL_IDLE;
 	proc->timer = 0;
 	proc->help = PREP_HELP_NONE;

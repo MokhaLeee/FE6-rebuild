@@ -195,3 +195,44 @@ struct ProcScr CONST_DATA ProcScr_PrepDescText[] = {
 	PROC_BLOCK,
 	PROC_END
 };
+
+void PrepPutText(struct Text *th, u16 *tm, int color, int x, const char *str)
+{
+	ClearText(th);
+	Text_SetColor(th, color);
+	Text_SetCursor(th, x);
+	Text_DrawString(th, str);
+	PutText(th, tm);
+}
+
+void PrepItemList_ClampCursor(u8 *a, u16 *b)
+{
+	if (gPrepItemList.page_rows == 0) {
+		*a = 0;
+		*b = 0;
+		return;
+	}
+
+	if (gPrepItemList.page_rows < 8) {
+		if (*a >= gPrepItemList.page_rows)
+			*a = gPrepItemList.page_rows - 1;
+
+		*b = 0;
+	} else {
+		int unk = (*b >> 4) + 7;
+
+		if (unk < gPrepItemList.page_rows) {
+			if (*a != 6)
+				return;
+
+			*a = 5;
+			return;
+		}
+
+		if (unk <= gPrepItemList.page_rows)
+			return;
+
+		*b = (gPrepItemList.page_rows - 7) * 16;
+	}
+}
+

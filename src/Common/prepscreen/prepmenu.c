@@ -84,16 +84,6 @@ void RemoveSioPid(fu8 pid)
 	}
 }
 
-void func_fe6_0807921C(void)
-{
-	FOR_UNITS_FACTION(FACTION_BLUE, unit, {
-		if ((unit->flags & UNIT_FLAG_NOT_DEPLOYED) != 0) {
-			// oof
-			unit->flags |= UNIT_FLAG_DEAD;
-		}
-	})
-}
-
 void PrepSplitWindow_Init(struct ProcPrepSplitWindow *proc)
 {
 	proc->win_height = 0;
@@ -806,7 +796,6 @@ void PrepMenu_InitExt(struct PrepMenuProc *proc)
 	proc->link_arena_flag = 0;
 	StartBgm(SONG_22, NULL);
 
-	proc->unk_38 = 0;
 	proc->viewall_page = 0;
 	proc->supply_page = 0;
 	proc->sub_action = 0;
