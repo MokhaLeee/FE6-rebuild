@@ -498,6 +498,14 @@ static u16 CONST_DATA Sprite_PrepTitleItemEdit[] = {
 	OAM0_SHAPE_32x16 + OAM0_BLEND, OAM1_SIZE_32x16 + OAM1_X(40), OAM2_CHR(OBCHR_PREPMENU_240 + 0x52) + OAM2_LAYER(3),
 };
 
+/* SKILL EDIT, inserted in the free tiles at the end of the same sheet */
+static u16 CONST_DATA Sprite_PrepTitleSkillEdit[] = {
+	3,
+	OAM0_SHAPE_32x16 + OAM0_BLEND, OAM1_SIZE_32x16, OAM2_CHR(OBCHR_PREPMENU_240 + 0x86) + OAM2_LAYER(3),
+	OAM0_SHAPE_32x16 + OAM0_BLEND, OAM1_SIZE_32x16 + OAM1_X(32), OAM2_CHR(OBCHR_PREPMENU_240 + 0x8A) + OAM2_LAYER(3),
+	OAM0_SHAPE_16x16 + OAM0_BLEND, OAM1_SIZE_16x16 + OAM1_X(64), OAM2_CHR(OBCHR_PREPMENU_240 + 0x8E) + OAM2_LAYER(3),
+};
+
 u16 CONST_DATA Sprite_PrepBackHint[] = {
 	2,
 	OAM0_SHAPE_32x16, OAM1_SIZE_32x16, OAM2_CHR(OBCHR_PREPMENU_240 + 0x5B) + OAM2_LAYER(1),
@@ -680,14 +688,10 @@ static void PrepDisp_PutTitleSprite(struct ProcPrepUpperDisp *proc)
 		PrepDisp_PutPressStart(proc);
 
 	if (proc->menu_item != 0) {
-		/*
-		 * The skill mode has no pre-rendered title graphic: draw its mode
-		 * label with the sprite text so the top bar can still slide it in.
-		 */
-		if (proc->menu_item == PREPMENUITEM_SKILL && proc->proc_parent->title_changed != 0)
-			PrepTitleText_Put(0x140 + x, 8);
-		else
-			PutSprite(0xD, OAM1_X(0x140 + x), 8, Sprite_PrepTitleItemEdit, OAM2_PAL(OBPAL_PREPMENU_2));
+		u16 const *title = proc->menu_item == PREPMENUITEM_SKILL
+			? Sprite_PrepTitleSkillEdit : Sprite_PrepTitleItemEdit;
+
+		PutSprite(0xD, OAM1_X(0x140 + x), 8, title, OAM2_PAL(OBPAL_PREPMENU_2));
 	}
 	goto L1;
 

@@ -110,8 +110,9 @@ ProcScr_PrepBgScrolling      ← 背景流动画，挂在 PROC_TREE_VSYNC（不�
 **加一个页面的三步**（页面 id → 表项 → 注册 items）写在头文件那段注释里，`PREP_MENU_PAGE_SKILL`
 就是最小样例（`a227b1d3` 起，后来改成物品式两步流程）：主菜单项先把人物列表（这里标题条显示
 `SKILL EDIT`）折进来，人物列表按 A 打开该页，页压在原来的物品面板那一块、B 回人物列表，
-页里是「特技１／特技２」两个占位项。`SKILL EDIT` 没有预渲染图，用 `prep_utils.c` 里独立的
-sprite text 画出（`PrepTitleText_SetString` / `PrepTitleText_Put`）。
+页里是「特技１／特技２」两个占位项。主菜单图 `Img_PrepMenuObjects` 现在由
+`contents/prepscreen/Img_PrepMenuObjects.png` 生成，`SKILL EDIT` 直接画在它的空闲 tile
+（`0x86..0x8F` / `+0x20`）里，用 `Sprite_PrepTitleSkillEdit` 引用。
 
 ### 2.3 菜单项与回调协议
 
@@ -272,13 +273,16 @@ tile 与像素别混（§0）。改完 `prep-regress.sh check --scenario S01`（
 14. **新页面有 `desc_base` 但标题栏文字不对** → `prep_menu_open_page()` **不会**刷新标题描述
     （只重画窗口）；打开它的回调里要自己 `prep_menu_refresh_desc(proc)`，否则标题栏停在上一个
     slot 的文字上。
-15. **技能模式的标题条**：`SKILL EDIT` 不走 `Sprite_PrepTitleItemEdit` 那类预渲染图，而是用
-    `prep_utils.c` 里一份独立的 sprite text（静态 `sPrepTitleText`，OBJ VRAM 0x6800 起 0x800
-    字节）画在 `PrepDisp_PutTitleSprite()` 里；它只在 `title_changed != 0` 时画，所以从技能
-    人物列表折回菜单后不会再出现。这份状态**故意放在静态变量里**：proc 槽只有 `sizeof(struct
-    ProcDummy)` = 0x6C 字节，`ProcPrepDescText` 再塞第二套 font/text 就超了（超了会踩下一个
-    proc 的 header，表现是整屏黑）。`STATIC_ASSERT` 只在 `MODERN` 构建生效，所以
-    `ProcPrepDescText` 的尺寸用 `_Static_assert` 守着。
+15. **技能模式的标题条**：`SKILL EDIT` 和 `ITEM EDIT` 一样是预渲染图块，只是它不在
+    `fe6-base.gba` 里：源图是 `contents/prepscreen/Img_PrepMenuObjects.png`，画在最后两块空
+    tile（`0x86..0x8F` 顶行 / `0xA6..0xAF` 底行，PNG 的 (48,32) 起 80×16 区域），由
+    `prep_img.s` 的 `.incbin "contents/prepscreen/Img_PrepMenuObjects.4bpp.lz"` 进 ROM（调色板
+    用同一 PNG 生成的 `.gbapal` 两个 bank）。`Sprite_PrepTitleSkillEdit` 三块 32/32/16 像素，
+    在 `PrepDisp_PutTitleSprite()` 里按 `menu_item` 选图。注意这张图**不能加长**：
+    `0x240 + 0xC0` tile 已经到 `0x6000`（描述文字 sprite text 区），新字母只能塞空 tile。
+    字形来源：`I/T/E/D` 直接从 ITEM EDIT 的 8px cell 抠出来（`EDIT` 整段原样复制），`L` 由
+    `E` 去掉上横和中横得到，`S/K` 是手绘的——ROM 没有这套斜体字库，`MENU SELECT` 是大字号，
+    不能混用。
 16. **proc 结构体别超过 0x6C 字节**：`SpawnProc()` 从 `sProcArray[]` 里切 `sizeof(struct
     ProcDummy)`（0x6C）一块给 proc 用；结构体再大就会写到下一个 proc 的 header 上，症状是
     黑屏 / 花屏 / 卡死。`PrepMenuProc` 已经是 0x68，接近上限；`ProcPrepDescText` 只有 0x54，

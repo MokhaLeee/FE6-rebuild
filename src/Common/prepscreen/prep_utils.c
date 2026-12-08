@@ -68,32 +68,6 @@ ProcPtr StartPrepDescText(ProcPtr parent)
 	return SpawnProc(ProcScr_PrepDescText, parent);
 }
 
-/*
- * The top bar mode label (SKILL EDIT).  It is a sprite text on its own, so
- * writing a page description never overwrites it, and it lives in static
- * storage instead of the proc: proc chunks are 0x6C bytes and a second
- * font/text pair would not fit in ProcPrepDescText.
- */
-static struct {
-	u16 *vram;
-	struct Font font;
-	struct Text text;
-	int oam2;
-} sPrepTitleText;
-
-static void PrepTitleText_Init(fu16 obpal)
-{
-	sPrepTitleText.vram = OBJ_VRAM0 + 0x6800;
-
-	InitSpriteTextFont(&sPrepTitleText.font, (void *)sPrepTitleText.vram, obpal);
-	ApplyPalette(Pal_Text + 0x10, obpal);
-	InitSpriteText(&sPrepTitleText.text);
-	SetTextFont(NULL);
-	sPrepTitleText.oam2 = (((u32)sPrepTitleText.vram & 0xFFFF) >> 5) + OAM2_PAL(obpal);
-
-	PrepTitleText_SetString(JTEXT("SKILL EDIT"));
-}
-
 void PrepDescText_Init(struct ProcPrepDescText *proc, int unused_1, fu16 obpal)
 {
 	proc->vram = OBJ_VRAM0 + 0x6000;
@@ -105,10 +79,6 @@ void PrepDescText_Init(struct ProcPrepDescText *proc, int unused_1, fu16 obpal)
 	InitSpriteText(&proc->text);
 	SetTextFont(NULL);
 	proc->oam2 = (((u32)proc->vram & 0xFFFF) >> 5) + OAM2_PAL(obpal);
-
-	/* the top bar label gets its own sprite text so a page description never
-	 * overwrites it */
-	PrepTitleText_Init(obpal);
 }
 
 /* one title description per slot of enum prep_menu_desc_slot; menu pages point
@@ -130,21 +100,6 @@ void PrepDescText_SetString(struct ProcPrepDescText *proc, int slot)
 	Text_SetColor(&proc->text, TEXT_COLOR_SYSTEM_WHITE);
 	Text_SetCursor(&proc->text, 0);
 	Text_DrawString(&proc->text, DecodeMsg(Msg_PrepMenuDesc[slot]));
-	SetTextFont(NULL);
-}
-
-/*
- * The one-line mode label in the top bar.  It has its own text buffer, so
- * switching pages never has to re-render it.
- */
-void PrepTitleText_SetString(char const *str)
-{
-	SetTextFont(&sPrepTitleText.font);
-	SpriteText_DrawBackgroundExt(&sPrepTitleText.text, 0);
-	SetTextFontGlyphs(TEXT_GLYPHS_TALK);
-	Text_SetColor(&sPrepTitleText.text, TEXT_COLOR_SYSTEM_WHITE);
-	Text_SetCursor(&sPrepTitleText.text, 0);
-	Text_DrawString(&sPrepTitleText.text, str);
 	SetTextFont(NULL);
 }
 
@@ -177,20 +132,6 @@ void PrepDescText_Put(struct ProcPrepDescText *proc, int x, int y, u32 scale)
 		for (i = 0; i < 8; i++)
 			PutSpriteExt(0xC, OAM1_X(x + i * 0x20), OAM1_X(_y) /* bug? */, Sprite_PrepDescText, _proc->oam2 + i * 4);
 	}
-}
-
-/*
- * The title mode label is a fixed-size version of the description text: no
- * scaling, drawn at the caller's x/y every frame.
- */
-void PrepTitleText_Put(int x, int y)
-{
-	int i;
-
-	SetObjAffineAuto(1, 0, 0x100, 0x100);
-
-	for (i = 0; i < 8; i++)
-		PutSpriteExt(0xC, OAM1_X(x + i * 0x20), OAM1_X(y), Sprite_PrepDescText, sPrepTitleText.oam2 + i * 4);
 }
 
 static struct ProcScr CONST_DATA ProcScr_PrepDescText[] = {

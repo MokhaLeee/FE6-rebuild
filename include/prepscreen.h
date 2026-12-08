@@ -718,10 +718,6 @@ void PrepDescText_Init(struct ProcPrepDescText *proc, int unused_1, fu16 obpal);
 void PrepDescText_SetString(struct ProcPrepDescText *proc, int slot);
 void PrepDescText_Put(struct ProcPrepDescText *proc, int x, int y, u32 scale);
 
-/* top bar mode label (SKILL EDIT); a sprite text of its own, so page
- * descriptions and the label never share a buffer */
-void PrepTitleText_SetString(char const *str);
-void PrepTitleText_Put(int x, int y);
 
 extern EWRAM_OVERLAY(0) u8 gPrepUnitCount;
 extern EWRAM_OVERLAY(0) u16 gPrepTsaBuf[0x400];

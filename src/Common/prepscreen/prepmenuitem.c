@@ -245,7 +245,6 @@ enum prep_menu_action PrepScreenMenu_OnSkill(struct PrepMenuProc *proc)
 		return PREP_MENU_ACTION_DONE;
 
 	PlaySe(SONG_6A);
-	PrepTitleText_SetString(JTEXT("SKILL EDIT"));
 
 	return PREP_MENU_ACTION_FOLD_TO_UNITLIST;
 }
