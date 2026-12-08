@@ -158,14 +158,14 @@ enum prepscreen_screen {
  * bring its own menu, and a submenu under that menu, by:
  *
  *   1. adding a PREP_MENU_PAGE_* id before PREP_MENU_PAGE_COUNT,
- *   2. filling in sPrepMenuPages[] (prepmenu.c),
+ *   2. filling in s_prep_menu_pages[] (prepmenu.c),
  *   3. registering the items with SetPrepScreenMenuItem(..., page, ...) and
- *      opening the page with PrepMenu_OpenPage(proc, page).
+ *      opening the page with prep_menu_open_page(proc, page).
  *
  * The cursor of a page survives as long as the prep screen does, so a page can
  * be closed and reopened without the shared code having to save anything.
  */
-enum prep_menu_page {
+enum prep_menu_page_id {
 	PREP_MENU_PAGE_MAIN = 0, /* prep main menu */
 	PREP_MENU_PAGE_ITEM,     /* item submenu, opened from the unit list */
 
@@ -173,7 +173,7 @@ enum prep_menu_page {
 	PREP_MENU_PAGE_NONE = 0xFF,
 };
 
-struct PrepMenuPage {
+struct prep_menu_page {
 	/* window */
 	u8 clear_x, clear_y;      /* tile area wiped before the window is drawn */
 	u8 clear_w, clear_h;
@@ -206,7 +206,7 @@ struct PrepMenuProc {
 	/* 31 */ u8 menu_unit_index;        /* unit whose item submenu is open */
 	/* 32 */ u8 saved_unit_index;       /* unit list cursor saved for partner select */
 	/* 33 */ u8 page_cursor[PREP_MENU_PAGE_COUNT]; /* cursor per menu page */
-	/* 35 */ u8 menu_page;             /* enum prep_menu_page */
+	/* 35 */ u8 menu_page;             /* enum prep_menu_page_id */
 	/* 36 */ i8 cursor_row;             /* unit list hand row */
 	/* 37 */ u8 saved_hand_y;           /* unit list hand row saved with the item menu */
 	/* 38 */ u8 unk_38;  /* unused */
@@ -265,7 +265,7 @@ struct ProcPrepUpperDisp {
 	/* 29 */ u8 split_win;
 	/* 2A */ u8 start_blink_clock;
 	/* 2B */ u8 prev_cursor;      /* page cursor last frame */
-	/* 2C */ u8 prev_page;        /* enum prep_menu_page last frame */
+	/* 2C */ u8 prev_page;        /* enum prep_menu_page_id last frame */
 	/* 2D */ u8 prev_screen;
 	/* 2E */ u8 prev_unit_list_shown;
 	/* 2F */ u8 prev_title_flag;
@@ -363,7 +363,7 @@ struct PrepMenuItem {
 	/* 00 */ enum prep_menu_action (*func)(struct PrepMenuProc *proc);
 	/* 04 */ int desc;
 	/* 08 */ u8 color;
-	/* 09 */ u8 page;   /* enum prep_menu_page the item belongs to */
+	/* 09 */ u8 page;   /* enum prep_menu_page_id the item belongs to */
 	/* 0C */ int name;
 	/* 10 */ u8 index;
 	/* 14 */
@@ -420,21 +420,21 @@ enum prep_menu_action PrepScreenMenu_OnCheckMap(struct PrepMenuProc *proc);
 enum prep_menu_action PrepScreenSubMenu_StartBattle(struct PrepMenuProc *proc);
 void ResetPrepMenuItem(void);
 void SetPrepScreenMenuItem(enum prep_menu_action (*func)(struct PrepMenuProc *proc),
-	u8 page, int name, fu8 color, int desc, fu8 index);
+	u8 page, int name, u8 color, int desc, u8 index);
 enum prep_menu_action PrepMenuOnSelected(struct PrepMenuProc *proc);
 fu8 GetPrepMenuItemAmount(u8 page);
-void PutPrepScreenMenuItems(struct Text *text, u8 page, u16 *tm, fu8 max_count);
+void PutPrepScreenMenuItems(struct Text *text, u8 page, u16 *tm, u8 max_count);
 void PrepMenuHelpbox(struct PrepMenuProc *proc);
 u8 GetPrepScreenMenuCurrentItemIndex(struct PrepMenuProc *proc);
 void SetPrepMenuItemUsability(u8 index, u8 color);
 
 /* menu pages: geometry + behaviour lookup, cursor access, page switching */
-const struct PrepMenuPage *PrepMenu_GetPage(struct PrepMenuProc *proc);
-u8 PrepMenu_GetCursor(struct PrepMenuProc *proc);
-void PrepMenu_SetCursor(struct PrepMenuProc *proc, u8 cursor);
-void PrepMenu_OpenPage(struct PrepMenuProc *proc, u8 page);
-int PrepMenu_GetDescSlot(struct PrepMenuProc *proc);
-void PrepMenu_RefreshDesc(struct PrepMenuProc *proc);
+const struct prep_menu_page *prep_menu_get_page(struct PrepMenuProc *proc);
+u8 prep_menu_get_cursor(struct PrepMenuProc *proc);
+void prep_menu_set_cursor(struct PrepMenuProc *proc, u8 cursor);
+void prep_menu_open_page(struct PrepMenuProc *proc, u8 page);
+int prep_menu_get_desc_slot(struct PrepMenuProc *proc);
+void prep_menu_refresh_desc(struct PrepMenuProc *proc);
 
 struct ProcPrepItemDesc {
 	PROC_HEADER;

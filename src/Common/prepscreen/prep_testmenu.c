@@ -28,7 +28,7 @@ void prep_probe_sync_menu(struct PrepMenuProc *proc)
 	struct PrepProbe *p = &gPrepProbe;
 
 	p->screen = PREP_PROBE_SCREEN_MENU;
-	p->cursor = PrepMenu_GetCursor(proc);
+	p->cursor = prep_menu_get_cursor(proc);
 	p->submenu = proc->menu_page;
 	p->unit_row = proc->unit_index;
 	p->unit_count = proc->unit_count;

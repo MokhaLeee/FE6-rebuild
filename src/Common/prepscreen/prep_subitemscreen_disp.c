@@ -116,9 +116,9 @@ void PrepItem_RefreshListHelp(struct PrepSubItemProc *proc, bool on_unit_items, 
 		proc->help = PREP_HELP_EMPTY_NOTE;
 	} else {
 		PrepHelp_OpenItem(proc,
-			proc->cursor_column * 0x70 + 0x10,
-			proc->cursor_row * 0x10 + 0x48 - proc->cursor_column * 0x20,
-			gPrepItemList.data[row].item);
+				  proc->cursor_column * 0x70 + 0x10,
+				  proc->cursor_row * 0x10 + 0x48 - proc->cursor_column * 0x20,
+				  gPrepItemList.data[row].item);
 	}
 }
 
@@ -192,7 +192,7 @@ static u16 CONST_DATA Sprite_PrepItemKindCursor[] = {
 	OAM0_SHAPE_32x32, OAM1_SIZE_32x32, OAM2_CHR(0x7),
 };
 
-static u16 CONST_DATA * Sprites_PrepItemKinds[PREP_ITEMKIND_PAGE_COUNT] = {
+static u16 CONST_DATA *Sprites_PrepItemKinds[PREP_ITEMKIND_PAGE_COUNT] = {
 	Sprite_PrepItemKindSword,
 	Sprite_PrepItemKindLance,
 	Sprite_PrepItemKindAxe,
@@ -238,7 +238,7 @@ static void PrepItemDesc_Init(struct ProcPrepItemDesc *proc)
 
 static void PrepItemDesc_Loop(struct ProcPrepItemDesc *proc) {}
 
-static struct ProcPrepItemDesc * StartPrepItemDesc(ProcPtr parent)
+static struct ProcPrepItemDesc *StartPrepItemDesc(ProcPtr parent)
 {
 	return SpawnProc(ProcScr_PrepItemDesc, parent);
 }
@@ -263,7 +263,7 @@ static void PrepTradeFx_Init(struct ProcPrepSubItemfx *proc)
 static void PrepTradeFx_Loop(struct ProcPrepSubItemfx *proc)
 {
 	PutSpriteExt(0xB, OAM1_HFLIP, 0, Sprite_PrepItemNamePlateFlipped, proc->obj_offset / CHR_SIZE);
-	PutSpriteExt(0xB, 0xB0,	   0, Sprite_PrepItemNamePlate, proc->obj_offset / CHR_SIZE);
+	PutSpriteExt(0xB, 0xB0, 0, Sprite_PrepItemNamePlate, proc->obj_offset / CHR_SIZE);
 
 	PutUiHand(
 		proc->proc_parent->cursor_column * 0x70 + 0x10,
@@ -303,7 +303,7 @@ static void PrepViewAllFx_Init(struct ProcPrepSubItemfx *proc)
 static void PrepViewAllFx_Loop(struct ProcPrepSubItemfx *proc)
 {
 	PutSpriteExt(0xB, OAM1_HFLIP, 0, Sprite_PrepItemNamePlateFlipped, proc->obj_offset / CHR_SIZE);
-	PutSpriteExt(0xB, 0xB0,	   0, Sprite_PrepItemNamePlate, proc->obj_offset / CHR_SIZE);
+	PutSpriteExt(0xB, 0xB0, 0, Sprite_PrepItemNamePlate, proc->obj_offset / CHR_SIZE);
 
 	if (proc->proc_parent->scroll_state == PREP_ITEM_SCROLL_PICK_UNIT_ITEM)
 		PutFrozenUiHand(
@@ -354,7 +354,7 @@ static void PrepSupplyFx_Init(struct ProcPrepSubItemfx *proc)
 
 static void PrepSupplyFx_Loop(struct ProcPrepSubItemfx *proc)
 {
-	PutSpriteExt(0xB, 0x88,	   0, Sprite_PrepItemNamePlateWide, proc->obj_offset / CHR_SIZE);
+	PutSpriteExt(0xB, 0x88, 0, Sprite_PrepItemNamePlateWide, proc->obj_offset / CHR_SIZE);
 
 	if (proc->proc_parent->action_menu_open == 0) {
 		PutSpriteExt(0xB, OAM1_HFLIP, 0, Sprite_PrepItemNamePlateFlipped, proc->obj_offset / CHR_SIZE);
@@ -441,8 +441,7 @@ void PrepSubItem_ClearUnusedIcons(struct PrepSubItemProc *proc)
 	}
 
 	if (gPrepItemList.page_rows != 0) {
-		icons[j] = ICON_ITEM_KIND_BASE + GetItemKind(gPrepItemList.data[
-			proc->scroll_y / 0x10 + proc->cursor_row].item);
+		icons[j] = ICON_ITEM_KIND_BASE + GetItemKind(gPrepItemList.data[proc->scroll_y / 0x10 + proc->cursor_row].item);
 
 		j++;
 	}
@@ -507,7 +506,7 @@ void PrepItem_PutItemDesc(u8 x, u8 y, int item, struct ProcPrepSubItemfx *proc)
 		case ITEM_KIND_STAFF:
 		case ITEM_KIND_DRAGONSTONE:
 			str = DecodeMsg(GetItemUseDescMsg(item));
-			iy  = y + 1;
+			iy = y + 1;
 			text = &subproc->texts[0];
 			tm_offset = TM_OFFSET(x + 1, iy);
 
@@ -526,9 +525,9 @@ void PrepItem_PutItemDesc(u8 x, u8 y, int item, struct ProcPrepSubItemfx *proc)
 			break;
 
 		default:
-			Text_InsertDrawString(&subproc->texts[2], 0,    TEXT_COLOR_SYSTEM_WHITE, String_PrepItem_Affin);
-			Text_InsertDrawString(&subproc->texts[0], 2,    TEXT_COLOR_SYSTEM_WHITE, String_PrepItem_Might);
-			Text_InsertDrawString(&subproc->texts[1], 2,    TEXT_COLOR_SYSTEM_WHITE, String_PrepItem_Hit);
+			Text_InsertDrawString(&subproc->texts[2], 0, TEXT_COLOR_SYSTEM_WHITE, String_PrepItem_Affin);
+			Text_InsertDrawString(&subproc->texts[0], 2, TEXT_COLOR_SYSTEM_WHITE, String_PrepItem_Might);
+			Text_InsertDrawString(&subproc->texts[1], 2, TEXT_COLOR_SYSTEM_WHITE, String_PrepItem_Hit);
 			Text_InsertDrawString(&subproc->texts[0], 0x32, TEXT_COLOR_SYSTEM_WHITE, String_PrepItem_Crit);
 			Text_InsertDrawString(&subproc->texts[1], 0x32, TEXT_COLOR_SYSTEM_WHITE, String_PrepItem_Weight);
 
@@ -536,8 +535,8 @@ void PrepItem_PutItemDesc(u8 x, u8 y, int item, struct ProcPrepSubItemfx *proc)
 			PutText(&subproc->texts[2], gBg0Tm + TM_OFFSET(x + 5, y + 1));
 			PutText(&subproc->texts[1], gBg0Tm + TM_OFFSET(x + 1, y + 5));
 
-			PutNumber(gBg0Tm + TM_OFFSET(x + 5,  y + 3), TEXT_COLOR_SYSTEM_BLUE, GetItemMight(item));
-			PutNumber(gBg0Tm + TM_OFFSET(x + 5,  y + 5), TEXT_COLOR_SYSTEM_BLUE, GetItemHit(item));
+			PutNumber(gBg0Tm + TM_OFFSET(x + 5, y + 3), TEXT_COLOR_SYSTEM_BLUE, GetItemMight(item));
+			PutNumber(gBg0Tm + TM_OFFSET(x + 5, y + 5), TEXT_COLOR_SYSTEM_BLUE, GetItemHit(item));
 			PutNumber(gBg0Tm + TM_OFFSET(x + 11, y + 3), TEXT_COLOR_SYSTEM_BLUE, GetItemCrit(item));
 			PutNumber(gBg0Tm + TM_OFFSET(x + 11, y + 5), TEXT_COLOR_SYSTEM_BLUE, GetItemWeight(item));
 			PutIcon(gBg0Tm + TM_OFFSET(x + 7, y + 1), WTYPE_ICON(GetItemKind(item)), OAM2_PAL(BGPAL_PREPMENU_AFFIN_ICON));
@@ -846,5 +845,5 @@ static void PrepAllItems_PutKindCursor(u8 page, int timer, int obj_off)
 	EnablePalSync();
 
 	PutSprite(4, page * 12 + 0x7C, 0x18, Sprites_PrepItemKinds[page], OAM2_PAL(OBPAL_PREPMENU_2) + obj_off / CHR_SIZE);
-	PutSprite(4, page * 12 + 0x7C, 0x18, Sprite_PrepItemKindCursor,	 OAM2_PAL(OBPAL_PREPMENU_2) + obj_off / CHR_SIZE);
+	PutSprite(4, page * 12 + 0x7C, 0x18, Sprite_PrepItemKindCursor, OAM2_PAL(OBPAL_PREPMENU_2) + obj_off / CHR_SIZE);
 }

@@ -138,7 +138,6 @@ static u16 *CONST_DATA MenuScrollArrowSprites[] = {
 	Sprite_MenuScrollArrowF
 };
 
-
 static void MenuScroll_Init(struct MenuScrollBarProc *proc);
 static void MenuScroll_Loop(struct MenuScrollBarProc *proc);
 
@@ -149,7 +148,7 @@ static struct ProcScr CONST_DATA ProcScr_MenuScrollBar[] = {
 	PROC_END,
 };
 
-static void MenuScroll_Init(struct MenuScrollBarProc * proc)
+static void MenuScroll_Init(struct MenuScrollBarProc *proc)
 {
 	proc->x = 0;
 	proc->y = 0;
@@ -173,16 +172,13 @@ static void MenuScroll_Loop(struct MenuScrollBarProc *proc)
 		return;
 
 	for (i = 0; i < proc->num_segments / 4; i++)
-		PutSpriteExt(4, proc->x, proc->y + i * 32,
-			Sprite_MenuScrollContainer32, proc->oam2_chr + proc->oam2_pal);
+		PutSpriteExt(4, proc->x, proc->y + i * 32, Sprite_MenuScrollContainer32, proc->oam2_chr + proc->oam2_pal);
 
-	for (j = 0; j < (proc->num_segments - i * 4) >> 1; j++)
-		PutSpriteExt(4, proc->x, proc->y + j * 16 + i * 32,
-			Sprite_MenuScrollContainer16, proc->oam2_chr + proc->oam2_pal);
+	for (j = 0; j < ((proc->num_segments - i * 4) >> 1); j++)
+		PutSpriteExt(4, proc->x, proc->y + j * 16 + i * 32, Sprite_MenuScrollContainer16, proc->oam2_chr + proc->oam2_pal);
 
 	for (k = 0; k < proc->num_segments - (i * 4 + j * 2); k++)
-		PutSpriteExt(4, proc->x, proc->y + k * 8 + j * 16 + i * 32,
-			Sprite_MenuScrollContainer8, proc->oam2_chr + proc->oam2_pal);
+		PutSpriteExt(4, proc->x, proc->y + k * 8 + j * 16 + i * 32, Sprite_MenuScrollContainer8, proc->oam2_chr + proc->oam2_pal);
 
 	if (i + j + k > 0) {
 		u32 len = proc->num_segments << 19;
@@ -196,31 +192,23 @@ static void MenuScroll_Loop(struct MenuScrollBarProc *proc)
 			u32 n32;
 
 			if (cur != 0)
-				PutSpriteExt(4, (proc->x + 1) | OAM1_VFLIP, proc->y - 8,
-					MenuScrollArrowSprites[proc->top_arrow_frame >> 3], proc->oam2_chr + proc->oam2_pal);
+				PutSpriteExt(4, (proc->x + 1) | OAM1_VFLIP, proc->y - 8, MenuScrollArrowSprites[proc->top_arrow_frame >> 3], proc->oam2_chr + proc->oam2_pal);
 
-			for (n32 = 0; n32 < bar >> 21; n32++)
-				PutSpriteExt(4, proc->x, proc->y + (unit * cur >> 20) + n32 * 32,
-					MenuScrollBarSegmentSprites[MENUSCROLL_SEGMENT_FULL32], proc->oam2_chr + proc->oam2_pal);
+			for (n32 = 0; n32 < (bar >> 21); n32++)
+				PutSpriteExt(4, proc->x, proc->y + (unit * cur >> 20) + n32 * 32, MenuScrollBarSegmentSprites[MENUSCROLL_SEGMENT_FULL32], proc->oam2_chr + proc->oam2_pal);
 
-			for (j = 0; j < ((bar >> 16) - n32 * 32) >> 4; j++)
-				PutSpriteExt(4, proc->x, proc->y + (unit * cur >> 20) + n32 * 32 + j * 16,
-					MenuScrollBarSegmentSprites[MENUSCROLL_SEGMENT_FULL16], proc->oam2_chr + proc->oam2_pal);
+			for (j = 0; j < (((bar >> 16) - n32 * 32) >> 4); j++)
+				PutSpriteExt(4, proc->x, proc->y + (unit * cur >> 20) + n32 * 32 + j * 16, MenuScrollBarSegmentSprites[MENUSCROLL_SEGMENT_FULL16], proc->oam2_chr + proc->oam2_pal);
 
-			for (k = 0; k < ((bar >> 16) - n32 * 32 - j * 16) >> 3; k++)
-				PutSpriteExt(4, proc->x, proc->y + (unit * cur >> 20) + n32 * 32 + j * 16 + k * 8,
-					MenuScrollBarSegmentSprites[MENUSCROLL_SEGMENT_FULL], proc->oam2_chr + proc->oam2_pal);
+			for (k = 0; k < (((bar >> 16) - n32 * 32 - j * 16) >> 3); k++)
+				PutSpriteExt(4, proc->x, proc->y + (unit * cur >> 20) + n32 * 32 + j * 16 + k * 8, MenuScrollBarSegmentSprites[MENUSCROLL_SEGMENT_FULL], proc->oam2_chr + proc->oam2_pal);
 
 			if ((proc->current_segment >> 4) + proc->num_visible_rows == proc->num_total_rows) {
-				PutSpriteExt(4, proc->x, proc->y + (unit * cur >> 20) + (n32 * 32 + j * 16 + k * 8),
-					MenuScrollBarSegmentSprites[proc->num_segments * 8 - ((unit * cur >> 20) + (n32 * 32 + j * 16 + k * 8))],
-					proc->oam2_chr + proc->oam2_pal);
+				PutSpriteExt(4, proc->x, proc->y + (unit * cur >> 20) + (n32 * 32 + j * 16 + k * 8), MenuScrollBarSegmentSprites[proc->num_segments * 8 - ((unit * cur >> 20) + (n32 * 32 + j * 16 + k * 8))], proc->oam2_chr + proc->oam2_pal);
 			} else {
-				PutSpriteExt(4, proc->x, proc->y + (unit * cur >> 20) + (n32 * 32 + j * 16 + k * 8),
-					MenuScrollBarSegmentSprites[(bar >> 16) & 7], proc->oam2_chr + proc->oam2_pal);
+				PutSpriteExt(4, proc->x, proc->y + (unit * cur >> 20) + (n32 * 32 + j * 16 + k * 8), MenuScrollBarSegmentSprites[(bar >> 16) & 7], proc->oam2_chr + proc->oam2_pal);
 
-				PutSpriteExt(4, proc->x + 1, proc->y + proc->num_segments * 8 + 1,
-					MenuScrollArrowSprites[proc->bottom_arrow_frame >> 3], proc->oam2_chr + proc->oam2_pal);
+				PutSpriteExt(4, proc->x + 1, proc->y + proc->num_segments * 8 + 1, MenuScrollArrowSprites[proc->bottom_arrow_frame >> 3], proc->oam2_chr + proc->oam2_pal);
 			}
 		}
 
@@ -253,8 +241,7 @@ ProcPtr StartMenuScrollBar(ProcPtr parent)
 	return SpawnProc(ProcScr_MenuScrollBar, parent);
 }
 
-void SetPrepMenuScrollBarBaseInfo(struct MenuScrollBarProc *proc, int x, int y,
-	int num_segments, int current_segment, int num_total_rows, int num_visible_rows)
+void SetPrepMenuScrollBarBaseInfo(struct MenuScrollBarProc *proc, int x, int y, int num_segments, int current_segment, int num_total_rows, int num_visible_rows)
 {
 	proc->x = x;
 	proc->y = y;
@@ -273,4 +260,3 @@ void SetPrepMenuScrollBarOam2Info(struct MenuScrollBarProc *proc, int chr, u8 pa
 	proc->oam2_chr = chr >> 5;
 	proc->oam2_pal = pal << 12;
 }
-

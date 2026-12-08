@@ -69,8 +69,8 @@ static void PrepSubItemScreen_Init(struct PrepSubItemProc *proc)
 		InitTextDb(&gPrepTexts1[1][i], 7);
 
 	ApplyPalettes(Pal_SpinningArrow, 0x10 + OBPAL_PREPMENU_2, 3);
-	ApplyPalettes( Pal_Sio_0831AABC, 0x10 + OBPAL_PREPMENU_8, 2);
-	ApplyPalette( Pal_Prep_0831A248, BGPAL_PREPMENU_3);
+	ApplyPalettes(Pal_Sio_0831AABC, 0x10 + OBPAL_PREPMENU_8, 2);
+	ApplyPalette(Pal_Prep_0831A248, BGPAL_PREPMENU_3);
 	Decompress(Img_Prep_08319EE8, gBg0Tm + BGCHR_PREPMENU_280);
 	Decompress(Img_Prep_0831A088, gBg1Tm + BGCHR_PREPMENU_280);
 
@@ -100,7 +100,6 @@ static void PrepSubItemScreen_Init(struct PrepSubItemProc *proc)
 		Decompress(Img_Prep_083198CC, OBJ_VRAM0 + OBCHR_PREPMENU_280 * CHR_SIZE);
 		SetPrepMenuScrollBarOam2Info(proc->proc_menuscroll,
 			OBCHR_PREPMENU_280 * CHR_SIZE, OBPAL_PREPMENU_2);
-
 	}
 
 	if (proc->drop_mode == 0) {

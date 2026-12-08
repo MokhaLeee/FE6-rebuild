@@ -18,9 +18,10 @@
  * item fx procs read to freeze the cursor behind the window.
  */
 
-struct ProcPrepConfirm {
+struct ProcPrepConfirm
+{
 	PROC_HEADER;
-	/* 29 */ u8 choice;                   /* enum prep_confirm_choice */
+	/* 29 */ u8 choice; /* enum prep_confirm_choice */
 	/* 2A */ STRUCT_PAD(0x2A, 0x2C);
 	/* 2C */ const struct PrepConfirmDialog *dialog;
 	/* 30 */ u8 *result;
@@ -41,14 +42,10 @@ static void PrepConfirm_Open(struct ProcPrepConfirm *proc)
 
 	PutUiWindowFrame(dialog->frame_x, 4, 12, 7, 0);
 
-	PrepPutText(&dialog->texts[0], gBg0Tm + TM_OFFSET(dialog->frame_x + 2, 5),
-		TEXT_COLOR_SYSTEM_WHITE, 0, dialog->lines[0]);
-	PrepPutText(&dialog->texts[1], gBg0Tm + TM_OFFSET(dialog->frame_x + 5, 5),
-		TEXT_COLOR_SYSTEM_WHITE, 0, dialog->lines[1]);
-	PrepPutText(&dialog->texts[2], gBg0Tm + TM_OFFSET(dialog->frame_x + 3, 8),
-		TEXT_COLOR_SYSTEM_WHITE, 0, dialog->lines[2]);
-	PrepPutText(&dialog->texts[3], gBg0Tm + TM_OFFSET(dialog->frame_x + 7, 8),
-		TEXT_COLOR_SYSTEM_WHITE, 0, dialog->lines[3]);
+	PrepPutText(&dialog->texts[0], gBg0Tm + TM_OFFSET(dialog->frame_x + 2, 5), TEXT_COLOR_SYSTEM_WHITE, 0, dialog->lines[0]);
+	PrepPutText(&dialog->texts[1], gBg0Tm + TM_OFFSET(dialog->frame_x + 5, 5), TEXT_COLOR_SYSTEM_WHITE, 0, dialog->lines[1]);
+	PrepPutText(&dialog->texts[2], gBg0Tm + TM_OFFSET(dialog->frame_x + 3, 8), TEXT_COLOR_SYSTEM_WHITE, 0, dialog->lines[2]);
+	PrepPutText(&dialog->texts[3], gBg0Tm + TM_OFFSET(dialog->frame_x + 7, 8), TEXT_COLOR_SYSTEM_WHITE, 0, dialog->lines[3]);
 
 	EnableBgSync(BG0_SYNC_BIT | BG1_SYNC_BIT);
 }

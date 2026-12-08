@@ -37,20 +37,20 @@ enum
 	L_PREPPHASE_BEGINMAP = 0x32,
 };
 
-static void PrepPhase_RightInitCamera(struct Proc * proc);
-static void PrepPhase_DownInitCamera(struct Proc * proc);
-static void PrepPhase_LeftInitCamera(struct Proc * proc);
-static void PrepPhase_UpInitCamera(struct Proc * proc);
-static void PrepPhase_InitCameraLoop(struct Proc * proc);
-static void PrepPhase_Init(struct Proc * proc);
-static void PrepPhase_WatchRoy(struct Proc * proc);
-static void PrepPhase_MapIdle(struct Proc * proc);
-static void PrepPhase_MapSwapSelectBegin(struct Proc * proc);
-static void PrepPhase_MapSwapSelectIdle(struct Proc * proc);
-static void PrepPhase_MapSwapSelectCancel(struct Proc * proc);
-static void PrepPhase_MapSwapSelectApply(struct Proc * proc);
-static void PrepPhase_MapSwapSelectFogFadeA(struct Proc * proc);
-static void PrepPhase_MapSwapSelectFogFadeB(struct Proc * proc);
+static void PrepPhase_RightInitCamera(struct Proc *proc);
+static void PrepPhase_DownInitCamera(struct Proc *proc);
+static void PrepPhase_LeftInitCamera(struct Proc *proc);
+static void PrepPhase_UpInitCamera(struct Proc *proc);
+static void PrepPhase_InitCameraLoop(struct Proc *proc);
+static void PrepPhase_Init(struct Proc *proc);
+static void PrepPhase_WatchRoy(struct Proc *proc);
+static void PrepPhase_MapIdle(struct Proc *proc);
+static void PrepPhase_MapSwapSelectBegin(struct Proc *proc);
+static void PrepPhase_MapSwapSelectIdle(struct Proc *proc);
+static void PrepPhase_MapSwapSelectCancel(struct Proc *proc);
+static void PrepPhase_MapSwapSelectApply(struct Proc *proc);
+static void PrepPhase_MapSwapSelectFogFadeA(struct Proc *proc);
+static void PrepPhase_MapSwapSelectFogFadeB(struct Proc *proc);
 
 struct ProcScr CONST_DATA ProcScr_PrepPhase[] = {
 	PROC_19,
@@ -158,7 +158,7 @@ PROC_LABEL(L_PLAYERPHASE_SEE_RANGE),
 	PROC_END,
 };
 
-static void PrepPhase_RightInitCamera(struct Proc * proc)
+static void PrepPhase_RightInitCamera(struct Proc *proc)
 {
 	StartBgm(SONG_22, NULL);
 
@@ -170,34 +170,34 @@ static void PrepPhase_RightInitCamera(struct Proc * proc)
 	proc->unk34 = 2;
 	proc->unk38 = 0;
 
-	proc->unk4C = (gMapSize.x*16 - DISPLAY_WIDTH)/2;
+	proc->unk4C = (gMapSize.x * 16 - DISPLAY_WIDTH) / 2;
 }
 
-static void PrepPhase_DownInitCamera(struct Proc * proc)
+static void PrepPhase_DownInitCamera(struct Proc *proc)
 {
 	proc->unk34 = 0;
 	proc->unk38 = 2;
 
-	proc->unk4C = (gMapSize.y*16 - DISPLAY_HEIGHT)/2;
+	proc->unk4C = (gMapSize.y * 16 - DISPLAY_HEIGHT) / 2;
 }
 
-static void PrepPhase_LeftInitCamera(struct Proc * proc)
+static void PrepPhase_LeftInitCamera(struct Proc *proc)
 {
 	proc->unk34 = -2;
 	proc->unk38 = 0;
 
-	proc->unk4C = (gMapSize.x*16 - DISPLAY_WIDTH)/2;
+	proc->unk4C = (gMapSize.x * 16 - DISPLAY_WIDTH) / 2;
 }
 
-static void PrepPhase_UpInitCamera(struct Proc * proc)
+static void PrepPhase_UpInitCamera(struct Proc *proc)
 {
 	proc->unk34 = 0;
 	proc->unk38 = -2;
 
-	proc->unk4C = (gMapSize.y*16 - DISPLAY_HEIGHT)/2;
+	proc->unk4C = (gMapSize.y * 16 - DISPLAY_HEIGHT) / 2;
 }
 
-static void PrepPhase_InitCameraLoop(struct Proc * proc)
+static void PrepPhase_InitCameraLoop(struct Proc *proc)
 {
 	if (gKeySt->pressed & (KEY_BUTTON_A | KEY_BUTTON_B | KEY_BUTTON_START))
 		proc->unk4A = TRUE;
@@ -219,7 +219,7 @@ static void PrepPhase_InitCameraLoop(struct Proc * proc)
 		Proc_Break(proc);
 }
 
-static void PrepPhase_Init(struct Proc * proc)
+static void PrepPhase_Init(struct Proc *proc)
 {
 #if CONFIG_TEST_MENU
 	extern bool gTestSkipPrep;
@@ -250,17 +250,17 @@ static void PrepPhase_Init(struct Proc * proc)
 	RenderMap();
 }
 
-static void PrepPhase_WatchRoy(struct Proc * proc)
+static void PrepPhase_WatchRoy(struct Proc *proc)
 {
-	struct Unit * roy = GetUnitByPid(PID_ROY);
+	struct Unit *roy = GetUnitByPid(PID_ROY);
 
 	SetMapCursorPosition(roy->x, roy->y);
 
-	gBmSt.camera.x = GetCameraCenteredX(gBmSt.cursor.x*16);
-	gBmSt.camera.y = GetCameraCenteredY(gBmSt.cursor.y*16);
+	gBmSt.camera.x = GetCameraCenteredX(gBmSt.cursor.x * 16);
+	gBmSt.camera.y = GetCameraCenteredY(gBmSt.cursor.y * 16);
 }
 
-static void PrepPhase_MapIdle(struct Proc * proc)
+static void PrepPhase_MapIdle(struct Proc *proc)
 {
 	HandlePlayerMapCursor();
 
@@ -284,10 +284,9 @@ static void PrepPhase_MapIdle(struct Proc * proc)
 		}
 
 		if (gKeySt->pressed & KEY_BUTTON_A) {
-			struct Unit * unit = GetUnit(gMapUnit[gBmSt.cursor.y][gBmSt.cursor.x]);
+			struct Unit *unit = GetUnit(gMapUnit[gBmSt.cursor.y][gBmSt.cursor.x]);
 
 			switch (GetPlayerSelectKind(unit)) {
-
 			case PLAYER_SELECT_NOUNIT:
 			case PLAYER_SELECT_TURNENDED:
 				EndMapUi();
@@ -321,7 +320,6 @@ static void PrepPhase_MapIdle(struct Proc * proc)
 				PlaySe(SONG_6C);
 
 				return;
-
 			}
 		}
 
@@ -353,7 +351,7 @@ put_map_cursor:
 	PutMapCursor(gBmSt.cursor_sprite.x, gBmSt.cursor_sprite.y, MAP_CURSOR_DEFAULT);
 }
 
-fu8 PrepMapMenuConfirm(struct MenuProc * menu, struct MenuEntProc * ent)
+fu8 PrepMapMenuConfirm(struct MenuProc *menu, struct MenuEntProc *ent)
 {
 	ProcPtr proc = FindProc(ProcScr_PrepPhase);
 
@@ -363,10 +361,10 @@ fu8 PrepMapMenuConfirm(struct MenuProc * menu, struct MenuEntProc * ent)
 	return MENU_ACTION_NOCURSOR | MENU_ACTION_END | MENU_ACTION_SE_6A | MENU_ACTION_CLEAR;
 }
 
-static void PrepPhase_MapSwapSelectBegin(struct Proc * proc)
+static void PrepPhase_MapSwapSelectBegin(struct Proc *proc)
 {
-	struct UnitInfo const * info;
-	struct SpriteAnim * anim;
+	struct UnitInfo const *info;
+	struct SpriteAnim *anim;
 
 	info = GetDeployUnitInfoList();
 	info++;
@@ -396,7 +394,7 @@ static void PrepPhase_MapSwapSelectBegin(struct Proc * proc)
 	PlaySe(SONG_69);
 }
 
-static void PrepPhase_MapSwapSelectIdle(struct Proc * proc)
+static void PrepPhase_MapSwapSelectIdle(struct Proc *proc)
 {
 	int x, y;
 
@@ -404,12 +402,12 @@ static void PrepPhase_MapSwapSelectIdle(struct Proc * proc)
 
 	HandlePlayerMapCursor();
 
-	x = proc->unk3C*16 - gBmSt.camera.x;
-	y = proc->unk40*16 - gBmSt.camera.y;
+	x = proc->unk3C * 16 - gBmSt.camera.x;
+	y = proc->unk40 * 16 - gBmSt.camera.y;
 
 	if ((x + 0x10 >= 0) && (x <= DISPLAY_WIDTH))
 		if ((y + 0x20 >= 0) && (y <= DISPLAY_HEIGHT))
-			PutSprite(4, x, y-12, Sprite_16x16, OAM2_CHR(OBCHR_SYSTEM_OBJECTS + 6) + OAM2_PAL(OBPAL_SYSTEM_OBJECTS));
+			PutSprite(4, x, y - 12, Sprite_16x16, OAM2_CHR(OBCHR_SYSTEM_OBJECTS + 6) + OAM2_PAL(OBPAL_SYSTEM_OBJECTS));
 
 	if (gKeySt->pressed & KEY_BUTTON_A) {
 		if (isValid) {
@@ -440,21 +438,21 @@ static void PrepPhase_MapSwapSelectIdle(struct Proc * proc)
 	if (isValid != proc->unk4A)
 		SetSpriteAnimId(proc->ptr, isValid ? 0 : 1);
 
-	DisplaySpriteAnim(proc->ptr, gBmSt.cursor_sprite.x-gBmSt.camera.x, gBmSt.cursor_sprite.y-gBmSt.camera.y);
+	DisplaySpriteAnim(proc->ptr, gBmSt.cursor_sprite.x - gBmSt.camera.x, gBmSt.cursor_sprite.y - gBmSt.camera.y);
 
 	proc->unk4A = isValid;
 }
 
-static void PrepPhase_MapSwapSelectCancel(struct Proc * proc)
+static void PrepPhase_MapSwapSelectCancel(struct Proc *proc)
 {
 	SetMapCursorPosition(gActiveUnit->x, gActiveUnit->y);
 	CameraMoveWatchPosition(proc, gActiveUnit->x, gActiveUnit->y);
 }
 
-static void PrepPhase_MapSwapSelectApply(struct Proc * proc)
+static void PrepPhase_MapSwapSelectApply(struct Proc *proc)
 {
-	struct Unit * unit_a = gActiveUnit;
-	struct Unit * unit_b = GetUnit(gMapUnit[gBmSt.cursor.y][gBmSt.cursor.x]);
+	struct Unit *unit_a = gActiveUnit;
+	struct Unit *unit_b = GetUnit(gMapUnit[gBmSt.cursor.y][gBmSt.cursor.x]);
 
 	if (unit_b == NULL) {
 		StartUnitPrepSwapAnim(proc, unit_a, gBmSt.cursor.x, gBmSt.cursor.y);
@@ -466,13 +464,13 @@ static void PrepPhase_MapSwapSelectApply(struct Proc * proc)
 	PlaySe(SONG_61);
 }
 
-static void PrepPhase_MapSwapSelectFogFadeA(struct Proc * proc)
+static void PrepPhase_MapSwapSelectFogFadeA(struct Proc *proc)
 {
 	if (gPlaySt.vision != 0)
 		RenderMapForFade();
 }
 
-static void PrepPhase_MapSwapSelectFogFadeB(struct Proc * proc)
+static void PrepPhase_MapSwapSelectFogFadeB(struct Proc *proc)
 {
 	if (gPlaySt.vision != 0) {
 		RenderMap();
@@ -483,10 +481,9 @@ static void PrepPhase_MapSwapSelectFogFadeB(struct Proc * proc)
 static void PrepPhase_ReorderUnits(void)
 {
 	if (gPlaySt.flags & PLAY_FLAG_COMPLETE) {
-		UnitRearrangeInit((struct Unit *) gBuf);
+		UnitRearrangeInit((struct Unit *)gBuf);
 
-		FOR_UNITS(1, 0x40, unit,
-		{
+		FOR_UNITS(1, 0x40, unit, {
 			if (!(unit->flags & UNIT_FLAG_UNAVAILABLE))
 				UnitRearrangeAdd(unit);
 		})

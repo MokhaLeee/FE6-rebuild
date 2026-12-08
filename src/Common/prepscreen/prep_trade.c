@@ -36,7 +36,6 @@ void PrepItem_DrawKindBar(bool act)
 	EnableBgSync(BG0_SYNC_BIT | BG1_SYNC_BIT);
 }
 
-
 void PrepSubItem_StartTradeScreen(struct PrepSubItemProc *proc)
 {
 	struct Text *text;
@@ -204,35 +203,34 @@ static bool PrepTrade_HandleConfirm(struct PrepSubItemProc *proc)
 
 			PrepTradeCursor_Put(proc);
 		} else {
-				int tmp = proc->units[proc->unk30]->items[proc->sel_action];
+			int tmp = proc->units[proc->unk30]->items[proc->sel_action];
 
-				proc->units[proc->unk30]->items[proc->sel_action] =
-					proc->units[proc->cursor_column]->items[proc->cursor_row];
+			proc->units[proc->unk30]->items[proc->sel_action] =
+				proc->units[proc->cursor_column]->items[proc->cursor_row];
 
-				proc->units[proc->cursor_column]->items[(*proc).cursor_row] = tmp;
+			proc->units[proc->cursor_column]->items[(*proc).cursor_row] = tmp;
 
-				PrepTradeCursor_Remove(proc);
+			PrepTradeCursor_Remove(proc);
 
-				UnitRemoveInvalidItems(proc->units[0]);
-				UnitRemoveInvalidItems(proc->units[1]);
+			UnitRemoveInvalidItems(proc->units[0]);
+			UnitRemoveInvalidItems(proc->units[1]);
 
-				PrepItem_PutUnitItems(0, proc->units[0]);
-				PrepItem_PutUnitItems(1, proc->units[1]);
+			PrepItem_PutUnitItems(0, proc->units[0]);
+			PrepItem_PutUnitItems(1, proc->units[1]);
 
-				if (proc->units[proc->unk30]->items[proc->sel_action]) {
-					proc->cursor_column = proc->unk30;
-					proc->cursor_row = proc->sel_action;
-				} else if (GetUnitItemCount(proc->units[proc->unk30]) > 0) {
-					proc->cursor_column = proc->unk30;
-					proc->cursor_row = proc->sel_action - 1;
-				} else {
-					proc->cursor_row = 0;
-				}
+			if (proc->units[proc->unk30]->items[proc->sel_action]) {
+				proc->cursor_column = proc->unk30;
+				proc->cursor_row = proc->sel_action;
+			} else if (GetUnitItemCount(proc->units[proc->unk30]) > 0) {
+				proc->cursor_column = proc->unk30;
+				proc->cursor_row = proc->sel_action - 1;
+			} else {
+				proc->cursor_row = 0;
+			}
 
-				proc->unk30 = 0xFF;
+			proc->unk30 = 0xFF;
 
-				PrepTradeCursor_Put(proc);
-
+			PrepTradeCursor_Put(proc);
 		}
 		PrepTrade_RefreshHelp(proc, pre_column, pre_row);
 		return TRUE;
@@ -277,12 +275,11 @@ static void PrepTrade_HandleHelp(struct PrepSubItemProc *proc)
 	if ((gKeySt->pressed & KEY_BUTTON_R) && (proc->help == PREP_HELP_NONE)) {
 		if (proc->units[proc->cursor_column]->items[proc->cursor_row]) {
 			PrepHelp_OpenItem(proc,
-				proc->cursor_column * 0x70 + 0x10,
-				proc->cursor_row * 0x10 + 0x48,
-				proc->units[proc->cursor_column]->items[proc->cursor_row]);
+					  proc->cursor_column * 0x70 + 0x10,
+					  proc->cursor_row * 0x10 + 0x48,
+					  proc->units[proc->cursor_column]->items[proc->cursor_row]);
 		}
 	}
-
 }
 
 void PrepSubItem_Trade_Loop(struct PrepSubItemProc *proc)

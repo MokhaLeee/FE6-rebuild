@@ -26,18 +26,20 @@ struct ProcPrepUnitList
 {
 	/* 00 */ PROC_HEADER;
 	/* 2C */ struct PrepMenuProc *parent;
-	/* 30 */ u8 fold_in;        /* play the fold-in animation first */
+	/* 30 */ u8 fold_in; /* play the fold-in animation first */
 };
 
 /* what PrepUnitSel_Loop asks its loop to do next */
-enum prep_unitlist_result {
+enum prep_unitlist_result
+{
 	PREP_UNITLIST_RESULT_NONE = 0,
 	PREP_UNITLIST_RESULT_SCROLL_UP = -1,
 	PREP_UNITLIST_RESULT_SCROLL_DOWN = 1,
 	PREP_UNITLIST_RESULT_EXIT_BLINK = 2,
 };
 
-enum {
+enum
+{
 	PL_PREP_UNITLIST_IDLE = 1,
 	PL_PREP_UNITLIST_SCROLL_UP,
 	PL_PREP_UNITLIST_SCROLL_DOWN,
@@ -230,7 +232,7 @@ static void PrepUnitList_Idle(ProcPtr proc)
 {
 	struct ProcPrepUnitList *self = proc;
 	struct PrepMenuProc *parent = self->parent;
-	const struct PrepMenuPage *page = PrepMenu_GetPage(parent);
+	const struct prep_menu_page *page = prep_menu_get_page(parent);
 
 	prep_probe_sync_unitlist(parent);
 
@@ -268,7 +270,7 @@ static void PrepUnitList_Idle(ProcPtr proc)
 		} else {
 			/* a submenu page: back to the unit list, page redrawn */
 			parent->screen = PREP_SCREEN_MENU;
-			PrepMenu_RefreshDesc(parent);
+			prep_menu_refresh_desc(parent);
 			PrepMenu_DrawMenuItems(parent);
 			parent->saved_unit_index = parent->unit_index;
 			parent->unit_index = parent->menu_unit_index;
@@ -302,7 +304,6 @@ static void PrepUnitList_Idle(ProcPtr proc)
 		PrepUnitList_Exit(self, PREP_MENU_ACTION_SUBMENU_START);
 		return;
 	}
-
 }
 
 void PrepScreen_ReloadLeftUnitInfoFromStatscreen(struct PrepMenuProc *proc)

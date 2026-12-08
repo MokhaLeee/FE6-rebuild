@@ -178,4 +178,3 @@ void PrepItemList_ClampCursor(u8 *a, u16 *b)
 		*b = (gPrepItemList.page_rows - 7) * 16;
 	}
 }
-

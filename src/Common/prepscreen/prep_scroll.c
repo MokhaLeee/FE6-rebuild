@@ -12,25 +12,28 @@
  * offset in sync every frame (the parent loop is parked while they run).
  */
 
-struct ProcPrepListScroll {
+struct ProcPrepListScroll
+{
 	PROC_HEADER;
-	/* 29 */ i8 step;                      /* scroll_y delta per frame */
+	/* 29 */ i8 step; /* scroll_y delta per frame */
 	/* 2A */ u8 pad_2A;
 	/* 2C */ struct PrepSubItemProc *main_proc;
 };
 
-struct ProcPrepListFlip {
+struct ProcPrepListFlip
+{
 	PROC_HEADER;
 	/* 29 */ u8 state;
-	/* 2A */ i8 direction;                 /* +1 = next page, -1 = previous */
-	/* 2B */ bool on_unit_items;           /* help box is on the unit item pane */
+	/* 2A */ i8 direction; /* +1 = next page, -1 = previous */
+	/* 2B */ bool on_unit_items; /* help box is on the unit item pane */
 	/* 2C */ struct PrepSubItemProc *main_proc;
-	/* 30 */ u8 prev_row;                  /* list row before the flip */
+	/* 30 */ u8 prev_row; /* list row before the flip */
 	/* 31 */ u8 prev_page;
-	/* 32 */ bool show_pname;              /* viewall shows the owning unit name */
+	/* 32 */ bool show_pname; /* viewall shows the owning unit name */
 };
 
-enum {
+enum
+{
 	PREP_FLIP_OUT = 0,
 	PREP_FLIP_SWAP,
 	PREP_FLIP_IN,
@@ -123,11 +126,8 @@ static void PrepListFlip_Loop(struct ProcPrepListFlip *proc)
 		/* the cursor row/page changed under an open help box */
 		PrepItem_RefreshListHelp(main, proc->on_unit_items, proc->prev_row, proc->prev_page);
 
-		if (main->sel_action == 2) {
-			PrepItem_PutItemDesc(1, 0xB,
-				gPrepItemList.data[main->scroll_y / 16 + main->cursor_row].item,
-				main->subproc1);
-		}
+		if (main->sel_action == 2)
+			PrepItem_PutItemDesc(1, 0xB, gPrepItemList.data[main->scroll_y / 16 + main->cursor_row].item, main->subproc1);
 
 		main->scroll_x += proc->direction > 0 ? 0xE : -0xE;
 		proc->state = PREP_FLIP_IN;
@@ -163,8 +163,7 @@ void PrepItem_StartListScroll(struct PrepSubItemProc *proc, int step, u8 wait_la
 	Proc_Goto(proc, wait_label);
 }
 
-void PrepItem_StartListFlip(struct PrepSubItemProc *proc, int direction, u8 prev_row, u8 prev_page,
-	bool on_unit_items, bool show_pname, u8 wait_label)
+void PrepItem_StartListFlip(struct PrepSubItemProc *proc, int direction, u8 prev_row, u8 prev_page, bool on_unit_items, bool show_pname, u8 wait_label)
 {
 	struct ProcPrepListFlip *sub = SpawnProc(ProcScr_PrepListFlip, proc);
 

@@ -8,10 +8,10 @@
 #include "klib.h"
 #include "prepscreen.h"
 
-static void PrepMenuFade_Init(struct ProcPrepFade * proc)
+static void PrepMenuFade_Init(struct ProcPrepFade *proc)
 {
 	int i;
-	u16 * src, * dst;
+	u16 *src, *dst;
 
 	proc->timer = 0;
 
@@ -25,9 +25,9 @@ static void PrepMenuFade_Init(struct ProcPrepFade * proc)
 	}
 }
 
-static void PrepMenuFadeOut_Loop(struct ProcPrepFade * proc)
+static void PrepMenuFadeOut_Loop(struct ProcPrepFade *proc)
 {
-	#define SCALE 0x10
+#define SCALE 0x10
 	int i;
 	u8 coef = proc->timer;
 
@@ -51,12 +51,12 @@ static void PrepMenuFadeOut_Loop(struct ProcPrepFade * proc)
 	if (coef == 0x10)
 		Proc_Break(proc);
 
-	#undef SCALE
+#undef SCALE
 }
 
-static void PrepMenuFadeIn_Loop(struct ProcPrepFade * proc)
+static void PrepMenuFadeIn_Loop(struct ProcPrepFade *proc)
 {
-	#define SCALE 0x10
+#define SCALE 0x10
 	int i;
 	u8 coef = 0x10 - proc->timer;
 
@@ -80,7 +80,7 @@ static void PrepMenuFadeIn_Loop(struct ProcPrepFade * proc)
 		Proc_Break(proc);
 	}
 
-	#undef SCALE
+#undef SCALE
 }
 
 static struct ProcScr CONST_DATA ProcScr_PrepMenuFadeOut[] = {
@@ -107,7 +107,7 @@ void StartPrepMenuFadeIn(ProcPtr proc)
 	SpawnProcLocking(ProcScr_PrepMenuFadeIn, proc);
 }
 
-void PrepDisp_ChangeDesc(struct ProcPrepUpperDisp * proc, int idx)
+void PrepDisp_ChangeDesc(struct ProcPrepUpperDisp *proc, int idx)
 {
 	u8 _idx = idx;
 
@@ -117,7 +117,7 @@ void PrepDisp_ChangeDesc(struct ProcPrepUpperDisp * proc, int idx)
 	proc->desc_changing = TRUE;
 }
 
-void PrepDisp_SetWorldMapInfo(struct ProcPrepUpperDisp * proc, fu8 x, fu8 y, int index_gaiden)
+void PrepDisp_SetWorldMapInfo(struct ProcPrepUpperDisp *proc, fu8 x, fu8 y, int index_gaiden)
 {
 	proc->cursor_x = x;
 	proc->cursor_y = y;
@@ -152,7 +152,7 @@ static void PrepDisp_PutScrollArrow(u8 bottom, u8 clock, int visible)
 	EnableBgSync(BG0_SYNC_BIT);
 }
 
-static void PrepUnit_UpdateSplitWindow(struct ProcPrepUpperDisp * proc)
+static void PrepUnit_UpdateSplitWindow(struct ProcPrepUpperDisp *proc)
 {
 	if (proc->prev_scroll_y != proc->proc_parent->scroll_y) {
 		SetWinEnable(1, 1, 0);
@@ -172,7 +172,7 @@ static void PrepUnit_UpdateSplitWindow(struct ProcPrepUpperDisp * proc)
 	}
 }
 
-static void PrepUnit_PutFrozenMenuHand(struct ProcPrepUpperDisp * proc, u32 ydiff_quo, i16 ydiff_mod)
+static void PrepUnit_PutFrozenMenuHand(struct ProcPrepUpperDisp *proc, u32 ydiff_quo, i16 ydiff_mod)
 {
 	if (proc->proc_parent->menu_unit_index != 0xFF) {
 		u32 tmp = proc->proc_parent->menu_unit_index / 2 - ydiff_quo;
@@ -180,13 +180,12 @@ static void PrepUnit_PutFrozenMenuHand(struct ProcPrepUpperDisp * proc, u32 ydif
 		if (tmp <= 6)
 			PutFrozenUiHand(
 				(proc->proc_parent->menu_unit_index & 1) * 0x40 + 0x70,
-				tmp * 0x10 + ydiff_mod + 0x28
-			);
+				tmp * 0x10 + ydiff_mod + 0x28);
 	}
 }
 
 /* the unit sprites that stick out of the scrolling list window */
-static void PrepUnit_PutListSprites(struct ProcPrepUpperDisp * proc, u32 ydiff_quo, i16 ydiff_mod)
+static void PrepUnit_PutListSprites(struct ProcPrepUpperDisp *proc, u32 ydiff_quo, i16 ydiff_mod)
 {
 	u8 i;
 	int r6, r8;
@@ -228,12 +227,11 @@ static void PrepUnit_PutListSprites(struct ProcPrepUpperDisp * proc, u32 ydiff_q
 			3,
 			(i & 1) * 0x40 + 0x70,
 			((i >> 1) * 0x10 + y) & 0xFF,
-			GetUnitFromPrepList(list_idx)
-		);
+			GetUnitFromPrepList(list_idx));
 	}
 }
 
-static void PrepUnit_DrawSMSAndObjs(struct ProcPrepUpperDisp * proc)
+static void PrepUnit_DrawSMSAndObjs(struct ProcPrepUpperDisp *proc)
 {
 	i16 ydiff_mod = -proc->proc_parent->scroll_y % 16;
 	u32 ydiff_quo = (u8)(proc->proc_parent->scroll_y / 16);
@@ -364,7 +362,7 @@ static u16 CONST_DATA Sprite_PrepChapterDigitBlank[] = {
 	OAM0_SHAPE_8x16, OAM1_SIZE_8x16, OAM2_CHR(OBCHR_PREPMENU_380 + 0x59) + OAM2_LAYER(1) + OAM2_PAL(OBPAL_PREPMENU_6 + 2),
 };
 
-static u16 CONST_DATA * Sprites_PrepChapterDigits[12] = {
+static u16 CONST_DATA *Sprites_PrepChapterDigits[12] = {
 	Sprite_PrepChapterDigit0,
 	Sprite_PrepChapterDigit1,
 	Sprite_PrepChapterDigit2,
@@ -380,7 +378,7 @@ static u16 CONST_DATA * Sprites_PrepChapterDigits[12] = {
 };
 
 /* the chapter plate / gaiden number in the upper left */
-static void PrepMenu_PutChapterPlate(struct ProcPrepUpperDisp * proc, int ypos)
+static void PrepMenu_PutChapterPlate(struct ProcPrepUpperDisp *proc, int ypos)
 {
 	int xpos;
 
@@ -410,7 +408,7 @@ static void PrepMenu_PutChapterPlate(struct ProcPrepUpperDisp * proc, int ypos)
 }
 
 /* the four-step marker spin on the gmap cursor */
-static u32 PrepMenu_UpdateMarkerAnim(struct ProcPrepUpperDisp * proc)
+static u32 PrepMenu_UpdateMarkerAnim(struct ProcPrepUpperDisp *proc)
 {
 	u8 order[6] = { 8, 5, 4, 3, 4, 5 };
 
@@ -426,7 +424,7 @@ static u32 PrepMenu_UpdateMarkerAnim(struct ProcPrepUpperDisp * proc)
 	return proc->marker_anim;
 }
 
-static void PrepMenu_PutGmapCursor(struct ProcPrepUpperDisp * proc, u32 marker_anim)
+static void PrepMenu_PutGmapCursor(struct ProcPrepUpperDisp *proc, u32 marker_anim)
 {
 	if (proc->cursor_x < 0x20) {
 		PutSpriteExt(4, proc->cursor_x + 0x68, proc->cursor_y + 0x26, Sprite_PrepGmapMarker, ((marker_anim << 0x18) >> 0x1C) * 4);
@@ -441,7 +439,7 @@ static void PrepMenu_PutGmapCursor(struct ProcPrepUpperDisp * proc, u32 marker_a
 	}
 }
 
-static void PrepMenu_FadeMarkerPal(struct ProcPrepUpperDisp * proc)
+static void PrepMenu_FadeMarkerPal(struct ProcPrepUpperDisp *proc)
 {
 	int i;
 
@@ -451,7 +449,7 @@ static void PrepMenu_FadeMarkerPal(struct ProcPrepUpperDisp * proc)
 	EnablePalSync();
 }
 
-static void PrepMenu_DrawGmapSprites(struct ProcPrepUpperDisp * proc)
+static void PrepMenu_DrawGmapSprites(struct ProcPrepUpperDisp *proc)
 {
 	u32 marker_anim;
 	int ypos = 0x28;
@@ -538,22 +536,22 @@ u16 CONST_DATA Sprite_PrepTitleViewAll[] = {
 };
 
 /* maybe unused? */
-u16 CONST_DATA * Sprites_PrepItemTitles[] = {
+u16 CONST_DATA *Sprites_PrepItemTitles[] = {
 	Sprite_PrepTitleTrade,
 	Sprite_PrepTitleDiscard,
 	Sprite_PrepTitleSupply,
 	Sprite_PrepTitleViewAll,
 };
 
-static void PrepDisp_PutHand(struct ProcPrepUpperDisp * proc)
+static void PrepDisp_PutHand(struct ProcPrepUpperDisp *proc)
 {
-	struct PrepMenuProc * parent = proc->proc_parent;
+	struct PrepMenuProc *parent = proc->proc_parent;
 
 	switch (parent->screen) {
 	case PREP_SCREEN_MENU: {
-		const struct PrepMenuPage *page = PrepMenu_GetPage(parent);
+		const struct prep_menu_page *page = prep_menu_get_page(parent);
 
-		PutUiHand(page->hand_x, PrepMenu_GetCursor(parent) * 0x10 + page->hand_y);
+		PutUiHand(page->hand_x, prep_menu_get_cursor(parent) * 0x10 + page->hand_y);
 		break;
 	}
 
@@ -582,9 +580,9 @@ static void PrepDisp_PutHand(struct ProcPrepUpperDisp * proc)
 	}
 }
 
-static void PrepDisp_PutPressStart(struct ProcPrepUpperDisp * proc)
+static void PrepDisp_PutPressStart(struct ProcPrepUpperDisp *proc)
 {
-	struct PrepMenuProc * parent = proc->proc_parent;
+	struct PrepMenuProc *parent = proc->proc_parent;
 
 	/*
 	 * Same prompt as before inside the unit list, plus the top prep menu, where
@@ -592,8 +590,8 @@ static void PrepDisp_PutPressStart(struct ProcPrepUpperDisp * proc)
 	 * keep the old behaviour: no prompt.
 	 */
 	if (((parent->screen == PREP_SCREEN_UNITLIST && (parent->a_button_state & PREP_ABUTTON_UNIT_SELECTED) != 0) ||
-         (parent->screen == PREP_SCREEN_MENU && PrepMenu_GetPage(parent)->shows_prompt)) &&
-		parent->cur_counter != 0) {
+	     (parent->screen == PREP_SCREEN_MENU && prep_menu_get_page(parent)->shows_prompt)) &&
+	    parent->cur_counter != 0) {
 		if (proc->press_start_scale <= 0xFF)
 			proc->press_start_scale += 0x20;
 	} else {
@@ -613,8 +611,8 @@ static void PrepDisp_PutPressStart(struct ProcPrepUpperDisp * proc)
 		 * unfolding, instead of stretching it vertically.
 		 */
 		if (proc->proc_parent->screen == PREP_SCREEN_MENU &&
-			PrepMenu_GetPage(proc->proc_parent)->shows_prompt) {
-			x = 0x9C;   /* 240 - 64 (two 32px tiles) - 20px margin */
+		    prep_menu_get_page(proc->proc_parent)->shows_prompt) {
+			x = 0x9C; /* 240 - 64 (two 32px tiles) - 20px margin */
 			SetObjAffineAuto(0, 0, proc->press_start_scale, 0x100);
 		} else {
 			SetObjAffineAuto(0, 0, 0x100, proc->press_start_scale);
@@ -628,9 +626,9 @@ static void PrepDisp_PutPressStart(struct ProcPrepUpperDisp * proc)
 	}
 }
 
-static void PrepDisp_PutTitleSprite(struct ProcPrepUpperDisp * proc)
+static void PrepDisp_PutTitleSprite(struct ProcPrepUpperDisp *proc)
 {
-	const struct PrepMenuPage * page = PrepMenu_GetPage(proc->proc_parent);
+	const struct prep_menu_page *page = prep_menu_get_page(proc->proc_parent);
 	int i, x;
 
 	SetBlendConfig(0, 0xE, 0x8, 0);
@@ -675,7 +673,7 @@ static void PrepDisp_PutTitleSprite(struct ProcPrepUpperDisp * proc)
 	PutSprite(0xD, OAM1_X(x + 8), 8, Sprite_PrepTitleMenuSelect, OAM2_PAL(OBPAL_PREPMENU_2));
 
 	if (proc->menu_item == 0 ||
-		(proc->proc_parent->screen == PREP_SCREEN_MENU && page->shows_prompt))
+	    (proc->proc_parent->screen == PREP_SCREEN_MENU && page->shows_prompt))
 		PrepDisp_PutPressStart(proc);
 
 	if (proc->menu_item != 0)
@@ -690,10 +688,10 @@ L0:
 L1:;
 }
 
-static void PrepUpperDisp_Init(struct ProcPrepUpperDisp * proc)
+static void PrepUpperDisp_Init(struct ProcPrepUpperDisp *proc)
 {
-	const struct PrepMenuPage * page = PrepMenu_GetPage(proc->proc_parent);
-	int desc_slot = PrepMenu_GetDescSlot(proc->proc_parent);
+	const struct prep_menu_page *page = prep_menu_get_page(proc->proc_parent);
+	int desc_slot = prep_menu_get_desc_slot(proc->proc_parent);
 
 	proc->start_blink_clock = 0;
 	proc->clock = 0;
@@ -702,7 +700,7 @@ static void PrepUpperDisp_Init(struct ProcPrepUpperDisp * proc)
 
 	ForceSyncUnitSpriteSheet();
 
-	proc->prev_cursor = PrepMenu_GetCursor(proc->proc_parent);
+	proc->prev_cursor = prep_menu_get_cursor(proc->proc_parent);
 	proc->prev_page = proc->proc_parent->menu_page;
 	proc->title_slide_x = 0xA0;
 	proc->prev_screen = proc->proc_parent->screen;
@@ -719,7 +717,7 @@ static void PrepUpperDisp_Init(struct ProcPrepUpperDisp * proc)
 
 	/* a page may open on its own description instead of the cursor's: the item
 	 * submenu explains the partner selection before anything is picked */
-	if (page->init_desc_item != 0xFF && PrepMenu_GetCursor(proc->proc_parent) == page->init_desc_item) {
+	if (page->init_desc_item != 0xFF && prep_menu_get_cursor(proc->proc_parent) == page->init_desc_item) {
 		proc->desc_idx = page->init_desc_slot;
 		proc->desc_scale = 0x100;
 		PrepDescText_SetString(proc->proc_parent->desc_text_proc, page->init_desc_slot);
@@ -733,7 +731,7 @@ static void PrepUpperDisp_Init(struct ProcPrepUpperDisp * proc)
 	}
 }
 
-static void PrepUpperDisp_Loop(struct ProcPrepUpperDisp * proc)
+static void PrepUpperDisp_Loop(struct ProcPrepUpperDisp *proc)
 {
 	if (proc->proc_parent->unit_list_shown != proc->prev_unit_list_shown)
 		proc->prev_unit_list_shown = proc->proc_parent->unit_list_shown;
@@ -782,19 +780,19 @@ static void PrepUpperDisp_Loop(struct ProcPrepUpperDisp * proc)
 
 	if (proc->prev_page != proc->proc_parent->menu_page) {
 		proc->prev_page = proc->proc_parent->menu_page;
-	} else if (proc->prev_cursor != PrepMenu_GetCursor(proc->proc_parent)) {
-		const struct PrepMenuPage * page = PrepMenu_GetPage(proc->proc_parent);
+	} else if (proc->prev_cursor != prep_menu_get_cursor(proc->proc_parent)) {
+		const struct prep_menu_page *page = prep_menu_get_page(proc->proc_parent);
 
 		RemoveUiEntryHover(page->hover_x, proc->prev_cursor * 2 + page->hover_y, 10);
-		PutUiEntryHover(page->hover_x, PrepMenu_GetCursor(proc->proc_parent) * 2 + page->hover_y, 10);
+		PutUiEntryHover(page->hover_x, prep_menu_get_cursor(proc->proc_parent) * 2 + page->hover_y, 10);
 		EnableBgSync(BG1_SYNC_BIT);
 	}
 
-	proc->prev_cursor = PrepMenu_GetCursor(proc->proc_parent);
+	proc->prev_cursor = prep_menu_get_cursor(proc->proc_parent);
 	proc->clock++;
 }
 
-static void PrepUpperDisp_Block(struct ProcPrepUpperDisp * proc)
+static void PrepUpperDisp_Block(struct ProcPrepUpperDisp *proc)
 {
 	return;
 }
@@ -815,7 +813,7 @@ PROC_LABEL(L_PREPUPPERDISP_END),
 
 ProcPtr StartPrepUpperDisp(ProcPtr parent)
 {
-	struct ProcPrepUpperDisp * proc;
+	struct ProcPrepUpperDisp *proc;
 	proc = SpawnProc(ProcScr_PrepUpperDisp, parent);
 	proc->press_start_scale = 0;
 

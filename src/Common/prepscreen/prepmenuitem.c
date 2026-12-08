@@ -13,7 +13,7 @@
 #include "constants/msg.h"
 #include "constants/songs.h"
 
-enum prep_menu_action PrepScreenMenu_OnPickUnits(struct PrepMenuProc * proc)
+enum prep_menu_action PrepScreenMenu_OnPickUnits(struct PrepMenuProc *proc)
 {
 	if (proc->screen == PREP_SCREEN_MENU) {
 		proc->a_button_state |= PREP_ABUTTON_UNIT_SELECTED;
@@ -25,7 +25,7 @@ enum prep_menu_action PrepScreenMenu_OnPickUnits(struct PrepMenuProc * proc)
 		int cur_counter = proc->cur_counter;
 
 		if ((proc->a_button_state & PREP_ABUTTON_UNIT_SELECTED) &&
-			(proc->a_button_state & PREP_ABUTTON_START_BATTLE)) {
+		    (proc->a_button_state & PREP_ABUTTON_START_BATTLE)) {
 			if (cur_counter != 0) {
 				proc->disp_proc->start_blink_clock = TRUE;
 				PlaySe(SONG_6A);
@@ -34,7 +34,7 @@ enum prep_menu_action PrepScreenMenu_OnPickUnits(struct PrepMenuProc * proc)
 
 			PlaySe(SONG_6C);
 		} else {
-			struct Unit * unit = GetUnitFromPrepList(proc->unit_index);
+			struct Unit *unit = GetUnitFromPrepList(proc->unit_index);
 
 			if (unit->flags & UNIT_FLAG_NOT_DEPLOYED) {
 				if (proc->max_counter > proc->cur_counter) {
@@ -64,7 +64,7 @@ enum prep_menu_action PrepScreenMenu_OnPickUnits(struct PrepMenuProc * proc)
 	return PREP_MENU_ACTION_DONE;
 }
 
-enum prep_menu_action PrepScreenMenu_OnItems(struct PrepMenuProc * proc)
+enum prep_menu_action PrepScreenMenu_OnItems(struct PrepMenuProc *proc)
 {
 	if (proc->screen == PREP_SCREEN_MENU) {
 		PlaySe(SONG_6A);
@@ -78,13 +78,13 @@ enum prep_menu_action PrepScreenMenu_OnItems(struct PrepMenuProc * proc)
 		proc->saved_hand_y = proc->cursor_row;
 		proc->screen = PREP_SCREEN_MENU;
 		PlaySe(SONG_6A);
-		PrepMenu_OpenPage(proc, PREP_MENU_PAGE_ITEM);
+		prep_menu_open_page(proc, PREP_MENU_PAGE_ITEM);
 	}
 
 	return PREP_MENU_ACTION_DONE;
 }
 
-static void PrepUnit_SelectTradePartner(struct PrepMenuProc * proc)
+static void PrepUnit_SelectTradePartner(struct PrepMenuProc *proc)
 {
 	int unit_index;
 
@@ -105,7 +105,7 @@ static void PrepUnit_SelectTradePartner(struct PrepMenuProc * proc)
 	}
 }
 
-enum prep_menu_action PrepScreenSubMenu_OnTrade(struct PrepMenuProc * proc)
+enum prep_menu_action PrepScreenSubMenu_OnTrade(struct PrepMenuProc *proc)
 {
 	if (proc->screen == PREP_SCREEN_MENU) {
 		if (proc->unit_count == 1) {
@@ -125,8 +125,8 @@ enum prep_menu_action PrepScreenSubMenu_OnTrade(struct PrepMenuProc * proc)
 
 	if (proc->screen == PREP_SCREEN_UNITLIST) {
 		if (proc->unit_index == proc->menu_unit_index ||
-			(GetUnitItemCount(GetUnitFromPrepList(proc->unit_index)) +
-			 GetUnitItemCount(GetUnitFromPrepList(proc->menu_unit_index))) == 0) {
+		    (GetUnitItemCount(GetUnitFromPrepList(proc->unit_index)) +
+		     GetUnitItemCount(GetUnitFromPrepList(proc->menu_unit_index))) == 0) {
 			PlaySe(SONG_6C);
 			return PREP_MENU_ACTION_DONE;
 		}
@@ -142,7 +142,7 @@ enum prep_menu_action PrepScreenSubMenu_OnTrade(struct PrepMenuProc * proc)
 	return PREP_MENU_ACTION_DONE;
 }
 
-enum prep_menu_action PrepScreenSubMenu_OnDiscard(struct PrepMenuProc * proc)
+enum prep_menu_action PrepScreenSubMenu_OnDiscard(struct PrepMenuProc *proc)
 {
 	if (proc->screen != PREP_SCREEN_MENU)
 		return PREP_MENU_ACTION_DONE;
@@ -159,7 +159,7 @@ enum prep_menu_action PrepScreenSubMenu_OnDiscard(struct PrepMenuProc * proc)
 	return PREP_MENU_ACTION_SUBMENU_START;
 }
 
-enum prep_menu_action PrepScreenSubMenu_Convoy(struct PrepMenuProc * proc)
+enum prep_menu_action PrepScreenSubMenu_Convoy(struct PrepMenuProc *proc)
 {
 	if (proc->screen != PREP_SCREEN_MENU)
 		return PREP_MENU_ACTION_DONE;
@@ -171,7 +171,7 @@ enum prep_menu_action PrepScreenSubMenu_Convoy(struct PrepMenuProc * proc)
 	return PREP_MENU_ACTION_SUBMENU_START;
 }
 
-enum prep_menu_action PrepScreenSubMenu_AllItems(struct PrepMenuProc * proc)
+enum prep_menu_action PrepScreenSubMenu_AllItems(struct PrepMenuProc *proc)
 {
 	if (proc->screen != PREP_SCREEN_MENU)
 		return PREP_MENU_ACTION_DONE;
@@ -183,7 +183,7 @@ enum prep_menu_action PrepScreenSubMenu_AllItems(struct PrepMenuProc * proc)
 	return PREP_MENU_ACTION_SUBMENU_START;
 }
 
-enum prep_menu_action PrepScreenSubMenu_Shop(struct PrepMenuProc * proc)
+enum prep_menu_action PrepScreenSubMenu_Shop(struct PrepMenuProc *proc)
 {
 	if (proc->screen != PREP_SCREEN_MENU)
 		return PREP_MENU_ACTION_DONE;
@@ -193,7 +193,7 @@ enum prep_menu_action PrepScreenSubMenu_Shop(struct PrepMenuProc * proc)
 	return PREP_MENU_ACTION_OPEN_SUBSCREEN;
 }
 
-enum prep_menu_action PrepScreenMenu_Augury(struct PrepMenuProc * proc)
+enum prep_menu_action PrepScreenMenu_Augury(struct PrepMenuProc *proc)
 {
 	if (proc->screen != PREP_SCREEN_MENU)
 		return PREP_MENU_ACTION_DONE;
@@ -203,7 +203,7 @@ enum prep_menu_action PrepScreenMenu_Augury(struct PrepMenuProc * proc)
 	return PREP_MENU_ACTION_OPEN_SUBSCREEN;
 }
 
-enum prep_menu_action PrepScreenMenu_OnSave(struct PrepMenuProc * proc)
+enum prep_menu_action PrepScreenMenu_OnSave(struct PrepMenuProc *proc)
 {
 	if (proc->screen != PREP_SCREEN_MENU)
 		return PREP_MENU_ACTION_DONE;
@@ -213,7 +213,7 @@ enum prep_menu_action PrepScreenMenu_OnSave(struct PrepMenuProc * proc)
 	return PREP_MENU_ACTION_OPEN_SUBSCREEN;
 }
 
-enum prep_menu_action PrepScreenMenu_OnCheckMap(struct PrepMenuProc * proc)
+enum prep_menu_action PrepScreenMenu_OnCheckMap(struct PrepMenuProc *proc)
 {
 	if (proc->screen != PREP_SCREEN_MENU)
 		return PREP_MENU_ACTION_DONE;
@@ -222,7 +222,7 @@ enum prep_menu_action PrepScreenMenu_OnCheckMap(struct PrepMenuProc * proc)
 	return PREP_MENU_ACTION_EXIT;
 }
 
-enum prep_menu_action PrepScreenSubMenu_StartBattle(struct PrepMenuProc * proc)
+enum prep_menu_action PrepScreenSubMenu_StartBattle(struct PrepMenuProc *proc)
 {
 	if (proc->screen != PREP_SCREEN_MENU)
 		return PREP_MENU_ACTION_DONE;
@@ -261,12 +261,12 @@ void ResetPrepMenuItem(void)
 }
 
 void SetPrepScreenMenuItem(
-	enum prep_menu_action (* func)(struct PrepMenuProc * proc),
+	enum prep_menu_action (*func)(struct PrepMenuProc *proc),
 	u8 page,
 	int name,
-	fu8 color,
+	u8 color,
 	int desc,
-	fu8 index)
+	u8 index)
 {
 	if (gPrepMenuItemCnt < (int)ARRAY_COUNT(gPrepMenuItems)) {
 		gPrepMenuItems[gPrepMenuItemCnt].page = page;
@@ -280,9 +280,9 @@ void SetPrepScreenMenuItem(
 	}
 }
 
-enum prep_menu_action PrepMenuOnSelected(struct PrepMenuProc * proc)
+enum prep_menu_action PrepMenuOnSelected(struct PrepMenuProc *proc)
 {
-	struct PrepMenuItem * item = PrepMenu_FindVisibleItem(proc->menu_page, PrepMenu_GetCursor(proc));
+	struct PrepMenuItem *item = PrepMenu_FindVisibleItem(proc->menu_page, prep_menu_get_cursor(proc));
 
 	if (item == NULL || item->color == TEXT_COLOR_SYSTEM_GRAY)
 		return PREP_MENU_ACTION_NONE;
@@ -303,7 +303,7 @@ u8 GetPrepMenuItemAmount(u8 page)
 	return count;
 }
 
-void PutPrepScreenMenuItems(struct Text * texts, u8 page, u16 * tm, fu8 max_count)
+void PutPrepScreenMenuItems(struct Text *texts, u8 page, u16 *tm, u8 max_count)
 {
 	int i, visible = 0;
 
@@ -328,24 +328,24 @@ void PutPrepScreenMenuItems(struct Text * texts, u8 page, u16 * tm, fu8 max_coun
 	}
 }
 
-void PrepMenuHelpbox(struct PrepMenuProc * proc)
+void PrepMenuHelpbox(struct PrepMenuProc *proc)
 {
-	const struct PrepMenuPage * page = PrepMenu_GetPage(proc);
-	struct PrepMenuItem * item = PrepMenu_FindVisibleItem(proc->menu_page, PrepMenu_GetCursor(proc));
+	const struct prep_menu_page *page = prep_menu_get_page(proc);
+	struct PrepMenuItem *item = PrepMenu_FindVisibleItem(proc->menu_page, prep_menu_get_cursor(proc));
 	int y;
 
 	if (item == NULL)
 		return;
 
-	y = PrepMenu_GetCursor(proc) * 0x10 + page->help_y;
+	y = prep_menu_get_cursor(proc) * 0x10 + page->help_y;
 
 	StartHelpBox(page->help_x, y, item->desc);
 	proc->help_open = TRUE;
 }
 
-u8 GetPrepScreenMenuCurrentItemIndex(struct PrepMenuProc * proc)
+u8 GetPrepScreenMenuCurrentItemIndex(struct PrepMenuProc *proc)
 {
-	struct PrepMenuItem * item = PrepMenu_FindVisibleItem(proc->menu_page, PrepMenu_GetCursor(proc));
+	struct PrepMenuItem *item = PrepMenu_FindVisibleItem(proc->menu_page, prep_menu_get_cursor(proc));
 
 	return item != NULL ? item->index : PREPMENUITEM_INVALID;
 }
@@ -367,10 +367,10 @@ void SetPrepMenuItemUsability(u8 index, u8 color)
  * PrepDescText_SetString(); -1 when the page has no description or the cursor
  * sits past the last item.
  */
-int PrepMenu_GetDescSlot(struct PrepMenuProc * proc)
+int prep_menu_get_desc_slot(struct PrepMenuProc *proc)
 {
-	const struct PrepMenuPage * page = PrepMenu_GetPage(proc);
-	struct PrepMenuItem * item = PrepMenu_FindVisibleItem(proc->menu_page, PrepMenu_GetCursor(proc));
+	const struct prep_menu_page *page = prep_menu_get_page(proc);
+	struct PrepMenuItem *item = PrepMenu_FindVisibleItem(proc->menu_page, prep_menu_get_cursor(proc));
 
 	if (item == NULL || page->desc_base == PREP_MENU_DESC_NONE)
 		return -1;
@@ -381,9 +381,9 @@ int PrepMenu_GetDescSlot(struct PrepMenuProc * proc)
 	return item->index - page->desc_base;
 }
 
-void PrepMenu_RefreshDesc(struct PrepMenuProc * proc)
+void prep_menu_refresh_desc(struct PrepMenuProc *proc)
 {
-	int slot = PrepMenu_GetDescSlot(proc);
+	int slot = prep_menu_get_desc_slot(proc);
 
 	if (slot >= 0)
 		PrepDisp_ChangeDesc(proc->disp_proc, slot);

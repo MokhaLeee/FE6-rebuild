@@ -47,7 +47,7 @@ void PrepSubItem_StartViewAllScreen(struct PrepSubItemProc *proc)
 		i = GetUnitItemCount(iunit);
 
 		for (i2 = 0; i2 < i; i2++) {
-			gPrepItemList.data[gPrepItemList.total_items].pid  = UNIT_PID(iunit);
+			gPrepItemList.data[gPrepItemList.total_items].pid = UNIT_PID(iunit);
 			gPrepItemList.data[gPrepItemList.total_items].item = iunit->items[i2];
 			gPrepItemList.data[gPrepItemList.total_items].slot = i2;
 			gPrepItemList.total_items++;
@@ -178,9 +178,9 @@ static bool PrepItem_ViewAll_HandleScrollState(struct PrepSubItemProc *proc)
 		} else if ((gKeySt->pressed & KEY_BUTTON_R) && proc->help == PREP_HELP_NONE) {
 			if (proc->units[0]->items[proc->cursor_row] != 0) {
 				PrepHelp_OpenItem(proc,
-					proc->cursor_column * 0x70 + 0x10,
-					proc->cursor_row * 0x10 + 0x48 - proc->cursor_column * 0x20,
-					proc->units[0]->items[proc->cursor_row]);
+						  proc->cursor_column * 0x70 + 0x10,
+						  proc->cursor_row * 0x10 + 0x48 - proc->cursor_column * 0x20,
+						  proc->units[0]->items[proc->cursor_row]);
 			}
 		}
 		break;
@@ -223,7 +223,7 @@ static bool PrepItem_ViewAll_HandleScrollState(struct PrepSubItemProc *proc)
 			PlaySe(SONG_6B);
 			StartWindowBox(proc, 1);
 			Proc_Goto(proc, PL_PREP_SUBITEM_EXIT);
-		return true;
+			return true;
 		}
 
 		if ((gKeySt->pressed & KEY_BUTTON_R) && proc->help == PREP_HELP_NONE) {
@@ -231,9 +231,9 @@ static bool PrepItem_ViewAll_HandleScrollState(struct PrepSubItemProc *proc)
 				break;
 
 			PrepHelp_OpenItem(proc,
-				proc->cursor_column * 0x70 + 0x10,
-				proc->cursor_row * 0x10 + 0x48 - proc->cursor_column * 0x20,
-				gPrepItemList.data[proc->cursor_row + proc->scroll_y / 0x10].item);
+					  proc->cursor_column * 0x70 + 0x10,
+					  proc->cursor_row * 0x10 + 0x48 - proc->cursor_column * 0x20,
+					  gPrepItemList.data[proc->cursor_row + proc->scroll_y / 0x10].item);
 			break;
 		}
 
@@ -297,10 +297,7 @@ static bool PrepItem_ViewAll_HandleScrollState(struct PrepSubItemProc *proc)
 
 			PrepItemCursor_Remove(proc);
 
-			PrepItem_StartListFlip(proc, 1,
-				proc->cursor_row + proc->scroll_y / 16,
-				proc->convoy_page, proc->cursor_column == 0, TRUE,
-				PL_PREP_SUBITEM_VIEWALL_WAIT);
+			PrepItem_StartListFlip(proc, 1, proc->cursor_row + proc->scroll_y / 16, proc->convoy_page, proc->cursor_column == 0, TRUE, PL_PREP_SUBITEM_VIEWALL_WAIT);
 		} else if (gKeySt->repeated & KEY_DPAD_LEFT) {
 			PlaySe(SONG_67);
 
@@ -309,13 +306,9 @@ static bool PrepItem_ViewAll_HandleScrollState(struct PrepSubItemProc *proc)
 
 			PrepItemCursor_Remove(proc);
 
-			PrepItem_StartListFlip(proc, -1,
-				proc->cursor_row + proc->scroll_y / 16,
-				proc->convoy_page, proc->cursor_column == 0, TRUE,
-				PL_PREP_SUBITEM_VIEWALL_WAIT);
+			PrepItem_StartListFlip(proc, -1, proc->cursor_row + proc->scroll_y / 16, proc->convoy_page, proc->cursor_column == 0, TRUE, PL_PREP_SUBITEM_VIEWALL_WAIT);
 		}
 		break;
-
 	}
 
 	return false;
@@ -343,7 +336,6 @@ void PrepSubItem_ViewAll_Loop(struct PrepSubItemProc *proc)
 {
 	int prev_page = proc->convoy_page;
 	int prev_idx = proc->cursor_row + proc->scroll_y / 0x10;
-
 
 	prep_probe_sync_item(proc);
 

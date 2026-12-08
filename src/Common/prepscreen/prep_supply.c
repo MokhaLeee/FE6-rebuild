@@ -104,12 +104,11 @@ void PrepSubItem_StartSupplyScreen(struct PrepSubItemProc *proc)
 		PrepPutText(
 			&gPrepTexts1[1][0],
 			gBg2Tm + TM_OFFSET(0x15, 4),
-			(GetUnitItemCount(proc->units[0]) != 0) 
+			(GetUnitItemCount(proc->units[0]) != 0)
 				? TEXT_COLOR_SYSTEM_WHITE
 				: TEXT_COLOR_SYSTEM_GRAY,
 			0,
-			String_PrepSupplyDeposit
-		);
+			String_PrepSupplyDeposit);
 
 		PrepPutText(
 			&gPrepTexts1[1][1],
@@ -118,8 +117,7 @@ void PrepSubItem_StartSupplyScreen(struct PrepSubItemProc *proc)
 				? TEXT_COLOR_SYSTEM_WHITE
 				: TEXT_COLOR_SYSTEM_GRAY,
 			0,
-			String_PrepSupplyTake
-		);
+			String_PrepSupplyTake);
 
 		PrepPutText(
 			&gPrepTexts1[1][2],
@@ -128,8 +126,7 @@ void PrepSubItem_StartSupplyScreen(struct PrepSubItemProc *proc)
 				? TEXT_COLOR_SYSTEM_WHITE
 				: TEXT_COLOR_SYSTEM_GRAY,
 			0,
-			String_PrepSupplyDiscard
-		);
+			String_PrepSupplyDiscard);
 		proc->action_count = 3;
 	}
 
@@ -154,9 +151,7 @@ void PrepSubItem_StartSupplyScreen(struct PrepSubItemProc *proc)
 			proc->sel_action = 2;
 			PrepSupply_DrawItemHand(proc);
 			Proc_Goto(proc, PL_PREP_SUBITEM_HANDLE_ACTION);
-			PrepItem_PutItemDesc(1, 0xB,
-				gPrepItemList.data[proc->scroll_y / 0x10 + proc->cursor_row].item,
-				proc->subproc1);
+			PrepItem_PutItemDesc(1, 0xB, gPrepItemList.data[proc->scroll_y / 0x10 + proc->cursor_row].item, proc->subproc1);
 			StartHelpDialogue(0x10, 0x10, MSG_C47, proc);
 			return;
 		}
@@ -174,8 +169,7 @@ static void PrepItem_ActionMenuRefreshHelp(struct PrepSubItemProc *proc, u8 prev
 	if (proc->help != PREP_HELP_ITEM || proc->sel_action == prev_sel)
 		return;
 
-	PrepHelp_OpenMessage(proc, 0xA0, proc->sel_action * 16 + 0x48,
-		HelpboxMsg_PrepSupplyActions[proc->sel_action]);
+	PrepHelp_OpenMessage(proc, 0xA0, proc->sel_action * 16 + 0x48, HelpboxMsg_PrepSupplyActions[proc->sel_action]);
 }
 
 static bool PrepItem_ActionMenuMove(struct PrepSubItemProc *proc)
@@ -279,10 +273,8 @@ static bool PrepItem_ActionMenuSelect(struct PrepSubItemProc *proc)
 
 static void PrepItem_ActionMenuHelp(struct PrepSubItemProc *proc)
 {
-	if ((gKeySt->pressed & KEY_BUTTON_R) && proc->help == PREP_HELP_NONE) {
-		PrepHelp_OpenMessage(proc, 0xA0, proc->sel_action * 16 + 0x48,
-			HelpboxMsg_PrepSupplyActions[proc->sel_action]);
-	}
+	if ((gKeySt->pressed & KEY_BUTTON_R) && proc->help == PREP_HELP_NONE)
+		PrepHelp_OpenMessage(proc, 0xA0, proc->sel_action * 16 + 0x48, HelpboxMsg_PrepSupplyActions[proc->sel_action]);
 }
 
 void PrepSubItem_SelLoop1(struct PrepSubItemProc *proc)
@@ -332,8 +324,7 @@ static void PrepItem_CloseConfirm(struct PrepSubItemProc *proc)
 	TmFillRect(gBg0Tm, 0xE, 0x13, 0);
 	TmFillRect(gBg1Tm, 0xE, 0x13, 0);
 
-	PrepItem_PutItemDesc(1, 0xB, gPrepItemList.data[proc->scroll_y / 16 + proc->cursor_row].item,
-		proc->subproc1);
+	PrepItem_PutItemDesc(1, 0xB, gPrepItemList.data[proc->scroll_y / 16 + proc->cursor_row].item, proc->subproc1);
 
 	EnableBgSync(BG0_SYNC_BIT | BG1_SYNC_BIT);
 
@@ -456,7 +447,7 @@ static bool PrepItem_HandleScrollState(struct PrepSubItemProc *proc)
 							proc->proc_parent->supply_page = proc->convoy_page;
 
 						Proc_Goto(proc, PL_PREP_SUBITEM_CONVOY);
-		return true;
+						return true;
 					}
 
 					PrepAllItems_PutList(&gPrepTexts1[1][0], 1, proc->units[0], proc->scroll_y / 16, 0);
@@ -505,8 +496,7 @@ static bool PrepItem_HandleScrollState(struct PrepSubItemProc *proc)
 						proc->unk30 = PREP_CONFIRM_NO;
 						proc->scroll_state = PREP_ITEM_SCROLL_CONFIRM;
 
-						PrepConfirm_Start(proc, &sSupplyConfirmDialog, &proc->unk30,
-							PL_PREP_SUBITEM_WAIT_CONFIRM);
+						PrepConfirm_Start(proc, &sSupplyConfirmDialog, &proc->unk30, PL_PREP_SUBITEM_WAIT_CONFIRM);
 						break;
 					}
 				} else {
@@ -522,14 +512,14 @@ static bool PrepItem_HandleScrollState(struct PrepSubItemProc *proc)
 		} else if ((gKeySt->pressed & KEY_BUTTON_R) && proc->help == PREP_HELP_NONE) {
 			if (proc->sel_action == 0) {
 				PrepHelp_OpenItem(proc,
-					proc->cursor_column * 0x70 + 0x10,
-					proc->cursor_row * 0x10 + 0x48 - proc->cursor_column * 0x20,
-					proc->units[0]->items[proc->cursor_row]);
+						  proc->cursor_column * 0x70 + 0x10,
+						  proc->cursor_row * 0x10 + 0x48 - proc->cursor_column * 0x20,
+						  proc->units[0]->items[proc->cursor_row]);
 			} else if (gPrepItemList.page_rows != 0 && (proc->sel_action == 1 || proc->sel_action == 2)) {
 				PrepHelp_OpenItem(proc,
-					proc->cursor_column * 0x70 + 0x10,
-					proc->cursor_row * 0x10 + 0x48 - proc->cursor_column * 0x20,
-					gPrepItemList.data[proc->scroll_y / 16 + proc->cursor_row].item);
+						  proc->cursor_column * 0x70 + 0x10,
+						  proc->cursor_row * 0x10 + 0x48 - proc->cursor_column * 0x20,
+						  gPrepItemList.data[proc->scroll_y / 16 + proc->cursor_row].item);
 			}
 		} else {
 			if (proc->cursor_column == 1) {
@@ -607,24 +597,17 @@ static bool PrepItem_HandleScrollState(struct PrepSubItemProc *proc)
 					PrepItemCursor_Remove(proc);
 					proc->page_scroll_pos[proc->convoy_page] = proc->scroll_y / 16;
 					proc->page_cursor_y[proc->convoy_page] = proc->cursor_row;
-					PrepItem_StartListFlip(proc, 1,
-						proc->cursor_row + proc->scroll_y / 16,
-						proc->convoy_page, proc->sel_action == 0, FALSE,
-						PL_PREP_SUBITEM_WAIT_ANIM);
+					PrepItem_StartListFlip(proc, 1, proc->cursor_row + proc->scroll_y / 16, proc->convoy_page, proc->sel_action == 0, FALSE, PL_PREP_SUBITEM_WAIT_ANIM);
 				} else if (gKeySt->repeated & KEY_DPAD_LEFT) {
 					PlaySe(SONG_67);
 					PrepItemCursor_Remove(proc);
 					proc->page_scroll_pos[proc->convoy_page] = proc->scroll_y / 16;
 					proc->page_cursor_y[proc->convoy_page] = proc->cursor_row;
-					PrepItem_StartListFlip(proc, -1,
-						proc->cursor_row + proc->scroll_y / 16,
-						proc->convoy_page, proc->sel_action == 0, FALSE,
-						PL_PREP_SUBITEM_WAIT_ANIM);
+					PrepItem_StartListFlip(proc, -1, proc->cursor_row + proc->scroll_y / 16, proc->convoy_page, proc->sel_action == 0, FALSE, PL_PREP_SUBITEM_WAIT_ANIM);
 				}
 			}
 		}
 		break;
-
 	}
 
 	return false;
@@ -640,8 +623,7 @@ static void PrepItem_RefreshHelp(struct PrepSubItemProc *proc, u8 prev_sel, u8 p
 	if (proc->convoy_page == prev_page && prev_sel == proc->scroll_y / 16 + proc->cursor_row)
 		return;
 
-	PrepItem_PutItemDesc(1, 0xB, gPrepItemList.data[proc->scroll_y / 16 + proc->cursor_row].item,
-		proc->subproc1);
+	PrepItem_PutItemDesc(1, 0xB, gPrepItemList.data[proc->scroll_y / 16 + proc->cursor_row].item, proc->subproc1);
 }
 
 void PrepSubItem_SelLoop2(struct PrepSubItemProc *proc)
