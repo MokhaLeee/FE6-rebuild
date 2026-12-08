@@ -114,7 +114,7 @@ static bool PrepItem_ViewAll_HandleScrollState(struct PrepSubItemProc *proc)
 	case PREP_ITEM_SCROLL_PICK_UNIT_ITEM: {
 		u8 count = GetUnitItemCount(proc->units[0]);
 
-		if (proc->help_open == 0 && count <= 4)
+		if (proc->help == PREP_HELP_NONE && count <= 4)
 			count++;
 
 		if ((gKeySt->repeated & KEY_DPAD_UP) && count > 1) {
@@ -143,7 +143,7 @@ static bool PrepItem_ViewAll_HandleScrollState(struct PrepSubItemProc *proc)
 			}
 
 			PrepItemCursor_Put(proc);
-		} else if ((gKeySt->pressed & KEY_BUTTON_A) && proc->help_open == 0) {
+		} else if ((gKeySt->pressed & KEY_BUTTON_A) && proc->help == PREP_HELP_NONE) {
 			PlaySe(SONG_6A);
 
 			PrepAllItems_SwapItems(proc->units[0], proc->cursor_row, proc->scroll_y / 0x10 + proc->sel_action);
@@ -175,10 +175,9 @@ static bool PrepItem_ViewAll_HandleScrollState(struct PrepSubItemProc *proc)
 			proc->scroll_state = PREP_ITEM_SCROLL_IDLE;
 
 			PrepItemCursor_Put(proc);
-		} else if ((gKeySt->pressed & KEY_BUTTON_R) && proc->help_open == 0) {
+		} else if ((gKeySt->pressed & KEY_BUTTON_R) && proc->help == PREP_HELP_NONE) {
 			if (proc->units[0]->items[proc->cursor_row] != 0) {
-				proc->help_open = 2;
-				StartItemHelpBox(
+				PrepHelp_OpenItem(proc,
 					proc->cursor_column * 0x70 + 0x10,
 					proc->cursor_row * 0x10 + 0x48 - proc->cursor_column * 0x20,
 					proc->units[0]->items[proc->cursor_row]);
@@ -193,7 +192,7 @@ static bool PrepItem_ViewAll_HandleScrollState(struct PrepSubItemProc *proc)
 		else
 			proc->scroll_speed = 1;
 
-		if ((gKeySt->pressed & KEY_BUTTON_A) && proc->help_open == 0) {
+		if ((gKeySt->pressed & KEY_BUTTON_A) && proc->help == PREP_HELP_NONE) {
 			if (gPrepMenuScrollPos == 0) {
 				PlaySe(SONG_6C);
 			} else if (gPrepItemListData[proc->cursor_row + proc->scroll_y / 0x10].pid == 0) {
@@ -227,12 +226,11 @@ static bool PrepItem_ViewAll_HandleScrollState(struct PrepSubItemProc *proc)
 		return true;
 		}
 
-		if ((gKeySt->pressed & KEY_BUTTON_R) && proc->help_open == 0) {
+		if ((gKeySt->pressed & KEY_BUTTON_R) && proc->help == PREP_HELP_NONE) {
 			if (gPrepMenuScrollPos == 0)
 				break;
 
-			proc->help_open = 2;
-			StartItemHelpBox(
+			PrepHelp_OpenItem(proc,
 				proc->cursor_column * 0x70 + 0x10,
 				proc->cursor_row * 0x10 + 0x48 - proc->cursor_column * 0x20,
 				gPrepItemListData[proc->cursor_row + proc->scroll_y / 0x10].item);
@@ -349,15 +347,8 @@ void PrepSubItem_ViewAll_Loop(struct PrepSubItemProc *proc)
 
 	prep_probe_sync_item(proc);
 
-	if (proc->help_open != 0 && (gKeySt->pressed & (KEY_BUTTON_B | KEY_BUTTON_R))) {
-		if (proc->help_open != 1) {
-			CloseHelpBox();
-			proc->help_open = 0;
-			return;
-		}
-
-		proc->help_open = 0;
-	}
+	if (PrepHelp_HandleClose(proc))
+		return;
 
 	if (PrepItem_ViewAll_HandleScrollState(proc))
 		return;

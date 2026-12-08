@@ -435,6 +435,9 @@ void PrepItemCursor_Remove(struct PrepSubItemProc *proc);
 void PrepTradeCursor_Put(struct PrepSubItemProc *proc);
 void PrepTradeCursor_Remove(struct PrepSubItemProc *proc);
 void PrepItem_RefreshListHelp(struct PrepSubItemProc *proc, bool on_unit_items, int prev_row, int prev_page);
+void PrepHelp_OpenItem(struct PrepSubItemProc *proc, int x, int y, int item);
+void PrepHelp_OpenMessage(struct PrepSubItemProc *proc, int x, int y, int msg);
+bool PrepHelp_HandleClose(struct PrepSubItemProc *proc);
 void PrepAllItems_SortByKind(fu8 page);
 void PrepAllItems_PutList(struct Text *text, u8 x, struct Unit *unit, u16 off, int unused);
 void PrepAllItems_PutListRow(struct Text *texts, u8 x, u16 y, struct Unit *unit, int unused);
@@ -532,10 +535,22 @@ struct PrepConfirmDialog {
     const char *const *lines;   /* question, question, yes, no */
 };
 
+/*
+ * PrepSubItemProc.help — the item help box.  EMPTY_NOTE is the sticky "this
+ * list has nothing to describe" state the supply and viewall loops keep while
+ * the list is empty; ITEM means a description box is on screen.  The box
+ * itself belongs to ui/helpbox.c, so only the state is recorded here.
+ */
+enum prep_help_state {
+    PREP_HELP_NONE = 0,
+    PREP_HELP_EMPTY_NOTE = 1,
+    PREP_HELP_ITEM = 2,
+};
+
 struct PrepSubItemProc {
     PROC_HEADER_EXT(struct PrepMenuProc);
 
-    /* 29 */ u8 help_open;          /* 0 none, 1 no-item note, 2 item help box */
+    /* 29 */ u8 help;               /* enum prep_help_state */
     /* 2A */ u8 entry_screen;       /* enum prepscreen_item_entry */
     /* 2B */ u8 action_menu_open;   /* action menu (あずける/うけとる/すてる) shown */
     /* 2C */ u8 scroll_state;       /* enum prepscreen_item_scroll */

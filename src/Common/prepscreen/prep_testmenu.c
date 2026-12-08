@@ -84,7 +84,7 @@ void prep_probe_sync_item(struct PrepSubItemProc *proc)
 	p->item_row = proc->scroll_y / 16 + proc->cursor_row;
 	p->item_col = proc->cursor_column;
 	p->scroll_state = proc->scroll_state;
-	p->help_state = proc->help_open;
+	p->help_state = proc->help;
 	p->kind_page = proc->convoy_page;
 	p->unit_scroll = proc->scroll_x;
 	prep_probe_sync_globals(p);
@@ -105,7 +105,7 @@ void prep_probe_sync_trade(struct PrepSubItemProc *proc)
 	p->item_row = proc->cursor_row;
 	p->item_col = proc->cursor_column;
 	p->scroll_state = proc->scroll_state;
-	p->help_state = proc->help_open;
+	p->help_state = proc->help;
 	p->kind_page = 0;
 	p->unit_scroll = 0;
 	prep_probe_sync_globals(p);

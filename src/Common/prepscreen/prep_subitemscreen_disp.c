@@ -52,34 +52,74 @@ void PrepTradeCursor_Remove(struct PrepSubItemProc *proc)
 	RemoveUiEntryHover(proc->cursor_column * 14 + 2, proc->cursor_row * 2 + 9, 12);
 }
 
+/*
+ * The item help box.  Keeping the state transitions here is what lets the four
+ * screen loops (trade, action menu, supply, viewall) share one "close on B/R"
+ * path instead of each testing 0 / 1 / 2 itself.
+ */
+void PrepHelp_OpenItem(struct PrepSubItemProc *proc, int x, int y, int item)
+{
+	proc->help = PREP_HELP_ITEM;
+
+	StartItemHelpBox(x, y, item);
+}
+
+void PrepHelp_OpenMessage(struct PrepSubItemProc *proc, int x, int y, int msg)
+{
+	proc->help = PREP_HELP_ITEM;
+
+	StartHelpBox(x, y, msg);
+}
+
+/*
+ * Close the box on B / R.  Returns true when this frame's press was consumed,
+ * so the caller only has to return.  EMPTY_NOTE has no box to close, it is a
+ * flag the list loop clears to swallow the press.
+ */
+bool PrepHelp_HandleClose(struct PrepSubItemProc *proc)
+{
+	if (proc->help == PREP_HELP_NONE)
+		return FALSE;
+
+	if ((gKeySt->pressed & (KEY_BUTTON_B | KEY_BUTTON_R)) == 0)
+		return FALSE;
+
+	if (proc->help == PREP_HELP_ITEM)
+		CloseHelpBox();
+
+	proc->help = PREP_HELP_NONE;
+
+	return TRUE;
+}
+
 /* item help box follows the list cursor; shared by the supply and viewall screens */
 void PrepItem_RefreshListHelp(struct PrepSubItemProc *proc, bool on_unit_items, int prev_row, int prev_page)
 {
 	int row = proc->scroll_y / 16 + proc->cursor_row;
 
-	if (proc->help_open == 0)
+	if (proc->help == PREP_HELP_NONE)
 		return;
 
 	if (proc->convoy_page == prev_page && row == prev_row)
 		return;
 
 	if (on_unit_items) {
+		/* the unit item pane opens the box without recording it: state stays
+		 * NONE, so B / R is not consumed there (original behaviour) */
 		StartItemHelpBox(
 			proc->cursor_column * 0x70 + 0x10,
 			proc->cursor_row * 0x10 + 0x48 - proc->cursor_column * 0x20,
 			proc->units[0]->items[proc->cursor_row]);
 	} else if (gPrepMenuScrollPos == 0) {
-		if (proc->help_open != 1)
+		if (proc->help != PREP_HELP_EMPTY_NOTE)
 			CloseHelpBox();
 
-		proc->help_open = 1;
+		proc->help = PREP_HELP_EMPTY_NOTE;
 	} else {
-		StartItemHelpBox(
+		PrepHelp_OpenItem(proc,
 			proc->cursor_column * 0x70 + 0x10,
 			proc->cursor_row * 0x10 + 0x48 - proc->cursor_column * 0x20,
 			gPrepItemListData[row].item);
-
-		proc->help_open = 2;
 	}
 }
 

@@ -289,12 +289,19 @@ struct PrepItemScreenArgs {
 void PrepCursor_Put(struct PrepUi *ui);        /* 原 PutUiEntryHover 坐标公式 */
 void PrepCursor_Remove(struct PrepUi *ui);
 bool PrepCursor_Move(struct PrepCursor *cur, int count, int visible_rows); /* 上下 + 环绕 + 滚动跟随 */
-void PrepHelp_Open(struct PrepUi *ui, int item);
-bool PrepHelp_HandleClose(struct PrepUi *ui); /* 返回 true 表示本帧已消费按键 */
-void PrepHelp_FollowCursor(struct PrepUi *ui);/* 原三处重复的 follow 逻辑 */
+void PrepHelp_OpenItem(struct PrepSubItemProc *proc, int x, int y, int item);
+void PrepHelp_OpenMessage(struct PrepSubItemProc *proc, int x, int y, int msg);
+bool PrepHelp_HandleClose(struct PrepSubItemProc *proc); /* 返回 true 表示本帧已消费按键 */
+void PrepItem_RefreshListHelp(struct PrepSubItemProc *proc, bool on_unit_items,
+	int prev_row, int prev_page);                       /* 原三处重复的 follow 逻辑 */
 ```
 
 四个界面的「移动光标」代码预计从 ~4×60 行缩到 ~4×10 行。
+
+「帮助框三态」最后没有做成结构体：`help_open` 的 0/1/2 换成了
+`enum prep_help_state`（`NONE` / `EMPTY_NOTE` / `ITEM`），字段名 `help_open` →
+`help`（1 字节，布局不变）。计划里的 `ProcPtr proc` / `u8 item` 都没有生产者
+（`StartItemHelpBox()` 返回 void）也没有消费者，加进去只是死字段。
 
 ---
 
@@ -309,7 +316,7 @@ void PrepHelp_FollowCursor(struct PrepUi *ui);/* 原三处重复的 follow 逻�
 | P0 | 命名与枚举：label、unk 字段、`menu_scrolling_pos`、`func_fe6_*`（**已完成**） | 极低 | +200/-100 | 否 | L1 字节全等 ✅ + L3 + L5 |
 | P1 | 函数级拆分：大 loop 拆成 HandleInput/Render 子函数，仍留在原 proc（**已完成**） | 低 | 移动为主 | 否 | L2 + L3 + L5 ✅ |
 | P2 | 脚本重构：菜单回调返回动作、`entry_screen` 不再当 label（**已完成**） | 低 | ~150 | 否 | L2 + L3 + L5 ✅ |
-| P3 | 物品屏幕：动画拆子 proc，删死代码，提取光标/帮助框组件（**进行中**：动画/死代码/光标/help/确认框已完成，剩 `help_open` 结构体） | 中 | ~600 | 否 | L2（动画窗口外精确）+ S10–S12 + L5 |
+| P3 | 物品屏幕：动画拆子 proc，删死代码，提取光标/帮助框组件（**已完成**） | 中 | ~600 | 否 | L2（动画窗口外精确）+ S10–S12 + L5 |
 | P4 | 屏幕拆分：人物选择独立 proc，`screen/prev_screen` 状态机 | 中高 | ~800 | 调度变，观感不变 | L2 + L3 + **L4** + S05–S07 |
 | P5 | 模型与接口：`struct PrepItemList`、args/result、去掉 parent unk 读取 | 中高 | ~500 | 否 | L2 + L3 + L5 |
 | P6 | 渲染层整理：`PrepUnit_DrawSMSAndObjs` / `PrepMenu_DrawGmapSprites` 按「地图/单位/标题/手」拆；`_bug_34` hack 改成正常字段比较 | 中 | ~300 | 否 | L4（像素 diff = 0）+ L2 + L5 |
@@ -975,9 +982,9 @@ sync 调用点（7 处，都是函数入口，不改变控制流）：`PrepMenu_
 
 ### 8.1 一句话状态
 
-P0 / P1 / P2 / P2.1 完成并提交；P3 完成 5/6（动画子 proc、link-arena 死代码、
-光标组件、help follow 组件、确认框 proc），只剩 `help_open` 结构体；
-P4–P7 未开始。已提交的部分（**未推送**）之外，工作区还有 P3-5 的改动待提交。
+P0 / P1 / P2 / P2.1 完成并提交；**P3 全部完成**（动画子 proc、link-arena 死代码、
+光标组件、help follow 组件、确认框 proc、`help_open` 三态枚举）；
+P4–P7 未开始。全部改动已提交（**未推送**），工作区干净。
 
 ### 8.2 commit 列表（从旧到新）
 
@@ -993,7 +1000,7 @@ P4–P7 未开始。已提交的部分（**未推送**）之外，工作区还�
 | `54603ea6` | `prep: run item list animations in child procs`（P3 动画） |
 | `d04cd5c9` | `docs: record the prep refactor progress and handoff` |
 
-> 之后是 **P3-5 确认框 proc**（工作区改动，未提交）。
+> `6f5853b9` / `573a15af` 是 P3-5（确认框 proc）；本 commit 是 **P3-6 帮助框三态**。
 
 ### 8.3 代码现状
 
@@ -1002,10 +1009,10 @@ P4–P7 未开始。已提交的部分（**未推送**）之外，工作区还�
 | `prepmenu.c` | 1799 | `ProcScr_AtMenu`、主菜单/人物选择输入、初始化与绘制、折叠动画（NAKEDFUNC 未动） |
 | `prepmenuitem.c` | 410 | 菜单项表 + 12 个**返回 `enum prep_menu_action` 的回调** + 可见项查找/helpbox/可点数 |
 | `prep_subitemscreen.c` | 199 | 两个脚本（含 `ITEM_HAND=8`、`WAIT_ANIM=9`、`WAIT_CONFIRM=11`、viewall 的 `WAIT=10`）、`HandleAction`、`OnEnd`、启动函数 |
-| `prep_subitemscreen1.c` | 430 | Init（含 entry→label 映射）、交易界面、`SelLoop1` 动作菜单 |
-| `prep_subitemscreen3.c` | 672 | 输送队初始化、`SelLoop2` 的输入/模态状态分发、`PrepItem_FinishConfirm`（确认框结果落地） |
-| `prep_subitemscreen_viewall.c` | 370 | 全物品界面输入 + PICK_UNIT_ITEM 模式 |
-| `prep_subitemscreen_disp.c` | 826 | 列表渲染、图标缓存、物品描述、fx proc、**光标 helper**、`PrepItem_RefreshListHelp` |
+| `prep_subitemscreen1.c` | 426 | Init（含 entry→label 映射）、交易界面、`SelLoop1` 动作菜单 |
+| `prep_subitemscreen3.c` | 661 | 输送队初始化、`SelLoop2` 的输入/模态状态分发、`PrepItem_FinishConfirm`（确认框结果落地） |
+| `prep_subitemscreen_viewall.c` | 361 | 全物品界面输入 + PICK_UNIT_ITEM 模式 |
+| `prep_subitemscreen_disp.c` | 866 | 列表渲染、图标缓存、物品描述、fx proc、**光标 helper**、`PrepHelp_*` 帮助框入口、`PrepItem_RefreshListHelp` |
 | `prep_scroll.c` | 182 | `ProcScr_PrepListScroll` / `ProcScr_PrepListFlip` + 两个 starter |
 | `prep_confirm.c` | 98 | **确认框子 proc**：`ProcScr_PrepConfirm` + `PrepConfirm_Start`，画框/读 dpad+A/B，结果写回调用方字段 |
 | `prep_subscreen_discard.c` | 329 | 舍弃界面（`PrepDiscard_FinishConfirm` 落地确认框结果） |
@@ -1068,6 +1075,10 @@ arm-none-eabi-nm fe6re.elf | grep '__aeabi_.*div'   # 必须无输出
    调了 `EnableBgSync`，输送队（`すてる`）没有，等于框和文字停在 RAM 里等下一次
     无关的同步。P3-5 把同步收进 `PrepConfirm_Open()`，所以**输送队的确认框现在
     会正常显示**（行为修正，不是回归）。
+11. **viewall 的「单位物品列」开框但不记状态**：`PrepItem_RefreshListHelp()` 的
+   `on_unit_items` 分支只调 `StartItemHelpBox()`，不把 `help` 设成 `ITEM`。
+   这是原行为（`PICK_UNIT_ITEM` 里的 `count <= 4` 判定依赖 `help == NONE`），
+   代价是那个框没法用 B/R 关（要按 A/B 换回列表列）。P3-6 原样保留并加了注释。
 
 ### 8.6 剩余 TODO（建议顺序）
 
@@ -1076,9 +1087,14 @@ arm-none-eabi-nm fe6re.elf | grep '__aeabi_.*div'   # 必须无输出
    supply 走 `PL_PREP_SUBITEM_WAIT_CONFIRM` → `PROC_CALL_2(PrepItem_FinishConfirm)`，
    discard 走 `PL_PREP_DISCARD_CONFIRM` → `PROC_CALL_2(PrepDiscard_FinishConfirm)`。
    `case 20` 和 `sub_sel == 1` 的分支都删掉了。
-2. **P3-6 `help_open` 结构体**：三态（0 无 / 1 空列表提示 / 2 物品帮助框）换成
-   `struct { ProcPtr proc; u8 item; bool empty_note; }`，`PrepItem_RefreshListHelp`、
-   `PrepTrade_RefreshHelp`、discard 的 follow 统一走它。
+2. ~~**P3-6 帮助框三态**~~（已完成）：`PrepSubItemProc.help_open` 换成
+   `u8 help`（`enum prep_help_state`：`NONE` / `EMPTY_NOTE` / `ITEM`），
+   `PrepHelp_OpenItem` / `PrepHelp_OpenMessage` / `PrepHelp_HandleClose` 三个入口
+   收掉 4 处「B/R 关框」和 5 处「R 开框」的重复代码。
+   **没有落成结构体**：计划里的 `ProcPtr proc` / `u8 item` 既没有生产者
+   （`StartItemHelpBox()` 返回 void，帮助框 proc 不对外暴露）也没有消费者，
+   加了只是死字段；换成 1 字节枚举后 `PrepSubItemProc` 布局完全不变。
+   `ProcPrepDiscardScreen.in_helpbox` 是单 bool（没有三态问题），本次不动。
 3. **P4 人物选择独立 proc**：新建 `prep_unitlist.c` + `ProcScr_PrepUnitList`；
    搬 `PrepUnitSel_Loop`、`PrepUnit_HandleScrollUp/Down`、label 9/10 折叠动画、
    `a_button_state`；主菜单只留「请求进入人物选择」。`screen` 状态机显式化，
@@ -1095,9 +1111,7 @@ arm-none-eabi-nm fe6re.elf | grep '__aeabi_.*div'   # 必须无输出
 
 ### 8.7 恢复工作时的 checklist
 
-1. `git log --oneline -3`：HEAD 应 ≥ `d04cd5c9`；P3-5 的改动可能还在工作区
-   （`git status` 里应只有 `include/prepscreen.h`、`prep_confirm.c`、`prep_subitemscreen*.c`、
-   `prep_subscreen_discard.c`、本文件）。
+1. `git log --oneline -2`：HEAD 应 ≥ `573a15af`，工作区干净。
 2. `make all` + `prep-regress.sh check --shift 0` → 15/15。
 3. 若 `.build/` 已被清掉：先看 §5.2 重建基线；注意新录的基线只能作为**后续**
    对比，不能用于判断历史阶段是否等价。

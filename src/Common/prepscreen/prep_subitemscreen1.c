@@ -101,7 +101,7 @@ void PrepSubItemScreen_Init(struct PrepSubItemProc *proc)
 	proc->unk_48 = 0;
 	proc->scroll_state = PREP_ITEM_SCROLL_IDLE;
 	proc->timer = 0;
-	proc->help_open = 0;
+	proc->help = PREP_HELP_NONE;
 	proc->saved_scroll_pos = 0;
 	proc->saved_cursor_y = 0;
 	proc->proc_menuscroll = StartMenuScrollBar(proc);
@@ -204,19 +204,19 @@ void PrepTrade_UpdateCounts(struct PrepSubItemProc *proc)
 	proc->page_cursor_y[1] = GetUnitItemCount(proc->units[1]);
 
 	if (proc->unk30 == 1)
-		if (proc->help_open == 0)
+		if (proc->help == PREP_HELP_NONE)
 			if (proc->page_cursor_y[0] < 5)
 				proc->page_cursor_y[0]++;
 
 	if (proc->unk30 == 0)
-		if (proc->help_open == 0)
+		if (proc->help == PREP_HELP_NONE)
 			if (proc->page_cursor_y[1] < 5)
 				proc->page_cursor_y[1]++;
 }
 
 static void PrepTrade_RefreshHelp(struct PrepSubItemProc *proc, char pre_column, int pre_row)
 {
-	if (proc->help_open != 2)
+	if (proc->help != PREP_HELP_ITEM)
 		return;
 
 	if (pre_column == proc->cursor_column && pre_row == proc->cursor_row)
@@ -307,7 +307,7 @@ static bool PrepTrade_HandleConfirm(struct PrepSubItemProc *proc)
 	char pre_column = proc->cursor_column;
 	int pre_row = proc->cursor_row;
 
-	if ((gKeySt->pressed & KEY_BUTTON_A) && (proc->help_open == 0)) {
+	if ((gKeySt->pressed & KEY_BUTTON_A) && (proc->help == PREP_HELP_NONE)) {
 		PlaySe(0x6A);
 
 		if (proc->unk30 == 0xFF) {
@@ -393,10 +393,9 @@ static bool PrepTrade_HandleCancel(struct PrepSubItemProc *proc)
 
 static void PrepTrade_HandleHelp(struct PrepSubItemProc *proc)
 {
-	if ((gKeySt->pressed & KEY_BUTTON_R) && (proc->help_open == 0)) {
+	if ((gKeySt->pressed & KEY_BUTTON_R) && (proc->help == PREP_HELP_NONE)) {
 		if (proc->units[proc->cursor_column]->items[proc->cursor_row]) {
-			proc->help_open = 2;
-			StartItemHelpBox(
+			PrepHelp_OpenItem(proc,
 				proc->cursor_column * 0x70 + 0x10,
 				proc->cursor_row * 0x10 + 0x48,
 				proc->units[proc->cursor_column]->items[proc->cursor_row]);
@@ -411,11 +410,8 @@ void PrepSubItem_Trade_Loop(struct PrepSubItemProc *proc)
 
 	PrepTrade_UpdateCounts(proc);
 
-	if (proc->help_open == 2 && (gKeySt->pressed & (KEY_BUTTON_B | KEY_BUTTON_R))) {
-		CloseHelpBox();
-		proc->help_open = 0;
+	if (PrepHelp_HandleClose(proc))
 		return;
-	}
 
 	if (PrepTrade_HandleMove(proc) != FALSE)
 		return;
