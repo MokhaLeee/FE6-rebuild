@@ -276,13 +276,13 @@ void PrepMenu_Init(struct PrepMenuProc *proc);
 void PrepMenu_Loop(struct PrepMenuProc *proc);
 // AtMenu_SetEndFlag
 // AtMenu_ResetBmUiEffect
-// PrepUnit_HandleScrollUp
-// PrepUnit_HandleScrollDown
+void PrepUnit_HandleScrollUp(struct PrepMenuProc *proc);
+void PrepUnit_HandleScrollDown(struct PrepMenuProc *proc);
 // AtMenu_StartSubmenu
 // AtMenu_OnSubmenuEnd
-// PrepScreen_ReloadLeftUnitInfoFromStatscreen
-// PrepUnitList_FoldIn
-// PrepUnitList_FoldOut
+void PrepScreen_ReloadLeftUnitInfoFromStatscreen(struct PrepMenuProc *proc);
+void PrepUnitList_FoldIn(struct PrepMenuProc *proc);
+void PrepUnitList_FoldOut(struct PrepMenuProc *proc);
 // PrepMenu_EnableDisplay
 void StartPrepAtMenu(void);
 
