@@ -28,20 +28,16 @@ void PrepUnitList_Init(struct PrepMenuProc *proc, bool load_sprites)
 	proc->unit_count = 0;
 	gPrepUnitCount = 0;
 
-	FOR_UNITS_FACTION(FACTION_BLUE, unit,
-	{
+	FOR_UNITS_FACTION(FACTION_BLUE, unit, {
 		if ((unit->flags & UNIT_FLAG_DEAD) != 0)
 			continue;
 
 		gPrepUnitList[proc->unit_count] = unit;
 
-		if ((unit->flags & UNIT_FLAG_NOT_DEPLOYED) == 0)
-		{
+		if ((unit->flags & UNIT_FLAG_NOT_DEPLOYED) == 0) {
 			unit->flags &= ~UNIT_FLAG_TURN_ENDED;
 			proc->cur_counter++;
-		}
-		else
-		{
+		} else {
 			unit->flags |= UNIT_FLAG_NOT_DEPLOYED | UNIT_FLAG_TURN_ENDED;
 		}
 
