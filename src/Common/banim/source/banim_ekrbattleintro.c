@@ -20,11 +20,21 @@
  * ui/window-box.c owns WIN1, so the two cannot share a transition step: the
  * sys config picks a whole proc script instead, and the wipe variant swaps the
  * affected steps for its own.
+ *
+ * The wipe variant also drops the slide-ins the vanilla script plays while the
+ * battle screen appears (unit zoom, base kaiten, window / name window / base
+ * appear): the WindowBox wipe already blanks the screen, so the battle screen
+ * only has to be built behind it and revealed, and the outro only has to go
+ * back to the map.
  */
 
 static void EkrBaStartWipe_InitScreen(struct ProcEkrBattleStarting *proc);
 static void EkrBaStartWipe_Collapse(struct ProcEkrBattleStarting *proc);
+static void EkrBaStartWipe_InitBattleScreen(struct ProcEkrBattleStarting *proc);
+static void EkrBaStartWipe_ExecEkrBattle(struct ProcEkrBattleStarting *proc);
+static void EkrBaStartWipe_RevealScreen(struct ProcEkrBattleStarting *proc);
 
+static void EkrBaEndWipe_InitOutroFx(struct ProcEkrBattleEnding *proc);
 static void EkrBaEndWipe_WaitOutroAndEndGauge(struct ProcEkrBattleEnding *proc);
 static void EkrBaEndWipe_RestoreMapDisplay(struct ProcEkrBattleEnding *proc);
 static void EkrBaEndWipe_OpenScreen(struct ProcEkrBattleEnding *proc);
@@ -45,11 +55,12 @@ static struct ProcScr CONST_DATA ProcScr_EkrBattleStartingWipe[] = {
 	PROC_NAME_DEBUG("ekrBattleStartingWipe"),
 	PROC_REPEAT(EkrBaStartWipe_InitScreen),
 	PROC_REPEAT(EkrBaStartWipe_Collapse),
-	PROC_REPEAT(EkrBaStart_InitBattleScreen),
-	PROC_REPEAT(EkrBaStart_ExecEkrBattle),
+	PROC_REPEAT(EkrBaStartWipe_InitBattleScreen),
+	PROC_REPEAT(EkrBaStartWipe_ExecEkrBattle),
 	PROC_REPEAT(EkrBaStart_BgFadeOut),
 	PROC_REPEAT(EkrBaStart_MergeBG),
 	PROC_REPEAT(EkrBaStart_BgPaletteIn),
+	PROC_REPEAT(EkrBaStartWipe_RevealScreen),
 	PROC_END,
 };
 
@@ -171,6 +182,100 @@ static void EkrBaStartWipe_Collapse(struct ProcEkrBattleStarting *proc)
 	Proc_Break(proc);
 }
 
+static void EkrBaStartWipe_RevealScreen(struct ProcEkrBattleStarting *proc)
+{
+	/*
+	 * The battle background and its palette are in place behind the blank
+	 * screen, show them.
+	 */
+	SetWinEnable(0, 0, 0);
+	SetWOutLayers(1, 1, 1, 1, 1);
+	SetDispEnable(1, 1, 1, 1, 1);
+
+	Proc_Break(proc);
+}
+
+static void EkrBaStartWipe_InitBattleScreen(struct ProcEkrBattleStarting *proc)
+{
+	if (gEkrDebugModeMaybe == 0) {
+		NewEkrGauge();
+		NewEkrDispUP();
+
+		switch (gEkrDistanceType) {
+		case EKR_DISTANCE_CLOSE:
+		case EKR_DISTANCE_FAR:
+		case EKR_DISTANCE_FARFAR:
+			break;
+
+		case EKR_DISTANCE_MONOCOMBAT:
+			if (gBanimValid[POS_L] == false) {
+				EkrGauge_HideLeft();
+				EkrDispUpSet4C();
+			}
+
+			if (gBanimValid[POS_R] == false) {
+				EkrGauge_HideRight();
+				EkrDispUpSet50();
+			}
+			break;
+
+		case EKR_DISTANCE_PROMOTION:
+			EkrGauge_HideLeft();
+			EkrDispUpSet4C();
+			break;
+
+		default:
+			break;
+		}
+
+		/*
+		 * Skip the appear animations: the panels sit straight in the battle
+		 * position the intro animations would have slid them into.
+		 */
+		EkrGauge_SetInitFlag();
+		SyncEkrDispUP();
+	}
+
+	EfxClearScreenFx();
+
+	gDispIo.win_ct.win0_enable_blend = false;
+	gDispIo.win_ct.wout_enable_blend = true;
+
+	/* no unit zoom-in either, only load the frames the battle needs */
+	UpdateBanimFrame();
+
+	/*
+	 * Keep the display off until the battle screen is ready: RevealScreen()
+	 * turns it back on for a unique background, EkrBaStartWipe_ExecEkrBattle()
+	 * for a normal battle, where the intro proc ends before that step.
+	 */
+	SetDispEnable(0, 0, 0, 0, 0);
+
+	Proc_Break(proc);
+}
+
+/*
+ * The wipe variant ends the intro the same way, but a normal battle ends the
+ * whole intro proc right here (gBanimBG == 0): no later step runs, so the
+ * display has to come back before NewEkrBattle().
+ */
+static void EkrBaStartWipe_ExecEkrBattle(struct ProcEkrBattleStarting *proc)
+{
+	if (++proc->timer <= 0xB)
+		return;
+
+	if (gBanimBG == 0 || GetEkrDragonStateType() != 0) {
+		SetDispEnable(1, 1, 1, 1, 1);
+		NewEkrBattle();
+		Proc_End(proc);
+		return;
+	}
+
+	proc->timer = 0;
+	NewEkrBattle();
+	Proc_Break(proc);
+}
+
 void EkrBaStart_InitBattleScreen(struct ProcEkrBattleStarting *proc)
 {
 	if (gEkrDebugModeMaybe == 0) {
@@ -288,7 +393,7 @@ static struct ProcScr CONST_DATA ProcScr_EkrbattleendingWipe[] =
 	PROC_REPEAT(EkrBaEnd_BgPaletteIn),
 	PROC_REPEAT(EkrBaEnd_RestoreChapterMap),
 	PROC_REPEAT(EkrBaEnd_ChapterMapFadeOut),
-	PROC_REPEAT(EkrBaEnd_InitOutroFx),
+	PROC_REPEAT(EkrBaEndWipe_InitOutroFx),
 	PROC_REPEAT(EkrBaEndWipe_WaitOutroAndEndGauge),
 	PROC_REPEAT(EkrBaEndWipe_RestoreMapDisplay),
 	PROC_REPEAT(EkrBaEndWipe_OpenScreen),
@@ -447,17 +552,23 @@ void EkrBaEnd_ScreenFailOut(struct ProcEkrBattleEnding *proc)
  * WindowBox outro: the wipe reopens the map out of the centre, without the
  * WIN0 shrink / grow the vanilla steps do.
  */
+static void EkrBaEndWipe_InitOutroFx(struct ProcEkrBattleEnding *proc)
+{
+	/* drop the remaining battle animation sprites; no outro transitions */
+	BasInit();
+
+	Proc_Break(proc);
+}
+
 static void EkrBaEndWipe_WaitOutroAndEndGauge(struct ProcEkrBattleEnding *proc)
 {
-	if (++proc->timer > 0xC) {
-		EndEkrGauge();
-		Proc_Break(proc);
-		InitBmBgLayers();
+	EndEkrGauge();
+	Proc_Break(proc);
+	InitBmBgLayers();
 
-		/* the wipe runs on WIN1, so leave WIN0 out of the transition */
-		SetWinEnable(0, 0, 0);
-		SetWOutLayers(1, 1, 1, 1, 1);
-	}
+	/* the wipe runs on WIN1, so leave WIN0 out of the transition */
+	SetWinEnable(0, 0, 0);
+	SetWOutLayers(1, 1, 1, 1, 1);
 }
 
 static void EkrBaEndWipe_RestoreMapDisplay(struct ProcEkrBattleEnding *proc)
@@ -490,10 +601,17 @@ static void EkrBaEndWipe_OpenScreen(struct ProcEkrBattleEnding *proc)
 
 		/*
 		 * Clear bg2 once up front: the battle background lives there, and
-		 * nothing redraws it while the window grows.
+		 * nothing redraws it while the window grows.  Blank the screen for
+		 * this one frame, before WindowBox_Init() takes WIN1 over, so the
+		 * map cannot flash up at full size first.
 		 */
 		CpuFastFill16(0, gBg2Tm, 0x800);
 		EnableBgSync(BG2_SYNC_BIT);
+
+		SetWinEnable(0, 1, 0);
+		SetWin1Box(0, 0, 0xF0, 0xA0);
+		SetWin1Layers(0, 0, 0, 0, 0);
+		SetWOutLayers(0, 0, 0, 0, 0);
 
 		StartWindowBox(proc, -1);
 		return;
