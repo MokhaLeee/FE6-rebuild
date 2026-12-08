@@ -263,10 +263,20 @@ static void PrepUnitList_Idle(ProcPtr proc)
 			EnableBgSync(BG0_SYNC_BIT);
 
 			parent->a_button_state &= PREP_ABUTTON_START_BATTLE;
-			if (parent->menu_unit_index != 0xFF)
+			if (parent->menu_unit_index != 0xFF) {
 				parent->menu_unit_index = 0xFF;
-			else
+			} else {
+				/*
+				 * The fold-out reads the saved left panel and needs the
+				 * animation timer at zero; this is the call the parent's
+				 * L_PREPMENU_FOLD_TO_MENU label used to make.  Keeping
+				 * the fold-in's timer value makes the panel collapse in
+				 * a single frame and leaves title_changed set, so the
+				 * menu keeps the unit list's title.
+				 */
+				PrepScreen_ReloadLeftUnitInfoFromStatscreen(parent);
 				Proc_Goto(proc, PL_PREP_UNITLIST_FOLD_OUT);
+			}
 		} else {
 			/* a submenu page: back to the unit list, page redrawn */
 			parent->screen = PREP_SCREEN_MENU;
