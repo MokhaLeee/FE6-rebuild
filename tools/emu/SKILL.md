@@ -268,6 +268,7 @@ cp /tmp/mine/* ...                              # 还原，重新 make
 | 11 | 端口 2345 被占 | 下一次 `--gdb-at` 连不上 | 每次跑完 `pkill -f gbarun` |
 | 12 | 没重编 `gbarun` | 新加的 `--probe`/`--press-when` 行为对不上 | 改过 `gbarun.c` 必跑 `build.sh` |
 | 13 | fixture 临时改动忘了还原 | 提交里混进测试补丁 | 测完 `cp` 还原 + `git diff` 确认为空 |
+| 14 | `pgrep -f "prep-regress.sh record"` 死等 | 后台 record 两分钟就跑完，等待循环却跑满十分钟 | `pgrep -f` 匹配整条命令行，会命中等待循环自己的 `bash -c`；改记启动时的 `$!` 用 `kill -0`/`wait`，或轮询日志里的「录完」，或 `pgrep -f ... \| grep -v $$` |
 
 ## 7. 一次完整流程（照抄即可）
 

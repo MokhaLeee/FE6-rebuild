@@ -9,6 +9,7 @@
 #                                                   # GDB 导出 VRAM/pal/OAM
 #   ./tools/emu/prep-regress.sh suite-record        # 记录 testmenu 失败集
 #   ./tools/emu/prep-regress.sh suite-check         # 对比 testmenu 失败集
+#   ./tools/emu/prep-regress.sh report              # golden 截图汇总（.build/prep-report）
 #
 # 判据与阈值见 docs/prepscreen-refactor-plan.md §5：
 #   probes  逐值相同（模型状态，最重要）
@@ -330,6 +331,7 @@ cmd_record() {
 		fi
 	done
 
+	echo "== 截图索引：./tools/emu/prep-regress.sh report"
 	echo "== 录完；最后一条 probe 供人工确认："
 	for id in "${IDS[@]}"; do
 		[ -f "$GOLDEN/$id/probes.txt" ] || continue
@@ -539,6 +541,7 @@ main() {
 	dump) cmd_dump "$@" ;;
 	suite-record) cmd_suite_record ;;
 	suite-check) cmd_suite_check ;;
+	report) python3 "$HERE/prep-report.py" ;;
 	-h | --help | "") usage ;;
 	*) echo "未知命令 '$cmd'" >&2; usage >&2; exit 2 ;;
 	esac
