@@ -445,9 +445,6 @@ void NewEfxStatusUnit(struct Anim *anim)
 	proc->frame_lut = frame_config;
 	proc->debuff = unit->status;
 
-	if (gEkrDebugModeMaybe == 1)
-		proc->debuff = UNIT_STATUS_NONE;
-
 	proc->debuf_bak = 0;
 	proc->blue = 0;
 	proc->green = 0;

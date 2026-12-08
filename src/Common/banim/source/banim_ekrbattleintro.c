@@ -197,44 +197,42 @@ static void EkrBaStartWipe_RevealScreen(struct ProcEkrBattleStarting *proc)
 
 static void EkrBaStartWipe_InitBattleScreen(struct ProcEkrBattleStarting *proc)
 {
-	if (gEkrDebugModeMaybe == 0) {
-		NewEkrGauge();
-		NewEkrDispUP();
+	NewEkrGauge();
+	NewEkrDispUP();
 
-		switch (gEkrDistanceType) {
-		case EKR_DISTANCE_CLOSE:
-		case EKR_DISTANCE_FAR:
-		case EKR_DISTANCE_FARFAR:
-			break;
+	switch (gEkrDistanceType) {
+	case EKR_DISTANCE_CLOSE:
+	case EKR_DISTANCE_FAR:
+	case EKR_DISTANCE_FARFAR:
+		break;
 
-		case EKR_DISTANCE_MONOCOMBAT:
-			if (gBanimValid[POS_L] == false) {
-				EkrGauge_HideLeft();
-				EkrDispUpSet4C();
-			}
-
-			if (gBanimValid[POS_R] == false) {
-				EkrGauge_HideRight();
-				EkrDispUpSet50();
-			}
-			break;
-
-		case EKR_DISTANCE_PROMOTION:
+	case EKR_DISTANCE_MONOCOMBAT:
+		if (gBanimValid[POS_L] == false) {
 			EkrGauge_HideLeft();
 			EkrDispUpSet4C();
-			break;
-
-		default:
-			break;
 		}
 
-		/*
-		 * Skip the appear animations: the panels sit straight in the battle
-		 * position the intro animations would have slid them into.
-		 */
-		EkrGauge_SetInitFlag();
-		SyncEkrDispUP();
+		if (gBanimValid[POS_R] == false) {
+			EkrGauge_HideRight();
+			EkrDispUpSet50();
+		}
+		break;
+
+	case EKR_DISTANCE_PROMOTION:
+		EkrGauge_HideLeft();
+		EkrDispUpSet4C();
+		break;
+
+	default:
+		break;
 	}
+
+	/*
+	 * Skip the appear animations: the panels sit straight in the battle
+	 * position the intro animations would have slid them into.
+	 */
+	EkrGauge_SetInitFlag();
+	SyncEkrDispUP();
 
 	EfxClearScreenFx();
 
@@ -278,36 +276,34 @@ static void EkrBaStartWipe_ExecEkrBattle(struct ProcEkrBattleStarting *proc)
 
 void EkrBaStart_InitBattleScreen(struct ProcEkrBattleStarting *proc)
 {
-	if (gEkrDebugModeMaybe == 0) {
-		NewEkrGauge();
-		NewEkrDispUP();
+	NewEkrGauge();
+	NewEkrDispUP();
 
-		switch (gEkrDistanceType) {
-		case EKR_DISTANCE_CLOSE:
-		case EKR_DISTANCE_FAR:
-		case EKR_DISTANCE_FARFAR:
-			break;
+	switch (gEkrDistanceType) {
+	case EKR_DISTANCE_CLOSE:
+	case EKR_DISTANCE_FAR:
+	case EKR_DISTANCE_FARFAR:
+		break;
 
-		case EKR_DISTANCE_MONOCOMBAT:
-			if (gBanimValid[POS_L] == false) {
-				EkrGauge_HideLeft();
-				EkrDispUpSet4C();
-			}
-
-			if (gBanimValid[POS_R] == false) {
-				EkrGauge_HideRight();
-				EkrDispUpSet50();
-			}
-			break;
-
-		case EKR_DISTANCE_PROMOTION:
+	case EKR_DISTANCE_MONOCOMBAT:
+		if (gBanimValid[POS_L] == false) {
 			EkrGauge_HideLeft();
 			EkrDispUpSet4C();
-			break;
-
-		default:
-			break;
 		}
+
+		if (gBanimValid[POS_R] == false) {
+			EkrGauge_HideRight();
+			EkrDispUpSet50();
+		}
+		break;
+
+	case EKR_DISTANCE_PROMOTION:
+		EkrGauge_HideLeft();
+		EkrDispUpSet4C();
+		break;
+
+	default:
+		break;
 	}
 
 	EfxClearScreenFx();

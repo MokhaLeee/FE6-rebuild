@@ -15,7 +15,6 @@
 
 EWRAM_DATA i32 gBattleDeamonActive = FALSE;
 EWRAM_DATA  struct Proc *gpProcEkrBattleDeamon = NULL;
-EWRAM_DATA i16 gEkrDebugModeMaybe = FALSE;
 EWRAM_DATA i16 gBanimBG = 0;
 EWRAM_DATA i16 gEkrInitialHitSide = 0;
 EWRAM_DATA i16 gEkrSnowWeather = 0;
@@ -123,8 +122,7 @@ void NewEkrBattle(void)
 	gEkrDebugFlag2 = 0;
 	gAnimC01LoopCtrl = 0;
 
-	if (0 == gEkrDebugModeMaybe)
-		EkrPlayMainBGM();
+	EkrPlayMainBGM();
 }
 
 void InBattleMainRoutine(void)
@@ -141,20 +139,9 @@ void InBattleMainRoutine(void)
 		break;
 
 	case 1:
-		if (FALSE == gEkrDebugModeMaybe) {
-			Proc_End(gpProcEkrBattle);
-			EkrMainEndExec();
-		}
-		break;
-
 	case 2:
-		if (FALSE == gEkrDebugModeMaybe) {
-			Proc_End(gpProcEkrBattle);
-			EkrMainEndExec();
-		} else {
-			Proc_End(gpProcEkrBattle);
-			EndEkrGauge();
-		}
+		Proc_End(gpProcEkrBattle);
+		EkrMainEndExec();
 		break;
 
 	default:
@@ -840,10 +827,8 @@ void EkrBattlePostDragonEnding(struct ProcEkrBattle *proc)
 {
 	gEkrBattleEndFlag = TRUE;
 
-	if (gEkrDebugModeMaybe == FALSE) {
-		NewEkrNamewinAppear(2, 7, 0);
-		EkrRestoreBGM();
-	}
+	NewEkrNamewinAppear(2, 7, 0);
+	EkrRestoreBGM();
 
 	proc->proc_repeat_func = (ProcFunc)EkrBattlePostEndDelay;
 }

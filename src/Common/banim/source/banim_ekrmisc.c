@@ -190,13 +190,8 @@ int GetBanimInitPosReal(void)
 		break;
 	}
 
-	quote2 = false;
-	quote1 = false;
-
-	if (gEkrDebugModeMaybe == 0) {
-		quote1 = CheckBattleTalk(gEkrPids[POS_L], gEkrPids[POS_R]);
-		quote2 = CheckBattleTalk(gEkrPids[POS_R], gEkrPids[POS_L]);
-	}
+	quote1 = CheckBattleTalk(gEkrPids[POS_L], gEkrPids[POS_R]);
+	quote2 = CheckBattleTalk(gEkrPids[POS_R], gEkrPids[POS_L]);
 
 	if (quote1 == true)
 		return POS_L;

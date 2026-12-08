@@ -301,7 +301,6 @@ extern u16 gEkrXPosBase[2];
 extern u16 gEkrYPosBase[2];
 extern struct Vec2i gEkrBg0QuakeVec;
 extern u16 *gpEfxUnitPaletteBackup[2];
-extern i16 gEkrDebugModeMaybe;
 extern u16 gBanimPaletteLeft[0x50];
 extern u16 gBanimPaletteRight[0x50];
 extern u16 gEfxPal[0x200];
