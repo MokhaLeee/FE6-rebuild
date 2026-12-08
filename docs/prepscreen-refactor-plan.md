@@ -20,10 +20,9 @@ prepscreen 的病根不是「函数太长」，而是**没有屏幕这个概念*
 
 先动结构不动行为，每一步都能 `make all` + 跑现有 testmenu case 回归。
 
-> **当前状态（2026-12-08）**：P0、P1、P2、P2.1 已完成并提交；P3 完成 4/6
-> （动画子 proc、link-arena 死代码、光标组件、help follow 组件），剩确认框和
-> `help_open` 结构体；P4–P7 未开始。§1–§4 是**重构前**的现状与计划快照（保留
-> 作参考），最新代码状态、commit 列表、验证命令与已知限制见 **§8 进度与交接**。
+> **当前状态（2026-12-08）**：P0、P1、P2、P2.1、P3 全部完成并提交，工作区干净
+> （未推送）；P4–P7 未开始。§1–§4 是**重构前**的现状与计划快照（保留作参考），
+> 最新代码状态、commit 列表、验证命令与已知限制见 **§8 进度与交接**。
 
 ---
 
@@ -322,7 +321,7 @@ void PrepItem_RefreshListHelp(struct PrepSubItemProc *proc, bool on_unit_items,
 | P6 | 渲染层整理：`PrepUnit_DrawSMSAndObjs` / `PrepMenu_DrawGmapSprites` 按「地图/单位/标题/手」拆；`_bug_34` hack 改成正常字段比较 | 中 | ~300 | 否 | L4（像素 diff = 0）+ L2 + L5 |
 | P7 | 回归 case：交易/输送/全物品/舍弃/大列表滚动 | 低 | ~250 | 否 | 新 case 在 HEAD 上先跑绿 |
 
-### P0 命名与枚举（已完成，未提交）
+### P0 命名与枚举（已完成）
 
 参考上游 `~/fe6`：它对这些字段/函数**还没有**命名（`include/prepscreen.h` 仍是
 `unk_*`、`func_fe6_*`），所以 P0 采用上游同类结构体的命名风格
@@ -429,7 +428,7 @@ enum prepscreen_menulabel {
 >    `PROC_HEADER_EXT` 的强转都依赖偏移）；
 > 3. 不改任何常量、不改分支顺序、不动 `NAKEDFUNC`。
 
-### P1 函数级拆分（已完成，未提交）
+### P1 函数级拆分（已完成）
 
 覆盖先行：P1 要动物品子界面的循环，而原来的 11 个场景完全没进过这些界面，
 所以先补了 **S09 交易 / S10 输送队（拿、放、翻页）/ S11 全物品（移动、翻页）/
@@ -481,7 +480,7 @@ void PrepSubItem_Trade_Loop(struct PrepSubItemProc *proc)
 `SHIFT budget = 0`）。ROM 不再保证字节相同（拆函数改变了代码布局），
 但画面与模型状态逐帧一致。
 
-### P2 脚本重构（已完成，未提交）
+### P2 脚本重构（已完成）
 
 **调度权收拢**：
 
@@ -532,9 +531,9 @@ void PrepSubItem_Trade_Loop(struct PrepSubItemProc *proc)
 
 验收同上：`make all` 0 warning，`prep-regress.sh check` 15/15。
 
-### P3 物品屏幕组件化（进行中）
+### P3 物品屏幕组件化（已完成）
 
-**已完成（未提交）**：
+**已完成**：
 
 1. **删死代码**：`unk_4C` 恒 0，删掉 5 处死分支（SelLoop2 的 supply put / 补给动作数、
    viewall 的 swap 校验、trade 的 swap 校验、InitScreen 的两处写 0）；
@@ -552,7 +551,7 @@ void PrepSubItem_Trade_Loop(struct PrepSubItemProc *proc)
    （`on_unit_items` 对应 supply 的 `sel_action == 0` / viewall 的 `cursor_column == 0`）。
    trade 的 follow 之前已单独抽成 `PrepTrade_RefreshHelp`，坐标公式不同，不强行合并。
 
-**动画子 proc（已完成，未提交）**：新增 `src/Common/prepscreen/prep_scroll.c`：
+**动画子 proc（已完成）**：新增 `src/Common/prepscreen/prep_scroll.c`：
 
 - `ProcScr_PrepListScroll`：行滚动。每帧 `scroll_y ± scroll_speed*4` 并自己
   `SetBgOffset()`（父 loop 在等待，不能指望它的尾巴）；粘到 16 边界那一帧做
@@ -573,14 +572,16 @@ void PrepSubItem_Trade_Loop(struct PrepSubItemProc *proc)
 > 窗口外仍然逐帧精确（`--shift 0` 即可通过），动画的**终态**由窗口后的 probe
 > （`kind_page`、`total`、help 等）和静止帧截图断言。
 
-**TODO（下一步）**：
+**P3-5 / P3-6（已完成）**：
 
-5. **确认框子 proc**：`ProcScr_PrepConfirm`，`PrepConfirm_Start(proc, msg)` 返回选择结果；
-   替换 `SelLoop2` 的 `PREP_ITEM_SCROLL_CONFIRM` 和 `Discard_Loop` 的 `sub_sel == 1`。
-6. `help_open` 的三态（0/1/2）再收成一个结构体（`ProcPtr proc; u8 item; bool empty_note`）。
+5. **确认框子 proc**：`ProcScr_PrepConfirm` + `PrepConfirm_Start(parent, dialog, &choice, wait_label)`，
+   替换了 `SelLoop2` 的 `PREP_ITEM_SCROLL_CONFIRM` 和 `Discard_Loop` 的 `sub_sel == 1`
+   （细节见 §8.5 第 9/10 条）。
+6. **`help_open` 三态**：换成了 `enum prep_help_state`，**没有**落成结构体——计划里的
+   `ProcPtr proc` / `u8 item` 没有生产者也没有消费者（理由见 §3.6、§8.6 第 2 条）。
 
 验收：`make all`；`prep-regress.sh check` 15/15（动画拆 proc 后允许 `--shift 2`，
-但当前三步都是纯提取，budget 仍是 0）。
+但三步都是纯提取，budget 仍是 0）。
 
 ### P4 屏幕拆分（结构性的一步）
 
@@ -999,8 +1000,11 @@ P4–P7 未开始。全部改动已提交（**未推送**），工作区干净�
 | `41a26dec` | `prep: share the menu item lookup and item-screen helper code`（P2.1 + P3 部分） |
 | `54603ea6` | `prep: run item list animations in child procs`（P3 动画） |
 | `d04cd5c9` | `docs: record the prep refactor progress and handoff` |
+| `6f5853b9` | `prep: move the yes/no dialogs into a confirm proc`（P3-5 确认框） |
+| `573a15af` | `docs: record the P3-5 confirm dialog` |
+| `27108acc` | `prep: fold the item help box state into an enum`（P3-6 帮助框三态 + 文档） |
 
-> `6f5853b9` / `573a15af` 是 P3-5（确认框 proc）；本 commit 是 **P3-6 帮助框三态**。
+> 上表到 P3 结束为止；P4 起的新提交接在 `27108acc` 之后。
 
 ### 8.3 代码现状
 
@@ -1082,7 +1086,7 @@ arm-none-eabi-nm fe6re.elf | grep '__aeabi_.*div'   # 必须无输出
 
 ### 8.6 剩余 TODO（建议顺序）
 
-1. ~~**P3-5 确认框 proc**~~（已完成，未提交）：`prep_confirm.c` 的
+1. ~~**P3-5 确认框 proc**~~（已完成）：`prep_confirm.c` 的
    `ProcScr_PrepConfirm` + `PrepConfirm_Start(parent, dialog, &choice, wait_label)`；
    supply 走 `PL_PREP_SUBITEM_WAIT_CONFIRM` → `PROC_CALL_2(PrepItem_FinishConfirm)`，
    discard 走 `PL_PREP_DISCARD_CONFIRM` → `PROC_CALL_2(PrepDiscard_FinishConfirm)`。
@@ -1111,7 +1115,7 @@ arm-none-eabi-nm fe6re.elf | grep '__aeabi_.*div'   # 必须无输出
 
 ### 8.7 恢复工作时的 checklist
 
-1. `git log --oneline -2`：HEAD 应 ≥ `573a15af`，工作区干净。
+1. `git log --oneline -2`：HEAD 应 ≥ `27108acc`，工作区干净。
 2. `make all` + `prep-regress.sh check --shift 0` → 15/15。
 3. 若 `.build/` 已被清掉：先看 §5.2 重建基线；注意新录的基线只能作为**后续**
    对比，不能用于判断历史阶段是否等价。
