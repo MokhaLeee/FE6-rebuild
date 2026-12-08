@@ -82,7 +82,7 @@ ProcScr_PrepBgScrolling      ← 背景流动画，挂在 PROC_TREE_VSYNC（不�
 | 字段 | 含义 |
 |---|---|
 | `screen` | `PREP_SCREEN_MENU` / `PREP_SCREEN_UNITLIST` —— **谁有输入权** |
-| `menu_page` | `enum prep_menu_page_id`：当前显示哪个菜单页（MAIN / ITEM / EXTRA） |
+| `menu_page` | `enum prep_menu_page_id`：当前显示哪个菜单页（MAIN / ITEM / SKILL） |
 | `page_cursor[]` | 每页一个光标，页关掉再开还在 |
 | `unit_index` / `cursor_row` / `scroll_y` | 人物选择的光标（`scroll_y` 是像素）、手上行号 |
 | `menu_unit_index` / `saved_unit_index` / `saved_y_diff` / `saved_hand_y` | 进物品子菜单/交易时保存人物列表状态 |
@@ -107,8 +107,11 @@ ProcScr_PrepBgScrolling      ← 背景流动画，挂在 PROC_TREE_VSYNC（不�
 `back`（B 回到哪页；只有人物选择 proc 读它）、`shows_prompt`（是否显示 PRESS START）、
 `desc_base`、`init_desc_item` / `init_desc_slot`、`update_items`、`cancel`。
 
-**加一个页面的三步**（页面 id → 表项 → 注册 items）写在头文件那段注释里，`PREP_MENU_PAGE_EXTRA`
-就是最小样例（`a227b1d3`）：压在主菜单窗口上、B 回主菜单、两个 dummy 项。
+**加一个页面的三步**（页面 id → 表项 → 注册 items）写在头文件那段注释里，`PREP_MENU_PAGE_SKILL`
+就是最小样例（`a227b1d3` 起，后来改成物品式两步流程）：主菜单项先把人物列表（这里标题条显示
+`SKILL EDIT`）折进来，人物列表按 A 打开该页，页压在原来的物品面板那一块、B 回人物列表，
+页里是「特技１／特技２」两个占位项。`SKILL EDIT` 没有预渲染图，用 `prep_utils.c` 里独立的
+sprite text 画出（`PrepTitleText_SetString` / `PrepTitleText_Put`）。
 
 ### 2.3 菜单项与回调协议
 
@@ -198,7 +201,7 @@ A 落 `PrepScreenSubMenu_OnTrade` → `PREP_SUB_ACTION_TRADE` → `AtMenu_StartS
 `Msg_PrepMenuDesc[]` 一项，并把该页 `desc_base` 设成它的 index；名字/帮助文本走下面「加文本」。
 
 **加二级菜单页**：头文件加 `PREP_MENU_PAGE_*`（`PREP_MENU_PAGE_COUNT` 之前）→
-`s_prep_menu_pages[]` 加表项（copy `PREP_MENU_PAGE_EXTRA` 改几何）→ 注册 items →
+`s_prep_menu_pages[]` 加表项（copy `PREP_MENU_PAGE_SKILL` 改几何）→ 注册 items →
 某个主菜单回调里 `prep_menu_open_page(proc, 页)` → `cancel` 钩子里 `prep_menu_open_page(MAIN)`。
 **注意 `page_cursor[]` 会随页数变长，`PrepMenuProc` 的所有偏移和 `STATIC_ASSERT` 都要重算（§5-3）。**
 
@@ -264,10 +267,22 @@ tile 与像素别混（§0）。改完 `prep-regress.sh check --scenario S01`（
     子结构与 `PrepMenuProc` 的 0x29 之后只是**地址重叠**，不是继承；读父字段必须走 `proc_parent`。
 13. **切页后旧窗口残留 / 新框位置错** → `s_prep_menu_pages[]` 的 `clear_{x,y,w,h}` 必须盖住
     **上一页**画在同一区域的内容（`PrepMenu_DrawMenuItems` 只清自己的 clear 区，BG0/BG1 都清）。
-    `PREP_MENU_PAGE_EXTRA` 压在主菜单窗口上，所以它的 clear 区从 y=4 开始、高 16。
+    `PREP_MENU_PAGE_SKILL` 和物品页共用物品面板那一块，所以它的 clear 区从 y=8 开始、13×12
+    （把物品面板的边框也盖掉；窗口本身按 item 数自动缩短）。
 14. **新页面有 `desc_base` 但标题栏文字不对** → `prep_menu_open_page()` **不会**刷新标题描述
     （只重画窗口）；打开它的回调里要自己 `prep_menu_refresh_desc(proc)`，否则标题栏停在上一个
     slot 的文字上。
+15. **技能模式的标题条**：`SKILL EDIT` 不走 `Sprite_PrepTitleItemEdit` 那类预渲染图，而是用
+    `prep_utils.c` 里一份独立的 sprite text（静态 `sPrepTitleText`，OBJ VRAM 0x6800 起 0x800
+    字节）画在 `PrepDisp_PutTitleSprite()` 里；它只在 `title_changed != 0` 时画，所以从技能
+    人物列表折回菜单后不会再出现。这份状态**故意放在静态变量里**：proc 槽只有 `sizeof(struct
+    ProcDummy)` = 0x6C 字节，`ProcPrepDescText` 再塞第二套 font/text 就超了（超了会踩下一个
+    proc 的 header，表现是整屏黑）。`STATIC_ASSERT` 只在 `MODERN` 构建生效，所以
+    `ProcPrepDescText` 的尺寸用 `_Static_assert` 守着。
+16. **proc 结构体别超过 0x6C 字节**：`SpawnProc()` 从 `sProcArray[]` 里切 `sizeof(struct
+    ProcDummy)`（0x6C）一块给 proc 用；结构体再大就会写到下一个 proc 的 header 上，症状是
+    黑屏 / 花屏 / 卡死。`PrepMenuProc` 已经是 0x68，接近上限；`ProcPrepDescText` 只有 0x54，
+    想加东西先算清楚（本项目的 `STATIC_ASSERT` 在非 MODERN 构建里是空的）。
 
 ---
 

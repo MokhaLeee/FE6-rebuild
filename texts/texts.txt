@@ -97,4 +97,4 @@
 
 #include "skills/CombatArt.txt"
 
-#include "misc/prepmenu_extra.txt"
+#include "misc/prepmenu_skill.txt"

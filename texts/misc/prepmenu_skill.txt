@@ -1,0 +1,17 @@
+## MSG_PREP_MENU_SKILL
+特技[X]
+
+## MSG_PREP_MENU_SKILL_DESC
+特技を選択します[X]
+
+## MSG_PREP_MENU_SKILL1
+特技１[X]
+
+## MSG_PREP_MENU_SKILL1_DESC
+特技を設定します[X]
+
+## MSG_PREP_MENU_SKILL2
+特技２[X]
+
+## MSG_PREP_MENU_SKILL2_DESC
+特技を設定します[X]

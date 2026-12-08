@@ -679,8 +679,16 @@ static void PrepDisp_PutTitleSprite(struct ProcPrepUpperDisp *proc)
 	    (proc->proc_parent->screen == PREP_SCREEN_MENU && page->shows_prompt))
 		PrepDisp_PutPressStart(proc);
 
-	if (proc->menu_item != 0)
-		PutSprite(0xD, OAM1_X(0x140 + x), 8, Sprite_PrepTitleItemEdit, OAM2_PAL(OBPAL_PREPMENU_2));
+	if (proc->menu_item != 0) {
+		/*
+		 * The skill mode has no pre-rendered title graphic: draw its mode
+		 * label with the sprite text so the top bar can still slide it in.
+		 */
+		if (proc->menu_item == PREPMENUITEM_SKILL && proc->proc_parent->title_changed != 0)
+			PrepTitleText_Put(0x140 + x, 8);
+		else
+			PutSprite(0xD, OAM1_X(0x140 + x), 8, Sprite_PrepTitleItemEdit, OAM2_PAL(OBPAL_PREPMENU_2));
+	}
 	goto L1;
 
 L0:

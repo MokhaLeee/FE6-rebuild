@@ -223,23 +223,35 @@ enum prep_menu_action PrepScreenMenu_OnCheckMap(struct PrepMenuProc *proc)
 }
 
 /*
- * The second-level menu in place of the main one.  It is a plain page switch,
- * not a sub screen: the main page keeps its cursor, and B on the new page just
- * redraws the main window (prep_menu_extra_page_cancel).
+ * Skill selection, two steps like the item submenu: the main menu entry folds
+ * the unit list in (the top bar slides in the SKILL EDIT label), then A on a
+ * unit opens the skill slot page for that unit.
  */
-enum prep_menu_action PrepScreenMenu_OnExtra(struct PrepMenuProc *proc)
+enum prep_menu_action PrepScreenMenu_OnSkill(struct PrepMenuProc *proc)
 {
+	if (proc->screen == PREP_SCREEN_UNITLIST) {
+		proc->menu_unit_index = proc->unit_index;
+		proc->saved_unit_index = proc->unit_index;
+		proc->saved_y_diff = proc->scroll_y;
+		proc->saved_hand_y = proc->cursor_row;
+		proc->screen = PREP_SCREEN_MENU;
+		PlaySe(SONG_6A);
+		prep_menu_open_page(proc, PREP_MENU_PAGE_SKILL);
+
+		return PREP_MENU_ACTION_DONE;
+	}
+
 	if (proc->screen != PREP_SCREEN_MENU)
 		return PREP_MENU_ACTION_DONE;
 
 	PlaySe(SONG_6A);
-	prep_menu_open_page(proc, PREP_MENU_PAGE_EXTRA);
+	PrepTitleText_SetString(JTEXT("SKILL EDIT"));
 
-	return PREP_MENU_ACTION_DONE;
+	return PREP_MENU_ACTION_FOLD_TO_UNITLIST;
 }
 
-/* the page has no content yet: acknowledge the press and stay on it */
-enum prep_menu_action PrepScreenMenu_OnExtraDummy(struct PrepMenuProc *proc)
+/* the skill page has no content yet: acknowledge the press and stay on it */
+enum prep_menu_action PrepScreenMenu_OnSkillSlot(struct PrepMenuProc *proc)
 {
 	if (proc->screen != PREP_SCREEN_MENU)
 		return PREP_MENU_ACTION_DONE;

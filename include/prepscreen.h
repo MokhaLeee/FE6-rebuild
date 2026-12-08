@@ -163,13 +163,14 @@ enum prepscreen_screen {
  * The cursor of a page survives as long as the prep screen does, so a page can
  * be closed and reopened without the shared code having to save anything.
  *
- * PREP_MENU_PAGE_EXTRA is the smallest example: a second-level menu that opens
- * from the main menu, draws over the main window and returns to it on B.
+ * PREP_MENU_PAGE_SKILL is the smallest example: a second-level menu opened from
+ * the unit list, drawn over the item panel and returning to it on B.  It lists
+ * the skill slots of the unit picked in the list.
  */
 enum prep_menu_page_id {
 	PREP_MENU_PAGE_MAIN = 0, /* prep main menu */
 	PREP_MENU_PAGE_ITEM,     /* item submenu, opened from the unit list */
-	PREP_MENU_PAGE_EXTRA,    /* second-level menu opened from the main menu */
+	PREP_MENU_PAGE_SKILL,    /* skill slots, opened from the unit list */
 
 	PREP_MENU_PAGE_COUNT,
 	PREP_MENU_PAGE_NONE = 0xFF,
@@ -390,9 +391,9 @@ enum PrepMenuItemIndex {
 	PREPMENUITEM_SHOP,
 	PREPMENUITEM_AUGURY,
 	PREPMENUITEM_11,
-	PREPMENUITEM_EXTRA,   /* opens PREP_MENU_PAGE_EXTRA from the main menu */
-	PREPMENUITEM_DUMMY1,  /* placeholders on that page */
-	PREPMENUITEM_DUMMY2,
+	PREPMENUITEM_SKILL,   /* opens PREP_MENU_PAGE_SKILL from the main menu */
+	PREPMENUITEM_SKILL1,  /* skill slots on that page */
+	PREPMENUITEM_SKILL2,
 
 	PREPMENUITEM_INVALID = 0xFF,
 };
@@ -423,8 +424,8 @@ enum prep_menu_action PrepScreenSubMenu_Shop(struct PrepMenuProc *proc);
 enum prep_menu_action PrepScreenMenu_Augury(struct PrepMenuProc *proc);
 enum prep_menu_action PrepScreenMenu_OnSave(struct PrepMenuProc *proc);
 enum prep_menu_action PrepScreenMenu_OnCheckMap(struct PrepMenuProc *proc);
-enum prep_menu_action PrepScreenMenu_OnExtra(struct PrepMenuProc *proc);
-enum prep_menu_action PrepScreenMenu_OnExtraDummy(struct PrepMenuProc *proc);
+enum prep_menu_action PrepScreenMenu_OnSkill(struct PrepMenuProc *proc);
+enum prep_menu_action PrepScreenMenu_OnSkillSlot(struct PrepMenuProc *proc);
 void ResetPrepMenuItem(void);
 void SetPrepScreenMenuItem(enum prep_menu_action (*func)(struct PrepMenuProc *proc),
 	u8 page, int name, u8 color, int desc, u8 index);
@@ -707,11 +708,20 @@ struct ProcPrepDescText {
 	/* 48 */ struct Text text;
 	/* 50 */ int oam2;
 };
+/* proc chunks are sizeof(struct ProcDummy) = 0x6C; a bigger struct would
+ * overwrite the next proc slot.  STATIC_ASSERT is inert outside MODERN builds,
+ * so use the C11 assertion here. */
+_Static_assert(sizeof(struct ProcPrepDescText) <= 0x6C, "ProcPrepDescText exceeds a proc chunk");
 
 ProcPtr StartPrepDescText(ProcPtr parent);
 void PrepDescText_Init(struct ProcPrepDescText *proc, int unused_1, fu16 obpal);
 void PrepDescText_SetString(struct ProcPrepDescText *proc, int slot);
 void PrepDescText_Put(struct ProcPrepDescText *proc, int x, int y, u32 scale);
+
+/* top bar mode label (SKILL EDIT); a sprite text of its own, so page
+ * descriptions and the label never share a buffer */
+void PrepTitleText_SetString(char const *str);
+void PrepTitleText_Put(int x, int y);
 
 extern EWRAM_OVERLAY(0) u8 gPrepUnitCount;
 extern EWRAM_OVERLAY(0) u16 gPrepTsaBuf[0x400];
