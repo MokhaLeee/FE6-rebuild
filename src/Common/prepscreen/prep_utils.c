@@ -90,6 +90,8 @@ static int CONST_DATA Msg_PrepMenuDesc[PREP_MENU_DESC_COUNT] = {
 	MSG_6BF, // 全員の持っているアイテムを見ることができます
 	MSG_6C0, // 武器屋でアイテムの売買ができます
 	MSG_6BC, // アイテムを交換する相手を選んでください
+	MSG_PREP_MENU_SKILL1_NOTE, // 特技スロット１を設定します
+	MSG_PREP_MENU_SKILL2_NOTE, // 特技スロット２を設定します
 };
 
 void PrepDescText_SetString(struct ProcPrepDescText *proc, int slot)

@@ -143,7 +143,9 @@ static CONST_DATA struct prep_menu_page s_prep_menu_pages[PREP_MENU_PAGE_COUNT] 
 		.help_x = 0xC, .help_y = 0x48,
 		.back = PREP_MENU_PAGE_MAIN,
 		.shows_prompt = FALSE,
-		.desc_base = PREP_MENU_DESC_NONE,
+		/* the skill slots sit past the item page's slots: SKILL1 maps to
+		 * PREP_MENU_DESC_SKILL1 (desc_base is the item index of slot 0) */
+		.desc_base = PREPMENUITEM_SKILL1 - PREP_MENU_DESC_SKILL1,
 		.init_desc_item = 0xFF,
 		.update_items = NULL,
 		.cancel = prep_menu_unitlist_page_cancel,
@@ -169,6 +171,10 @@ void prep_menu_open_page(struct PrepMenuProc *proc, u8 page)
 {
 	proc->menu_page = page;
 	PrepMenu_DrawMenuItems(proc);
+
+	/* pages with a desc_base show the title description of the item under the
+	 * cursor; the shared text buffer may still hold another page's text */
+	prep_menu_refresh_desc(proc);
 }
 
 static void InitPrepScreenMainMenu(struct PrepMenuProc *proc)

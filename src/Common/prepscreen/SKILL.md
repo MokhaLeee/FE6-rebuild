@@ -114,6 +114,13 @@ ProcScr_PrepBgScrolling      ← 背景流动画，挂在 PROC_TREE_VSYNC（不�
 `contents/prepscreen/Img_PrepMenuObjects.png` 生成，`SKILL EDIT` 直接画在它的空闲 tile
 （`0x86..0x8F` / `+0x20`）里，用 `Sprite_PrepTitleSkillEdit` 引用。
 
+技能页也带标题描述：`desc_base = PREPMENUITEM_SKILL1 - PREP_MENU_DESC_SKILL1`
+（`desc_base` 是“映射到 slot 0 的 item index”，所以新页要把自己的 index 减到槽位号上），两个选项分别落到
+`PREP_MENU_DESC_SKILL1/2`（`Msg_PrepMenuDesc[]` 里的 `MSG_PREP_MENU_SKILL1/2_NOTE`），
+所以光标停在技能页上时上边栏显示的是描述，不再是 `SKILL EDIT` 图块——和物品子菜单一致。
+`prep_menu_open_page()` 会自己调 `prep_menu_refresh_desc()`，打开页面即刷新第一项的说明
+（见 §5-14）。
+
 ### 2.3 菜单项与回调协议
 
 ```c
@@ -270,9 +277,11 @@ tile 与像素别混（§0）。改完 `prep-regress.sh check --scenario S01`（
     **上一页**画在同一区域的内容（`PrepMenu_DrawMenuItems` 只清自己的 clear 区，BG0/BG1 都清）。
     `PREP_MENU_PAGE_SKILL` 和物品页共用物品面板那一块，所以它的 clear 区从 y=8 开始、13×12
     （把物品面板的边框也盖掉；窗口本身按 item 数自动缩短）。
-14. **新页面有 `desc_base` 但标题栏文字不对** → `prep_menu_open_page()` **不会**刷新标题描述
-    （只重画窗口）；打开它的回调里要自己 `prep_menu_refresh_desc(proc)`，否则标题栏停在上一个
-    slot 的文字上。
+14. **新页面有 `desc_base` 但标题栏文字不对** → `prep_menu_open_page()` 现在会调
+    `prep_menu_refresh_desc()`，按当前光标把 slot 换过来（描述文字是全局共享的一份 sprite
+    text，不刷新会停在别的页留下的文字上）。注意 `desc_base` 不是“首项 index”，而是
+    `item index - slot 号` 的基数：物品页是 `PREPMENUITEM_TRADE`（slot 0），技能页要落到表尾
+    的新槽位，所以写成 `PREPMENUITEM_SKILL1 - PREP_MENU_DESC_SKILL1`。
 15. **技能模式的标题条**：`SKILL EDIT` 和 `ITEM EDIT` 一样是预渲染图块，只是它不在
     `fe6-base.gba` 里：源图是 `contents/prepscreen/Img_PrepMenuObjects.png`，画在最后两块空
     tile（`0x86..0x8F` 顶行 / `0xA6..0xAF` 底行，PNG 的 (48,32) 起 80×16 区域），由
