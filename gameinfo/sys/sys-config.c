@@ -7,4 +7,7 @@ const struct SysConfig gSysConfig = {
     .skill_sub_menu_width = 14,
     /* Draw the MP bar in the battle animation gauge. */
     .banim_mp_bar = true,
+    /* Collapse / reopen the screen with the centre WindowBox wipe on the
+     * banim intro and outro. */
+    .banim_window_box_wipe = true,
 };

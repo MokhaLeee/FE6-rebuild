@@ -47,6 +47,7 @@ void UnpackUiWindowFrameGraphics(void);
  * uses EWRAM overlay 0, so BM only -- never call it from a banim */
 ProcPtr StartWindowIris(ProcPtr parent, i8 direction);
 
-/* rectangular wipe: direction > 0 collapses to the centre (display off),
- * < 0 opens from the centre */
+/* rectangular wipe: direction > 0 collapses to the centre (display off, the
+ * caller must re-enable the display), < 0 opens from the centre; keeps its state
+ * in the proc only (no EWRAM overlay), so it may also run from a banim */
 ProcPtr StartWindowBox(ProcPtr parent, i8 direction);

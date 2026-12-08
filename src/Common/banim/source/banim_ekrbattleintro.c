@@ -8,10 +8,26 @@
 #include "hardware.h"
 #include "unitsprite.h"
 #include "chapter.h"
+#include "ui.h"
 #include "banim_sprite.h"
 #include "banim.h"
 #include "banim_ekrbattle.h"
 #include "banim_ekrdragon.h"
+
+/*
+ * The vanilla intro shrinks WIN0 onto the battle position and the outro grows
+ * it back out of it.  That wipe owns WIN0, while the WindowBox wipe from
+ * ui/window-box.c owns WIN1, so the two cannot share a transition step: the
+ * sys config picks a whole proc script instead, and the wipe variant swaps the
+ * affected steps for its own.
+ */
+
+static void EkrBaStartWipe_InitScreen(struct ProcEkrBattleStarting *proc);
+static void EkrBaStartWipe_Collapse(struct ProcEkrBattleStarting *proc);
+
+static void EkrBaEndWipe_WaitOutroAndEndGauge(struct ProcEkrBattleEnding *proc);
+static void EkrBaEndWipe_RestoreMapDisplay(struct ProcEkrBattleEnding *proc);
+static void EkrBaEndWipe_OpenScreen(struct ProcEkrBattleEnding *proc);
 
 struct ProcScr CONST_DATA ProcScr_EkrBattleStarting[] = {
 	PROC_NAME_DEBUG("ekrBattleStarting"),
@@ -25,9 +41,24 @@ struct ProcScr CONST_DATA ProcScr_EkrBattleStarting[] = {
 	PROC_END,
 };
 
+static struct ProcScr CONST_DATA ProcScr_EkrBattleStartingWipe[] = {
+	PROC_NAME_DEBUG("ekrBattleStartingWipe"),
+	PROC_REPEAT(EkrBaStartWipe_InitScreen),
+	PROC_REPEAT(EkrBaStartWipe_Collapse),
+	PROC_REPEAT(EkrBaStart_InitBattleScreen),
+	PROC_REPEAT(EkrBaStart_ExecEkrBattle),
+	PROC_REPEAT(EkrBaStart_BgFadeOut),
+	PROC_REPEAT(EkrBaStart_MergeBG),
+	PROC_REPEAT(EkrBaStart_BgPaletteIn),
+	PROC_END,
+};
+
 void NewEkrBattleStarting(void)
 {
-	SpawnProc(ProcScr_EkrBattleStarting, PROC_TREE_3);
+	if (gpSysConfig->banim_window_box_wipe)
+		SpawnProc(ProcScr_EkrBattleStartingWipe, PROC_TREE_3);
+	else
+		SpawnProc(ProcScr_EkrBattleStarting, PROC_TREE_3);
 }
 
 void EkrBaStart_InitScreen(struct ProcEkrBattleStarting *proc)
@@ -87,6 +118,57 @@ void EkrBaStart_SreenFailIn(struct ProcEkrBattleStarting *proc)
 		EndAllMus();
 		Proc_Break(proc);
 	}
+}
+
+/*
+ * WindowBox intro: the wipe collapses WIN1 onto the centre and switches the
+ * display off, so the battle screen builds itself behind a blank screen and
+ * EfxClearScreenFx() turns the display back on.
+ */
+static void EkrBaStartWipe_InitScreen(struct ProcEkrBattleStarting *proc)
+{
+	proc->timer = 0;
+
+	CpuFastFill(0, gBg2Tm, 0x800);
+	EnableBgSync(BG2_SYNC_BIT);
+
+	/*
+	 * The wipe owns WIN1 and leaves the outside region visible, so WIN0 must
+	 * not stay enabled in front of it.  The map keeps its plain display
+	 * until the wipe proc takes over on the next frame.
+	 */
+	SetWinEnable(0, 0, 0);
+	SetWOutLayers(1, 1, 1, 1, 1);
+	SetBlendNone();
+
+	Proc_Break(proc);
+}
+
+static void EkrBaStartWipe_Collapse(struct ProcEkrBattleStarting *proc)
+{
+	/*
+	 * StartWindowBox parks this proc until the collapse is over, so the
+	 * second entry is the hand-over frame: the screen is blank now, put the
+	 * display back into a plain state for the battle screen.
+	 */
+	if (proc->timer == 0) {
+		proc->timer = 1;
+		StartWindowBox(proc, 1);
+		return;
+	}
+
+	proc->timer = 0;
+
+	SetWinEnable(0, 0, 0);
+	SetWOutLayers(1, 1, 1, 1, 1);
+
+	InitOam(0);
+	LockBmDisplay();
+	EfxPalBlackInOut(gPal, BGPAL_EFX_BG, 0xA, 0x4);
+	EnablePalSync();
+	EndAllMus();
+
+	Proc_Break(proc);
 }
 
 void EkrBaStart_InitBattleScreen(struct ProcEkrBattleStarting *proc)
@@ -200,10 +282,29 @@ struct ProcScr CONST_DATA ProcScr_Ekrbattleending[] =
 	PROC_END,
 };
 
+static struct ProcScr CONST_DATA ProcScr_EkrbattleendingWipe[] =
+{
+	PROC_NAME_DEBUG("ekrBattleEndingWipe"),
+	PROC_REPEAT(EkrBaEnd_BgPaletteIn),
+	PROC_REPEAT(EkrBaEnd_RestoreChapterMap),
+	PROC_REPEAT(EkrBaEnd_ChapterMapFadeOut),
+	PROC_REPEAT(EkrBaEnd_InitOutroFx),
+	PROC_REPEAT(EkrBaEndWipe_WaitOutroAndEndGauge),
+	PROC_REPEAT(EkrBaEndWipe_RestoreMapDisplay),
+	PROC_REPEAT(EkrBaEndWipe_OpenScreen),
+	PROC_REPEAT(EkrBaEnd_Finish),
+	PROC_END,
+};
+
 void NewEkrbattleending(void)
 {
 	struct ProcEkrBattleEnding *proc;
-	proc = SpawnProc(ProcScr_Ekrbattleending, PROC_TREE_3);
+
+	if (gpSysConfig->banim_window_box_wipe)
+		proc = SpawnProc(ProcScr_EkrbattleendingWipe, PROC_TREE_3);
+	else
+		proc = SpawnProc(ProcScr_Ekrbattleending, PROC_TREE_3);
+
 	proc->timer = 0;
 }
 
@@ -340,6 +441,71 @@ void EkrBaEnd_ScreenFailOut(struct ProcEkrBattleEnding *proc)
 		EnablePalSync();
 		Proc_Break(proc);
 	}
+}
+
+/*
+ * WindowBox outro: the wipe reopens the map out of the centre, without the
+ * WIN0 shrink / grow the vanilla steps do.
+ */
+static void EkrBaEndWipe_WaitOutroAndEndGauge(struct ProcEkrBattleEnding *proc)
+{
+	if (++proc->timer > 0xC) {
+		EndEkrGauge();
+		Proc_Break(proc);
+		InitBmBgLayers();
+
+		/* the wipe runs on WIN1, so leave WIN0 out of the transition */
+		SetWinEnable(0, 0, 0);
+		SetWOutLayers(1, 1, 1, 1, 1);
+	}
+}
+
+static void EkrBaEndWipe_RestoreMapDisplay(struct ProcEkrBattleEnding *proc)
+{
+	proc->timer = 0;
+	ResetUnitSprites();
+	func_fe6_080292B8();
+	RefreshUnitSprites();
+	ForceSyncUnitSpriteSheet();
+	ApplyUnitSpritePalettes();
+
+	/* the wipe covers the transition, keep the map at its own brightness
+	 * instead of the outro darken */
+	SetBlendNone();
+
+	if (GetBattleAnimArenaFlag() != 1)
+		ApplyChapterMapPalettes();
+
+	Proc_Break(proc);
+}
+
+static void EkrBaEndWipe_OpenScreen(struct ProcEkrBattleEnding *proc)
+{
+	/*
+	 * StartWindowBox parks this proc until the reopening is over; the second
+	 * entry only has to drop the wipe's WIN1 setup.
+	 */
+	if (proc->timer == 0) {
+		proc->timer = 1;
+
+		/*
+		 * Clear bg2 once up front: the battle background lives there, and
+		 * nothing redraws it while the window grows.
+		 */
+		CpuFastFill16(0, gBg2Tm, 0x800);
+		EnableBgSync(BG2_SYNC_BIT);
+
+		StartWindowBox(proc, -1);
+		return;
+	}
+
+	proc->timer = 0;
+
+	SetWinEnable(0, 0, 0);
+	SetWOutLayers(1, 1, 1, 1, 1);
+	EnablePalSync();
+
+	Proc_Break(proc);
 }
 
 void EkrBaEnd_Finish(struct ProcEkrBattleEnding *proc)
