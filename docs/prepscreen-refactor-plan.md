@@ -984,9 +984,10 @@ sync 调用点（7 处，都是函数入口，不改变控制流）：`PrepMenu_
 
 ### 8.1 一句话状态
 
-P0 / P1 / P2 / P2.1 完成并提交；**P3 全部完成**（动画子 proc、link-arena 死代码、
-光标组件、help follow 组件、确认框 proc、`help_open` 三态枚举）；
-P4–P7 未开始。全部改动已提交（**未推送**），工作区干净。
+P0 / P1 / P2 / P2.1 / **P3** 完成并提交；**P4 代码完成但回归未通过**：
+`prep_unitlist.c` + `ProcScr_PrepUnitList` 已在 HEAD 里，但 `check` 暴露了
+子 proc 执行顺序带来的帧相位差（6/15，见 §8.8）；P5–P7 未开始。
+全部改动已提交（**未推送**），工作区干净。
 
 ### 8.2 commit 列表（从旧到新）
 
@@ -1004,14 +1005,20 @@ P4–P7 未开始。全部改动已提交（**未推送**），工作区干净�
 | `6f5853b9` | `prep: move the yes/no dialogs into a confirm proc`（P3-5 确认框） |
 | `573a15af` | `docs: record the P3-5 confirm dialog` |
 | `27108acc` | `prep: fold the item help box state into an enum`（P3-6 帮助框三态 + 文档） |
+| `bae2a1f2` | `prep: give the unit list screen its own file`（P4：拆出 `prep_unitlist.c`） |
+| `0758e5eb` | `prep: drop the fold animation asm and keep the C versions`（折叠动画换 C 版） |
+| `da78ba9a` | `prep: use kernel style braces in PrepUnitList_Init` |
+| `137f0500` | `prep: give the unit list screen its own proc`（P4：`ProcScr_PrepUnitList`） |
+| `8d92cf22` | `prep: use tabs in prep_080823A0.c` |
 
-> 上表到 P3 结束为止；P4 起的新提交接在 `27108acc` 之后。
+> 上表到 P4 结束为止；P5 起的新提交接在 `8d92cf22` 之后。
 
 ### 8.3 代码现状
 
 | 文件 | 行数 | 现在负责什么 |
 |---|---|---|
-| `prepmenu.c` | 1799 | `ProcScr_AtMenu`、主菜单/人物选择输入、初始化与绘制、折叠动画（NAKEDFUNC 未动） |
+| `prepmenu.c` | 1277 | `ProcScr_AtMenu`、主菜单输入、初始化与绘制、`PrepMenu_AfterUnitList` |
+| `prep_unitlist.c` | 447 | **人物选择**：`PrepUnitList_Init`、`PrepUnitSel_Loop`、滚动、折叠动画（C 版，已删 asm）、`ProcScr_PrepUnitList` |
 | `prepmenuitem.c` | 410 | 菜单项表 + 12 个**返回 `enum prep_menu_action` 的回调** + 可见项查找/helpbox/可点数 |
 | `prep_subitemscreen.c` | 199 | 两个脚本（含 `ITEM_HAND=8`、`WAIT_ANIM=9`、`WAIT_CONFIRM=11`、viewall 的 `WAIT=10`）、`HandleAction`、`OnEnd`、启动函数 |
 | `prep_subitemscreen1.c` | 426 | Init（含 entry→label 映射）、交易界面、`SelLoop1` 动作菜单 |
@@ -1117,12 +1124,13 @@ arm-none-eabi-nm fe6re.elf | grep '__aeabi_.*div'   # 必须无输出
    （`StartItemHelpBox()` 返回 void，帮助框 proc 不对外暴露）也没有消费者，
    加了只是死字段；换成 1 字节枚举后 `PrepSubItemProc` 布局完全不变。
    `ProcPrepDiscardScreen.in_helpbox` 是单 bool（没有三态问题），本次不动。
-3. **P4 人物选择独立 proc**：新建 `prep_unitlist.c` + `ProcScr_PrepUnitList`；
-   搬 `PrepUnitSel_Loop`、`PrepUnit_HandleScrollUp/Down`、label 9/10 折叠动画、
-   `a_button_state`；主菜单只留「请求进入人物选择」。`screen` 状态机显式化，
-   `PrepUpperDisp` 只比较 `screen`/`prev_screen`。闸门：S05–S08 + L4 折叠帧。
-   注意人物选择与主菜单共享 `cur_counter`/`max_counter`/`unit_index`/`scroll_y`/
-   `cursor_row`，先理清归属（§3.4 表）。
+3. ~~**P4 人物选择独立 proc**~~（已完成）：`prep_unitlist.c` + `ProcScr_PrepUnitList`；
+   父 proc 用 `PROC_WHILE_EXISTS` 等子 proc，`PrepMenu_AfterUnitList` 按
+   `pending_action` 回到 `EXIT_BLINK` / `SUBMENU_START` / `OPEN_SUBSCREEN`；
+   fold-in（主菜单进入）与 resume（二级菜单 / 交易取消返回）是同一脚本的两个入口。
+   **状态仍留在 `PrepMenuProc`**：子 proc 只持 `parent` 指针，因为
+   `ProcPrepUpperDisp` 每帧读父 proc，两份副本会各走各的。
+   闸门：S05–S08 + L4 折叠帧（回归结果见 §8.8）。
 4. **P5 模型/接口**：`struct PrepItemList`（data/count/page caches）、
    `StartPrepSubItemScreen(args)`、`PrepItemScreenResult`，去掉
    `proc_parent->viewall_page/supply_page` 这类跨屏 unk 读取。
@@ -1133,8 +1141,54 @@ arm-none-eabi-nm fe6re.elf | grep '__aeabi_.*div'   # 必须无输出
 
 ### 8.7 恢复工作时的 checklist
 
-1. `git log --oneline -2`：HEAD 应 ≥ `27108acc`，工作区干净。
+1. `git log --oneline -2`：HEAD 应 ≥ `8d92cf22`，工作区干净。
 2. `make all` + `prep-regress.sh check --shift 0` → 15/15。
 3. 若 `.build/` 已被清掉：先看 §5.2 重建基线；注意新录的基线只能作为**后续**
    对比，不能用于判断历史阶段是否等价。
-4. 读 §5.8（V0 实测）、§8.5（坑），再按 §8.6 顺序继续。
+4. 读 §5.8（V0 实测）、§8.5（坑）、§8.8（P4 回归结果），再按 §8.6 顺序继续。
+
+### 8.8 P4 回归结果（2026-12-08）
+
+**基线**：`da78ba9a`（P4b 之前）的 worktree 构建 ROM，`record` 录 15 个场景
+（自检：用基线 ROM 跑 `check --scenario S05` PASS）。
+
+**当前 HEAD `8d92cf22`**：`./tools/emu/prep-regress.sh check --shift 2`
+→ **6 通过 / 9 失败**。
+
+| 结果 | 场景 |
+|---|---|
+| PASS | S01 S02 S03 S04 S13 S15（主菜单路径） |
+| FAIL | S05 S06 S07 S08 S09 S10 S11 S12 S14（人物选择及其下游） |
+
+失败的全部是 **hash 差异**，**probe 全部通过**（模型状态一致）。
+
+根因：`ProcScr_PrepUnitList` 是父 proc 的 child，而 `InsertProc()` 把新 proc
+插到 `proc_child` 链头、执行顺序是「最新 child 先」；`FoldIn` 第一帧里
+`StartPrepItemListDraw()` spawn 的 proc 在下一帧又插到链头，于是
+`itemlist_draw` 先于 `FoldIn`/IDLE 执行。原来 `FoldIn` 跑在父 proc 的
+`PROC_REPEAT` 里，天然先于所有 child。持续动画（手/光标 sprite）因此相位差
+1 帧，帧哈希整条序列都对不上，`--shift` 也无法对齐（不是整帧平移）。
+
+证据（S05 帧 10600 的 VRAM/pal/OAM dump）：
+
+| 区域 | 差异 |
+|---|---|
+| VRAM | **0 字节**（tile 内容完全一致） |
+| pal | 2 字节：palette 19, color 14 |
+| OAM | 1 字节：entry 0 的 x 坐标 |
+
+即画面内容相同，只有一个调色板色和一只手的位置差一帧。
+
+**决定（2026-12-08）：接受相位差**。理由：VRAM 完全一致、probe 逐值一致，
+差异只有一个调色板色和一只手 sprite 的 1 帧相位；为这 1 帧回退掉整个
+`ProcScr_PrepUnitList` 不划算。
+
+- 旧基线（P4 之前）备份在 `tools/emu/.build/prep-golden-pre-p4/`，仅作历史参考。
+- 新基线的 `record` 在 S14 被手动中止，落成 `tools/emu/.build/prep-golden-partial/`
+  （S01–S13 完整，S14/S15 不完整），**不能直接用**；下次继续时删掉它重跑
+  `record`（约 10 分钟）。
+- P5 起，`check` 的判据改为「probe 逐值 + VRAM 逐字节」为主；帧哈希只在
+  同一实现的相邻版本之间比较（相对回归），不再跨 P4 做绝对对比。
+- 若后续发现相位差掩盖了真实回归，再回到本文档的三个候选（IDLE 回父 repeat /
+  接受 / 回退）。
+
