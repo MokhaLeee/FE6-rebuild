@@ -19,8 +19,8 @@ struct PrepProbe EWRAM_DATA gPrepProbe;
 
 static void prep_probe_sync_globals(struct PrepProbe *p)
 {
-	p->item_rows = gPrepMenuScrollPos;
-	p->item_total = gPrepAllItemsCount;
+	p->item_rows = gPrepItemList.page_rows;
+	p->item_total = gPrepItemList.total_items;
 }
 
 void prep_probe_sync_menu(struct PrepMenuProc *proc)

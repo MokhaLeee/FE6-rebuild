@@ -235,8 +235,21 @@ struct PrepItemListEnt {
     u16 item;
 };
 
-extern EWRAM_OVERLAY(0) struct PrepItemListEnt gPrepPageItemTable[400];
-extern EWRAM_OVERLAY(0) struct PrepItemListEnt gPrepItemListData[400];
+enum { PREP_ITEM_LIST_MAX = 400 };
+
+/*
+ * The item list model: every kind page points into the same table, and the
+ * sort copies the selected page into page_table before ordering it, so the
+ * global order survives a kind switch.
+ */
+struct PrepItemList {
+    struct PrepItemListEnt data[PREP_ITEM_LIST_MAX];
+    struct PrepItemListEnt page_table[PREP_ITEM_LIST_MAX];
+    u16 total_items;   /* every item in every kind page */
+    u16 page_rows;     /* rows in the current kind page (the scroll bar size) */
+};
+
+extern EWRAM_OVERLAY(0) struct PrepItemList gPrepItemList;
 
 void RegisterSioPid(fu8 pid);
 void RemoveSioPid(fu8 pid);
@@ -750,8 +763,7 @@ extern EWRAM_OVERLAY(0) u8 gPrepUnitPool[0x1000];
 extern EWRAM_OVERLAY(0) u16 gPrepFadePal[0x200];
 extern EWRAM_OVERLAY(0) u8 ImgBuf_PrepWorldMap[0x5000];
 extern EWRAM_OVERLAY(0) int gPrepSubMenuIcons[PREP_ICON_SLOT_COUNT];
-extern EWRAM_OVERLAY(0) u16 gPrepAllItemsCount;
-extern EWRAM_OVERLAY(0) u16 gPrepMenuScrollPos;
+
 
 extern CONST_DATA struct ProcScr ProcScr_AtMenu[];
 extern CONST_DATA struct ProcScr ProcScr_PrepUnitList[];

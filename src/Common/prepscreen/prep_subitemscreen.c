@@ -19,9 +19,9 @@ void PrepSubItem_HandleAction(struct PrepSubItemProc *proc)
 		proc->saved_scroll_pos = proc->scroll_y;
 		proc->saved_cursor_y = proc->cursor_row;
 
-		if (gPrepItemListData[proc->cursor_row + proc->scroll_y / 16].pid == 0) {
+		if (gPrepItemList.data[proc->cursor_row + proc->scroll_y / 16].pid == 0) {
 			proc->scroll_state = PREP_ITEM_SCROLL_IDLE;
-			proc->unk_48 = gPrepItemListData[proc->cursor_row + proc->scroll_y / 16].slot;
+			proc->unk_48 = gPrepItemList.data[proc->cursor_row + proc->scroll_y / 16].slot;
 			return;
 		}
 	}
@@ -40,12 +40,12 @@ void PrepSubItem_HandleAction(struct PrepSubItemProc *proc)
 	if (proc->screen_kind == PREP_ITEM_SCREEN_VIEWALL) {
 		proc->proc_parent->viewall_page = proc->convoy_page;
 
-		if (gPrepItemListData[proc->cursor_row + proc->scroll_y / 16].pid == 0) {
-			proc->unk_48 = gPrepItemListData[proc->cursor_row + proc->scroll_y / 16].slot;
+		if (gPrepItemList.data[proc->cursor_row + proc->scroll_y / 16].pid == 0) {
+			proc->unk_48 = gPrepItemList.data[proc->cursor_row + proc->scroll_y / 16].slot;
 			Proc_Goto(proc, PL_PREP_SUBITEM_CONVOY);
 		} else {
-			proc->units[1] = GetUnitByPid(gPrepItemListData[proc->cursor_row + proc->scroll_y / 16].pid);
-			proc->cursor_row = gPrepItemListData[proc->cursor_row + proc->scroll_y / 16].slot;
+			proc->units[1] = GetUnitByPid(gPrepItemList.data[proc->cursor_row + proc->scroll_y / 16].pid);
+			proc->cursor_row = gPrepItemList.data[proc->cursor_row + proc->scroll_y / 16].slot;
 			Proc_Goto(proc, PL_PREP_SUBITEM_TRADE);
 		}
 	} else {

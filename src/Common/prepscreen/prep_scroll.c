@@ -88,9 +88,9 @@ static void PrepListFlip_LoadPage(struct PrepSubItemProc *main, int direction, b
 	PrepSubItem_ClearUnusedIcons(main);
 
 	if (show_pname) {
-		u8 pid = gPrepItemListData[main->scroll_y / 16 + main->cursor_row].pid;
+		u8 pid = gPrepItemList.data[main->scroll_y / 16 + main->cursor_row].pid;
 
-		if (pid != 0xFF || gPrepMenuScrollPos == 0)
+		if (pid != 0xFF || gPrepItemList.page_rows == 0)
 			PrepAllItems_PutPName(&gPrepTexts3[1], pid, 0x18, 0);
 	}
 }
@@ -125,7 +125,7 @@ static void PrepListFlip_Loop(struct ProcPrepListFlip *proc)
 
 		if (main->sel_action == 2) {
 			PrepItem_PutItemDesc(1, 0xB,
-				gPrepItemListData[main->scroll_y / 16 + main->cursor_row].item,
+				gPrepItemList.data[main->scroll_y / 16 + main->cursor_row].item,
 				main->subproc1);
 		}
 

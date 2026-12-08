@@ -47,8 +47,8 @@ struct PrepProbe {
 	/* 0x09 */ u8 item_col;     /* PrepSubItemProc.cursor_column */
 	/* 0x0A */ u8 scroll_state; /* PrepSubItemProc.scroll_state */
 	/* 0x0B */ u8 help_state;   /* help_open / in_helpbox */
-	/* 0x0C */ u16 item_rows;   /* 当前 kind 页行数（gPrepMenuScrollPos） */
-	/* 0x0E */ u16 item_total;  /* 物品总数（gPrepAllItemsCount） */
+	/* 0x0C */ u16 item_rows;   /* 当前 kind 页行数（gPrepItemList.page_rows） */
+	/* 0x0E */ u16 item_total;  /* 物品总数（gPrepItemList.total_items） */
 	/* 0x10 */ u8 kind_page;    /* 输送队的 kind 页（convoy_page） */
 	/* 0x11 */ u8 unit_scroll;  /* 人物列表滚动行（scroll_y / 16）；物品界面 = scroll_x */
 	/* 0x12 */ u8 pad[2];

@@ -35,21 +35,21 @@ void PrepPutText(struct Text *th, u16 *tm, int color, int x, const char *str)
 
 void PrepItemList_ClampCursor(u8 *a, u16 *b)
 {
-	if (gPrepMenuScrollPos == 0) {
+	if (gPrepItemList.page_rows == 0) {
 		*a = 0;
 		*b = 0;
 		return;
 	}
 
-	if (gPrepMenuScrollPos < 8) {
-		if (*a >= gPrepMenuScrollPos)
-			*a = gPrepMenuScrollPos - 1;
+	if (gPrepItemList.page_rows < 8) {
+		if (*a >= gPrepItemList.page_rows)
+			*a = gPrepItemList.page_rows - 1;
 
 		*b = 0;
 	} else {
 		int unk = (*b >> 4) + 7;
 
-		if (unk < gPrepMenuScrollPos) {
+		if (unk < gPrepItemList.page_rows) {
 			if (*a != 6)
 				return;
 
@@ -57,9 +57,9 @@ void PrepItemList_ClampCursor(u8 *a, u16 *b)
 			return;
 		}
 
-		if (unk <= gPrepMenuScrollPos)
+		if (unk <= gPrepItemList.page_rows)
 			return;
 
-		*b = (gPrepMenuScrollPos - 7) * 16;
+		*b = (gPrepItemList.page_rows - 7) * 16;
 	}
 }

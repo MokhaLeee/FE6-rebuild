@@ -110,7 +110,7 @@ void PrepItem_RefreshListHelp(struct PrepSubItemProc *proc, bool on_unit_items, 
 			proc->cursor_column * 0x70 + 0x10,
 			proc->cursor_row * 0x10 + 0x48 - proc->cursor_column * 0x20,
 			proc->units[0]->items[proc->cursor_row]);
-	} else if (gPrepMenuScrollPos == 0) {
+	} else if (gPrepItemList.page_rows == 0) {
 		if (proc->help != PREP_HELP_EMPTY_NOTE)
 			CloseHelpBox();
 
@@ -119,7 +119,7 @@ void PrepItem_RefreshListHelp(struct PrepSubItemProc *proc, bool on_unit_items, 
 		PrepHelp_OpenItem(proc,
 			proc->cursor_column * 0x70 + 0x10,
 			proc->cursor_row * 0x10 + 0x48 - proc->cursor_column * 0x20,
-			gPrepItemListData[row].item);
+			gPrepItemList.data[row].item);
 	}
 }
 
@@ -320,7 +320,7 @@ void PrepViewAllFx_Loop(struct ProcPrepSubItemfx *proc)
 		0x30,
 		0xC,
 		proc->proc_parent->scroll_y,
-		gPrepMenuScrollPos,
+		gPrepItemList.page_rows,
 		7);
 
 	PrepItemFx_Dummy(3, 4, proc->timer);
@@ -388,7 +388,7 @@ void PrepSupplyFx_Loop(struct ProcPrepSubItemfx *proc)
 			0x30,
 			0xC,
 			proc->proc_parent->scroll_y,
-			gPrepMenuScrollPos,
+			gPrepItemList.page_rows,
 			7);
 	}
 
@@ -443,8 +443,8 @@ void PrepSubItem_ClearUnusedIcons(struct PrepSubItemProc *proc)
 		j++;
 	}
 
-	if (gPrepMenuScrollPos != 0) {
-		icons[j] = ICON_ITEM_KIND_BASE + GetItemKind(gPrepItemListData[
+	if (gPrepItemList.page_rows != 0) {
+		icons[j] = ICON_ITEM_KIND_BASE + GetItemKind(gPrepItemList.data[
 			proc->scroll_y / 0x10 + proc->cursor_row].item);
 
 		j++;
@@ -454,10 +454,10 @@ void PrepSubItem_ClearUnusedIcons(struct PrepSubItemProc *proc)
 		bar_disp--;
 
 	for (i = bar_disp; (i < (bar_disp + 9)); i++) {
-		if (i >= gPrepMenuScrollPos)
+		if (i >= gPrepItemList.page_rows)
 			break;
 
-		icons[j] = GetItemIcon(gPrepItemListData[i].item);
+		icons[j] = GetItemIcon(gPrepItemList.data[i].item);
 		j++;
 	}
 
@@ -494,7 +494,7 @@ void PrepItem_PutItemDesc(u8 x, u8 y, int item, struct ProcPrepSubItemfx *proc)
 	ClearText(&subproc->texts[1]);
 	ClearText(&subproc->texts[2]);
 
-	if (gPrepMenuScrollPos == 0) {
+	if (gPrepItemList.page_rows == 0) {
 		TmFillRect(gBg0Tm, 0xE, 0x13, 0);
 		TmFillRect(gBg1Tm, 0xE, 0x13, 0);
 	} else {
@@ -595,14 +595,14 @@ void PrepAllItems_SortByKind(fu8 page)
 	int i, j;
 	int gap;
 
-	gPrepMenuScrollPos = 0;
+	gPrepItemList.page_rows = 0;
 
-	for (i = 0; i < gPrepAllItemsCount; i++) {
-		fu8 item_kind = GetItemKind(gPrepItemListData[i].item);
+	for (i = 0; i < gPrepItemList.total_items; i++) {
+		fu8 item_kind = GetItemKind(gPrepItemList.data[i].item);
 
 		if (item_kind >= PrepItemKindRefTable[category_offset + 0] && item_kind <= PrepItemKindRefTable[category_offset + 1]) {
-			gPrepPageItemTable[gPrepMenuScrollPos] = gPrepItemListData[i];
-			gPrepMenuScrollPos++;
+			gPrepItemList.page_table[gPrepItemList.page_rows] = gPrepItemList.data[i];
+			gPrepItemList.page_rows++;
 		}
 	}
 
@@ -611,26 +611,26 @@ void PrepAllItems_SortByKind(fu8 page)
 
 	gap = 1;
 
-	while (gap < (int)k_udiv(gPrepMenuScrollPos, 3))
+	while (gap < (int)k_udiv(gPrepItemList.page_rows, 3))
 		gap = gap * 3 + 1;
 
 	while (gap > 0) {
-		for (i = gap; i < gPrepMenuScrollPos; i++) {
+		for (i = gap; i < gPrepItemList.page_rows; i++) {
 			for (j = i - gap; j >= 0; j -= gap) {
-				if (GetItemIid(gPrepPageItemTable[j].item) > GetItemIid(gPrepPageItemTable[j + gap].item)) {
+				if (GetItemIid(gPrepItemList.page_table[j].item) > GetItemIid(gPrepItemList.page_table[j + gap].item)) {
 					/* swap if greater IID */
-					struct PrepItemListEnt tmp = gPrepPageItemTable[j];
-					gPrepPageItemTable[j] = gPrepPageItemTable[j + gap];
-					gPrepPageItemTable[j + gap] = tmp;
+					struct PrepItemListEnt tmp = gPrepItemList.page_table[j];
+					gPrepItemList.page_table[j] = gPrepItemList.page_table[j + gap];
+					gPrepItemList.page_table[j + gap] = tmp;
 				} else {
-					if (GetItemIid(gPrepPageItemTable[j].item) != GetItemIid(gPrepPageItemTable[j + gap].item))
+					if (GetItemIid(gPrepItemList.page_table[j].item) != GetItemIid(gPrepItemList.page_table[j + gap].item))
 						break;
 
-					if (gPrepPageItemTable[j].item > gPrepPageItemTable[j + gap].item) {
+					if (gPrepItemList.page_table[j].item > gPrepItemList.page_table[j + gap].item) {
 						/* swap if greater item value (=> greater uses) */
-						struct PrepItemListEnt tmp = gPrepPageItemTable[j];
-						gPrepPageItemTable[j] = gPrepPageItemTable[j + gap];
-						gPrepPageItemTable[j + gap] = tmp;
+						struct PrepItemListEnt tmp = gPrepItemList.page_table[j];
+						gPrepItemList.page_table[j] = gPrepItemList.page_table[j + gap];
+						gPrepItemList.page_table[j + gap] = tmp;
 					}
 				}
 			}
@@ -643,16 +643,16 @@ void PrepAllItems_SortByKind(fu8 page)
 
 	j = 0;
 
-	for (i = 0; i < gPrepAllItemsCount; i++) {
-		fu8 item_kind = GetItemKind(gPrepItemListData[i].item);
+	for (i = 0; i < gPrepItemList.total_items; i++) {
+		fu8 item_kind = GetItemKind(gPrepItemList.data[i].item);
 
 		if (item_kind < PrepItemKindRefTable[category_offset + 0] || item_kind > PrepItemKindRefTable[category_offset + 1]) {
-			gPrepPageItemTable[gPrepMenuScrollPos + j] = gPrepItemListData[i];
+			gPrepItemList.page_table[gPrepItemList.page_rows + j] = gPrepItemList.data[i];
 			j++;
 		}
 	}
 
-	memcpy(gPrepItemListData, gPrepPageItemTable, sizeof(gPrepItemListData));
+	memcpy(gPrepItemList.data, gPrepItemList.page_table, sizeof(gPrepItemList.data));
 }
 
 void PrepAllItems_PutList(struct Text *text, u8 x, struct Unit *unit, u16 off, int unused)
@@ -661,7 +661,7 @@ void PrepAllItems_PutList(struct Text *text, u8 x, struct Unit *unit, u16 off, i
 
 	TmFill(gBg2Tm, 0);
 
-	if (gPrepMenuScrollPos == 0) {
+	if (gPrepItemList.page_rows == 0) {
 		ClearText(text);
 		Text_SetCursor(text, 0);
 		Text_SetColor(text, TEXT_COLOR_SYSTEM_GRAY);
@@ -669,29 +669,29 @@ void PrepAllItems_PutList(struct Text *text, u8 x, struct Unit *unit, u16 off, i
 		PutText(text, gBg2Tm + TM_OFFSET(x * 14 + 4, 0));
 	}
 
-	for (i = off; i < (off + 7) && i < gPrepMenuScrollPos; i++) {
+	for (i = off; i < (off + 7) && i < gPrepItemList.page_rows; i++) {
 		bool usable;
 
 		ClearText(&text[i & 7]);
 		Text_SetCursor(&text[i & 7], 0);
 		PutIcon(
 			gBg2Tm + TM_OFFSET(x * 14 + 2, (i * 2) & 0x1F),
-			GetItemIcon(gPrepItemListData[i].item),
+			GetItemIcon(gPrepItemList.data[i].item),
 			OAM2_PAL(BGPAL_PREPMENU_ICON));
-		PrepSubItem_InsertIcon(GetItemIcon(gPrepItemListData[i].item));
+		PrepSubItem_InsertIcon(GetItemIcon(gPrepItemList.data[i].item));
 
-		if (!unit || IsItemDisplayUsable(unit, gPrepItemListData[i].item))
+		if (!unit || IsItemDisplayUsable(unit, gPrepItemList.data[i].item))
 			usable = true;
 		else
 			usable = false;
 
 		Text_SetColor(&text[i & 7], usable ? TEXT_COLOR_SYSTEM_WHITE : TEXT_COLOR_SYSTEM_GRAY);
-		Text_DrawString(&text[i & 7], GetItemName(gPrepItemListData[i].item));
+		Text_DrawString(&text[i & 7], GetItemName(gPrepItemList.data[i].item));
 		PutText(&text[i & 7], gBg2Tm + TM_OFFSET(x * 14 + 4, (i * 2) & 0x1F));
 		PutNumberOrBlank(
 			gBg2Tm + TM_OFFSET(x * 14 + 0xD, (i * 2) & 0x1F),
 			usable ? TEXT_COLOR_SYSTEM_BLUE : TEXT_COLOR_SYSTEM_GRAY,
-			GetItemUses(gPrepItemListData[i].item));
+			GetItemUses(gPrepItemList.data[i].item));
 	}
 
 	EnableBgSync(BG2_SYNC_BIT);
@@ -707,11 +707,11 @@ void PrepAllItems_PutListRow(struct Text *texts, u8 x, u16 y, struct Unit *unit,
 	ClearText(&texts[y & 0x7]);
 	PutIcon(
 		gBg2Tm + TM_OFFSET(x * 14 + 2, _y * 2),
-		GetItemIcon(gPrepItemListData[y].item),
+		GetItemIcon(gPrepItemList.data[y].item),
 		OAM2_PAL(BGPAL_PREPMENU_ICON));
-	PrepSubItem_InsertIcon(GetItemIcon(gPrepItemListData[y].item));
+	PrepSubItem_InsertIcon(GetItemIcon(gPrepItemList.data[y].item));
 
-	if (unit == NULL || IsItemDisplayUsable(unit, gPrepItemListData[y].item) != false)
+	if (unit == NULL || IsItemDisplayUsable(unit, gPrepItemList.data[y].item) != false)
 		tmp = 1;
 	else
 		tmp = 0;
@@ -720,12 +720,12 @@ void PrepAllItems_PutListRow(struct Text *texts, u8 x, u16 y, struct Unit *unit,
 
 	Text_SetColor(text, (tmp == 0) ? TEXT_COLOR_SYSTEM_GRAY : TEXT_COLOR_SYSTEM_WHITE);
 	Text_SetCursor(text, 0);
-	Text_DrawString(text, GetItemName(gPrepItemListData[y].item));
+	Text_DrawString(text, GetItemName(gPrepItemList.data[y].item));
 	PutText(text, gBg2Tm + TM_OFFSET(x * 14 + 4, _y * 2));
 	PutNumberOrBlank(
 		gBg2Tm + TM_OFFSET(x * 14 + 13, _y * 2),
 		(tmp != 0) ? TEXT_COLOR_SYSTEM_BLUE : TEXT_COLOR_SYSTEM_GRAY,
-		GetItemUses(gPrepItemListData[y].item));
+		GetItemUses(gPrepItemList.data[y].item));
 
 	EnableBgSync(BG2_SYNC_BIT);
 }
@@ -734,7 +734,7 @@ void PrepAllItems_PutPName(struct Text *text, u8 pid, u8 x, u8 y)
 {
 	TmFillRect(gBg0Tm + TM_OFFSET(0xF, 0), 0xF, 1, 0);
 
-	if (gPrepMenuScrollPos == 0)
+	if (gPrepItemList.page_rows == 0)
 		TmFillRect(gBg0Tm + TM_OFFSET(20, 0), 9, 1, 0);
 	else if (pid == 0) {
 		ClearText(text);
@@ -774,9 +774,9 @@ void PrepAllItems_Update(void)
 	u16 *supply_items = GetSupplyItems();
 	u16 i, j = 0;
 
-	for (i = 0; i < gPrepAllItemsCount; i++) {
-		if (gPrepItemListData[i].pid == 0) {
-			supply_items[j] = gPrepItemListData[i].item;
+	for (i = 0; i < gPrepItemList.total_items; i++) {
+		if (gPrepItemList.data[i].pid == 0) {
+			supply_items[j] = gPrepItemList.data[i].item;
 			j++;
 		}
 	}
@@ -813,24 +813,24 @@ bool PrepAllItems_SwapItems(struct Unit *unit, u8 u_slot, u16 c_slot)
 {
 	struct PrepItemListEnt tmp;
 
-	tmp = gPrepItemListData[c_slot];
-	gPrepItemListData[c_slot].item = unit->items[u_slot];
+	tmp = gPrepItemList.data[c_slot];
+	gPrepItemList.data[c_slot].item = unit->items[u_slot];
 	unit->items[u_slot] = tmp.item;
 
 	UnitRemoveInvalidItems(unit);
 
-	if (gPrepItemListData[c_slot].item == 0) {
+	if (gPrepItemList.data[c_slot].item == 0) {
 		u16 i;
 
-		for (i = c_slot; i < gPrepAllItemsCount; i++) {
-			gPrepItemListData[i] = gPrepItemListData[i + 1];
+		for (i = c_slot; i < gPrepItemList.total_items; i++) {
+			gPrepItemList.data[i] = gPrepItemList.data[i + 1];
 
-			if (gPrepItemListData[i].pid == 0)
-				gPrepItemListData[i].slot--;
+			if (gPrepItemList.data[i].pid == 0)
+				gPrepItemList.data[i].slot--;
 		}
 
-		gPrepMenuScrollPos--;
-		gPrepAllItemsCount--;
+		gPrepItemList.page_rows--;
+		gPrepItemList.total_items--;
 		PrepAllItems_Update();
 		return true;
 	}

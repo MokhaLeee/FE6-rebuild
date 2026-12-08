@@ -47,6 +47,12 @@ def load_hashes(path, ranges=None):
 
 
 def load_probes(path, ranges=None):
+    """Probe rows with the address stripped.
+
+    The interesting part is the value at a scripted observation point; the
+    address moves whenever EWRAM layout changes (e.g. when a group of globals
+    is folded into a struct), which is not a behavioural difference.
+    """
     out = []
     with open(path, errors="replace") as fp:
         for line in fp:
@@ -55,7 +61,7 @@ def load_probes(path, ranges=None):
             m = PROBE_FRAME_RE.match(line)
             if m and ranges and ignored(int(m.group(1)), ranges):
                 continue
-            out.append(line.strip())
+            out.append(re.sub(r"addr=[0-9a-fA-F]+\s+", "", line.strip()))
     return out
 
 

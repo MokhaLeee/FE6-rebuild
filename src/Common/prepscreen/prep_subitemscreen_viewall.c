@@ -29,7 +29,7 @@ void PrepSubItem_StartViewAllScreen(struct PrepSubItemProc *proc)
 
 	PutUiWindowFrame(15, 4, 15, 16, 0);
 
-	gPrepAllItemsCount = 0;
+	gPrepItemList.total_items = 0;
 
 	// FOR_UNITS_FACTION FACTION_BLUE
 	for (iuid = FACTION_BLUE + 1; iuid < (FACTION_BLUE + 0x40); iuid++) {
@@ -47,19 +47,19 @@ void PrepSubItem_StartViewAllScreen(struct PrepSubItemProc *proc)
 		i = GetUnitItemCount(iunit);
 
 		for (i2 = 0; i2 < i; i2++) {
-			gPrepItemListData[gPrepAllItemsCount].pid  = UNIT_PID(iunit);
-			gPrepItemListData[gPrepAllItemsCount].item = iunit->items[i2];
-			gPrepItemListData[gPrepAllItemsCount].slot = i2;
-			gPrepAllItemsCount++;
+			gPrepItemList.data[gPrepItemList.total_items].pid  = UNIT_PID(iunit);
+			gPrepItemList.data[gPrepItemList.total_items].item = iunit->items[i2];
+			gPrepItemList.data[gPrepItemList.total_items].slot = i2;
+			gPrepItemList.total_items++;
 		}
 	}
 
-	tmp = gPrepAllItemsCount;
+	tmp = gPrepItemList.total_items;
 	for (i = 0; i < SUPPLY_ITEM_COUNT && supply_items[i] != 0; i++) {
-		gPrepItemListData[i + tmp].item = supply_items[i];
-		gPrepItemListData[i + tmp].pid = 0;
-		gPrepItemListData[i + tmp].slot = i;
-		gPrepAllItemsCount++;
+		gPrepItemList.data[i + tmp].item = supply_items[i];
+		gPrepItemList.data[i + tmp].pid = 0;
+		gPrepItemList.data[i + tmp].slot = i;
+		gPrepItemList.total_items++;
 	}
 
 	proc->convoy_page = proc->proc_parent->viewall_page;
@@ -76,7 +76,7 @@ void PrepSubItem_StartViewAllScreen(struct PrepSubItemProc *proc)
 
 	PrepAllItems_PutPName(
 		&gPrepTexts3[1],
-		gPrepItemListData[proc->scroll_y / 0x10 + proc->cursor_row].pid,
+		gPrepItemList.data[proc->scroll_y / 0x10 + proc->cursor_row].pid,
 		0x18, 0);
 
 	PrepItemCursor_Put(proc);
@@ -90,7 +90,7 @@ void PrepSubItem_StartViewAllScreen(struct PrepSubItemProc *proc)
 		proc->proc_menuscroll,
 		0xE0, 0x34, 0xB,
 		proc->scroll_y,
-		gPrepMenuScrollPos, 7);
+		gPrepItemList.page_rows, 7);
 
 	EnableBgSync(BG0_SYNC_BIT | BG1_SYNC_BIT | BG2_SYNC_BIT | BG3_SYNC_BIT);
 
@@ -159,7 +159,7 @@ static bool PrepItem_ViewAll_HandleScrollState(struct PrepSubItemProc *proc)
 
 			PrepAllItems_PutPName(
 				&gPrepTexts3[1],
-				gPrepItemListData[proc->scroll_y / 0x10 + proc->cursor_row].pid,
+				gPrepItemList.data[proc->scroll_y / 0x10 + proc->cursor_row].pid,
 				0x18, 0);
 
 			PrepItemCursor_Put(proc);
@@ -193,9 +193,9 @@ static bool PrepItem_ViewAll_HandleScrollState(struct PrepSubItemProc *proc)
 			proc->scroll_speed = 1;
 
 		if ((gKeySt->pressed & KEY_BUTTON_A) && proc->help == PREP_HELP_NONE) {
-			if (gPrepMenuScrollPos == 0) {
+			if (gPrepItemList.page_rows == 0) {
 				PlaySe(SONG_6C);
-			} else if (gPrepItemListData[proc->cursor_row + proc->scroll_y / 0x10].pid == 0) {
+			} else if (gPrepItemList.data[proc->cursor_row + proc->scroll_y / 0x10].pid == 0) {
 				PlaySe(SONG_6A);
 
 				proc->scroll_state = PREP_ITEM_SCROLL_PICK_UNIT_ITEM;
@@ -227,13 +227,13 @@ static bool PrepItem_ViewAll_HandleScrollState(struct PrepSubItemProc *proc)
 		}
 
 		if ((gKeySt->pressed & KEY_BUTTON_R) && proc->help == PREP_HELP_NONE) {
-			if (gPrepMenuScrollPos == 0)
+			if (gPrepItemList.page_rows == 0)
 				break;
 
 			PrepHelp_OpenItem(proc,
 				proc->cursor_column * 0x70 + 0x10,
 				proc->cursor_row * 0x10 + 0x48 - proc->cursor_column * 0x20,
-				gPrepItemListData[proc->cursor_row + proc->scroll_y / 0x10].item);
+				gPrepItemList.data[proc->cursor_row + proc->scroll_y / 0x10].item);
 			break;
 		}
 
@@ -244,8 +244,8 @@ static bool PrepItem_ViewAll_HandleScrollState(struct PrepSubItemProc *proc)
 				PrepAllItems_PutListRow(&gPrepTexts1[1][0], 1, proc->scroll_y / 0x10 - 1, proc->units[0], 0);
 				PrepSubItem_ClearUnusedIcons(proc);
 
-				if (invalid_pid != gPrepItemListData[proc->scroll_y / 0x10 + proc->cursor_row - 1].pid)
-					PrepAllItems_PutPName(&gPrepTexts3[1], gPrepItemListData[proc->scroll_y / 0x10 + proc->cursor_row - 1].pid, 0x18, 0);
+				if (invalid_pid != gPrepItemList.data[proc->scroll_y / 0x10 + proc->cursor_row - 1].pid)
+					PrepAllItems_PutPName(&gPrepTexts3[1], gPrepItemList.data[proc->scroll_y / 0x10 + proc->cursor_row - 1].pid, 0x18, 0);
 
 				PrepItem_StartListScroll(proc, -proc->scroll_speed * 4, PL_PREP_SUBITEM_VIEWALL_WAIT);
 				break;
@@ -255,32 +255,32 @@ static bool PrepItem_ViewAll_HandleScrollState(struct PrepSubItemProc *proc)
 
 			proc->cursor_row--;
 
-			if (invalid_pid != gPrepItemListData[proc->scroll_y / 0x10 + proc->cursor_row].pid)
-				PrepAllItems_PutPName(&gPrepTexts3[1], gPrepItemListData[proc->scroll_y / 0x10 + proc->cursor_row].pid, 0x18, 0);
+			if (invalid_pid != gPrepItemList.data[proc->scroll_y / 0x10 + proc->cursor_row].pid)
+				PrepAllItems_PutPName(&gPrepTexts3[1], gPrepItemList.data[proc->scroll_y / 0x10 + proc->cursor_row].pid, 0x18, 0);
 
 			PrepItemCursor_Put(proc);
 			break;
 		}
 
 		if (((gKeySt->repeated & KEY_DPAD_DOWN) || ((gKeySt->pressed2 & KEY_DPAD_DOWN) && proc->scroll_speed == 2)) && proc->cursor_row <= 5) {
-			if (proc->cursor_row == 5 && proc->scroll_y / 0x10 + 7 < gPrepMenuScrollPos) {
+			if (proc->cursor_row == 5 && proc->scroll_y / 0x10 + 7 < gPrepItemList.page_rows) {
 				PrepAllItems_PutListRow(&gPrepTexts1[1][0], 1, proc->scroll_y / 0x10 + 7, proc->units[0], 0);
 				PrepSubItem_ClearUnusedIcons(proc);
 
-				if (invalid_pid != gPrepItemListData[proc->scroll_y / 0x10 + proc->cursor_row + 1].pid)
-					PrepAllItems_PutPName(&gPrepTexts3[1], gPrepItemListData[proc->scroll_y / 0x10 + proc->cursor_row + 1].pid, 0x18, 0);
+				if (invalid_pid != gPrepItemList.data[proc->scroll_y / 0x10 + proc->cursor_row + 1].pid)
+					PrepAllItems_PutPName(&gPrepTexts3[1], gPrepItemList.data[proc->scroll_y / 0x10 + proc->cursor_row + 1].pid, 0x18, 0);
 
 				PrepItem_StartListScroll(proc, proc->scroll_speed * 4, PL_PREP_SUBITEM_VIEWALL_WAIT);
 			} else {
-				if (proc->scroll_y / 0x10 + proc->cursor_row + 1 >= gPrepMenuScrollPos)
+				if (proc->scroll_y / 0x10 + proc->cursor_row + 1 >= gPrepItemList.page_rows)
 					break;
 
 				PrepItemCursor_Remove(proc);
 
 				proc->cursor_row++;
 
-				if (invalid_pid != gPrepItemListData[proc->scroll_y / 0x10 + proc->cursor_row].pid)
-					PrepAllItems_PutPName(&gPrepTexts3[1], gPrepItemListData[proc->scroll_y / 0x10 + proc->cursor_row].pid, 0x18, 0);
+				if (invalid_pid != gPrepItemList.data[proc->scroll_y / 0x10 + proc->cursor_row].pid)
+					PrepAllItems_PutPName(&gPrepTexts3[1], gPrepItemList.data[proc->scroll_y / 0x10 + proc->cursor_row].pid, 0x18, 0);
 
 				PrepItemCursor_Put(proc);
 			}
