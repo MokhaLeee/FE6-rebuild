@@ -18,6 +18,7 @@
 
 #include "combat-art.h"
 #include "prepscreen.h"
+#include "soloanim.h"
 
 #include "constants/combat-arts.h"
 #include "constants/iids.h"
@@ -36,6 +37,7 @@ static struct UnitInfo const UnitInfo_Test_Red[];
 static void TestLevelCap_SetupBattle(struct EventProc *proc);
 static void TestHpBar_SetupDummy(struct EventProc *proc);
 static void TestCombatArtBattle(struct EventProc *proc);
+static void TestSoloAnim_Setup(struct EventProc *proc);
 
 /*
  * Move hook: the map select must offer the horizontal press to on_move_input
@@ -62,6 +64,22 @@ static fu8 TestMapSelectSwitch(struct MapSelectProc *proc, struct SelectTarget *
  * opens the BM supply screen on Roy directly.  That exercises the same
  * ProcScr_BmSupplyScreen path the menu would, without a fragile key script.
  */
+/*
+ * Solo anim case: the config screen is normally reached through 設定 ->
+ * 戦闘アニメ = ソロ; open it directly so the shell only has to drive the
+ * roster keys and read gSoloAnimProbe.
+ */
+static void TestSoloAnim_Setup(struct EventProc *proc)
+{
+	if (gTestMenuProbe.case_id != TEST_CASE_SOLO_ANIM)
+		return;
+
+	/* more than one screen of units, so the roster scroll path is exercised */
+	BatchCreateUnits(UnitInfo_TestPrepFull_Blue);
+
+	StartSoloAnimScreen(NULL);
+}
+
 static void TestBmSupply_Setup(struct EventProc *proc)
 {
 	struct Unit *unit;
@@ -80,6 +98,7 @@ static EventScr const EventScr_TestBattle_Opening[] = {
 	EvtLoadUnits(UnitInfo_TestLevel_Blue)
 	EvtMoveWait
 	EvtFunc(TestBmSupply_Setup)
+	EvtFunc(TestSoloAnim_Setup)
 	EvtFunc(TestLevelCap_SetupBattle)
 	EvtFunc(TestHpBar_SetupDummy)
 	EvtFunc(TestCombatArtBattle)

@@ -7,7 +7,6 @@
 #include "unit.h"
 #include "item.h"
 #include "arena.h"
-#include "unitlistscreen.h"
 #include "helpbox.h"
 #include "supply.h"
 #include "constants/msg.h"

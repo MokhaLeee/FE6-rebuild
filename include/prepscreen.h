@@ -58,9 +58,6 @@ enum prepscreen_videoalloc {
 /* window theme palette copied out of the config for the prep screens */
 extern u16 gPrepUiPal[0x3E];
 
-/* last unit the prep unit list put its cursor on (shared with unitlistscreen) */
-extern int gPrepCursorUnitPid;
-
 /* the scrolling monologue backdrop; lives on the vsync tree, not on a parent */
 ProcPtr StartPrepBgScrolling(void);
 
@@ -196,7 +193,6 @@ enum prepscreen_sub_action {
 	PREP_SUB_ACTION_STATSCREEN = 6,
 	PREP_SUB_ACTION_SAVE_MENU = 7,
 	PREP_SUB_ACTION_8 = 8,
-	PREP_SUB_ACTION_UNIT_LIST = 9,
 	PREP_SUB_ACTION_ARMORY = 10,
 };
 

@@ -27,7 +27,6 @@
 #include "savemenu.h"
 #include "augury.h"
 #include "secretscreen.h"
-#include "unitlistscreen.h"
 
 #include "constants/pids.h"
 #include "constants/chapters.h"
@@ -38,7 +37,6 @@
 
 EWRAM_OVERLAY(0) struct Unit *gPrepUnitList[64];
 EWRAM_OVERLAY(0) u8 gPrepUnitCount = 0;
-EWRAM_OVERLAY(0) int gPrepCursorUnitPid = 0;
 static EWRAM_OVERLAY(0) struct Text gPrepScreenText_PickLeftBar;
 static EWRAM_OVERLAY(0) struct Text gPrepScreenTexts_Units[16];
 static EWRAM_OVERLAY(0) struct Text gPrepItemTexts[ITEMSLOT_INV_COUNT];
@@ -520,8 +518,6 @@ static void PrepMenu_InitScreenExt(struct PrepMenuProc *proc)
 
 	if (proc->sub_action == 6)
 		PrepUnit_SelectByPidOrId(proc, GetLastStatScreenUnitId(), FALSE);
-	else if (proc->sub_action == 9)
-		PrepUnit_SelectByPidOrId(proc, gPrepCursorUnitPid, TRUE);
 
 	TmFill(gBg0Tm, 0);
 	TmFill(gBg1Tm, 0);
@@ -668,8 +664,6 @@ void PrepScreen_DrawScreenInfo(struct PrepMenuProc *proc)
 static void PrepMenu_Init(struct PrepMenuProc *proc)
 {
 	int i;
-
-	gPrepCursorUnitPid = 0;
 
 	proc->unit1 = 0;
 	proc->unit2 = 0;
@@ -900,10 +894,6 @@ static void PrepMenu_AfterUnitList(struct PrepMenuProc *proc)
 		proc->pending_action = PREP_MENU_ACTION_NONE;
 		Proc_Goto(proc, L_PREPMENU_SUBMENU_START);
 		break;
-	case PREP_MENU_ACTION_OPEN_SUBSCREEN:
-		proc->pending_action = PREP_MENU_ACTION_NONE;
-		Proc_Goto(proc, L_PREPMENU_OPEN_SUBSCREEN);
-		break;
 	default:
 		proc->pending_action = PREP_MENU_ACTION_NONE;
 		break;
@@ -1005,13 +995,6 @@ static void AtMenu_StartSubmenu(struct PrepMenuProc *proc)
 		SetDispEnable(0, 0, 0, 0, 0);
 		break;
 
-	case PREP_SUB_ACTION_UNIT_LIST:
-		Proc_End(proc->procbg);
-		StartUnitListScreenForPrepMenu(proc);
-		PrepItem_BlockUpperfxDisp(proc);
-		SetDispEnable(0, 0, 0, 0, 0);
-		break;
-
 	case PREP_SUB_ACTION_ARMORY:
 		Proc_End(proc->procbg);
 		StartDefaultArmoryScreen(GetUnitFromPrepList(proc->unit_index), proc);
@@ -1059,7 +1042,6 @@ static void AtMenu_OnSubmenuEnd(struct PrepMenuProc *proc)
 
 	case PREP_SUB_ACTION_STATSCREEN:
 	case PREP_SUB_ACTION_8:
-	case PREP_SUB_ACTION_UNIT_LIST:
 		PrepMenu_InitScreen(proc);
 		Proc_Goto(proc->disp_proc, L_PREPUPPERDISP_INIT);
 		break;

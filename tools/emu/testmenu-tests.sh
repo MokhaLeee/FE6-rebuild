@@ -36,8 +36,9 @@ ROOT=$(cd "$HERE/../.." && pwd)
 . "$HERE/testmenu/cases/19-save-suspend.sh"
 . "$HERE/testmenu/cases/20-combat-art.sh"
 . "$HERE/testmenu/cases/21-prep-start.sh"
+. "$HERE/testmenu/cases/22-solo-anim.sh"
 
-CASE_KEYS=(1 2 3 4 5 6 7 8 9 10 11 12 13 15 16 17 18 19 20 21)
+CASE_KEYS=(1 2 3 4 5 6 7 8 9 10 11 12 13 15 16 17 18 19 20 21 22)
 CASE_FUNCS=(
 	case_01_start_game
 	case_02_test_root
@@ -59,6 +60,7 @@ CASE_FUNCS=(
 	case_19_save_suspend
 	case_20_combat_art
 	case_21_prep_start
+	case_22_solo_anim
 )
 CASE_TITLES=(
 	"start-game         开机 → Start Game → 章节"
@@ -81,6 +83,7 @@ CASE_TITLES=(
 	"save-suspend       Save → Suspend 写读"
 	"combat-art          Test → Combat Art → 自检 / 真实战斗（代码驱动）"
 	"prep-start          Test Prep → 主菜单直接 START → 地图"
+	"solo-anim           System → Solo Anim（solo 战斗动画设置画面）"
 )
 
 usage() {

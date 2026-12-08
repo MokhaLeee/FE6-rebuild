@@ -4,7 +4,6 @@
 #include "oam.h"
 #include "sprite.h"
 #include "unitsprite.h"
-#include "unitlistscreen.h"
 #include "chapterinfo.h"
 #include "klib.h"
 #include "prepscreen.h"

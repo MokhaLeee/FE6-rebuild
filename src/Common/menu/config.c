@@ -19,7 +19,7 @@
 #include "helpbox.h"
 #include "sound.h"
 #include "save_core.h"
-#include "unitlistscreen.h"
+#include "soloanim.h"
 #include "constants/songs.h"
 #include "constants/msg.h"
 #include "constants/videoalloc_global.h"
@@ -833,7 +833,7 @@ bool Config_End(struct UiConfigProc *proc)
 	Proc_EndEach(ProcScr_RewriteUiConfigExplanition);
 
 	if (proc->goto_unique_anim_sel) {
-		StartUnitListScreenForSoloAnim(proc);
+		StartSoloAnimScreen(proc);
 		Proc_Goto(proc, 0);
 		return false;
 	}

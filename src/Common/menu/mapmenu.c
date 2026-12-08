@@ -34,7 +34,6 @@
 #include "eventinfo.h"
 #include "helpbox.h"
 #include "statusscreen.h"
-#include "unitlistscreen.h"
 #include "savemenu.h"
 #include "augury.h"
 #include "prepscreen.h"

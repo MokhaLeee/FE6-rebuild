@@ -12,7 +12,6 @@
 #include "ui.h"
 #include "helpbox.h"
 #include "prepscreen.h"
-#include "unitlistscreen.h"
 #include "klib.h"
 
 #include "constants/songs.h"
@@ -219,7 +218,6 @@ static void PrepUnitList_DoAction(struct ProcPrepUnitList *self, enum prep_menu_
 		Proc_Goto(self, PL_PREP_UNITLIST_FOLD_OUT);
 		break;
 	case PREP_MENU_ACTION_EXIT_BLINK:
-	case PREP_MENU_ACTION_OPEN_SUBSCREEN:
 	case PREP_MENU_ACTION_SUBMENU_START:
 		PrepUnitList_Exit(self, action);
 		break;
@@ -302,13 +300,6 @@ static void PrepUnitList_Idle(ProcPtr proc)
 		return;
 	}
 
-	if ((gKeySt->pressed & KEY_BUTTON_SELECT) && parent->menu_level != 1) {
-		gPrepCursorUnitPid = UNIT_PID(gPrepUnitList[parent->unit_index]);
-
-		PlaySe(0x6A);
-		parent->sub_action = 9;
-		PrepUnitList_Exit(self, PREP_MENU_ACTION_OPEN_SUBSCREEN);
-	}
 }
 
 void PrepScreen_ReloadLeftUnitInfoFromStatscreen(struct PrepMenuProc *proc)
