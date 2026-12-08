@@ -515,6 +515,12 @@ enum prepscreen_item_entry {
     PREP_ITEM_ENTRY_CONVOY = 2,
 };
 
+/* what the caller hands to StartPrepSubItemScreen() */
+struct PrepItemScreenArgs {
+    enum prepscreen_item_entry entry;
+    u8 kind_page;   /* kind page to open on */
+};
+
 /*
  * PrepSubItemProc.scroll_state — the loop's modal state.  Row scrolling, the
  * kind-page flip (prep_scroll.c) and the yes/no dialog (prep_confirm.c) all run
@@ -601,7 +607,7 @@ void PrepSubItem_SelLoop1(struct PrepSubItemProc *proc);
 void PrepSubItem_SelLoop2(struct PrepSubItemProc *proc);
 void PrepSubItem_HandleAction(struct PrepSubItemProc *proc);
 void PrepSubItem_OnEnd(struct PrepSubItemProc *proc);
-void StartPrepSubItemScreen(struct PrepMenuProc *parent, enum prepscreen_item_entry entry);
+void StartPrepSubItemScreen(struct PrepMenuProc *parent, const struct PrepItemScreenArgs *args);
 void StartBmSupply(struct Unit *unit, ProcPtr parent);
 void StartBmSupplyForDrop(struct Unit *unit, ProcPtr parent);
 

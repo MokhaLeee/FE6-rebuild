@@ -1092,25 +1092,34 @@ void AtMenu_ResetBmUiEffect(struct PrepMenuProc *proc)
 void AtMenu_StartSubmenu(struct PrepMenuProc *proc)
 {
 	switch (proc->sub_action) {
-	case PREP_SUB_ACTION_TRADE:
-		StartPrepSubItemScreen(proc, PREP_ITEM_ENTRY_TRADE);
+	case PREP_SUB_ACTION_TRADE: {
+		const struct PrepItemScreenArgs args = { PREP_ITEM_ENTRY_TRADE, 0 };
+
+		StartPrepSubItemScreen(proc, &args);
 		PrepItem_BlockUpperfxDisp(proc);
 		break;
+	}
 
 	case PREP_SUB_ACTION_DISCARD:
 		StartPrepDiscardItemScreen(proc);
 		PrepItem_BlockUpperfxDisp(proc);
 		break;
 
-	case PREP_SUB_ACTION_CONVOY:
-		StartPrepSubItemScreen(proc, PREP_ITEM_ENTRY_CONVOY);
-		PrepItem_BlockUpperfxDisp(proc);
-		break;
+	case PREP_SUB_ACTION_CONVOY: {
+		const struct PrepItemScreenArgs args = { PREP_ITEM_ENTRY_CONVOY, proc->supply_page };
 
-	case PREP_SUB_ACTION_VIEW_ALL:
-		StartPrepSubItemScreen(proc, PREP_ITEM_ENTRY_VIEWALL);
+		StartPrepSubItemScreen(proc, &args);
 		PrepItem_BlockUpperfxDisp(proc);
 		break;
+	}
+
+	case PREP_SUB_ACTION_VIEW_ALL: {
+		const struct PrepItemScreenArgs args = { PREP_ITEM_ENTRY_VIEWALL, proc->viewall_page };
+
+		StartPrepSubItemScreen(proc, &args);
+		PrepItem_BlockUpperfxDisp(proc);
+		break;
+	}
 
 	case PREP_SUB_ACTION_8:
 		Proc_End(proc->procbg);

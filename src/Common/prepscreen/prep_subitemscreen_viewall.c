@@ -62,7 +62,7 @@ void PrepSubItem_StartViewAllScreen(struct PrepSubItemProc *proc)
 		gPrepItemList.total_items++;
 	}
 
-	proc->convoy_page = proc->proc_parent->viewall_page;
+	/* convoy_page came in with the args */
 	PrepAllItems_SortByKind(proc->convoy_page);
 	proc->scroll_y = proc->saved_scroll_pos;
 	proc->cursor_row = proc->saved_cursor_y;

@@ -83,9 +83,9 @@ void PrepSubItem_StartSupplyScreen(struct PrepSubItemProc *proc)
 			gPrepItemList.total_items++;
 		}
 
-		if (proc->screen_kind < 4)
-			proc->convoy_page = proc->proc_parent->supply_page;
-		else
+		/* the kind page came in with the args; only the bm supply
+		 * entry starts on page 0 */
+		if (proc->screen_kind >= 4)
 			proc->convoy_page = 0;
 
 		PrepAllItems_SortByKind(proc->convoy_page);

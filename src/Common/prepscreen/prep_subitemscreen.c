@@ -117,12 +117,13 @@ PROC_LABEL(PL_PREP_SUBITEM_EXIT),
 	PROC_END,
 };
 
-void StartPrepSubItemScreen(struct PrepMenuProc *parent, enum prepscreen_item_entry entry)
+void StartPrepSubItemScreen(struct PrepMenuProc *parent, const struct PrepItemScreenArgs *args)
 {
 	struct PrepSubItemProc *proc;
 
 	proc = SpawnProcLocking(ProcScr_PrepSubItemScreen, parent);
-	proc->entry_screen = entry;
+	proc->entry_screen = args->entry;
+	proc->convoy_page = args->kind_page;
 	proc->screen_kind = PREP_ITEM_SCREEN_ENTRY;
 }
 
