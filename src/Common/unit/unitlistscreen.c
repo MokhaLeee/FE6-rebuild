@@ -756,7 +756,6 @@ void UnitList_ToggleDeploy(struct UnitListScreenProc * proc)
         if (proc->max_deploy > proc->deploy_count)
         {
             gSortedUnits[idx]->unit->flags &= ~(UNIT_FLAG_TURN_ENDED | UNIT_FLAG_NOT_DEPLOYED);
-            RegisterSioPid(UNIT_PID(gSortedUnits[idx]->unit));
             proc->deploy_count++;
             PlaySe(SONG_6A);
             UnitList_PutUnitRow(proc, idx, gBg0Tm, proc->page, TRUE);
@@ -773,7 +772,6 @@ void UnitList_ToggleDeploy(struct UnitListScreenProc * proc)
         if (!IsUnitMandatoryDeploy(gSortedUnits[idx]->unit))
         {
             gSortedUnits[idx]->unit->flags |= UNIT_FLAG_TURN_ENDED | UNIT_FLAG_NOT_DEPLOYED;
-            RemoveSioPid(UNIT_PID(gSortedUnits[idx]->unit));
             PlaySe(SONG_6B);
             proc->deploy_count--;
             UnitList_PutUnitRow(proc, idx, gBg0Tm, proc->page, TRUE);
@@ -849,12 +847,6 @@ void UnitList_Loop(struct UnitListScreenProc * proc)
                     case UNITLIST_MODE_SOLOANIM:
                         CycleUnitSoloAnim(gSortedUnits[proc->cursor_unit]->unit, 1);
                         UnitList_PutUnitRow(proc, proc->cursor_unit, gBg0Tm, proc->page, FALSE);
-                        break;
-
-                    case UNITLIST_MODE_FIELD:
-                        SetStatScreenLastUnitId(gSortedUnits[proc->cursor_unit]->unit->id);
-                        PlaySe(SONG_6A);
-                        Proc_Break(proc);
                         break;
 
                     default:
@@ -1318,63 +1310,6 @@ void UnitList_PageSlideIn_Loop(struct UnitListScreenProc * proc)
 }
 
 
-struct ProcScr CONST_DATA ProcScr_UnitListScreen[] =
-{
-    PROC_19,
-    PROC_CALL(LockGame),
-
-    PROC_CALL(StartFastFadeToBlack),
-    PROC_REPEAT(WhileFadeExists),
-
-    PROC_CALL(LockBmDisplay),
-
-    PROC_CALL(UnitList_Init),
-
-    PROC_CALL(StartFastFadeFromBlack),
-    PROC_REPEAT(WhileFadeExists),
-
-PROC_LABEL(1),
-    PROC_REPEAT(UnitList_Loop),
-
-    PROC_CALL(StartFastFadeToBlack),
-    PROC_REPEAT(WhileFadeExists),
-
-    PROC_CALL(UnitList_OnEnd),
-
-    PROC_CALL(UnlockBmDisplay),
-    PROC_CALL(InitBmDisplay),
-    PROC_CALL(EndAllMus),
-    PROC_CALL(StartFastFadeFromBlack),
-    PROC_REPEAT(WhileFadeExists),
-    PROC_CALL(UnlockGame),
-    PROC_GOTO(4),
-
-PROC_LABEL(2),
-    PROC_CALL(UnitList_StartPageChange),
-    PROC_REPEAT(UnitList_PageSlideOut_Loop),
-    PROC_REPEAT(UnitList_PageSlideIn_Loop),
-    PROC_GOTO(1),
-
-PROC_LABEL(3),
-    PROC_CALL(UnitList_StartStatScreen),
-    PROC_SLEEP(1),
-    PROC_CALL(UnitList_ResetFromStatScreen),
-    PROC_SLEEP(1),
-    PROC_CALL(UnitList_ResetDispFromStatScreen),
-    PROC_GOTO(1),
-
-PROC_LABEL(4),
-    PROC_END,
-};
-
-void StartUnitListScreen(void)
-{
-    struct UnitListScreenProc * proc;
-
-    proc = SpawnProc(ProcScr_UnitListScreen, PROC_TREE_3);
-    proc->mode = UNITLIST_MODE_FIELD;
-}
-
 struct ProcScr CONST_DATA ProcScr_UnitListScreen_PrepMenu[] =
 {
     PROC_19,
@@ -1419,7 +1354,6 @@ void StartUnitListScreenForPrepMenu(ProcPtr parent)
 
     proc->mode = UNITLIST_MODE_PREPMENU;
 
-    proc->is_link_arena = 0;
     proc->max_deploy = GetPlayerMaxDeployCount();
 
     proc->deploy_count = 0;
@@ -1464,22 +1398,6 @@ void StartUnitListScreenForSoloAnim(ProcPtr parent)
     }
 
     proc->mode = UNITLIST_MODE_SOLOANIM;
-}
-
-void StartUnitListScreenUnk(ProcPtr parent)
-{
-    struct UnitListScreenProc * proc;
-
-    if (parent == NULL)
-    {
-        proc = SpawnProc(ProcScr_UnitListScreen_PrepMenu, PROC_TREE_3);
-    }
-    else
-    {
-        proc = SpawnProcLocking(ProcScr_UnitListScreen_PrepMenu, parent);
-    }
-
-    proc->mode = UNITLIST_MODE_4;
 }
 
 void UnitList_PutFieldLabels(u16 * tm, fu8 page)

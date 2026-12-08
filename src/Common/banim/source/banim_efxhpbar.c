@@ -96,10 +96,7 @@ void EfxHpBar_DeclineToDeath(struct ProcEfxHpBar *proc)
 			if (proc->next == 0) {
 				int ret;
 
-				if (GetBanimLinkArenaFlag() == TRUE)
-					ret = 0;
-				else
-					ret = CheckBattleDefeatTalk(gEkrPids[GetAnimPosition(anim_f)]);
+				ret = CheckBattleDefeatTalk(gEkrPids[GetAnimPosition(anim_f)]);
 
 				if (ret == TRUE)
 					NewEfxDeadEvent(anim_f, anim_b);
@@ -123,10 +120,7 @@ void EfxHpBar_DeclineToDeath(struct ProcEfxHpBar *proc)
 		if (proc->next == 0) {
 			int ret;
 
-			if (GetBanimLinkArenaFlag() == TRUE)
-				ret = 0;
-			else
-				ret = CheckBattleDefeatTalk(gEkrPids[GetAnimPosition(anim_f)]);
+			ret = CheckBattleDefeatTalk(gEkrPids[GetAnimPosition(anim_f)]);
 
 			if (ret == TRUE)
 				NewEfxDeadEvent(anim_f, anim_b);
@@ -338,10 +332,7 @@ void EfxHpBarResire_DeclineToDeath(struct ProcEfxHpBar *proc)
 		if (proc->death == TRUE) {
 			int ret;
 
-			if (GetBanimLinkArenaFlag() == TRUE)
-				ret = 0;
-			else
-				ret = CheckBattleDefeatTalk(gEkrPids[GetAnimPosition(anim_main_this_f)]);
+			ret = CheckBattleDefeatTalk(gEkrPids[GetAnimPosition(anim_main_this_f)]);
 
 			if (ret == TRUE)
 				NewEfxDeadEvent(anim_main_this_f, anim_main_this_b);

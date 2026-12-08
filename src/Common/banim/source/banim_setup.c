@@ -30,14 +30,12 @@ static inline i16 GetBanimBattleActorPosition(int faction1, int faction2)
 {
 	int pos = POS_L;
 
-	if (GetBanimLinkArenaFlag() != true) {
-		if (BANIMPAL_BLUE == (i16)faction1)
-			pos = POS_R;
-		else if (BANIMPAL_GREEN == (i16)faction1)
-			pos = POS_R;
-		else if (BANIMPAL_RED == (i16)faction1 && BANIMPAL_RED == faction2)
-			pos = POS_R;
-	}
+	if (BANIMPAL_BLUE == (i16)faction1)
+		pos = POS_R;
+	else if (BANIMPAL_GREEN == (i16)faction1)
+		pos = POS_R;
+	else if (BANIMPAL_RED == (i16)faction1 && BANIMPAL_RED == faction2)
+		pos = POS_R;
 	return pos;
 }
 
@@ -60,12 +58,6 @@ bool _SetupBanim(void)
 		SetBanimArenaFlag(false);
 	else
 		SetBanimArenaFlag(true);
-
-	/* Judge link-arena */
-	if (!(gBmSt.flags & BM_FLAG_LINKARENA))
-		SetBanimLinkArenaFlag(false);
-	else
-		SetBanimLinkArenaFlag(true);
 
 	/* Judge promotion */
 	if (gBattleSt.flags & BATTLE_FLAG_PROMOTE)
@@ -183,15 +175,6 @@ bool _SetupBanim(void)
 		gBanimFloorfx[POS_L] = GetBanimTerrainGround(bu1->terrain, GetChapterInfo(gPlaySt.chapter)->banim_terrain_id);
 	if (valid_r)
 		gBanimFloorfx[POS_R] = GetBanimTerrainGround(bu2->terrain, GetChapterInfo(gPlaySt.chapter)->banim_terrain_id);
-
-	if (gBmSt.flags & BM_FLAG_LINKARENA) {
-		gBanimTerrain[POS_R] = gBanimTerrain[POS_L] = TERRAIN_ARENA_30;
-
-		if (valid_l)
-			gBanimFloorfx[POS_L] = GetBanimTerrainGround(gBanimTerrain[POS_L], GetChapterInfo(gPlaySt.chapter)->banim_terrain_id);
-		if (valid_r)
-			gBanimFloorfx[POS_R] = GetBanimTerrainGround(gBanimTerrain[POS_R], GetChapterInfo(gPlaySt.chapter)->banim_terrain_id);
-	}
 
 	switch (gEkrDistanceType) {
 	case EKR_DISTANCE_CLOSE:
@@ -461,7 +444,7 @@ bool _SetupBanim(void)
 	}
 
 	/* Unique palette EN */
-	if (GetBanimLinkArenaFlag() == true || gPlaySt.config_unique_pal)
+	if (gPlaySt.config_unique_pal)
 		gBanimUniquePaletteDisabled[POS_L] = gBanimUniquePaletteDisabled[POS_R] = 1;
 	else
 		gBanimUniquePaletteDisabled[POS_L] = gBanimUniquePaletteDisabled[POS_R] = zero = 0;

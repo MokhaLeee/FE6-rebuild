@@ -8,7 +8,6 @@ fu8 func_fe6_0801EA40(struct MenuProc * menu, struct MenuEntProc * ent);
 fu8 MapMenu_Suspend_Available(struct MenuEntInfo const * info, int id);
 fu8 MapMenu_Suspend_Select(struct MenuProc * menu, struct MenuEntProc * ent);
 fu8 MapMenu_End_Select(struct MenuProc * menu, struct MenuEntProc * ent);
-fu8 MapMenu_Unit_Select(struct MenuProc * menu, struct MenuEntProc * ent);
 fu8 MapMenu_Options_Select(struct MenuProc * menu, struct MenuEntProc * ent);
 fu8 MapMenu_Status_Select(struct MenuProc * menu, struct MenuEntProc * ent);
 fu8 func_fe6_0801EAE4(struct MenuProc * menu, struct MenuEntProc * ent);

@@ -36,6 +36,11 @@ Pal_MuralBackground: @ 0833BFDC
 	.incbin "fe6-base.gba", 0x33BFDC, (0x33C01C - 0x33BFDC) @ length: 0040
 
 .align 2,0
+.global Pal_LinkArenaMuralBackground
+Pal_LinkArenaMuralBackground: @ 08109C80
+	.incbin "fe6-base.gba", 0x109C80, (0x109CC0 - 0x109C80) @ length: 0040
+
+.align 2,0
 .global Pal_AuguryMural
 Pal_AuguryMural: @ 0833C01C
 	.incbin "fe6-base.gba", 0x33C01C, (0x33C03C - 0x33C01C) @ length: 0020

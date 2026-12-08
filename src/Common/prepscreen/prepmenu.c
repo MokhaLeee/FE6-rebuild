@@ -56,35 +56,6 @@ EWRAM_OVERLAY(0) struct Text gPrepTexts3[2];
 EWRAM_OVERLAY(0) int gPrepSubMenuIcons[20];
 EWRAM_OVERLAY(0) struct PrepItemList gPrepItemList;
 
-EWRAM_DATA u8 SioPidPool[SID_PID_POOL_SIZE];
-
-void RegisterSioPid(fu8 pid)
-{
-	int i;
-
-	for (i = 0; i < SID_PID_POOL_SIZE; i++) {
-		if (SioPidPool[i] == 0) {
-			SioPidPool[i] = pid;
-			return;
-		}
-	}
-}
-
-void RemoveSioPid(fu8 pid)
-{
-	int i, j;
-
-	for (i = 0; i < SID_PID_POOL_SIZE; i++) {
-		if (SioPidPool[i] == pid) {
-			for (j = i; j < SID_PID_POOL_SIZE - 1; j++)
-				SioPidPool[j] = SioPidPool[j + 1];
-
-			SioPidPool[4] = 0;
-			return;
-		}
-	}
-}
-
 bool IsUnitMandatoryDeploy(struct Unit *unit)
 {
 	if (UNIT_PID(unit) == PID_ROY)

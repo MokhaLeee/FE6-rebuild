@@ -114,9 +114,6 @@ void func_fe6_08021B88(void)
 void ApplyUnitSpritePalettes(void)
 {
     ApplyPalettes(Pal_UnitSprites, 0x10 + OBPAL_MAPSPRITES, 4);
-
-    if ((gBmSt.flags & BM_FLAG_LINKARENA) != 0)
-        ApplyPalette(Pal_UnitSpritesPurple, 0x10 + OBPAL_UNITSPRITE_PURPLE);
 }
 
 void ResetUnitSprites(void)

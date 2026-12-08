@@ -139,14 +139,6 @@ fu8 MapMenu_End_Select(struct MenuProc *menu, struct MenuEntProc *ent)
 	return MENU_ACTION_NOCURSOR | MENU_ACTION_END | MENU_ACTION_SE_6A | MENU_ACTION_CLEAR;
 }
 
-fu8 MapMenu_Unit_Select(struct MenuProc *menu, struct MenuEntProc *ent)
-{
-	Proc_Goto(FindProc(ProcScr_PlayerPhase), L_PLAYERPHASE_10);
-	StartUnitListScreen();
-
-	return MENU_ACTION_NOCURSOR | MENU_ACTION_END | MENU_ACTION_SE_6A | MENU_ACTION_CLEAR;
-}
-
 fu8 MapMenu_Options_Select(struct MenuProc *menu, struct MenuEntProc *ent)
 {
 	SpawnProc(ProcScr_Config, PROC_TREE_3);

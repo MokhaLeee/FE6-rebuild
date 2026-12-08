@@ -417,13 +417,6 @@ struct MenuEntInfo CONST_DATA MenuEntInfo_PrepMap[] = {
 
 struct MenuEntInfo CONST_DATA MenuEntInfo_Map[] = {
 	{
-		.label = TEXT("　部隊", " Unit"),
-		.msg_help = MSG_654,
-		.available = MenuEntryEnabled,
-		.on_select = MapMenu_Unit_Select,
-	},
-
-	{
 		.label = TEXT("　状況", " Status"),
 		.msg_help = MSG_655,
 		.available = MenuEntryEnabled,

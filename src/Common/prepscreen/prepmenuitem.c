@@ -45,7 +45,6 @@ enum prep_menu_action PrepScreenMenu_OnPickUnits(struct PrepMenuProc * proc)
 			if (unit->flags & UNIT_FLAG_NOT_DEPLOYED) {
 				if (proc->max_counter > proc->cur_counter) {
 					GetUnitFromPrepList(proc->unit_index)->flags &= ~(UNIT_FLAG_TURN_ENDED | UNIT_FLAG_NOT_DEPLOYED);
-					RegisterSioPid(UNIT_PID(GetUnitFromPrepList(proc->unit_index)));
 					PlaySe(SONG_6A);
 					proc->cur_counter++;
 					PrepUnit_DrawUnitListNames(proc, proc->scroll_y / 0x10 + proc->cursor_row);
@@ -55,7 +54,6 @@ enum prep_menu_action PrepScreenMenu_OnPickUnits(struct PrepMenuProc * proc)
 			} else {
 				if (IsUnitMandatoryDeploy(unit) == FALSE) {
 					GetUnitFromPrepList(proc->unit_index)->flags |= UNIT_FLAG_TURN_ENDED | UNIT_FLAG_NOT_DEPLOYED;
-					RemoveSioPid(UNIT_PID(GetUnitFromPrepList(proc->unit_index)));
 					PlaySe(SONG_6B);
 					proc->cur_counter--;
 					PrepUnit_DrawUnitListNames(proc, proc->scroll_y / 0x10 + proc->cursor_row);

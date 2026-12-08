@@ -75,8 +75,6 @@ void SetupPrepUiPalette(void);
 
 bool IsUnitMandatoryDeploy(struct Unit *unit);
 
-void RegisterSioPid(fu8 pid);
-void RemoveSioPid(fu8 pid);
 
 /* supply screen started from the map menu / from an item drop */
 void StartBmSupply(struct Unit *unit, ProcPtr parent);

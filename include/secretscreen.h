@@ -86,7 +86,6 @@ extern EWRAM_OVERLAY(0) int gSecretScreenRN;
 extern EWRAM_OVERLAY(0) u8 Unk_02016924[0xA0];
 extern EWRAM_OVERLAY(0) struct SecretScreenPasswordMeta Unk_020169C4;
 
-extern EWRAM_DATA u8 SioPidPool[SID_PID_POOL_SIZE];
 extern EWRAM_DATA u8 Unk_0203D518[10];
 
 extern CONST_DATA u8 gUnk_0867978C[];

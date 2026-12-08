@@ -23,8 +23,6 @@ struct ProcEkrBattle {
 
 extern struct ProcEkrBattle *gpProcEkrBattle;
 
-void SetBanimLinkArenaFlag(int flag);
-int GetBanimLinkArenaFlag(void);
 void NewEkrBattleDeamon(void);
 void EndEkrBattleDeamon(void);
 i8 IsBattleDeamonActive(void);

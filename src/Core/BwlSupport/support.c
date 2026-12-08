@@ -314,10 +314,8 @@ int GetUnitSupportBonuses(struct Unit *unit, struct SupportBonuses *bonuses)
 		if (!other)
 			continue;
 
-		if (!(gBmSt.flags & BM_FLAG_LINKARENA)) {
-			if (RECT_DISTANCE(unit->x, unit->y, other->x, other->y) > SUPPORT_BONUSES_MAX_DISTANCE)
-				continue;
-		}
+		if (RECT_DISTANCE(unit->x, unit->y, other->x, other->y) > SUPPORT_BONUSES_MAX_DISTANCE)
+			continue;
 
 		if (other->flags & (UNIT_FLAG_UNAVAILABLE | UNIT_FLAG_RESCUED))
 			continue;

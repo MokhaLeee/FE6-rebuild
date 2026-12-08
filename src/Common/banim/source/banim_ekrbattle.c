@@ -13,7 +13,6 @@
 #include "banim_ekrbattle.h"
 #include "banim_ekrdragon.h"
 
-EWRAM_DATA i32 gBanimLinkArenaFlag = FALSE;
 EWRAM_DATA i32 gBattleDeamonActive = FALSE;
 EWRAM_DATA  struct Proc *gpProcEkrBattleDeamon = NULL;
 EWRAM_DATA i16 gEkrDebugModeMaybe = FALSE;
@@ -66,16 +65,6 @@ CONST_DATA char gNopStr[] = "\0";
  * 保留这个名字，banim_ekrbattle.c 的用法和原版源码保持一致。
  */
 #define gEkrBarfxBuf ((u16 *) (void *) (gSpellAnimBgfx + 0x1D00))
-
-void SetBanimLinkArenaFlag(int flag)
-{
-	gBanimLinkArenaFlag = flag;
-}
-
-int GetBanimLinkArenaFlag(void)
-{
-	return gBanimLinkArenaFlag;
-}
 
 static void EkrBattleDeamon_OnEnd(void)
 {
@@ -244,7 +233,7 @@ void EkrBattle_Init(struct ProcEkrBattle *proc)
 void EkrBattle_Main(struct ProcEkrBattle *proc)
 {
 	if (++proc->timer == 0x1F) {
-		if (GetBanimLinkArenaFlag() != 1 && (proc->quote == TRUE || proc->unk58 == TRUE)) {
+		if (proc->quote == TRUE || proc->unk58 == TRUE) {
 			NewEkrWindowAppear(1, 7);
 			NewEkrNamewinAppear(1, 7, 0);
 			proc->proc_repeat_func = (ProcFunc)EkrBattleStartBattleQuote;
@@ -547,7 +536,7 @@ void EkrBattleWaitForPostBattleAct(struct ProcEkrBattle *proc)
 	if (++proc->timer < 0x1E)
 		return;
 
-	if (GetBanimLinkArenaFlag() != 1 && gBanimExpGain[POS_L] != -gBanimExpGain[POS_R])
+	if (gBanimExpGain[POS_L] != -gBanimExpGain[POS_R])
 		proc->proc_repeat_func = (ProcFunc)EkrBattleExecExpGain;
 	else
 		proc->proc_repeat_func = (ProcFunc)EkrBattleExecPopup;

@@ -16,11 +16,11 @@ enum
 
 enum
 {
-    UNITLIST_MODE_FIELD = 0,
+    /* 0/2/4 belonged to the field unit list and the unknown variant; both
+     * entry points are gone, so only the prep menu and the config solo anim
+     * remain. */
     UNITLIST_MODE_PREPMENU = 1,
-    // no 2?
     UNITLIST_MODE_SOLOANIM = 3,
-    UNITLIST_MODE_4 = 4,
 };
 
 enum
@@ -96,8 +96,7 @@ struct UnitListScreenProc
     /* 39 */ u8 mode;
     /* 3A */ u8 max_deploy;
     /* 3B */ u8 deploy_count;
-    /* 3C */ u8 is_link_arena;
-    /* 3D */ STRUCT_PAD(0x3D, 0x3E);
+    /* 3C */ STRUCT_PAD(0x3C, 0x3E);   /* was the link arena flag */
     /* 3E */ u16 page_slide_clock;
     /* 40 */ u16 scroll_y;
     /* 42 */ STRUCT_PAD(0x42, 0x44);
@@ -223,10 +222,8 @@ void UnitList_OnEnd(struct UnitListScreenProc * proc);
 void UnitList_StartPageChange(struct UnitListScreenProc * proc);
 void UnitList_PageSlideOut_Loop(struct UnitListScreenProc * proc);
 void UnitList_PageSlideIn_Loop(struct UnitListScreenProc * proc);
-void StartUnitListScreen(void);
 void StartUnitListScreenForPrepMenu(ProcPtr parent);
 void StartUnitListScreenForSoloAnim(ProcPtr parent);
-void StartUnitListScreenUnk(ProcPtr parent);
 void UnitList_PutFieldLabels(u16 * tm, fu8 page);
 void UnitList_PutPageHeader(fu8 max_page, fu8 page, bool put_labels);
 void UnitList_PutUnitRow(struct UnitListScreenProc * proc, fu8 unit_num, u16 * tm, fu8 page, bool put_name);

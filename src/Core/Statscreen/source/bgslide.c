@@ -36,10 +36,7 @@ ProcPtr StartMuralBackground(ProcPtr parent, void * vram, int pal)
 	if (pal < 0)
 		pal = BGPAL_MURALBACKGROUND;
 
-	if (gBmSt.flags & BM_FLAG_LINKARENA)
-		ApplyPalettes(Pal_LinkArenaMuralBackground, pal, 2);
-	else
-		ApplyPalettes(Pal_MuralBackground, pal, 2);
+	ApplyPalettes(Pal_MuralBackground, pal, 2);
 
 	Decompress(Img_MuralBackground, vram);
 

@@ -24,9 +24,6 @@ enum
 
     // unknown meaning
     BM_FLAG_5 = (1 << 5),
-
-    // in link-arena mode
-    BM_FLAG_LINKARENA = (1 << 6),
 };
 
 // BmSt::partial_actions_taken (flags)

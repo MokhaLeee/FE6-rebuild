@@ -482,7 +482,7 @@ static void PrepPhase_MapSwapSelectFogFadeB(struct Proc * proc)
 
 static void PrepPhase_ReorderUnits(void)
 {
-	if (gPlaySt.flags & PLAY_FLAG_COMPLETE && !(gBmSt.flags & BM_FLAG_LINKARENA)) {
+	if (gPlaySt.flags & PLAY_FLAG_COMPLETE) {
 		UnitRearrangeInit((struct Unit *) gBuf);
 
 		FOR_UNITS(1, 0x40, unit,
