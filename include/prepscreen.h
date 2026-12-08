@@ -143,6 +143,54 @@ struct PrepSubItemProc;
 enum prepscreen_screen {
 	PREP_SCREEN_MENU = 0,     /* prep menu (+ its item submenu) has input focus */
 	PREP_SCREEN_UNITLIST = 1, /* unit list has input focus */
+
+	/* A new screen (the planned task screen in front of a submenu) adds an id
+	 * here plus a ProcScr of its own, then shows its menu pages through the
+	 * PrepMenu_* page API; PrepMenu_Loop() only has to hand the input over while
+	 * that proc is alive.  proc_unitlist.c is the reference for the pattern. */
+};
+
+/*
+ * A prep menu page is one menu window: a slice of gPrepMenuItems, the cursor
+ * that belongs to it, and the geometry and behaviour of its window.  Nothing in
+ * the menu code knows about "levels" any more -- a submenu is just another page
+ * whose `back` field points at the page that opened it.  A new sub screen can
+ * bring its own menu, and a submenu under that menu, by:
+ *
+ *   1. adding a PREP_MENU_PAGE_* id before PREP_MENU_PAGE_COUNT,
+ *   2. filling in sPrepMenuPages[] (prepmenu.c),
+ *   3. registering the items with SetPrepScreenMenuItem(..., page, ...) and
+ *      opening the page with PrepMenu_OpenPage(proc, page).
+ *
+ * The cursor of a page survives as long as the prep screen does, so a page can
+ * be closed and reopened without the shared code having to save anything.
+ */
+enum prep_menu_page {
+	PREP_MENU_PAGE_MAIN = 0, /* prep main menu */
+	PREP_MENU_PAGE_ITEM,     /* item submenu, opened from the unit list */
+
+	PREP_MENU_PAGE_COUNT,
+	PREP_MENU_PAGE_NONE = 0xFF,
+};
+
+struct PrepMenuPage {
+	/* window */
+	u8 clear_x, clear_y;      /* tile area wiped before the window is drawn */
+	u8 clear_w, clear_h;
+	u8 frame_x, frame_y, frame_w; /* PutUiWindowFrame(); height follows the item count */
+	u8 text_x, text_y;        /* first item text cell */
+	u8 hover_x, hover_y;      /* entry highlight on row 0 */
+	u8 hand_x, hand_y;        /* hand sprite on row 0 */
+	u8 help_x, help_y;        /* help box on row 0 */
+
+	/* behaviour */
+	u8 back;                  /* page B returns to; NONE leaves the prep menu */
+	u8 shows_prompt;          /* PRESS START prompt while the page has the focus */
+	u8 desc_base;             /* item index that maps to desc slot 0; NONE = no title description */
+	u8 init_desc_item;        /* item the opening description belongs to; 0xFF = none */
+	u8 init_desc_slot;
+	void (*update_items)(struct PrepMenuProc *proc);
+	enum prep_menu_action (*cancel)(struct PrepMenuProc *proc);
 };
 
 struct PrepMenuProc {
@@ -157,8 +205,8 @@ struct PrepMenuProc {
 	/* 30 */ u8 unit_index;             /* index within gPrepUnitList */
 	/* 31 */ u8 menu_unit_index;        /* unit whose item submenu is open */
 	/* 32 */ u8 saved_unit_index;       /* unit list cursor saved for partner select */
-	/* 33 */ u8 disp_idx[2];            /* cursor per menu level */
-	/* 35 */ u8 menu_level;             /* 0: main menu, 1: item submenu */
+	/* 33 */ u8 page_cursor[PREP_MENU_PAGE_COUNT]; /* cursor per menu page */
+	/* 35 */ u8 menu_page;             /* enum prep_menu_page */
 	/* 36 */ i8 cursor_row;             /* unit list hand row */
 	/* 37 */ u8 saved_hand_y;           /* unit list hand row saved with the item menu */
 	/* 38 */ u8 unk_38;  /* unused */
@@ -181,6 +229,7 @@ struct PrepMenuProc {
 	/* 5C */ struct ProcPrepItemListDraw *itemlist_draw_proc;
 	/* 60 */ ProcPtr desc_text_proc;
 };
+STATIC_ASSERT(sizeof(struct PrepMenuProc) == 0x64);
 
 /* PrepMenuProc.sub_action — which sub screen starts / just returned */
 enum prepscreen_sub_action {
@@ -215,8 +264,8 @@ struct ProcPrepUpperDisp {
 	/* 00 */ PROC_HEADER_EXT(struct PrepMenuProc);
 	/* 29 */ u8 split_win;
 	/* 2A */ u8 start_blink_clock;
-	/* 2B */ u8 prev_disp_idx;
-	/* 2C */ u8 prev_menu_level;
+	/* 2B */ u8 prev_cursor;      /* page cursor last frame */
+	/* 2C */ u8 prev_page;        /* enum prep_menu_page last frame */
 	/* 2D */ u8 prev_screen;
 	/* 2E */ u8 prev_unit_list_shown;
 	/* 2F */ u8 prev_title_flag;
@@ -292,7 +341,7 @@ struct ProcPrepFade {
 void StartPrepMenuFadeOut(ProcPtr proc);
 void StartPrepMenuFadeIn(ProcPtr proc);
 
-void PrepDisp_ChangeSubmenuDesc(struct ProcPrepUpperDisp *proc, int idx);
+void PrepDisp_ChangeDesc(struct ProcPrepUpperDisp *proc, int idx);
 void PrepDisp_SetWorldMapInfo(struct ProcPrepUpperDisp *proc, fu8 x, fu8 y, int index_gaiden);
 
 enum {
@@ -314,7 +363,7 @@ struct PrepMenuItem {
 	/* 00 */ enum prep_menu_action (*func)(struct PrepMenuProc *proc);
 	/* 04 */ int desc;
 	/* 08 */ u8 color;
-	/* 09 */ fu8 is_submenu;
+	/* 09 */ u8 page;   /* enum prep_menu_page the item belongs to */
 	/* 0C */ int name;
 	/* 10 */ u8 index;
 	/* 14 */
@@ -342,15 +391,20 @@ enum PrepMenuItemIndex {
 	PREPMENUITEM_INVALID = 0xFF,
 };
 
-/* PrepDescText_SetString() order; menu item index - PREPMENUITEM_TRADE gives
- * 0..4, the trade partner request is the extra entry at the end. */
-enum prep_menu_desc_index {
+/* PrepDescText_SetString() order: slots into Msg_PrepMenuDesc (prep_utils.c).
+ * A page maps item->index - page->desc_base onto these, so extending the table
+ * past PREP_MENU_DESC_TRADE_PARTNER is how a new page gets title descriptions;
+ * the trade partner prompt is the extra entry at the end. */
+enum prep_menu_desc_slot {
 	PREP_MENU_DESC_TRADE = 0,
 	PREP_MENU_DESC_DISCARD,
 	PREP_MENU_DESC_CONVOY,
 	PREP_MENU_DESC_ALL_ITEMS,
 	PREP_MENU_DESC_SHOP,
 	PREP_MENU_DESC_TRADE_PARTNER,
+
+	PREP_MENU_DESC_COUNT,
+	PREP_MENU_DESC_NONE = 0xFF,
 };
 
 enum prep_menu_action PrepScreenMenu_OnPickUnits(struct PrepMenuProc *proc);
@@ -366,14 +420,21 @@ enum prep_menu_action PrepScreenMenu_OnCheckMap(struct PrepMenuProc *proc);
 enum prep_menu_action PrepScreenSubMenu_StartBattle(struct PrepMenuProc *proc);
 void ResetPrepMenuItem(void);
 void SetPrepScreenMenuItem(enum prep_menu_action (*func)(struct PrepMenuProc *proc),
-	fu8 is_submenu, int name, fu8 color, int desc, fu8 index);
+	u8 page, int name, fu8 color, int desc, fu8 index);
 enum prep_menu_action PrepMenuOnSelected(struct PrepMenuProc *proc);
-fu8 GetPrepMenuItemAmount(fu8 arg_0);
-void PutPrepScreenMenuItems(struct Text *text, fu8 is_submenu, u16 *tm, fu8 max_count);
+fu8 GetPrepMenuItemAmount(u8 page);
+void PutPrepScreenMenuItems(struct Text *text, u8 page, u16 *tm, fu8 max_count);
 void PrepMenuHelpbox(struct PrepMenuProc *proc);
 u8 GetPrepScreenMenuCurrentItemIndex(struct PrepMenuProc *proc);
 void SetPrepMenuItemUsability(u8 index, u8 color);
-int PrepMenu_GetDescIndex(u8 disp_idx);
+
+/* menu pages: geometry + behaviour lookup, cursor access, page switching */
+const struct PrepMenuPage *PrepMenu_GetPage(struct PrepMenuProc *proc);
+u8 PrepMenu_GetCursor(struct PrepMenuProc *proc);
+void PrepMenu_SetCursor(struct PrepMenuProc *proc, u8 cursor);
+void PrepMenu_OpenPage(struct PrepMenuProc *proc, u8 page);
+int PrepMenu_GetDescSlot(struct PrepMenuProc *proc);
+void PrepMenu_RefreshDesc(struct PrepMenuProc *proc);
 
 struct ProcPrepItemDesc {
 	PROC_HEADER;
@@ -642,7 +703,7 @@ struct ProcPrepDescText {
 
 ProcPtr StartPrepDescText(ProcPtr parent);
 void PrepDescText_Init(struct ProcPrepDescText *proc, int unused_1, fu16 obpal);
-void PrepDescText_SetString(struct ProcPrepDescText *proc, int msg_order_idx);
+void PrepDescText_SetString(struct ProcPrepDescText *proc, int slot);
 void PrepDescText_Put(struct ProcPrepDescText *proc, int x, int y, u32 scale);
 
 extern EWRAM_OVERLAY(0) u8 gPrepUnitCount;

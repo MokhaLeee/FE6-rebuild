@@ -65,30 +65,128 @@ bool IsUnitMandatoryDeploy(struct Unit *unit)
 	return FALSE;
 }
 
+static void PrepSubMenu_FinishMoving(struct PrepMenuProc *proc);
+static void PrepMenu_DoAction(struct PrepMenuProc *proc, enum prep_menu_action action);
+
+static void PrepMenu_MainPage_UpdateItems(struct PrepMenuProc *proc)
+{
+	if (proc->cur_counter == 0)
+		SetPrepMenuItemUsability(PREPMENUITEM_STARTBATTLE, TEXT_COLOR_SYSTEM_GRAY);
+	else
+		SetPrepMenuItemUsability(PREPMENUITEM_STARTBATTLE, TEXT_COLOR_SYSTEM_WHITE);
+}
+
+static void PrepMenu_ItemPage_UpdateItems(struct PrepMenuProc *proc)
+{
+	if (GetUnitItemCount(GetUnitFromPrepList(proc->unit_index)) > 0)
+		SetPrepMenuItemUsability(PREPMENUITEM_DISCARD, TEXT_COLOR_SYSTEM_WHITE);
+	else
+		SetPrepMenuItemUsability(PREPMENUITEM_DISCARD, TEXT_COLOR_SYSTEM_GRAY);
+}
+
+static enum prep_menu_action PrepMenu_MainPage_Cancel(struct PrepMenuProc *proc)
+{
+	return PREP_MENU_ACTION_EXIT;
+}
+
+static enum prep_menu_action PrepMenu_ItemPage_Cancel(struct PrepMenuProc *proc)
+{
+	PrepSubMenu_FinishMoving(proc);
+
+	proc->screen = PREP_SCREEN_UNITLIST;
+	PrepUnit_DrawItemList(proc);
+
+	/* back to the page the submenu belongs to; the unit list redraws it */
+	proc->menu_page = PREP_MENU_PAGE_MAIN;
+
+	return PREP_MENU_ACTION_DONE;
+}
+
+/*
+ * Menu pages.  Everything the shared menu code needs to know about a window --
+ * where it is drawn, where the cursor hand and the help box sit, what B does and
+ * which page it belongs to -- lives here, so adding a menu is a table entry plus
+ * a set of items, not another branch in the input and draw code.
+ */
+static CONST_DATA struct PrepMenuPage sPrepMenuPages[PREP_MENU_PAGE_COUNT] = {
+	[PREP_MENU_PAGE_MAIN] = {
+		.clear_x = 0, .clear_y = 0,
+		.clear_w = 12, .clear_h = 19,
+		.frame_x = 0, .frame_y = 4, .frame_w = 12,
+		.text_x = 2, .text_y = 5,
+		.hover_x = 1, .hover_y = 5,
+		.hand_x = 0xC, .hand_y = 0x28,
+		.help_x = 0xC, .help_y = 0x28,
+		.back = PREP_MENU_PAGE_NONE,
+		.shows_prompt = TRUE,
+		.desc_base = PREP_MENU_DESC_NONE,
+		.init_desc_item = 0xFF,
+		.update_items = PrepMenu_MainPage_UpdateItems,
+		.cancel = PrepMenu_MainPage_Cancel,
+	},
+	[PREP_MENU_PAGE_ITEM] = {
+		.clear_x = 0, .clear_y = 8,
+		.clear_w = 12, .clear_h = 11,
+		.frame_x = 0, .frame_y = 8, .frame_w = 13,
+		.text_x = 2, .text_y = 9,
+		.hover_x = 1, .hover_y = 9,
+		.hand_x = 0xC, .hand_y = 0x48,
+		.help_x = 0xC, .help_y = 0x48,
+		.back = PREP_MENU_PAGE_MAIN,
+		.shows_prompt = FALSE,
+		.desc_base = PREPMENUITEM_TRADE,
+		.init_desc_item = 0,
+		.init_desc_slot = PREP_MENU_DESC_TRADE_PARTNER,
+		.update_items = PrepMenu_ItemPage_UpdateItems,
+		.cancel = PrepMenu_ItemPage_Cancel,
+	},
+};
+
+const struct PrepMenuPage *PrepMenu_GetPage(struct PrepMenuProc *proc)
+{
+	return &sPrepMenuPages[proc->menu_page];
+}
+
+u8 PrepMenu_GetCursor(struct PrepMenuProc *proc)
+{
+	return proc->page_cursor[proc->menu_page];
+}
+
+void PrepMenu_SetCursor(struct PrepMenuProc *proc, u8 cursor)
+{
+	proc->page_cursor[proc->menu_page] = cursor;
+}
+
+void PrepMenu_OpenPage(struct PrepMenuProc *proc, u8 page)
+{
+	proc->menu_page = page;
+	PrepMenu_DrawMenuItems(proc);
+}
+
 static void InitPrepScreenMainMenu(struct PrepMenuProc *proc)
 {
-	SetPrepScreenMenuItem(PrepScreenMenu_OnPickUnits, 0, MSG_6AE, 0, MSG_659, PREPMENUITEM_UNITSEL);
-	SetPrepScreenMenuItem(PrepScreenMenu_OnItems, 0, MSG_6AF, 0, MSG_65A, PREPMENUITEM_ITEMSEL);
-	SetPrepScreenMenuItem(PrepScreenSubMenu_StartBattle, 0, MSG_6BA, 0, MSG_65E, PREPMENUITEM_STARTBATTLE);
+	SetPrepScreenMenuItem(PrepScreenMenu_OnPickUnits, PREP_MENU_PAGE_MAIN, MSG_6AE, 0, MSG_659, PREPMENUITEM_UNITSEL);
+	SetPrepScreenMenuItem(PrepScreenMenu_OnItems, PREP_MENU_PAGE_MAIN, MSG_6AF, 0, MSG_65A, PREPMENUITEM_ITEMSEL);
+	SetPrepScreenMenuItem(PrepScreenSubMenu_StartBattle, PREP_MENU_PAGE_MAIN, MSG_6BA, 0, MSG_65E, PREPMENUITEM_STARTBATTLE);
 
 	if (GetAuguryIndex() != 0xFF && (gPlaySt.flags & PLAY_FLAG_COMPLETE) == 0) {
 		// 占い
-		SetPrepScreenMenuItem(PrepScreenMenu_Augury, 0, MSG_6B7, 0, MSG_6A3, PREPMENUITEM_AUGURY);
+		SetPrepScreenMenuItem(PrepScreenMenu_Augury, PREP_MENU_PAGE_MAIN, MSG_6B7, 0, MSG_6A3, PREPMENUITEM_AUGURY);
 	}
 
-	SetPrepScreenMenuItem(PrepScreenSubMenu_OnTrade, 1, MSG_6B3, proc->unit_count == 1 ? 1 : 0, MSG_65F, PREPMENUITEM_TRADE);
+	SetPrepScreenMenuItem(PrepScreenSubMenu_OnTrade, PREP_MENU_PAGE_ITEM, MSG_6B3, proc->unit_count == 1 ? 1 : 0, MSG_65F, PREPMENUITEM_TRADE);
 
 	if ((gPlaySt.flags & PLAY_FLAG_COMPLETE) == 0)
-		SetPrepScreenMenuItem(PrepScreenMenu_OnSave, 0, MSG_6B1, 0, MSG_65C, PREPMENUITEM_SAVE);
+		SetPrepScreenMenuItem(PrepScreenMenu_OnSave, PREP_MENU_PAGE_MAIN, MSG_6B1, 0, MSG_65C, PREPMENUITEM_SAVE);
 
-	SetPrepScreenMenuItem(PrepScreenMenu_OnCheckMap, 0, MSG_6B2, 0, MSG_65D, PREPMENUITEM_CHECKMAP);
-	SetPrepScreenMenuItem(PrepScreenSubMenu_OnDiscard, 1, MSG_6B4, 0, MSG_660, PREPMENUITEM_DISCARD);
+	SetPrepScreenMenuItem(PrepScreenMenu_OnCheckMap, PREP_MENU_PAGE_MAIN, MSG_6B2, 0, MSG_65D, PREPMENUITEM_CHECKMAP);
+	SetPrepScreenMenuItem(PrepScreenSubMenu_OnDiscard, PREP_MENU_PAGE_ITEM, MSG_6B4, 0, MSG_660, PREPMENUITEM_DISCARD);
 
-	SetPrepScreenMenuItem(PrepScreenSubMenu_Convoy, 1, MSG_6B5, 0, MSG_661, PREPMENUITEM_CONVOY);
-	SetPrepScreenMenuItem(PrepScreenSubMenu_AllItems, 1, MSG_6B6, 0, MSG_662, PREPMENUITEM_ALLITEMS);
+	SetPrepScreenMenuItem(PrepScreenSubMenu_Convoy, PREP_MENU_PAGE_ITEM, MSG_6B5, 0, MSG_661, PREPMENUITEM_CONVOY);
+	SetPrepScreenMenuItem(PrepScreenSubMenu_AllItems, PREP_MENU_PAGE_ITEM, MSG_6B6, 0, MSG_662, PREPMENUITEM_ALLITEMS);
 
 	if ((gPlaySt.flags & (PLAY_FLAG_COMPLETE | PLAY_FLAG_HARD)) == 0)
-		SetPrepScreenMenuItem(PrepScreenSubMenu_Shop, 1, MSG_6B9, 0, MSG_663, PREPMENUITEM_SHOP);
+		SetPrepScreenMenuItem(PrepScreenSubMenu_Shop, PREP_MENU_PAGE_ITEM, MSG_6B9, 0, MSG_663, PREPMENUITEM_SHOP);
 }
 
 static void PrepUnit_DrawLeftUnitInfo(struct Unit * unit, u16 * tm)
@@ -248,33 +346,19 @@ void ReorderPlayerUnitsBasedOnDeployment(void)
 
 void PrepMenu_DrawMenuItems(struct PrepMenuProc *proc)
 {
-	fu8 r7 = GetPrepMenuItemAmount(proc->menu_level);
+	const struct PrepMenuPage *page = PrepMenu_GetPage(proc);
+	u8 count = GetPrepMenuItemAmount(proc->menu_page);
 
-	if (proc->menu_level == 0) {
-		if (proc->cur_counter == 0)
-			SetPrepMenuItemUsability(PREPMENUITEM_STARTBATTLE, TEXT_COLOR_SYSTEM_GRAY);
-		else
-			SetPrepMenuItemUsability(PREPMENUITEM_STARTBATTLE, TEXT_COLOR_SYSTEM_WHITE);
+	if (page->update_items != NULL)
+		page->update_items(proc);
 
-		TmFillRect(gBg0Tm, 12, 19, 0);
-		TmFillRect(gBg1Tm, 12, 19, 0);
+	TmFillRect(gBg0Tm + TM_OFFSET(page->clear_x, page->clear_y), page->clear_w, page->clear_h, 0);
+	TmFillRect(gBg1Tm + TM_OFFSET(page->clear_x, page->clear_y), page->clear_w, page->clear_h, 0);
 
-		PutUiWindowFrame(0, 4, 12, 2 + r7 * 2, UI_WINDOW_REGULAR);
-		PutPrepScreenMenuItems(gPrepItemTexts, 0, gBg0Tm + TM_OFFSET(2, 5), r7);
-		PutUiEntryHover(1, 5 + proc->disp_idx[proc->menu_level] * 2, 10);
-	} else {
-		if (GetUnitItemCount(gPrepUnitList[proc->unit_index]) > 0)
-			SetPrepMenuItemUsability(PREPMENUITEM_DISCARD, TEXT_COLOR_SYSTEM_WHITE);
-		else
-			SetPrepMenuItemUsability(PREPMENUITEM_DISCARD, TEXT_COLOR_SYSTEM_GRAY);
-
-		TmFillRect(gBg0Tm + TM_OFFSET(0, 8), 12, 11, 0);
-		TmFillRect(gBg1Tm + TM_OFFSET(0, 8), 12, 11, 0);
-
-		PutUiWindowFrame(0, 8, 13, 2 + r7 * 2, UI_WINDOW_REGULAR);
-		PutPrepScreenMenuItems(gPrepItemTexts, proc->menu_level, gBg0Tm + TM_OFFSET(2, 9), r7);
-		PutUiEntryHover(1, 9 + proc->disp_idx[proc->menu_level] * 2, 10);
-	}
+	PutUiWindowFrame(page->frame_x, page->frame_y, page->frame_w, 2 + count * 2, UI_WINDOW_REGULAR);
+	PutPrepScreenMenuItems(gPrepItemTexts, proc->menu_page,
+		gBg0Tm + TM_OFFSET(page->text_x, page->text_y), count);
+	PutUiEntryHover(page->hover_x, page->hover_y + PrepMenu_GetCursor(proc) * 2, 10);
 
 	EnableBgSync(BG0_SYNC_BIT | BG1_SYNC_BIT);
 }
@@ -653,7 +737,7 @@ void PrepScreen_DrawScreenInfo(struct PrepMenuProc *proc)
 
 		SetBgOffset(2, -0x80, (proc->scroll_y - 0x28) & 0xFF);
 
-		if (proc->disp_idx[0] == 0)
+		if (proc->page_cursor[PREP_MENU_PAGE_MAIN] == 0)
 			PrepUnit_DrawPickLeftBar(proc);
 	}
 
@@ -684,12 +768,11 @@ static void PrepMenu_Init(struct PrepMenuProc *proc)
 	proc->pending_action = PREP_MENU_ACTION_NONE;
 	proc->end_prep = 0;
 
-	/* disp_idx has two entries; the original bound of 3 also cleared
-	 * menu_level, which is zeroed right below anyway. */
-	for (i = 0; i < 2; i++)
-		proc->disp_idx[i] = 0;
+	/* one cursor per menu page; the page itself starts on the main menu */
+	for (i = 0; i < PREP_MENU_PAGE_COUNT; i++)
+		proc->page_cursor[i] = 0;
 
-	proc->menu_level = 0;
+	proc->menu_page = PREP_MENU_PAGE_MAIN;
 
 	proc->desc_text_proc = StartPrepDescText(proc);
 
@@ -728,15 +811,9 @@ static void PrepSubMenu_FinishMoving(struct PrepMenuProc *proc)
 
 static void PrepMenu_CancelAction(struct PrepMenuProc *proc)
 {
-	if (proc->menu_level == 0) {
-		Proc_Goto(proc, L_PREPMENU_EXIT);
-	} else if (proc->menu_level == 1) {
-		PrepSubMenu_FinishMoving(proc);
-		proc->screen = PREP_SCREEN_UNITLIST;
-		PrepUnit_DrawItemList(proc);
-		proc->menu_level = 0;
-	}
+	enum prep_menu_action action = PrepMenu_GetPage(proc)->cancel(proc);
 
+	PrepMenu_DoAction(proc, action);
 	PlaySe(SONG_6B);
 }
 
@@ -799,8 +876,9 @@ static void PrepMenu_DoAction(struct PrepMenuProc *proc, enum prep_menu_action a
 
 static void PrepMenu_MenuScreenInput(struct PrepMenuProc *proc)
 {
-	u8 pre_item = proc->disp_idx[proc->menu_level];
-	u8 pre_idx = proc->menu_level;
+	u8 pre_page = proc->menu_page;
+	u8 pre_cursor = PrepMenu_GetCursor(proc);
+	u8 count = GetPrepMenuItemAmount(proc->menu_page);
 
 	if (proc->help_open != FALSE && (gKeySt->pressed & (KEY_BUTTON_B | KEY_BUTTON_R)) != 0) {
 		CloseHelpBox();
@@ -846,26 +924,25 @@ static void PrepMenu_MenuScreenInput(struct PrepMenuProc *proc)
 	}
 
 	if (gKeySt->repeated & KEY_DPAD_UP) {
-		if (proc->disp_idx[proc->menu_level] != 0)
-			proc->disp_idx[proc->menu_level]--;
+		if (PrepMenu_GetCursor(proc) != 0)
+			PrepMenu_SetCursor(proc, PrepMenu_GetCursor(proc) - 1);
 		else if (gKeySt->pressed & KEY_DPAD_UP)
-			proc->disp_idx[proc->menu_level] = GetPrepMenuItemAmount(proc->menu_level) - 1;
+			PrepMenu_SetCursor(proc, count - 1);
 	} else if (gKeySt->repeated & KEY_DPAD_DOWN) {
-		if (proc->disp_idx[proc->menu_level] < GetPrepMenuItemAmount(proc->menu_level) - 1)
-			proc->disp_idx[proc->menu_level]++;
+		if (PrepMenu_GetCursor(proc) < count - 1)
+			PrepMenu_SetCursor(proc, PrepMenu_GetCursor(proc) + 1);
 		else if (gKeySt->pressed & KEY_DPAD_DOWN)
-			proc->disp_idx[proc->menu_level] = 0;
+			PrepMenu_SetCursor(proc, 0);
 	} else if (gKeySt->pressed & KEY_BUTTON_B) {
 		PrepMenu_CancelAction(proc);
 		return;
 	}
 
 	/* cursor moved: refresh the description and the upper display */
-	if (pre_idx == proc->menu_level && pre_item != proc->disp_idx[proc->menu_level]) {
+	if (pre_page == proc->menu_page && pre_cursor != PrepMenu_GetCursor(proc)) {
 		if (proc->help_open != FALSE)
 			PrepMenuHelpbox(proc);
-		if (proc->menu_level == 1)
-			PrepDisp_ChangeSubmenuDesc(proc->disp_proc, PrepMenu_GetDescIndex(proc->disp_idx[1]));
+		PrepMenu_RefreshDesc(proc);
 
 		PlaySe(0x66);
 	}

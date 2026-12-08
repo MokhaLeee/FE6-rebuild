@@ -230,7 +230,7 @@ static void PrepUnitList_Idle(ProcPtr proc)
 {
 	struct ProcPrepUnitList *self = proc;
 	struct PrepMenuProc *parent = self->parent;
-	u8 pre_idx = parent->menu_level;
+	const struct PrepMenuPage *page = PrepMenu_GetPage(parent);
 
 	prep_probe_sync_unitlist(parent);
 
@@ -254,7 +254,9 @@ static void PrepUnitList_Idle(ProcPtr proc)
 	}
 
 	if (gKeySt->pressed & KEY_BUTTON_B) {
-		if (pre_idx == 0) {
+		if (page->back == PREP_MENU_PAGE_NONE) {
+			/* the menu page itself: first B drops the picked unit, the
+			 * second one folds the list back out */
 			TmFillRect(gBg0Tm + TM_OFFSET(0x14, 0), 10, 3, 0);
 			EnableBgSync(BG0_SYNC_BIT);
 
@@ -263,9 +265,10 @@ static void PrepUnitList_Idle(ProcPtr proc)
 				parent->menu_unit_index = 0xFF;
 			else
 				Proc_Goto(proc, PL_PREP_UNITLIST_FOLD_OUT);
-		} else if (pre_idx == 1) {
+		} else {
+			/* a submenu page: back to the unit list, page redrawn */
 			parent->screen = PREP_SCREEN_MENU;
-			PrepDisp_ChangeSubmenuDesc(parent->disp_proc, PrepMenu_GetDescIndex(parent->disp_idx[1]));
+			PrepMenu_RefreshDesc(parent);
 			PrepMenu_DrawMenuItems(parent);
 			parent->saved_unit_index = parent->unit_index;
 			parent->unit_index = parent->menu_unit_index;

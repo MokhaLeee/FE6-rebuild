@@ -36,8 +36,8 @@ enum prep_probe_screen {
 
 struct PrepProbe {
 	/* 0x00 */ u8 screen;       /* enum prep_probe_screen */
-	/* 0x01 */ u8 cursor;       /* 菜单 disp_idx / 列表 cursor_row / 舍弃 sel_slot */
-	/* 0x02 */ u8 submenu;      /* 主菜单 menu_level；物品界面 = action_menu_open；舍弃 = sub_sel */
+	/* 0x01 */ u8 cursor;       /* 菜单 page_cursor / 列表 cursor_row / 舍弃 sel_slot */
+	/* 0x02 */ u8 submenu;      /* 主菜单 menu_page；物品界面 = action_menu_open；舍弃 = sub_sel */
 	/* 0x03 */ u8 unit_row;     /* PrepMenuProc.unit_index */
 	/* 0x04 */ u8 unit_count;   /* PrepMenuProc.unit_count（列表里的单位数） */
 	/* 0x05 */ u8 deploy_count; /* proc->cur_counter */

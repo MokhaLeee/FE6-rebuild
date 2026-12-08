@@ -81,7 +81,9 @@ void PrepDescText_Init(struct ProcPrepDescText *proc, int unused_1, fu16 obpal)
 	proc->oam2 = (((u32)proc->vram & 0xFFFF) >> 5) + OAM2_PAL(obpal);
 }
 
-static int CONST_DATA Msg_PrepSubmenuDesc[6] = {
+/* one title description per slot of enum prep_menu_desc_slot; menu pages point
+ * into this table with their desc_base */
+static int CONST_DATA Msg_PrepMenuDesc[PREP_MENU_DESC_COUNT] = {
 	MSG_6BB, // ２人のユニットを選んでアイテムを交換します
 	MSG_6BD, // いらなくなったアイテムを捨てます
 	MSG_6BE, // 輸送隊が管理しているアイテムとのやりとりができます
@@ -90,14 +92,14 @@ static int CONST_DATA Msg_PrepSubmenuDesc[6] = {
 	MSG_6BC, // アイテムを交換する相手を選んでください
 };
 
-void PrepDescText_SetString(struct ProcPrepDescText *proc, int msg_order_idx)
+void PrepDescText_SetString(struct ProcPrepDescText *proc, int slot)
 {
 	SetTextFont(&proc->font);
 	SpriteText_DrawBackgroundExt(&proc->text, 0);
 	SetTextFontGlyphs(TEXT_GLYPHS_TALK);
 	Text_SetColor(&proc->text, TEXT_COLOR_SYSTEM_WHITE);
 	Text_SetCursor(&proc->text, 0);
-	Text_DrawString(&proc->text, DecodeMsg(Msg_PrepSubmenuDesc[msg_order_idx]));
+	Text_DrawString(&proc->text, DecodeMsg(Msg_PrepMenuDesc[slot]));
 	SetTextFont(NULL);
 }
 

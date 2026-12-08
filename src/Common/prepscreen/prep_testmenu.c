@@ -26,14 +26,10 @@ static void prep_probe_sync_globals(struct PrepProbe *p)
 void prep_probe_sync_menu(struct PrepMenuProc *proc)
 {
 	struct PrepProbe *p = &gPrepProbe;
-	u8 level = proc->menu_level;
-
-	if (level > 1)
-		level = 1;
 
 	p->screen = PREP_PROBE_SCREEN_MENU;
-	p->cursor = proc->disp_idx[level];
-	p->submenu = proc->menu_level;
+	p->cursor = PrepMenu_GetCursor(proc);
+	p->submenu = proc->menu_page;
 	p->unit_row = proc->unit_index;
 	p->unit_count = proc->unit_count;
 	p->deploy_count = proc->cur_counter;
@@ -54,7 +50,7 @@ void prep_probe_sync_unitlist(struct PrepMenuProc *proc)
 
 	p->screen = PREP_PROBE_SCREEN_UNITLIST;
 	p->cursor = proc->cursor_row;
-	p->submenu = proc->menu_level;
+	p->submenu = proc->menu_page;
 	p->unit_row = proc->unit_index;
 	p->unit_count = proc->unit_count;
 	p->deploy_count = proc->cur_counter;

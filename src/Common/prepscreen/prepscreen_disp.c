@@ -107,7 +107,7 @@ void StartPrepMenuFadeIn(ProcPtr proc)
 	SpawnProcLocking(ProcScr_PrepMenuFadeIn, proc);
 }
 
-void PrepDisp_ChangeSubmenuDesc(struct ProcPrepUpperDisp * proc, int idx)
+void PrepDisp_ChangeDesc(struct ProcPrepUpperDisp * proc, int idx)
 {
 	u8 _idx = idx;
 
@@ -550,15 +550,15 @@ static void PrepDisp_PutHand(struct ProcPrepUpperDisp * proc)
 	struct PrepMenuProc * parent = proc->proc_parent;
 
 	switch (parent->screen) {
-	case PREP_SCREEN_MENU:
-		if (parent->menu_level == 0)
-			PutUiHand(0xC, parent->disp_idx[0] * 0x10 + 0x28);
-		else if (parent->menu_level == 1)
-			PutUiHand(0xC, parent->disp_idx[parent->menu_level] * 0x10 + 0x48);
+	case PREP_SCREEN_MENU: {
+		const struct PrepMenuPage *page = PrepMenu_GetPage(parent);
+
+		PutUiHand(page->hand_x, PrepMenu_GetCursor(parent) * 0x10 + page->hand_y);
 		break;
+	}
 
 	case PREP_SCREEN_UNITLIST:
-		if (parent->a_button_state & PREP_ABUTTON_START_BATTLE && parent->disp_idx[0] == 0)
+		if (parent->a_button_state & PREP_ABUTTON_START_BATTLE && parent->page_cursor[PREP_MENU_PAGE_MAIN] == 0)
 			PutUiHand(0x6C, 0x8);
 		else {
 			PutUiHand(
@@ -592,7 +592,7 @@ static void PrepDisp_PutPressStart(struct ProcPrepUpperDisp * proc)
 	 * keep the old behaviour: no prompt.
 	 */
 	if (((parent->screen == PREP_SCREEN_UNITLIST && (parent->a_button_state & PREP_ABUTTON_UNIT_SELECTED) != 0) ||
-         (parent->screen == PREP_SCREEN_MENU && parent->menu_level == 0)) &&
+         (parent->screen == PREP_SCREEN_MENU && PrepMenu_GetPage(parent)->shows_prompt)) &&
 		parent->cur_counter != 0) {
 		if (proc->press_start_scale <= 0xFF)
 			proc->press_start_scale += 0x20;
@@ -612,7 +612,8 @@ static void PrepDisp_PutPressStart(struct ProcPrepUpperDisp * proc)
 		 * right edge (20px margin) and folds it open sideways, like a strip
 		 * unfolding, instead of stretching it vertically.
 		 */
-		if (proc->proc_parent->screen == PREP_SCREEN_MENU && proc->proc_parent->menu_level == 0) {
+		if (proc->proc_parent->screen == PREP_SCREEN_MENU &&
+			PrepMenu_GetPage(proc->proc_parent)->shows_prompt) {
 			x = 0x9C;   /* 240 - 64 (two 32px tiles) - 20px margin */
 			SetObjAffineAuto(0, 0, proc->press_start_scale, 0x100);
 		} else {
@@ -629,6 +630,7 @@ static void PrepDisp_PutPressStart(struct ProcPrepUpperDisp * proc)
 
 static void PrepDisp_PutTitleSprite(struct ProcPrepUpperDisp * proc)
 {
+	const struct PrepMenuPage * page = PrepMenu_GetPage(proc->proc_parent);
 	int i, x;
 
 	SetBlendConfig(0, 0xE, 0x8, 0);
@@ -652,7 +654,7 @@ static void PrepDisp_PutTitleSprite(struct ProcPrepUpperDisp * proc)
 	else
 		x = -proc->title_slide_x;
 
-	if (proc->proc_parent->menu_level == 1) {
+	if (page->desc_base != PREP_MENU_DESC_NONE) {
 		if (proc->desc_changing == 0) {
 			if (proc->desc_scale < 0x100)
 				proc->desc_scale += 0x20;
@@ -667,15 +669,13 @@ static void PrepDisp_PutTitleSprite(struct ProcPrepUpperDisp * proc)
 			}
 		}
 
-		if (proc->proc_parent->menu_level == 1) {
-			goto L0;
-		}
+		goto L0;
 	}
 
 	PutSprite(0xD, OAM1_X(x + 8), 8, Sprite_PrepTitleMenuSelect, OAM2_PAL(OBPAL_PREPMENU_2));
 
 	if (proc->menu_item == 0 ||
-		(proc->proc_parent->screen == PREP_SCREEN_MENU && proc->proc_parent->menu_level == 0))
+		(proc->proc_parent->screen == PREP_SCREEN_MENU && page->shows_prompt))
 		PrepDisp_PutPressStart(proc);
 
 	if (proc->menu_item != 0)
@@ -692,6 +692,9 @@ L1:;
 
 static void PrepUpperDisp_Init(struct ProcPrepUpperDisp * proc)
 {
+	const struct PrepMenuPage * page = PrepMenu_GetPage(proc->proc_parent);
+	int desc_slot = PrepMenu_GetDescSlot(proc->proc_parent);
+
 	proc->start_blink_clock = 0;
 	proc->clock = 0;
 	proc->split_win = 0;
@@ -699,8 +702,8 @@ static void PrepUpperDisp_Init(struct ProcPrepUpperDisp * proc)
 
 	ForceSyncUnitSpriteSheet();
 
-	proc->prev_disp_idx = proc->proc_parent->disp_idx[proc->proc_parent->menu_level];
-	proc->prev_menu_level = proc->proc_parent->menu_level;
+	proc->prev_cursor = PrepMenu_GetCursor(proc->proc_parent);
+	proc->prev_page = proc->proc_parent->menu_page;
 	proc->title_slide_x = 0xA0;
 	proc->prev_screen = proc->proc_parent->screen;
 	proc->prev_unit_list_shown = proc->proc_parent->unit_list_shown;
@@ -711,17 +714,22 @@ static void PrepUpperDisp_Init(struct ProcPrepUpperDisp * proc)
 
 	proc->menu_item = GetPrepScreenMenuCurrentItemIndex(proc->proc_parent);
 	proc->desc_changing = 0;
-	proc->desc_idx = proc->proc_parent->disp_idx[1];
+	proc->desc_idx = desc_slot >= 0 ? desc_slot : 0;
 	proc->desc_scroll = 0x60;
 
-	/* the original read the two bytes at 0x34 as one u16, which meant
-	 * "item submenu open, cursor on its first row" */
-	if (proc->proc_parent->menu_level == 1 && proc->proc_parent->disp_idx[1] == 0) {
+	/* a page may open on its own description instead of the cursor's: the item
+	 * submenu explains the partner selection before anything is picked */
+	if (page->init_desc_item != 0xFF && PrepMenu_GetCursor(proc->proc_parent) == page->init_desc_item) {
+		proc->desc_idx = page->init_desc_slot;
 		proc->desc_scale = 0x100;
-		PrepDescText_SetString(proc->proc_parent->desc_text_proc, PREP_MENU_DESC_TRADE_PARTNER);
+		PrepDescText_SetString(proc->proc_parent->desc_text_proc, page->init_desc_slot);
 	} else {
 		proc->desc_scale = 0;
-		PrepDescText_SetString(proc->proc_parent->desc_text_proc, PrepMenu_GetDescIndex(proc->desc_idx));
+
+		/* the sprite text is shared by every page and a page can switch in
+		 * without a description refresh, so prime it even when this page has
+		 * no description of its own */
+		PrepDescText_SetString(proc->proc_parent->desc_text_proc, proc->desc_idx);
 	}
 }
 
@@ -772,20 +780,17 @@ static void PrepUpperDisp_Loop(struct ProcPrepUpperDisp * proc)
 
 	proc->prev_scroll_y = proc->proc_parent->scroll_y;
 
-	if (proc->prev_menu_level != proc->proc_parent->menu_level) {
-		proc->prev_menu_level = proc->proc_parent->menu_level;
-	} else if (proc->prev_disp_idx != proc->proc_parent->disp_idx[proc->proc_parent->menu_level]) {
-		if (proc->proc_parent->menu_level == 0) {
-			RemoveUiEntryHover(1, proc->prev_disp_idx * 2 + 5, 10);
-			PutUiEntryHover(1, proc->proc_parent->disp_idx[proc->proc_parent->menu_level] * 2 + 5, 10);
-		} else {
-			RemoveUiEntryHover(1, proc->prev_disp_idx * 2 + 9, 10);
-			PutUiEntryHover(1, proc->proc_parent->disp_idx[proc->proc_parent->menu_level] * 2 + 9, 10);
-		}
+	if (proc->prev_page != proc->proc_parent->menu_page) {
+		proc->prev_page = proc->proc_parent->menu_page;
+	} else if (proc->prev_cursor != PrepMenu_GetCursor(proc->proc_parent)) {
+		const struct PrepMenuPage * page = PrepMenu_GetPage(proc->proc_parent);
+
+		RemoveUiEntryHover(page->hover_x, proc->prev_cursor * 2 + page->hover_y, 10);
+		PutUiEntryHover(page->hover_x, PrepMenu_GetCursor(proc->proc_parent) * 2 + page->hover_y, 10);
 		EnableBgSync(BG1_SYNC_BIT);
 	}
 
-	proc->prev_disp_idx = proc->proc_parent->disp_idx[proc->proc_parent->menu_level];
+	proc->prev_cursor = PrepMenu_GetCursor(proc->proc_parent);
 	proc->clock++;
 }
 
