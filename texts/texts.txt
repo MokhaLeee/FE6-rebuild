@@ -96,3 +96,5 @@
 #include "misc/item_mp.txt"
 
 #include "skills/CombatArt.txt"
+
+#include "misc/prepmenu_extra.txt"

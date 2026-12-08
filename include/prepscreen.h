@@ -100,7 +100,6 @@ enum prepscreen_menulabel {
 	L_PREPMENU_TEARDOWN = 11,
 	L_PREPMENU_FADE_BACK = 12,
 	L_PREPMENU_OPEN_SUBSCREEN = 13,
-	L_PREPMENU_START_BATTLE = 14,
 	L_PREPMENU_FROM_STATSCREEN = 15,
 	L_PREPMENU_RESUME_UNITLIST = 16, /* item submenu / trade cancel back to the unit list */
 };
@@ -126,7 +125,6 @@ enum prep_menu_action {
 	PREP_MENU_ACTION_EXIT,
 	PREP_MENU_ACTION_OPEN_SUBSCREEN,
 	PREP_MENU_ACTION_SUBMENU_START,
-	PREP_MENU_ACTION_START_BATTLE,
 };
 
 enum {
@@ -164,10 +162,14 @@ enum prepscreen_screen {
  *
  * The cursor of a page survives as long as the prep screen does, so a page can
  * be closed and reopened without the shared code having to save anything.
+ *
+ * PREP_MENU_PAGE_EXTRA is the smallest example: a second-level menu that opens
+ * from the main menu, draws over the main window and returns to it on B.
  */
 enum prep_menu_page_id {
 	PREP_MENU_PAGE_MAIN = 0, /* prep main menu */
 	PREP_MENU_PAGE_ITEM,     /* item submenu, opened from the unit list */
+	PREP_MENU_PAGE_EXTRA,    /* second-level menu opened from the main menu */
 
 	PREP_MENU_PAGE_COUNT,
 	PREP_MENU_PAGE_NONE = 0xFF,
@@ -206,30 +208,32 @@ struct PrepMenuProc {
 	/* 31 */ u8 menu_unit_index;        /* unit whose item submenu is open */
 	/* 32 */ u8 saved_unit_index;       /* unit list cursor saved for partner select */
 	/* 33 */ u8 page_cursor[PREP_MENU_PAGE_COUNT]; /* cursor per menu page */
-	/* 35 */ u8 menu_page;             /* enum prep_menu_page_id */
-	/* 36 */ i8 cursor_row;             /* unit list hand row */
-	/* 37 */ u8 saved_hand_y;           /* unit list hand row saved with the item menu */
-	/* 38 */ u8 unk_38;  /* unused */
-	/* 39 */ u8 viewall_page;           /* last item kind page of the viewall screen */
-	/* 3A */ u8 supply_page;            /* last item kind page of the supply screen */
-	/* 3B */ u8 sub_action;             /* enum prepscreen_sub_action */
-	/* 3C */ u8 a_button_state;         /* enum prepscreen_abutton_flag */
-	/* 3D */ u8 help_open;
-	/* 3E */ u8 end_prep;
-	/* 3F */ u8 scroll_speed;           /* 1, or 2 while L is held */
-	/* 40 */ u16 saved_y_diff;          /* unit list scroll offset saved with the item menu */
-	/* 42 */ u16 scroll_timer;
-	/* 44 */ u16 scroll_y;              /* unit list scroll offset (16 per row) */
-	/* 46 */ u8 unk_46;  /* unused */
-	/* 47 */ u8 pending_action;      /* enum prep_menu_action set by ProcScr_PrepUnitList */
-	/* 48 */ struct Unit *unit1, *unit2;
-	/* 50 */ struct ProcPrepUpperDisp *disp_proc;
-	/* 54 */ STRUCT_PAD(0x54, 0x58);
-	/* 58 */ ProcPtr procbg;
-	/* 5C */ struct ProcPrepItemListDraw *itemlist_draw_proc;
-	/* 60 */ ProcPtr desc_text_proc;
+	/* 36 */ u8 menu_page;             /* enum prep_menu_page_id */
+	/* 37 */ i8 cursor_row;             /* unit list hand row */
+	/* 38 */ u8 saved_hand_y;           /* unit list hand row saved with the item menu */
+	/* 39 */ u8 unk_39;  /* unused */
+	/* 3A */ u8 viewall_page;           /* last item kind page of the viewall screen */
+	/* 3B */ u8 supply_page;            /* last item kind page of the supply screen */
+	/* 3C */ u8 sub_action;             /* enum prepscreen_sub_action */
+	/* 3D */ u8 a_button_state;         /* enum prepscreen_abutton_flag */
+	/* 3E */ u8 help_open;
+	/* 3F */ u8 end_prep;
+	/* 40 */ u8 scroll_speed;           /* 1, or 2 while L is held */
+	/* 41 */ STRUCT_PAD(0x41, 0x42);
+	/* 42 */ u16 saved_y_diff;          /* unit list scroll offset saved with the item menu */
+	/* 44 */ u16 scroll_timer;
+	/* 46 */ u16 scroll_y;              /* unit list scroll offset (16 per row) */
+	/* 48 */ u8 unk_48;  /* unused */
+	/* 49 */ u8 pending_action;      /* enum prep_menu_action set by ProcScr_PrepUnitList */
+	/* 4A */ STRUCT_PAD(0x4A, 0x4C);
+	/* 4C */ struct Unit *unit1, *unit2;
+	/* 54 */ struct ProcPrepUpperDisp *disp_proc;
+	/* 58 */ STRUCT_PAD(0x58, 0x5C);
+	/* 5C */ ProcPtr procbg;
+	/* 60 */ struct ProcPrepItemListDraw *itemlist_draw_proc;
+	/* 64 */ ProcPtr desc_text_proc;
 };
-STATIC_ASSERT(sizeof(struct PrepMenuProc) == 0x64);
+STATIC_ASSERT(sizeof(struct PrepMenuProc) == 0x68);
 
 /* PrepMenuProc.sub_action — which sub screen starts / just returned */
 enum prepscreen_sub_action {
@@ -386,7 +390,9 @@ enum PrepMenuItemIndex {
 	PREPMENUITEM_SHOP,
 	PREPMENUITEM_AUGURY,
 	PREPMENUITEM_11,
-	PREPMENUITEM_STARTBATTLE,
+	PREPMENUITEM_EXTRA,   /* opens PREP_MENU_PAGE_EXTRA from the main menu */
+	PREPMENUITEM_DUMMY1,  /* placeholders on that page */
+	PREPMENUITEM_DUMMY2,
 
 	PREPMENUITEM_INVALID = 0xFF,
 };
@@ -417,7 +423,8 @@ enum prep_menu_action PrepScreenSubMenu_Shop(struct PrepMenuProc *proc);
 enum prep_menu_action PrepScreenMenu_Augury(struct PrepMenuProc *proc);
 enum prep_menu_action PrepScreenMenu_OnSave(struct PrepMenuProc *proc);
 enum prep_menu_action PrepScreenMenu_OnCheckMap(struct PrepMenuProc *proc);
-enum prep_menu_action PrepScreenSubMenu_StartBattle(struct PrepMenuProc *proc);
+enum prep_menu_action PrepScreenMenu_OnExtra(struct PrepMenuProc *proc);
+enum prep_menu_action PrepScreenMenu_OnExtraDummy(struct PrepMenuProc *proc);
 void ResetPrepMenuItem(void);
 void SetPrepScreenMenuItem(enum prep_menu_action (*func)(struct PrepMenuProc *proc),
 	u8 page, int name, u8 color, int desc, u8 index);

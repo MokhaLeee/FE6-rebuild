@@ -222,18 +222,31 @@ enum prep_menu_action PrepScreenMenu_OnCheckMap(struct PrepMenuProc *proc)
 	return PREP_MENU_ACTION_EXIT;
 }
 
-enum prep_menu_action PrepScreenSubMenu_StartBattle(struct PrepMenuProc *proc)
+/*
+ * The second-level menu in place of the main one.  It is a plain page switch,
+ * not a sub screen: the main page keeps its cursor, and B on the new page just
+ * redraws the main window (prep_menu_extra_page_cancel).
+ */
+enum prep_menu_action PrepScreenMenu_OnExtra(struct PrepMenuProc *proc)
 {
 	if (proc->screen != PREP_SCREEN_MENU)
 		return PREP_MENU_ACTION_DONE;
 
-	if (proc->cur_counter == 0) {
-		PlaySe(SONG_6C);
-		return PREP_MENU_ACTION_DONE;
-	}
-
 	PlaySe(SONG_6A);
-	return PREP_MENU_ACTION_START_BATTLE;
+	prep_menu_open_page(proc, PREP_MENU_PAGE_EXTRA);
+
+	return PREP_MENU_ACTION_DONE;
+}
+
+/* the page has no content yet: acknowledge the press and stay on it */
+enum prep_menu_action PrepScreenMenu_OnExtraDummy(struct PrepMenuProc *proc)
+{
+	if (proc->screen != PREP_SCREEN_MENU)
+		return PREP_MENU_ACTION_DONE;
+
+	PlaySe(SONG_6C);
+
+	return PREP_MENU_ACTION_DONE;
 }
 
 /* visible menu items of a page, in display order */

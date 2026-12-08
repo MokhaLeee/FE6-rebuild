@@ -68,14 +68,6 @@ bool IsUnitMandatoryDeploy(struct Unit *unit)
 static void PrepSubMenu_FinishMoving(struct PrepMenuProc *proc);
 static void PrepMenu_DoAction(struct PrepMenuProc *proc, enum prep_menu_action action);
 
-static void prep_menu_main_page_update_items(struct PrepMenuProc *proc)
-{
-	if (proc->cur_counter == 0)
-		SetPrepMenuItemUsability(PREPMENUITEM_STARTBATTLE, TEXT_COLOR_SYSTEM_GRAY);
-	else
-		SetPrepMenuItemUsability(PREPMENUITEM_STARTBATTLE, TEXT_COLOR_SYSTEM_WHITE);
-}
-
 static void prep_menu_item_page_update_items(struct PrepMenuProc *proc)
 {
 	if (GetUnitItemCount(GetUnitFromPrepList(proc->unit_index)) > 0)
@@ -102,6 +94,14 @@ static enum prep_menu_action prep_menu_item_page_cancel(struct PrepMenuProc *pro
 	return PREP_MENU_ACTION_DONE;
 }
 
+static enum prep_menu_action prep_menu_extra_page_cancel(struct PrepMenuProc *proc)
+{
+	/* the page sits where the main menu was, so redraw it in place */
+	prep_menu_open_page(proc, PREP_MENU_PAGE_MAIN);
+
+	return PREP_MENU_ACTION_DONE;
+}
+
 /*
  * Menu pages.  Everything the shared menu code needs to know about a window --
  * where it is drawn, where the cursor hand and the help box sit, what B does and
@@ -121,7 +121,7 @@ static CONST_DATA struct prep_menu_page s_prep_menu_pages[PREP_MENU_PAGE_COUNT] 
 		.shows_prompt = TRUE,
 		.desc_base = PREP_MENU_DESC_NONE,
 		.init_desc_item = 0xFF,
-		.update_items = prep_menu_main_page_update_items,
+		.update_items = NULL,
 		.cancel = prep_menu_main_page_cancel,
 	},
 	[PREP_MENU_PAGE_ITEM] = {
@@ -139,6 +139,22 @@ static CONST_DATA struct prep_menu_page s_prep_menu_pages[PREP_MENU_PAGE_COUNT] 
 		.init_desc_slot = PREP_MENU_DESC_TRADE_PARTNER,
 		.update_items = prep_menu_item_page_update_items,
 		.cancel = prep_menu_item_page_cancel,
+	},
+	[PREP_MENU_PAGE_EXTRA] = {
+		/* second-level menu in place of the main one: same window slot */
+		.clear_x = 0, .clear_y = 4,
+		.clear_w = 12, .clear_h = 16,
+		.frame_x = 0, .frame_y = 4, .frame_w = 12,
+		.text_x = 2, .text_y = 5,
+		.hover_x = 1, .hover_y = 5,
+		.hand_x = 0xC, .hand_y = 0x28,
+		.help_x = 0xC, .help_y = 0x28,
+		.back = PREP_MENU_PAGE_MAIN,
+		.shows_prompt = FALSE,
+		.desc_base = PREP_MENU_DESC_NONE,
+		.init_desc_item = 0xFF,
+		.update_items = NULL,
+		.cancel = prep_menu_extra_page_cancel,
 	},
 };
 
@@ -167,7 +183,7 @@ static void InitPrepScreenMainMenu(struct PrepMenuProc *proc)
 {
 	SetPrepScreenMenuItem(PrepScreenMenu_OnPickUnits, PREP_MENU_PAGE_MAIN, MSG_6AE, 0, MSG_659, PREPMENUITEM_UNITSEL);
 	SetPrepScreenMenuItem(PrepScreenMenu_OnItems, PREP_MENU_PAGE_MAIN, MSG_6AF, 0, MSG_65A, PREPMENUITEM_ITEMSEL);
-	SetPrepScreenMenuItem(PrepScreenSubMenu_StartBattle, PREP_MENU_PAGE_MAIN, MSG_6BA, 0, MSG_65E, PREPMENUITEM_STARTBATTLE);
+	SetPrepScreenMenuItem(PrepScreenMenu_OnExtra, PREP_MENU_PAGE_MAIN, MSG_PREP_MENU_EXTRA, 0, MSG_PREP_MENU_EXTRA_DESC, PREPMENUITEM_EXTRA);
 
 	if (GetAuguryIndex() != 0xFF && (gPlaySt.flags & PLAY_FLAG_COMPLETE) == 0) {
 		// 占い
@@ -187,6 +203,10 @@ static void InitPrepScreenMainMenu(struct PrepMenuProc *proc)
 
 	if ((gPlaySt.flags & (PLAY_FLAG_COMPLETE | PLAY_FLAG_HARD)) == 0)
 		SetPrepScreenMenuItem(PrepScreenSubMenu_Shop, PREP_MENU_PAGE_ITEM, MSG_6B9, 0, MSG_663, PREPMENUITEM_SHOP);
+
+	/* placeholder second-level menu: two dummy entries until the real page lands */
+	SetPrepScreenMenuItem(PrepScreenMenu_OnExtraDummy, PREP_MENU_PAGE_EXTRA, MSG_PREP_MENU_EXTRA_DUMMY1, 0, MSG_PREP_MENU_EXTRA_DUMMY1_DESC, PREPMENUITEM_DUMMY1);
+	SetPrepScreenMenuItem(PrepScreenMenu_OnExtraDummy, PREP_MENU_PAGE_EXTRA, MSG_PREP_MENU_EXTRA_DUMMY2, 0, MSG_PREP_MENU_EXTRA_DUMMY2_DESC, PREPMENUITEM_DUMMY2);
 }
 
 static void PrepUnit_DrawLeftUnitInfo(struct Unit *unit, u16 *tm)
@@ -858,9 +878,6 @@ static void PrepMenu_DoAction(struct PrepMenuProc *proc, enum prep_menu_action a
 	case PREP_MENU_ACTION_SUBMENU_START:
 		Proc_Goto(proc, L_PREPMENU_SUBMENU_START);
 		break;
-	case PREP_MENU_ACTION_START_BATTLE:
-		Proc_Goto(proc, L_PREPMENU_START_BATTLE);
-		break;
 	default:
 		break;
 	}
@@ -1175,9 +1192,6 @@ PROC_LABEL(L_PREPMENU_FADE_BACK),
 	PROC_CALL(StartPrepMenuFadeOut),
 	PROC_YIELD,
 	PROC_GOTO(L_PREPMENU_IDLE),
-PROC_LABEL(L_PREPMENU_START_BATTLE),
-	PROC_CALL(AtMenu_SetEndFlag),
-	PROC_GOTO(L_PREPMENU_EXIT),
 PROC_LABEL(L_PREPMENU_EXIT_BLINK),
 	PROC_CALL(AtMenu_SetEndFlag),
 	PROC_SLEEP(60),
