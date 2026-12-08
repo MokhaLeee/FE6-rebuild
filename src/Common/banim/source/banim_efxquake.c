@@ -7,15 +7,13 @@
 #include "banim_ekrbattle.h"
 #include "banim_ekrdragon.h"
 
-struct ProcScr CONST_DATA ProcScr_EfxQuakePure[] =
-{
+struct ProcScr CONST_DATA ProcScr_EfxQuakePure[] = {
 	PROC_19,
 	PROC_REPEAT(EfxQuakePure_Loop),
 	PROC_END,
 };
 
-const void * CONST_DATA EfxQuakePureVecs[] =
-{
+const void *CONST_DATA EfxQuakePureVecs[] = {
 	gEfxQuakePureVec1, 0,
 	gEfxQuakePureVec2, 0,
 	gEfxQuakePureVec3, 0,
@@ -31,7 +29,7 @@ const void * CONST_DATA EfxQuakePureVecs[] =
 
 ProcPtr NewEfxQuakePure(int index, int kind)
 {
-	struct ProcEfxQuake * proc = SpawnProc(ProcScr_EfxQuakePure, PROC_TREE_3);
+	struct ProcEfxQuake *proc = SpawnProc(ProcScr_EfxQuakePure, PROC_TREE_3);
 
 	proc->vec = (i16 *)EfxQuakePureVecs[index * 2];
 	proc->quake_ui = (int)EfxQuakePureVecs[index * 2 + 1];
@@ -42,17 +40,14 @@ ProcPtr NewEfxQuakePure(int index, int kind)
 	return proc;
 }
 
-void EfxQuakePure_Loop(struct ProcEfxQuake * proc)
+void EfxQuakePure_Loop(struct ProcEfxQuake *proc)
 {
-	const i16 * vec = proc->vec;
+	const i16 *vec = proc->vec;
 
-	if (vec[proc->timer * 2 + 0] != INT16_MAX)
-	{
+	if (vec[proc->timer * 2 + 0] != INT16_MAX) {
 		SetEkrBg2QuakeVec(vec[proc->timer * 2 + 0], vec[proc->timer * 2 + 1]);
 		proc->timer++;
-	}
-	else
-	{
+	} else {
 		switch (proc->kind) {
 		case 0:
 			proc->timer = 0;
@@ -67,8 +62,7 @@ void EfxQuakePure_Loop(struct ProcEfxQuake * proc)
 	}
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxHitQuakePure[] =
-{
+struct ProcScr CONST_DATA ProcScr_EfxHitQuakePure[] = {
 	PROC_19,
 	PROC_REPEAT(EfxHitQuakePure_Loop),
 	PROC_END,
@@ -79,13 +73,12 @@ ProcPtr NewEfxHitQuakePure(void)
 	return SpawnProc(ProcScr_EfxHitQuakePure, PROC_TREE_3);
 }
 
-void EfxHitQuakePure_Loop(struct ProcEfxQuake * proc)
+void EfxHitQuakePure_Loop(struct ProcEfxQuake *proc)
 {
 	return;
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxQuake[] =
-{
+struct ProcScr CONST_DATA ProcScr_EfxQuake[] = {
 	PROC_19,
 	PROC_REPEAT(EfxQuake_Loop),
 	PROC_END,
@@ -162,14 +155,13 @@ ProcPtr NewEfxQuake(int kind)
 	return proc;
 }
 
-void EfxQuake_Loop(struct ProcEfxQuake * proc)
+void EfxQuake_Loop(struct ProcEfxQuake *proc)
 {
 	int x1, y1, x2, y2;
-	const i16 * vec = proc->vec;
+	const i16 *vec = proc->vec;
 	u32 time = (u16)proc->timer;
 
-	if (vec[proc->timer * 2 + 0] == INT16_MAX)
-	{
+	if (vec[proc->timer * 2 + 0] == INT16_MAX) {
 		x1 = gEkrXPosReal[POS_L] - gEkrBgPosition;
 		y1 = gEkrYPosReal[POS_L];
 		x2 = gEkrXPosReal[POS_R] - gEkrBgPosition;
@@ -185,9 +177,7 @@ void EfxQuake_Loop(struct ProcEfxQuake * proc)
 
 		gEfxQuakeExist = 0;
 		Proc_End(proc);
-	}
-	else
-	{
+	} else {
 		SetEkrBg2QuakeVec(vec[proc->timer * 2 + 0], vec[proc->timer * 2 + 1]);
 		proc->timer = time + 1;
 		SetBgOffset(2, gEkrBg2QuakeVec.x, gEkrBg2QuakeVec.y);
@@ -195,13 +185,10 @@ void EfxQuake_Loop(struct ProcEfxQuake * proc)
 		if (GetEkrDragonStateType() != 0)
 			SetBgOffset(3, proc->ix + gEkrBg2QuakeVec.x, proc->iy + gEkrBg2QuakeVec.y + 0x10);
 
-		if (GetEkrDragonStateType() != 0)
-		{
+		if (GetEkrDragonStateType() != 0) {
 			x1 = (gEkrXPosReal[0] - gEkrBg2QuakeVec.x) - gEkrBgPosition;
 			y1 = gEkrYPosReal[0] - gEkrBg2QuakeVec.y;
-		}
-		else
-		{
+		} else {
 			x1 = (gEkrXPosReal[0] + gEkrBg2QuakeVec.x) - gEkrBgPosition;
 			y1 = gEkrYPosReal[0] - gEkrBg2QuakeVec.y;
 		}
@@ -227,8 +214,7 @@ void EfxQuake_Loop(struct ProcEfxQuake * proc)
 	}
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxHitQuake[] =
-{
+struct ProcScr CONST_DATA ProcScr_EfxHitQuake[] = {
 	PROC_19,
 	PROC_REPEAT(EfxHitQuake_Loop),
 	PROC_END,
@@ -238,7 +224,7 @@ void NewEfxHitQuake(struct Anim *anim1, struct Anim *anim2, int kind)
 {
 	i16 x;
 	struct ProcEfxQuake *proc;
-	struct Anim * anim;
+	struct Anim *anim;
 
 	if (gEfxHitQuakeExist != 0)
 		return;
@@ -405,7 +391,7 @@ void EfxHitQuake_Loop(struct ProcEfxQuake *proc)
 		if (proc->unk_64 != NULL) {
 			s16 hm = gEkrBgPosition - gEkrXPosBase[GetAnimPosition(proc->anim_l)];
 
-			struct Anim * anim = proc->unk_64;
+			struct Anim *anim = proc->unk_64;
 
 			anim->xPosition = (proc->unk_36 + gEkrBg2QuakeVec.x) - hm;
 			anim->yPosition = proc->unk_3e - gEkrBg2QuakeVec.y;
@@ -459,4 +445,3 @@ void EfxHitQuake_Loop(struct ProcEfxQuake *proc)
 		}
 	}
 }
-

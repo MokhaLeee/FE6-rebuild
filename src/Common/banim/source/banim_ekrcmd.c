@@ -112,7 +112,7 @@ const u8 BanimDefaultModeConfig[ANIM_ROUND_MAX * 4] = {
 	 * 01: front priority
 	 * 02: back mode
 	 * 03: back priority
-	*/
+	 */
 
 	/* ANIM_ROUND_HIT_CLOSE */
 	BANIM_MODE_NORMAL_ATK, 0x64, BANIM_MODE_NORMAL_ATK_PRIORITY_L, 0x3C,
@@ -200,11 +200,12 @@ static bool is_forced_far_attack_anim_item(u16 item)
  * The side is resolved from BATTLE_HIT_INFO_ACTORB and gBanimPosIsTarget,
  * exactly like the rest of ParseBattleHitToBanimCmd().
  */
-struct EfxGaugeStep {
-	i16 hp_cost;	/* HP paid before the hit (<= 0) */
-	i16 hp_hit;	/* net HP change of the hit itself */
-	i16 mp_cost;	/* MP paid before the hit (<= 0) */
-	i16 mp_hit;	/* net MP change of the hit itself */
+struct EfxGaugeStep
+{
+	i16 hp_cost; /* HP paid before the hit (<= 0) */
+	i16 hp_hit; /* net HP change of the hit itself */
+	i16 mp_cost; /* MP paid before the hit (<= 0) */
+	i16 mp_hit; /* net MP change of the hit itself */
 	bool has_hp_cost;
 	bool has_hp_hit;
 	bool has_mp_cost;
@@ -439,7 +440,7 @@ bool CheckBattleHasHit(void)
 		return false;
 }
 
-int GetBanimUniquePal(struct Unit * unit)
+int GetBanimUniquePal(struct Unit *unit)
 {
 	int idx = !!(UNIT_ATTRIBUTES(unit) & UNIT_ATTR_PROMOTED);
 
@@ -467,7 +468,7 @@ int GetBanimFactionPalette(u32 faction)
 	return BANIMPAL_BLUE;
 }
 
-void EkrPrepareBanimfx(struct Anim * anim, i16 index)
+void EkrPrepareBanimfx(struct Anim *anim, i16 index)
 {
 	gBanimIdx[GetAnimPosition(anim)] = index;
 	UpdateBanimFrame();
@@ -476,7 +477,7 @@ void EkrPrepareBanimfx(struct Anim * anim, i16 index)
 
 i16 GetBattleAnimRoundType(int index)
 {
-	i16 * buf = (i16 *)gAnimRoundData;
+	i16 *buf = (i16 *)gAnimRoundData;
 
 	if (buf[index] == -1)
 		return -1;
@@ -486,7 +487,7 @@ i16 GetBattleAnimRoundType(int index)
 
 i16 func_fe6_0804A57C(int index)
 {
-	i16 * buf = (i16 *)gAnimRoundData;
+	i16 *buf = (i16 *)gAnimRoundData;
 
 	if (buf[index] == -1)
 		return 0;

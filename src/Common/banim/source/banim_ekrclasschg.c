@@ -29,7 +29,7 @@ CONST_DATA struct ProcScr ProcScr_EkrClasschg[] = {
 	PROC_END
 };
 
-void NewEkrClassChg(struct Anim * anim)
+void NewEkrClassChg(struct Anim *anim)
 {
 	NewEfxSpellCast();
 
@@ -242,7 +242,7 @@ CONST_DATA u16 *PalArray_EkrClasschgBG[] = {
 	Pal_EkrClasschgBG_08127758,
 };
 
-void NewEkrClasschgBG1(struct Anim * anim)
+void NewEkrClasschgBG1(struct Anim *anim)
 {
 	static const i16 frame_array[] = {
 		7, 2,
@@ -291,7 +291,7 @@ void NewEkrClasschgBG1(struct Anim * anim)
 	SpellFx_SetSomeColorEffect();
 }
 
-void NewEkrClasschgBG2(struct Anim * anim)
+void NewEkrClasschgBG2(struct Anim *anim)
 {
 	static const i16 frame_array[] = {
 		22, 66,
@@ -334,10 +334,10 @@ void EfxClasschgBG_Loop(struct ProcEfxBG *proc)
 	int ret = EfxAdvanceFrameLut(&proc->timer, (s16 *)&proc->frame, proc->frame_config);
 
 	if (ret >= 0) {
-		u16 ** tsal = proc->tsal;
-		u16 ** tsar = proc->tsar;
-		u16 ** img  = proc->img;
-		u16 ** pal  = proc->pal;
+		u16 **tsal = proc->tsal;
+		u16 **tsar = proc->tsar;
+		u16 **img = proc->img;
+		u16 **pal = proc->pal;
 
 		SpellFx_RegisterBgGfx(img[ret], 0x2000);
 		SpellFx_RegisterBgPal(pal[ret], 0x20);
@@ -359,7 +359,7 @@ CONST_DATA struct ProcScr ProcScr_EfxClasschgBGSE00[] = {
 	PROC_END
 };
 
-void NewEfxClasschgBGSE00(struct Anim * anim)
+void NewEfxClasschgBGSE00(struct Anim *anim)
 {
 	struct ProcEfxBG *proc;
 
@@ -406,7 +406,7 @@ CONST_DATA struct ProcScr ProcScr_EfxClasschgBGSE01[] = {
 	PROC_END
 };
 
-void NewEfxClasschgBGSE01(struct Anim * anim)
+void NewEfxClasschgBGSE01(struct Anim *anim)
 {
 	struct ProcEfxBG *proc;
 
@@ -501,22 +501,22 @@ void NewEfxClasschgFIN(struct Anim *anim, int duration)
 	gDispIo.blend_ct.target2_enable_bd = true;
 
 	anim->oam01 |= 0x0800;
-	anim->oam2  &= 0xF3FF;
-	anim->oam2  |= 0x0400;
+	anim->oam2 &= 0xF3FF;
+	anim->oam2 |= 0x0400;
 }
 
 void EfxClasschgFIN_Loop(struct ProcEfxBG *proc)
 {
-	struct Anim * anim = proc->anim;
+	struct Anim *anim = proc->anim;
 
 	gDispIo.bg_off[BG_1].y--;
-	
+
 	if (++proc->timer == proc->terminator) {
 		SpellFx_ClearBG1();
 		SpellFx_ClearColorEffects();
 		anim->oam01 &= ~0x800;
-		anim->oam2  &= 0xF3FF;
-		anim->oam2  |= 0x0800;
+		anim->oam2 &= 0xF3FF;
+		anim->oam2 |= 0x0800;
 		Proc_Break(proc);
 	}
 }
@@ -548,7 +548,7 @@ void EfxClasschgCLONE_Loop(struct ProcEfxBG *proc)
 	_anim.sprData = anim->sprData;
 	_anim.oam01 = anim->oam01 & ~0x0800;
 	_anim.oam2 = anim->oam2;
-	
+
 	_anim.oam2 &= 0xF3FF;
 	_anim.oam2 |= 0x0800;
 
@@ -566,7 +566,7 @@ CONST_DATA struct ProcScr ProcScr_EfxBlackInOutUnit[] = {
 	PROC_END
 };
 
-void NewEfxBlackInOutUnit(struct Anim * anim, int duration, int arg)
+void NewEfxBlackInOutUnit(struct Anim *anim, int duration, int arg)
 {
 	struct ProcEfxClasschgInOutUnit *proc;
 

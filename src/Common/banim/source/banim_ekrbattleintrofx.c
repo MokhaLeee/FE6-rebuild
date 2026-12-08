@@ -167,7 +167,7 @@ void NewEkrBaseKaiten(int identifier)
 			mode = 1;
 	} else {
 		if (gEkrBmLocation[POS_R] >= gEkrBmLocation[3])
-			mode = 5; 
+			mode = 5;
 		else
 			mode = 3;
 	}
@@ -410,7 +410,7 @@ void EkrUnitKakudai_PrepareAnimScript(struct ProcEkrUnitKakudai *proc)
 	u8 *vram;
 	int std_type, front_mode;
 
-    std_type = BanimDefaultStandingTypes[gEkrDistanceType];
+	std_type = BanimDefaultStandingTypes[gEkrDistanceType];
 	front_mode = BanimDefaultModeConfig[std_type * 4];
 
 	UpdateBanimFrame();
@@ -421,7 +421,7 @@ void EkrUnitKakudai_PrepareAnimScript(struct ProcEkrUnitKakudai *proc)
 
 	if (gBanimValid[POS_L] == 1) {
 		struct BanimScrFrame *scr = (void *)(gpBanimScrs[POS_L] + gpBanimModesLeft[front_mode]);
-        const void *src = scr->img;
+		const void *src = scr->img;
 
 		proc->pOaml = (void *)(gBanimOamBufs + scr->oam_offset);
 		LZ77UnCompWram(src, gBanimImgSheetBuf_Left);

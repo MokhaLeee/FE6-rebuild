@@ -114,8 +114,8 @@ void FillBGRect(u16 *tm, u16 width, u16 height, int pal, int chr)
 {
 	int i, j;
 	u16 *_tm = tm;
-	for (i = height; i != 0; i--)
-	{
+
+	for (i = height; i != 0; i--) {
 		u16 len = 0x20 - width;
 
 		for (j = width; j != 0; j--)
@@ -131,13 +131,13 @@ void func_fe6_0805B0D4(u16 *tm, u16 width, u16 height, int pal, int chr)
 	u16 val;
 	u16 *_tm = tm;
 
-	for (i = height; i != 0; i--)
-	{
-		for (j = width; j != 0; j--)
-		{
+	for (i = height; i != 0; i--) {
+		for (j = width; j != 0; j--) {
 			val = *_tm;
-			if (pal != -1) val = TILEREF(val, pal);
-			if (chr != -1) val += chr;
+			if (pal != -1)
+				val = TILEREF(val, pal);
+			if (chr != -1)
+				val += chr;
 
 			*_tm = val;
 			_tm++;
@@ -153,19 +153,17 @@ CONST_DATA u16 gEfxTmyPalRefs[] = {
 	0xB000, 0xC000, 0xD000, 0xE000, 0xF000,
 };
 
-void EfxTmModifyPal(u16 * tm, u16 width, u16 height)
+void EfxTmModifyPal(u16 *tm, u16 width, u16 height)
 {
 	int i, j;
 	u16 tileref;
-	u16 * _tm = tm;
+	u16 *_tm = tm;
 	u32 _tileref;
-	
-	for (i = height; i != 0; i--)
-	{
+
+	for (i = height; i != 0; i--) {
 		u16 len = 0x20 - width;
 
-		for (j = width; j != 0; j--)
-		{
+		for (j = width; j != 0; j--) {
 			tileref = _tileref = *_tm;
 			tileref = (tileref & 0xFFF) + gEfxTmyPalRefs[(u16)(((_tileref >> 0xC) & 0xF) - 6)];
 			*_tm = tileref;
@@ -197,6 +195,7 @@ void EfxTmCpyExt(const u16 *src, i16 src_width, u16 *dst, i16 dst_width, u16 wid
 
 		for (j = width; j != 0; j--) {
 			u16 val = *src;
+
 			if (pal != -1)
 				val = val + (pal << 0xC);
 
@@ -233,6 +232,7 @@ void EfxTmCpyExtHFlip(const u16 *src, i16 src_width, u16 *dst, i16 dst_width, u1
 
 		for (j = width; j != 0; j--) {
 			u16 val = *src;
+
 			if (pal != -1)
 				val = val + (pal << 0xC);
 
@@ -333,11 +333,10 @@ void EfxPalBlackInOut(u16 *pal_buf, int line, int length, int ref)
 {
 	int i, j, _ref = Div(ref * 0x20, 0x10);
 
-	for (i = line; i < (line + length); i++)
-	{
-		u16 * pal = pal_buf + i * 0x10;
-		for (j = 0; j < 0x10; j++)
-		{
+	for (i = line; i < (line + length); i++) {
+		u16 *pal = pal_buf + i * 0x10;
+
+		for (j = 0; j < 0x10; j++) {
 			int r = RGB_GET_RED(pal[j]);
 			int g = RGB_GET_GREEN(pal[j]);
 			int b = RGB_GET_BLUE(pal[j]);
@@ -356,7 +355,7 @@ void EfxPalWhiteInOut(u16 *pal_buf, int line, int length, int ref)
 	int i, j, _ref = Div(ref * 0x20, 0x10);
 
 	for (i = line; i < (line + length); i++) {
-		u16 * pal = pal_buf + i * 0x10;
+		u16 *pal = pal_buf + i * 0x10;
 
 		for (j = 0; j < 0x10; j++) {
 			int r = RGB_GET_RED(pal[j]);
@@ -404,7 +403,7 @@ void EfxPalModifyPetrifyEffect(u16 *pal_buf, int line, int length)
 	for (i = line; i < (line + length); i++) {
 		for (j = 0; j < 0x10; j++) {
 			int r, g, b, c;
-			u16 * pal = pal_buf + i * 0x10 + j;
+			u16 *pal = pal_buf + i * 0x10 + j;
 
 			r = RGB_R(pal[0]);
 			g = RGB_G(pal[0]);
@@ -511,11 +510,10 @@ void EfxDecodeSplitedPalette(u16 *dst, i8 *src1, i8 *src2, s16 *src3, u32 length
 	}
 }
 
-
 void EfxChapterMapFadeOUT(int speed)
 {
 	ApplyChapterMapPalettes();
-	EfxPalBlackInOut(gPal, BGPAL_EFX_BG, 0xA, speed);   /* the ten background banks */
+	EfxPalBlackInOut(gPal, BGPAL_EFX_BG, 0xA, speed); /* the ten background banks */
 	EnablePalSync();
 }
 
@@ -530,8 +528,7 @@ struct ProcScr CONST_DATA ProcScr_EkrSubAnimeEmulator[] = {
 	PROC_END,
 };
 
-ProcPtr NewEkrsubAnimeEmulator(int x, int y, u32 *anim_scr, int type,
-	int oam2Base, int oamBase, ProcPtr parent)
+ProcPtr NewEkrsubAnimeEmulator(int x, int y, u32 *anim_scr, int type, int oam2Base, int oamBase, ProcPtr parent)
 {
 	struct ProcEkrSubAnimeEmulator *proc =
 		SpawnProc(ProcScr_EkrSubAnimeEmulator, parent);
@@ -670,7 +667,7 @@ void BanimUpdateSpriteRotScale(void *src, struct BaSpriteData *out, s16 x, s16 y
 	for (; scr->header != 1; out++, scr++) {
 		s16 r8, r5;
 		int val1, val, _val, header;
-	
+
 		r8 = x;
 		r5 = y;
 
@@ -680,7 +677,7 @@ void BanimUpdateSpriteRotScale(void *src, struct BaSpriteData *out, s16 x, s16 y
 		if (header & 0x20000000)
 			val = val + 0x4000000;
 
-		out->header = (header &~ 0x3E000000) + 0x100 + val;
+		out->header = (header & ~0x3E000000) + 0x100 + val;
 		out->as.object.oam2 = scr->as.object.oam2;
 
 		val1 = GetAnimSpriteRotScaleX(header);

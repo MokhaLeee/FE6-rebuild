@@ -108,13 +108,13 @@ void EkrBaStart_InitScreen(struct ProcEkrBattleStarting *proc)
 void EkrBaStart_SreenFailIn(struct ProcEkrBattleStarting *proc)
 {
 	int left, top, right, bottom;
-	
+
 	if (proc->timer != proc->terminator)
 		proc->timer++;
 
-	left   = Interpolate(INTERPOLATE_LINEAR, 0,	proc->x1, proc->timer, proc->terminator);
-	top	= Interpolate(INTERPOLATE_LINEAR, 0,	proc->y1, proc->timer, proc->terminator);
-	right  = Interpolate(INTERPOLATE_LINEAR, 0xF0, proc->x2, proc->timer, proc->terminator);
+	left = Interpolate(INTERPOLATE_LINEAR, 0, proc->x1, proc->timer, proc->terminator);
+	top = Interpolate(INTERPOLATE_LINEAR, 0, proc->y1, proc->timer, proc->terminator);
+	right = Interpolate(INTERPOLATE_LINEAR, 0xF0, proc->x2, proc->timer, proc->terminator);
 	bottom = Interpolate(INTERPOLATE_LINEAR, 0xA0, proc->y2, proc->timer, proc->terminator);
 
 	SetWin0Box(left, top, right, bottom);
@@ -369,8 +369,7 @@ void EkrBaStart_BgPaletteIn(struct ProcEkrBattleStarting *proc)
 	}
 }
 
-struct ProcScr CONST_DATA ProcScr_Ekrbattleending[] =
-{
+struct ProcScr CONST_DATA ProcScr_Ekrbattleending[] = {
 	PROC_NAME_DEBUG("ekrBattleEnding"),
 	PROC_REPEAT(EkrBaEnd_BgPaletteIn),
 	PROC_REPEAT(EkrBaEnd_RestoreChapterMap),
@@ -383,8 +382,7 @@ struct ProcScr CONST_DATA ProcScr_Ekrbattleending[] =
 	PROC_END,
 };
 
-static struct ProcScr CONST_DATA ProcScr_EkrbattleendingWipe[] =
-{
+static struct ProcScr CONST_DATA ProcScr_EkrbattleendingWipe[] = {
 	PROC_NAME_DEBUG("ekrBattleEndingWipe"),
 	PROC_REPEAT(EkrBaEnd_BgPaletteIn),
 	PROC_REPEAT(EkrBaEnd_RestoreChapterMap),
@@ -490,7 +488,7 @@ void EkrBaEnd_WaitOutroAndEndGauge(struct ProcEkrBattleEnding *proc)
 		EndEkrGauge();
 		Proc_Break(proc);
 		InitBmBgLayers();
-		
+
 		SetWinEnable(1, 0, 0);
 		SetWin0Box(0, 0, 0, 0);
 		SetWin0Layers(1, 1, 1, 1, 1);
@@ -516,7 +514,7 @@ void EkrBaEnd_RestoreMapDisplay(struct ProcEkrBattleEnding *proc)
 
 	if (GetBattleAnimArenaFlag() != 1)
 		ApplyChapterMapPalettes();
-	
+
 	Proc_Break(proc);
 }
 
@@ -527,9 +525,9 @@ void EkrBaEnd_ScreenFailOut(struct ProcEkrBattleEnding *proc)
 	if (proc->timer != proc->terminator)
 		proc->timer++;
 
-	left   = Interpolate(INTERPOLATE_LINEAR, proc->x1, 0,	proc->timer, proc->terminator);
-	top	= Interpolate(INTERPOLATE_LINEAR, proc->y1, 0,	proc->timer, proc->terminator);
-	right  = Interpolate(INTERPOLATE_LINEAR, proc->x2, 0xF0, proc->timer, proc->terminator);
+	left = Interpolate(INTERPOLATE_LINEAR, proc->x1, 0, proc->timer, proc->terminator);
+	top = Interpolate(INTERPOLATE_LINEAR, proc->y1, 0, proc->timer, proc->terminator);
+	right = Interpolate(INTERPOLATE_LINEAR, proc->x2, 0xF0, proc->timer, proc->terminator);
 	bottom = Interpolate(INTERPOLATE_LINEAR, proc->y2, 0xA0, proc->timer, proc->terminator);
 
 	SetWin0Box(left, top, right, bottom);

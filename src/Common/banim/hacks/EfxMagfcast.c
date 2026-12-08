@@ -7,8 +7,7 @@ static void EfxMagfcastBG_Loop(struct ProcEfxBG *proc)
 	i16 ret = EfxAdvanceFrameLut(
 		&proc->timer,
 		(i16 *)&proc->frame,
-		proc->frame_config
-	);
+		proc->frame_config);
 
 	if (ret >= 0) {
 		u16 **tsa1;
@@ -20,8 +19,7 @@ static void EfxMagfcastBG_Loop(struct ProcEfxBG *proc)
 		SpellFx_WriteBgMap(
 			proc->anim,
 			tsa1[ret],
-			tsa2[ret]
-		);
+			tsa2[ret]);
 
 		return;
 	}

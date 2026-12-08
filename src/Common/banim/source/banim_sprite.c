@@ -7,7 +7,7 @@ static int BasRunScript(struct BaSprite *BaSprite);
 static void BasInsert(struct BaSprite *BaSprite);
 static void PutBas(struct BaSprite *BaSprite);
 
-typedef void (* BasFunc)(struct BaSprite *bas);
+typedef void (*BasFunc)(struct BaSprite *bas);
 
 static struct BaSprite EWRAM_DATA sBasPool[BAS_MAX_COUNT];
 static struct BaSprite *EWRAM_DATA sFirstBas = NULL;
@@ -198,7 +198,7 @@ int BasRunScript(struct BaSprite *bas)
 		if (ANINS_IS_PTRINS(ins)) {
 			switch (ANINS_PTRINS_GET_TYPE(ins)) {
 			case 0: // function call
-				((BasFunc) ANINS_PTRINS_GET_ADDRESS(ins))(bas);
+				((BasFunc)ANINS_PTRINS_GET_ADDRESS(ins))(bas);
 				break;
 
 			case 1: // set new frame data
@@ -246,7 +246,8 @@ int BasRunScript(struct BaSprite *bas)
 			case BAS_INS_KIND_COMMAND:
 				bas->flags2 = (bas->flags2 & ~ANIM_BIT2_CMD_MASK) | ANIM_BIT2_COMMAND;
 
-				if (bas->cqSize > 7) {}
+				if (bas->cqSize > 7) {
+				}
 
 				bas->cq[bas->cqSize] = ANINS_COMMAND_GET_ID(ins);
 				bas->cqSize++;
@@ -272,21 +273,20 @@ int BasRunScript(struct BaSprite *bas)
 				bas->timer = ANINS_FRAME_GET_DELAY(ins);
 				bas->unk13 = ANINS_FRAME_GET_UNK(ins);
 
-				bas->imgSheet = (void const *) *bas->scrCur++;
+				bas->imgSheet = (void const *)*bas->scrCur++;
 
 				// weird but ok
-				bas->sprData = (void const *) *bas->scrCur++;
-				bas->sprData += (int) bas->sprDataPool;
+				bas->sprData = (void const *)*bas->scrCur++;
+				bas->sprData += (int)bas->sprDataPool;
 
 				bas->flags2 = (bas->flags2 & ~ANIM_BIT2_CMD_MASK) | ANIM_BIT2_FRAME;
 
 				break;
-
 			}
 		}
 	} else {
 		bas->sprData = ANINS_FORCESPRITE_GET_ADDRESS(ins);
-		bas->timer   = ANINS_FORCESPRITE_GET_DELAY(ins);
+		bas->timer = ANINS_FORCESPRITE_GET_DELAY(ins);
 	}
 
 	return boolNeedsResort;
@@ -342,7 +342,7 @@ void PutBas(struct BaSprite *bas)
 	if (!sprData)
 		return;
 
-	if ((sprData->header &~ 0xFFFF) == 0xFFFF0000) {
+	if ((sprData->header & ~0xFFFF) == 0xFFFF0000) {
 		i = sprData->header & 0xFFFF;
 
 		for (;;) {
@@ -400,9 +400,9 @@ void PutBas(struct BaSprite *bas)
 
 		i = i + bas->oam01;
 
-		*(u32 *) ((u32 *) gOamHiPutIt) = (it->header + i) | (x << 16) | (y);
+		*(u32 *)((u32 *)gOamHiPutIt) = (it->header + i) | (x << 16) | (y);
 		gOamHiPutIt += 2;
-		*(u16 *) ((u32 *) gOamHiPutIt) = (it->as.object.oam2 & 0xF3FF) + bas->oam2;
+		*(u16 *)((u32 *)gOamHiPutIt) = (it->as.object.oam2 & 0xF3FF) + bas->oam2;
 		gOamHiPutIt += 2;
 
 		it++;

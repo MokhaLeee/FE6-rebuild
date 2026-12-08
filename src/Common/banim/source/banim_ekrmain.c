@@ -98,7 +98,7 @@ void EkrChienCHR_Loop(struct ProcEfx *proc)
 	Proc_Break(proc);
 }
 
-void SyncBanimImage(struct Anim * anim)
+void SyncBanimImage(struct Anim *anim)
 {
 	void *mmap;
 
@@ -133,16 +133,16 @@ int GetBanimPalette(int banim_id, int pos)
 	switch (jid) {
 	case JID_ARCHER:
 		return BANIM_0E;
-	
+
 	case JID_ARCHER_F:
 		return BANIM_0F;
-	
+
 	case JID_SNIPER:
 		return BANIM_04;
-	
+
 	case JID_SNIPER_F:
 		return BANIM_05;
-	
+
 	default:
 		return banim_id;
 	}

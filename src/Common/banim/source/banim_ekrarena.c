@@ -95,7 +95,7 @@ void EkrTogiInit_Init(struct ProcEfxBG *proc)
 	CpuFastCopy(Pal_ArenaBattleBg_A, gPal + PAL_OFFSET(BGPAL_EFX_BG), 0x80);
 	CpuFastCopy(gPal, gEfxPal, 0x400);
 	CpuFastCopy(gEfxPal, gPal, 0x400);
-	EfxPalBlackInOut(gPal, BGPAL_EFX_CLEAR, 0x20, 0x10);   /* the whole palette */
+	EfxPalBlackInOut(gPal, BGPAL_EFX_CLEAR, 0x20, 0x10); /* the whole palette */
 	EnablePalSync();
 
 	Proc_Break(proc);
@@ -123,7 +123,7 @@ void EkrTogiInit_Loop(struct ProcEfxBG *proc)
 
 	CpuFastCopy(gEfxPal, gPal, 0x400);
 
-	EfxPalBlackInOut(gPal, BGPAL_EFX_CLEAR, 0x20, ret);    /* the whole palette */
+	EfxPalBlackInOut(gPal, BGPAL_EFX_CLEAR, 0x20, ret); /* the whole palette */
 	EnablePalSync();
 
 	if (++proc->timer == proc->terminator + 1)
@@ -167,7 +167,7 @@ void EkrTogiEnd_Loop(struct ProcEfxBG *proc)
 	int ret = Interpolate(INTERPOLATE_LINEAR, 0, 16, proc->timer, proc->terminator);
 
 	CpuFastCopy(gEfxPal, gPal, 0x400);
-	EfxPalBlackInOut(gPal, BGPAL_EFX_CLEAR, 0x20, ret);    /* the whole palette */
+	EfxPalBlackInOut(gPal, BGPAL_EFX_CLEAR, 0x20, ret); /* the whole palette */
 	EnablePalSync();
 
 	if (++proc->timer == proc->terminator + 1)
@@ -221,7 +221,7 @@ void EndEkrTogiColor(void)
 	Proc_End(gpProcEkrTogiColor);
 }
 
-void EkrTogiColor_Loop(struct ProcEkrTogiColor * proc)
+void EkrTogiColor_Loop(struct ProcEkrTogiColor *proc)
 {
 	i16 ret = EfxAdvanceFrameLut(&proc->timer, (i16 *)&proc->frame, proc->frame_config);
 

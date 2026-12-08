@@ -16,7 +16,8 @@
  * text-clear helper.
  */
 
-struct ProcEfxSkillBox {
+struct ProcEfxSkillBox
+{
 	PROC_HEADER;
 	u16 sid;
 	struct Anim *anim;
@@ -24,11 +25,11 @@ struct ProcEfxSkillBox {
 	struct Text text;
 };
 
-#define ICON_OBJ_CHR    0x40
-#define ICON_OBJ_PAL    0x2
+#define ICON_OBJ_CHR 0x40
+#define ICON_OBJ_PAL 0x2
 
-#define TEXT_OBJ_CHR    0x44
-#define TEXT_OBJ_PAL    OBPAL_EFX_TEXT
+#define TEXT_OBJ_CHR 0x44
+#define TEXT_OBJ_PAL OBPAL_EFX_TEXT
 
 #define TEXT_BG_OBJ_CHR 0x50
 

@@ -5,14 +5,16 @@
 
 extern ProcPtr gpProcEkrIdunnBodyMain;
 
-enum EkrDragonfxState_idx {
+enum EkrDragonfxState_idx
+{
 	DRAGONFX_STATE_0 = 0,
 	DRAGONFX_STATE_1,
 	DRAGONFX_STATE_2,
 };
 extern u16 gEkrDragonfxState[2];
 
-enum EkrDragonState_idx {
+enum EkrDragonState_idx
+{
 	DRAGON_STATE_DEFAULT = 0,
 	DRAGON_STATE_1 = 1,
 	DRAGON_STATE_ENDING = 2,
@@ -30,7 +32,8 @@ bool EkrDragonIntroDone(struct BaSprite *anim);
 void TriggerEkrDragonEnding(struct BaSprite *anim);
 bool CheckEkrDragonEndingDone(struct BaSprite *anim);
 
-enum ekr_dragon_status_type_bitfile {
+enum ekr_dragon_status_type_bitfile
+{
 	EDRAGON_TYPE_MANAKETE_L = 1 << 0,
 	EDRAGON_TYPE_MANAKETE_R = 1 << 1,
 	EDRAGON_TYPE_FAE_L = 1 << 2,
@@ -49,13 +52,15 @@ ProcPtr GetEkrDragonProc(struct BaSprite *anim);
 void EndEkrDragonDaemon(struct BaSprite *anim);
 void SetDragonBasLayer(u8 layer);
 
-enum ekr_dragon_intro_fx_flag {
+enum ekr_dragon_intro_fx_flag
+{
 	EDRAGONFX_FLAG_START = 0,
 	EDRAGONFX_FLAG_DONE,
 	EDRAGONFX_FLAG_END,
 };
 
-struct ProcEkrDragonFx {
+struct ProcEkrDragonFx
+{
 	PROC_HEADER;
 
 	/* 29 */ u8 flag;
@@ -84,7 +89,8 @@ struct ProcEkrDragonFx {
 	/* 60 */ struct BaSprite *sub_anim;
 };
 
-struct ProcEkrDragon {
+struct ProcEkrDragon
+{
 	PROC_HEADER;
 
 	/* 29 */ u8 done;
@@ -94,7 +100,7 @@ struct ProcEkrDragon {
 	/* 2C */ i16 timer;
 	/* 2E */ i16 terminator;
 	/* 30 */ i16 timer2;
-	/* 32 */ i16 x; 
+	/* 32 */ i16 x;
 
 	STRUCT_PAD(0x34, 0x3A);
 
@@ -115,9 +121,10 @@ struct ProcEkrDragon {
 	/* 68 */ ProcPtr sproc_flashingbg;
 };
 
-extern struct ProcEkrDragon * EkrDragonProcs[2];
+extern struct ProcEkrDragon *EkrDragonProcs[2];
 
-struct ProcEkrDragonDeamon {
+struct ProcEkrDragonDeamon
+{
 	PROC_HEADER;
 
 	/* 29 */ u8 fxtype;
@@ -158,11 +165,12 @@ void PutManaketeBodyIntro2(struct ProcEkrDragon *proc);
 void PutManaketeBodyIntro1(struct ProcEkrDragon *proc);
 void PutManaketeBodyStd(struct ProcEkrDragon *proc);
 
-struct ProcEkrDragonMoveBg3 {
+struct ProcEkrDragonMoveBg3
+{
 	PROC_HEADER;
 
 	STRUCT_PAD(0x29, 0x2C);
-	
+
 	/* 2C */ i16 timer;
 
 	STRUCT_PAD(0x2E, 0x44);
@@ -181,10 +189,11 @@ int GetDragonPosition(void);
 void InitEkrDragonStatus(void);
 int CheckEkrDragonWorking(void);
 void EkrDragonTmCpyExt(int x);
-void EkrDragonTmCpy2(const u8 * tsa);
-void EkrDragonTmCpy3(const u8 * tsa);
+void EkrDragonTmCpy2(const u8 *tsa);
+void EkrDragonTmCpy3(const u8 *tsa);
 
-struct ProcEkrDragonBark {
+struct ProcEkrDragonBark
+{
 	PROC_HEADER;
 
 	STRUCT_PAD(0x29, 0x5C);
@@ -212,7 +221,8 @@ void EkrManakete_PauseOnEnd(struct ProcEkrDragon *proc);
 void EkrManakete_ReloadBg(struct ProcEkrDragon *proc);
 void EkrManakete_TriggerEnding(struct ProcEkrDragon *proc);
 
-struct ProcEkrManaketefx {
+struct ProcEkrManaketefx
+{
 	PROC_HEADER;
 	STRUCT_PAD(0x29, 0x2C);
 
@@ -245,7 +255,8 @@ void EkrFae_ReloadBanimBak(struct ProcEkrDragon *proc);
 void EkrFae_PauseOnEnd(struct ProcEkrDragon *proc);
 void EkrFae_TriggerEnding(struct ProcEkrDragon *proc);
 
-struct ProcEkrFaefx {
+struct ProcEkrFaefx
+{
 	PROC_HEADER;
 
 	/* 29 */ u8 fxtype;
@@ -257,11 +268,11 @@ struct ProcEkrFaefx {
 	STRUCT_PAD(0x2E, 0x44);
 
 	/* 44 */ u32 frame;
-	/* 48 */ const i16 * frame_config;
-	/* 4C */ const u16 ** tsal;
-	/* 50 */ const u16 ** tsar;
-	/* 54 */ u16 ** img;
-	/* 58 */ u16 ** pal;
+	/* 48 */ const i16 *frame_config;
+	/* 4C */ const u16 **tsal;
+	/* 50 */ const u16 **tsar;
+	/* 54 */ u16 **img;
+	/* 58 */ u16 **pal;
 	/* 5C */ struct BaSprite *anim;
 };
 
@@ -305,7 +316,8 @@ void EkrIdunnDeamon1_Loop(struct ProcEkrDragonFx *proc);
 ProcPtr NewEkrIdunnIntroDeamon2(struct BaSprite *anim);
 void EkrIdunnDeamon2_Loop(struct ProcEkrDragonFx *proc);
 
-struct ProcEkrIdunnfx {
+struct ProcEkrIdunnfx
+{
 	PROC_HEADER;
 
 	/* 29 */ u8 flag;
@@ -341,7 +353,8 @@ void EkrIdunnExitAnim1_Loop2(struct ProcEkrIdunnfx *proc);
 void EkrIdunnExitAnim1_Loop3(struct ProcEkrIdunnfx *proc);
 void EkrIdunnExitAnim1_Loop4(struct ProcEkrIdunnfx *proc);
 
-struct ProcIdunnfxFlashing {
+struct ProcIdunnfxFlashing
+{
 	PROC_HEADER;
 
 	/* 29 */ u8 flag;

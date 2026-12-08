@@ -16,8 +16,7 @@
 /**
  * Manakete
  */
-struct ProcScr CONST_DATA ProcScr_EkrManakete[] =
-{
+struct ProcScr CONST_DATA ProcScr_EkrManakete[] = {
 	PROC_19,
 	PROC_REPEAT(EkrManakete_BgFadeIn),
 	PROC_REPEAT(EkrManakete_StartEnterTransfer),
@@ -37,9 +36,9 @@ struct ProcScr CONST_DATA ProcScr_EkrManakete[] =
 	PROC_END,
 };
 
-void NewEkrManakete(struct BaSprite * anim)
+void NewEkrManakete(struct BaSprite *anim)
 {
-	struct ProcEkrDragon * proc;
+	struct ProcEkrDragon *proc;
 
 	EkrDragonProcs[GetAnimPosition(anim)] = proc = SpawnProc(ProcScr_EkrManakete, PROC_TREE_3);
 	gEkrDragonState[GetAnimPosition(anim)] = DRAGON_STATE_1;
@@ -48,29 +47,26 @@ void NewEkrManakete(struct BaSprite * anim)
 	proc->timer = 0;
 }
 
-void EkrManakete_BgFadeIn(struct ProcEkrDragon * proc)
+void EkrManakete_BgFadeIn(struct ProcEkrDragon *proc)
 {
 	EfxChapterMapFadeOUT(Interpolate(INTERPOLATE_SQUARE, 4, 0x10, proc->timer, 8));
 
-	if (++proc->timer == 0x9)
-	{
+	if (++proc->timer == 0x9) {
 		proc->timer = 0;
 		NewEfxFlashUnit(proc->anim, 0, 10, 1);
 		Proc_Break(proc);
 	}
 }
 
-void EkrManakete_StartEnterTransfer(struct ProcEkrDragon * proc)
+void EkrManakete_StartEnterTransfer(struct ProcEkrDragon *proc)
 {
-	if (CheckSkipDragonTransfer(proc->anim) == TRUE)
-	{
+	if (CheckSkipDragonTransfer(proc->anim) == TRUE) {
 		proc->timer = 60;
 		Proc_Break(proc);
 		return;
 	}
 
-	if (++proc->timer == 11)
-	{
+	if (++proc->timer == 11) {
 		proc->anim->flags |= BAS_BIT_HIDDEN;
 		StartManaketeTransferAnim(proc->anim, 0);
 		EfxPlaySE(0xE8, 0x100);
@@ -80,19 +76,17 @@ void EkrManakete_StartEnterTransfer(struct ProcEkrDragon * proc)
 	}
 }
 
-void EkrManakete_PauseOnStart(struct ProcEkrDragon * proc)
+void EkrManakete_PauseOnStart(struct ProcEkrDragon *proc)
 {
-	if (++proc->timer == 61)
-	{
+	if (++proc->timer == 61) {
 		proc->timer = 0;
 		Proc_Break(proc);
 	}
 }
 
-void EkrManakete_InitBodyIntro2(struct ProcEkrDragon * proc)
+void EkrManakete_InitBodyIntro2(struct ProcEkrDragon *proc)
 {
-	if (CheckSkipDragonTransfer(proc->anim) == TRUE)
-	{
+	if (CheckSkipDragonTransfer(proc->anim) == TRUE) {
 		ResetDragonAnimfx();
 		TmFill(gBg3Tm, 0xF000);
 		SetBgOffset(3, 0, 0x10);
@@ -109,8 +103,7 @@ void EkrManakete_InitBodyIntro2(struct ProcEkrDragon * proc)
 		return;
 	}
 
-	if (proc->timer == 0)
-	{
+	if (proc->timer == 0) {
 		ResetDragonAnimfx();
 		TmFill(gBg3Tm, 0xF000);
 		SetBgOffset(3, 0, 0x10);
@@ -126,40 +119,35 @@ void EkrManakete_InitBodyIntro2(struct ProcEkrDragon * proc)
 		PutManaketeBodyIntro2(proc);
 	}
 
-	if (++proc->timer == 6)
-	{
+	if (++proc->timer == 6) {
 		proc->timer = 0;
 		Proc_Break(proc);
 	}
 }
 
-void EkrManakete_PlayBodyIntro1(struct ProcEkrDragon * proc)
+void EkrManakete_PlayBodyIntro1(struct ProcEkrDragon *proc)
 {
-	if (CheckSkipDragonTransfer(proc->anim) == TRUE)
-	{
+	if (CheckSkipDragonTransfer(proc->anim) == TRUE) {
 		proc->timer = 0;
 		Proc_Break(proc);
 		return;
 	}
 
-	if (proc->timer == 0)
-	{
+	if (proc->timer == 0) {
 		PutManaketeBodyIntro1(proc);
 		NewEfxQuake(5);
 	}
 
-	if (++proc->timer == 11)
-	{
+	if (++proc->timer == 11) {
 		proc->timer = 0;
 		NewEkrDragonBark(proc->anim);
 		Proc_Break(proc);
 	}
 }
 
-void EkrManakete_UpdateBanimfx(struct ProcEkrDragon * proc)
+void EkrManakete_UpdateBanimfx(struct ProcEkrDragon *proc)
 {
-	if (CheckSkipDragonTransfer(proc->anim) == TRUE)
-	{
+	if (CheckSkipDragonTransfer(proc->anim) == TRUE) {
 		PutManaketeBodyStd(proc);
 		NewEkrManaketeDeamon(proc->anim);
 		proc->anim->flags &= ~BAS_BIT_HIDDEN;
@@ -170,94 +158,83 @@ void EkrManakete_UpdateBanimfx(struct ProcEkrDragon * proc)
 		return;
 	}
 
-	if (proc->timer == 0)
-	{
+	if (proc->timer == 0) {
 		PutManaketeBodyStd(proc);
 		NewEkrManaketeDeamon(proc->anim);
 		proc->anim->flags &= ~BAS_BIT_HIDDEN;
 		EkrPrepareBanimfx(proc->anim, 0x55);
 	}
 
-	if (++proc->timer == 61)
-	{
+	if (++proc->timer == 61) {
 		gEkrDragonfxState[GetAnimPosition(proc->anim)] = TRUE;
 		Proc_Break(proc);
 	}
 }
 
-void EkrManakete_BlockingInBattle(struct ProcEkrDragon * proc)
+void EkrManakete_BlockingInBattle(struct ProcEkrDragon *proc)
 {
-	if (gEkrDragonState[GetAnimPosition(proc->anim)] == DRAGON_STATE_ENDING)
-	{
+	if (gEkrDragonState[GetAnimPosition(proc->anim)] == DRAGON_STATE_ENDING) {
 		proc->timer = 0;
 		Proc_Break(proc);
 	}
 }
 
-void EkrManakete_EndDeamon(struct ProcEkrDragon * proc)
+void EkrManakete_EndDeamon(struct ProcEkrDragon *proc)
 {
 	EndEkrDragonDaemon(proc->anim);
 	Proc_Break(proc);
 }
 
-void EkrManakete_StartExit(struct ProcEkrDragon * proc)
+void EkrManakete_StartExit(struct ProcEkrDragon *proc)
 {
-	if (CheckSkipDragonTransfer(proc->anim) == TRUE)
-	{
+	if (CheckSkipDragonTransfer(proc->anim) == TRUE) {
 		proc->timer = 0;
 		Proc_Break(proc);
 		return;
 	}
 
-	if (proc->timer == 0)
-	{
+	if (proc->timer == 0) {
 		PutManaketeBodyIntro1(proc);
 		proc->anim->flags |= BAS_BIT_HIDDEN;
 	}
 
-	if (++proc->timer == 6)
-	{
+	if (++proc->timer == 6) {
 		proc->timer = 0;
 		Proc_Break(proc);
 	}
 }
 
-void EkrManakete_ResetBodyIntro2(struct ProcEkrDragon * proc)
+void EkrManakete_ResetBodyIntro2(struct ProcEkrDragon *proc)
 {
-	if (CheckSkipDragonTransfer(proc->anim) == TRUE)
-	{
+	if (CheckSkipDragonTransfer(proc->anim) == TRUE) {
 		ResetDragonAnimfx();
 		proc->timer = 0;
 		Proc_Break(proc);
 		return;
 	}
 
-	if (proc->timer == 0)
-	{
+	if (proc->timer == 0) {
 		ResetDragonAnimfx();
 		EfxChapterMapFadeOUT(0x10);
 		PutManaketeBodyPalette(proc);
 		PutManaketeBodyIntro2(proc);
 	}
 
-	if (++proc->timer == 6)
-	{
+	if (++proc->timer == 6) {
 		proc->timer = 0;
 		Proc_Break(proc);
 	}
 }
 
-void EkrManakete_StartExitTransfer(struct ProcEkrDragon * proc)
+void EkrManakete_StartExitTransfer(struct ProcEkrDragon *proc)
 {
-	if (proc->timer == 0 && CheckSkipDragonTransfer(proc->anim) == FALSE)
-	{
+	if (proc->timer == 0 && CheckSkipDragonTransfer(proc->anim) == FALSE) {
 		StartManaketeTransferAnim(proc->anim, 1);
 		EfxPlaySE(0xE9, 0x100);
 		M4aPlayWithPostionCtrl(0xE9, proc->anim->xPosition, 1);
 	}
 
-	if (++proc->timer == 6)
-	{
+	if (++proc->timer == 6) {
 		TmFill(gBg3Tm, 0xF000);
 		SetBgOffset(3, 0, 0);
 		EnableBgSync(BG3_SYNC_BIT);
@@ -273,17 +250,15 @@ void EkrManakete_StartExitTransfer(struct ProcEkrDragon * proc)
 	}
 }
 
-void EkrManakete_ReloadBanimBak(struct ProcEkrDragon * proc)
+void EkrManakete_ReloadBanimBak(struct ProcEkrDragon *proc)
 {
-	if (CheckSkipDragonTransfer(proc->anim) == TRUE)
-	{
+	if (CheckSkipDragonTransfer(proc->anim) == TRUE) {
 		proc->timer = 80;
 		Proc_Break(proc);
 		return;
 	}
 
-	if (++proc->timer == 61)
-	{
+	if (++proc->timer == 61) {
 		proc->anim->flags &= ~BAS_BIT_HIDDEN;
 		EkrPrepareBanimfx(proc->anim, gBanimIdx_bak[GetAnimPosition(proc->anim)]);
 		NewEfxFlashUnit(proc->anim, 0, 10, 1);
@@ -292,41 +267,37 @@ void EkrManakete_ReloadBanimBak(struct ProcEkrDragon * proc)
 	}
 }
 
-void EkrManakete_PauseOnEnd(struct ProcEkrDragon * proc)
+void EkrManakete_PauseOnEnd(struct ProcEkrDragon *proc)
 {
-	if (++proc->timer == 81)
-	{
+	if (++proc->timer == 81) {
 		EfxChapterMapFadeOUT(0x10);
 		proc->timer = 0;
 		Proc_Break(proc);
 	}
 }
 
-void EkrManakete_ReloadBg(struct ProcEkrDragon * proc)
+void EkrManakete_ReloadBg(struct ProcEkrDragon *proc)
 {
-	if (proc->timer == 0)
-	{
+	if (proc->timer == 0) {
 		ApplyChapterMapGraphics(gPlaySt.chapter);
 		RenderMap();
 	}
 
 	EfxChapterMapFadeOUT(Interpolate(INTERPOLATE_RSQUARE, 0x10, 4, proc->timer, 8));
 
-	if (++proc->timer == 0x9)
-	{
+	if (++proc->timer == 0x9) {
 		proc->timer = 0;
 		Proc_Break(proc);
 	}
 }
 
-void EkrManakete_TriggerEnding(struct ProcEkrDragon * proc)
+void EkrManakete_TriggerEnding(struct ProcEkrDragon *proc)
 {
 	gEkrDragonfxState[GetAnimPosition(proc->anim)] = 2;
 	Proc_Break(proc);
 }
 
-struct ProcScr CONST_DATA ProcScr_EkrManaketeEnterfx[] =
-{
+struct ProcScr CONST_DATA ProcScr_EkrManaketeEnterfx[] = {
 	PROC_19,
 	PROC_ONEND(EkrManakete_OnEnd),
 	PROC_REPEAT(EkrManaketeEnter1),
@@ -338,8 +309,7 @@ struct ProcScr CONST_DATA ProcScr_EkrManaketeEnterfx[] =
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EkrManaketeExitfx[] =
-{
+struct ProcScr CONST_DATA ProcScr_EkrManaketeExitfx[] = {
 	PROC_19,
 	PROC_ONEND(EkrManakete_OnEnd),
 	PROC_REPEAT(EkrManaketeExit1),
@@ -351,10 +321,10 @@ struct ProcScr CONST_DATA ProcScr_EkrManaketeExitfx[] =
 	PROC_END,
 };
 
-void StartManaketeTransferAnim(struct BaSprite * anim, int type)
+void StartManaketeTransferAnim(struct BaSprite *anim, int type)
 {
-	struct BaSprite * animfx;
-	struct ProcEkrManaketefx * proc;
+	struct BaSprite *animfx;
+	struct ProcEkrManaketefx *proc;
 
 	gEfxBgSemaphore++;
 
@@ -379,20 +349,20 @@ void StartManaketeTransferAnim(struct BaSprite * anim, int type)
 	anim->flags |= BAS_BIT_FROZEN;
 }
 
-void EkrManakete_OnEnd(struct ProcEkrManaketefx * proc)
+void EkrManakete_OnEnd(struct ProcEkrManaketefx *proc)
 {
-	struct BaSprite * anim = proc->anim;
+	struct BaSprite *anim = proc->anim;
 
 	gEfxBgSemaphore--;
 	BasRemove(proc->animfx);
 	anim->flags &= ~BAS_BIT_FROZEN;
 }
 
-void EkrManaketeEnter1(struct ProcEkrManaketefx * proc)
+void EkrManaketeEnter1(struct ProcEkrManaketefx *proc)
 {
-	struct BaSprite * animfx = proc->animfx;
-	const void * src;
-	void * buf, * dst;
+	struct BaSprite *animfx = proc->animfx;
+	const void *src;
+	void *buf, *dst;
 
 	animfx->script = AnimScr_ManaketeEnter1;
 	animfx->scrCur = AnimScr_ManaketeEnter1;
@@ -407,11 +377,11 @@ void EkrManaketeEnter1(struct ProcEkrManaketefx * proc)
 	Proc_Break(proc);
 }
 
-void EkrManaketeEnter2(struct ProcEkrManaketefx * proc)
+void EkrManaketeEnter2(struct ProcEkrManaketefx *proc)
 {
-	struct BaSprite * animfx = proc->animfx;
-	const void * src;
-	void * buf, * dst;
+	struct BaSprite *animfx = proc->animfx;
+	const void *src;
+	void *buf, *dst;
 
 	animfx->script = AnimScr_ManaketeEnter2;
 	animfx->scrCur = AnimScr_ManaketeEnter2;
@@ -426,11 +396,11 @@ void EkrManaketeEnter2(struct ProcEkrManaketefx * proc)
 	Proc_Break(proc);
 }
 
-void EkrManaketeEnter3(struct ProcEkrManaketefx * proc)
+void EkrManaketeEnter3(struct ProcEkrManaketefx *proc)
 {
-	struct BaSprite * animfx = proc->animfx;
-	const void * src;
-	void * buf, * dst;
+	struct BaSprite *animfx = proc->animfx;
+	const void *src;
+	void *buf, *dst;
 
 	animfx->script = AnimScr_ManaketeEnter3;
 	animfx->scrCur = AnimScr_ManaketeEnter3;
@@ -445,11 +415,11 @@ void EkrManaketeEnter3(struct ProcEkrManaketefx * proc)
 	Proc_Break(proc);
 }
 
-void EkrManaketeExit3(struct ProcEkrManaketefx * proc)
+void EkrManaketeExit3(struct ProcEkrManaketefx *proc)
 {
-	struct BaSprite * animfx = proc->animfx;
-	const void * src;
-	void * buf, * dst;
+	struct BaSprite *animfx = proc->animfx;
+	const void *src;
+	void *buf, *dst;
 
 	animfx->script = AnimScr_ManaketeExit3;
 	animfx->scrCur = AnimScr_ManaketeExit3;
@@ -464,11 +434,11 @@ void EkrManaketeExit3(struct ProcEkrManaketefx * proc)
 	Proc_Break(proc);
 }
 
-void EkrManaketeExit2(struct ProcEkrManaketefx * proc)
+void EkrManaketeExit2(struct ProcEkrManaketefx *proc)
 {
-	struct BaSprite * animfx = proc->animfx;
-	const void * src;
-	void * buf, * dst;
+	struct BaSprite *animfx = proc->animfx;
+	const void *src;
+	void *buf, *dst;
 
 	animfx->script = AnimScr_ManaketeExit2;
 	animfx->scrCur = AnimScr_ManaketeExit2;
@@ -483,11 +453,11 @@ void EkrManaketeExit2(struct ProcEkrManaketefx * proc)
 	Proc_Break(proc);
 }
 
-void EkrManaketeExit1(struct ProcEkrManaketefx * proc)
+void EkrManaketeExit1(struct ProcEkrManaketefx *proc)
 {
-	struct BaSprite * animfx = proc->animfx;
-	const void * src;
-	void * buf, * dst;
+	struct BaSprite *animfx = proc->animfx;
+	const void *src;
+	void *buf, *dst;
 
 	animfx->script = AnimScr_ManaketeExit1;
 	animfx->scrCur = AnimScr_ManaketeExit1;
@@ -502,16 +472,15 @@ void EkrManaketeExit1(struct ProcEkrManaketefx * proc)
 	Proc_Break(proc);
 }
 
-struct ProcScr CONST_DATA ProcScr_EkrManaketefx[] =
-{
+struct ProcScr CONST_DATA ProcScr_EkrManaketefx[] = {
 	PROC_19,
 	PROC_REPEAT(EkrManaketeDeamon_Loop),
 	PROC_END,
 };
 
-void NewEkrManaketeDeamon(struct BaSprite * anim)
+void NewEkrManaketeDeamon(struct BaSprite *anim)
 {
-	struct ProcEkrDragonDeamon * proc;
+	struct ProcEkrDragonDeamon *proc;
 
 	gEkrDragonDeamonProcs[GetAnimPosition(anim)] = proc = SpawnProc(ProcScr_EkrManaketefx, PROC_TREE_4);
 	proc->fxtype = 0;
@@ -519,7 +488,7 @@ void NewEkrManaketeDeamon(struct BaSprite * anim)
 	proc->round_cur = anim->currentRoundType;
 }
 
-void EkrManaketeDeamon_Loop(struct ProcEkrDragonDeamon * proc)
+void EkrManaketeDeamon_Loop(struct ProcEkrDragonDeamon *proc)
 {
 	i16 ret;
 
@@ -549,19 +518,16 @@ void EkrManaketeDeamon_Loop(struct ProcEkrDragonDeamon * proc)
 	}
 
 	ret = EfxAdvanceFrameLut(&proc->timer, (i16 *)&proc->frame, proc->conf);
-	if (ret >= 0)
-	{
-		const u16 * pal = proc->pal;
+	if (ret >= 0) {
+		const u16 *pal = proc->pal;
+
 		CpuFastCopy(pal + PAL_OFFSET(ret), gPal + BGPAL_OFFSET(BGPAL_EFX_DRAGON_L), 0x20);
 		EnablePalSync();
-	}
-	else if (ret == -1)
-	{
+	} else if (ret == -1) {
 		proc->fxtype = 0;
 	}
 
-	if (proc->anim->currentRoundType != proc->round_cur)
-	{
+	if (proc->anim->currentRoundType != proc->round_cur) {
 		i16 rtype = proc->anim->currentRoundType;
 
 		/* Config round switch */

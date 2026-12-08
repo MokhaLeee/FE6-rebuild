@@ -45,7 +45,8 @@ extern u16 const Pal_CritCutinLoop5[];
 extern u16 const Pal_CritCutinClose0[];
 extern u16 const Pal_CritCutinClose1[];
 
-struct ProcCritCutin {
+struct ProcCritCutin
+{
 	PROC_HEADER;
 	struct Anim *anim;
 	struct FaceProc *face;

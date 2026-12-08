@@ -30,14 +30,16 @@ EWRAM_OVERLAY(banim) u16 gEkrGaugeDecoder[18];
 /*
  * Layout of gEkrGaugeBuf: one 0x200-byte tile data block per side.
  */
-enum {
+enum
+{
 	EKRGAUGE_BUF_L = 0x000,
 	EKRGAUGE_BUF_R = 0x200,
 	EKRGAUGE_BUF_SIZE = 0x200,
 };
 
 /* Glyphs of Img_EkrGaugeNum that are not digits. */
-enum {
+enum
+{
 	EKRGAUGE_HPNUM_BLANK = 0xB,
 	EKRGAUGE_HPNUM_QUESTION = 0xC,
 };
@@ -69,7 +71,8 @@ enum {
  * The colours live in the OBJ bank loaded by NewEkrGauge (Pal_EkrGaugeHpBar1
  * = OBPAL_EFX_HPBAR_FILL_L/R), one bank now holds all four tiers.
  */
-enum {
+enum
+{
 	EKRGAUGE_HP_TILE_GREEN = 0,
 	EKRGAUGE_HP_TILE_YELLOW,
 	EKRGAUGE_HP_TILE_RED,
@@ -93,7 +96,8 @@ enum {
  * sprite is 80 px wide in three pieces (32 + 32 + 16), so a block is ten
  * tiles and the right hand bar biases its chr field by one block.
  */
-enum {
+enum
+{
 	EKRGAUGE_MP_BUF_L = 0x000,
 	EKRGAUGE_MP_BUF_R = 0x140,
 	EKRGAUGE_MP_BUF_SIZE = 0x140,
@@ -119,7 +123,8 @@ enum {
  * The labels keep the old 0x3800 block; the arrow lives in the slot the
  * removed second sheet used to occupy.
  */
-enum {
+enum
+{
 	EKRGAUGE_CHAR_HIT_VRAM = 0x3800,
 	EKRGAUGE_CHAR_DMG_VRAM = 0x3840,
 	EKRGAUGE_CHAR_CRT_VRAM = 0x3880,
@@ -132,12 +137,12 @@ enum {
  * MP readout row: two digits per side (UNIT_MP_MAX is 99), one tile per
  * digit, in the free block right after the MP label.
  */
-enum {
+enum
+{
 	EKRGAUGE_MPNUM_VRAM_L = 0x3960,
 	EKRGAUGE_MPNUM_VRAM_R = 0x39A0,
 	EKRGAUGE_MPNUM_BUF_SIZE = 0x40,
 };
-
 
 /*
  * The MP bar has no palette of its own: it paints with the HP bar fill bank
@@ -199,7 +204,8 @@ void EkrGauge_BuildFillTiles(u8 *dst, int hp, int max_hp)
 
 	fg = atlas + ekrgauge_hp_tiles[tier] * 0x20;
 	bg = atlas + (tier > 0 ? ekrgauge_hp_tiles[tier - 1]
-			       : EKRGAUGE_HP_TILE_EMPTY) * 0x20;
+			       : EKRGAUGE_HP_TILE_EMPTY) *
+			     0x20;
 	end = atlas + EKRGAUGE_HP_TILE_END * 0x20;
 
 	CpuFastFill(0, dst, EKRGAUGE_BUF_SIZE);
@@ -329,178 +335,176 @@ static void EkrGauge_MakeHpNum(int hp, u16 *out)
 
 void EkrGaugeModDec(i16 val, u16 buf[])
 {
-    if (val == -1) {
-        buf[0] = 11;
-        buf[1] = 10;
-        buf[2] = 10;
-        return;
-    }
+	if (val == -1) {
+		buf[0] = 11;
+		buf[1] = 10;
+		buf[2] = 10;
+		return;
+	}
 
-    /* The klib helpers take unsigned operands; -1 is the only negative the
-     * readouts carry and it is handled above. */
-    if (val < 0)
-        val = 0;
+	/* The klib helpers take unsigned operands; -1 is the only negative the
+	 * readouts carry and it is handled above. */
+	if (val < 0)
+		val = 0;
 
-    buf[0] = k_udiv(val, 100);
+	buf[0] = k_udiv(val, 100);
 
-    val -= buf[0] * 100;
+	val -= buf[0] * 100;
 
-    buf[1] = k_udiv10(val);
-    buf[2] = k_umod10(val);
+	buf[1] = k_udiv10(val);
+	buf[2] = k_umod10(val);
 
-    if ((buf[0] + buf[1]) == 0)
-        buf[1] = 11;
+	if ((buf[0] + buf[1]) == 0)
+		buf[1] = 11;
 
-    if (buf[0] == 0)
-        buf[0] = 11;
+	if (buf[0] == 0)
+		buf[0] = 11;
 }
 
 struct ProcScr CONST_DATA ProcScr_EkrGauge[] = {
-    PROC_19,
-    PROC_REPEAT(EkrGauge_Loop),
-    PROC_END,
+	PROC_19,
+	PROC_REPEAT(EkrGauge_Loop),
+	PROC_END,
 };
 
 void NewEkrGauge(void)
 {
-    u32 i, j;
+	u32 i, j;
 
-    gpProcEkrGauge = SpawnProc(ProcScr_EkrGauge, PROC_TREE_1);
+	gpProcEkrGauge = SpawnProc(ProcScr_EkrGauge, PROC_TREE_1);
 
-    EkrGauge_SetOam2Layer(0);
-    EkrGauge_ShowBoth();
-    DisableEkrGauge();
-    EkrGauge_ClrInitFlag();
-    EkrGauge_SetPositionIntro(gEkrBg0QuakeVec.x, gEkrBg0QuakeVec.y);
+	EkrGauge_SetOam2Layer(0);
+	EkrGauge_ShowBoth();
+	DisableEkrGauge();
+	EkrGauge_ClrInitFlag();
+	EkrGauge_SetPositionIntro(gEkrBg0QuakeVec.x, gEkrBg0QuakeVec.y);
 
-    CpuCopy16(Pal_EkrGaugeHpBar1 + PAL_OFFSET(gBanimFactionPal[POS_L]), gPal + OBPAL_OFFSET(OBPAL_EFX_HPBAR_FILL_L), 0x10 * sizeof(u16));
-    CpuCopy16(Pal_EkrGaugeHpBar1 + PAL_OFFSET(gBanimFactionPal[POS_R]), gPal + OBPAL_OFFSET(OBPAL_EFX_HPBAR_FILL_R), 0x10 * sizeof(u16));
+	CpuCopy16(Pal_EkrGaugeHpBar1 + PAL_OFFSET(gBanimFactionPal[POS_L]), gPal + OBPAL_OFFSET(OBPAL_EFX_HPBAR_FILL_L), 0x10 * sizeof(u16));
+	CpuCopy16(Pal_EkrGaugeHpBar1 + PAL_OFFSET(gBanimFactionPal[POS_R]), gPal + OBPAL_OFFSET(OBPAL_EFX_HPBAR_FILL_R), 0x10 * sizeof(u16));
 
-    gEkrGaugeHpBak[0] = -1;
-    gEkrGaugeHpBak[1] = -1;
+	gEkrGaugeHpBak[0] = -1;
+	gEkrGaugeHpBak[1] = -1;
 
-    gEkrGaugeMpBak[0] = -1;
-    gEkrGaugeMpBak[1] = -1;
+	gEkrGaugeMpBak[0] = -1;
+	gEkrGaugeMpBak[1] = -1;
 
-    /* Four separate sheets: the row labels and the arrow are independent
-     * assets now, so the old combined 0x3800/0x3C00 pair is gone. */
-    LZ77UnCompVram(Img_EkrGaugeChar_HIT, OBJ_VRAM0 + EKRGAUGE_CHAR_HIT_VRAM);
-    LZ77UnCompVram(Img_EkrGaugeChar_DMG, OBJ_VRAM0 + EKRGAUGE_CHAR_DMG_VRAM);
-    LZ77UnCompVram(Img_EkrGaugeChar_CRT, OBJ_VRAM0 + EKRGAUGE_CHAR_CRT_VRAM);
-    LZ77UnCompVram(Img_EkrGaugeChar_MP, OBJ_VRAM0 + EKRGAUGE_CHAR_MP_VRAM);
+	/* Four separate sheets: the row labels and the arrow are independent
+	 * assets now, so the old combined 0x3800/0x3C00 pair is gone. */
+	LZ77UnCompVram(Img_EkrGaugeChar_HIT, OBJ_VRAM0 + EKRGAUGE_CHAR_HIT_VRAM);
+	LZ77UnCompVram(Img_EkrGaugeChar_DMG, OBJ_VRAM0 + EKRGAUGE_CHAR_DMG_VRAM);
+	LZ77UnCompVram(Img_EkrGaugeChar_CRT, OBJ_VRAM0 + EKRGAUGE_CHAR_CRT_VRAM);
+	LZ77UnCompVram(Img_EkrGaugeChar_MP, OBJ_VRAM0 + EKRGAUGE_CHAR_MP_VRAM);
 
-    EkrGauge_BuildMpNumImg(gEkrGaugeMpNumImgBuf + 0x00, gEkrGaugeMp[POS_L]);
-    EkrGauge_BuildMpNumImg(gEkrGaugeMpNumImgBuf + 0x20, gEkrGaugeMp[POS_R]);
+	EkrGauge_BuildMpNumImg(gEkrGaugeMpNumImgBuf + 0x00, gEkrGaugeMp[POS_L]);
+	EkrGauge_BuildMpNumImg(gEkrGaugeMpNumImgBuf + 0x20, gEkrGaugeMp[POS_R]);
 
-    RegisterDataMove(gEkrGaugeMpNumImgBuf + 0x00, OBJ_VRAM0 + EKRGAUGE_MPNUM_VRAM_L,
-                     EKRGAUGE_MPNUM_BUF_SIZE);
-    RegisterDataMove(gEkrGaugeMpNumImgBuf + 0x20, OBJ_VRAM0 + EKRGAUGE_MPNUM_VRAM_R,
-                     EKRGAUGE_MPNUM_BUF_SIZE);
-    LZ77UnCompVram(Img_EkrGaugeChar_ARROW_up, OBJ_VRAM0 + EKRGAUGE_CHAR_ARROW_UP_VRAM);
-    LZ77UnCompVram(Img_EkrGaugeChar_ARROW_down, OBJ_VRAM0 + EKRGAUGE_CHAR_ARROW_DOWN_VRAM);
+	RegisterDataMove(gEkrGaugeMpNumImgBuf + 0x00, OBJ_VRAM0 + EKRGAUGE_MPNUM_VRAM_L, EKRGAUGE_MPNUM_BUF_SIZE);
+	RegisterDataMove(gEkrGaugeMpNumImgBuf + 0x20, OBJ_VRAM0 + EKRGAUGE_MPNUM_VRAM_R, EKRGAUGE_MPNUM_BUF_SIZE);
+	LZ77UnCompVram(Img_EkrGaugeChar_ARROW_up, OBJ_VRAM0 + EKRGAUGE_CHAR_ARROW_UP_VRAM);
+	LZ77UnCompVram(Img_EkrGaugeChar_ARROW_down, OBJ_VRAM0 + EKRGAUGE_CHAR_ARROW_DOWN_VRAM);
 
-    /* Both sides read this one bank: the per-faction tints are gone. */
-    CpuFastCopy(Pal_EkrGaugeChar, gPal + OBPAL_OFFSET(OBPAL_EFX_GAUGE_NUM), 0x10 * sizeof(u16));
+	/* Both sides read this one bank: the per-faction tints are gone. */
+	CpuFastCopy(Pal_EkrGaugeChar, gPal + OBPAL_OFFSET(OBPAL_EFX_GAUGE_NUM), 0x10 * sizeof(u16));
 
-    EnablePalSync();
+	EnablePalSync();
 
-    EkrGaugeModDec(gEkrGaugeHit[0], &gEkrGaugeDecoder[0x0]);
-    EkrGaugeModDec(gEkrGaugeDmg[0], &gEkrGaugeDecoder[0x3]);
-    EkrGaugeModDec(gEkrGaugeCrt[0], &gEkrGaugeDecoder[0x6]);
+	EkrGaugeModDec(gEkrGaugeHit[0], &gEkrGaugeDecoder[0x0]);
+	EkrGaugeModDec(gEkrGaugeDmg[0], &gEkrGaugeDecoder[0x3]);
+	EkrGaugeModDec(gEkrGaugeCrt[0], &gEkrGaugeDecoder[0x6]);
 
-    EkrGaugeModDec(gEkrGaugeHit[1], &gEkrGaugeDecoder[0x9]);
-    EkrGaugeModDec(gEkrGaugeDmg[1], &gEkrGaugeDecoder[0xC]);
-    EkrGaugeModDec(gEkrGaugeCrt[1], &gEkrGaugeDecoder[0xF]);
+	EkrGaugeModDec(gEkrGaugeHit[1], &gEkrGaugeDecoder[0x9]);
+	EkrGaugeModDec(gEkrGaugeDmg[1], &gEkrGaugeDecoder[0xC]);
+	EkrGaugeModDec(gEkrGaugeCrt[1], &gEkrGaugeDecoder[0xF]);
 
-    CpuFastFill(0, Buf_EkrGaugeNumImg, 0x400);
+	CpuFastFill(0, Buf_EkrGaugeNumImg, 0x400);
 
-    /* value of hit & dmg & crit */
-    for (i = 0; i < 6; i++) {
-        for (j = 0; j < 3; j++) {
-            int offset = i * 0x40 + j * 0x10;
+	/* value of hit & dmg & crit */
+	for (i = 0; i < 6; i++) {
+		for (j = 0; j < 3; j++) {
+			int offset = i * 0x40 + j * 0x10;
 
-            CpuCopy16(
-                Img_EkrGaugeNum + gEkrGaugeDecoder[i * 3 + j] * 0x10,
-                Buf_EkrGaugeNumImg + offset,
-                0x10 * sizeof(u16));
-        }
-    }
+			CpuCopy16(
+				Img_EkrGaugeNum + gEkrGaugeDecoder[i * 3 + j] * 0x10,
+				Buf_EkrGaugeNumImg + offset,
+				0x10 * sizeof(u16));
+		}
+	}
 
-    RegisterDataMove(Buf_EkrGaugeNumImg + 0x00, OBJ_VRAM0 + VRAMOFF_OBJ_EKRGAUGE_NUM_L, 0x180);
-    RegisterDataMove(Buf_EkrGaugeNumImg + 0xC0, OBJ_VRAM0 + VRAMOFF_OBJ_EKRGAUGE_NUM_R, 0x180);
+	RegisterDataMove(Buf_EkrGaugeNumImg + 0x00, OBJ_VRAM0 + VRAMOFF_OBJ_EKRGAUGE_NUM_L, 0x180);
+	RegisterDataMove(Buf_EkrGaugeNumImg + 0xC0, OBJ_VRAM0 + VRAMOFF_OBJ_EKRGAUGE_NUM_R, 0x180);
 
-    InitIcons();
-    ApplyIconPalette(0, OBPAL_GROUP(OBPAL_EFX_ITEM_L));
-    ApplyIconPalette(0, OBPAL_GROUP(OBPAL_EFX_ITEM_R));
+	InitIcons();
+	ApplyIconPalette(0, OBPAL_GROUP(OBPAL_EFX_ITEM_L));
+	ApplyIconPalette(0, OBPAL_GROUP(OBPAL_EFX_ITEM_R));
 
-    PutIconObjImg(GetItemIcon(gpEkrBattleUnitLeft->weapon_before),  OAM2_CHR(VRAMOFF_OBJ_EKRGAUGE_ICON_L / 0x20));
-    PutIconObjImg(GetItemIcon(gpEkrBattleUnitRight->weapon_before), OAM2_CHR(VRAMOFF_OBJ_EKRGAUGE_ICON_R / 0x20));
+	PutIconObjImg(GetItemIcon(gpEkrBattleUnitLeft->weapon_before), OAM2_CHR(VRAMOFF_OBJ_EKRGAUGE_ICON_L / 0x20));
+	PutIconObjImg(GetItemIcon(gpEkrBattleUnitRight->weapon_before), OAM2_CHR(VRAMOFF_OBJ_EKRGAUGE_ICON_R / 0x20));
 }
 
 void EndEkrGauge(void)
 {
-    Proc_End(gpProcEkrGauge);
+	Proc_End(gpProcEkrGauge);
 }
 
 void EkrGauge_ShowBoth(void)
 {
-    gpProcEkrGauge->hide_left = 0;
-    gpProcEkrGauge->hide_right = 0;
+	gpProcEkrGauge->hide_left = 0;
+	gpProcEkrGauge->hide_right = 0;
 }
 
 void EkrGauge_HideBoth(void)
 {
-    gpProcEkrGauge->hide_left = 1;
-    gpProcEkrGauge->hide_right = 1;
+	gpProcEkrGauge->hide_left = 1;
+	gpProcEkrGauge->hide_right = 1;
 }
 
 void EkrGauge_HideLeft(void)
 {
-    gpProcEkrGauge->hide_left = 1;
+	gpProcEkrGauge->hide_left = 1;
 }
 
 void EkrGauge_HideRight(void)
 {
-    gpProcEkrGauge->hide_right = 1;
+	gpProcEkrGauge->hide_right = 1;
 }
 
 void EkrGauge_SetOam2Layer(u16 layer)
 {
-    gpProcEkrGauge->oam2_layer = layer * 0x400;
+	gpProcEkrGauge->oam2_layer = layer * 0x400;
 }
 
 void EkrGauge_SetPositionIntro(i16 x, i16 y)
 {
-    gpProcEkrGauge->x = x;
-    gpProcEkrGauge->y = y;
-    gpProcEkrGauge->battle_init = false;
+	gpProcEkrGauge->x = x;
+	gpProcEkrGauge->y = y;
+	gpProcEkrGauge->battle_init = false;
 }
 
 void EkrGauge_SetPositionBattle(i16 x, i16 y)
 {
-    gpProcEkrGauge->x = x;
-    gpProcEkrGauge->y = y;
-    gpProcEkrGauge->battle_init = true;
+	gpProcEkrGauge->x = x;
+	gpProcEkrGauge->y = y;
+	gpProcEkrGauge->battle_init = true;
 }
 
 void EkrGauge_SetInitFlag(void)
 {
-    gpProcEkrGauge->battle_init = true;
+	gpProcEkrGauge->battle_init = true;
 }
 
 void EkrGauge_ClrInitFlag(void)
 {
-    gpProcEkrGauge->battle_init = false;
+	gpProcEkrGauge->battle_init = false;
 }
 
 void EnableEkrGauge(void)
 {
-    gpProcEkrGauge->valid = true;
+	gpProcEkrGauge->valid = true;
 }
 
 void DisableEkrGauge(void)
 {
-    gpProcEkrGauge->valid = false;
+	gpProcEkrGauge->valid = false;
 }
 
 /* Pick the WTA icon sprite for one side from the bonus sign and frame. */
@@ -571,9 +575,9 @@ static const u16 tsa_ekrgauge_frame_r[128] = {
 	0x0005, 0x0008, 0x0008, 0x0008, 0x0008, 0x0008, 0x0008, 0x0008, 0x0008, 0x0008, 0x0008, 0x0008, 0x0008, 0x0008, 0x0013, 0x001F,
 };
 
-
 /* OBJ VRAM offsets used by the HP numbers and by the bar tile data. */
-enum {
+enum
+{
 	EKRGAUGE_HPNUM_VRAM_L = 0x3400,
 	EKRGAUGE_HPNUM_VRAM_R = 0x3480,
 	EKRGAUGE_FILL_VRAM = 0x3000,
@@ -614,9 +618,7 @@ enum {
  * Draw the hit flash for one side.  While the side is being hit, the sprite
  * is emitted with a 2x affine scale; otherwise the normal 16x8 sprite is used.
  */
-static void EkrGauge_PutHitSprite(struct ProcEkrGauge *proc, struct Anim *sprite,
-				  int pos, int x, int y, u16 oam2_base,
-				  bool hidden)
+static void EkrGauge_PutHitSprite(struct ProcEkrGauge *proc, struct Anim *sprite, int pos, int x, int y, u16 oam2_base, bool hidden)
 {
 	struct BaSpriteData spr_data[8];
 
@@ -633,8 +635,7 @@ static void EkrGauge_PutHitSprite(struct ProcEkrGauge *proc, struct Anim *sprite
 		sprite->oam01 = 0x200;
 		sprite->xPosition -= 8;
 		sprite->yPosition -= 8;
-		BanimUpdateSpriteRotScale(AnimSprite_EkrGaugeHpNum, spr_data,
-					  0x100, 0x80, 1);
+		BanimUpdateSpriteRotScale(AnimSprite_EkrGaugeHpNum, spr_data, 0x100, 0x80, 1);
 	}
 
 	if (!hidden)
@@ -648,8 +649,7 @@ static void EkrGauge_PutHitSprite(struct ProcEkrGauge *proc, struct Anim *sprite
  * y + 0x8E, MP on y + 0x95); with the MP bar off the HP bar goes back to the
  * single row it showed alone, y + 0x91.
  */
-static void EkrGauge_PutHpBar(struct ProcEkrGauge *proc, struct Anim *sprite,
-			      int x, int y, bool hidden, u16 oam2_base)
+static void EkrGauge_PutHpBar(struct ProcEkrGauge *proc, struct Anim *sprite, int x, int y, bool hidden, u16 oam2_base)
 {
 	sprite->oam2 = oam2_base | proc->oam2_layer;
 	sprite->oam01 = 0;
@@ -670,8 +670,7 @@ static void EkrGauge_PutHpBar(struct ProcEkrGauge *proc, struct Anim *sprite,
  * gpSysConfig->banim_mp_bar only gates this sprite: the pool, the cost / hit
  * stages and the bar proc keep running, the row just stays empty.
  */
-static void EkrGauge_PutMpBar(struct ProcEkrGauge *proc, struct Anim *sprite,
-			      int x, int y, bool hidden, u16 oam2_base)
+static void EkrGauge_PutMpBar(struct ProcEkrGauge *proc, struct Anim *sprite, int x, int y, bool hidden, u16 oam2_base)
 {
 	if (!gpSysConfig->banim_mp_bar)
 		return;
@@ -691,9 +690,7 @@ static void EkrGauge_PutMpBar(struct ProcEkrGauge *proc, struct Anim *sprite,
  * Draw the WTA icon and the equipped item icon for one side.  The WTA icon
  * animation is driven by the current game time.
  */
-static void EkrGauge_PutWtaIcon(struct ProcEkrGauge *proc, struct Anim *sprite,
-				int pos, int icon_x, int item_x, int y,
-				u16 item_oam2, int frame, bool hidden)
+static void EkrGauge_PutWtaIcon(struct ProcEkrGauge *proc, struct Anim *sprite, int pos, int icon_x, int item_x, int y, u16 item_oam2, int frame, bool hidden)
 {
 	if (hidden)
 		return;
@@ -728,8 +725,7 @@ static void EkrGauge_PutWtaIcon(struct ProcEkrGauge *proc, struct Anim *sprite,
  * are separate 16x8 pieces now (0x1C0 HIT / 0x1C2 DMG / 0x1C4 CRT), so the
  * box is gone and the sheets shrank from 2 x 14 tiles to 10.
  */
-static void EkrGauge_PutFrame(struct ProcEkrGauge *proc, struct Anim *sprite,
-			      int x, int y, bool is_left)
+static void EkrGauge_PutFrame(struct ProcEkrGauge *proc, struct Anim *sprite, int x, int y, bool is_left)
 {
 	static const u16 label_oam2[3] = {
 		EKRGAUGE_LABEL_OAM2_HIT,
@@ -846,22 +842,19 @@ void EkrGauge_Loop(struct ProcEkrGauge *proc)
 			break;
 		}
 
-		FillBGRect(gBg0Tm + EKRGAUGE_BG_TOP, EKRGAUGE_BG_WIDTH,
-			   EKRGAUGE_BG_HEIGHT, 0, 0x9F);
+		FillBGRect(gBg0Tm + EKRGAUGE_BG_TOP, EKRGAUGE_BG_WIDTH, EKRGAUGE_BG_HEIGHT, 0, 0x9F);
 
 		if (proc->hide_left == 0) {
 			EfxTmCpyBG(&tsa_ekrgauge_frame_l[tsa_skip * 15],
 				   &gBg0Tm[tm_top + left_col], 15, rows, -1, -1);
-			FillBGSafelyRect(&gBg0Tm[tm_top + left_col], 15, rows,
-					 BGPAL_EFX_NAME_L, 0x80);
+			FillBGSafelyRect(&gBg0Tm[tm_top + left_col], 15, rows, BGPAL_EFX_NAME_L, 0x80);
 		}
 
 		if (proc->hide_right == 0) {
 			EfxTmCpyBG(
 				&tsa_ekrgauge_frame_r[tsa_skip * 16],
 				&gBg0Tm[tm_top + right_col], 16, rows, -1, -1);
-			FillBGSafelyRect(&gBg0Tm[tm_top + right_col], 16, rows,
-					 BGPAL_EFX_NAME_R, 128);
+			FillBGSafelyRect(&gBg0Tm[tm_top + right_col], 16, rows, BGPAL_EFX_NAME_R, 128);
 		}
 
 		EnableBgSync(1);
@@ -959,43 +952,35 @@ void EkrGauge_Loop(struct ProcEkrGauge *proc)
 		EkrGauge_BuildFillTiles(gEkrGaugeBuf + EKRGAUGE_BUF_L, hp_l, max_hp_l);
 		EkrGauge_BuildFillTiles(gEkrGaugeBuf + EKRGAUGE_BUF_R, hp_r, max_hp_r);
 
-		RegisterDataMove(gEkrGaugeBuf, OBJ_VRAM0 + EKRGAUGE_FILL_VRAM,
-				 2 * EKRGAUGE_BUF_SIZE);
+		RegisterDataMove(gEkrGaugeBuf, OBJ_VRAM0 + EKRGAUGE_FILL_VRAM, 2 * EKRGAUGE_BUF_SIZE);
 	}
 
 	if (mp_changed) {
 		EkrGauge_BuildMpFillTiles(gEkrGaugeMpBuf + EKRGAUGE_MP_BUF_L, mp_l, max_mp_l);
 		EkrGauge_BuildMpFillTiles(gEkrGaugeMpBuf + EKRGAUGE_MP_BUF_R, mp_r, max_mp_r);
 
-		RegisterDataMove(gEkrGaugeMpBuf, OBJ_VRAM0 + EKRGAUGE_MP_FILL_VRAM,
-				 2 * EKRGAUGE_MP_BUF_SIZE);
+		RegisterDataMove(gEkrGaugeMpBuf, OBJ_VRAM0 + EKRGAUGE_MP_FILL_VRAM, 2 * EKRGAUGE_MP_BUF_SIZE);
 
 		EkrGauge_BuildMpNumImg(gEkrGaugeMpNumImgBuf + 0x00, mp_l);
 		EkrGauge_BuildMpNumImg(gEkrGaugeMpNumImgBuf + 0x20, mp_r);
 
-		RegisterDataMove(gEkrGaugeMpNumImgBuf + 0x00, OBJ_VRAM0 + EKRGAUGE_MPNUM_VRAM_L,
-				 EKRGAUGE_MPNUM_BUF_SIZE);
-		RegisterDataMove(gEkrGaugeMpNumImgBuf + 0x20, OBJ_VRAM0 + EKRGAUGE_MPNUM_VRAM_R,
-				 EKRGAUGE_MPNUM_BUF_SIZE);
+		RegisterDataMove(gEkrGaugeMpNumImgBuf + 0x00, OBJ_VRAM0 + EKRGAUGE_MPNUM_VRAM_L, EKRGAUGE_MPNUM_BUF_SIZE);
+		RegisterDataMove(gEkrGaugeMpNumImgBuf + 0x20, OBJ_VRAM0 + EKRGAUGE_MPNUM_VRAM_R, EKRGAUGE_MPNUM_BUF_SIZE);
 	}
 
-	EkrGauge_PutHpBar(proc, &sprite, x + 0x1D, y, proc->hide_left != 0,
-			  OAM2_PAL(OBPAL_EFX_HPBAR_FILL_L) | EKRGAUGE_BAR_CHR_L);
+	EkrGauge_PutHpBar(proc, &sprite, x + 0x1D, y, proc->hide_left != 0, OAM2_PAL(OBPAL_EFX_HPBAR_FILL_L) | EKRGAUGE_BAR_CHR_L);
 
-	EkrGauge_PutHpBar(proc, &sprite, x + 0x95, y, proc->hide_right != 0,
-			  OAM2_PAL(OBPAL_EFX_HPBAR_FILL_R) | EKRGAUGE_BAR_CHR_R);
+	EkrGauge_PutHpBar(proc, &sprite, x + 0x95, y, proc->hide_right != 0, OAM2_PAL(OBPAL_EFX_HPBAR_FILL_R) | EKRGAUGE_BAR_CHR_R);
 
 	/*
 	 * Only a class with an MP pool gets the bar; the row above the HP bar
 	 * then stays empty, so a unit without MP keeps the old layout.
 	 */
 	if (max_mp_l > 0)
-		EkrGauge_PutMpBar(proc, &sprite, x + 0x1D, y, proc->hide_left != 0,
-				  OAM2_PAL(OBPAL_EFX_HPBAR_FILL_L) | EKRGAUGE_MP_CHR_L);
+		EkrGauge_PutMpBar(proc, &sprite, x + 0x1D, y, proc->hide_left != 0, OAM2_PAL(OBPAL_EFX_HPBAR_FILL_L) | EKRGAUGE_MP_CHR_L);
 
 	if (max_mp_r > 0)
-		EkrGauge_PutMpBar(proc, &sprite, x + 0x95, y, proc->hide_right != 0,
-				  OAM2_PAL(OBPAL_EFX_HPBAR_FILL_R) | EKRGAUGE_MP_CHR_R);
+		EkrGauge_PutMpBar(proc, &sprite, x + 0x95, y, proc->hide_right != 0, OAM2_PAL(OBPAL_EFX_HPBAR_FILL_R) | EKRGAUGE_MP_CHR_R);
 
 	if (proc->hide_left == 0)
 		EkrGauge_PutFrame(proc, &sprite, x, y, TRUE);
@@ -1003,11 +988,7 @@ void EkrGauge_Loop(struct ProcEkrGauge *proc)
 	if (proc->hide_right == 0)
 		EkrGauge_PutFrame(proc, &sprite, x, y, FALSE);
 
-	EkrGauge_PutWtaIcon(proc, &sprite, POS_L, x + 0x36, x + 0x2C,
-			    y + 0x7A, EKRGAUGE_ITEM_OAM2_L, wta_frame,
-			    proc->hide_left != 0);
+	EkrGauge_PutWtaIcon(proc, &sprite, POS_L, x + 0x36, x + 0x2C, y + 0x7A, EKRGAUGE_ITEM_OAM2_L, wta_frame, proc->hide_left != 0);
 
-	EkrGauge_PutWtaIcon(proc, &sprite, POS_R, x + 0x85, x + 0x7B,
-			    y + 0x7A, EKRGAUGE_ITEM_OAM2_R, wta_frame,
-			    proc->hide_right != 0);
+	EkrGauge_PutWtaIcon(proc, &sprite, POS_R, x + 0x85, x + 0x7B, y + 0x7A, EKRGAUGE_ITEM_OAM2_R, wta_frame, proc->hide_right != 0);
 }

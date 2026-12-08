@@ -19,7 +19,8 @@
  * same stage when a script reports the hit more than once.
  */
 
-enum {
+enum
+{
 	/* Frames per gauge point, the pace of EfxHpBar. */
 	EFX_MPBAR_STEP_FRAMES = 2,
 };
@@ -73,7 +74,7 @@ static void EfxMpBar_Start(int pos, int target)
 	/* Set it here rather than with PROC_ONEND: the script's first step only
 	 * runs on the next frame and the counter must not leak if the proc is
 	 * torn down before that. */
-	Proc_SetEndFunc(proc, (ProcFunc) EfxMpBar_OnEnd);
+	Proc_SetEndFunc(proc, (ProcFunc)EfxMpBar_OnEnd);
 
 	proc->pos = pos;
 	proc->cur = gEfxMpCur[pos];

@@ -176,17 +176,17 @@ void EkrLvup_Init(struct ProcEkrlvup *proc)
 
 		emu = desc->proc1;
 		emu->oam2 &= (u16)~OAM2_LAYER(0x3);
-		emu->oam2 |=       OAM2_LAYER(0x3);
+		emu->oam2 |= OAM2_LAYER(0x3);
 
 		emu = desc->proc2;
 		emu->oam2 &= (u16)~OAM2_LAYER(0x3);
-		emu->oam2 |=       OAM2_LAYER(0x3);
+		emu->oam2 |= OAM2_LAYER(0x3);
 	}
 
-	proc->anim_this->oam2  &= ~OAM2_LAYER(0x3);
-	proc->anim_this->oam2  |=  OAM2_LAYER(0x3);
+	proc->anim_this->oam2 &= ~OAM2_LAYER(0x3);
+	proc->anim_this->oam2 |= OAM2_LAYER(0x3);
 	proc->anim_other->oam2 &= ~OAM2_LAYER(0x3);
-	proc->anim_other->oam2 |=  OAM2_LAYER(0x3);
+	proc->anim_other->oam2 |= OAM2_LAYER(0x3);
 
 	gDispIo.bg2_ct.priority = 0;
 	gDispIo.bg1_ct.priority = 1;
@@ -195,7 +195,7 @@ void EkrLvup_Init(struct ProcEkrlvup *proc)
 
 	if (*GetEkrDragonWeapon(POS_L) == IID_FIRESTONE) {
 		proc->anim_other->oam2 &= ~OAM2_LAYER(0x3);
-		proc->anim_other->oam2 |=  OAM2_LAYER(0x2);
+		proc->anim_other->oam2 |= OAM2_LAYER(0x2);
 
 		gDispIo.bg0_ct.priority = 2;
 		gDispIo.bg1_ct.priority = 1;
@@ -240,8 +240,7 @@ void EkrLvup_InitLevelUpBox(struct ProcEkrlvup *proc)
 
 	LZ77UnCompWram(Img_LevelUpFrame, gSpellAnimBgfx);
 	LZ77UnCompWram(Tm_LevelUpFrame, gEkrTsaBuffer);
-	EfxTmCpyBG(gEkrTsaBuffer, gBg1Tm + TM_OFFSET(0, 0x6),
-		0x20, 0x14, BGPAL_EFX_SPELL_BG, OAM2_CHR(VRAMOFF_BANIM_SPELL_BG / CHR_SIZE));
+	EfxTmCpyBG(gEkrTsaBuffer, gBg1Tm + TM_OFFSET(0, 0x6), 0x20, 0x14, BGPAL_EFX_SPELL_BG, OAM2_CHR(VRAMOFF_BANIM_SPELL_BG / CHR_SIZE));
 	RegisterDataMove(gSpellAnimBgfx, (void *)BG_VRAM + VRAMOFF_BANIM_SPELL_BG, 0x400);
 	CpuFastCopy(Pal_LevelUpFrame, PAL_BG(BGPAL_EFX_SPELL_BG), 0x20);
 	LZ77UnCompWram(Img_LvupApfx, gBuf_Banim);
@@ -288,7 +287,6 @@ void EkrLvup_SetBgs(struct ProcEkrlvup *proc)
 void EkrLvup_InitPalette(struct ProcEkrlvup *proc)
 {
 	if (++proc->timer > EKR_LVUP_UI_BASE) {
-
 		proc->timer = 0;
 
 		proc->scroll_timer[0] = 0;
@@ -367,7 +365,7 @@ void EkrLvup_Promo_WindowScroll0(struct ProcEkrlvup *proc)
 
 	EfxPlaySE(SONG_76, 0x100);
 	M4aPlayWithPostionCtrl(SONG_76, 0x38, 0);
-	
+
 	proc->timer = 0;
 	proc->index = 8;
 	Proc_Break(proc);
@@ -560,9 +558,9 @@ void EkrLvup_ResetScreen(struct ProcEkrlvup *proc)
 	}
 
 	proc->anim_this->oam2 &= ~OAM2_LAYER(0x3);
-	proc->anim_this->oam2 |=  OAM2_LAYER(0x2);
+	proc->anim_this->oam2 |= OAM2_LAYER(0x2);
 	proc->anim_other->oam2 &= ~OAM2_LAYER(0x3);
-	proc->anim_other->oam2 |=  OAM2_LAYER(0x2);
+	proc->anim_other->oam2 |= OAM2_LAYER(0x2);
 
 	CpuFastFill(0, gBg1Tm, 0x800);
 	EnableBgSync(BG1_SYNC_BIT);

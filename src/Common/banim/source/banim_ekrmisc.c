@@ -70,7 +70,6 @@ void EkrDispUp_PutTerrainfx(void)
 		gpBanimTerrainfxBufs[0] = &gBanimTerrainfxBufObj[0x800];
 		gpBanimTerrainfxBufs[1] = &gBanimTerrainfxBufObj[0x1800];
 		break;
-
 	}
 
 	switch (gPlaySt.weather) {

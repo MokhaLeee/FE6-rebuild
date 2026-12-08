@@ -18,6 +18,7 @@ struct ProcScr CONST_DATA ProcScr_EfxFlashBG[] = {
 void NewEfxFlashBgWhite(struct Anim *anim, int duartion)
 {
 	struct ProcEfxFlashing *proc;
+
 	proc = SpawnProc(ProcScr_EfxFlashBG, PROC_TREE_VSYNC);
 	proc->anim = anim;
 	proc->timer = 0;
@@ -28,6 +29,7 @@ void NewEfxFlashBgWhite(struct Anim *anim, int duartion)
 void NewEfxFlashBgRed(struct Anim *anim, int duartion)
 {
 	struct ProcEfxFlashing *proc;
+
 	proc = SpawnProc(ProcScr_EfxFlashBG, PROC_TREE_VSYNC);
 	proc->anim = anim;
 	proc->timer = 0;
@@ -39,7 +41,7 @@ void EfxFlashBg_Loop(struct ProcEfxFlashing *proc)
 {
 	/**
 	 * Disable the normal palette sync and use the non-cache buffer
-	*/
+	 */
 	CpuFastCopy(gEfxPal, (u16 *)PLTT, PLTT_SIZE);
 	DisablePalSync();
 
@@ -64,6 +66,7 @@ struct ProcScr CONST_DATA ProcScr_EfxWhiteIN[] = {
 void NewEfxWhiteIN(struct Anim *anim, int duartion, int duartion2)
 {
 	struct ProcEfxFlashing *proc;
+
 	proc = SpawnProc(ProcScr_EfxWhiteIN, PROC_TREE_VSYNC);
 	proc->anim = anim;
 	proc->timer = 0;
@@ -275,8 +278,7 @@ void EnableEfxHpBarColorChange(void)
  * Write one side's bar palette for one frame.  Every colour takes the shape at
  * its own step, so the four tiers (and the MP bar) never brighten together.
  */
-static void hpbar_flash_palette(u16 *dst, i8 *buf_a, i8 *buf_b, s16 *buf_c,
-				const u8 *step)
+static void hpbar_flash_palette(u16 *dst, i8 *buf_a, i8 *buf_b, s16 *buf_c, const u8 *step)
 {
 	int i, colour, ref;
 
@@ -287,8 +289,7 @@ static void hpbar_flash_palette(u16 *dst, i8 *buf_a, i8 *buf_b, s16 *buf_c,
 		if (colour >= 0)
 			ref = sHpBarFlashShape[step[colour]];
 
-		EfxDecodeSplitedPalette(dst + i, buf_a + i * 3, buf_b + i * 3,
-					buf_c + i * 3, 1, ref, 5);
+		EfxDecodeSplitedPalette(dst + i, buf_a + i * 3, buf_b + i * 3, buf_c + i * 3, 1, ref, 5);
 	}
 }
 
@@ -335,6 +336,7 @@ struct ProcScr CONST_DATA ProcScr_EfxFlashUnit[] = {
 void NewEfxFlashUnit(struct BaSprite *anim, u16 dura1, u16 dura2, int flag)
 {
 	struct ProcEfxFlashing *proc = SpawnProc(ProcScr_EfxFlashUnit, PROC_TREE_4);
+
 	proc->anim = anim;
 	proc->timer = 0;
 	proc->terminator = dura1;
@@ -472,19 +474,22 @@ void EndEfxStatusUnits(struct Anim *anim)
 
 void DisableEfxStatusUnits(struct Anim *anim)
 {
-	struct ProcEfxStatusUnit ** procs = gpProcEfxStatusUnits;
+	struct ProcEfxStatusUnit **procs = gpProcEfxStatusUnits;
+
 	procs[GetAnimPosition(anim)]->invalid = true;
 }
 
 void EnableEfxStatusUnits(struct Anim *anim)
 {
 	struct ProcEfxStatusUnit **procs = gpProcEfxStatusUnits;
+
 	procs[GetAnimPosition(anim)]->invalid = false;
 }
 
 void SetUnitEfxDebuff(struct Anim *anim, int debuff)
 {
-	struct ProcEfxStatusUnit ** procs = gpProcEfxStatusUnits;
+	struct ProcEfxStatusUnit **procs = gpProcEfxStatusUnits;
+
 	procs[GetAnimPosition(anim)]->debuff = debuff;
 
 	if (debuff == UNIT_STATUS_NONE)
@@ -494,6 +499,7 @@ void SetUnitEfxDebuff(struct Anim *anim, int debuff)
 u32 GetUnitEfxDebuff(struct Anim *anim)
 {
 	struct ProcEfxStatusUnit **procs = gpProcEfxStatusUnits;
+
 	return procs[GetAnimPosition(anim)]->debuff;
 }
 
@@ -570,7 +576,6 @@ void EfxStatusUnit_Loop(struct ProcEfxStatusUnit *proc)
 			break;
 		}
 	}
-
 
 	switch (proc->debuff) {
 	case UNIT_STATUS_POISON:
@@ -697,7 +702,7 @@ void EfxWeaponIcon_Loop(struct ProcEfxWeaponIcon *proc)
 
 	if (true == proc->invalid)
 		return;
-	
+
 	InitIcons();
 	ret = EfxAdvanceFrameLut(&proc->timer, (i16 *)&proc->frame, proc->frame_lut);
 	if (ret >= 0)
@@ -722,10 +727,10 @@ void EfxWeaponIcon_End(struct ProcEfxWeaponIcon *proc)
 
 	if (proc->eff1 != 0)
 		ApplyIconPalette(0, OBPAL_GROUP(OBPAL_EFX_ITEM_L));
-	
+
 	if (proc->eff2 != 0)
 		ApplyIconPalette(0, OBPAL_GROUP(OBPAL_EFX_ITEM_R));
-	
+
 	EnablePalSync();
 }
 
@@ -763,7 +768,7 @@ void EndEfxSpellCastAsync(void)
 {
 	if (NULL == gpProcEfxSpellCast)
 		return;
-	
+
 	gpProcEfxSpellCast->done = true;
 }
 
@@ -773,7 +778,7 @@ void EndEfxSpellCastSync(void)
 
 	if (NULL == proc)
 		return;
-	
+
 	gpProcEfxSpellCast = NULL;
 	Proc_End(proc);
 }
@@ -781,7 +786,7 @@ void EndEfxSpellCastSync(void)
 void EfxSpellCast_FlashIN(struct ProcEfxSpellCast *proc)
 {
 	int val = Interpolate(INTERPOLATE_LINEAR, 0, 0x8, proc->timer, proc->terminator);
-	
+
 	CpuFastCopy(gPal_Banim, gPal + BGPAL_OFFSET(BGPAL_EFX_BG), 0x140);
 	EfxPalBlackInOut(gPal, BGPAL_EFX_BG, 0xA, val);
 	EnablePalSync();

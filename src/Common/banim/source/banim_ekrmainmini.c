@@ -58,8 +58,8 @@ void EkrMainMini_ExecCommands(struct EkrMainMiniDesc *desc, struct Anim *anim)
 			anim->cqSize--;
 		}
 
-		L_cmd_loop_end:
-			anim->flags2 &= ~ANIM_BIT2_COMMAND;
+	L_cmd_loop_end:
+		anim->flags2 &= ~ANIM_BIT2_COMMAND;
 	}
 
 	if (type & ANIM_BIT2_FRAME) {
@@ -75,7 +75,7 @@ void EkrMainMini_ExecCommands(struct EkrMainMiniDesc *desc, struct Anim *anim)
 		anim->nextRoundId = -1;
 }
 
-void EkrMainMini_C01_Blocking(struct Anim * anim)
+void EkrMainMini_C01_Blocking(struct Anim *anim)
 {
 	anim->nextRoundId = -2;
 
@@ -86,7 +86,7 @@ void EkrMainMini_C01_Blocking(struct Anim * anim)
 	}
 }
 
-void EkrMainMini_C0D_ExecNextRoundAfterAttack(struct Anim * anim)
+void EkrMainMini_C0D_ExecNextRoundAfterAttack(struct Anim *anim)
 {
 	struct EkrMainMiniDesc *desc = anim->priv;
 
@@ -125,7 +125,7 @@ void EkrMainMini_ChangeAnim(struct EkrMainMiniDesc *desc, int bid)
 
 void EkrMainMini_SetAnimPosition(struct EkrMainMiniDesc *desc, u16 x, u16 y)
 {
-	struct Anim * anim;
+	struct Anim *anim;
 
 	desc->x = x;
 	desc->y = y;
@@ -141,7 +141,7 @@ void EkrMainMini_SetAnimPosition(struct EkrMainMiniDesc *desc, u16 x, u16 y)
 
 void EkrMainMini_SetAnimLayer(struct EkrMainMiniDesc *desc, u16 layer)
 {
-	struct Anim * anim;
+	struct Anim *anim;
 
 	anim = desc->anim1;
 	anim->oam2 = layer << 10;
@@ -152,8 +152,8 @@ void EkrMainMini_SetAnimLayer(struct EkrMainMiniDesc *desc, u16 layer)
 
 bool EkrMainMini_CheckBlocking(struct EkrMainMiniDesc *desc)
 {
-	struct Anim * anim1 = desc->anim1;
-	struct Anim * anim2 = desc->anim2;
+	struct Anim *anim1 = desc->anim1;
+	struct Anim *anim2 = desc->anim2;
 
 	if (anim1->nextRoundId == (u16)-2)
 		return true;
@@ -166,7 +166,7 @@ bool EkrMainMini_CheckBlocking(struct EkrMainMiniDesc *desc)
 
 void EkrMainMini_EndBlock(struct EkrMainMiniDesc *desc)
 {
-	struct Anim * anim;
+	struct Anim *anim;
 
 	anim = desc->anim1;
 	anim->flags3 |= ANIM_BIT3_C01_BLOCK_END_INBATTLE;
@@ -177,7 +177,7 @@ void EkrMainMini_EndBlock(struct EkrMainMiniDesc *desc)
 
 bool EkrMainMini_CheckDone(struct EkrMainMiniDesc *desc)
 {
-	struct Anim * anim = desc->anim1;
+	struct Anim *anim = desc->anim1;
 
 	if (anim->nextRoundId != (u16)-1)
 		return false;
@@ -217,7 +217,7 @@ struct ProcScr CONST_DATA ProcScr_EkrUnitMainMini[] = {
 
 void NewEkrUnitMainMini(struct EkrMainMiniDesc *desc)
 {
-	struct ProcEkrUnitMainMini * proc = SpawnProc(ProcScr_EkrUnitMainMini, PROC_TREE_4);
+	struct ProcEkrUnitMainMini *proc = SpawnProc(ProcScr_EkrUnitMainMini, PROC_TREE_4);
 
 	EkrMainMini_InitAnim(desc);
 
@@ -237,7 +237,7 @@ void EndEkrMainMini(struct EkrMainMiniDesc *desc)
 	Proc_End(desc->proc);
 }
 
-void EkrMainMini_Loop(struct ProcEkrUnitMainMini * proc)
+void EkrMainMini_Loop(struct ProcEkrUnitMainMini *proc)
 {
 	struct EkrMainMiniDesc *desc = proc->desc;
 

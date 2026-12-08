@@ -127,7 +127,7 @@ void EkrDispUP_Loop(struct ProcEkrDispUP *proc)
 #endif
 
 	if (height > 0) {
-		if (proc->unk4C == 0) { 
+		if (proc->unk4C == 0) {
 			EfxTmCpyBG(&Tsa_EkrDispUp_1[map_idx], &gBg0Tm[iy + ix1], 15, height, -1, -1);
 			FillBGSafelyRect(&gBg0Tm[iy + ix1], 15, height, BGPAL_EFX_NAME_L, 128);
 		}

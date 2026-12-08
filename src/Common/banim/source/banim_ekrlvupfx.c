@@ -101,12 +101,12 @@ void EfxPartsofScroll_LoopExt(void)
 	u32 i;
 
 	u16 *buf1 = (gEkrBg1ScrollFlip == 0)
-			? gpBg2ScrollOffsetTable2
-			: gpBg2ScrollOffsetTable1;
+			    ? gpBg2ScrollOffsetTable2
+			    : gpBg2ScrollOffsetTable1;
 
 	u16 *buf2 = (gEkrBg1ScrollFlip == 0)
-			? gpBg1ScrollOffsetList2
-			: gpBg1ScrollOffsetList1;
+			    ? gpBg1ScrollOffsetList2
+			    : gpBg1ScrollOffsetList1;
 
 	for (i = 0; i < 0xA0; i++) {
 		if (i < 0x28) {
@@ -168,13 +168,13 @@ CONST_DATA i16 EfxPartsofScroll2_RefTable[] = {
 
 void EfxPartsofScroll2_Loop(ProcPtr proc)
 {
-	u16 * buf1 = (gEkrBg1ScrollFlip == 0)
-			? gpBg2ScrollOffsetTable2
-			: gpBg2ScrollOffsetTable1;
+	u16 *buf1 = (gEkrBg1ScrollFlip == 0)
+			    ? gpBg2ScrollOffsetTable2
+			    : gpBg2ScrollOffsetTable1;
 
-	u16 * buf2 = (gEkrBg1ScrollFlip == 0)
-			? gpBg1ScrollOffsetList2
-			: gpBg1ScrollOffsetList1;
+	u16 *buf2 = (gEkrBg1ScrollFlip == 0)
+			    ? gpBg1ScrollOffsetList2
+			    : gpBg1ScrollOffsetList1;
 
 	u32 i = 0;
 

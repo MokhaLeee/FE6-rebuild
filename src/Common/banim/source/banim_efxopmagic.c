@@ -109,7 +109,7 @@ void CRSpell_RegisterBgGfx(struct Anim *anim, const void *src)
 {
 	struct EfxopMagicDesc *magicFx = GetMagicEffectBufferFor(anim);
 
-	void *dst = (void *)(VRAM + magicFx->bgChr *CHR_SIZE);
+	void *dst = (void *)(VRAM + magicFx->bgChr * CHR_SIZE);
 
 	LZ77UnCompWram(src, magicFx->bgImgBuf);
 	RegisterDataMove(magicFx->bgImgBuf, dst, 0x2000);
@@ -119,7 +119,7 @@ void CRSpell_RegisterBgPal(struct Anim *anim, const u16 *src)
 {
 	struct EfxopMagicDesc *magicFx = GetMagicEffectBufferFor(anim);
 
-	CpuFastCopy(src, gPal + (magicFx->bgPalId *0x10), PLTT_SIZE_4BPP);
+	CpuFastCopy(src, gPal + (magicFx->bgPalId * 0x10), PLTT_SIZE_4BPP);
 	EnablePalSync();
 }
 
@@ -127,7 +127,7 @@ void CRSpell_RegisterObjGfx(struct Anim *anim, const void *src)
 {
 	struct EfxopMagicDesc *magicFx = GetMagicEffectBufferFor(anim);
 
-	void *dst = (void *)(OBJ_VRAM0 + magicFx->objChr *CHR_SIZE);
+	void *dst = (void *)(OBJ_VRAM0 + magicFx->objChr * CHR_SIZE);
 
 	LZ77UnCompWram(src, magicFx->objImgBuf);
 	RegisterDataMove(magicFx->objImgBuf, dst, 0x1000);
@@ -150,7 +150,7 @@ void (* CONST_DATA gClassReelSpellAnimFuncLut[8])(struct Anim *anim) = {
 
 void StartClassReelSpellAnim(struct Anim *anim)
 {
-	struct EfxopMagicDesc * magicFx = GetMagicEffectBufferFor(anim);
+	struct EfxopMagicDesc *magicFx = GetMagicEffectBufferFor(anim);
 
 	if (gClassReelSpellAnimFuncLut[magicFx->magicFuncIdx] == NULL)
 		return;
@@ -159,8 +159,8 @@ void StartClassReelSpellAnim(struct Anim *anim)
 }
 
 /**
-* efxop magicfx
-*/
+ * efxop magicfx
+ */
 void StartClassReelSpellAnimDummy(struct Anim *anim) {}
 
 struct ProcScr CONST_DATA ProcScr_EfxopFire[] = {
@@ -171,7 +171,7 @@ struct ProcScr CONST_DATA ProcScr_EfxopFire[] = {
 	PROC_END,
 };
 
-void StartClassReelSpellAnimFire(struct Anim * anim)
+void StartClassReelSpellAnimFire(struct Anim *anim)
 {
 	struct ProcEfx *proc = SpawnProc(ProcScr_EfxopFire, PROC_TREE_3);
 
@@ -294,7 +294,7 @@ void NewEfxopFireOBJ(struct Anim *anim, struct ProcEfx *parent)
 	CRSpell_RegisterObjGfx(proc->anim, Img_EfxFireOBJ);
 }
 
-void EfxopFireOBJ_Loop(struct ProcEfxOBJ * proc)
+void EfxopFireOBJ_Loop(struct ProcEfxOBJ *proc)
 {
 	proc->timer++;
 	if (proc->timer > 50) {
@@ -425,6 +425,7 @@ void NewEfxopThunderBGCOL(struct Anim *anim, struct ProcEfx *unused)
 	};
 
 	struct ProcEfxBGCOL *proc = SpawnProc(ProcScr_EfxopThunderBGCOL, PROC_TREE_3);
+
 	SetActiveCRSpellBgColorProc(proc);
 
 	proc->anim = anim;
@@ -436,7 +437,7 @@ void NewEfxopThunderBGCOL(struct Anim *anim, struct ProcEfx *unused)
 	proc->pal = Pal_EfxThunderBGCOL;
 }
 
-void EfxopThunderBGCOL_Loop(struct ProcEfxBGCOL * proc)
+void EfxopThunderBGCOL_Loop(struct ProcEfxBGCOL *proc)
 {
 	s16 ret = EfxAdvanceFrameLut(&proc->timer, (s16 *)&proc->frame, proc->frame_config);
 
@@ -509,7 +510,7 @@ void StartClassReelSpellAnimHeal(struct Anim *anim)
 	proc->timer = 0;
 }
 
-void EfxopLive_Loop(struct ProcEfx * proc)
+void EfxopLive_Loop(struct ProcEfx *proc)
 {
 	NewEfxopLiveOBJ(proc->anim, proc);
 	NewEfxopLiveBG(proc->anim, proc);
@@ -541,7 +542,7 @@ void NewEfxopLiveBG(struct Anim *anim, struct ProcEfx *unused)
 	};
 
 	struct EfxopMagicDesc *magicFx = GetMagicEffectBufferFor(anim);
-	struct ProcEfxBG * proc = SpawnProc(ProcScr_EfxopLiveBG, PROC_TREE_3);
+	struct ProcEfxBG *proc = SpawnProc(ProcScr_EfxopLiveBG, PROC_TREE_3);
 
 	SetActiveClassReelSpell(proc);
 
@@ -561,7 +562,7 @@ void EfxopLiveBG_Loop(struct ProcEfxBG *proc)
 	s16 ret = EfxAdvanceFrameLut(&proc->timer, (s16 *)&proc->frame, proc->frame_config);
 
 	if (ret >= 0) {
-		u16 ** tsaL = proc->tsal;
+		u16 **tsaL = proc->tsal;
 
 		CRSpell_WriteBgMap(proc->anim, 1, *(tsaL + ret), 0);
 		return;
@@ -604,6 +605,7 @@ void NewEfxopLiveBGCOL(struct Anim *anim, struct ProcEfx *unused)
 	};
 
 	struct ProcEfxBGCOL *proc = SpawnProc(ProcScr_EfxopLiveBGCOL, PROC_TREE_3);
+
 	SetActiveCRSpellBgColorProc(proc);
 
 	proc->anim = anim;
@@ -637,7 +639,7 @@ struct ProcScr CONST_DATA ProcScr_EfxopLiveALPHA[] = {
 	PROC_END,
 };
 
-void NewEfxopLiveALPHA(struct Anim * anim, int timer, int delay, int type, struct ProcEfx *unused)
+void NewEfxopLiveALPHA(struct Anim *anim, int timer, int delay, int type, struct ProcEfx *unused)
 {
 	struct ProcEfxALPHA *proc = SpawnProc(ProcScr_EfxopLiveALPHA, PROC_TREE_3);
 
@@ -653,7 +655,7 @@ void EfxopLiveALPHA_Loop1(struct ProcEfxALPHA *proc)
 		Proc_Break(proc);
 }
 
-void EfxopLiveALPHA_Loop2(struct ProcEfxALPHA * proc)
+void EfxopLiveALPHA_Loop2(struct ProcEfxALPHA *proc)
 {
 	int bldA;
 

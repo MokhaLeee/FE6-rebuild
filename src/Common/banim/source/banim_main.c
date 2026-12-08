@@ -146,6 +146,7 @@ static bool Banim_C1A_NormalHit(struct Anim *anim)
 {
 	if (GetAnimLayer(anim) == 0) {
 		struct Anim *anim1 = GetAnimAnotherSide(anim);
+
 		if (anim1) {
 			int type;
 
@@ -268,7 +269,7 @@ void BattleAIS_ExecCommands(void)
 			continue;
 
 		type = anim->flags2 & ANIM_BIT2_CMD_MASK;
-		if (type == 0)	
+		if (type == 0)
 			continue;
 
 		if (type & ANIM_BIT2_COMMAND) {
@@ -315,7 +316,7 @@ void BattleAIS_ExecCommands(void)
 				/**
 				 * C06
 				 * Attacker anim trigger opponent's next round anim.
-				 * 
+				 *
 				 * Usually, atttacker anim is written in:
 				 * C06
 				 * C0D

@@ -2,7 +2,8 @@
 
 #include "prelude.h"
 
-struct BattleAnim {
+struct BattleAnim
+{
 	char abbr[12];
 	u32 *modes;
 	void *script;
@@ -19,14 +20,16 @@ struct BattleAnim {
 
 extern struct BattleAnim gBanimTable[];
 
-struct BattleAnimCharaPal {
+struct BattleAnimCharaPal
+{
 	char abbr[12];
 	u16 *pal;
 };
 
 extern const struct BattleAnimCharaPal gBanimCharaPalTable[];
 
-struct BattleAnimTerrain {
+struct BattleAnimTerrain
+{
 	char abbr[12];
 	u16 *tileset;
 	u16 *palette;
@@ -35,18 +38,21 @@ struct BattleAnimTerrain {
 
 extern const struct BattleAnimTerrain gBanimTerrainTable[];
 
-struct BanimScrFrame {
+struct BanimScrFrame
+{
 	// disassemble of ANIMSCR_FRAME
 	u32 prefix;
 	const u32 *img;
 	u32 oam_offset;
 };
 
-struct BanimInfoEnt {
+struct BanimInfoEnt
+{
 	u16 wtype, index;
 };
 
-struct IndividualAnimConf {
+struct IndividualAnimConf
+{
 	u8 pid, jid;
 	u8 _pad_[2];
 	const struct BanimInfoEnt *anim_conf;

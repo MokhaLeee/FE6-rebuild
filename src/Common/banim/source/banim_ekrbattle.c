@@ -14,7 +14,7 @@
 #include "banim_ekrdragon.h"
 
 EWRAM_DATA i32 gBattleDeamonActive = FALSE;
-EWRAM_DATA  struct Proc *gpProcEkrBattleDeamon = NULL;
+EWRAM_DATA struct Proc *gpProcEkrBattleDeamon = NULL;
 EWRAM_DATA i16 gBanimBG = 0;
 EWRAM_DATA i16 gEkrInitialHitSide = 0;
 EWRAM_DATA i16 gEkrSnowWeather = 0;
@@ -63,7 +63,7 @@ CONST_DATA char gNopStr[] = "\0";
  * 条框和法术 BG 图不会同时出现，所以借用同一块缓冲的末尾 0x300（0x1D00 起）。
  * 保留这个名字，banim_ekrbattle.c 的用法和原版源码保持一致。
  */
-#define gEkrBarfxBuf ((u16 *) (void *) (gSpellAnimBgfx + 0x1D00))
+#define gEkrBarfxBuf ((u16 *)(void *)(gSpellAnimBgfx + 0x1D00))
 
 static void EkrBattleDeamon_OnEnd(void)
 {
@@ -427,6 +427,7 @@ void EkrBattleWaitPromotion(struct ProcEkrBattle *proc)
 void EkrBattleInRound(struct ProcEkrBattle *proc)
 {
 	int ret = 0;
+
 	if (gKeySt->held & KEY_BUTTON_B)
 		proc->yield_arena = TRUE;
 
@@ -586,9 +587,7 @@ void EkrBattleExecExpGain(struct ProcEkrBattle *proc)
 	EkrModifyBarfx(gEkrBarfxBuf, val1);
 
 	for (i = 0; i < EKREXPBAR_FILL_TILES; i++)
-	{
 		CpuFastCopy(&Img_EkrExpBarChange[buf[i] * CHR_SIZE], &buf0[i * CHR_SIZE / 2], CHR_SIZE);
-	}
 
 	CpuFastCopy(&Img_BarNumfx[val2 * CHR_SIZE], &buf0[(EKREXPBAR_FILL_TILES + 0) * CHR_SIZE / 2], CHR_SIZE);
 	CpuFastCopy(&Img_BarNumfx[val3 * CHR_SIZE], &buf0[(EKREXPBAR_FILL_TILES + 1) * CHR_SIZE / 2], CHR_SIZE);
@@ -631,6 +630,7 @@ void EkrBattleWaitExpBar(struct ProcEkrBattle *proc)
 
 	u16 *buf0;
 	u16 *buf;
+
 	buf = gEkrBarfxBuf;
 	buf0 = gEkrBarfxBuf + 0x80;
 
@@ -643,9 +643,8 @@ void EkrBattleWaitExpBar(struct ProcEkrBattle *proc)
 
 	EkrModifyBarfx(buf, val1);
 
-	for (i = 0; i < EKREXPBAR_FILL_TILES; i++) {
+	for (i = 0; i < EKREXPBAR_FILL_TILES; i++)
 		CpuFastSet(&Img_EkrExpBarChange[buf[i] * CHR_SIZE], &buf0[i * CHR_SIZE / 2], 8);
-	}
 
 	CpuFastSet(&Img_BarNumfx[val2 * CHR_SIZE], &buf0[(EKREXPBAR_FILL_TILES + 0) * CHR_SIZE / 2], 8);
 	CpuFastSet(&Img_BarNumfx[val3 * CHR_SIZE], &buf0[(EKREXPBAR_FILL_TILES + 1) * CHR_SIZE / 2], 8);

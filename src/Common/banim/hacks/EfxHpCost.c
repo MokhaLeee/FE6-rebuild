@@ -18,7 +18,8 @@
  * C07 handler waits for both.
  */
 
-struct ProcEfxHpCost {
+struct ProcEfxHpCost
+{
 	PROC_HEADER;
 	int hpcur, hpend, diff;
 	int timer, step;

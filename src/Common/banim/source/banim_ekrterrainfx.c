@@ -207,7 +207,7 @@ void EkrTerrainfx_PutTiles(struct EkrTerrainfxDesc *desc)
 	case EKR_DISTANCE_PROMOTION:
 		offset1 = 0x21;
 		offset2 = 0x30;
-		offset  = 0;
+		offset = 0;
 		break;
 
 	case EKR_DISTANCE_FAR:

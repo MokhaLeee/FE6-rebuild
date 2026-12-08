@@ -178,9 +178,9 @@ void EkrMainMini_InitAnim(struct EkrMainMiniDesc *desc)
 
 	banim = gBanimTable;
 
-	mode1	 = BanimDefaultModeConfig[desc->round_type * 4 + 0];
+	mode1 = BanimDefaultModeConfig[desc->round_type * 4 + 0];
 	priority1 = BanimDefaultModeConfig[desc->round_type * 4 + 1];
-	mode2	 = BanimDefaultModeConfig[desc->round_type * 4 + 2];
+	mode2 = BanimDefaultModeConfig[desc->round_type * 4 + 2];
 	priority2 = BanimDefaultModeConfig[desc->round_type * 4 + 3];
 
 	/**

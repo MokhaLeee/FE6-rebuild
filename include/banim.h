@@ -11,37 +11,39 @@
 
 #define ANIM_REF_OFFSET(off_ref_round, off_ref_pos) ((off_ref_round) * 2 + off_ref_pos)
 
-enum EkrDistanceType_idx {
-    EKR_DISTANCE_CLOSE,
-    EKR_DISTANCE_FAR,
-    EKR_DISTANCE_FARFAR,
-    EKR_DISTANCE_MONOCOMBAT,
-    EKR_DISTANCE_PROMOTION,
+enum EkrDistanceType_idx
+{
+	EKR_DISTANCE_CLOSE,
+	EKR_DISTANCE_FAR,
+	EKR_DISTANCE_FARFAR,
+	EKR_DISTANCE_MONOCOMBAT,
+	EKR_DISTANCE_PROMOTION,
 
-    EKR_DISTANCE_MAX
+	EKR_DISTANCE_MAX
 };
 
 extern i16 gEkrDistanceType;
 
 extern struct BaSprite *gAnims[4];
 #define MAIN_ANIM_FRONT(pos) (gAnims[pos * 2 + 0])
-#define MAIN_ANIM_BACK(pos)  (gAnims[pos * 2 + 1])
+#define MAIN_ANIM_BACK(pos) (gAnims[pos * 2 + 1])
 
-enum banim_mode_index {
-    BANIM_MODE_NORMAL_ATK,
-    BANIM_MODE_NORMAL_ATK_PRIORITY_L,
-    BANIM_MODE_CRIT_ATK,
-    BANIM_MODE_CRIT_ATK_PRIORITY_L,
-    BANIM_MODE_RANGED_ATK,
-    BANIM_MODE_RANGED_CRIT_ATK,
-    BANIM_MODE_CLOSE_DODGE,
-    BANIM_MODE_RANGED_DODGE,
-    BANIM_MODE_STANDING,
-    BANIM_MODE_STANDING2,
-    BANIM_MODE_RANGED_STANDING,
-    BANIM_MODE_MISSED_ATK,
+enum banim_mode_index
+{
+	BANIM_MODE_NORMAL_ATK,
+	BANIM_MODE_NORMAL_ATK_PRIORITY_L,
+	BANIM_MODE_CRIT_ATK,
+	BANIM_MODE_CRIT_ATK_PRIORITY_L,
+	BANIM_MODE_RANGED_ATK,
+	BANIM_MODE_RANGED_CRIT_ATK,
+	BANIM_MODE_CLOSE_DODGE,
+	BANIM_MODE_RANGED_DODGE,
+	BANIM_MODE_STANDING,
+	BANIM_MODE_STANDING2,
+	BANIM_MODE_RANGED_STANDING,
+	BANIM_MODE_MISSED_ATK,
 
-    BANIM_MODE_INVALID = -1,
+	BANIM_MODE_INVALID = -1,
 };
 
 #define EFX_BG_WIDTH 66
@@ -55,234 +57,245 @@ enum banim_mode_index {
  * battle background block.  OBJ 0..14 are allocated; OBJ 15 is shared by the
  * HP cost numbers, the C07 skill box text and the level up face.
  */
-enum video_banim {
-    /* BG 0..15 */
-    BGPAL_EFX_CLEAR = 0,        /* screen colour, only color 0 is written */
-    BGPAL_EFX_SPELL_BG = 1,     /* spell background, also the level up frame */
-    BGPAL_EFX_NAME_L = 2,       /* left name box text, reused by the HP bar */
-    BGPAL_EFX_NAME_R = 3,       /* right name box text, reused by the HP bar */
-    BGPAL_EFX_TERRAIN_L = 4,    /* left terrain fx, also the level up one */
-    BGPAL_EFX_TERRAIN_R = 5,    /* right terrain fx, also the level up one */
-    BGPAL_EFX_BG = 6,           /* .. 15: battle background block, 10 banks */
-    BGPAL_EFX_DRAGON_L = BGPAL_EFX_BG,      /* dragon / arena unit body */
-    BGPAL_EFX_DRAGON_R = BGPAL_EFX_BG + 1,
+enum video_banim
+{
+	/* BG 0..15 */
+	BGPAL_EFX_CLEAR = 0, /* screen colour, only color 0 is written */
+	BGPAL_EFX_SPELL_BG = 1, /* spell background, also the level up frame */
+	BGPAL_EFX_NAME_L = 2, /* left name box text, reused by the HP bar */
+	BGPAL_EFX_NAME_R = 3, /* right name box text, reused by the HP bar */
+	BGPAL_EFX_TERRAIN_L = 4, /* left terrain fx, also the level up one */
+	BGPAL_EFX_TERRAIN_R = 5, /* right terrain fx, also the level up one */
+	BGPAL_EFX_BG = 6, /* .. 15: battle background block, 10 banks */
+	BGPAL_EFX_DRAGON_L = BGPAL_EFX_BG, /* dragon / arena unit body */
+	BGPAL_EFX_DRAGON_R = BGPAL_EFX_BG + 1,
 
-    /* OBJ 0..15.
-     * Some banks are time shared, so a few of the entries below are aliases of
-     * their neighbour on purpose; do not "fix" the duplicated numbers without
-     * reading docs/banim-palettes.md first. */
-    OBPAL_EFX_LVUP = 1,         /* level up OAM (Pal_LvupApfx); the stat gain
-                                 * labels also use 1 as their first colour bank */
-    OBPAL_EFX_SPELL_OBJ = 2,    /* spell foreground / promotion / manakete OAM */
-    OBPAL_EFX_POPUP_ICON = 2,   /* popup weapon icon: shares the spell bank,
-                                 * bank 2 is also the stat gain second colour */
-    OBPAL_EFX_TERRAIN_L = 3,    /* terrain fx drawn as OAM, left */
-    OBPAL_EFX_FACE = 3,         /* fight event face: shares the terrain L bank */
-    OBPAL_EFX_TERRAIN_R = 4,    /* terrain fx drawn as OAM, right */
-    OBPAL_EFX_KAITEN = 4,       /* battle intro: the spinning base sprite
-                                 * (Pal_EkrBaseKaiten, two colours) and the
-                                 * refresh / petrify tint share this bank */
-    OBPAL_EFX_GAUGE_NUM = 5,    /* gauge readout (Pal_EkrGaugeChar), one bank
-                                 * shared by both sides: HP digits, the three
-                                 * HIT / DMG / CRT rows, the two side boxes
-                                 * and the WTA arrow, which borrows indices
-                                 * 12 / 14 / 15.  The per-faction tints were
-                                 * dropped on purpose, so L and R no longer
-                                 * need separate banks. */
+	/* OBJ 0..15.
+	 * Some banks are time shared, so a few of the entries below are aliases of
+	 * their neighbour on purpose; do not "fix" the duplicated numbers without
+	 * reading docs/banim-palettes.md first. */
+	OBPAL_EFX_LVUP = 1, /* level up OAM (Pal_LvupApfx); the stat gain
+			     * labels also use 1 as their first colour bank */
+	OBPAL_EFX_SPELL_OBJ = 2, /* spell foreground / promotion / manakete OAM */
+	OBPAL_EFX_POPUP_ICON = 2, /* popup weapon icon: shares the spell bank,
+				   * bank 2 is also the stat gain second colour */
+	OBPAL_EFX_TERRAIN_L = 3, /* terrain fx drawn as OAM, left */
+	OBPAL_EFX_FACE = 3, /* fight event face: shares the terrain L bank */
+	OBPAL_EFX_TERRAIN_R = 4, /* terrain fx drawn as OAM, right */
+	OBPAL_EFX_KAITEN = 4, /* battle intro: the spinning base sprite
+			       * (Pal_EkrBaseKaiten, two colours) and the
+			       * refresh / petrify tint share this bank */
+	OBPAL_EFX_GAUGE_NUM = 5, /* gauge readout (Pal_EkrGaugeChar), one bank
+				  * shared by both sides: HP digits, the three
+				  * HIT / DMG / CRT rows, the two side boxes
+				  * and the WTA arrow, which borrows indices
+				  * 12 / 14 / 15.  The per-faction tints were
+				  * dropped on purpose, so L and R no longer
+				  * need separate banks. */
 
-    /* OBJ 6 is unused: it was the right hand gauge readout (merged into
-     * OBPAL_EFX_GAUGE_NUM), then the MP bar's own bank.  The MP bar now paints
-     * with OBPAL_EFX_HPBAR_FILL_L/R, so nothing writes this bank. */
+	/* OBJ 6 is unused: it was the right hand gauge readout (merged into
+	 * OBPAL_EFX_GAUGE_NUM), then the MP bar's own bank.  The MP bar now paints
+	 * with OBPAL_EFX_HPBAR_FILL_L/R, so nothing writes this bank. */
 
-    OBPAL_EFX_UNIT_L = 7,       /* left unit body */
-    OBPAL_EFX_SPARE_L = 8,      /* free: no asset reads it, see SPARE_R */
-    OBPAL_EFX_UNIT_R = 9,       /* right unit body */
-    OBPAL_EFX_SPARE_R = 10,     /* free: only EkrFae_StartTransfer writes it */
-    OBPAL_EFX_HPBAR_FILL_L = 11, /* left HP bar fill (Pal_EkrGaugeHpBar1);
-                                  * also the palette the colour flash rewrites */
-    OBPAL_EFX_HPBAR_FILL_R = 12, /* right HP bar fill */
-    OBPAL_EFX_ITEM_L = 13,      /* left weapon icon */
-    OBPAL_EFX_ITEM_R = 14,      /* right weapon icon */
-    OBPAL_EFX_TEXT = 15,        /* numbers, C07 skill box text, level up face */
+	OBPAL_EFX_UNIT_L = 7, /* left unit body */
+	OBPAL_EFX_SPARE_L = 8, /* free: no asset reads it, see SPARE_R */
+	OBPAL_EFX_UNIT_R = 9, /* right unit body */
+	OBPAL_EFX_SPARE_R = 10, /* free: only EkrFae_StartTransfer writes it */
+	OBPAL_EFX_HPBAR_FILL_L = 11, /* left HP bar fill (Pal_EkrGaugeHpBar1);
+				      * also the palette the colour flash rewrites */
+	OBPAL_EFX_HPBAR_FILL_R = 12, /* right HP bar fill */
+	OBPAL_EFX_ITEM_L = 13, /* left weapon icon */
+	OBPAL_EFX_ITEM_R = 14, /* right weapon icon */
+	OBPAL_EFX_TEXT = 15, /* numbers, C07 skill box text, level up face */
 
-    BGCHR_BANIM_080 = 0x80,
-    BGCHR_BANIM_PNAME_L = 0xA0,
-    BGCHR_BANIM_INAME_L = 0xAC,
-    BGCHR_BANIM_PNAME_R = 0xBA,
-    BGCHR_BANIM_INAME_R = 0xC6,
+	BGCHR_BANIM_080 = 0x80,
+	BGCHR_BANIM_PNAME_L = 0xA0,
+	BGCHR_BANIM_INAME_L = 0xAC,
+	BGCHR_BANIM_PNAME_R = 0xBA,
+	BGCHR_BANIM_INAME_R = 0xC6,
 
-    BGCHR_EKRPOPUP_FRAME = 0x100,
-    BGCHR_EKRPOPUP_TEXT = 0x106,
+	BGCHR_EKRPOPUP_FRAME = 0x100,
+	BGCHR_EKRPOPUP_TEXT = 0x106,
 
-    BGCHR_EKREXPBAR = 0x100,
-    BGCHR_EKREXPBAR_FILL = 0x107,
+	BGCHR_EKREXPBAR = 0x100,
+	BGCHR_EKREXPBAR_FILL = 0x107,
 
-    EKREXPBAR_FILL_TILES = 13,
+	EKREXPBAR_FILL_TILES = 13,
 
-    VRAMOFF_BANIM_SPELL_OBJ = 0x0800,
-    VRAMOFF_BANIM_SPELL_BG  = 0x2000,
-    VRAMOFF_BANIM_SPELL_23E0 = 0x23E0,
-    VRAMOFF_BANIM_5000 = 0x5000,
-    VRAMOFF_BANIM_5800 = 0x5800,
-    VRAMOFF_BANIM_6800 = 0x6800,
-    VRAMOFF_BANIM_7000 = 0x7000,
-    VRAMOFF_BANIM_8000 = 0x8000,
+	VRAMOFF_BANIM_SPELL_OBJ = 0x0800,
+	VRAMOFF_BANIM_SPELL_BG = 0x2000,
+	VRAMOFF_BANIM_SPELL_23E0 = 0x23E0,
+	VRAMOFF_BANIM_5000 = 0x5000,
+	VRAMOFF_BANIM_5800 = 0x5800,
+	VRAMOFF_BANIM_6800 = 0x6800,
+	VRAMOFF_BANIM_7000 = 0x7000,
+	VRAMOFF_BANIM_8000 = 0x8000,
 
-    VRAMOFF_OBJ_1400 = 0x1400,
-    VRAMOFF_OBJ_2000 = 0x2000,
-    VRAMOFF_OBJ_2800 = 0x2800,
-    VRAMOFF_OBJ_EKRGAUGE_SUBFIX = 0x3800,
-    VRAMOFF_OBJ_EKRGAUGE_NUM_L  = 0x3A00,
-    VRAMOFF_OBJ_EKRGAUGE_ICON_L = 0x3B80,
-    VRAMOFF_OBJ_EKRGAUGE_ICON_R = 0x3BC0,
-    VRAMOFF_OBJ_EKRGAUGE_ARROW  = 0x3C00,
-    VRAMOFF_OBJ_EKRGAUGE_NUM_R  = 0x3E00,
-    VRAMOFF_OBJ_4000            = 0x4000,
-    VRAMOFF_OBJ_5000            = 0x5000,
-    VRAMOFF_OBJ_6000            = 0x6000,
+	VRAMOFF_OBJ_1400 = 0x1400,
+	VRAMOFF_OBJ_2000 = 0x2000,
+	VRAMOFF_OBJ_2800 = 0x2800,
+	VRAMOFF_OBJ_EKRGAUGE_SUBFIX = 0x3800,
+	VRAMOFF_OBJ_EKRGAUGE_NUM_L = 0x3A00,
+	VRAMOFF_OBJ_EKRGAUGE_ICON_L = 0x3B80,
+	VRAMOFF_OBJ_EKRGAUGE_ICON_R = 0x3BC0,
+	VRAMOFF_OBJ_EKRGAUGE_ARROW = 0x3C00,
+	VRAMOFF_OBJ_EKRGAUGE_NUM_R = 0x3E00,
+	VRAMOFF_OBJ_4000 = 0x4000,
+	VRAMOFF_OBJ_5000 = 0x5000,
+	VRAMOFF_OBJ_6000 = 0x6000,
 
-    VRAMOFF_BG_EKRLVUP_FONT = 0x2400,
+	VRAMOFF_BG_EKRLVUP_FONT = 0x2400,
 };
 
-enum ekr_hit {
-    EKR_HITTED = 0,
-    EKR_MISS
+enum ekr_hit
+{
+	EKR_HITTED = 0,
+	EKR_MISS
 };
 
-enum banim_sprites_size {
-    BAS_SCR_MAX_SIZE = 0x2A00,
-    BAS_OAM_MAX_SIZE = 0x5800,
-    BAS_IMG_MAX_SIZE = 0x1000,
+enum banim_sprites_size
+{
+	BAS_SCR_MAX_SIZE = 0x2A00,
+	BAS_OAM_MAX_SIZE = 0x5800,
+	BAS_IMG_MAX_SIZE = 0x1000,
 
-    BAS_OAM_REF_MAX_SIZE = BAS_OAM_MAX_SIZE - 0x10,
+	BAS_OAM_REF_MAX_SIZE = BAS_OAM_MAX_SIZE - 0x10,
 };
 
 extern u8 gBanimScrs[2 * BAS_SCR_MAX_SIZE];
 extern u8 *gpBanimScrs[2];
 extern u8 gBanimOamBufs[2 * BAS_OAM_MAX_SIZE];
-enum { BANIM_IMG_SIDE_SIZE = BAS_IMG_MAX_SIZE * 2 };
+enum
+{
+	BANIM_IMG_SIDE_SIZE = BAS_IMG_MAX_SIZE * 2
+};
 
 extern u8 gBanimImgSheetBuf[BANIM_IMG_SIDE_SIZE * 2];
-#define gBanimImgSheetBuf_Left  (gBanimImgSheetBuf)
+#define gBanimImgSheetBuf_Left (gBanimImgSheetBuf)
 #define gBanimImgSheetBuf_Right (gBanimImgSheetBuf + BANIM_IMG_SIDE_SIZE)
 extern u8 gBanimTerrainfxBufObj[0x2000];
 
-struct ProcEfx {
-    PROC_HEADER;
+struct ProcEfx
+{
+	PROC_HEADER;
 
-    /* 29 */ u8 hitted;
-    /* 2A */ u8 type;
-    /* 2B */ STRUCT_PAD(0x2B, 0x2C);
-    /* 2C */ i16 timer;
-    /* 2E */ i16 step;
-    /* 30 */ i16 unk30;
-    /* 32 */ u16 unk32;
-    /* 34 */ STRUCT_PAD(0x34, 0x44);
-    /* 44 */ int unk44;
-    /* 48 */ u32 unk48;
-    /* 4C */ u32 frame;
-    /* 50 */ u32 speed;
-    /* 54 */ i16 * unk54;
-    /* 58 */ i16 ** unk58;
-    /* 5C */ struct Anim *anim;
-    /* 60 */ void *priv1, *priv2;
+	/* 29 */ u8 hitted;
+	/* 2A */ u8 type;
+	/* 2B */ STRUCT_PAD(0x2B, 0x2C);
+	/* 2C */ i16 timer;
+	/* 2E */ i16 step;
+	/* 30 */ i16 unk30;
+	/* 32 */ u16 unk32;
+	/* 34 */ STRUCT_PAD(0x34, 0x44);
+	/* 44 */ int unk44;
+	/* 48 */ u32 unk48;
+	/* 4C */ u32 frame;
+	/* 50 */ u32 speed;
+	/* 54 */ i16 *unk54;
+	/* 58 */ i16 **unk58;
+	/* 5C */ struct Anim *anim;
+	/* 60 */ void *priv1, *priv2;
 };
 
-struct ProcEfx2 {
-    PROC_HEADER;
+struct ProcEfx2
+{
+	PROC_HEADER;
 
-    STRUCT_PAD(0x29, 0x2C);
+	STRUCT_PAD(0x29, 0x2C);
 
-    /* 2C */ s16 timer;
-    /* 2E */ s16 terminator;
+	/* 2C */ s16 timer;
+	/* 2E */ s16 terminator;
 
-    STRUCT_PAD(0x30, 0x5C);
+	STRUCT_PAD(0x30, 0x5C);
 
-    /* 5C */ struct Anim *anim;
-    /* 60 */ ProcPtr procfx;
+	/* 5C */ struct Anim *anim;
+	/* 60 */ ProcPtr procfx;
 };
 
-struct ProcEfxBG {
-    PROC_HEADER;
+struct ProcEfxBG
+{
+	PROC_HEADER;
 
-    /* 29 */ u8 unk29;
-    STRUCT_PAD(0x2A, 0x2C);
-    /* 2C */ i16 timer;
-    /* 2E */ i16 terminator;
-    /* 30 */ i16 unk30;
-    /* 32 */ i16 unk32;
-    /* 34 */ i16 unk34;
-    /* 36 */ i16 unk36;
-    /* 38 */ i16 unk38;
-    /* 3A */ i16 unk3A;
-    /* 3C */ i16 unk3C;
-    STRUCT_PAD(0x3E, 0x44);
-    /* 44 */ u32 frame;
-    /* 48 */ const i16 * frame_config;
-    /* 4C */ u16 ** tsal;
-    /* 50 */ u16 ** tsar;
-    /* 54 */ u16 ** img;
-    /* 58 */ u16 ** pal;
-    /* 5C */ struct  BaSprite *anim;
-    /* 60 */ struct  BaSprite *sub_anim;
+	/* 29 */ u8 unk29;
+	STRUCT_PAD(0x2A, 0x2C);
+	/* 2C */ i16 timer;
+	/* 2E */ i16 terminator;
+	/* 30 */ i16 unk30;
+	/* 32 */ i16 unk32;
+	/* 34 */ i16 unk34;
+	/* 36 */ i16 unk36;
+	/* 38 */ i16 unk38;
+	/* 3A */ i16 unk3A;
+	/* 3C */ i16 unk3C;
+	STRUCT_PAD(0x3E, 0x44);
+	/* 44 */ u32 frame;
+	/* 48 */ const i16 *frame_config;
+	/* 4C */ u16 **tsal;
+	/* 50 */ u16 **tsar;
+	/* 54 */ u16 **img;
+	/* 58 */ u16 **pal;
+	/* 5C */ struct BaSprite *anim;
+	/* 60 */ struct BaSprite *sub_anim;
 };
 
-struct ProcEfxBGCOL {
-    PROC_HEADER;
+struct ProcEfxBGCOL
+{
+	PROC_HEADER;
 
-    STRUCT_PAD(0x29, 0x2C);
-    /* 2C */ i16 timer;
-    /* 2E */ i16 timer2;
-    /* 30 */ i16 terminator;
-    /* 32 */ i16 unk32;
-    STRUCT_PAD(0x34, 0x44);
-    /* 44 */ u32 frame;
-    /* 48 */ const i16 * frame_config;
-    /* 4C */ const u16 * pal;
-    STRUCT_PAD(0x50, 0x5C);
-    /* 5C */ struct  BaSprite *anim;
+	STRUCT_PAD(0x29, 0x2C);
+	/* 2C */ i16 timer;
+	/* 2E */ i16 timer2;
+	/* 30 */ i16 terminator;
+	/* 32 */ i16 unk32;
+	STRUCT_PAD(0x34, 0x44);
+	/* 44 */ u32 frame;
+	/* 48 */ const i16 *frame_config;
+	/* 4C */ const u16 *pal;
+	STRUCT_PAD(0x50, 0x5C);
+	/* 5C */ struct BaSprite *anim;
 };
 
 struct ProcEfxRST
 {
-    PROC_HEADER;
+	PROC_HEADER;
 
-    STRUCT_PAD(0x29, 0x2C);
-    /* 2C */ i16 timer;
-    /* 2E */ i16 duration;
-    /* 30 */ i16 unk30;
-    STRUCT_PAD(0x32, 0x5C);
-    /* 5C */ struct  BaSprite *anim;
-    STRUCT_PAD(0x60, 0x64);
-    /* 64 */ ProcPtr efxproc;
+	STRUCT_PAD(0x29, 0x2C);
+	/* 2C */ i16 timer;
+	/* 2E */ i16 duration;
+	/* 30 */ i16 unk30;
+	STRUCT_PAD(0x32, 0x5C);
+	/* 5C */ struct BaSprite *anim;
+	STRUCT_PAD(0x60, 0x64);
+	/* 64 */ ProcPtr efxproc;
 };
 
-struct ProcEfxOBJ {
-    PROC_HEADER;
+struct ProcEfxOBJ
+{
+	PROC_HEADER;
 
-    /* 29 */ u8 unk29;
-    /* 2A */ u8 unk2A;
-    STRUCT_PAD(0x2B, 0x2C);
-    /* 2C */ i16 timer;
-    /* 2E */ i16 terminator;
-    /* 30 */ u16 unk30;
-    /* 32 */ u16 unk32;
-    /* 34 */ u16 unk34;
-    /* 36 */ u16 unk36;
-    /* 38 */ u16 unk38;
-    /* 3A */ u16 unk3A;
-    /* 3C */ u16 unk3C;
-    /* 3E */ u16 unk3E;
-    /* 40 */ u16 unk40;
-    /* 42 */ u16 unk42;
-    /* 44 */ int unk44;
-    /* 48 */ int unk48;
-    /* 4C */ int unk4C;
-    STRUCT_PAD(0x50, 0x5C);
-    /* 5C */ struct  BaSprite *anim;
-    /* 60 */ struct  BaSprite *anim2;
-    /* 64 */ struct  BaSprite *anim3;
-    /* 68 */ struct  BaSprite *anim4;
+	/* 29 */ u8 unk29;
+	/* 2A */ u8 unk2A;
+	STRUCT_PAD(0x2B, 0x2C);
+	/* 2C */ i16 timer;
+	/* 2E */ i16 terminator;
+	/* 30 */ u16 unk30;
+	/* 32 */ u16 unk32;
+	/* 34 */ u16 unk34;
+	/* 36 */ u16 unk36;
+	/* 38 */ u16 unk38;
+	/* 3A */ u16 unk3A;
+	/* 3C */ u16 unk3C;
+	/* 3E */ u16 unk3E;
+	/* 40 */ u16 unk40;
+	/* 42 */ u16 unk42;
+	/* 44 */ int unk44;
+	/* 48 */ int unk48;
+	/* 4C */ int unk4C;
+	STRUCT_PAD(0x50, 0x5C);
+	/* 5C */ struct BaSprite *anim;
+	/* 60 */ struct BaSprite *anim2;
+	/* 64 */ struct BaSprite *anim3;
+	/* 68 */ struct BaSprite *anim4;
 };
 
 extern void *gpBanimTerrainfxBufs[2];
@@ -314,23 +327,23 @@ extern int gProcEkrBaseAppearExist;
 extern u32 gUnk_Banim_0201E0F8;
 extern u32 gBanimDoneFlag[2];
 extern ProcPtr gpProcEfxAnimeDrv;
-extern const void * gpImgSheet[2];
+extern const void *gpImgSheet[2];
 extern ProcPtr gpProcEkrTogiColor;
 extern int gEkrBg2ScrollFlip;
-extern u16 * gpBg2ScrollOffsetStart;
-extern u16 * gpBg2ScrollOffset;
+extern u16 *gpBg2ScrollOffsetStart;
+extern u16 *gpBg2ScrollOffset;
 extern u16 gpBg2ScrollOffsetTable1[];
 extern u16 gpBg2ScrollOffsetTable2[];
 extern int gEkrBg1ScrollFlip;
-extern u16 * gpBg1ScrollOffsetStart;
-extern u16 * gpBg1ScrollOffset;
+extern u16 *gpBg1ScrollOffsetStart;
+extern u16 *gpBg1ScrollOffset;
 extern u16 gpBg1ScrollOffsetList1[0xA0];
 extern u16 gpBg1ScrollOffsetList2[0xA0];
 extern u16 gpBg1ScrollOffsetList3_unused[0xA0];
 extern int gEfxMagicChk_N;
 extern int gEfxPurgeCounter;
 extern u8 gEkrPids[2];
-extern const u8 * gBanimBallistaImages[2];
+extern const u8 *gBanimBallistaImages[2];
 extern i16 gBanimBG;
 extern i16 gEkrInitialHitSide;
 extern i16 gEkrSnowWeather;
@@ -380,8 +393,8 @@ bool EfxHpHitTarget(int pos, int round, int *target);
 bool EfxMpCostTarget(int pos, int round, int *target);
 bool EfxMpHitTarget(int pos, int round, int *target);
 extern i16 gBanimIdx[2];
-extern struct BattleUnit * gpEkrBattleUnitLeft;
-extern struct BattleUnit * gpEkrBattleUnitRight;
+extern struct BattleUnit *gpEkrBattleUnitLeft;
+extern struct BattleUnit *gpEkrBattleUnitRight;
 extern u32 gEkrHpBarCount;
 extern u32 gEfxSpellAnimExists;
 extern u32 gUnk_Banim_02017728;
@@ -402,24 +415,25 @@ void NewEkrLvlupFan(void);
 void EkrLvupFanMain(struct ProcEfx *proc);
 void EkrGauge_BuildFillTiles(u8 *dst, int hp, int max_hp);
 
-struct ProcEkrGauge {
-    PROC_HEADER;
+struct ProcEkrGauge
+{
+	PROC_HEADER;
 
-    /* 29 */ u8 battle_init;           /* 1 in battle-starting and 0 after battle started */
-    /* 2A */ u8 valid;
-    /* 2B */ u8 _pad_2B[0x32 - 0x2B];
-    /* 32 */ i16 x;
-    /* 34 */ u8 _pad_34[0x3A - 0x34];
-    /* 3A */ i16 y;
-    /* 3C */ u8 _pad_3C[0x44 - 0x3C];
-    /* 44 */ int oam2_layer;
-    /* 48 */ int unused_48;
-    /* 4C */ int hide_left;
-    /* 50 */ int hide_right;
-    /* 54 */
+	/* 29 */ u8 battle_init; /* 1 in battle-starting and 0 after battle started */
+	/* 2A */ u8 valid;
+	/* 2B */ u8 _pad_2B[0x32 - 0x2B];
+	/* 32 */ i16 x;
+	/* 34 */ u8 _pad_34[0x3A - 0x34];
+	/* 3A */ i16 y;
+	/* 3C */ u8 _pad_3C[0x44 - 0x3C];
+	/* 44 */ int oam2_layer;
+	/* 48 */ int unused_48;
+	/* 4C */ int hide_left;
+	/* 50 */ int hide_right;
+	/* 54 */
 };
 
-extern struct ProcEkrGauge * gpProcEkrGauge;
+extern struct ProcEkrGauge *gpProcEkrGauge;
 extern u16 Buf_EkrGaugeNumImg[0x200];
 extern u16 gEkrGaugeHpNumImgBuf[0x80];
 extern u16 gEkrGaugeDecoder[18];
@@ -441,27 +455,28 @@ void DisableEkrGauge(void);
 void EkrGauge_SetWtaIconSprite(struct Anim *anim, int bonus, int frame);
 void EkrGauge_Loop(struct ProcEkrGauge *proc);
 
-struct ProcEkrDispUP {
-    PROC_HEADER;
+struct ProcEkrDispUP
+{
+	PROC_HEADER;
 
-    /* 29 */ u8 sync;
-    /* 2A */ u8 asnyc;
+	/* 29 */ u8 sync;
+	/* 2A */ u8 asnyc;
 
-    STRUCT_PAD(0x2B, 0x32);
+	STRUCT_PAD(0x2B, 0x32);
 
-    /* 32 */ u16 x; /* unused actually */
+	/* 32 */ u16 x; /* unused actually */
 
-    STRUCT_PAD(0x34, 0x3A);
+	STRUCT_PAD(0x34, 0x3A);
 
-    /* 3A */ u16 y;
+	/* 3A */ u16 y;
 
-    STRUCT_PAD(0x3C, 0x4C);
+	STRUCT_PAD(0x3C, 0x4C);
 
-    /* 4C */ u32 unk4C;
-    /* 50 */ u32 unk50;
+	/* 4C */ u32 unk4C;
+	/* 50 */ u32 unk50;
 };
 
-#define gBg0Tm2D ((u16 (*)[1])gBg0Tm)
+#define gBg0Tm2D ((u16(*)[1])gBg0Tm)
 
 void NewEkrDispUP(void);
 void EndEkrDispUP(void);
@@ -483,22 +498,23 @@ void EfxPrepareScreenFx(void);
 int GetBanimInitPosReal(void);
 void EkrEfxStatusClear(void);
 
-struct ProcEfxHpBar {
-    PROC_HEADER;
+struct ProcEfxHpBar
+{
+	PROC_HEADER;
 
-    /* 29 */ u8 death;
-    STRUCT_PAD(0x2A, 0x2C);
-    /* 2C */ i16 timer;
-    /* 2E */ i16 cur;
-    STRUCT_PAD(0x30, 0x48);
-    /* 48 */ int diff;
-    /* 4C */ int this;
-    /* 50 */ int next;
-    /* 54 */ u32 timer2;
-    /* 58 */ int finished;
-    /* 5C */ struct BaSprite *anim_main_other;
-    /* 60 */ struct BaSprite *anim_main_this;
-    /* 64 */ struct BaSprite *anim_this;
+	/* 29 */ u8 death;
+	STRUCT_PAD(0x2A, 0x2C);
+	/* 2C */ i16 timer;
+	/* 2E */ i16 cur;
+	STRUCT_PAD(0x30, 0x48);
+	/* 48 */ int diff;
+	/* 4C */ int this;
+	/* 50 */ int next;
+	/* 54 */ u32 timer2;
+	/* 58 */ int finished;
+	/* 5C */ struct BaSprite *anim_main_other;
+	/* 60 */ struct BaSprite *anim_main_this;
+	/* 64 */ struct BaSprite *anim_this;
 };
 
 int CheckEkrHitDone(void);
@@ -518,15 +534,16 @@ void EfxHpBarLive_Loop(struct ProcEfxHpBar *proc);
 void NewEfxHpCost(struct Anim *anim);
 bool EfxHpCostExists(void);
 
-struct ProcEfxMpBar {
-    PROC_HEADER;
+struct ProcEfxMpBar
+{
+	PROC_HEADER;
 
-    STRUCT_PAD(0x29, 0x2C);
-    /* 2C */ i16 timer;
-    /* 2E */ i16 cur;
-    /* 30 */ int next;
-    /* 34 */ int diff;
-    /* 38 */ int pos;
+	STRUCT_PAD(0x29, 0x2C);
+	/* 2C */ i16 timer;
+	/* 2E */ i16 cur;
+	/* 30 */ int next;
+	/* 34 */ int diff;
+	/* 38 */ int pos;
 };
 
 void NewEfxMpBar(struct Anim *anim);
@@ -541,14 +558,15 @@ void EfxNoDamageYure_Loop(struct ProcEfxHpBar *proc);
 void NewEfxStatusCHG(struct BaSprite *anim);
 void EfxStatusCHG_Loop(struct ProcEfxHpBar *proc);
 
-struct ProcEfxDead {
-    PROC_HEADER;
+struct ProcEfxDead
+{
+	PROC_HEADER;
 
-    STRUCT_PAD(0x29, 0x2C);
-    /* 2C */ i16 timer, terminator;
-    STRUCT_PAD(0x30, 0x5C);
-    /* 5C */ struct BaSprite *anim1, *anim2;
-    /* 64 */ ProcPtr subproc;
+	STRUCT_PAD(0x29, 0x2C);
+	/* 2C */ i16 timer, terminator;
+	STRUCT_PAD(0x30, 0x5C);
+	/* 5C */ struct BaSprite *anim1, *anim2;
+	/* 64 */ ProcPtr subproc;
 };
 
 void NewEfxDeadEvent(struct BaSprite *anim1, struct BaSprite *anim2);
@@ -569,50 +587,51 @@ void EfxDeadDragonAlpha_Loop(struct ProcEfxDead *proc);
 
 struct ProcEfxFarAttack
 {
-    /* 00 */ PROC_HEADER;
-    /* 29 */ u8 pos;
-    /* 2A */ u16 unk_2a;
-    /* 2C */ i16 timer;
-    /* 2E */ i16 unk_2e;
-    /* 30 */ i16 terminator;
-    /* 32 */ i16 unk_32;
-    /* 34 */ i16 unk_34;
-    /* 36 */ i16 unk_36;
-    /* 38 */ i16 unk_38;
+	/* 00 */ PROC_HEADER;
+	/* 29 */ u8 pos;
+	/* 2A */ u16 unk_2a;
+	/* 2C */ i16 timer;
+	/* 2E */ i16 unk_2e;
+	/* 30 */ i16 terminator;
+	/* 32 */ i16 unk_32;
+	/* 34 */ i16 unk_34;
+	/* 36 */ i16 unk_36;
+	/* 38 */ i16 unk_38;
 };
 
 void NewEfxFarAttackWithDistance(struct Anim *anim, i16);
-void func_fe6_08045D6C(struct ProcEfxFarAttack * unused, int x);
+void func_fe6_08045D6C(struct ProcEfxFarAttack *unused, int x);
 void func_fe6_08045DA4(struct ProcEfxFarAttack *proc);
 void func_fe6_08045DDC(struct ProcEfxFarAttack *proc);
 void func_fe6_08045E50(struct ProcEfxFarAttack *proc);
 void BanimSetBg2Position(int);
 
-struct ProcEfxQuake {
-    /* 00 */ PROC_HEADER;
+struct ProcEfxQuake
+{
+	/* 00 */ PROC_HEADER;
 
-    /* 29 */ u8 quake_ui;
-    /* 2A */ u8 kind;
-    /* 2C */ i16 timer;
-    /* 30 */ int unk_30;
-    /* 34 */ i16 ix;
-    /* 36 */ i16 unk_36;
-    /* 38 */ i16 unk_38;
-    /* 3A */ i16 unk_3a;
-    /* 3C */ i16 iy;
-    /* 3E */ i16 unk_3e;
-    /* 40 */ int unk_40;
-    /* 44 */ const i16 * vec;
-    /* 48 */ int unk_48;
-    STRUCT_PAD(0x4C, 0x5C);
-    /* 5C */ struct Anim *anim_l;
-    /* 60 */ struct Anim *anim_r;
-    /* 64 */ struct Anim *unk_64;
+	/* 29 */ u8 quake_ui;
+	/* 2A */ u8 kind;
+	/* 2C */ i16 timer;
+	/* 30 */ int unk_30;
+	/* 34 */ i16 ix;
+	/* 36 */ i16 unk_36;
+	/* 38 */ i16 unk_38;
+	/* 3A */ i16 unk_3a;
+	/* 3C */ i16 iy;
+	/* 3E */ i16 unk_3e;
+	/* 40 */ int unk_40;
+	/* 44 */ const i16 *vec;
+	/* 48 */ int unk_48;
+	STRUCT_PAD(0x4C, 0x5C);
+	/* 5C */ struct Anim *anim_l;
+	/* 60 */ struct Anim *anim_r;
+	/* 64 */ struct Anim *unk_64;
 };
 
 #define SetEkrBg2QuakeVec(_x, _y) \
-    gEkrBg2QuakeVec.x = (_x);     \
-    gEkrBg2QuakeVec.y = (_y);
+	gEkrBg2QuakeVec.x = (_x); \
+	gEkrBg2QuakeVec.y = (_y);
 
 ProcPtr NewEfxQuakePure(int type, int stopped);
 void EfxQuakePure_Loop(struct ProcEfxQuake *proc);
@@ -623,32 +642,34 @@ void EfxQuake_Loop(struct ProcEfxQuake *proc);
 void NewEfxHitQuake(struct Anim *anim1, struct Anim *anim2, int kind);
 void EfxHitQuake_Loop(struct ProcEfxQuake *proc);
 
-struct ProcEfxFlashing {
-    PROC_HEADER;
+struct ProcEfxFlashing
+{
+	PROC_HEADER;
 
-    /* 29 */ u8 flag;
+	/* 29 */ u8 flag;
 
-    STRUCT_PAD(0x2A, 0x2C);
+	STRUCT_PAD(0x2A, 0x2C);
 
-    /* 2C */ i16 timer;
-    /* 2E */ i16 terminator;
-    /* 30 */ i16 terminator2;
+	/* 2C */ i16 timer;
+	/* 2E */ i16 terminator;
+	/* 30 */ i16 terminator2;
 
-    STRUCT_PAD(0x32, 0x5C);
+	STRUCT_PAD(0x32, 0x5C);
 
-    /* 5C */ struct Anim *anim;
+	/* 5C */ struct Anim *anim;
 };
 
-struct ProcEfxApocalypseDummy {
-    PROC_HEADER;
+struct ProcEfxApocalypseDummy
+{
+	PROC_HEADER;
 
-    STRUCT_PAD(0x29, 0x2C);
-    /* 2C */ i16 timer;
-    /* 2E */ i16 duration;
-    STRUCT_PAD(0x30, 0x5C);
-    /* 5C */ struct BaSprite *anim;
-    STRUCT_PAD(0x60, 0x64);
-    /* 64 */ ProcPtr efxproc;
+	STRUCT_PAD(0x29, 0x2C);
+	/* 2C */ i16 timer;
+	/* 2E */ i16 duration;
+	STRUCT_PAD(0x30, 0x5C);
+	/* 5C */ struct BaSprite *anim;
+	STRUCT_PAD(0x60, 0x64);
+	/* 64 */ ProcPtr efxproc;
 };
 
 void NewEfxFlashBgWhite(struct Anim *anim, int duartion);
@@ -665,24 +686,25 @@ void EfxFlashHpBar_Pause(struct ProcEfxFlashing *proc);
 void EfxFlashHpBar_Loop(struct ProcEfxFlashing *proc);
 void EfxFlashHpBar_RestorePal(struct ProcEfxFlashing *proc);
 
-struct ProcEfxHpBarColorChange {
-    PROC_HEADER;
+struct ProcEfxHpBarColorChange
+{
+	PROC_HEADER;
 
-    STRUCT_PAD(0x2A, 0x44);
+	STRUCT_PAD(0x2A, 0x44);
 
-    /* 44 */ u8 step[5];   /* flash shape index of each colour, green..MP blue */
-    /* 49 */ u8 tick[5];   /* frames spent on the current step of each colour */
+	/* 44 */ u8 step[5]; /* flash shape index of each colour, green..MP blue */
+	/* 49 */ u8 tick[5]; /* frames spent on the current step of each colour */
 
-    STRUCT_PAD(0x4E, 0x50);
+	STRUCT_PAD(0x4E, 0x50);
 
-    /* 50 */ int disabled;
+	/* 50 */ int disabled;
 
-    STRUCT_PAD(0x54, 0x5C);
+	STRUCT_PAD(0x54, 0x5C);
 
-    /* 5C */ struct Anim *anim;
+	/* 5C */ struct Anim *anim;
 };
 
-extern struct ProcEfxHpBarColorChange * gpProcEfxHpBarColorChange;
+extern struct ProcEfxHpBarColorChange *gpProcEfxHpBarColorChange;
 
 void NewEfxHpBarColorChange(struct Anim *anim);
 void EndEfxHPBarColorChange(void);
@@ -694,30 +716,31 @@ void NewEfxFlashUnit(struct Anim *anim, u16 dura1, u16 dura2, int c);
 void EfxFlashUnit_Loop(struct ProcEfxFlashing *proc);
 void EfxFlashUnit_RestorePal(struct ProcEfxFlashing *proc);
 
-struct ProcEfxStatusUnit {
-    PROC_HEADER;
-    /* 29 */ u8 invalid;
+struct ProcEfxStatusUnit
+{
+	PROC_HEADER;
+	/* 29 */ u8 invalid;
 
-    STRUCT_PAD(0x2A, 0x2C);
+	STRUCT_PAD(0x2A, 0x2C);
 
-    /* 2C */ u16 timer;
+	/* 2C */ u16 timer;
 
-    STRUCT_PAD(0x2E, 0x32);
+	STRUCT_PAD(0x2E, 0x32);
 
-    /* 32 */ i16 red, green, blue;
+	/* 32 */ i16 red, green, blue;
 
-    STRUCT_PAD(0x38, 0x44);
+	STRUCT_PAD(0x38, 0x44);
 
-    /* 44 */ u32 frame;
-    /* 48 */ const i16 * frame_lut;
-    /* 4C */ int debuff, debuf_bak;
+	/* 44 */ u32 frame;
+	/* 48 */ const i16 *frame_lut;
+	/* 4C */ int debuff, debuf_bak;
 
-    STRUCT_PAD(0x54, 0x5C);
+	STRUCT_PAD(0x54, 0x5C);
 
-    /* 5C */ struct Anim *anim;
+	/* 5C */ struct Anim *anim;
 };
 
-extern struct ProcEfxStatusUnit * gpProcEfxStatusUnits[2];
+extern struct ProcEfxStatusUnit *gpProcEfxStatusUnits[2];
 
 void NewEfxStatusUnit(struct Anim *anim);
 void EndEfxStatusUnits(struct Anim *anim);
@@ -729,23 +752,24 @@ void EfxStatusUnitFlashing(struct Anim *anim, int r, int g, int b);
 void EfxStatusUnit_Loop(struct ProcEfxStatusUnit *proc);
 void EfxStatusUnit_End(struct ProcEfxStatusUnit *proc);
 
-struct ProcEfxWeaponIcon {
-    PROC_HEADER;
+struct ProcEfxWeaponIcon
+{
+	PROC_HEADER;
 
-    STRUCT_PAD(0x29, 0x2C);
+	STRUCT_PAD(0x29, 0x2C);
 
-    /* 2C */ i16 timer;
+	/* 2C */ i16 timer;
 
-    STRUCT_PAD(0x2E, 0x44);
+	STRUCT_PAD(0x2E, 0x44);
 
-    /* 44 */ u32 frame;
-    /* 48 */ const i16 * frame_lut;
-    /* 4C */ u32 frame_state;
-    /* 50 */ u32 invalid;
-    /* 54 */ int eff1, eff2;
+	/* 44 */ u32 frame;
+	/* 48 */ const i16 *frame_lut;
+	/* 4C */ u32 frame_state;
+	/* 50 */ u32 invalid;
+	/* 54 */ int eff1, eff2;
 };
 
-extern struct ProcEfxWeaponIcon * gpProcEfxWeaponIcon;
+extern struct ProcEfxWeaponIcon *gpProcEfxWeaponIcon;
 
 void NewEfxWeaponIcon(i16 eff1, i16 eff2);
 void EndProcEfxWeaponIcon(void);
@@ -754,18 +778,19 @@ void EnableEfxWeaponIcon(void);
 void EfxWeaponIcon_Loop(struct ProcEfxWeaponIcon *proc);
 void EfxWeaponIcon_End(struct ProcEfxWeaponIcon *proc);
 
-struct ProcEfxSpellCast {
-    PROC_HEADER;
+struct ProcEfxSpellCast
+{
+	PROC_HEADER;
 
-    /* 29 */ u8 done;
+	/* 29 */ u8 done;
 
-    STRUCT_PAD(0x2A, 0x2C);
+	STRUCT_PAD(0x2A, 0x2C);
 
-    /* 2C */ i16 timer;
-    /* 2E */ i16 terminator;
+	/* 2C */ i16 timer;
+	/* 2E */ i16 terminator;
 };
 
-extern struct ProcEfxSpellCast * gpProcEfxSpellCast;
+extern struct ProcEfxSpellCast *gpProcEfxSpellCast;
 
 void NewEfxSpellCast(void);
 void UnsyncEkrDispUP(void);
@@ -786,17 +811,17 @@ void StartBattleAnimHitEffectsAlt(struct Anim *anim, int type);
 void StartBattleAnimHitEffects(struct Anim *anim, int type, int quake_normal, int quake_crit);
 void StartBattleAnimResireHitEffects(struct Anim *anim, int type);
 void StartBattleAnimStatusChgHitEffects(struct Anim *anim, int type);
-struct Anim * EfxCreateFrontAnim(struct Anim *anim, const AnimScr * scr1, const AnimScr * scr2, const AnimScr * scr3, const AnimScr * scr4);
-void SpellFx_WriteBgMapUncomp(struct Anim *anim, const u16 * src1, const u16 * src2);
-void SpellFx_WriteBgMap(struct Anim *anim, const u16 * src1, const u16 * src2);
-void SpellFx_WriteBgMapExt(struct Anim *anim, const u16 * src, int width, int height);
-void SpellFx_RegisterObjGfx(const void * img, u32 size);
-void SpellFx_RegisterObjPal(const u16 * pal, u32 size);
-void SpellFx_RegisterBgGfx(const void * img, u32 size);
-void SpellFx_RegisterBgPal(const u16 * pal, u32 size);
-void func_fe6_08047B10(const u16 * src, u16 * dst, u32 cur, u32 len_src, u32 len_dst);
-void func_fe6_08047B3C(const u16 * src, u16 * dst, u32 cur, u32 len_src, u32 len_dst);
-void func_fe6_08047B6C(const u16 * src, u16 * dst, u32 a, u32 b, u32 c);
+struct Anim *EfxCreateFrontAnim(struct Anim *anim, const AnimScr *scr1, const AnimScr *scr2, const AnimScr *scr3, const AnimScr *scr4);
+void SpellFx_WriteBgMapUncomp(struct Anim *anim, const u16 *src1, const u16 *src2);
+void SpellFx_WriteBgMap(struct Anim *anim, const u16 *src1, const u16 *src2);
+void SpellFx_WriteBgMapExt(struct Anim *anim, const u16 *src, int width, int height);
+void SpellFx_RegisterObjGfx(const void *img, u32 size);
+void SpellFx_RegisterObjPal(const u16 *pal, u32 size);
+void SpellFx_RegisterBgGfx(const void *img, u32 size);
+void SpellFx_RegisterBgPal(const u16 *pal, u32 size);
+void func_fe6_08047B10(const u16 *src, u16 *dst, u32 cur, u32 len_src, u32 len_dst);
+void func_fe6_08047B3C(const u16 *src, u16 *dst, u32 cur, u32 len_src, u32 len_dst);
+void func_fe6_08047B6C(const u16 *src, u16 *dst, u32 a, u32 b, u32 c);
 i16 EfxAdvanceFrameLut(i16 *ptime, i16 *pcount, const i16 lut[]);
 void PutEfxTerrainToLowerLayer(void);
 int EfxGetCamMovDuration(void);
@@ -808,24 +833,25 @@ void BeginAnimsOnBattleAnimations(void);
 void EkrMainEndExec(void);
 void OnMainBas(void);
 
-struct ProcEkrBattleIntro {
-    PROC_HEADER;
+struct ProcEkrBattleIntro
+{
+	PROC_HEADER;
 
-    STRUCT_PAD(0x29, 0x2C);
+	STRUCT_PAD(0x29, 0x2C);
 
-    /* 2C */ i16 timer, terminator;
+	/* 2C */ i16 timer, terminator;
 
-    STRUCT_PAD(0x30, 0x32);
+	STRUCT_PAD(0x30, 0x32);
 
-    /* 32 */ i16 x1, x2;
+	/* 32 */ i16 x1, x2;
 
-    STRUCT_PAD(0x36, 0x3A);
+	STRUCT_PAD(0x36, 0x3A);
 
-    /* 3A */ i16 y1, y2;
+	/* 3A */ i16 y1, y2;
 };
 
 #define ProcEkrBattleStarting ProcEkrBattleIntro
-#define ProcEkrBattleEnding   ProcEkrBattleIntro
+#define ProcEkrBattleEnding ProcEkrBattleIntro
 
 void NewEkrBattleStarting(void);
 void EkrBaStart_InitScreen(struct ProcEkrBattleStarting *proc);
@@ -846,64 +872,66 @@ void EkrBaEnd_RestoreMapDisplay(struct ProcEkrBattleEnding *proc);
 void EkrBaEnd_ScreenFailOut(struct ProcEkrBattleEnding *proc);
 void EkrBaEnd_Finish(struct ProcEkrBattleEnding *proc);
 
-struct ProcEkrBaseKaiten {
-    PROC_HEADER;
+struct ProcEkrBaseKaiten
+{
+	PROC_HEADER;
 
-    /* 29 */ u8 unk29;
-    /* 2A */ u16 unk2A;
-    /* 2C */ s16 timer;
-    /* 2E */ s16 terminator;
-    /* 30 */ u16 unk30;
+	/* 29 */ u8 unk29;
+	/* 2A */ u16 unk2A;
+	/* 2C */ s16 timer;
+	/* 2E */ s16 terminator;
+	/* 30 */ u16 unk30;
 
-    /* 32 */ s16 x1;
-    /* 34 */ s16 x2;
-    /* 36 */ s16 unk36;
+	/* 32 */ s16 x1;
+	/* 34 */ s16 x2;
+	/* 36 */ s16 unk36;
 
-    /* 38 */ STRUCT_PAD(0x38, 0x3A);
+	/* 38 */ STRUCT_PAD(0x38, 0x3A);
 
-    /* 3A */ s16 y1;
-    /* 3C */ s16 y2;
-    /* 3E */ s16 unk3E;
+	/* 3A */ s16 y1;
+	/* 3C */ s16 y2;
+	/* 3E */ s16 unk3E;
 
-    /* 40 */ STRUCT_PAD(0x40, 0x44);
+	/* 40 */ STRUCT_PAD(0x40, 0x44);
 
-    /* 44 */ int type;
+	/* 44 */ int type;
 
-    /* 48 */ STRUCT_PAD(0x48, 0x5C);
+	/* 48 */ STRUCT_PAD(0x48, 0x5C);
 
-    /* 5C */ struct Anim *anim;
-    /* 60 */ const u16 *unk60;
+	/* 5C */ struct Anim *anim;
+	/* 60 */ const u16 *unk60;
 };
 
 void NewEkrBaseKaiten(int identifier);
 void EkrBaseKaiten_Loop(struct ProcEkrBaseKaiten *proc);
 
-struct ProcEkrUnitKakudai {
-    PROC_HEADER;
+struct ProcEkrUnitKakudai
+{
+	PROC_HEADER;
 
-    STRUCT_PAD(0x29, 0x2C);
+	STRUCT_PAD(0x29, 0x2C);
 
-    /* 2C */ s16 timer;
-    /* 2E */ s16 terminator;
-    /* 30 */ u16 unk30;
+	/* 2C */ s16 timer;
+	/* 2E */ s16 terminator;
+	/* 30 */ u16 unk30;
 
-    /* 32 */ s16 x1;
-    /* 34 */ s16 x2;
-    /* 36 */ s16 left_pos;
-    /* 38 */ s16 right_pos;
-    /* 3A */ s16 y1;
-    /* 3C */ s16 y2;
+	/* 32 */ s16 x1;
+	/* 34 */ s16 x2;
+	/* 36 */ s16 left_pos;
+	/* 38 */ s16 right_pos;
+	/* 3A */ s16 y1;
+	/* 3C */ s16 y2;
 
-    STRUCT_PAD(0x3E, 0x44);
+	STRUCT_PAD(0x3E, 0x44);
 
-    /* 44 */ int type;
+	/* 44 */ int type;
 
-    STRUCT_PAD(0x48, 0x4C);
+	STRUCT_PAD(0x48, 0x4C);
 
-    /* 4C */ u32 valid_l;
-    /* 50 */ u32 valid_r;
-    /* 54 */ void *pOaml;
-    /* 58 */ void *pOamr;
+	/* 4C */ u32 valid_l;
+	/* 50 */ u32 valid_r;
+	/* 54 */ void *pOaml;
+	/* 58 */ void *pOamr;
 };
 
 void NewEkrUnitKakudai(int identifier);
@@ -911,17 +939,18 @@ void EkrUnitKakudai_PrepareAnimScript(struct ProcEkrUnitKakudai *proc);
 void EkrUnitKakudai_Main(struct ProcEkrUnitKakudai *proc);
 void EkrUnitKakudai_End(struct ProcEkrUnitKakudai *proc);
 
-struct ProcEkrIntroWindow {
-    PROC_HEADER;
+struct ProcEkrIntroWindow
+{
+	PROC_HEADER;
 
-    STRUCT_PAD(0x29, 0x2C);
+	STRUCT_PAD(0x29, 0x2C);
 
-    /* 2C */ i16 timer, terminator, ymax;
+	/* 2C */ i16 timer, terminator, ymax;
 
-    STRUCT_PAD(0x32, 0x44);
+	STRUCT_PAD(0x32, 0x44);
 
-    /* 44 */ int type;
-    /* 48 */ int ymax_name;
+	/* 44 */ int type;
+	/* 48 */ int ymax_name;
 };
 
 extern EWRAM_OVERLAY(banim) int gEkrWindowAppearUnexist;
@@ -941,48 +970,51 @@ bool CheckEkrBaseAppearUnexist(void);
 void EkrBaseAppear_Loop(struct ProcEkrIntroWindow *proc);
 bool _SetupBanim(void);
 
-enum banim_terrain_set_type {
-    BANIM_TERRAIN_SET_0,
-    BANIM_TERRAIN_SET_1,
-    BANIM_TERRAIN_SET_2,
-    BANIM_TERRAIN_SET_3,
-    BANIM_TERRAIN_SET_4,
-    BANIM_TERRAIN_SET_5,
-    BANIM_TERRAIN_SET_6,
-    BANIM_TERRAIN_SET_7,
-    BANIM_TERRAIN_SET_8,
-    BANIM_TERRAIN_SET_9
+enum banim_terrain_set_type
+{
+	BANIM_TERRAIN_SET_0,
+	BANIM_TERRAIN_SET_1,
+	BANIM_TERRAIN_SET_2,
+	BANIM_TERRAIN_SET_3,
+	BANIM_TERRAIN_SET_4,
+	BANIM_TERRAIN_SET_5,
+	BANIM_TERRAIN_SET_6,
+	BANIM_TERRAIN_SET_7,
+	BANIM_TERRAIN_SET_8,
+	BANIM_TERRAIN_SET_9
 };
 
 u16 GetBattleAnimationId(struct Unit *unit, const struct BanimInfoEnt *animdef, u16 item);
 int GetBanimTerrainGround(u16 terrain, u16 tileset);
 int GetBanimBackgroundIndex(u16 terrain, u16 tileset);
 i16 GetSpellAnimId(u16 jid, u16 weapon);
-void UnsetMapStaffAnim(i16 * out, u16 pos, u16 weapon);
+void UnsetMapStaffAnim(i16 *out, u16 pos, u16 weapon);
 void ParseBattleHitToBanimCmd(void);
 bool CheckBattleHasHit(void);
-int GetBanimUniquePal(struct Unit * unit);
+int GetBanimUniquePal(struct Unit *unit);
 
-enum banim_faction_palette_idx {
-    BANIMPAL_BLUE = 0,
-    BANIMPAL_RED = 1,
-    BANIMPAL_GREEN = 2,
-    BANIMPAL_PURPLE = 3,
+enum banim_faction_palette_idx
+{
+	BANIMPAL_BLUE = 0,
+	BANIMPAL_RED = 1,
+	BANIMPAL_GREEN = 2,
+	BANIMPAL_PURPLE = 3,
 };
 
 int GetBanimFactionPalette(u32 faction);
 
 void EkrPrepareBanimfx(struct Anim *anim, i16);
 
-enum anim_round_type {
-    ANIM_ROUND_BIT8 = 0x0100,
-    ANIM_ROUND_PIERCE = 0x0200,
-    ANIM_ROUND_GREAT_SHIELD = 0x0400,
-    ANIM_ROUND_SURE_SHOT = 0x0800,
-    ANIM_ROUND_SILENCER = 0x1000,
-    ANIM_ROUND_POISON = 0x2000,
-    ANIM_ROUND_BIT14 = 0x4000,
-    ANIM_ROUND_DEVIL = 0x8000,
+enum anim_round_type
+{
+	ANIM_ROUND_BIT8 = 0x0100,
+	ANIM_ROUND_PIERCE = 0x0200,
+	ANIM_ROUND_GREAT_SHIELD = 0x0400,
+	ANIM_ROUND_SURE_SHOT = 0x0800,
+	ANIM_ROUND_SILENCER = 0x1000,
+	ANIM_ROUND_POISON = 0x2000,
+	ANIM_ROUND_BIT14 = 0x4000,
+	ANIM_ROUND_DEVIL = 0x8000,
 };
 
 i16 GetBattleAnimRoundType(int index);
@@ -1009,7 +1041,7 @@ int CheckRoundMiss(i16 type);
 int CheckRound1(i16 type);
 int CheckRound2(i16 type);
 int CheckRoundCrit(struct Anim *anim);
-struct Anim * GetAnimAnotherSide(struct Anim *anim);
+struct Anim *GetAnimAnotherSide(struct Anim *anim);
 i16 GetAnimRoundType(struct Anim *anim);
 i16 GetAnimNextRoundType(struct Anim *anim);
 i16 GetAnimRoundTypeAnotherSide(struct Anim *anim);
@@ -1020,26 +1052,27 @@ void SetAnimStateUnHidden(int pos);
 /**
  * ekrmainmini
  */
-struct EkrMainMiniDesc {
-    /* 00 */ u8 valid;
-    /* 01 */ u8 faction_pal;
-    /* 02 */ u16 x, y;
-    /* 06 */ u16 bid;
+struct EkrMainMiniDesc
+{
+	/* 00 */ u8 valid;
+	/* 01 */ u8 faction_pal;
+	/* 02 */ u16 x, y;
+	/* 06 */ u16 bid;
 
-    // i16 chara_pal;
+	// i16 chara_pal;
 
-    /* 08 */ u16 round_type;
-    /* 0A */ u16 pos;
-    /* 0C */ u16 oam2_chr;
-    /* 0E */ u16 oam2_pal;
-    /* 10 */ struct Anim *anim1, *anim2;
-    /* 18 */ u16 *img_buf;
-    /* 1C */ u16 *pal_buf;
-    /* 20 */ u16 *oam_buf;
-    /* 24 */ u8  *scr_buf;
-    /* 28 */ const u16 *img_sheet;
-    /* 2C */ void *magicfx_desc;
-    /* 30 */ ProcPtr proc;
+	/* 08 */ u16 round_type;
+	/* 0A */ u16 pos;
+	/* 0C */ u16 oam2_chr;
+	/* 0E */ u16 oam2_pal;
+	/* 10 */ struct Anim *anim1, *anim2;
+	/* 18 */ u16 *img_buf;
+	/* 1C */ u16 *pal_buf;
+	/* 20 */ u16 *oam_buf;
+	/* 24 */ u8 *scr_buf;
+	/* 28 */ const u16 *img_sheet;
+	/* 2C */ void *magicfx_desc;
+	/* 30 */ ProcPtr proc;
 };
 
 void EkrMainMini_ExecCommands(struct EkrMainMiniDesc *desc, struct Anim *anim);
@@ -1057,12 +1090,13 @@ void NewEfxAnimeDrvProc(void);
 void EndEfxAnimeDrvProc(void);
 void EkrAnimeDrv_Loop(void);
 
-struct ProcEkrUnitMainMini {
-    PROC_HEADER;
+struct ProcEkrUnitMainMini
+{
+	PROC_HEADER;
 
-    STRUCT_PAD(0x29, 0x5C);
+	STRUCT_PAD(0x29, 0x5C);
 
-    struct EkrMainMiniDesc *desc;
+	struct EkrMainMiniDesc *desc;
 };
 
 void NewEkrUnitMainMini(struct EkrMainMiniDesc *desc);
@@ -1072,24 +1106,25 @@ void EkrMainMini_Loop(struct ProcEkrUnitMainMini *proc);
 /**
  * EkrTerrainfx
  */
-struct EkrTerrainfxDesc {
-    /* 00 */ i16 terrain_l;
-    /* 02 */ i16 pal_l;
-    /* 04 */ i16 chr_l;
-    /* 06 */ i16 terrain_r;
-    /* 0A */ i16 pal_r;
-    /* 08 */ i16 chr_r;
-    /* 0C */ i16 distance;
-    /* 0E */ i16 bg_index;
+struct EkrTerrainfxDesc
+{
+	/* 00 */ i16 terrain_l;
+	/* 02 */ i16 pal_l;
+	/* 04 */ i16 chr_l;
+	/* 06 */ i16 terrain_r;
+	/* 0A */ i16 pal_r;
+	/* 08 */ i16 chr_r;
+	/* 0C */ i16 distance;
+	/* 0E */ i16 bg_index;
 
-    /* 10 */ u16 unk_10;
+	/* 10 */ u16 unk_10;
 
-    /* 14 */ struct ProcEkrSubAnimeEmulator *proc1;
-    /* 18 */ struct ProcEkrSubAnimeEmulator *proc2;
-    /* 1C */ int vram_offset;
-    /* 20 */ u8 *img_buf;
+	/* 14 */ struct ProcEkrSubAnimeEmulator *proc1;
+	/* 18 */ struct ProcEkrSubAnimeEmulator *proc2;
+	/* 1C */ int vram_offset;
+	/* 20 */ u8 *img_buf;
 
-    /* 24 */ int _pad_24;
+	/* 24 */ int _pad_24;
 };
 
 extern struct EkrTerrainfxDesc gEkrTerrainfxDesc, gEkrLvupTerrainfxDesc;
@@ -1120,18 +1155,19 @@ void EkrTogiEnd_Init(struct ProcEfxBG *proc);
 void EkrTogiEnd_Loop(struct ProcEfxBG *proc);
 void EkrTogiEnd_End(struct ProcEfxBG *proc);
 
-struct ProcEkrTogiColor {
-    PROC_HEADER;
+struct ProcEkrTogiColor
+{
+	PROC_HEADER;
 
-    STRUCT_PAD(0x29, 0x2C);
+	STRUCT_PAD(0x29, 0x2C);
 
-    /* 2C */ s16 timer;
+	/* 2C */ s16 timer;
 
-    STRUCT_PAD(0x2E, 0x44);
+	STRUCT_PAD(0x2E, 0x44);
 
-    /* 44 */ u32 frame;
-    /* 48 */ const i16 * frame_config;
-    /* 4C */ const u16 **pal;
+	/* 44 */ u32 frame;
+	/* 48 */ const i16 *frame_config;
+	/* 4C */ const u16 **pal;
 };
 
 void NewEkrTogiColor(void);
@@ -1142,29 +1178,30 @@ void EkrTogiColor_Loop(struct ProcEkrTogiColor *proc);
 void StartSpellAnimation(struct Anim *anim);
 void func_fe6_0804C8D0(void);
 
-struct ProcEfxRstWIN {
-    PROC_HEADER;
+struct ProcEfxRstWIN
+{
+	PROC_HEADER;
 
-    STRUCT_PAD(0x29, 0x2C);
+	STRUCT_PAD(0x29, 0x2C);
 
-    /* 2C */ i16 timer;
-    /* 2E */ i16 step;
+	/* 2C */ i16 timer;
+	/* 2E */ i16 step;
 
-    STRUCT_PAD(0x30, 0x32);
+	STRUCT_PAD(0x30, 0x32);
 
-    /* 32 */ u16 diff_per_step;
+	/* 32 */ u16 diff_per_step;
 
-    STRUCT_PAD(0x34, 0x44);
+	STRUCT_PAD(0x34, 0x44);
 
-    /* 44 */ u32 duration;
-    /* 48 */ u32 timer2;
+	/* 44 */ u32 duration;
+	/* 48 */ u32 timer2;
 
-    STRUCT_PAD(0x4C, 0x54);
+	STRUCT_PAD(0x4C, 0x54);
 
-    /* 54 */ i16 *frame_conf;
-    /* 58 */ i16 **bufs;
+	/* 54 */ i16 *frame_conf;
+	/* 58 */ i16 **bufs;
 
-    /* 5C */ struct Anim *anim;
+	/* 5C */ struct Anim *anim;
 };
 
 ProcPtr NewEfxRestRST(struct Anim *anim, int duration, int step, int frame, int speed);
@@ -1173,33 +1210,33 @@ void EfxRestRST_Loop(struct ProcEfx *proc);
 void NewDummvRST(struct Anim *anim, int unk44);
 void EfxDummyRST_End(struct ProcEfx *proc);
 void EfxDummyRST_Loop(struct ProcEfx *proc);
-void NewEfxRestWIN(struct Anim *anim, int unk44, void * unk54, void * unk58);
+void NewEfxRestWIN(struct Anim *anim, int unk44, void *unk54, void *unk58);
 void EfxRestWIN_Loop(struct ProcEfxRstWIN *proc);
-void NewEfxRestWINH(struct Anim *anim, int a, i16 b, void (* hblank)(void));
-void NewEfxRestWINH_(struct Anim *anim, int a, void (* hblank)(void));
+void NewEfxRestWINH(struct Anim *anim, int a, i16 b, void (*hblank)(void));
+void NewEfxRestWINH_(struct Anim *anim, int a, void (*hblank)(void));
 void EfxRestWINH_Dummy(struct ProcEfx *proc);
 void EfxRestWINH_Loop(struct ProcEfx *proc);
 void EfxRestWINH_DefaultHblank(void);
 
 struct ProcEfxALPHA
 {
-    PROC_HEADER;
+	PROC_HEADER;
 
-    /* 29 */ u8 unk29;
+	/* 29 */ u8 unk29;
 
-    STRUCT_PAD(0x2A, 0x2C);
+	STRUCT_PAD(0x2A, 0x2C);
 
-    /* 2C */ i16 timer;
-    /* 2E */ i16 delay;
-    /* 30 */ i16 duration_total;
+	/* 2C */ i16 timer;
+	/* 2E */ i16 delay;
+	/* 30 */ i16 duration_total;
 
-    STRUCT_PAD(0x32, 0x44);
+	STRUCT_PAD(0x32, 0x44);
 
-    /* 44 */ int lo, hi, type;
+	/* 44 */ int lo, hi, type;
 
-    STRUCT_PAD(0x50, 0x5C);
+	STRUCT_PAD(0x50, 0x5C);
 
-    /* 5C */ struct Anim *anim;
+	/* 5C */ struct Anim *anim;
 };
 
 void NewEfxALPHA(struct Anim *anim, int delay, int duration2, int lo, int hi, int type);
@@ -1207,108 +1244,110 @@ void EfxALPHA_Loop(struct ProcEfxALPHA *proc);
 
 struct ProcEfxCircleWIN
 {
-    PROC_HEADER;
-    STRUCT_PAD(0x29, 0x2c);
+	PROC_HEADER;
+	STRUCT_PAD(0x29, 0x2c);
 
-    /* 2C */ i16 timer;
-    /* 2E */ i16 unk_2e;
-    /* 30 */ i16 unk_30;
-    /* 32 */ i16 unk_32;
+	/* 2C */ i16 timer;
+	/* 2E */ i16 unk_2e;
+	/* 30 */ i16 unk_30;
+	/* 32 */ i16 unk_32;
 
-    STRUCT_PAD(0x34, 0x3a);
+	STRUCT_PAD(0x34, 0x3a);
 
-    /* 3A */ u16 unk_3a;
+	/* 3A */ u16 unk_3a;
 
-    STRUCT_PAD(0x3c, 0x44);
+	STRUCT_PAD(0x3c, 0x44);
 
-    /* 44 */ int unk_44;
+	/* 44 */ int unk_44;
 
-    STRUCT_PAD(0x48, 0x54);
+	STRUCT_PAD(0x48, 0x54);
 
-    /* 54 */ u16 * unk_54;
-    /* 58 */ int unk_58;
-    /* 5C */ struct Anim *anim;
+	/* 54 */ u16 *unk_54;
+	/* 58 */ int unk_58;
+	/* 5C */ struct Anim *anim;
 };
 
-void NewEfxCircleWIN(struct Anim *anim, int terminator, u16 * c, u16 d, u16 e);
+void NewEfxCircleWIN(struct Anim *anim, int terminator, u16 *c, u16 d, u16 e);
 void EfxCircleWIN_Loop(struct ProcEfxCircleWIN *proc);
 
 struct ProcEfxMagicQuake
 {
-    PROC_HEADER;
-    STRUCT_PAD(0x29, 0x2c);
+	PROC_HEADER;
+	STRUCT_PAD(0x29, 0x2c);
 
-    /* 2C */ i16 timer, duration;
+	/* 2C */ i16 timer, duration;
 
-    STRUCT_PAD(0x30, 0x5c);
+	STRUCT_PAD(0x30, 0x5c);
 
-    /* 5C */ struct Anim *anim;
-    /* 60 */ ProcPtr qproc;
+	/* 5C */ struct Anim *anim;
+	/* 60 */ ProcPtr qproc;
 };
 
 void NewEfxMagicQUAKE(struct Anim *anim, int duration);
 void EfxMagicQUAKE_Loop(struct ProcEfxMagicQuake *proc);
 
-struct ProcEfxMagic {
-    PROC_HEADER;
+struct ProcEfxMagic
+{
+	PROC_HEADER;
 
-    /* 29 */ u8 hitted;
-    /* 2A */ u8 type;
-    /* 2B */ STRUCT_PAD(0x2B, 0x2C);
-    /* 2C */ i16 timer;
-    /* 2E */ i16 step;
-    /* 30 */ i16 unk30;
-    /* 32 */ u16 unk32;
-    /* 34 */ STRUCT_PAD(0x34, 0x44);
-    /* 44 */ int unk44;
-    /* 48 */ u32 unk48;
-    /* 4C */ u32 frame;
-    /* 50 */ u32 speed;
-    /* 54 */ i16 * unk54;
-    /* 58 */ i16 ** unk58;
-    /* 5C */ struct Anim *anim;
-    STRUCT_PAD(0x60, 0x64);
-    ProcPtr unk_64;
+	/* 29 */ u8 hitted;
+	/* 2A */ u8 type;
+	/* 2B */ STRUCT_PAD(0x2B, 0x2C);
+	/* 2C */ i16 timer;
+	/* 2E */ i16 step;
+	/* 30 */ i16 unk30;
+	/* 32 */ u16 unk32;
+	/* 34 */ STRUCT_PAD(0x34, 0x44);
+	/* 44 */ int unk44;
+	/* 48 */ u32 unk48;
+	/* 4C */ u32 frame;
+	/* 50 */ u32 speed;
+	/* 54 */ i16 *unk54;
+	/* 58 */ i16 **unk58;
+	/* 5C */ struct Anim *anim;
+	STRUCT_PAD(0x60, 0x64);
+	ProcPtr unk_64;
 };
 
-struct ProcEfxMagicOBJ {
-    PROC_HEADER;
+struct ProcEfxMagicOBJ
+{
+	PROC_HEADER;
 
-    STRUCT_PAD(0x29, 0x2C);
+	STRUCT_PAD(0x29, 0x2C);
 
-    /* 2C */ i16 timer;
-    /* 2E */ i16 terminator;
-    /* 30 */ i16 unk_30;
+	/* 2C */ i16 timer;
+	/* 2E */ i16 terminator;
+	/* 30 */ i16 unk_30;
 
-    STRUCT_PAD(0x32, 0x5C);
+	STRUCT_PAD(0x32, 0x5C);
 
-    /* 5C */ struct Anim *anim;
-    /* 60 */ struct Anim *anim2;
+	/* 5C */ struct Anim *anim;
+	/* 60 */ struct Anim *anim2;
 
-    /* 64 */ ProcPtr seproc;
+	/* 64 */ ProcPtr seproc;
 };
 
 struct ProcEfxEclipseBG
 {
-    PROC_HEADER;
+	PROC_HEADER;
 
-    /* 29 */ u8 unk29;
+	/* 29 */ u8 unk29;
 
-    STRUCT_PAD(0x2A, 0x2C);
+	STRUCT_PAD(0x2A, 0x2C);
 
-    /* 2C */ i16 timer;
-    /* 2E */ i16 terminator;
-    /* 30 */ i16 unk30;
+	/* 2C */ i16 timer;
+	/* 2E */ i16 terminator;
+	/* 30 */ i16 unk30;
 
-    STRUCT_PAD(0x32, 0x44);
+	STRUCT_PAD(0x32, 0x44);
 
-    /* 44 */ u32 frame;
-    /* 48 */ const i16 * frame_config;
-    /* 4C */ u16 ** tsal;
-    /* 50 */ u16 ** tsar;
-    /* 54 */ u16 ** img;
-    /* 58 */ u16 * pal;
-    /* 5C */ struct Anim *anim;
+	/* 44 */ u32 frame;
+	/* 48 */ const i16 *frame_config;
+	/* 4C */ u16 **tsal;
+	/* 50 */ u16 **tsar;
+	/* 54 */ u16 **img;
+	/* 58 */ u16 *pal;
+	/* 5C */ struct Anim *anim;
 };
 
 void NewEfxDummyMagic(struct Anim *anim);
@@ -1447,7 +1486,7 @@ void NewEfxMistyrainBG1(struct Anim *anim);
 void NewEfxMistyrainBG2(struct Anim *anim);
 void NewEfxMistyrainBG_Loop(struct ProcEfxBG *proc);
 void NewEfxMistyrainOBJ(struct Anim *anim);
-struct ProcEfxOBJ * NewEfxMistyrainOBJ2(struct Anim *anim);
+struct ProcEfxOBJ *NewEfxMistyrainOBJ2(struct Anim *anim);
 void EfxMistyrainOBJ_OnEnd(struct ProcEfxOBJ *proc);
 void EfxMistyrainOBJ1_Loop1(struct ProcEfxOBJ *proc);
 void EfxMistyrainOBJ1_Loop2(struct ProcEfxOBJ *proc);
@@ -1520,29 +1559,30 @@ void EfxAureolaBG2COL_Loop(struct ProcEfxBGCOL *proc);
 void NewEfxAureolaOBJ(struct Anim *anim, int);
 void EfxAureolaOBJ_Loop(struct ProcEfxMagic *proc);
 
-struct ProcEfxAureolaOBJ {
-    PROC_HEADER;
+struct ProcEfxAureolaOBJ
+{
+	PROC_HEADER;
 
-    /* 2B */ STRUCT_PAD(0x29, 0x2C);
-    /* 2C */ i16 timer;
-    /* 2E */ i16 step;
-    /* 30 */ i16 unk30;
-    /* 32 */ i16 unk32;
-    /* 34 */ i16 unk34;
-    /* 36 */ i16 unk36;
-    /* 38 */ i16 unk38;
-    /* 3A */ i16 unk3A;
-    /* 3C */ i16 unk3C;
-    /* 3E */ STRUCT_PAD(0x3E, 0x44);
-    /* 44 */ u32 unk44;
-    /* 48 */ u32 unk48;
-    /* 4C */ u32 frame;
-    /* 50 */ u32 speed;
-    /* 54 */ i16 * unk54;
-    /* 58 */ i16 ** unk58;
-    /* 5C */ struct Anim *anim;
-    /* 60 */ struct Anim *anim2;
-    /* 64 */ struct Anim *anim3;
+	/* 2B */ STRUCT_PAD(0x29, 0x2C);
+	/* 2C */ i16 timer;
+	/* 2E */ i16 step;
+	/* 30 */ i16 unk30;
+	/* 32 */ i16 unk32;
+	/* 34 */ i16 unk34;
+	/* 36 */ i16 unk36;
+	/* 38 */ i16 unk38;
+	/* 3A */ i16 unk3A;
+	/* 3C */ i16 unk3C;
+	/* 3E */ STRUCT_PAD(0x3E, 0x44);
+	/* 44 */ u32 unk44;
+	/* 48 */ u32 unk48;
+	/* 4C */ u32 frame;
+	/* 50 */ u32 speed;
+	/* 54 */ i16 *unk54;
+	/* 58 */ i16 **unk58;
+	/* 5C */ struct Anim *anim;
+	/* 60 */ struct Anim *anim2;
+	/* 64 */ struct Anim *anim3;
 };
 
 void NewEfxAureolaOBJCtrl(struct Anim *anim, int);
@@ -1578,7 +1618,8 @@ void EfxApocalypseBgFlash2_Loop2(struct ProcEfxFlashing *proc);
 void NewEfxApocalypseBG2(struct Anim *anim, int);
 void EfxApocalypseBG2_Loop(struct ProcEfxBG *proc);
 
-struct ProcEfxApocalypseOBJ2 {
+struct ProcEfxApocalypseOBJ2
+{
 	PROC_HEADER;
 
 	STRUCT_PAD(0x29, 0x2C);
@@ -1594,7 +1635,8 @@ void NewEfxApocalypseOBJ2(struct Anim *anim, int, int);
 void EfxApocalypseOBJ2_Loop1(struct ProcEfxApocalypseOBJ2 *proc);
 void EfxApocalypseOBJ2_Loop2(struct ProcEfxApocalypseOBJ2 *proc);
 
-struct ProcEfxApocalypseOBJ3 {
+struct ProcEfxApocalypseOBJ3
+{
 	PROC_HEADER;
 
 	STRUCT_PAD(0x29, 0x2C);
@@ -1609,7 +1651,8 @@ struct ProcEfxApocalypseOBJ3 {
 	/* 5C */ struct Anim *anim;
 };
 
-struct ProcEfxApocalypseOBJ3RND {
+struct ProcEfxApocalypseOBJ3RND
+{
 	PROC_HEADER;
 
 	STRUCT_PAD(0x29, 0x2C);
@@ -1757,15 +1800,16 @@ void NewEfxMshieldOBJ(struct Anim *anim);
 void NewEfxMshieldOBJ2(struct Anim *anim);
 void EfxMshieldOBJ_OnEnd(struct ProcEfxOBJ *proc);
 
-struct ProcEfxDamageMojiEffectOBJ {
-    PROC_HEADER;
+struct ProcEfxDamageMojiEffectOBJ
+{
+	PROC_HEADER;
 
-    STRUCT_PAD(0x29, 0x2C);
-    /* 2C */ i16 timer;
-    /* 2E */ i16 terminator;
-    STRUCT_PAD(0x30, 0x5C);
-    /* 5C */ struct Anim *anim;
-    /* 60 */ struct ProcEkrSubAnimeEmulator *sub_proc;
+	STRUCT_PAD(0x29, 0x2C);
+	/* 2C */ i16 timer;
+	/* 2E */ i16 terminator;
+	STRUCT_PAD(0x30, 0x5C);
+	/* 5C */ struct Anim *anim;
+	/* 60 */ struct ProcEkrSubAnimeEmulator *sub_proc;
 };
 
 void NewEfxDamageMojiEffect(struct Anim *anim, int hitted);
@@ -1818,20 +1862,21 @@ void NewEfxMosaicEffect(struct Anim *anim, int duration, int hi);
 void EfxMosaicEffect_1(struct ProcEfxBG *proc);
 void EfxMosaicEffect_2(struct ProcEfxBG *proc);
 
-struct ProcEfxSRankSCR2 {
-    PROC_HEADER;
-    STRUCT_PAD(0x29, 0x2C);
+struct ProcEfxSRankSCR2
+{
+	PROC_HEADER;
+	STRUCT_PAD(0x29, 0x2C);
 
-    /* 2C */ i16 timer;
-    /* 2E */ i16 terminator;
+	/* 2C */ i16 timer;
+	/* 2E */ i16 terminator;
 
-    STRUCT_PAD(0x30, 0x44);
+	STRUCT_PAD(0x30, 0x44);
 
-    /* 44 */ u32 unk44;
+	/* 44 */ u32 unk44;
 
-    STRUCT_PAD(0x48, 0x5C);
+	STRUCT_PAD(0x48, 0x5C);
 
-    /* 5C */ struct ProcEfx *seff_scr1;
+	/* 5C */ struct ProcEfx *seff_scr1;
 };
 extern i16 gEfxSpecalEffectExist[2];
 
@@ -1854,35 +1899,37 @@ void NewEfxMantBatabata(struct Anim *anim);
 void EfxMantBatabata_1(struct ProcEfxOBJ *proc);
 void EfxMantBatabata_2(struct ProcEfxOBJ *proc);
 
-enum efxopmagic_index {
-    CRSPELL_DUMMY,
-    CRSPELL_FIRE,
-    CRSPELL_THUNDER,
-    CRSPELL_HEAL,
+enum efxopmagic_index
+{
+	CRSPELL_DUMMY,
+	CRSPELL_FIRE,
+	CRSPELL_THUNDER,
+	CRSPELL_HEAL,
 };
 
-struct EfxopMagicDesc {
-    /* 00 */ u16 magicFuncIdx;
-    /* 02 */ s16 xOffsetBg;
-    /* 04 */ s16 yOffsetBg;
-    /* 06 */ u16 xOffsetObj;
-    /* 08 */ u16 yOffsetObj;
-    /* 0A */ u16 bgChr;
-    /* 0C */ u16 bgPalId;
-    /* 0E */ u16 objChr;
-    /* 10 */ u16 objPalId;
-    /* 12 */ u16 bg;
-    /* 14 */ u16 * bgTmBuf;
-    /* 18 */ void * bgImgBuf; // Used for decompression
-    /* 1C */ void * bgTsaBuf; // Used for decompression
-    /* 20 */ void * objImgBuf; // Used for decompression
-    /* 24 */ void (*resetCallback)(void);
+struct EfxopMagicDesc
+{
+	/* 00 */ u16 magicFuncIdx;
+	/* 02 */ s16 xOffsetBg;
+	/* 04 */ s16 yOffsetBg;
+	/* 06 */ u16 xOffsetObj;
+	/* 08 */ u16 yOffsetObj;
+	/* 0A */ u16 bgChr;
+	/* 0C */ u16 bgPalId;
+	/* 0E */ u16 objChr;
+	/* 10 */ u16 objPalId;
+	/* 12 */ u16 bg;
+	/* 14 */ u16 *bgTmBuf;
+	/* 18 */ void *bgImgBuf; // Used for decompression
+	/* 1C */ void *bgTsaBuf; // Used for decompression
+	/* 20 */ void *objImgBuf; // Used for decompression
+	/* 24 */ void (*resetCallback)(void);
 };
 
 extern EWRAM_DATA ProcPtr gpActiveClassReelSpellProc;
 extern EWRAM_DATA ProcPtr gpActiveCRSpellBgColorProc;
 
-extern void (* CONST_DATA gClassReelSpellAnimFuncLut[8])(struct Anim *anim);
+extern void (*CONST_DATA gClassReelSpellAnimFuncLut[8])(struct Anim *anim);
 
 void ResetClassReelSpell(void);
 void EndActiveClassReelSpell(void);
@@ -1921,7 +1968,7 @@ void EfxopLiveBG_Loop(struct ProcEfxBG *proc);
 void NewEfxopLiveBGCOL(struct Anim *anim, struct ProcEfx *proc);
 void EfxopLiveBGCOL_Loop(struct ProcEfxBGCOL *proc);
 void NewEfxopLiveALPHA(struct Anim *anim,
-    int timer, int delay, int type, struct ProcEfx *unused);
+	int timer, int delay, int type, struct ProcEfx *unused);
 void EfxopLiveALPHA_Loop1(struct ProcEfxALPHA *proc);
 void EfxopLiveALPHA_Loop2(struct ProcEfxALPHA *proc);
 void NewEfxopLiveOBJ(struct Anim *anim, struct ProcEfx *proc);
@@ -1929,89 +1976,93 @@ void EfxopLiveOBJ_Loop(struct ProcEfxOBJ *proc);
 
 /* banim_ekrdragon.h */
 
-void FillBGSafelyRect(u16 * tm, u16 width, u16 height, int pal, int chr);
-void FillBGRect(u16 * tm, u16 width, u16 height, int pal, int chr);
-void func_fe6_0805B0D4(u16 * tm, u16 width, u16 height, int pal, int chr);
-void EfxTmModifyPal(u16 * tm, u16 width, u16 height);
-void EfxTmCpyBG(const void * ptr1, void * ptr2, u16 width, u16 height, int pal, int chr);
-void EfxTmCpyBgHFlip(const u16 * tsa, u16 * tm, u16 width, u16 height, int pal, int chr);
-void EfxTmCpyExt(const u16 * src, i16 src_width, u16 * dst, i16 dst_width, u16 width, u16 hight, int pal, int chr);
-void EfxTmCpyExtHFlip(const u16 * src, i16 src_width, u16 * dst, i16 dst_width, u16 width, u16 hight, int pal, int chr);
-void EkrModifyBarfx(u16 * tm, int);
+void FillBGSafelyRect(u16 *tm, u16 width, u16 height, int pal, int chr);
+void FillBGRect(u16 *tm, u16 width, u16 height, int pal, int chr);
+void func_fe6_0805B0D4(u16 *tm, u16 width, u16 height, int pal, int chr);
+void EfxTmModifyPal(u16 *tm, u16 width, u16 height);
+void EfxTmCpyBG(const void *ptr1, void *ptr2, u16 width, u16 height, int pal, int chr);
+void EfxTmCpyBgHFlip(const u16 *tsa, u16 *tm, u16 width, u16 height, int pal, int chr);
+void EfxTmCpyExt(const u16 *src, i16 src_width, u16 *dst, i16 dst_width, u16 width, u16 hight, int pal, int chr);
+void EfxTmCpyExtHFlip(const u16 *src, i16 src_width, u16 *dst, i16 dst_width, u16 width, u16 hight, int pal, int chr);
+void EkrModifyBarfx(u16 *tm, int);
 // func_fe6_0805B4D8
-void EfxPalBlackInOut(u16 * pal_buf, int line, int length, int ref);
-void EfxPalWhiteInOut(u16 * pal_buf, int line, int length, int ref);
+void EfxPalBlackInOut(u16 *pal_buf, int line, int length, int ref);
+void EfxPalWhiteInOut(u16 *pal_buf, int line, int length, int ref);
 void EfxPalFlashingInOut(u16 *pal_buf, int line, int length, int r0, int g0, int b0);
-void EfxPalModifyPetrifyEffect(u16 * pal_buf, int line, int length);
-void EfxSplitColor(u16 * pal, u8 * dst, u32 length);
-void EfxSplitColorPetrify(u16 * src, u8 * dst, u32 length);
-void func_fe6_0805B88C(i8 * src1, i8 * src2, i16 * pal, u32 length, int ref);
-void EfxDecodeSplitedPalette(u16 * dst, i8 * src1, i8 * src2, i16 * src3, u32 length, int ref, int unk);
+void EfxPalModifyPetrifyEffect(u16 *pal_buf, int line, int length);
+void EfxSplitColor(u16 *pal, u8 *dst, u32 length);
+void EfxSplitColorPetrify(u16 *src, u8 *dst, u32 length);
+void func_fe6_0805B88C(i8 *src1, i8 *src2, i16 *pal, u32 length, int ref);
+void EfxDecodeSplitedPalette(u16 *dst, i8 *src1, i8 *src2, i16 *src3, u32 length, int ref, int unk);
 void EfxChapterMapFadeOUT(int speed);
 int BanimSpawnRandB(int a);
 
-struct ProcEkrSubAnimeEmulator {
-    PROC_HEADER;
+struct ProcEkrSubAnimeEmulator
+{
+	PROC_HEADER;
 
-    /* 29 */ u8 act_type;
-    /* 2A */ u8 valid;
+	/* 29 */ u8 act_type;
+	/* 2A */ u8 valid;
 
-    STRUCT_PAD(0x2B, 0x2C);
+	STRUCT_PAD(0x2B, 0x2C);
 
-    /* 2C */ i16 timer;
-    /* 2E */ i16 scr_offset;
+	/* 2C */ i16 timer;
+	/* 2E */ i16 scr_offset;
 
-    STRUCT_PAD(0x30, 0x32);
+	STRUCT_PAD(0x30, 0x32);
 
-    /* 32 */ u16 x1;
-    /* 34 */ u16 x2;
+	/* 32 */ u16 x1;
+	/* 34 */ u16 x2;
 
-    STRUCT_PAD(0x36, 0x3A);
+	STRUCT_PAD(0x36, 0x3A);
 
-    /* 3A */ u16 y1;
-    /* 3C */ u16 y2;
+	/* 3A */ u16 y1;
+	/* 3C */ u16 y2;
 
-    STRUCT_PAD(0x40, 0x44);
+	STRUCT_PAD(0x40, 0x44);
 
-    /* 44 */ const AnimScr *scr;
-    /* 48 */ const void *sprite_data;
-    /* 4C */ int oam2;
-    /* 4C */ int oam;
+	/* 44 */ const AnimScr *scr;
+	/* 48 */ const void *sprite_data;
+	/* 4C */ int oam2;
+	/* 4C */ int oam;
 };
 
-enum {
-    EKR_SUBANIMEMU_ACT_ONE_TURN,
-    EKR_SUBANIMEMU_ACT_LOOP,
-    EKR_SUBANIMEMU_ACT_END
+enum
+{
+	EKR_SUBANIMEMU_ACT_ONE_TURN,
+	EKR_SUBANIMEMU_ACT_LOOP,
+	EKR_SUBANIMEMU_ACT_END
 };
 
 ProcPtr NewEkrsubAnimeEmulator(int x, int y, u32 *anim_scr, int type, int oam2Base, int oamBase, ProcPtr parent);
 void EkrsubAnimeEmulator_Loop(struct ProcEkrSubAnimeEmulator *proc);
 int GetAnimSpriteRotScaleX(u32 header);
 int GetAnimSpriteRotScaleY(u32 header);
-void BanimUpdateSpriteRotScale(void * src, struct BaSpriteData * out, i16 x, i16 y, int unused);
+void BanimUpdateSpriteRotScale(void *src, struct BaSpriteData *out, i16 x, i16 y, int unused);
 
-enum efx_sound_type {
-    EFX_SOUNDT_0,
-    EFX_SOUNDT_1,
-    EFX_SOUNDT_2,
-    EFX_SOUNDT_3,
-    EFX_SOUNDT_4,
-    EFX_SOUNDT_5,
-    EFX_SOUNDT_6,
+enum efx_sound_type
+{
+	EFX_SOUNDT_0,
+	EFX_SOUNDT_1,
+	EFX_SOUNDT_2,
+	EFX_SOUNDT_3,
+	EFX_SOUNDT_4,
+	EFX_SOUNDT_5,
+	EFX_SOUNDT_6,
 };
 
-struct ProcEfxSoundSE {
-    PROC_HEADER;
+struct ProcEfxSoundSE
+{
+	PROC_HEADER;
 
-    STRUCT_PAD(0x29, 0x2C);
+	STRUCT_PAD(0x29, 0x2C);
 
-    /* 2C */ s16 timer;
+	/* 2C */ s16 timer;
 
-    STRUCT_PAD(0x2E, 0x44);
+	STRUCT_PAD(0x2E, 0x44);
 
-    /* 44 */ int volume;
-    /* 48 */ int index;
+	/* 44 */ int volume;
+	/* 48 */ int index;
 };
 
 extern int gEkrMainBgmPlaying;
@@ -2036,10 +2087,11 @@ u16 GetEfxSoundType1FromTerrain(u16 terrain);
 int IsAnimSoundInPosition(struct Anim *anim);
 u16 GetEfxSoundType2FromBaseCon(u16 basecon);
 
-enum efx_hp_change_type {
-    EFX_HPT_CHANGED = 0,
-    EFX_HPT_DEFEATED = 1,
-    EFX_HPT_NOT_CHANGE = 2
+enum efx_hp_change_type
+{
+	EFX_HPT_CHANGED = 0,
+	EFX_HPT_DEFEATED = 1,
+	EFX_HPT_NOT_CHANGE = 2
 };
 
 i16 GetEfxHpChangeType(struct Anim *anim);
@@ -2047,11 +2099,12 @@ void EfxPlayHittedSFX(struct Anim *anim);
 void EfxPlayCriticalHittedSFX(struct Anim *anim);
 int EfxCheckRetaliation(int is_retaliation);
 
-enum efx_staff_type {
-    EFX_STAFF_NOPE,
+enum efx_staff_type
+{
+	EFX_STAFF_NOPE,
 
-    EFX_STAFF_OFFSENSIVE,
-    EFX_STAFF_HEAL,
+	EFX_STAFF_OFFSENSIVE,
+	EFX_STAFF_HEAL,
 };
 
 int EfxCheckStaffType(int weapon);
@@ -2061,44 +2114,46 @@ int GetProperAnimSoundLocation(struct Anim *anim);
 void PlaySFX(int songid, int volume, int locate, int type);
 void PlaySfxAutomatically(int songid, int volume, struct Anim *anim);
 
-struct ProcEfxClasschgInOutUnit {
-    PROC_HEADER;
+struct ProcEfxClasschgInOutUnit
+{
+	PROC_HEADER;
 
-    STRUCT_PAD(0x29, 0x2C);
+	STRUCT_PAD(0x29, 0x2C);
 
-    /* 2C */ s16 timer;
-    /* 2E */ s16 terminator;
+	/* 2C */ s16 timer;
+	/* 2E */ s16 terminator;
 
-    STRUCT_PAD(0x30, 0x32);
+	STRUCT_PAD(0x30, 0x32);
 
-    /* 32 */ s16 start;
-    /* 34 */ s16 end;
+	/* 32 */ s16 start;
+	/* 34 */ s16 end;
 
-    STRUCT_PAD(0x36, 0x5C);
+	STRUCT_PAD(0x36, 0x5C);
 
-    /* 5C */ struct Anim *anim;
+	/* 5C */ struct Anim *anim;
 };
 
-struct ProcEkrClasschgRST {
-    PROC_HEADER;
+struct ProcEkrClasschgRST
+{
+	PROC_HEADER;
 
-    STRUCT_PAD(0x29, 0x2C);
+	STRUCT_PAD(0x29, 0x2C);
 
-    /* 2C */ s16 timer;
-    /* 2E */ s16 terminator;
+	/* 2C */ s16 timer;
+	/* 2E */ s16 terminator;
 
-    STRUCT_PAD(0x30, 0x44);
+	STRUCT_PAD(0x30, 0x44);
 
-    /* 44 */ int start;
-    /* 48 */ int end;
+	/* 44 */ int start;
+	/* 48 */ int end;
 
-    STRUCT_PAD(0x4C, 0x5C);
+	STRUCT_PAD(0x4C, 0x5C);
 
-    /* 5C */ struct Anim *anim;
+	/* 5C */ struct Anim *anim;
 
-    STRUCT_PAD(0x60, 0x64);
+	STRUCT_PAD(0x60, 0x64);
 
-    /* 64 */ struct ProcEfx *procfx;
+	/* 64 */ struct ProcEfx *procfx;
 };
 
 extern struct ProcEfx *gpProcEkrClasschg;
@@ -2127,46 +2182,48 @@ void EfxBlackInOutUnit_Loop(struct ProcEfxClasschgInOutUnit *proc);
 void NewEfxClasschgRST(struct Anim *anim, struct ProcEfx *procfx, int duration, int start, int end);
 void EfxClasschgRST_Loop(struct ProcEkrClasschgRST *proc);
 
-enum ekr_lvup_status_index {
-    EKRLVUP_STAT_HP = 0,
-    EKRLVUP_STAT_POW,
-    EKRLVUP_STAT_SKL,
-    EKRLVUP_STAT_SPD,
-    EKRLVUP_STAT_MAG,
-    EKRLVUP_STAT_LCK,
-    EKRLVUP_STAT_DEF,
-    EKRLVUP_STAT_RES,
-    EKRLVUP_STAT_MAX,
+enum ekr_lvup_status_index
+{
+	EKRLVUP_STAT_HP = 0,
+	EKRLVUP_STAT_POW,
+	EKRLVUP_STAT_SKL,
+	EKRLVUP_STAT_SPD,
+	EKRLVUP_STAT_MAG,
+	EKRLVUP_STAT_LCK,
+	EKRLVUP_STAT_DEF,
+	EKRLVUP_STAT_RES,
+	EKRLVUP_STAT_MAX,
 
-    EKRLVUP_STAT_CLASS = EKRLVUP_STAT_MAX,
-    EKRLVUP_STAT_LV_MSG,
-    EKRLVUP_STAT_LV_VAL,
+	EKRLVUP_STAT_CLASS = EKRLVUP_STAT_MAX,
+	EKRLVUP_STAT_LV_MSG,
+	EKRLVUP_STAT_LV_VAL,
 
-    EKRLVUP_STAT_PNAME = EKRLVUP_STAT_MAX,
-    EKRLVUP_STAT_LVPRE_MSG,
-    EKRLVUP_STAT_LVPRE_VAL,
+	EKRLVUP_STAT_PNAME = EKRLVUP_STAT_MAX,
+	EKRLVUP_STAT_LVPRE_MSG,
+	EKRLVUP_STAT_LVPRE_VAL,
 
-    EKRLVUP_TEXT_16 = 0x10,
-    EKRLVUP_TEXT_18 = 0x12,
+	EKRLVUP_TEXT_16 = 0x10,
+	EKRLVUP_TEXT_18 = 0x12,
 };
 
 #define EKR_LVUP_UI_BASE 0x50
 
-struct ProcEkrlvup {
-    PROC_HEADER;
+struct ProcEkrlvup
+{
+	PROC_HEADER;
 
-    /* 29 */ u8 finished;
-    /* 2A */ u8 is_promotion;
-    /* 2C */ i16 timer;
-    /* 2E */ i16 index;
+	/* 29 */ u8 finished;
+	/* 2A */ u8 is_promotion;
+	/* 2C */ i16 timer;
+	/* 2E */ i16 index;
 
-    STRUCT_PAD(0x30, 0x44);
+	STRUCT_PAD(0x30, 0x44);
 
-    /* 44 */ int scroll_timer[4];
+	/* 44 */ int scroll_timer[4];
 
-    STRUCT_PAD(0x54, 0x5C);
+	STRUCT_PAD(0x54, 0x5C);
 
-    struct Anim *anim_this, *anim_other;
+	struct Anim *anim_this, *anim_other;
 };
 
 extern struct ProcEkrlvup *gpProcEkrLevelup;
@@ -2228,10 +2285,11 @@ void EfxPartsofScroll2HBlank(void);
  * One battle background: the LZ77 chr image, the LZ77 tilemap and the LZ77
  * palette, in the order PutBanimBG() loads them.
  */
-struct BanimBgConf {
-    const u16 *img_lz;
-    const u16 *tsa_lz;
-    const u16 *pal_lz;
+struct BanimBgConf
+{
+	const u16 *img_lz;
+	const u16 *tsa_lz;
+	const u16 *pal_lz;
 };
 
 extern struct BanimBgConf const *const gpBattleBGDataTable;
@@ -2241,27 +2299,28 @@ void PutBanimBgTSA(int index);
 void PutBanimBgPAL(int);
 void PutBanimBG(int);
 
-struct ProcEkrPopup {
-    PROC_HEADER;
+struct ProcEkrPopup
+{
+	PROC_HEADER;
 
-    STRUCT_PAD(0x29, 0x2C);
+	STRUCT_PAD(0x29, 0x2C);
 
-    /* 2C */ i16 timer;
-    /* 2E */ i16 terminator;
+	/* 2C */ i16 timer;
+	/* 2E */ i16 terminator;
 
-    STRUCT_PAD(0x30, 0x44);
+	STRUCT_PAD(0x30, 0x44);
 
-    /* 44 */ int lbuff;
-    /* 48 */ int ldebuf;
-    /* 4C */ int rbuff;
-    /* 50 */ int rdebuf;
+	/* 44 */ int lbuff;
+	/* 48 */ int ldebuf;
+	/* 4C */ int rbuff;
+	/* 50 */ int rdebuf;
 
-    STRUCT_PAD(0x54, 0x60);
+	STRUCT_PAD(0x54, 0x60);
 
-    /* 60 */ struct Anim *anim;
+	/* 60 */ struct Anim *anim;
 };
 
-extern struct ProcEkrPopup * gpProcEkrPopup;
+extern struct ProcEkrPopup *gpProcEkrPopup;
 extern int gEkrPopupDone;
 
 bool CheckEkrPopupDone(void);
@@ -2384,7 +2443,7 @@ extern u32 AnimScr_EkrBaseKaiten_085D0D7C[];
 extern u32 AnimScr_NoDamage[];
 extern u32 AnimScr_Miss[];
 
-typedef void (* SpellAnimFunc)(struct Anim *anim);
+typedef void (*SpellAnimFunc)(struct Anim *anim);
 extern CONST_DATA SpellAnimFunc gEkrSpellAnimLut[];
 
 extern u32 AnimScr_Common[];
@@ -2787,7 +2846,7 @@ extern CONST_DATA struct ProcScr ProcScr_EkrManaketeExitfx[];
 extern CONST_DATA struct ProcScr ProcScr_EkrManaketefx[];
 extern CONST_DATA struct ProcScr ProcScr_EkrDragonFae[];
 extern CONST_DATA struct ProcScr ProcScr_EkrFaefx[];
-extern const u16 * CONST_DATA TsaArray_EkrFaefx[];
+extern const u16 *CONST_DATA TsaArray_EkrFaefx[];
 extern CONST_DATA struct ProcScr ProcScr_EkrDragonIdunn[];
 extern CONST_DATA struct ProcScr ProcScr_EkrDragonfx_IdunnIntro[];
 extern CONST_DATA struct ProcScr ProcScr_EkrDragonfx_IdunnBaseAppear[];
@@ -2796,7 +2855,7 @@ extern CONST_DATA struct ProcScr ProcScr_EkrDragonfx_IdunnExit2[];
 extern CONST_DATA struct ProcScr ProcScr_EkrIdunnDeamon1[];
 extern CONST_DATA struct ProcScr ProcScr_EkrIdunnDeamon2[];
 extern CONST_DATA struct ProcScr ProcScr_EkrIdunnBodyMain[];
-extern const u16 * CONST_DATA TsaArray_EkrIdunnBody[];
+extern const u16 *CONST_DATA TsaArray_EkrIdunnBody[];
 extern CONST_DATA struct ProcScr ProcScr_EkrIdunnAvoid[];
 extern CONST_DATA struct ProcScr ProcScr_EkrIdunnExitAnim1[];
 extern CONST_DATA struct ProcScr ProcScr_EkrIdunnDeadFlashing[];
@@ -3473,13 +3532,13 @@ extern u16 Img_EfxApocalypseBG2_0817BBD4[];
 extern u16 Img_EfxApocalypseBG2_0817D4E0[];
 extern u16 Img_EfxApocalypseBG2_0817ED8C[];
 extern u16 Img_EfxApocalypseBG2_081804F4[];
-extern u16  Pal_EfxApocalypseBG2[];
+extern u16 Pal_EfxApocalypseBG2[];
 extern u16 Tsa_EfxApocalypseBG2_08181E80[];
 extern u16 Tsa_EfxApocalypseBG2_08182320[];
 extern u16 Tsa_EfxApocalypseBG2_081827B0[];
 extern u16 Tsa_EfxApocalypseBG2_08182C4C[];
-extern u16  Img_EfxApocalypseOBJ2_1[];
-extern u16  Img_EfxApocalypseOBJ2_2[];
+extern u16 Img_EfxApocalypseOBJ2_1[];
+extern u16 Img_EfxApocalypseOBJ2_2[];
 extern u16 Img_EfxHazymoonBG_0818398C[];
 extern u16 Img_EfxHazymoonBG_08183CD4[];
 extern u16 Img_EfxHazymoonBG_081845A8[];
@@ -3493,8 +3552,8 @@ extern u16 Img_EfxHazymoonBG_081899F0[];
 extern u16 Img_EfxHazymoonBG_0818A2EC[];
 extern u16 Img_EfxHazymoonBG_0818ABB8[];
 extern u16 Img_EfxHazymoonBG_0818B438[];
-extern u16  Pal_EfxHazymoonBG2[];
-extern u16  Pal_EfxHazymoonBG3[];
+extern u16 Pal_EfxHazymoonBG2[];
+extern u16 Pal_EfxHazymoonBG3[];
 extern u16 Tsa_EfxHazymoonBG_0818BC0C[];
 extern u16 Tsa_EfxHazymoonBG_0818BDB0[];
 extern u16 Tsa_EfxHazymoonBG_0818BE50[];
@@ -3522,19 +3581,19 @@ extern u16 Tsa_EfxHazymoonBG_0818D6D8[];
 extern u16 Tsa_EfxHazymoonBG_0818D87C[];
 extern u16 Tsa_EfxHazymoonBG_0818DA14[];
 extern u16 Tsa_EfxHazymoonBG_0818DBA4[];
-extern u16  Img_EfxHazymoonOBJ2_1[];
-extern u16  Img_EfxHazymoonOBJ2_2[];
-extern u16  Img_EfxHazymoonOBJ2_3[];
-extern u16  Pal_EfxHazymoonOBJ2[];
-extern u16  Img_EfxFenrirBG[];
-extern u16  Pal_EfxFenrirBGCOL[];
-extern u16  Tsa_EfxFenrirBG[];
+extern u16 Img_EfxHazymoonOBJ2_1[];
+extern u16 Img_EfxHazymoonOBJ2_2[];
+extern u16 Img_EfxHazymoonOBJ2_3[];
+extern u16 Pal_EfxHazymoonOBJ2[];
+extern u16 Img_EfxFenrirBG[];
+extern u16 Pal_EfxFenrirBGCOL[];
+extern u16 Tsa_EfxFenrirBG[];
 extern u16 Img_EfxFenrirBG2_A_0818F5EC[];
 extern u16 Img_EfxFenrirBG2_A_08190804[];
 extern u16 Img_EfxFenrirBG2_A_08191B54[];
 extern u16 Img_EfxFenrirBG2_A_081929D0[];
-extern u16  Pal_EfxFenrirBG2_A[];
-extern u16  Pal_EfxFenrirBG2_B[];
+extern u16 Pal_EfxFenrirBG2_A[];
+extern u16 Pal_EfxFenrirBG2_B[];
 extern u16 Tsa_EfxFenrirBG2_A_081935D8[];
 extern u16 Tsa_EfxFenrirBG2_A_08193694[];
 extern u16 Tsa_EfxFenrirBG2_A_08193750[];
@@ -3586,9 +3645,9 @@ extern u16 Tsa_EfxFenrirBG2_A_08197490[];
 extern u16 Tsa_EfxFenrirBG2_A_08197608[];
 extern u16 Tsa_EfxFenrirBG2_A_08197860[];
 extern u16 Tsa_EfxFenrirBG2_A_08197A68[];
-extern u16  Img_EfxFenrirOBJ[];
-extern u16  Pal_EfxFenrirOBJ[];
-extern u16  Pal_EfxFenrirOBJ2[];
+extern u16 Img_EfxFenrirOBJ[];
+extern u16 Pal_EfxFenrirOBJ[];
+extern u16 Pal_EfxFenrirOBJ2[];
 extern u16 Img_EfxPurgeBG_0819879C[];
 extern u16 Img_EfxPurgeBG_08198CF8[];
 extern u16 Img_EfxPurgeBG_08199374[];
@@ -3686,14 +3745,14 @@ extern u16 Tsa_EfxPurgeBG_081AA7D4[];
 extern u16 Tsa_EfxPurgeBG_081AAB5C[];
 extern u16 Img_EfxPurgeOBJ[];
 extern u16 Pal_EfxPurgeOBJ[];
-extern u16  Img_EfxHealCommon[];
-extern u16  Tsa_Uncomp_EfxLiveBG_BB_L[];
+extern u16 Img_EfxHealCommon[];
+extern u16 Tsa_Uncomp_EfxLiveBG_BB_L[];
 extern u16 Pals1_EfxLiveBGCOL[];
-extern u16  Img_EfxLiveOBJ[];
+extern u16 Img_EfxLiveOBJ[];
 extern u16 Pal_EfxFimbulvetrOBJ[];
-extern u16  Img_EfxLiveBG[];
-extern u16  Tsa_Uncomp_EfxLiveBG_BA_L[];
-extern u16  Tsa_Uncomp_EfxLiveBG_BA_R[];
+extern u16 Img_EfxLiveBG[];
+extern u16 Tsa_Uncomp_EfxLiveBG_BA_L[];
+extern u16 Tsa_Uncomp_EfxLiveBG_BA_R[];
 extern u16 Pals3_EfxLiveBGCOL[];
 extern u16 Pals2_EfxLiveBGCOL[];
 extern u16 Tsa_EfxReserveBG_081ADFEC[];
@@ -3722,7 +3781,7 @@ extern u16 Tsa_EfxRestBG_081B1EAC[];
 extern u16 Tsa_EfxRestBG_081B1FB8[];
 extern u16 Tsa_EfxRestBG_081B20D8[];
 extern u16 Tsa_EfxRestBG_081B2208[];
-extern u16  Img_EfxSilenceBG[];
+extern u16 Img_EfxSilenceBG[];
 extern u16 Tsa_EfxSilenceBG_081B2E10[];
 extern u16 Tsa_EfxSilenceBG_081B2F0C[];
 extern u16 Tsa_EfxSilenceBG_081B2FF4[];
@@ -3741,8 +3800,8 @@ extern u16 Tsa_EfxSilenceBG_081B39BC[];
 extern u16 Tsa_EfxSilenceBG_081B3AB8[];
 extern u16 Tsa_EfxSilenceBG_081B3B50[];
 extern u16 Tsa_EfxSilenceBG_081B3C60[];
-extern u16  Img_EfxSilenceOBJ[];
-extern u16  Pal_EfxSilenceBG[];
+extern u16 Img_EfxSilenceOBJ[];
+extern u16 Pal_EfxSilenceBG[];
 extern u16 const Pal_EfxHammarneBG[];
 extern u16 Tsa_EfxHammarneBG_081B4294[];
 extern u16 Tsa_EfxHammarneBG_081B4340[];
@@ -3757,10 +3816,10 @@ extern u16 Tsa_EfxHammarneBG_081B4A04[];
 extern u16 Tsa_EfxHammarneBG_081B4B10[];
 extern u16 Tsa_EfxHammarneBG_081B4C30[];
 extern u16 Tsa_EfxHammarneBG_081B4D60[];
-extern u16  Img_EfxClasschgFIN[];
-extern u16  Tsa_EfxBerserkBG[];
-extern u16  Img_EfxSleepBG[];
-extern u16  Pal_EfxSleepBG[];
+extern u16 Img_EfxClasschgFIN[];
+extern u16 Tsa_EfxBerserkBG[];
+extern u16 Img_EfxSleepBG[];
+extern u16 Pal_EfxSleepBG[];
 extern u16 Tsa_EfxSleepBG_081B66A8[];
 extern u16 Tsa_EfxSleepBG_081B6784[];
 extern u16 Tsa_EfxSleepBG_081B6860[];
@@ -3779,31 +3838,31 @@ extern u16 Tsa_EfxSleepBG_081B72B0[];
 extern u16 Tsa_EfxSleepBG_081B738C[];
 extern u16 const Img_EfxHammarneOBJ[];
 extern u16 const Pal_EfxRestOBJ[];
-extern u16  Pal_EfxHammarneOBJ[];
-extern u16  Pal_EfxBerserkBG[];
-extern u16  Img_EfxBerserk1[];
-extern u16  Img_EfxBerserk2[];
-extern u16  Pal_EfxBerserk[];
-extern u16  Img_EfxMshieldBG[];
+extern u16 Pal_EfxHammarneOBJ[];
+extern u16 Pal_EfxBerserkBG[];
+extern u16 Img_EfxBerserk1[];
+extern u16 Img_EfxBerserk2[];
+extern u16 Pal_EfxBerserk[];
+extern u16 Img_EfxMshieldBG[];
 extern u16 const Pal_EfxMshieldBG[];
 extern u16 Tsa_EfxMshieldBG_081B8974[];
 extern u16 Tsa_EfxMshieldBG_081B8A2C[];
 extern u16 Tsa_EfxMshieldBG_081B8AF0[];
 extern u16 Tsa_EfxMshieldBG_081B8BE0[];
 extern u16 Tsa_EfxMshieldBG_081B8D10[];
-extern u16  Pal_EfxMshieldOBJ[];
-extern u16  Img_EfxAureolaBG2[];
+extern u16 Pal_EfxMshieldOBJ[];
+extern u16 Img_EfxAureolaBG2[];
 extern u16 Img_EfxAureolaBG_081BA374[];
-extern u16  Pal_EfxAureolaBG[];
-extern u16  Pal_EfxAureolaBG2[];
+extern u16 Pal_EfxAureolaBG[];
+extern u16 Pal_EfxAureolaBG2[];
 extern u16 Tsa_EfxAureolaBG_081BB3DC[];
-extern u16  Tsa_EfxAureolaBG2[];
+extern u16 Tsa_EfxAureolaBG2[];
 extern u16 Tsa_EfxAureolaBG_081BB75C[];
 extern u16 Tsa_EfxAureolaBG_081BB8E0[];
 extern u16 Tsa_EfxAureolaBG_081BBA04[];
 extern u16 Tsa_EfxAureolaBG_081BBB00[];
-extern u16  Img_EfxAureolaOBJ[];
-extern u16  Pal_EfxAureolaOBJ[];
+extern u16 Img_EfxAureolaOBJ[];
+extern u16 Pal_EfxAureolaOBJ[];
 extern i16 const FrameArray_EkrManaketefxNormalAttack[];
 extern i16 const FrameArray_EkrManaketefxCriticalAttack[];
 extern i16 const FrameArray_EkrFaefx[];

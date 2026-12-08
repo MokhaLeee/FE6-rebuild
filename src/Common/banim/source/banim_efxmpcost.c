@@ -13,7 +13,8 @@
  * has already dropped when the hit's own change plays.
  */
 
-struct ProcEfxMpCost {
+struct ProcEfxMpCost
+{
 	PROC_HEADER;
 	int mpcur, mpend, diff;
 	int timer, step;

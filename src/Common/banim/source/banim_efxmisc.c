@@ -35,7 +35,7 @@ void NewEfxYushaSpinShield(struct Anim *anim, int r1)
 
 void EfxYushaSpinShield_Null(struct ProcEfx *proc)
 {
-    Proc_Break(proc);
+	Proc_Break(proc);
 }
 
 struct ProcScr CONST_DATA ProcScr_EfxYushaSpinShieldOBJ[] = {
@@ -84,9 +84,10 @@ void NewEfxYushaSpinShieldOBJ(struct Anim *anim, int r1)
 void EfxYushaSpinShieldOBJ_1(struct ProcEfxOBJ *proc)
 {
 	struct Anim *anim2 = proc->anim2;
+
 	if (++proc->timer != 0x45)
 		return;
-	
+
 	if (proc->unk29 == 0) {
 		if (GetAnimPosition(proc->anim) == POS_L) {
 			anim2->script = AnimScr_YushaSpinShieldOBJ2_LeftTypeA;
@@ -176,7 +177,7 @@ void NewEfxHurtmutEff00(struct Anim *anim)
 
 	if (gEfxBgSemaphore != 0)
 		return;
-	
+
 	proc = SpawnProc(ProcScr_EfxHurtmutEff00, PROC_TREE_3);
 	proc->anim = anim;
 	proc->timer = 0;
@@ -205,6 +206,7 @@ struct ProcScr CONST_DATA ProcScr_EfxHurtmutEff00OBJ[] = {
 void NewEfxHurtmutEff00OBJ(struct Anim *anim)
 {
 	struct ProcEfxOBJ *proc;
+
 	gEfxBgSemaphore++;
 	proc = SpawnProc(ProcScr_EfxHurtmutEff00OBJ, PROC_TREE_3);
 	proc->anim = anim;
@@ -281,6 +283,7 @@ void NewEfxHurtmutEff01OBJ(struct Anim *anim)
 void EfxHurtmutEff01OBJ_1(struct ProcEfxOBJ *proc)
 {
 	struct Anim *anim2 = proc->anim2;
+
 	if (GetAnimPosition(proc->anim) == POS_R) {
 		anim2->script = AnimScr_HurtmutEff01OBJ1_Right;
 		anim2->scrCur = AnimScr_HurtmutEff01OBJ1_Right;
@@ -299,6 +302,7 @@ void EfxHurtmutEff01OBJ_1(struct ProcEfxOBJ *proc)
 void EfxHurtmutEff01OBJ_2(struct ProcEfxOBJ *proc)
 {
 	struct Anim *anim2 = proc->anim2;
+
 	if (GetAnimPosition(proc->anim) == POS_R) {
 		anim2->script = AnimScr_HurtmutEff01OBJ2_Right;
 		anim2->scrCur = AnimScr_HurtmutEff01OBJ2_Right;
@@ -423,7 +427,7 @@ void NewEfxSunakemuriOBJ(struct Anim *anim, int type)
 #endif
 		SpellFx_RegisterObjPal(Pal_EfxSunakemuriOBJ1, 0x20);
 		break;
-	
+
 	case TERRAIN_DRAWBRIDGE:
 		if (IsAnimSoundInPosition(proc->anim) != POS_L)
 			SpellFx_RegisterObjPal(Pal_EfxSunakemuriOBJ1, 0x20);
@@ -528,8 +532,7 @@ void EfxKingPika_Loop(struct ProcEfx *proc)
 /**
  * C44: singer
  */
-struct ProcScr CONST_DATA ProcScr_EfxSongFE6[] =
-{
+struct ProcScr CONST_DATA ProcScr_EfxSongFE6[] = {
 	PROC_19,
 	PROC_REPEAT(EfxSongFE6_Loop),
 	PROC_END,
@@ -547,11 +550,11 @@ void NewEfxSongFE6(struct Anim *anim)
 	proc->terminator = 40;
 
 	proc->anim2 = EfxCreateFrontAnim(
-						proc->anim,
-						AnimScr_EfxSongFE6,
-						AnimScr_EfxSongFE6,
-						AnimScr_EfxSongFE6,
-						AnimScr_EfxSongFE6);
+		proc->anim,
+		AnimScr_EfxSongFE6,
+		AnimScr_EfxSongFE6,
+		AnimScr_EfxSongFE6,
+		AnimScr_EfxSongFE6);
 
 	SpellFx_RegisterObjPal(Pal_EfxSongFE6, 0x20);
 	SpellFx_RegisterObjGfx(Img_EfxSongFE6, 0x1000);
@@ -591,11 +594,11 @@ void NewEfxDanceOBJ(struct Anim *anim)
 	proc->terminator = 25;
 
 	proc->anim2 = EfxCreateFrontAnim(
-						proc->anim,
-						AnimScr_EfxDanceObj,
-						AnimScr_EfxDanceObj,
-						AnimScr_EfxDanceObj,
-						AnimScr_EfxDanceObj);
+		proc->anim,
+		AnimScr_EfxDanceObj,
+		AnimScr_EfxDanceObj,
+		AnimScr_EfxDanceObj,
+		AnimScr_EfxDanceObj);
 
 	SpellFx_RegisterObjPal(Pal_EfxSongFE6, 0x20);
 	SpellFx_RegisterObjGfx(Img_EfxSongFE6, 0x1000);
@@ -614,8 +617,7 @@ void EfxDanceOBJ_Loop(struct ProcEfxOBJ *proc)
 /**
  * Unused mosaic effect
  */
-struct ProcScr CONST_DATA ProcScr_EfxMosaicEffect[] =
-{
+struct ProcScr CONST_DATA ProcScr_EfxMosaicEffect[] = {
 	PROC_19,
 	PROC_REPEAT(EfxMosaicEffect_1),
 	PROC_REPEAT(EfxMosaicEffect_2),
@@ -773,7 +775,7 @@ void EfxSRankWeaponEffect_Loop(struct ProcEfx *proc)
 
 		anim1 = gAnims[GetAnimPosition(proc->anim) * 2];
 		anim2 = gAnims[GetAnimPosition(proc->anim) * 2 + 1];
-		
+
 		anim1->flags3 |= ANIM_BIT3_BLOCKEND;
 		anim2->flags3 |= ANIM_BIT3_BLOCKEND;
 		Proc_Break(proc);
@@ -862,16 +864,16 @@ void EfxSRankWeaponEffectSCR_Loop(struct ProcEfx *proc)
 	u16 *dst1, *dst2;
 
 	dst1 = !gEkrBg1ScrollFlip
-		? gpBg2ScrollOffsetTable2
-		: gpBg2ScrollOffsetTable1;
+		       ? gpBg2ScrollOffsetTable2
+		       : gpBg2ScrollOffsetTable1;
 
 	dst2 = !gEkrBg1ScrollFlip
-		? gpBg1ScrollOffsetList2
-		: gpBg1ScrollOffsetList1;
+		       ? gpBg1ScrollOffsetList2
+		       : gpBg1ScrollOffsetList1;
 
-	for (i = 0; i < 160;  i++) {
+	for (i = 0; i < 160; i++) {
 		if (i < 120) {
-			int ref = EfxSRankWeaponEffectSCR_Ref[i] *proc->unk44 >> 0xC;
+			int ref = EfxSRankWeaponEffectSCR_Ref[i] * proc->unk44 >> 0xC;
 
 			if (ref) {
 				if (i < 60) {
@@ -905,7 +907,7 @@ void EfxSRankWeaponEffectSCR2_Loop(struct ProcEfxSRankSCR2 *proc)
 {
 	struct ProcEfx *seff_scr = proc->seff_scr1;
 
-	seff_scr->unk44 = 
+	seff_scr->unk44 =
 		Interpolate(INTERPOLATE_LINEAR, 0, 0x40000, proc->timer, proc->terminator);
 
 	if (++proc->timer > proc->terminator) {
@@ -951,7 +953,7 @@ struct ProcScr CONST_DATA ProcScr_EfxMagdhisEffectBG[] = {
 	PROC_END,
 };
 
-CONST_DATA u16 * TsaArray_EfxMagdhisEffectBG[] = {
+CONST_DATA u16 *TsaArray_EfxMagdhisEffectBG[] = {
 	Tsa1_EfxMagdhisEffectBG,
 	Tsa2_EfxMagdhisEffectBG,
 	Tsa3_EfxMagdhisEffectBG,
@@ -973,6 +975,7 @@ const i16 FrameConf_EfxMagdhisEffectBG[] = {
 void NewEfxMagdhisEffectBG(struct Anim *anim, int arg1)
 {
 	struct ProcEfxBG *proc;
+
 	gEfxBgSemaphore++;
 
 	proc = SpawnProc(ProcScr_EfxMagdhisEffectBG, PROC_TREE_3);
@@ -1001,12 +1004,12 @@ void EfxMagdhisEffectBG_Loop(struct ProcEfxBG *proc)
 	i16 ret = EfxAdvanceFrameLut(
 		&proc->timer,
 		(i16 *)&proc->frame,
-		proc->frame_config
-	);
+		proc->frame_config);
 
 	if (ret >= 0) {
 		u16 **buf1 = proc->tsal;
 		u16 **buf2 = proc->tsar;
+
 		SpellFx_WriteBgMap(proc->anim, buf1[ret], buf2[ret]);
 	}
 
@@ -1027,10 +1030,10 @@ void EfxMagdhisEffectBG_Loop(struct ProcEfxBG *proc)
  * C47: banim_code_cape_flowing
  */
 struct ProcScr CONST_DATA ProcScr_EfxMantBatabata[] = {
-    PROC_NAME_DEBUG("efxMantBatabata"),
-    PROC_REPEAT(EfxMantBatabata_1),
-    PROC_REPEAT(EfxMantBatabata_2),
-    PROC_END,
+	PROC_NAME_DEBUG("efxMantBatabata"),
+	PROC_REPEAT(EfxMantBatabata_1),
+	PROC_REPEAT(EfxMantBatabata_2),
+	PROC_END,
 };
 
 void NewEfxMantBatabata(struct Anim *anim)
@@ -1057,7 +1060,7 @@ void NewEfxMantBatabata(struct Anim *anim)
 	case BANIM_0E - 0xC:
 	case BANIM_0F - 0xC:
 	case BANIM_10 - 0xC:
-	case (BANIM_12 - 0xC) ... (BANIM_34 - 0xC):
+	case (BANIM_12 - 0xC)...(BANIM_34 - 0xC):
 	default:
 		scr1 = AnimScr_EfxMantBatabata3_R;
 		scr2 = AnimScr_EfxMantBatabata3_L;
@@ -1083,30 +1086,30 @@ void NewEfxMantBatabata(struct Anim *anim)
 		anim2->oam2 |= OAM2_PAL(OBPAL_EFX_UNIT_L) + OAM2_CHR(VRAMOFF_OBJ_4000 / CHR_SIZE);
 	else
 		anim2->oam2 |= OAM2_PAL(OBPAL_EFX_UNIT_R) + OAM2_CHR(VRAMOFF_OBJ_6000 / CHR_SIZE);
-	
+
 	SetAnimStateHidden(GetAnimPosition(proc->anim));
 }
 
 void EfxMantBatabata_1(struct ProcEfxOBJ *proc)
 {
-    proc->anim2->xPosition = proc->anim->xPosition;
+	proc->anim2->xPosition = proc->anim->xPosition;
 
-    if (!(proc->anim->flags3 & ANIM_BIT3_C01_BLOCK_END_PREBATTLE))
-        return;
+	if (!(proc->anim->flags3 & ANIM_BIT3_C01_BLOCK_END_PREBATTLE))
+		return;
 
-    if (!(proc->anim->flags3 & ANIM_BIT3_C01_BLOCK_END_INBATTLE))
-        return;
+	if (!(proc->anim->flags3 & ANIM_BIT3_C01_BLOCK_END_INBATTLE))
+		return;
 
-    Proc_Break(proc);
+	Proc_Break(proc);
 }
 
 void EfxMantBatabata_2(struct ProcEfxOBJ *proc)
 {
-    proc->anim2->xPosition = proc->anim->xPosition;
+	proc->anim2->xPosition = proc->anim->xPosition;
 
-    if (CheckEkrHitDone() == 0x1) {
-        SetAnimStateUnHidden(GetAnimPosition(proc->anim));
-        BasRemove(proc->anim2);
-        Proc_Break(proc);
-    }
+	if (CheckEkrHitDone() == 0x1) {
+		SetAnimStateUnHidden(GetAnimPosition(proc->anim));
+		BasRemove(proc->anim2);
+		Proc_Break(proc);
+	}
 }

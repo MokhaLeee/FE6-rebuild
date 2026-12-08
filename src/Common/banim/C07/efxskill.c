@@ -13,7 +13,8 @@
  * gBg1Tm tilemap buffer.
  */
 
-struct ProcEfxSkill {
+struct ProcEfxSkill
+{
 	PROC_HEADER;
 	i16 timer;
 	i16 frame;

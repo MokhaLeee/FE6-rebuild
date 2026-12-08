@@ -5,8 +5,7 @@
 #include "banim.h"
 #include "oam.h"
 
-struct ProcScr CONST_DATA ProcScr_EfxDamageMojiEffect[] =
-{
+struct ProcScr CONST_DATA ProcScr_EfxDamageMojiEffect[] = {
 	PROC_NAME_DEBUG("efxDamageMojiEffect"),
 	PROC_REPEAT(EfxDamageMojiEffect_Loop),
 	PROC_END,
@@ -38,8 +37,7 @@ void EfxDamageMojiEffect_Loop(struct ProcEfx *proc)
 	}
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxDamageMojiEffectOBJ[] =
-{
+struct ProcScr CONST_DATA ProcScr_EfxDamageMojiEffectOBJ[] = {
 	PROC_NAME_DEBUG("efxDamageMojiEffectOBJ"),
 	PROC_REPEAT(EfxDamageMojiEffectOBJ_Loop),
 	PROC_END,
@@ -229,15 +227,15 @@ void NewEfxNormalEffect(struct Anim *anim)
 	SpellFx_ClearBG1Position();
 
 #if FE8
-{
-	int is_pierce;
+	{
+		int is_pierce;
 
-	is_pierce = GetRoundFlagByAnim(anim) & ANIM_ROUND_PIERCE;
-	if (is_pierce != 0) {
-		NewEfxPierceNormalEffect(anim);
-		return;
+		is_pierce = GetRoundFlagByAnim(anim) & ANIM_ROUND_PIERCE;
+		if (is_pierce != 0) {
+			NewEfxPierceNormalEffect(anim);
+			return;
+		}
 	}
-}
 #endif
 
 	proc = SpawnProc(ProcScr_EfxNormalEffect, PROC_TREE_3);
@@ -304,6 +302,7 @@ void NewEfxNormalEffectBG(struct Anim *anim)
 	};
 
 	struct ProcEfxBG *proc;
+
 	gEfxBgSemaphore++;
 	proc = SpawnProc(ProcScr_EfxNormalEffectBG, PROC_TREE_3);
 	proc->anim = anim;
@@ -332,6 +331,7 @@ void EfxNormalEffectBG_Loop(struct ProcEfxBG *proc)
 	if (ret >= 0) {
 		u16 **buf1 = proc->tsal;
 		u16 **buf2 = proc->tsar;
+
 		SpellFx_WriteBgMap(proc->anim, buf1[ret], buf2[ret]);
 		return;
 	}

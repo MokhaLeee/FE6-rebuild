@@ -69,6 +69,7 @@ void NewEfxFarAttackWithDistance(struct Anim *anim, i16 arg)
 void func_fe6_08045D6C(struct ProcEfxFarAttack *unused, int x)
 {
 	struct Anim *anim = gAnims[0];
+
 	x = -x;
 
 	anim->xPosition = x + gEkrXPosReal[0];
@@ -98,6 +99,7 @@ void func_fe6_08045DA4(struct ProcEfxFarAttack *proc)
 void func_fe6_08045DDC(struct ProcEfxFarAttack *proc)
 {
 	u32 ret = Interpolate(INTERPOLATE_SQUARE, proc->unk_32, proc->unk_34, proc->timer, proc->unk_2e);
+
 	gEkrBgPosition = ret;
 
 	func_fe6_08045D6C(proc, ret);
@@ -121,6 +123,7 @@ void func_fe6_08045DDC(struct ProcEfxFarAttack *proc)
 void func_fe6_08045E50(struct ProcEfxFarAttack *proc)
 {
 	u32 ret = Interpolate(INTERPOLATE_RSQUARE, proc->unk_36, proc->unk_38, proc->timer, proc->terminator);
+
 	gEkrBgPosition = ret;
 
 	func_fe6_08045D6C(proc, ret);

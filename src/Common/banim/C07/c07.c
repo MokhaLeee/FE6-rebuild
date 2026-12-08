@@ -27,7 +27,8 @@ extern bool CritCutinExists(void);
  * number runs for well under two seconds, so this is only a safety net. */
 #define C07_HPCOST_TIMEOUT 240
 
-struct ProcC07Handler {
+struct ProcC07Handler
+{
 	PROC_HEADER;
 	struct Anim *anim;
 	int hpcost_timer;
@@ -176,7 +177,8 @@ static const struct ProcScr ProcScr_BanimC07Handler[] = {
  *   ~/fe8u-cskillsys-kernel/Kernel/Wizardry/Core/SkillSys/EfxSkill/EkrSkill.c
  */
 
-struct ProcEkrSkill {
+struct ProcEkrSkill
+{
 	PROC_HEADER;
 	struct Anim *anim;
 	u16 sid_atk;

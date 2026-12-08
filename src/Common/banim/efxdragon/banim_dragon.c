@@ -263,6 +263,7 @@ struct ProcScr CONST_DATA ProcScr_EkrDragonMoveBg3[] = {
 void EkrDragonMoveBg3(int x)
 {
 	struct ProcEkrDragonMoveBg3 *proc;
+
 	proc = SpawnProc(ProcScr_EkrDragonMoveBg3, PROC_TREE_4);
 	proc->timer = 0;
 	proc->x = x;
@@ -352,6 +353,7 @@ void EfxBodyFlashingForDragon(int pos)
 int GetDragonPosition(void)
 {
 	int type = GetEkrDragonStateTypeIdunn();
+
 	if (type & EDRAGON_TYPE_IDUNN_L)
 		return POS_L;
 
@@ -398,7 +400,7 @@ void EkrDragonTmCpyExt(int x)
 	EnableBgSync(BG3_SYNC_BIT);
 }
 
-void EkrDragonTmCpy2(const u8 * tsa)
+void EkrDragonTmCpy2(const u8 *tsa)
 {
 	LZ77UnCompWram(tsa, gEkrTsaBuffer);
 
@@ -418,7 +420,7 @@ void EkrDragonTmCpy2(const u8 * tsa)
 	EnableBgSync(BG3_SYNC_BIT);
 }
 
-void EkrDragonTmCpy3(const u8 * tsa)
+void EkrDragonTmCpy3(const u8 *tsa)
 {
 	int loc;
 
@@ -441,8 +443,7 @@ void EkrDragonTmCpy3(const u8 * tsa)
 	EkrDragonTmCpyExt(gEkrBgPosition);
 }
 
-struct ProcScr CONST_DATA ProcScr_EkrDragonBark[] =
-{
+struct ProcScr CONST_DATA ProcScr_EkrDragonBark[] = {
 	PROC_19,
 	PROC_SLEEP(20),
 	PROC_REPEAT(EkrDragonBarkExt),
@@ -452,6 +453,7 @@ struct ProcScr CONST_DATA ProcScr_EkrDragonBark[] =
 void NewEkrDragonBark(struct BaSprite *anim)
 {
 	struct ProcEkrDragonBark *proc;
+
 	proc = SpawnProc(ProcScr_EkrDragonBark, PROC_TREE_3);
 	proc->anim = anim;
 }

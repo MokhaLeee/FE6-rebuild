@@ -9,10 +9,10 @@ void LoadAnimFrame(struct Anim *anim, int type)
 	const u32 *scr;
 
 	if (GetAnimLayer(anim) == 0) {
-		frame    = BanimDefaultModeConfig[4 * type + 0];
+		frame = BanimDefaultModeConfig[4 * type + 0];
 		priority = BanimDefaultModeConfig[4 * type + 1];
 	} else {
-		frame    = BanimDefaultModeConfig[4 * type + 2];
+		frame = BanimDefaultModeConfig[4 * type + 2];
 		priority = BanimDefaultModeConfig[4 * type + 3];
 	}
 
@@ -63,7 +63,7 @@ int GetAnimPosition(struct Anim *anim)
 
 int CheckRoundMiss(i16 type)
 {
-	switch(type) {
+	switch (type) {
 	case ANIM_ROUND_TAKING_MISS_CLOSE:
 	case ANIM_ROUND_TAKING_MISS_FAR:
 		return true;
@@ -83,7 +83,7 @@ int CheckRoundMiss(i16 type)
 
 int CheckRound1(i16 type)
 {
-	switch(type) {
+	switch (type) {
 	case ANIM_ROUND_TAKING_HIT_CLOSE:
 	case ANIM_ROUND_STANDING:
 	case ANIM_ROUND_TAKING_HIT_FAR:
@@ -103,7 +103,7 @@ int CheckRound1(i16 type)
 
 int CheckRound2(i16 type)
 {
-	switch(type) {
+	switch (type) {
 	case ANIM_ROUND_HIT_CLOSE:
 	case ANIM_ROUND_CRIT_CLOSE:
 	case ANIM_ROUND_NONCRIT_FAR:
@@ -121,10 +121,9 @@ int CheckRound2(i16 type)
 	}
 }
 
-
 int CheckRoundCrit(struct Anim *anim)
 {
-	switch(anim->currentRoundType) {
+	switch (anim->currentRoundType) {
 	case ANIM_ROUND_CRIT_FAR:
 		if ((GetAnimPosition(anim) == POS_L) && (GetEkrDragonStateTypeIdunn() != 0))
 			return false;

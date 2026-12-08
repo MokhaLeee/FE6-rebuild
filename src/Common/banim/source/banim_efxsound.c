@@ -105,7 +105,7 @@ void M4aPlayWithPostionCtrl(int songid, int x, int flag)
 		return;
 
 	if (flag != 0) {
-		struct MusicPlayer * info;
+		struct MusicPlayer *info;
 
 		if (x <= 0x77)
 			pan = Div(x * x, 0x78) - 0x78;
@@ -125,15 +125,15 @@ void M4aPlayWithPostionCtrl(int songid, int x, int flag)
 }
 
 // TODO: song ids
-CONST_DATA u16 EfxSounds1[]  = { 0x14A, 0x14B, 0x14C, 0x14D, 0x14E, 0x14F, 0x150, 0x151 };
-CONST_DATA u16 EfxSounds2[]  = { 0x154, 0x155, 0x156, 0x157, 0x158, 0x159, 0x15A, 0x15B };
-CONST_DATA u16 EfxSounds3[]  = { 0x15E, 0x15F, 0x160, 0x161, 0x162, 0x163, 0x164, 0x165 };
-CONST_DATA u16 EfxSounds4[]  = { 0x168, 0x169, 0x16A, 0x16B, 0x16C, 0x16D, 0x16E, 0x16F };
-CONST_DATA u16 EfxSounds5[]  = { 0x172, 0x173, 0x174, 0x175, 0x176, 0x177, 0x178, 0x179 };
-CONST_DATA u16 EfxSounds6[]  = { 0x17C, 0x17D, 0x17E, 0x17F, 0x180, 0x181, 0x182, 0x183 };
-CONST_DATA u16 EfxSounds7[]  = { 0x186, 0x187, 0x188, 0x189, 0x18A, 0x18B, 0x18C, 0x18D };
-CONST_DATA u16 EfxSounds8[]  = { 0x190, 0x191, 0x19A, 0x19B, 0x1A4, 0x1A5, 0x1A4, 0x1A5 };
-CONST_DATA u16 EfxSounds9[]  = { 0x1AE, 0x1AF, 0x1B8, 0x1B9, 0x1C2, 0x1C3, 0x1C2, 0x1C3 };
+CONST_DATA u16 EfxSounds1[] = { 0x14A, 0x14B, 0x14C, 0x14D, 0x14E, 0x14F, 0x150, 0x151 };
+CONST_DATA u16 EfxSounds2[] = { 0x154, 0x155, 0x156, 0x157, 0x158, 0x159, 0x15A, 0x15B };
+CONST_DATA u16 EfxSounds3[] = { 0x15E, 0x15F, 0x160, 0x161, 0x162, 0x163, 0x164, 0x165 };
+CONST_DATA u16 EfxSounds4[] = { 0x168, 0x169, 0x16A, 0x16B, 0x16C, 0x16D, 0x16E, 0x16F };
+CONST_DATA u16 EfxSounds5[] = { 0x172, 0x173, 0x174, 0x175, 0x176, 0x177, 0x178, 0x179 };
+CONST_DATA u16 EfxSounds6[] = { 0x17C, 0x17D, 0x17E, 0x17F, 0x180, 0x181, 0x182, 0x183 };
+CONST_DATA u16 EfxSounds7[] = { 0x186, 0x187, 0x188, 0x189, 0x18A, 0x18B, 0x18C, 0x18D };
+CONST_DATA u16 EfxSounds8[] = { 0x190, 0x191, 0x19A, 0x19B, 0x1A4, 0x1A5, 0x1A4, 0x1A5 };
+CONST_DATA u16 EfxSounds9[] = { 0x1AE, 0x1AF, 0x1B8, 0x1B9, 0x1C2, 0x1C3, 0x1C2, 0x1C3 };
 CONST_DATA u16 EfxSounds10[] = { 0x1CC, 0x1CD, 0x1D6, 0x1D7, 0x1E0, 0x1E1, 0x1E0, 0x1E1 };
 CONST_DATA u16 EfxSounds11[] = { 0x1EA, 0x1EB, 0x1F4, 0x1F5, 0x1FE, 0x1FF, 0x1FE, 0x1FF };
 CONST_DATA u16 EfxSounds12[] = { 0x208, 0x209, 0x212, 0x213, 0x21C, 0x21D, 0x21C, 0x21D };
@@ -177,16 +177,16 @@ CONST_DATA u16 *gBanimSongTable3[] = {
 void EfxPlaySEwithCmdCtrl(struct Anim *anim, int cmd)
 {
 	register u16 sound_type;
-    u16 val2;
-    register u16 sound_pos;
+	u16 val2;
+	register u16 sound_pos;
 	int pos;
-    int terrain, volume, basecon;
+	int terrain, volume, basecon;
 	int songid;
 	s16 _songid;
 	u16 *song_table;
 	register struct Anim *anim_other asm("r6");
 
-    anim_other = GetAnimAnotherSide(anim);
+	anim_other = GetAnimAnotherSide(anim);
 
 	if (GetAnimLayer(anim) == 1)
 		return;
@@ -196,7 +196,9 @@ void EfxPlaySEwithCmdCtrl(struct Anim *anim, int cmd)
 	else
 		terrain = gBanimTerrain[POS_R];
 
-	do{ sound_type = GetEfxSoundType1FromTerrain(terrain); }while(0);
+	do {
+		sound_type = GetEfxSoundType1FromTerrain(terrain);
+	} while (0);
 	if (terrain == TERRAIN_DRAWBRIDGE)
 		if (IsAnimSoundInPosition(anim) == 0)
 			sound_type = EFX_SOUNDT_2;
@@ -345,102 +347,102 @@ void EfxPlaySEwithCmdCtrl(struct Anim *anim, int cmd)
 		break;
 
 	case 53:
-        songid = SONG_265;
-        if (pos == POS_L)
-            songid = songid - 1; // SONG_264
-        break;
+		songid = SONG_265;
+		if (pos == POS_L)
+			songid = songid - 1; // SONG_264
+		break;
 
-    case 54:
-        songid = SONG_CE;
-        break;
+	case 54:
+		songid = SONG_CE;
+		break;
 
-    case 55:
-        songid = SONG_CF;
-        break;
+	case 55:
+		songid = SONG_CF;
+		break;
 
-    case 56:
-        songid = SONG_CB;
-        break;
+	case 56:
+		songid = SONG_CB;
+		break;
 
 	case 60:
-        songid = SONG_263;
-        if (pos == POS_L)
-            songid = songid - 1; //SONG_262
+		songid = SONG_263;
+		if (pos == POS_L)
+			songid = songid - 1; //SONG_262
 
-        volume = 0x80;
-        break;
+		volume = 0x80;
+		break;
 
 	case 61:
-        songid = SONG_267;
-        if (pos == POS_L)
-            songid = songid - 1; //SONG_266
+		songid = SONG_267;
+		if (pos == POS_L)
+			songid = songid - 1; //SONG_266
 
-        volume = 0x80;
-        break;
+		volume = 0x80;
+		break;
 
 	case 62:
-        songid = SONG_F1;
-        break;
+		songid = SONG_F1;
+		break;
 
-    case 63:
-        songid = SONG_136;
-        break;
+	case 63:
+		songid = SONG_136;
+		break;
 
-    case 64:
-        songid = SONG_117;
-        break;
+	case 64:
+		songid = SONG_117;
+		break;
 
-    case 65:
-        songid = SONG_EB;
-        break;
+	case 65:
+		songid = SONG_EB;
+		break;
 
-    case 66:
-        songid = SONG_EA;
-        break;
+	case 66:
+		songid = SONG_EA;
+		break;
 
 	case 67:
-        songid = SONG_118;
-        break;
+		songid = SONG_118;
+		break;
 
 	case 70:
-        songid = SONG_E0;
-        break;
+		songid = SONG_E0;
+		break;
 
-    case 72:
-        songid = SONG_ED;
-        break;
+	case 72:
+		songid = SONG_ED;
+		break;
 
 	case 73:
-        songid = SONG_135;
-        break;
+		songid = SONG_135;
+		break;
 
 	case 74:
-        songid = SONG_134;
-        break;
+		songid = SONG_134;
+		break;
 
 	default:
 		songid = SONG_NONE;
 		break;
 	}
 
-    _songid = songid;
-    if (_songid != -1) {
-        i16 _volume = volume;
-        int sound_pos_ = sound_pos;
+	_songid = songid;
+	if (_songid != -1) {
+		i16 _volume = volume;
+		int sound_pos_ = sound_pos;
 
 		EfxPlaySE(_songid, _volume);
 #if 1
-{
-        register int r2 asm("r2");
-        register int r1 asm("r1");
+		{
+			register int r2 asm("r2");
+			register int r1 asm("r1");
 
-        r2 = sound_pos_;
-        r1 = (r2 << 0x10) >> 0x10;
-        r2 = 1;
-        M4aPlayWithPostionCtrl(_songid, r1, r2);
-}
+			r2 = sound_pos_;
+			r1 = (r2 << 0x10) >> 0x10;
+			r2 = 1;
+			M4aPlayWithPostionCtrl(_songid, r1, r2);
+		}
 #else
-        M4aPlayWithPostionCtrl(_songid, (s16)sound_pos, 1);
+		M4aPlayWithPostionCtrl(_songid, (s16)sound_pos, 1);
 #endif
 	}
 }
@@ -532,7 +534,7 @@ u16 GetEfxSoundType1FromTerrain(u16 terrain)
 	return ret;
 }
 
-int IsAnimSoundInPosition(struct Anim * anim)
+int IsAnimSoundInPosition(struct Anim *anim)
 {
 	int sound_pos = GetProperAnimSoundLocation(anim) + anim->xPosition;
 
@@ -678,7 +680,7 @@ int EfxCheckStaffType(int weapon)
 
 void EkrRestoreBGM(void)
 {
-	if (CheckEkrDragonWorking()|| gBmSt.flags & BM_FLAG_5 || gEkrMainBgmPlaying == false) {
+	if (CheckEkrDragonWorking() || gBmSt.flags & BM_FLAG_5 || gEkrMainBgmPlaying == false) {
 		MakeBgmOverridePersist();
 		return;
 	}
@@ -694,7 +696,8 @@ int GetProperAnimSoundLocation(struct Anim *anim)
 	header = anim_sprite->header;
 
 	if ((header & 0xFFFF0000) == 0xFFFF0000)
-		for (val2 = (header & 0x0000FFFF); val2 != 0; val2--, anim_sprite++);
+		for (val2 = (header & 0x0000FFFF); val2 != 0; val2--, anim_sprite++)
+			;
 
 	it = anim_sprite;
 	val2 = 0;
@@ -702,7 +705,7 @@ int GetProperAnimSoundLocation(struct Anim *anim)
 
 	for (; it->header != 1; it++) {
 		int a, b, c;
-		
+
 		a = it->as.object.x;
 		a += (GetAnimSpriteRotScaleX(it->header) << 0x10) >> 0x11;
 		b = GetAnimSpriteRotScaleX(it->header);
@@ -726,7 +729,7 @@ void PlaySFX(int songid, int volume, int locate, int type)
 	M4aPlayWithPostionCtrl(songid, locate, type);
 }
 
-void PlaySfxAutomatically(int songid, int volume, struct Anim * anim)
+void PlaySfxAutomatically(int songid, int volume, struct Anim *anim)
 {
 	EfxPlaySE(songid, volume);
 	M4aPlayWithPostionCtrl(songid, GetProperAnimSoundLocation(anim), 1);

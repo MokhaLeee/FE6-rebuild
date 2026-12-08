@@ -35,8 +35,7 @@ static void efxmagidummy_loop(struct ProcEfxMagic *proc)
 	}
 }
 
-static const struct ProcScr ProcScr_efxmagidummy[] =
-{
+static const struct ProcScr ProcScr_efxmagidummy[] = {
 	PROC_REPEAT(efxmagidummy_loop),
 	PROC_END,
 };

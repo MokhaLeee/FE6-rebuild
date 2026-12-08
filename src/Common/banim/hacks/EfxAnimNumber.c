@@ -19,16 +19,17 @@
  * the script disables it.
  */
 
-enum {
+enum
+{
 	/* OBJ tiles 0x100..: free during the attack rounds (the level up
 	 * effect takes this range later, after the battle). */
 	OBCHR_EFX_ANIMNUM = 0x2000 / CHR_SIZE,
 
-	EFX_ANIMNUM_CELLS = 4,	/* sign + three digits */
-	EFX_ANIMNUM_CHR = EFX_ANIMNUM_CELLS * 2,	/* 2 CHR per cell: 16x8 halves */
-	EFX_ANIMNUM_SLOTS = 2,	/* alternate, so two numbers may overlap */
+	EFX_ANIMNUM_CELLS = 4, /* sign + three digits */
+	EFX_ANIMNUM_CHR = EFX_ANIMNUM_CELLS * 2, /* 2 CHR per cell: 16x8 halves */
+	EFX_ANIMNUM_SLOTS = 2, /* alternate, so two numbers may overlap */
 
-	IMG_ANIMNUMBER_LEN = 11,	/* ten digits + sign per bank */
+	IMG_ANIMNUMBER_LEN = 11, /* ten digits + sign per bank */
 	ANIMNUMBER_CHR_BASE_G = 0,
 	ANIMNUMBER_CHR_BASE_R = 2 * IMG_ANIMNUMBER_LEN * 2,
 };
@@ -37,7 +38,8 @@ extern u8 const Img_EfxAnimNumber[];
 extern u16 const Pal_EfxAnimNumber[];
 extern AnimScr AnimScr_AnimNumber[];
 
-struct ProcEfxAnimNumber {
+struct ProcEfxAnimNumber
+{
 	PROC_HEADER;
 	struct Anim *anim;
 	struct BaSprite *num;
@@ -75,21 +77,21 @@ static void SetupEfxAnimNumberGfx(int number, int slot)
 	/* Sign, then the digits: the string is left aligned and the unused
 	 * cells stay cleared. */
 	VramCopyAnimNumber(Img_EfxAnimNumber + (base + 10 * 2) * CHR_SIZE,
-		vram + cell * 2 * CHR_SIZE);
+			   vram + cell * 2 * CHR_SIZE);
 	cell++;
 
 	if (abs_num > 999)
 		abs_num = 999;
 
 	/* Collect the digits least significant first, then emit them in order. */
-	while (abs_num > 0 && count < (int) ARRAY_COUNT(digits)) {
+	while (abs_num > 0 && count < (int)ARRAY_COUNT(digits)) {
 		digits[count++] = k_umod(abs_num, 10);
 		abs_num = k_udiv(abs_num, 10);
 	}
 
 	for (i = count - 1; i >= 0; i--) {
 		VramCopyAnimNumber(Img_EfxAnimNumber + (base + digits[i] * 2) * CHR_SIZE,
-			vram + cell * 2 * CHR_SIZE);
+				   vram + cell * 2 * CHR_SIZE);
 		cell++;
 	}
 
@@ -115,8 +117,7 @@ static void EfxAnimNumber_Start(struct ProcEfxAnimNumber *proc)
 
 	proc->num->xPosition = x;
 	proc->num->yPosition = y;
-	proc->num->oam2 = OAM2_PAL(OBPAL_EFX_TEXT) + OAM2_LAYER(1)
-		+ OAM2_CHR(OBCHR_EFX_ANIMNUM + proc->slot * EFX_ANIMNUM_CHR);
+	proc->num->oam2 = OAM2_PAL(OBPAL_EFX_TEXT) + OAM2_LAYER(1) + OAM2_CHR(OBCHR_EFX_ANIMNUM + proc->slot * EFX_ANIMNUM_CHR);
 }
 
 static void EfxAnimNumber_Loop(struct ProcEfxAnimNumber *proc)
@@ -127,8 +128,7 @@ static void EfxAnimNumber_Loop(struct ProcEfxAnimNumber *proc)
 	 * run out our sprite may already belong to another effect.  Check the
 	 * script as well, or this proc would never end and the C07 handler would
 	 * wait for it forever. */
-	if (num == NULL || num->script != AnimScr_AnimNumber
-		|| BAS_IS_DISABLED(num)) {
+	if (num == NULL || num->script != AnimScr_AnimNumber || BAS_IS_DISABLED(num)) {
 		proc->num = NULL;
 		Proc_Break(proc);
 		return;

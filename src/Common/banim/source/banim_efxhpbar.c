@@ -43,10 +43,10 @@ void NewEfxHpBar(struct BaSprite *anim)
 
 	if (GetAnimPosition(anim) == POS_L) {
 		proc->anim_main_other = MAIN_ANIM_FRONT(POS_R);
-		proc->anim_main_this  = MAIN_ANIM_FRONT(POS_L);
+		proc->anim_main_this = MAIN_ANIM_FRONT(POS_L);
 	} else {
 		proc->anim_main_other = MAIN_ANIM_FRONT(POS_L);
-		proc->anim_main_this  = MAIN_ANIM_FRONT(POS_R);
+		proc->anim_main_this = MAIN_ANIM_FRONT(POS_R);
 	}
 
 	pos = GetAnimPosition(proc->anim_main_this);
@@ -89,7 +89,7 @@ void EfxHpBar_DeclineToDeath(struct ProcEfxHpBar *proc)
 
 	/* For Idunn and Fae, wait for a longer time? */
 	if (gEkrPids[GetAnimPosition(proc->anim_main_this)] == PID_IDUNN_DRAGON ||
-        gEkrPids[GetAnimPosition(proc->anim_main_this)] == PID_FAE) {
+	    gEkrPids[GetAnimPosition(proc->anim_main_this)] == PID_FAE) {
 		if (proc->timer2 == 0x50 && proc->finished == TRUE) {
 			gEkrHitNow[GetAnimPosition(proc->anim_main_this)] = 0;
 
@@ -116,7 +116,7 @@ void EfxHpBar_DeclineToDeath(struct ProcEfxHpBar *proc)
 
 	if (proc->timer2 == 0x1E && proc->finished == TRUE) {
 		gEkrHitNow[GetAnimPosition(proc->anim_main_this)] = 0;
-	
+
 		if (proc->next == 0) {
 			int ret;
 
@@ -205,10 +205,10 @@ void NewEfxHpBarResire(struct BaSprite *anim)
 
 	if (GetAnimPosition(anim) == POS_L) {
 		proc->anim_main_other = gAnims[POS_R * 2];
-		proc->anim_main_this  = gAnims[POS_L * 2];
+		proc->anim_main_this = gAnims[POS_L * 2];
 	} else {
 		proc->anim_main_other = gAnims[POS_L * 2];
-		proc->anim_main_this  = gAnims[POS_R * 2];
+		proc->anim_main_this = gAnims[POS_R * 2];
 	}
 
 	pos = GetAnimPosition(proc->anim_main_this);
@@ -308,8 +308,8 @@ void EfxHpBarResire_DeclineToDeath(struct ProcEfxHpBar *proc)
 
 	anim_main_other_f = gAnims[GetAnimPosition(proc->anim_main_other) * 2];
 	anim_main_other_b = gAnims[GetAnimPosition(proc->anim_main_other) * 2 + 1];
-	anim_main_this_f  = gAnims[GetAnimPosition(proc->anim_main_this) * 2];
-	anim_main_this_b  = gAnims[GetAnimPosition(proc->anim_main_this) * 2 + 1];
+	anim_main_this_f = gAnims[GetAnimPosition(proc->anim_main_this) * 2];
+	anim_main_this_b = gAnims[GetAnimPosition(proc->anim_main_this) * 2 + 1];
 
 	if (proc->finished == FALSE) {
 		if (++proc->timer == 4) {
@@ -328,7 +328,7 @@ void EfxHpBarResire_DeclineToDeath(struct ProcEfxHpBar *proc)
 
 	if (proc->timer2 == 30 && proc->finished == TRUE) {
 		gEkrHitNow[GetAnimPosition(proc->anim_main_other)] = 0;
-	
+
 		if (proc->death == TRUE) {
 			int ret;
 
@@ -342,7 +342,7 @@ void EfxHpBarResire_DeclineToDeath(struct ProcEfxHpBar *proc)
 				gBanimValid[GetAnimPosition(proc->anim_main_this)] = FALSE;
 			}
 		}
-	
+
 		Proc_Break(proc);
 		return;
 	}
@@ -351,8 +351,7 @@ void EfxHpBarResire_DeclineToDeath(struct ProcEfxHpBar *proc)
 		proc->timer2 = 0x1E;
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxAvoid[] =
-{
+struct ProcScr CONST_DATA ProcScr_EfxAvoid[] = {
 	PROC_19,
 	PROC_REPEAT(EfxAvoid_Loop),
 	PROC_REPEAT(EfxHpBar_MoveCameraOnEnd),
@@ -376,10 +375,10 @@ void NewEfxAvoid(struct BaSprite *anim)
 
 	if (GetAnimPosition(anim) == POS_L) {
 		proc->anim_main_other = MAIN_ANIM_FRONT(POS_R);
-		proc->anim_main_this  = MAIN_ANIM_FRONT(POS_L);
+		proc->anim_main_this = MAIN_ANIM_FRONT(POS_L);
 	} else {
 		proc->anim_main_other = MAIN_ANIM_FRONT(POS_L);
-		proc->anim_main_this  = MAIN_ANIM_FRONT(POS_R);
+		proc->anim_main_this = MAIN_ANIM_FRONT(POS_R);
 	}
 
 	NewEfxDamageMojiEffect(proc->anim_main_this, 1);
@@ -436,13 +435,12 @@ void NewEfxHpBarLive(struct BaSprite *anim)
 
 	proc = SpawnProc(ProcScr_EfxHpBarLive, PROC_TREE_3);
 
-
 	if (GetAnimPosition(anim) == POS_L) {
 		proc->anim_main_other = MAIN_ANIM_FRONT(POS_R);
-		proc->anim_main_this  = MAIN_ANIM_FRONT(POS_L);
+		proc->anim_main_this = MAIN_ANIM_FRONT(POS_L);
 	} else {
 		proc->anim_main_other = MAIN_ANIM_FRONT(POS_L);
-		proc->anim_main_this  = MAIN_ANIM_FRONT(POS_R);
+		proc->anim_main_this = MAIN_ANIM_FRONT(POS_R);
 	}
 
 	pos = GetAnimPosition(proc->anim_main_this);
@@ -455,7 +453,7 @@ void NewEfxHpBarLive(struct BaSprite *anim)
 
 	proc->timer2 = 0;
 	proc->finished = FALSE;
-	
+
 	if (proc->this == proc->next)
 		proc->finished = TRUE;
 	else if (proc->this > proc->next)
@@ -529,20 +527,17 @@ void EfxNoDmage_Loop(struct ProcEfxHpBar *proc)
 	int time;
 
 	if (gEkrPids[GetAnimPosition(proc->anim_main_other)] == PID_IDUNN_DRAGON ||
-        gEkrPids[GetAnimPosition(proc->anim_main_other)] == PID_FAE) {
-
+	    gEkrPids[GetAnimPosition(proc->anim_main_other)] == PID_FAE) {
 		++proc->timer;
 		time = proc->timer;
 
-		if (time == 0x3A) {
+		if (time == 0x3A)
 			Proc_Break(proc);
-		}
 	} else {
 		++proc->timer;
 		time = proc->timer;
-		if (time == 8) {
+		if (time == 8)
 			Proc_Break(proc);
-		}
 	}
 }
 
@@ -570,16 +565,16 @@ void EfxNoDamageYure_Loop(struct ProcEfxHpBar *proc)
 
 	if (gEfxNoDmgBgShakeOff[proc->timer] == -1) {
 		anim1->xPosition = gEkrXPosReal[GetAnimPosition(proc->anim_main_other)] - gEkrBgPosition;
-		anim2->xPosition = gEkrXPosReal[GetAnimPosition(proc->anim_main_this)]  - gEkrBgPosition;
+		anim2->xPosition = gEkrXPosReal[GetAnimPosition(proc->anim_main_this)] - gEkrBgPosition;
 		Proc_Break(proc);
 	} else {
 		if (GetAnimPosition(anim1) == POS_R)
 			off_this = -gEfxNoDmgBgShakeOff[proc->timer];
 		else
-			off_this =  gEfxNoDmgBgShakeOff[proc->timer];
+			off_this = gEfxNoDmgBgShakeOff[proc->timer];
 
 		anim1->xPosition = gEkrXPosReal[GetAnimPosition(proc->anim_main_other)] - (i32)gEkrBgPosition + off_this;
-		anim2->xPosition = gEkrXPosReal[GetAnimPosition(proc->anim_main_this)]  - (i32)gEkrBgPosition + off_this;
+		anim2->xPosition = gEkrXPosReal[GetAnimPosition(proc->anim_main_this)] - (i32)gEkrBgPosition + off_this;
 		proc->timer++;
 	}
 }

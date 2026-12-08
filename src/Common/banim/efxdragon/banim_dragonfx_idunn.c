@@ -39,7 +39,8 @@ void NewEkrDragonIdunn(struct BaSprite *anim)
 {
 	struct ProcEkrDragon *proc;
 
-	EkrDragonProcs[GetAnimPosition(anim)] = proc = SpawnProc(ProcScr_EkrDragonIdunn, PROC_TREE_3);;
+	EkrDragonProcs[GetAnimPosition(anim)] = proc = SpawnProc(ProcScr_EkrDragonIdunn, PROC_TREE_3);
+	;
 	gEkrDragonState[GetAnimPosition(anim)] = DRAGON_STATE_1;
 
 	proc->anim = anim;
@@ -537,8 +538,7 @@ ProcPtr NewEkrIdunnIntroDeamon1(struct BaSprite *anim)
 
 	new_anim = BasCreate(AnimScr_EkrIdunnDeamon1, 0x78);
 
-	new_anim->oam2 = OAM2_PAL(OBPAL_EFX_UNIT_L)
-		+ OAM2_LAYER(2) + OAM2_CHR(VRAMOFF_OBJ_4000 / 0x20);
+	new_anim->oam2 = OAM2_PAL(OBPAL_EFX_UNIT_L) + OAM2_LAYER(2) + OAM2_CHR(VRAMOFF_OBJ_4000 / 0x20);
 
 	new_anim->xPosition = proc->x = 0x180;
 	new_anim->yPosition = proc->y = 0x180;
@@ -571,8 +571,7 @@ ProcPtr NewEkrIdunnIntroDeamon2(struct BaSprite *anim)
 
 	new_anim = BasCreate(AnimScr_EkrIdunnDeamon2, 0x78);
 
-	new_anim->oam2 = OAM2_PAL(OBPAL_EFX_UNIT_L)
-		+ OAM2_LAYER(2) + OAM2_CHR(VRAMOFF_OBJ_4000 / 0x20);
+	new_anim->oam2 = OAM2_PAL(OBPAL_EFX_UNIT_L) + OAM2_LAYER(2) + OAM2_CHR(VRAMOFF_OBJ_4000 / 0x20);
 
 	new_anim->xPosition = 0x180;
 	new_anim->yPosition = 0x180;
@@ -752,8 +751,10 @@ void EfxAvoidForIdunn_Loop1(struct ProcEkrIdunnfx *proc)
 	EfxPalBlackInOut(gPal, BGPAL_EFX_DRAGON_L, 1, val);
 	EfxPalBlackInOut(gPal, OBPAL_GROUP(OBPAL_EFX_UNIT_L), 1, val);
 
-	PAL_OBJ(OBPAL_EFX_UNIT_L)[14] = gEkrBgPaletteBackup2[14];
-	PAL_OBJ(OBPAL_EFX_UNIT_L)[15] = gEkrBgPaletteBackup2[15];
+	PAL_OBJ(OBPAL_EFX_UNIT_L)
+	[14] = gEkrBgPaletteBackup2[14];
+	PAL_OBJ(OBPAL_EFX_UNIT_L)
+	[15] = gEkrBgPaletteBackup2[15];
 
 	EnablePalSync();
 
@@ -775,8 +776,10 @@ void EfxAvoidForIdunn_Loop2(struct ProcEkrIdunnfx *proc)
 	EfxPalBlackInOut(gPal, BGPAL_EFX_DRAGON_L, 1, val);
 	EfxPalBlackInOut(gPal, OBPAL_GROUP(OBPAL_EFX_UNIT_L), 1, val);
 
-	PAL_OBJ(OBPAL_EFX_UNIT_L)[14] = gEkrBgPaletteBackup2[14];
-	PAL_OBJ(OBPAL_EFX_UNIT_L)[15] = gEkrBgPaletteBackup2[15];
+	PAL_OBJ(OBPAL_EFX_UNIT_L)
+	[14] = gEkrBgPaletteBackup2[14];
+	PAL_OBJ(OBPAL_EFX_UNIT_L)
+	[15] = gEkrBgPaletteBackup2[15];
 
 	EnablePalSync();
 
