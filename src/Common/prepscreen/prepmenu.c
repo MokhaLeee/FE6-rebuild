@@ -540,7 +540,7 @@ void PrepUnit_DrawUnitListNames(struct PrepMenuProc *proc, fu8 row)
 void RearrangeMandatoryDeployUnits(void)
 {
 	struct Unit *order[0x40];
-	int i, j;
+	int i;
 
 	fu8 deploy_max = GetPlayerMaxDeployCount();
 	fu8 deploy_count = 0;
@@ -553,7 +553,7 @@ void RearrangeMandatoryDeployUnits(void)
 
 	for (i = 0; i < order_count; i++) {
 		if ((order[i]->flags & UNIT_FLAG_DEAD) == 0 && IsUnitMandatoryDeploy(order[i])) {
-			for (j = i - 1; i > 0; i--, j--) {
+			for (; i > 0; i--) {
 				if (!IsUnitMandatoryDeploy(order[i - 1])) {
 					struct Unit *tmp = order[i];
 

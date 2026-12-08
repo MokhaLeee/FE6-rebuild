@@ -27,6 +27,10 @@
 #define _UNUSED __attribute__((unused))
 #define _WEAK __attribute__((weak))
 
+/* A fixed-size byte field copied verbatim from the ROM that is not meant to be
+ * NUL-terminated (e.g. the 12-byte banim abbreviations). */
+#define NONSTRING __attribute__((nonstring))
+
 #if defined(MODERN) && MODERN
 #  define CONST_DATA const
 #  define COMMON_DATA(name) SECTION(".bss")

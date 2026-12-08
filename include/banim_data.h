@@ -4,7 +4,7 @@
 
 struct BattleAnim
 {
-	char abbr[12];
+	char abbr[12] NONSTRING;
 	u32 *modes;
 	void *script;
 	void *oam_r;
@@ -22,7 +22,7 @@ extern struct BattleAnim gBanimTable[];
 
 struct BattleAnimCharaPal
 {
-	char abbr[12];
+	char abbr[12] NONSTRING;
 	u16 *pal;
 };
 
@@ -30,7 +30,7 @@ extern const struct BattleAnimCharaPal gBanimCharaPalTable[];
 
 struct BattleAnimTerrain
 {
-	char abbr[12];
+	char abbr[12] NONSTRING;
 	u16 *tileset;
 	u16 *palette;
 	int null_1; // useless, always 00
