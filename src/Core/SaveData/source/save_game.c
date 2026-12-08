@@ -372,5 +372,6 @@ void PopulateSaveBlockChecksum(struct SaveBlockInfo *block_info)
 {
 	int size = block_info->size;
 	u8 *dst = SramOffsetToAddr(block_info->offset);
+
 	block_info->checksum32 = SramChecksum32(dst, size);
 }

@@ -31,6 +31,7 @@ struct EmsBlockInfo const *const gpEmsBlockInfo = gEmsBlockInfoFlash;
 void WriteSaveBlockInfo(struct SaveBlockInfo *block_info, int save_id)
 {
 	void *dst;
+
 	block_info->magic16 = SAVE_MAGIC16;
 	block_info->offset = SramAddrToOffset(GetSaveWriteAddr(save_id));
 

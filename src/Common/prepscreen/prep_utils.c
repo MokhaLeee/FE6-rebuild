@@ -113,6 +113,7 @@ void PrepDescText_Put(struct ProcPrepDescText *proc, int x, int y, u32 scale)
 	int _y = y;
 	u16 _scale;
 	struct ProcPrepDescText *_proc;
+
 	scale <<= 16;
 	scale >>= 16;
 	_scale = scale;

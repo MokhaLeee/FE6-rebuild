@@ -145,6 +145,7 @@ void Proc_End(ProcPtr proc)
 static ProcPtr AllocProc(void)
 {
     ProcPtr proc = *sProcAllocListHead;
+
     sProcAllocListHead++;
 
     return proc;
@@ -240,6 +241,7 @@ void Proc_Run(ProcPtr proc)
 void Proc_Break(ProcPtr proc)
 {
     struct ProcDummy * casted = proc;
+
     casted->proc_repeat_func = NULL;
 }
 

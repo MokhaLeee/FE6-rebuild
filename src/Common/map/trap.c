@@ -640,6 +640,7 @@ static void UpdateTraps_ResetCountedDownTraps(ProcPtr proc)
 static void UpdateTraps_08027248(ProcPtr proc)
 {
     int faction = gPlaySt.faction;
+
     gPlaySt.faction = FACTION_RED;
 
     RefreshEntityMaps();
@@ -655,6 +656,7 @@ static void UpdateTraps_08027264(ProcPtr proc)
 static void StepPikeTrap_StartAnim(ProcPtr proc)
 {
     struct Trap * trap = GetTrapAt(gActiveUnit->x, gActiveUnit->y);
+
     StartPikeTrapAnim(proc, gActiveUnit->x, gActiveUnit->y, trap->extra);
 }
 

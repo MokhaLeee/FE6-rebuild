@@ -536,6 +536,7 @@ void RearrangeMandatoryDeployUnits(void)
 			for (j = i - 1; i > 0; i--, j--) {
 				if (!IsUnitMandatoryDeploy(order[i - 1])) {
 					struct Unit *tmp = order[i];
+
 					order[i] = order[i - 1];
 					order[i - 1] = tmp;
 				} else {

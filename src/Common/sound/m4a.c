@@ -154,6 +154,7 @@ void m4aSoundInit(void)
     for (i = 0; i < NUM_MUSIC_PLAYERS; i++)
     {
         struct MusicPlayer * music_player = gMusicPlayerTable[i].music_player;
+
         MPlayOpen(music_player, gMusicPlayerTable[i].track, gMusicPlayerTable[i].num_tracks);
         music_player->unk_B = gMusicPlayerTable[i].unk_A;
         music_player->mem_acc_area = gMPlayMemAccArea;
@@ -377,12 +378,14 @@ void MusicPlayerJumpTableCopy(void)
 void ClearChain(void * x)
 {
     void (* func)(void *) = MPLAY_JUMP_TABLE_FUNC(34);
+
     func(x);
 }
 
 void Clear64byte(void * x)
 {
     void (* func)(void *) = MPLAY_JUMP_TABLE_FUNC(35);
+
     func(x);
 }
 
@@ -1556,6 +1559,7 @@ cond_false:
 void ply_xcmd(struct MusicPlayer * music_player, struct MusicPlayerTrack * track)
 {
     u32 n = *track->cmd_ptr;
+
     track->cmd_ptr++;
 
     gXcmdTable[n](music_player, track);

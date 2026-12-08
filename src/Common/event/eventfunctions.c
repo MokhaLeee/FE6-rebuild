@@ -938,6 +938,7 @@ void Tutorial_ResumeMenu(void)
 void Tutorial_StartMoveSelectEvent(void)
 {
     u32 unk = GetActiveUnitCommandFlagsAfterMove();
+
     gTutorialActionsAfterMove = unk;
 
     switch (UNIT_PID(gActiveUnit))
@@ -2376,6 +2377,7 @@ void DemoScene_JumpToCh22(void)
 void DemoScene_SetRoyHp_10(void)
 {
     struct Unit * unit = GetUnitByPid(PID_ROY);
+
     SetUnitHp(unit, GetUnitCurrentHp(unit) - 10);
 }
 

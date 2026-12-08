@@ -232,6 +232,7 @@ bool DoTalkAction(ProcPtr proc)
 bool DoStealAction(ProcPtr proc)
 {
 	int item = GetUnit(gAction.target)->items[gAction.item_slot];
+
 	UnitRemoveItem(GetUnit(gAction.target), gAction.item_slot);
 	UnitAddItem(GetUnit(gAction.instigator), item);
 

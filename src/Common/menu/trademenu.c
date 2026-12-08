@@ -274,6 +274,7 @@ static void TradeMenu_RefreshSelectableCells(struct TradeMenuProc *proc)
 	for (col = 0; col < 2; ++col) {
 		for (row = 0; row < ITEMSLOT_INV_COUNT; ++row) {
 			u16 item = proc->units[col]->items[row];
+
 			proc->hasItem[col][row] = (item ? TRUE : FALSE);
 		}
 	}

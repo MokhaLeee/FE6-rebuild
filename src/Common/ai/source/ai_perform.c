@@ -274,6 +274,7 @@ bool AiPillageAction(struct AiPerformProc * proc)
     else
     {
         int y2 = y - 1;
+
         StartAvailableTileEvent(x, y2);
 
         PlaySe(SONG_AB);

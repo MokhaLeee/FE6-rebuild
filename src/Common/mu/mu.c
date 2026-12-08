@@ -971,6 +971,7 @@ void StartMuFadeFromFlash(struct MuProc *mu)
 void MuRestorePalInfo_Apply(struct Proc *proc)
 {
 	struct MuProc *mu = proc->ptr;
+
 	mu->sprite_anim->oam2 = mu->config->chr + OAM2_PAL(mu->config->pal) + OAM2_LAYER(2);
 }
 

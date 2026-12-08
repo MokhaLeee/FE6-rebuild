@@ -301,6 +301,7 @@ void Text_DrawNumber(struct Text * text, int number)
     while (number != 0)
     {
         u16 c = '0' + k_umod10(number);
+
         number = k_udiv10(number);
 
         Text_DrawCharacter(text, (char *)&c);

@@ -15,6 +15,7 @@ unsigned int flash_absmemcmp(const volatile unsigned char *dst, const volatile u
 	while (size-- > 0) {
 		unsigned int a = *dst++;
 		unsigned int b = *src++;
+
 		if (a != b) 
 			return 1;
 	}

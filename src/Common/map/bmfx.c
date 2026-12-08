@@ -1931,6 +1931,7 @@ static void ChapterIntro_BeginHOpenText(struct Proc * proc)
 static void ChapterIntro_LoopHOpenText(struct Proc * proc)
 {
     int val = Interpolate(INTERPOLATE_RSQUARE, 0, DISPLAY_WIDTH/2, proc->unk4C, 0x10);
+
     SetWin0Box(DISPLAY_WIDTH/2 - val, 78, DISPLAY_WIDTH/2 + val, 81);
 
     proc->unk4C++;
@@ -1947,6 +1948,7 @@ static void ChapterIntro_BeginVOpenText(struct Proc * proc)
 static void ChapterIntro_LoopVOpenText(struct Proc * proc)
 {
     int val = Interpolate(INTERPOLATE_LINEAR, 0, 0x10, proc->unk4C, 3);
+
     SetWin0Box(0, DISPLAY_HEIGHT/2 - val, DISPLAY_WIDTH, DISPLAY_HEIGHT/2 + val);
 
     proc->unk4C++;

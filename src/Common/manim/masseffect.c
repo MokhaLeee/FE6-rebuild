@@ -354,6 +354,7 @@ static void MassEffectDisplay_Check(struct Proc * proc)
 static void MassEffectDisplay_Watch(struct Proc * proc)
 {
     struct SelectTarget * target = GetTarget(proc->unk4C);
+
     CameraMoveWatchPosition(proc, target->x, target->y);
 }
 

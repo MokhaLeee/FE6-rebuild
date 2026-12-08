@@ -21,6 +21,7 @@ description: 把 C 源码批量切成 Linux kernel 编码风格（Tab 缩进、K
 ## 0. 规则清单
 
 来源：`AGENTS.md` 的 kernel style 条目 + Linux `Documentation/process/coding-style.rst`。
+最后一条「声明与代码」是本仓库自己定的约定（kernel 文档里没有这条），见 §4.4。
 
 | 项 | 规则 |
 |---|---|
@@ -31,6 +32,7 @@ description: 把 C 源码批量切成 Linux kernel 编码风格（Tab 缩进、K
 | 指针 | `struct Unit *unit`，星号贴变量名 |
 | 运算符 | 两侧留空格（`sizeof(u16) * i`） |
 | 单语句 | `if`/`for`/`while` 只有一条语句时不加大括号 |
+| 声明与代码 | 块首的声明块之后空一行再写代码（**本仓库约定**，见 §4.4；kernel 文档没这条，checkpatch 也不查） |
 | 行宽 | 不强制 80，长行保持原样，不为折行而折 |
 | 命名 | 只对新增符号用 `lower_snake_case`，既有 `CamelCase` 不动 |
 
@@ -45,8 +47,10 @@ python3 tools/style/convert.py src/Common/menu/*.c
 
 - 配置在 `tools/style/.clang-format`，脚本会把它复制到临时目录再调 clang-format，
   不会往目标目录写 `.clang-format`。
-- 幂等：对已经转换过的文件再跑一次，内容不变。
+- **幂等**：对已经转换过的文件再跑一次，内容不变。
 - 只改格式，不改标识符、不转注释风格、不重排 include。
+- **不处理「声明块后空行」**：clang-format 只会删空行、不会加空行，这条约定用
+  `tools/style/check-decl-blank.py` 单独查（见 §4.4）。
 
 ---
 
@@ -328,6 +332,44 @@ grep -nP '^ +\S' src/Common/menu/*.c
 grep -nP '\b(struct|const|void|int|u8|u16|u32|char) \* [A-Za-z_]' src/Common/menu/*.c
 ```
 
+### 4.4 声明块与代码之间空一行
+
+块首的声明结束后要和代码隔一个空行：
+
+```c
+	ProcPtr StartPrepUpperDisp(ProcPtr parent)
+	{
+		struct ProcPrepUpperDisp *proc;
+
+		proc = SpawnProc(ProcScr_PrepUpperDisp, parent);
+```
+
+**这条不是 kernel 文档的明文规定**：`Documentation/process/coding-style.rst` 没有
+这一条，`checkpatch.pl` 也没有对应检查（`LINE_SPACING` 查的是“连续多个空行”）。
+带这条明文的是 GNU coding standards，而 kernel 文档开篇专门让人别照 GNU 标准做。
+它是内核代码的事实惯例，本仓库把它定成项目约定。
+
+`convert.py` 管不了它（clang-format 只删不加空行），单独用脚本查：
+
+```bash
+python3 tools/style/check-decl-blank.py 'src/Common/prepscreen/*.c'
+# 有候选项时退出码 1，输出 decl / next 两行供人眼判断
+```
+
+判定口径：一个块（函数体、`if`/`for` 体、`case` 体）开头的声明行之后，如果紧跟
+的是语句就要求空行；下一条还是声明、或者 `{`/`}`/预处理行、`?` 续行时不需要。
+
+脚本是启发式的，复核时注意：
+
+- 认不出 typedef 名（返回 `_t` 结尾、首字母大写的、或 `BUILTIN` 表里的才算类型），
+  不认识的类型会漏判；赋值语句开头恰好是大写标识符时可能误判（脚本按
+  “类型后面必须跟名字”排除了 `X = y;` 这种）；
+- 多行声明的续行、`struct`/`union`/`enum` 体内的字段、函数参数列表已经排除；
+- `#if 0` 里的死代码同样会被查出来，改不改看情况。
+
+2026-12-08 的现状：`src/Common/prepscreen/` 已清零；`src/Common/banim/` 里还有
+约 50 处，按当时的要求先不动。
+
 ---
 
 ## 5. 已知限制
@@ -336,6 +378,8 @@ grep -nP '\b(struct|const|void|int|u8|u16|u32|char) \* [A-Za-z_]' src/Common/men
   新版多出 `AllowShortEnumsOnASingleLine`、`RemoveBracesLLVM` 之类，选项名
   不兼容会直接报 `Invalid value`。换版本先 `clang-format --version` 对一下。
 - **不处理命名**：`CamelCase` 一律保留，kernel 的 `lower_snake_case` 只约束新符号。
+- **不补声明块空行**：clang-format 只删不加，`convert.py` 之后仍要跑
+  `check-decl-blank.py`（§4.4），它只能给出候选项，是否加空行要人眼定。
 - **不转注释风格**：`//` 不动；kernel 也接受 C99 行注释。
 - **空行只做压缩**：连续空行靠 `MaxEmptyLinesToKeep: 1` 压到一条，不做其它空行整理。
 - **宏内的格式化**：`#define` 体交给 clang-format，通常没问题，但多行宏

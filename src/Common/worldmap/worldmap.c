@@ -183,11 +183,10 @@ void WmArrow_Init(struct ProcWmArrow *proc)
 
 	for (i = 1; i < conf->amount; i++) {
 		int arctan;
-
 		int x_diff = conf->point_x[i] - conf->point_x[i - 1];
 		int y_diff = conf->point_y[i] - conf->point_y[i - 1];
-
 		int sqrt = Sqrt(x_diff * x_diff + y_diff * y_diff);
+
 		conf->sqrt_array[i] = conf->sqrt_array[i - 1] + sqrt;
 		arctan = ArcTan2(x_diff, y_diff);
 		conf->arctan_array[i] = k_udiv(arctan, 0x3F);

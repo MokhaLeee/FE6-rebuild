@@ -250,6 +250,7 @@ void InitBmDisplay(void)
 ProcPtr StartMapMain(struct Proc * parent)
 {
     struct Proc * proc = SpawnProc(ProcScr_BmMain, PROC_TREE_2);
+
     proc->ptr = parent;
 
     parent->proc_lock_cnt++;

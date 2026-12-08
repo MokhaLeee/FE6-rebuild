@@ -212,6 +212,7 @@ int EvtListCmd_Tile(struct EventInfo * info)
 int EvtListCmd_TileWithMapChange(struct EventInfo * info)
 {
     int result = EvtListCmd_Tile(info);
+
     info->given_money = EVENT_MONEY_MAPCHANGE;
     return result;
 }

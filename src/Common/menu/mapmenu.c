@@ -1750,6 +1750,7 @@ fu8 MenuHelpBoxActiveUnitInventory(struct MenuProc *menu, struct MenuEntProc *en
 fu8 MenuHelpBoxTargetUnitInventory(struct MenuProc *menu, struct MenuEntProc *ent)
 {
 	struct Unit *unit = GetUnit(gAction.target);
+
 	StartItemHelpBox(ent->x * 8, ent->y * 8, unit->items[ent->id]);
 	return 0;
 }

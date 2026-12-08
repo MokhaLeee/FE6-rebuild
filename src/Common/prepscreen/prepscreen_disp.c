@@ -132,6 +132,7 @@ static void PrepDisp_PutScrollArrow(u8 bottom, u8 clock, int visible)
 
 	if (bottom == FALSE) {
 		i8 __visible = visible;
+
 		if (__visible != 0) {
 			gBg0Tm[TM_OFFSET(0x14, 4)] = frame + TILEREF(BGCHR_PREPMENU_240, BGPAL_PREPMENU_F);
 			gBg0Tm[TM_OFFSET(0x15, 4)] = frame + TILEREF(BGCHR_PREPMENU_240 + 1, BGPAL_PREPMENU_F);
@@ -141,6 +142,7 @@ static void PrepDisp_PutScrollArrow(u8 bottom, u8 clock, int visible)
 		}
 	} else {
 		i8 __visible = visible;
+
 		if (__visible != 0) {
 			gBg0Tm[TM_OFFSET(0x14, 0x13)] = frame + TILEREF(BGCHR_PREPMENU_240, BGPAL_PREPMENU_F) + TILE_VFLIP;
 			gBg0Tm[TM_OFFSET(0x15, 0x13)] = frame + TILEREF(BGCHR_PREPMENU_240 + 1, BGPAL_PREPMENU_F) + TILE_VFLIP;
@@ -218,6 +220,7 @@ static void PrepUnit_PutListSprites(struct ProcPrepUpperDisp *proc, u32 ydiff_qu
 
 	for (; i < 0x10; i++) {
 		int list_idx = r6 + i;
+
 		y = ydiff_mod + 0x28;
 
 		if (list_idx >= proc->proc_parent->unit_count)
@@ -814,6 +817,7 @@ PROC_LABEL(L_PREPUPPERDISP_END),
 ProcPtr StartPrepUpperDisp(ProcPtr parent)
 {
 	struct ProcPrepUpperDisp *proc;
+
 	proc = SpawnProc(ProcScr_PrepUpperDisp, parent);
 	proc->press_start_scale = 0;
 

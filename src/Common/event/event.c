@@ -1499,6 +1499,7 @@ int EvtCmd_GiveItem(struct EventProc * proc)
     // script[0]: iid
 
     u16 iid = proc->script[0];
+
     return EventGiveItem(gActiveUnit, iid, proc);
 }
 
@@ -2387,6 +2388,7 @@ void WmPutFace_OnInit(struct WmEventFaceProc * proc)
 void WmPutFace_OnLoop(struct WmEventFaceProc * proc)
 {
     int x_offset = Interpolate(INTERPOLATE_RSQUARE, proc->x_offset_start, 0, proc->blend_value++, 0x10);
+
     gFaces[proc->face_slot]->x_disp = proc->x + x_offset;
 
     SetBlendConfig(0, proc->blend_value, 0x10 - proc->blend_value, 0);
@@ -2394,6 +2396,7 @@ void WmPutFace_OnLoop(struct WmEventFaceProc * proc)
     if (proc->blend_value >= 0x10)
     {
         int disp = GetFaceDisp(gFaces[proc->face_slot]);
+
         disp &= ~FACE_DISP_BLEND;
         SetFaceDisp(gFaces[proc->face_slot], disp);
 
@@ -2453,6 +2456,7 @@ void WmRemoveFace_OnInit(struct WmEventFaceProc * proc)
 void WmRemoveFace_OnLoop(struct WmEventFaceProc * proc)
 {
     int x_offset = Interpolate(INTERPOLATE_SQUARE, 0, proc->x_offset_start, proc->blend_value++, 0x10);
+
     gFaces[proc->face_slot]->x_disp = proc->x + x_offset;
 
     SetBlendConfig(0, 0x10 - proc->blend_value, proc->blend_value, 0);
@@ -2495,6 +2499,7 @@ void WmMoveFace_OnInit(struct WmEventFaceProc * proc)
 void WmMoveFace_OnLoop(struct WmEventFaceProc * proc)
 {
     int x_offset = Interpolate(INTERPOLATE_RSQUARE, 0, proc->blend_value, proc->x_offset_start++, 0x20);
+
     gFaces[proc->face_slot]->x_disp = proc->x + x_offset;
 
     if (proc->x_offset_start >= 0x20)
@@ -2829,6 +2834,7 @@ void SetFightEventFaceConfig(void)
 ProcPtr StartTalkEvent(int msgid)
 {
     struct EventProc * proc = StartEvent(EventScr_AutoTalk);
+
     proc->msg_param = msgid;
 
     return proc;
@@ -2837,6 +2843,7 @@ ProcPtr StartTalkEvent(int msgid)
 ProcPtr StartTalkSupportEvent(int msgid)
 {
     struct EventProc * proc = StartEvent(EventScr_085C46DC);
+
     proc->msg_param = msgid;
 
     return proc;
@@ -2923,12 +2930,14 @@ void GiveItem_DoGiveItem(struct Proc * proc)
 void StartGiveItemEvent(u16 iid)
 {
     struct EventProc * proc = StartEvent(EventScr_Item);
+
     proc->iid_param = iid;
 }
 
 void StartGiveItemToEvent(u16 pid, u16 iid)
 {
     struct EventProc * proc = StartEvent(EventScr_ItemTo);
+
     proc->pid_param = pid;
     proc->iid_param = iid;
 }
@@ -2936,18 +2945,21 @@ void StartGiveItemToEvent(u16 pid, u16 iid)
 void StartGiveMoneyEvent(int amount)
 {
     struct EventProc * proc = StartEvent(EventScr_Money);
+
     proc->money_param = amount;
 }
 
 void StartMapChangeEvent(u8 id)
 {
     struct EventProc * proc = StartEvent(EventScr_MapChange);
+
     proc->map_change_param = id;
 }
 
 void StartChestItemEvent(u16 iid, u8 id)
 {
     struct EventProc * proc = StartEvent(EventScr_ItemChest);
+
     proc->iid_param = iid;
     proc->map_change_param = id;
 }
@@ -2955,6 +2967,7 @@ void StartChestItemEvent(u16 iid, u8 id)
 void StartChestMoneyEvent(int amount, u8 id)
 {
     struct EventProc * proc = StartEvent(EventScr_MoneyChest);
+
     proc->money_param = amount;
     proc->map_change_param = id;
 }

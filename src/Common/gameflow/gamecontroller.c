@@ -451,18 +451,21 @@ struct GameController * GetGameController(void)
 void SetNextGameAction(int action)
 {
     struct GameController * proc = GetGameController();
+
     proc->next_action = action;
 }
 
 void SetNextChapter(int chapter)
 {
     struct GameController * proc = GetGameController();
+
     proc->next_chapter = chapter;
 }
 
 bool HasNextChapter(void)
 {
     struct GameController * proc = GetGameController();
+
     return proc->next_chapter == 0 ? FALSE : TRUE;
 }
 

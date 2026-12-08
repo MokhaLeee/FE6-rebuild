@@ -277,6 +277,7 @@ void StartShopScreen(struct Unit *unit, u16 const *iid_list, u8 shopType, ProcPt
 void UpdateShopItemCounts(struct ProcShop *proc)
 {
 	int i;
+
 	for (i = 0; proc->shopItems[i] != 0; i++)
 		;
 
@@ -287,6 +288,7 @@ void UpdateShopItemCounts(struct ProcShop *proc)
 void TalkChoice_OnBuy(void)
 {
 	struct ProcShop *proc = FindProc(ProcScr_Shop);
+
 	if (proc->buy_or_sel == SHOP_ST_BUY)
 		return;
 
@@ -296,6 +298,7 @@ void TalkChoice_OnBuy(void)
 void TalkChoice_OnSell(void)
 {
 	struct ProcShop *proc = FindProc(ProcScr_Shop);
+
 	if (proc->buy_or_sel == SHOP_ST_SELL)
 		return;
 

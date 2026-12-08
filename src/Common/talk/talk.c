@@ -1496,6 +1496,7 @@ static void PutTalkBubble(int xAnchor, int yAnchor, int width, int height)
 static void StartOpenTalkBubble(void)
 {
     struct Proc * proc = SpawnProc(ProcScr_TalkOpenBubble, PROC_TREE_3);
+
     proc->timer1 = 0;
 }
 

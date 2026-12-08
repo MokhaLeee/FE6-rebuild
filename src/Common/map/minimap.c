@@ -495,6 +495,7 @@ void MinimapOnHBlank(void)
 void InitMinimapWindowBuffers(void)
 {
     i16 * tmp = gMinimapFrontWinBuf;
+
     gMinimapFrontWinBuf = gMinimapBackWinBuf;
     gMinimapBackWinBuf = tmp;
 }

@@ -972,6 +972,7 @@ void SaveMenuUiDraw_Loop(struct SaveMenuUiDrawProc *proc)
 	    proc->proc_parent->ui_state == L_SAVEMENU_5) {
 		if (proc->proc_parent->confirm_state != SAVEMENU_CONFIRM_NONE) {
 			int tmp;
+
 			PutSpriteExt(4, 0x28, 0x80, Sprite_0868A116, 0x2000);
 
 			tmp = proc->proc_parent->confirm_state - 1;

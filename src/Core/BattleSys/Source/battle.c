@@ -254,6 +254,7 @@ static void BattleApplyBallistaUpdates(void)
 {
 	if (gBattleSt.flags & BATTLE_FLAG_BALLISTA) {
 		int uses = GetItemUses(gBattleUnitA.weapon);
+
 		GetBallistaTrapAt(gBattleUnitA.unit.x, gBattleUnitA.unit.y)->extra = uses;
 	}
 }

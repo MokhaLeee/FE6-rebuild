@@ -497,6 +497,7 @@ void func_fe6_0801412C(void)
 void func_fe6_08014130(char const * arg_0)
 {
     SHOULD_BE_STATIC char SHOULD_BE_CONST unk[] = "@@LWFOVDBK@@";
+
     (void)unk;
 }
 
@@ -790,36 +791,42 @@ bool FadeExists(void)
 void StartFadeToBlack(int q4_speed)
 {
     struct Proc * proc = SpawnProc(ProcScr_FadeToBlack, PROC_TREE_3);
+
     proc->timer1 = q4_speed;
 }
 
 void StartFadeFromBlack(int q4_speed)
 {
     struct Proc * proc = SpawnProc(ProcScr_FadeFromBlack, PROC_TREE_3);
+
     proc->timer1 = q4_speed;
 }
 
 void StartLockingFadeToBlack(int q4_speed, ProcPtr parent)
 {
     struct Proc * proc = SpawnProcLocking(ProcScr_FadeToBlack, parent);
+
     proc->timer1 = q4_speed;
 }
 
 void StartLockingFadeFromBlack(int q4_speed, ProcPtr parent)
 {
     struct Proc * proc = SpawnProcLocking(ProcScr_FadeFromBlack, parent);
+
     proc->timer1 = q4_speed;
 }
 
 void StartLockingFadeToWhite(int q4_speed, ProcPtr parent)
 {
     struct Proc * proc = SpawnProcLocking(ProcScr_FadeToWhite, parent);
+
     proc->timer1 = q4_speed;
 }
 
 void StartLockingFadeFromWhite(int q4_speed, ProcPtr parent)
 {
     struct Proc * proc = SpawnProcLocking(ProcScr_FadeFromWhite, parent);
+
     proc->timer1 = q4_speed;
 }
 

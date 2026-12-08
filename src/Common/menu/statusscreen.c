@@ -113,6 +113,7 @@ void StatusScreenSprites_Loop(struct StatusScreenProc *proc)
 	if ((gPlaySt.flags & PLAY_FLAG_COMPLETE) != 0) {
 		// D=
 		int oam2 = OAM2_CHR(0x280 + 10) + OAM2_PAL(3);
+
 		oam2 += k_umod(GetGameTime() / 8, 6);
 
 		if (gStatusScreenSt.page == 0) {

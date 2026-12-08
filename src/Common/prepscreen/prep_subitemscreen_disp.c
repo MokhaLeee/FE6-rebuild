@@ -616,6 +616,7 @@ void PrepAllItems_SortByKind(fu8 page)
 				if (GetItemIid(gPrepItemList.page_table[j].item) > GetItemIid(gPrepItemList.page_table[j + gap].item)) {
 					/* swap if greater IID */
 					struct PrepItemListEnt tmp = gPrepItemList.page_table[j];
+
 					gPrepItemList.page_table[j] = gPrepItemList.page_table[j + gap];
 					gPrepItemList.page_table[j + gap] = tmp;
 				} else {
@@ -625,6 +626,7 @@ void PrepAllItems_SortByKind(fu8 page)
 					if (gPrepItemList.page_table[j].item > gPrepItemList.page_table[j + gap].item) {
 						/* swap if greater item value (=> greater uses) */
 						struct PrepItemListEnt tmp = gPrepItemList.page_table[j];
+
 						gPrepItemList.page_table[j] = gPrepItemList.page_table[j + gap];
 						gPrepItemList.page_table[j + gap] = tmp;
 					}

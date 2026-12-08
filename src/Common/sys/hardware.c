@@ -66,6 +66,7 @@ struct BgCnt * GetBgCt(u16 bgid)
 int GetBgChrOffset(int bg)
 {
 	struct BgCnt * bgCt = GetBgCt(bg);
+
 	return bgCt->chr_block * 0x4000;
 }
 

@@ -459,6 +459,7 @@ void ListTerrainHealingTargets(int faction)
         if ((GetTerrainHealAmount(terrain) != 0) && (GetUnitCurrentHp(unit) != GetUnitMaxHp(unit)))
         {
             int heal = k_udiv(GetTerrainHealAmount(terrain) * GetUnitMaxHp(unit), 100);
+
             EnlistTarget(unit->x, unit->y, unit->id, heal);
         }
 

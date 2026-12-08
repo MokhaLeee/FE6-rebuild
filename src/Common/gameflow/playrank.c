@@ -1514,7 +1514,6 @@ u8 PlayRankGetter_Asset(void)
 	u32 total_asset = GetTotalAsset();
 	_UNUSED struct ChapterStats *chapter_state = GetChapterStats(GetNextChapterStatsSlot());
 	u32 ref = GetChapterInfo(gPlaySt.chapter)->index_gaiden / 2;
-
 	int i = 0;
 	int *ref_assets = gPlayRank_AssetRef;
 

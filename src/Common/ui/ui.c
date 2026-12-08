@@ -279,6 +279,7 @@ u16 const gUiEntryHoverTileLut[] =
 void PutUiEntryHover(int x, int y, int width)
 {
     int x_edge = x + width - 1;
+
     y += 1;
 
     gBg1Tm[TM_OFFSET(x, y)] = gUiEntryHoverTileLut[UI_ENTRY_HOVER_TILE_LEFT];
@@ -299,6 +300,7 @@ void PutUiEntryHover(int x, int y, int width)
 void RemoveUiEntryHover(int x, int y, int width)
 {
     int x_edge = x + width - 1;
+
     y += 1;
 
     for (; x < x_edge; x += 2)
