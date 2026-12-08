@@ -760,10 +760,10 @@ void PrepConfirm_Start(ProcPtr parent, const struct PrepConfirmDialog *dialog, u
 
 /* image assets that include/unknown_objects.h does not declare */
 extern u16 const Tsa_PrepLeftUnitInfo[]; // tiles
-extern u16 const Tsa_Prep_08326EE6[]; // tiles
-extern u32 const Img_Prep_0831A268[]; // img(lz)
-extern u32 const Img_Prep_08326930[]; // img(lz)
-extern u16 const Pal_Prep_08326E64[]; // pal (x4)
+extern u16 const Tsa_PrepWorldMapPanel[]; // tiles
+extern u32 const Img_PrepMenuObjects[]; // img(lz)
+extern u32 const Img_PrepGmapObjects[]; // img(lz)
+extern u16 const Pal_PrepGmapObjects[]; // pal (x4)
 extern u16 const Pal_Prep_08327108[]; // pal
 extern u32 const Img_PrepWorldMap[]; // img(lz)
 extern u16 const Pal_PrepWorldMap[]; // pal
