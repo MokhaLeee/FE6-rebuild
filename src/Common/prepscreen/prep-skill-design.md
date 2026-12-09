@@ -291,7 +291,7 @@ void StartPrepSkillScreen(struct PrepMenuProc *parent)
 
 ## 7. 待办 / 风险
 
-1. **学习池数据源**：已学技能存在 `PidStats::learned_skills`（每 pid 32 字节位图），
+1. **学习池数据源**：已学技能存在 `PidStats::learned_skills`（每 pid 8 字节 / 64 位位图），
    数据模型、对应表与置位时机见 `docs/game-design/learned-skills-design.md`；
    这里只剩 UI 接线没做。
 2. **动态槽 4 个**：设计文档说「进场带 4~6 个」，现在只能 4 个，扩到 6 要动

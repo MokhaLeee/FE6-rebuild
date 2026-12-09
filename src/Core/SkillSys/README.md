@@ -23,7 +23,8 @@
 对外 API 见 `include/hacks/skill-sys.h`。
 
 「已学但没装备」的技能不在本目录的列表里：它存在 `PidStats::learned_skills`
-（每 pid 32 字节位图），由 `GetLearnedSkillList()` 展开，玩家在 prep 里把其中
+（每 pid 8 字节 / 64 位位图，配每角色一张 ROM 对应表），由
+`UnitGetLearnedSkillList()` 展开，玩家在 prep 里把其中
 4 个装进 `Unit::skills[]` 才进入 `SkillList`。设计见
 `docs/game-design/learned-skills-design.md`。
 
