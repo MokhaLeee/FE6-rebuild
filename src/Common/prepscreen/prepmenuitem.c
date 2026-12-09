@@ -117,7 +117,7 @@ enum prep_menu_action PrepScreenSubMenu_OnTrade(struct PrepMenuProc *proc)
 		proc->unit_index = proc->saved_unit_index;
 		proc->screen = PREP_SCREEN_UNITLIST;
 		PrepUnit_SelectTradePartner(proc);
-		PrepUnit_DrawItemList(proc);
+		PrepUnit_DrawLeftPanel(proc);
 		PrepUnit_UpdateLeftInfoPanel(proc);
 		PlaySe(SONG_6A);
 		return PREP_MENU_ACTION_DONE;

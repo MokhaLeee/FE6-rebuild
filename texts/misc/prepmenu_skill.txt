@@ -21,3 +21,6 @@
 
 ## MSG_PREP_MENU_SKILL2_NOTE
 特技スロット２を設定します[X]
+
+## MSG_PREP_MENU_NO_SKILL
+特技なし[X]

@@ -86,10 +86,14 @@ static enum prep_menu_action prep_menu_unitlist_page_cancel(struct PrepMenuProc 
 	PrepSubMenu_FinishMoving(proc);
 
 	proc->screen = PREP_SCREEN_UNITLIST;
-	PrepUnit_DrawItemList(proc);
 
-	/* back to the page the submenu belongs to; the unit list redraws it */
+	/* back to the page the submenu belongs to; the unit list redraws it.  The
+	 * page has to be main before the redraw: it decides whether the left panel
+	 * lists items or skills, and the cursor that picks between them lives on
+	 * the main page. */
 	proc->menu_page = PREP_MENU_PAGE_MAIN;
+
+	PrepUnit_DrawLeftPanel(proc);
 
 	return PREP_MENU_ACTION_DONE;
 }
@@ -376,13 +380,19 @@ void PrepMenu_DrawMenuItems(struct PrepMenuProc *proc)
 	EnableBgSync(BG0_SYNC_BIT | BG1_SYNC_BIT);
 }
 
+/* the frame every left-panel list is drawn into */
+static void PrepUnit_ClearLeftPanel(void)
+{
+	TmFillRect(gBg0Tm + TM_OFFSET(0, 8), 12, 11, 0);
+	PutUiWindowFrame(0, 8, 13, 12, UI_WINDOW_REGULAR);
+}
+
 static void PrepItemListDraw_Init(struct ProcPrepItemListDraw *proc)
 {
 	proc->main_proc = proc->proc_parent;
 	proc->unit = gPrepUnitList[proc->main_proc->unit_index];
 
-	TmFillRect(gBg0Tm + TM_OFFSET(0, 8), 12, 11, 0);
-	PutUiWindowFrame(0, 8, 13, 12, UI_WINDOW_REGULAR);
+	PrepUnit_ClearLeftPanel();
 	EnableBgSync(BG0_SYNC_BIT | BG1_SYNC_BIT);
 
 	proc->row = 0;
@@ -437,20 +447,21 @@ static struct ProcScr CONST_DATA ProcScr_PrepItemListDraw[] = {
 
 struct ProcPrepItemListDraw *StartPrepItemListDraw(struct PrepMenuProc *parent)
 {
+	/* at most 15 skill icons: the skill list is drawn in one go instead of the
+	 * item list's five-rows-per-frame pass, so there is no proc to keep */
+	if (PrepSkill_ShowsLeftPanel(parent)) {
+		PrepUnit_DrawLeftPanel(parent);
+		return NULL;
+	}
+
 	return SpawnProc(ProcScr_PrepItemListDraw, parent);
 }
 
-void PrepUnit_DrawItemList(struct PrepMenuProc *proc)
+/* the picked unit's items: the default left-panel content */
+static void PrepUnit_DrawItemList(struct PrepMenuProc *proc)
 {
 	struct Unit *unit = gPrepUnitList[proc->unit_index];
-	int i, count;
-
-	TmFillRect(gBg0Tm + TM_OFFSET(0, 8), 12, 11, 0);
-	PutUiWindowFrame(0, 8, 13, 12, UI_WINDOW_REGULAR);
-
-	count = GetUnitItemCount(gPrepUnitList[proc->unit_index]);
-
-	ClearIcons();
+	int i, count = GetUnitItemCount(unit);
 
 	for (i = 0; i < count; i++) {
 		ClearText(&gPrepItemTexts[i]);
@@ -470,6 +481,22 @@ void PrepUnit_DrawItemList(struct PrepMenuProc *proc)
 				? TEXT_COLOR_SYSTEM_BLUE : TEXT_COLOR_SYSTEM_GRAY,
 			GetItemUses(unit->items[i]));
 	}
+}
+
+/*
+ * The left panel shows one of two lists: the picked unit's items, or its skills
+ * while the main menu cursor sits on the skill entry.  Callers draw the panel
+ * through here, so neither list has to know that the other one exists.
+ */
+void PrepUnit_DrawLeftPanel(struct PrepMenuProc *proc)
+{
+	PrepUnit_ClearLeftPanel();
+	ClearIcons();
+
+	if (PrepSkill_ShowsLeftPanel(proc))
+		PrepSkill_DrawLeftPanel(proc);
+	else
+		PrepUnit_DrawItemList(proc);
 
 	EnableBgSync(BG0_SYNC_BIT | BG1_SYNC_BIT);
 }
@@ -624,6 +651,8 @@ static void PrepMenu_InitScreenExt(struct PrepMenuProc *proc)
 	InitText(&gPrepTextsUnused[0], 7);
 	InitText(&gPrepTextsUnused[1], 7);
 
+	PrepSkill_InitTexts();
+
 	for (i = 0; i < 16; i++)
 		InitText(&gPrepScreenTexts_Units[i], 5);
 
@@ -671,7 +700,7 @@ static void PrepMenu_InitScreenExt(struct PrepMenuProc *proc)
 	if (proc->screen == PREP_SCREEN_MENU)
 		PrepMenu_DrawMenuItems(proc);
 	else if (proc->screen == PREP_SCREEN_UNITLIST)
-		PrepUnit_DrawItemList(proc);
+		PrepUnit_DrawLeftPanel(proc);
 
 	PrepScreen_DrawScreenInfo(proc);
 	EnableBgSync(BG0_SYNC_BIT | BG1_SYNC_BIT | BG2_SYNC_BIT | BG3_SYNC_BIT);

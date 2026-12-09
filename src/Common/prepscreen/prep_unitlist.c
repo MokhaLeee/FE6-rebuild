@@ -361,7 +361,7 @@ static bool PrepUnitList_FoldIn(struct PrepMenuProc *proc)
 		PrepScreen_DrawScreenInfo(proc);
 		TmFillRect(gBg0Tm, 12, 19, 0);
 		TmFillRect(gBg1Tm, 12, 19, 0);
-		PrepUnit_DrawItemList(proc);
+		PrepUnit_DrawLeftPanel(proc);
 	}
 
 	scroll_timer = (proc->scroll_timer += 0x10 - k_udiv(proc->scroll_timer, 0xC)) >> 3;

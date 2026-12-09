@@ -132,6 +132,11 @@ enum {
 	PREP_ICON_SLOT_EMPTY = 0xFF,
 
 	PREP_ITEMKIND_PAGE_COUNT = 9,
+
+	/* skill icons in the left panel, 16x16 pixels = 2x2 tiles each; same grid
+	 * as the FE8 cskillsys prep skill screen (5x3 = 15 slots) */
+	PREP_SKILL_ICON_COLS = 5,
+	PREP_SKILL_ICON_ROWS = 3,
 };
 
 struct ProcPrepItemListDraw;
@@ -327,7 +332,10 @@ void PrepUnit_SelectByPidOrId(struct PrepMenuProc *proc, int unit_id_or_pid, boo
 void ReorderPlayerUnitsBasedOnDeployment(void);
 void PrepMenu_DrawMenuItems(struct PrepMenuProc *proc);
 struct ProcPrepItemListDraw *StartPrepItemListDraw(struct PrepMenuProc *parent);
-void PrepUnit_DrawItemList(struct PrepMenuProc *proc);
+void PrepUnit_DrawLeftPanel(struct PrepMenuProc *proc);
+void PrepSkill_InitTexts(void);
+bool PrepSkill_ShowsLeftPanel(struct PrepMenuProc *proc);
+void PrepSkill_DrawLeftPanel(struct PrepMenuProc *proc);
 void PrepUnit_DrawPickLeftBar(struct PrepMenuProc *proc);
 void PrepUnit_DrawUnitListNames(struct PrepMenuProc *proc, fu8 row);
 void RearrangeMandatoryDeployUnits(void);
