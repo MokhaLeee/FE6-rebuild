@@ -5,14 +5,19 @@
 #include "skill-learn.h"
 
 /*
- * 每角色一张可学技能表（对应表）。
+ * One learnable-skill list per character, i.e. the table that turns a
+ * learned_skills bit back into a skill id.
  *
- * 只列「学会之后才能装备」的技能：P / J 表的固定技能始终生效，不在这里。
- * 表内顺序就是 PidStats::learned_skills 的 bit 顺序，**只能在表尾追加**：
- * 在中间插入或删除会让旧存档的 bit 指向别的技能，而且 checksum 抓不到。
+ * Only skills that have to be learned before they can be equipped belong
+ * here: the fixed P / J table skills are always on and never need a bit.
+ * The order in the list is the bit order in PidStats::learned_skills, so
+ * entries may only be appended -- inserting or removing one in the middle
+ * repoints every later bit of an existing save at another skill, and the
+ * checksum will not notice.
  *
- * 内容还没定稿（分配方案见 docs/game-design/技能分配.md），这里先只放 Roy
- * 当样板，其余 pid 等表落地后再逐行补。
+ * The content is not settled yet (the assignment lives in
+ * docs/game-design/技能分配.md), so only Roy has a list for now; the rest of
+ * the pids stay NULL until it lands.
  */
 
 GAMEINFO_DATA static u16 const sLearnSkill_Roy[] = {
