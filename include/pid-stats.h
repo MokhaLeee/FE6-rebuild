@@ -21,10 +21,10 @@ struct PidStats {
 	/* 0x04 */ u8 defeat_chapter;
 	/* 0x05 */ u8 loss_count;
 	/* 0x06 */ u8 supports[UNIT_SUPPORT_COUNT];
-	/* 0x10 */ u8 learned_skills[0x100 / 8];
-	/* 0x30 */ u16 external_skills[6];
-	/* 0x3C */ u8 _free_[4];
-	/* 0x40 */
+	/* 0x10 */ u8 learned_skills[0x40 / 8];
+	/* 0x18 */ u16 external_skills[8];
+	/* 0x28 */ u8 _free_[8];
+	/* 0x30 */
 };
 
 #define PID_STATS_COUNT 50

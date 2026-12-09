@@ -753,13 +753,13 @@ const struct EmsChunk gMsaChunk[] = {
  * moves to the next one.  The flash suspend slot is 0x4000 long, i.e. four
  * whole blocks, and this order packs them as:
  *
- *   block 0: PlaySt 0x20 + PidStats 0xC80                              = 0xCA0
+ *   block 0: PlaySt 0x20 + PidStats 0x960                              = 0x980
  *   block 1: ally units 0xB60                                          = 0xB60
  *   block 2: red 0xBB8 + green 0x258 + traps 0x100 + supply 0xC8       = 0xFD8
  *   block 3: chapter stats 0x80 + flags 0x4 + 0x5 + Action 0x1A        = 0xA3
  *
- * PidStats grew to 0xC80 (50 x 0x40), so ally units no longer share block 0
- * with it and the small chunks ride behind red units.
+ * PidStats is 0x960 (50 x 0x30), so ally units never share block 0 with it
+ * and the small chunks ride behind red units.
  *
  * The SRAM backend writes the slot as one contiguous run, so the order only
  * decides the file layout there, not any constraint.
