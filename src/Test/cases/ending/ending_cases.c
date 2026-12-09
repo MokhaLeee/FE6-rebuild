@@ -9,9 +9,7 @@
 #include "eventinfo.h"
 #include "faction.h"
 #include "gamecontroller.h"
-#include "menu.h"
 #include "proc.h"
-#include "ui.h"
 #include "unit.h"
 
 #include "constants/chapters.h"
@@ -21,7 +19,6 @@
 #include "test_chapter.h"
 #include "test_probe.h"
 #include "test_scene.h"
-#include "testmenu_common.h"
 
 #include "ending_cases.h"
 
@@ -202,7 +199,7 @@ static struct ProcScr CONST_DATA ProcScr_TestEndingWait[] = {
 	PROC_END,
 };
 
-static void test_ending_start_character(void)
+void test_ending_start_character(void)
 {
 	test_probe_set_case(TEST_CATEGORY_ENDING, TEST_CASE_ENDING_CHARACTER);
 
@@ -212,58 +209,6 @@ static void test_ending_start_character(void)
 	SpawnProc(ProcScr_TestEndingWait, PROC_TREE_3);
 
 	test_scene_start_chapter(CHAPTER_TEST);
-}
-
-static fu8 ending_on_init(struct MenuProc *menu);
-static fu8 ending_on_select_character(struct MenuProc *menu,
-				      struct MenuEntProc *ent);
-static fu8 ending_on_select_back(struct MenuProc *menu,
-				 struct MenuEntProc *ent);
-
-static struct MenuEntInfo CONST_DATA ending_entries[] = {
-	{
-		.label = " Character",
-		.available = MenuEntryEnabled,
-		.on_select = ending_on_select_character,
-	},
-	{
-		.label = " Back",
-		.available = MenuEntryEnabled,
-		.text_color = TEXT_COLOR_SYSTEM_GREEN,
-		.on_select = ending_on_select_back,
-	},
-	{ 0 }, /* end */
-};
-
-struct MenuInfo CONST_DATA MenuInfo_TestEnding = {
-	.rect = { 8, 4, 14, 0 },
-	.entries = ending_entries,
-	.on_init = ending_on_init,
-	.on_b_press = ending_on_select_back,
-};
-
-static fu8 ending_on_init(struct MenuProc *menu)
-{
-	test_probe_set_menu(TEST_MENU_ID_CATEGORY, TEST_MENU_STATE_MENU);
-
-	return 0;
-}
-
-static fu8 ending_on_select_character(struct MenuProc *menu,
-				      struct MenuEntProc *ent)
-{
-	test_ending_start_character();
-
-	return MENU_ACTION_NOCURSOR | MENU_ACTION_END | MENU_ACTION_SE_6A;
-}
-
-static fu8 ending_on_select_back(struct MenuProc *menu,
-				 struct MenuEntProc *ent)
-{
-	StartTestMenuTestRoot();
-
-	return MENU_ACTION_NOCURSOR | MENU_ACTION_CLEAR | MENU_ACTION_END |
-	       MENU_ACTION_SE_6B;
 }
 
 #endif /* CONFIG_TEST_MENU */

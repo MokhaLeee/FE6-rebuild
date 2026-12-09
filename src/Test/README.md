@@ -1,10 +1,12 @@
 # src/Test —— testmenu 与测试项组织方案
 
 > 状态：**Phase 1–4 已实施**，Phase 5 已开始：
-> 已加 `Game` / `Save` / `Test Chapter` / `System` 分类。
+> 已加 `Game` / `Save` / `Test Chapter` / `Combat` / `System` 分类。
 > 当前顶层是 `Start Game` / `Test`；Test 第二层有 `Game` / `Save` / `Test Chapter` /
-> `System` / `Back`；Game 第二层有 `Chapter 1` / `Chapter 2` / `Back`；
-> Save 第二层有 `Write + Load` / `Write` / `Load` / `Corrupt Check` / `Back`；
+> `Combat` / `System` / `Back`；Game 第二层有 `Chapter 1` / `Chapter 2` /
+> `Ending` / `Back`；Save 第二层有 `Write + Load` / `Write` / `Load` /
+> `Corrupt Check` / `Suspend` / `Back`；Test Chapter 第二层有 `Prep` / `Prep 16` /
+> `BM Supply` / `Back`；Combat 第二层有 `Combat Art` / `Solo Anim` / `Back`；
 > System 第二层有 `Level Cap` / `Back`。其余领域按需求继续。
 >
 > 路线图、测试收敛方案和 MSS 计划见
@@ -36,12 +38,13 @@ src/Test/
 │   ├── test-chapter.c            # ChapterEventInfo_Test
 │   └── SKILL.md                  # 加测试单位的流程与坑
 ├── cases/                        # 测试项，按领域分
-│   ├── game/                     # 开始游戏、跳章、跳过事件
-│   ├── battle/                   # 战斗、banim
-│   ├── prep/                     # 准备画面、部署、物品
+│   ├── game/                     # 开始游戏、跳章、角色结局入口
 │   ├── save/                     # 存档、读档、中断
-│   ├── ui/                       # statscreen、helpbox、菜单、字体
-│   └── system/                   # 内存、随机数、性能
+│   ├── system/                   # 等级上限等同步自检
+│   ├── combatart/                # 战技自检 / 真实战斗
+│   ├── ending/                   # 角色结局流程
+│   ├── battle/                   # 旧领域，已并入 CHAPTER_TEST，不在测试树里
+│   └── prep/                     # 旧领域，已并入 CHAPTER_TEST，不在测试树里
 └── data/                         # 测试专用数据（单位表、章节 id 等）
 
 include/hacks/
@@ -94,20 +97,31 @@ static struct MenuEntInfo CONST_DATA test_top_entries[] = {
 
 ### 3.2 第二层：`MenuInfo_TestRoot`
 
-第二层是测试入口列表，当前是 `Game` / `Save` / `Test Chapter` / `System` / `Ending` / `Combat Art` / `Back`：
+第二层按领域分成 5 类，`Back` 之前只有 5 个入口：
+
+```
+Test
+├── Game          章节 1 / 章节 2 / 角色结局
+├── Save          写 + 读 / 写 / 读 / 损坏检查 / 中断
+├── Test Chapter  准备画面 / 16 人准备画面 / 输送队
+├── Combat        战技（自检 / 真实战斗）/ Solo Anim
+└── System        等级上限自检
+```
 
 ```c
 static struct MenuEntInfo CONST_DATA test_root_entries[] = {
-	{ .label = " Game",       .available = MenuEntryEnabled, .on_select = testmenu_test_on_select_game },
-	{ .label = " Save",       .available = MenuEntryEnabled, .on_select = testmenu_test_on_select_save },
+	{ .label = " Game",         .available = MenuEntryEnabled, .on_select = testmenu_test_on_select_game },
+	{ .label = " Save",         .available = MenuEntryEnabled, .on_select = testmenu_test_on_select_save },
 	{ .label = " Test Chapter", .available = MenuEntryEnabled, .on_select = testmenu_test_on_select_test_chapter },
-	{ .label = " System",     .available = MenuEntryEnabled, .on_select = testmenu_test_on_select_system },
-	{ .label = " Ending",     .available = MenuEntryEnabled, .on_select = testmenu_test_on_select_ending },
-	{ .label = " Combat Art", .available = MenuEntryEnabled, .on_select = testmenu_test_on_select_combat_art },
-	{ .label = " Back",       .available = MenuEntryEnabled, .on_select = testmenu_test_on_back },
+	{ .label = " Combat",       .available = MenuEntryEnabled, .on_select = testmenu_test_on_select_combat },
+	{ .label = " System",       .available = MenuEntryEnabled, .on_select = testmenu_test_on_select_system },
+	{ .label = " Back",         .available = MenuEntryEnabled, .on_select = testmenu_test_on_select_back },
 	{ 0 }, /* end */
 };
 ```
+
+`Test Chapter` 和 `Combat` 本身也是分类菜单；它们的条目在
+`testmenu_test.c` 里定义（只做导航，不含测试逻辑）。
 
 - `TestRoot` 的 `Back` / B 返回顶层；各领域的 `Back` / B 返回 TestRoot。
 - 返回都通过延迟 reopen proc：等当前菜单 proc 结束后再 `StartMenu`，避免在回调里
@@ -116,10 +130,14 @@ static struct MenuEntInfo CONST_DATA test_root_entries[] = {
   index 全部改掉。
 - 每个子菜单控制在 8–10 项以内：`include/menu.h` 的 `MENU_MAX_ENTRIES = 11`，
   屏幕高度也放不下更多。
+- `Combat Art` 是 `Combat` 下的再一层分类菜单，探针同样记作
+  `TEST_MENU_ID_CATEGORY`。
 
-### 3.3 第三层：领域用例
+### 3.3 领域用例
 
-当前已实现 `Game`、`Save`、`Test Chapter`、`System`、`Ending`、`Combat Art` 领域：
+当前已实现 `Game`、`Save`、`Test Chapter`、`Combat`、`System` 领域。
+`cases/prep/`、`cases/battle/` 是合并进 `CHAPTER_TEST` 之前留下的旧领域，
+不在当前测试树里：
 
 ```
 src/Test/cases/combatart/
@@ -127,24 +145,20 @@ src/Test/cases/combatart/
 └── combatart_cases.h
 
 src/Test/cases/game/
-├── game_cases.c      # MenuEntInfo_TestGame[] + Chapter 1 回调
+├── game_cases.c      # MenuEntInfo_TestGame[] + Chapter 1/2、Character Ending 回调
 └── game_cases.h
 
 src/Test/cases/save/
 ├── save_cases.c      # MenuEntInfo_TestSave[] + Write/Load 回调
 └── save_cases.h
 
-src/Test/cases/battle/
-├── battle_cases.c    # MenuEntInfo_TestBattle[] + Test Battle 回调
-└── battle_cases.h
-
-src/Test/cases/prep/
-├── prep_cases.c      # MenuEntInfo_TestPrep[] + Test Prep 回调
-└── prep_cases.h
-
 src/Test/cases/ending/
-├── ending_cases.c    # MenuEntInfo_TestEnding[] + Character Ending 回调
+├── ending_cases.c    # Character Ending 流程（由 Game 菜单调用）
 └── ending_cases.h
+
+src/Test/cases/system/
+├── system_cases.c    # MenuEntInfo_TestSystem[] + Level Cap 自检
+└── system_cases.h
 ```
 
 `MenuInfo_TestGame` 目前有：
@@ -153,6 +167,7 @@ src/Test/cases/ending/
 |---|---|
 | `Chapter 1` | `test_probe_set_case(TEST_CATEGORY_GAME, TEST_CASE_GAME_CHAPTER_1)`，然后 `test_scene_start_chapter(CHAPTER_1)` |
 | `Chapter 2` | `test_probe_set_case(TEST_CATEGORY_GAME, TEST_CASE_GAME_CHAPTER_2)`，然后 `test_scene_start_chapter(CHAPTER_2)` |
+| `Ending` | 进 `CHAPTER_TEST`，等地图稳定后补单位、把前 5 人留作出击、其余标成未出击，再补齐 `gEndingDispType` / `gEndingUids1,2` / `gCreditInfoDispStep` 等全局状态，`StartEventLocking(EventScr_CharacterEnding)` 跑 `StartGameEnding → CleanupGame`；结束后回标题 |
 | `Back` | 返回 `MenuInfo_TestRoot` |
 
 `MenuInfo_TestSave` 目前有：
@@ -163,20 +178,31 @@ src/Test/cases/ending/
 | `Write` | 写 `SAVE_GAME0` 并校验 checksum/playstate，留在 Save 菜单，供跨进程测试导出 `.sav` |
 | `Load` | `ReadGameSave(SAVE_GAME0)`，校验 turn + 单位哨兵，然后重启章节；供第二次进程读回 |
 | `Corrupt Check` | 写有效存档后改坏 payload 一个字节，`IsSaveValid()` 必须从 true 变 false |
+| `Suspend` | 写中断存档、清 RAM 后读回，确认 turn 恢复 |
 | `Back` | 返回 `MenuInfo_TestRoot` |
 
-`Test Chapter` 入口目前有：
+`Test Chapter` 菜单目前有：
 
 | 条目 | 行为 |
 |---|---|
-| `Test Chapter` | 启动统一测试章节 `CHAPTER_TEST`；默认进入准备画面；脚本按 出撃 进入地图 |
+| `Prep` | 启动统一测试章节 `CHAPTER_TEST`，进入准备画面；脚本按 出撃 进入地图 |
+| `Prep 16` | 同上，但带 16 个蓝方单位，用于验证名单滚动 |
+| `BM Supply` | 跳过准备直接进 `CHAPTER_TEST`，turn-1 事件打开输送队界面 |
 | `Back` | 返回 `MenuInfo_TestRoot` |
 
-`Ending` 入口目前有：
+`Combat` 菜单目前有：
 
 | 条目 | 行为 |
 |---|---|
-| `Character` | 进 `CHAPTER_TEST`，等地图稳定后补单位、把前 5 人留作出击、其余标成未出击，再补齐 `gEndingDispType` / `gEndingUids1,2` / `gCreditInfoDispStep` 等全局状态，`StartEventLocking(EventScr_CharacterEnding)` 跑 `StartGameEnding → CleanupGame`；结束后回标题 |
+| `Combat Art` | 打开 `MenuInfo_TestCombatArt`：`Self Test` 同步自检 / `Battle Test` 由 turn-1 事件跑真实战斗 |
+| `Solo Anim` | 进 `CHAPTER_TEST`，turn-1 事件打开 solo 战斗动画设置画面 |
+| `Back` | 返回 `MenuInfo_TestRoot` |
+
+`System` 菜单目前有：
+
+| 条目 | 行为 |
+|---|---|
+| `Level Cap` | 同步自检：98→99 封顶、99 级不再升级、20/99 级转职、竞技场等级、Devil 反伤率、自动等级、99 级存档往返 |
 | `Back` | 返回 `MenuInfo_TestRoot` |
 
 后续领域照这个模式加 `cases/<domain>/<domain>_cases.c/h`，并在
@@ -239,13 +265,13 @@ BG3 HOFS 在 900/1000 帧保持不变（滚动 proc 已停）。
 | 路径 | 职责 |
 |---|---|
 | `src/Test/testmenu/testmenu.c` | `StartGame_TestMenu()`、顶层菜单、Roy/Lilina 头像 |
-| `src/Test/testmenu/testmenu_test.c` | `MenuInfo_TestRoot`、Game/Save/Test Chapter/System/Ending/Combat Art 类别入口、返回逻辑 |
+| `src/Test/testmenu/testmenu_test.c` | `MenuInfo_TestRoot`、Test Chapter / Combat 子菜单、Game/Save/System 类别入口、返回逻辑 |
 | `include/hacks/testmenu_common.h` | 菜单公共接口 |
 | `src/Test/harness/test_probe.c` | EWRAM 探针定义 |
 | `include/hacks/test_probe.h` | 探针结构体、`gTestMenuProbe`、接口声明 |
 | `src/Test/harness/test_scene.c` | 场景辅助：开章节、写/读章节存档、启动 test chapter |
 | `include/hacks/test_scene.h` | 场景辅助接口 |
-| `src/Test/cases/ending/` | `MenuInfo_TestEnding`、Character Ending case（补 ending 全局状态、启动 `EventScr_CharacterEnding`、watchdog 写探针） |
+| `src/Test/cases/ending/` | Character Ending 流程入口 `test_ending_start_character()`（由 Game 菜单调用） |
 | `src/Test/fixtures/test-chapter.c` | test-only `ChapterEventInfo_Test`、单位和事件脚本 |
 | `src/Test/fixtures/SKILL.md` | **改这个 fixture 加测试单位的流程**（地形验证、名单落位、坑清单） |
 | `include/hacks/test_chapter.h` | test event / 单位 extern 声明 |
@@ -253,7 +279,7 @@ BG3 HOFS 在 900/1000 帧保持不变（滚动 proc 已停）。
 | `gameinfo/chapterinfo/chapterinfo_data.c` | `ChapterInfoTable` 里的 test chapter 条目 |
 | `gameinfo/chapterinfo/chapterinfo_assets.c` | test event 的 `ChapterAssets` 条目 |
 | `include/hacks/test_cases.h` | `TestCategoryId` / `TestCaseId` |
-| `src/Test/cases/game/` | `MenuInfo_TestGame`、Chapter 1 case |
+| `src/Test/cases/game/` | `MenuInfo_TestGame`、Chapter 1/2、Character Ending 入口 |
 | `src/Test/cases/save/` | `MenuInfo_TestSave`、Write/Load case |
 | `src/Test/cases/system/` | `MenuInfo_TestSystem`、Level Cap 自检 |
 | `src/Test/cases/combatart/` | `MenuInfo_TestCombatArt`、Self Test（同步自检）+ Battle Test（turn-1 事件跑真实战斗） |
@@ -386,7 +412,7 @@ PROBE frame=200 addr=... width=8  value=<TEST_MENU_STATE_MENU>
 
 ## 6. 测试脚本
 
-当前入口是 `tools/emu/testmenu-tests.sh`，已经覆盖二十个 case：
+当前入口是 `tools/emu/testmenu-tests.sh`，覆盖二十余个 case：
 
 ```
 case 1: 开机 → 顶层 testmenu（Roy/Lilina）→ Start Game → 章节
@@ -394,21 +420,23 @@ case 2: 开机 → 顶层 → Test 子菜单 → Back → 顶层
 case 3: 开机 → 顶层 → Test → Game → Chapter 1
 case 4: 开机 → 顶层 → Test → Save → Write + Load
 case 5: 跨进程：Write + --save-out → 重启 --sav → Load
-case 6: 顶层 → Test → Test Chapter（出撃后战斗），GDB 检查 banim
-case 7: 顶层 → Test → Test Chapter 准备画面（CHAPTER_TEST）
-case 8: Test Chapter → Unit Select → Item Edit → 返回准备菜单
-case 9: Test Chapter → ゲームを始める → 地图
+case 6: 顶层 → Test → Test Chapter → Prep（出撃后战斗），GDB 检查 banim
+case 7: 顶层 → Test → Test Chapter → Prep 准备画面（CHAPTER_TEST）
+case 8: Test Chapter → Prep → Unit Select → Item Edit → 返回准备菜单
+case 9: Test Chapter → Prep → ゲームを始める → 地图
 case 10: 准备菜单按 R → 帮助框
 case 11: Unit Select → R → Statscreen
 case 12: Sortie → Map R → MSS
-case 13: Test Chapter → 記録する / マップを見る
+case 13: Test Chapter → Prep → 記録する / マップを見る
 case 14: Game → Chapter 2
 case 15: Save → Corrupt Check
 case 16: System → Level Cap
-case 17: System → Map Test（真实按键攻击 → 升级）
-case 18: Test → Ending → Character（credits → rank → dyad → FIN）
+case 17: Test Chapter → Prep → 出撃 → Map Test（真实按键攻击 → 升级）
+case 18: Test → Game → Character Ending（credits → rank → dyad → FIN）
 case 19: Save → Suspend 写读
-case 20: Test → Combat Art → Self Test（同步自检）/ Battle Test（turn-1 事件真实战斗 + 左右键切 art）
+case 20: Test → Combat → Combat Art → Self Test（同步自检）/ Battle Test（turn-1 事件真实战斗 + 左右键切 art）
+case 21: Test Chapter → Prep → START 直接开战
+case 22: Test → Combat → Solo Anim（solo 战斗动画设置画面）
 ```
 
 case 1 会断言：
@@ -572,11 +600,14 @@ tools/emu/
 │       ├── 11-prep-statscreen.sh
 │       ├── 12-mss-statscreen.sh
 │       ├── 13-prep-save-map.sh
-│       ├── 14-game-chapter2.sh
 │       ├── 15-save-corrupt.sh
 │       ├── 16-level-cap.sh
 │       ├── 17-level-map.sh
-│       └── 18-ending-character.sh
+│       ├── 18-ending-character.sh
+│       ├── 19-save-suspend.sh
+│       ├── 20-combat-art.sh
+│       ├── 21-prep-start.sh
+│       └── 22-solo-anim.sh
 └── legacy/                    # 旧 run-tests.sh / gdb-check.sh / 文档
 ```
 
@@ -592,6 +623,7 @@ tools/emu/
 - 顶层菜单：`MenuInfo_TestTop` / `MenuEntInfo_TestTop`
 - 第二层：`MenuInfo_TestRoot` / `MenuEntInfo_TestRoot`
 - 领域菜单：`MenuInfo_Test<Domain>` / `MenuEntInfo_Test<Domain>`
+- 纯导航子菜单：`test_<name>_menu_info`（如 Test Chapter / Combat）
 - 回调：`testmenu_*`（菜单外壳）、`test_<domain>_<case>`（用例）
 - 场景辅助：`test_scene_*`
 - 夹具：`test_fixture_*`

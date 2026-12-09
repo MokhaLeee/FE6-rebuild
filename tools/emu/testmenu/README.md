@@ -27,7 +27,11 @@ tools/emu/
 │   │   ├── 15-save-corrupt.sh
 │   │   ├── 16-level-cap.sh
 │   │   ├── 17-level-map.sh
-│   │   └── 18-ending-character.sh
+│   │   ├── 18-ending-character.sh
+│   │   ├── 19-save-suspend.sh
+│   │   ├── 20-combat-art.sh
+│   │   ├── 21-prep-start.sh
+│   │   └── 22-solo-anim.sh
 │   └── README.md              # 本文件
 └── legacy/                    # 旧 run-tests.sh / gdb-check.sh / 文档
 ```

@@ -8,8 +8,8 @@ case_07_prep_screen() {
 
 	echo "== 7 testmenu: 顶层 → Test → Test Chapter 准备画面"
 
-	# TestRoot 顺序：Game / Save / Battle / Prep / Back。
-	# 选 Prep -> Test Prep 后，test-only ChapterInfo 打开 has_prep，
+	# TestRoot 顺序：Game / Save / Test Chapter / Combat / System / Back。
+	# 选 Test Chapter -> Prep 后，test-only ChapterInfo 打开 has_prep，
 	# 测试事件只加载测试单位；按 A 推进准备画面的镜头，直到 prep 菜单就绪。
 	# --probe 顺序：1 menu, 2 state, 3 category, 4 case_id,
 	#              5 gPrepMenuItemCnt, 6 gPlaySt.flags, 7 gPlaySt.chapter,
@@ -21,6 +21,7 @@ case_07_prep_screen() {
 		--hold 500:DOWN:5 \
 		--hold 600:DOWN:5 \
 		--hold 700:A:5 \
+		--hold 800:A:5 \
 		--press-when "gPlaySt+0xE:8:=1,gPrepMenuItemCnt:8:=0;A;3;30" \
 		--probe "gTestMenuProbe+0x04:8" \
 		--probe "gTestMenuProbe+0x05:8" \

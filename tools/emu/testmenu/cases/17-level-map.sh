@@ -8,7 +8,7 @@ case_17_level_map() {
 	echo "== 17 testmenu: Test Chapter → 出撃 → Map Test（真实按键战斗）"
 
 	# 顶层：Start Game -> Test
-	# TestRoot：Game -> Save -> Test Chapter（DOWN x2, A）
+	# TestRoot：Game -> Save -> Test Chapter（DOWN x2, A）-> Prep（A）
 	# 准备画面：DOWN x4 到「ゲームを始める」，A 出撃，A 进地图。
 	# 进入地图后：A 选 Roy；A 打开行动菜单；A 选「攻撃」；
 	# A 确认战斗预测；A 开战；之后每 60 帧 A 推进战斗/升级画面。
@@ -20,6 +20,7 @@ case_17_level_map() {
 		--hold 500:DOWN:5 \
 		--hold 600:DOWN:5 \
 		--hold 700:A:5 \
+		--hold 800:A:5 \
 		--hold 10000:DOWN:5 \
 		--hold 10200:DOWN:5 \
 		--hold 10400:DOWN:5 \

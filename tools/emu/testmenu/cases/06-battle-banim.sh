@@ -25,7 +25,7 @@ case_06_battle_banim() {
 		return
 	fi
 
-	# 第 1200 帧挂起：此时 testmenu 已经选完 Battle -> Test Battle。
+	# 第 1200 帧挂起：此时 testmenu 已经选完 Test Chapter -> Prep。
 	# 后续用真实按键选 Roy/攻击，触发战斗后命中 banim 断点。
 	"$RUN" "$ROM" --quiet --gdb-at 1200 --frames 30000 \
 		--hold 300:DOWN:5 \
@@ -33,6 +33,7 @@ case_06_battle_banim() {
 		--hold 500:DOWN:5 \
 		--hold 600:DOWN:5 \
 		--hold 700:A:5 \
+		--hold 800:A:5 \
 		--hold 10000:DOWN:5 \
 		--hold 10200:DOWN:5 \
 		--hold 10400:DOWN:5 \

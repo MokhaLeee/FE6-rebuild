@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 22: Test → System → Solo Anim: the standalone solo battle-animation screen.
+# 22: Test → Combat → Solo Anim: the standalone solo battle-animation screen.
 #
 # The screen is normally opened from 設定 → 戦闘アニメ = ソロ; the case's turn-1
 # event opens it directly, so this script only drives the roster keys.  The
@@ -9,11 +9,11 @@ case_22_solo_anim() {
 	local log="$OUT/22-solo-anim.log"
 	local count unit row state value active
 
-	echo "== 22 testmenu: Test → System → Solo Anim（技能：A/←/→ 循环、↓ 移动/滚动、B 退出）"
+	echo "== 22 testmenu: Test → Combat → Solo Anim（技能：A/←/→ 循环、↓ 移动/滚动、B 退出）"
 
 	# 顶层：Start Game -> Test（DOWN, A）
-	# TestRoot：Game -> Save -> Test Chapter -> System（DOWN x3, A）
-	# System：Level Cap -> Solo Anim（DOWN, A）；章节 turn-1 事件打开画面
+	# TestRoot：Game -> Save -> Test Chapter -> Combat（DOWN x3, A）
+	# Combat：Combat Art -> Solo Anim（DOWN, A）；章节 turn-1 事件打开画面
 	# --probe 顺序：1 count, 2 cursor_unit, 3 cursor_row, 4 state,
 	#               5 value(UNIT_FLAG_SOLOANIM), 6 active
 	"$RUN" "$ROM" --quiet --frames 9000 \

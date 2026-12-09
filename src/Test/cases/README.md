@@ -39,10 +39,12 @@
 ## 当前状态
 
 - 顶层：`Start Game` / `Test`
-- `Test` 第二层：`Game` / `Save` / `Test Chapter` / `System` / `Ending` / `Combat Art` / `Back`
-- `Game` 第二层：`Chapter 1` / `Chapter 2` / `Back`
-- `Save` 第二层：`Write + Load` / `Write` / `Load` / `Corrupt Check` / `Back`
-- `Test Chapter`：统一测试章节 `CHAPTER_TEST`（准备画面 → 出撃）
+- `Test` 第二层：`Game` / `Save` / `Test Chapter` / `Combat` / `System` / `Back`
+- `Game` 第二层：`Chapter 1` / `Chapter 2` / `Ending` / `Back`
+- `Save` 第二层：`Write + Load` / `Write` / `Load` / `Corrupt Check` / `Suspend` / `Back`
+- `Test Chapter` 第二层：`Prep` / `Prep 16` / `BM Supply` / `Back`（统一测试章节 `CHAPTER_TEST`）
+- `Combat` 第二层：`Combat Art` / `Solo Anim` / `Back`
+- `Combat Art` 第三层：`Self Test`（同步自检）/ `Battle Test`（turn-1 事件跑真实战斗）/ `Back`
 - `System` 第二层：`Level Cap` / `Back`
-- `Combat Art` 第二层：`Self Test`（同步自检）/ `Battle Test`（turn-1 事件跑真实战斗）/ `Back`
+- `cases/prep/`、`cases/battle/` 是旧领域，不在当前测试树里
 - 其它领域待定

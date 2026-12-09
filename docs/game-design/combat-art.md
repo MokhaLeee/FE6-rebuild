@@ -419,10 +419,10 @@ Gamble 是廉价底价档，Focus 是命中补正档，Encloser 是 debuff 档�
 
 - 构建：`make all`；除法自查 `arm-none-eabi-nm fe6re.elf | grep '__aeabi_.*div'`
   无输出；`gBattleUnitA` / `gBattleUnitB` 仍相差 `0x100`。
-- **同步自检**（`Test → Combat Art → Self Test`，代码驱动、不需要按键）：
+- **同步自检**（`Test → Combat → Combat Art → Self Test`，代码驱动、不需要按键）：
   roster、过滤、射程、战前修正、魔法化、双击、耐久、MP 定价与扣费、HP 消耗、
   debuff、图标调色板，`fails=0` 即全过。
-- **章节自动事件**（`Test → Combat Art → Battle Test`）：`CHAPTER_TEST` 的
+- **章节自动事件**（`Test → Combat → Combat Art → Battle Test`）：`CHAPTER_TEST` 的
   turn-1 事件直接打四场真实战斗，覆盖「4 格外普攻射不到、战技射得到」、
   「每击扣 1 耐久、整场只扣一次 MP」、「3 格外两者都到、战技多 +1 攻」。
   跑法：`./tools/emu/testmenu-tests.sh --case 20`（`--list` 看全部）。

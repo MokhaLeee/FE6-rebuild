@@ -5,10 +5,11 @@ case_18_ending_character() {
 	local log="$OUT/18-ending-character.log"
 	local menu state category case_id started credits dyad colors
 
-	echo "== 18 testmenu: 顶层 → Test → Ending → Character"
+	echo "== 18 testmenu: 顶层 → Test → Game → Character Ending"
 
-	# TestRoot 顺序：Game / Save / Test Chapter / System / Ending / Back。
-	# Ending 菜单：Character / Back。选中后进 CHAPTER_TEST、等地图稳定，
+	# TestRoot 顺序：Game / Save / Test Chapter / Combat / System / Back。
+	# Game 菜单：Chapter 1 / Chapter 2 / Ending。
+	# 选中 Ending 后进 CHAPTER_TEST、等地图稳定，
 	# 补齐单位和 ending 全局状态，再跑 StartGameEnding。
 	# rank 阶段必须按 A 才继续；dyad 段跑完后 value[3] 停在 9。
 	# --probe 顺序：1 menu, 2 state, 3 category, 4 case_id,
@@ -18,12 +19,10 @@ case_18_ending_character() {
 		--sym "$SYM" \
 		--hold 300:DOWN:5 \
 		--hold 400:A:5 \
-		--hold 500:DOWN:5 \
-		--hold 600:DOWN:5 \
+		--hold 600:A:5 \
 		--hold 700:DOWN:5 \
 		--hold 800:DOWN:5 \
 		--hold 900:A:5 \
-		--hold 1000:A:5 \
 		--hold-every 30000:70000:60:A:3 \
 		--probe "gTestMenuProbe+0x04:8" \
 		--probe "gTestMenuProbe+0x05:8" \

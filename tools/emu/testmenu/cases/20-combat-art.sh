@@ -11,11 +11,11 @@ case_20_combat_art() {
 	local log_battle="$OUT/20-combat-art-battle.log"
 	local state flags v0 v1 v2 v3 case_id
 
-	echo "== 20 testmenu: Test → Combat Art → Self Test / Battle Test"
+	echo "== 20 testmenu: Test → Combat → Combat Art → Self Test / Battle Test"
 
 	# 顶层：Start Game -> Test（DOWN, A）
-	# TestRoot：Game -> Combat Art（DOWN x5, A；Combat Art 在 Ending 之后）
-	# CombatArt：Self Test（A）
+	# TestRoot：Game -> Save -> Test Chapter -> Combat（DOWN x3, A）
+	# Combat：Combat Art（A）-> Self Test（A）
 	# --probe 顺序：1 state, 2 flags, 3 value0(amt), 4 value1(cid),
 	#               5 value2(max range), 6 value3(first fail), 7 case id
 	"$RUN" "$ROM" --quiet --frames 4000 \
@@ -25,8 +25,7 @@ case_20_combat_art() {
 		--hold 500:DOWN:5 \
 		--hold 600:DOWN:5 \
 		--hold 700:DOWN:5 \
-		--hold 800:DOWN:5 \
-		--hold 900:DOWN:5 \
+		--hold 800:A:5 \
 		--hold 1000:A:5 \
 		--hold 1200:A:5 \
 		--probe "gTestMenuProbe+0x05:8" \
@@ -67,8 +66,7 @@ case_20_combat_art() {
 		--hold 500:DOWN:5 \
 		--hold 600:DOWN:5 \
 		--hold 700:DOWN:5 \
-		--hold 800:DOWN:5 \
-		--hold 900:DOWN:5 \
+		--hold 800:A:5 \
 		--hold 1000:A:5 \
 		--hold 1200:DOWN:5 \
 		--hold 1400:A:5 \

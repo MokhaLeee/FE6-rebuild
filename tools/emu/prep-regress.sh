@@ -33,13 +33,14 @@ ELF=${ELF:-$ROOT/fe6re.elf}
 GDB=${GDB:-/opt/devkitpro/devkitARM/bin/arm-none-eabi-gdb}
 SHIFT_BUDGET=${SHIFT_BUDGET:-0}
 
-# 公共前缀：开机 → Test → Prep，准备画面 10000 帧就绪（与现有 case 一致）
+# 公共前缀：开机 → Test → Test Chapter → Prep，准备画面 10000 帧就绪（与现有 case 一致）
 PREFIX=(
 	--hold 300:DOWN:5
 	--hold 400:A:5
 	--hold 500:DOWN:5
 	--hold 600:DOWN:5
 	--hold 700:A:5
+	--hold 800:A:5
 	--press-when "gPlaySt+0xE:8:=46,gPrepMenuItemCnt:8:=0;A;3;30"
 )
 
@@ -233,22 +234,20 @@ scenario_setup() {
 		FRAMES=14000
 		PREFIX_OVERRIDE=(
 			--hold 300:DOWN:5 --hold 400:A:5
-			--hold 500:DOWN:5 --hold 600:DOWN:5 --hold 700:DOWN:5
-			--hold 800:DOWN:5 --hold 900:DOWN:5 --hold 1000:DOWN:5
-			--hold 1100:A:5
+			--hold 500:DOWN:5 --hold 600:DOWN:5 --hold 700:A:5
+			--hold 800:DOWN:5 --hold 900:DOWN:5 --hold 1000:A:5
 		)
 		STATS=(2000 3000 5000 8000 12000)
 		SHOTS=(5000 12000)
 		;;
 	S17)
-		# "Test Prep+" entry: 16 units, more rows than the 14-row window
+		# "Prep 16" entry: 16 units, more rows than the 14-row window
 		DESC="人物选择：16 单位列表滚动"
 		FRAMES=18000
 		PREFIX_OVERRIDE=(
 			--hold 300:DOWN:5 --hold 400:A:5
-			--hold 500:DOWN:5 --hold 600:DOWN:5 --hold 700:DOWN:5
-			--hold 800:DOWN:5 --hold 900:DOWN:5 --hold 1000:DOWN:5
-			--hold 1100:DOWN:5 --hold 1200:A:5
+			--hold 500:DOWN:5 --hold 600:DOWN:5 --hold 700:A:5
+			--hold 800:DOWN:5 --hold 900:A:5
 		)
 		EXTRA=(
 			--hold 10000:A:5

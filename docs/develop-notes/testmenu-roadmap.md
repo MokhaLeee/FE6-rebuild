@@ -8,14 +8,12 @@
 已完成：
 
 - testmenu 顶层：`Start Game` / `Test`
-- Test 子菜单：`Game` / `Save` / `Battle` / `Prep` / `Back`
-- Game：`Chapter 1` / `Chapter 2`
-- Save：`Write + Load` / `Write` / `Load` / `Corrupt Check`
-- Battle：`Test Battle`，GDB 检查 `BattleAIS_ExecCommands` / `EfxAdvanceFrameLut`
-- Prep：
-  - `CHAPTER_TEST`（`has_prep=true`）
-  - 9 个蓝方单位、8 个红方单位
-  - Unit Select、Item Edit、Sortie、Helpbox、Statscreen、Save/Map
+- Test 子菜单：`Game` / `Save` / `Test Chapter` / `Combat` / `System` / `Back`
+- Game：`Chapter 1` / `Chapter 2` / `Ending`
+- Save：`Write + Load` / `Write` / `Load` / `Corrupt Check` / `Suspend`
+- Test Chapter：`Prep` / `Prep 16` / `BM Supply`
+- Combat：`Combat Art`（`Self Test` / `Battle Test`）/ `Solo Anim`
+- System：`Level Cap`
 - MSS：能通过 Sortie → 地图 R 打开，case 先挂起
 - `tools/emu`：legacy 套件归档，新 runner 按 case 分层
 
@@ -34,10 +32,10 @@
 | 3 | Game → Chapter 1 | 稳定 |
 | 4 | Save → Write + Load | 稳定 |
 | 5 | Save 跨进程 Write → Load | 稳定 |
-| 6 | Battle → banim GDB | 稳定 |
-| 7 | Prep → 准备画面 | 稳定 |
-| 8 | Prep → Unit Select / Item Edit | 稳定 |
-| 9 | Prep → 出撃 → 地图 | 稳定 |
+| 6 | Test Chapter → Prep → banim GDB | 稳定 |
+| 7 | Test Chapter → Prep → 准备画面 | 稳定 |
+| 8 | Test Chapter → Prep → Unit Select / Item Edit | 稳定 |
+| 9 | Test Chapter → Prep → 出撃 → 地图 | 稳定 |
 | 10 | Prep → helpbox | 稳定 |
 | 11 | Unit Select → vanilla statscreen | 稳定 |
 | 12 | Sortie → Map R → MSS | 挂起 |
@@ -45,10 +43,12 @@
 | 14 | Game → Chapter 2 | 稳定 |
 | 15 | Save → Corrupt Check | 稳定 |
 | 16 | System → Level Cap 自检 | 稳定 |
-| 17 | System → Map Test（按键战斗 → 升级） | 稳定 |
-| 18 | Ending → Character | 稳定 |
+| 17 | Test Chapter → Prep → 出撃 → Map Test（按键战斗 → 升级） | 稳定 |
+| 18 | Game → Character Ending | 稳定 |
 | 19 | Save → Suspend | 稳定 |
-| 20 | Combat Art → Self Test / Battle Test（代码驱动） | 新增 |
+| 20 | Combat → Combat Art → Self Test / Battle Test（代码驱动） | 新增 |
+| 21 | Test Chapter → Prep → START 直接开战 | 稳定 |
+| 22 | Combat → Solo Anim | 稳定 |
 
 ## 3. 测试收敛
 
@@ -83,10 +83,10 @@ runner 保留：
 新功能的测试形态按这个优先级选，不再默认写长按键序列：
 
 1. **同步自检 case**：菜单回调里直接调 API、断言、写 `gTestMenuProbe`；无地图、
-   无输入、无时序（样板：`System → Level Cap`、`Combat Art → Self Test`）。
+   无输入、无时序（样板：`System → Level Cap`、`Combat → Combat Art → Self Test`）。
 2. **章节自动事件**：需要地图 / 真实战斗时，把 setup 和断言放进 `CHAPTER_TEST` 的
    turn-1 事件（`EvtFunc`），用 `gTestMenuProbe.case_id` 门控；入口选完自动跑
-   （样板：`Combat Art → Battle Test`）。
+   （样板：`Combat → Combat Art → Battle Test`）。
 3. **真实按键脚本**：只留给 UI 本身（菜单、动画、帮助框、目标选择手感）。
 
 理由：输入脚本依赖光标位置和帧时序，调试成本高（战斗 art 的光标移动就踩过
@@ -108,7 +108,7 @@ runner 保留：
 当前：
 
 ```
-Test → Prep → Test Prep → Sortie → 地图 R → MSS
+Test → Test Chapter → Prep → Sortie → 地图 R → MSS
 ```
 
 建议：

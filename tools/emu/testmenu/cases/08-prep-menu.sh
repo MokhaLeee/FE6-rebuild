@@ -21,6 +21,7 @@ case_08_prep_menu() {
 		--hold 500:DOWN:5 \
 		--hold 600:DOWN:5 \
 		--hold 700:A:5 \
+		--hold 800:A:5 \
 		--press-when "gPlaySt+0xE:8:=46,gPrepMenuItemCnt:8:=0;A;3;30" \
 		--hold 10000:A:5 \
 		--hold 11000:B:5 \

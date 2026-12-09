@@ -12,7 +12,7 @@ case_21_prep_start() {
 
 	echo "== 21 testmenu: Prep 主菜单 START 直接开战"
 
-	# 顶层：Start Game -> Test；TestRoot：Game -> Test Chapter（DOWN x2, A）
+	# 顶层：Start Game -> Test；TestRoot：Game -> Test Chapter（DOWN x2, A）-> Prep（A）
 	# 准备画面在 10000 帧前就绪（同 09）；10000 帧直接按 START，不再 DOWN x4 + A。
 	# --probe 顺序：1 gPlaySt.flags, 2 gBmSt.flags, 3 gPlaySt.chapter
 	"$RUN" "$ROM" --quiet --frames 18000 \
@@ -22,6 +22,7 @@ case_21_prep_start() {
 		--hold 500:DOWN:5 \
 		--hold 600:DOWN:5 \
 		--hold 700:A:5 \
+		--hold 800:A:5 \
 		--press-when "gPlaySt+0xE:8:=46,gPrepMenuItemCnt:8:=0;A;3;30" \
 		--hold 10000:START:5 \
 		--probe "gPlaySt+0x14:8" \

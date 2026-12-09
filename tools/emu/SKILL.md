@@ -44,8 +44,8 @@
 | 开机 → 章节 | `01`、`03` |
 | 准备画面 / 出撃 | `07`、`09` |
 | 地图上真实战斗 | `17`（Test Chapter → 出撃 → 按键战斗） |
-| 纯逻辑自检（无地图、无输入） | `16`（System → Level Cap）、`20`（Combat Art → Self Test） |
-| 地图上跑真实战斗但不想按键 | `20`（Combat Art → Battle Test，turn-1 事件驱动） |
+| 纯逻辑自检（无地图、无输入） | `16`（System → Level Cap）、`20`（Combat → Combat Art → Self Test） |
+| 地图上跑真实战斗但不想按键 | `20`（Combat → Combat Art → Battle Test，turn-1 事件驱动） |
 | 存档往返 | `04`、`05`、`19` |
 
 `--list` 看全部：
@@ -282,6 +282,7 @@ make all                                   # 先保证 ROM 是新的
 # 1) 找到地图就绪的帧：密排 --stats + probe 一个稳定值
 ./tools/emu/.build/gbarun fe6re.gba --quiet --frames 13000 --sym fe6re.sym \
   --hold 300:DOWN:5 --hold 400:A:5 --hold 500:DOWN:5 --hold 600:DOWN:5 --hold 700:A:5 \
+  --hold 800:A:5 \
   --press-when "gPlaySt+0xE:8:=46,gPrepMenuItemCnt:8:=0;A;3;30" \
   --hold 10000:DOWN:5 --hold 10200:DOWN:5 --hold 10400:DOWN:5 \
   --hold 10600:DOWN:5 --hold 10800:A:5 \

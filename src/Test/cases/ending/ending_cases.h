@@ -1,10 +1,9 @@
 #pragma once
 
 #include "prelude.h"
-#include "menu.h"
 
 #if CONFIG_TEST_MENU
 
-extern struct MenuInfo CONST_DATA MenuInfo_TestEnding;
+void test_ending_start_character(void);
 
 #endif /* CONFIG_TEST_MENU */
