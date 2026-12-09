@@ -18,8 +18,14 @@
 | `SkillMenuData.c` | 按 sid 索引的技能菜单项表（kdata） |
 | `SkillAction.c` | `ActionExecSkill()`：按 sid 分派菜单技能的行动 |
 | `SkillActionData.c` | 按 sid 索引的技能行动函数表（kdata） |
+| `docs/game-design/learned-skills-design.md` | 已学技能（learned skills）系统设计稿；实现落在 `SkillLearn.c` + `include/hacks/skill-learn.h` + `gameinfo/skillsys/skill-learn-*.c`，尚未落地 |
 
 对外 API 见 `include/hacks/skill-sys.h`。
+
+「已学但没装备」的技能不在本目录的列表里：它存在 `PidStats::learned_skills`
+（每 pid 32 字节位图），由 `GetLearnedSkillList()` 展开，玩家在 prep 里把其中
+4 个装进 `Unit::skills[]` 才进入 `SkillList`。设计见
+`docs/game-design/learned-skills-design.md`。
 
 `SkillMapAnim.c` 有两半，别混：
 

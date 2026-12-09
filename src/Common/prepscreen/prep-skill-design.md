@@ -291,8 +291,9 @@ void StartPrepSkillScreen(struct PrepMenuProc *parent)
 
 ## 7. 待办 / 风险
 
-1. **学习池数据源**：FE6 没有「已学技能」的存档字段，先做全局 EWRAM 表；
-   要做成正式功能得加存档结构（和 `EmsFuncs.c` 的打包/拆包一起改）。
+1. **学习池数据源**：已学技能存在 `PidStats::learned_skills`（每 pid 32 字节位图），
+   数据模型、对应表与置位时机见 `docs/game-design/learned-skills-design.md`；
+   这里只剩 UI 接线没做。
 2. **动态槽 4 个**：设计文档说「进场带 4~6 个」，现在只能 4 个，扩到 6 要动
    `Unit.skills[]`，影响所有存档。
 3. **帮助框和技能图标共用 OBJ VRAM 0x180**（见 SKILL.md §2.2），子屏打开
