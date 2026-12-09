@@ -166,10 +166,11 @@ struct LearnedSkillList *UnitGetLearnedSkillList(struct Unit *unit);
 void ResetLearnedSkillList(void);
 ```
 
-`GetCommonLearnSkillIndex()` / `GetPersonalLearnSkillIndex()` 也对外（`-1` = 不在表里），
-用来把 sid 映射到「哪张位图的第几位」；学习/忘记内部就是靠它们分流。
+把 sid 映射到「哪张位图的第几位」是内部细节（`static` 的
+`find_common_learn_index()` / `find_personal_learn_index()`），不对外：调用方只需要
+「学会 / 忘记 / 查是否学会」，位图下标不要泄漏出去。
 
-### 4.1 `struct LearnedSkillList`
+### 4.1 缓存与 struct
 
 ```c
 struct LearnedSkillList {
@@ -178,19 +179,20 @@ struct LearnedSkillList {
 	u8 amt;
 	u8 _pad_;
 	u16 sid[MAX_LEARNED_COMMON_SKILLS + MAX_LEARNED_PERSONAL_SKILLS];
+
+	u8 learned_mapping[MAX_SKILL_NUM / 8];
+	u8 equipped_mapping[MAX_SKILL_NUM / 8];
 };
 ```
 
-- 单份缓存（`EWRAM_OVERLAY(0)`，和 prep / 状态画面的 scratch 同段），和 `SkillList`
-  一样用 `SkillListSign` 判断是否需要重建：换职业、升级、换单位槽都会失效。
+- 单份缓存（`EWRAM_OVERLAY(0)`，和 prep / 状态画面的 scratch 同段），用 `SkillListSign`
+  判断是否需要重建：换职业、升级、换单位槽都会失效。
+- **签名不包含两张位图，也不包含装备槽**：学 / 忘、装备 / 卸下都不会让签名变化，
+  所以这些操作之后必须调 `ResetLearnedSkillList()`。
+- 内容顺序：先公共表顺序，再个人表顺序；`UnitGetLearnedSkillList()` 直接返回它，
+  prep 右列表照着画，光标位置不会因为「最近学了什么」而跳。
 - overlay 0 与 banim / 世界地图等覆盖层共用地址，内容可能在切屏时被别的模块覆盖；
-  签名检查能兜住「单位换了」的情况，但 prep 打开时仍应显式调一次
-  `ResetLearnedSkillList()`。
-- **签名不包含两张位图**，所以 `UnitLearnSkill()` / `UnitForgetSkill()` 写完位图后
-  会调 `ResetLearnedSkillList()` 强制下次重建；prep 在中途改装备不需要重置（装备
-  不进这张列表）。
-- 内容顺序：先公共表的顺序，再个人表的顺序；和 `UnitGetLearnedSkillList()` 的
-  文档一致，光标位置不会因为「最近学了什么」而跳。
+  prep 打开时也应该显式调一次 `ResetLearnedSkillList()`。
 
 ### 4.2 实现要点
 
@@ -198,8 +200,6 @@ struct LearnedSkillList {
 bool UnitLearnSkill(struct Unit *unit, u16 sid)
 {
 	struct PidStats *stats;
-	u8 *bits;
-	int index;
 
 	if (unit == NULL || unit->pinfo == NULL)
 		return false;
@@ -209,12 +209,9 @@ bool UnitLearnSkill(struct Unit *unit, u16 sid)
 	if (stats == NULL)
 		return false;
 
-	bits = get_learned_bits(stats, UNIT_PID(unit), sid, &index);
-
-	if (bits == NULL)
+	if (!set_learned_bit(stats, UNIT_PID(unit), sid, true))
 		return false;
 
-	set_bit(bits, index);
 	try_equip_learned_skill(unit, sid);
 	ResetLearnedSkillList();
 
@@ -222,38 +219,44 @@ bool UnitLearnSkill(struct Unit *unit, u16 sid)
 }
 ```
 
-- `get_learned_bits()`：先查公共表、再查个人表，返回对应的位图指针 + 下标；
-  两张表都没有就返回 `NULL`，调用方返回 `false`。
-- `try_equip_learned_skill()`：从 12 个装备槽里找第一个空的（先 `unit->skills[]`，
-  再 `external_skills`），已经装着就不重复放；12 个都满就只学不装。
+- `set_learned_bit(..., on)`：在「列了这个 sid 的每一张位图」上置位 / 清位，返回
+  `false` 表示两张学习表里都没有它 —— 这个角色根本学不了，调用方直接失败。
+  一次调用就把「能不能学」和「改哪一位」都解决，不用先单独判断再查一遍。
+- `try_equip_learned_skill()`：先把 12 个装备槽折成 `equipped_mapping`，已经装着就
+  不动；否则从 `unit->skills[]` 找第一个空槽，再退到 `external_skills`；12 个都满就
+  只学不装。
 - `UnitForgetSkill()` 对称：清位 + 清装备槽 + `ResetLearnedSkillList()`。
 - 幂等：重复学同一个技能只是重复 `set_bit()`，不会多占槽。
+- 两个查表函数都是**单趟扫描**（遇到 `SID_NONE` 就停，命中就返回），不再先算长度。
 
 ### 4.3 两张「按 sid 索引」的汇总位图
 
 公共 / 个人两张位图是**按表内位置**编号的，查一个 sid 要先查表；装备槽又散在
 `unit->skills[]` 和 `external_skills` 两处，判断「这个技能是不是已经装了」要扫 12 项。
-所以 `LearnSkill.c` 里另外维护两张**按 sid 索引**的 scratch 位图（各 `MAX_SKILL_NUM`
-位），需要时现建：
+所以 `struct LearnedSkillList` 里额外带两张**按 sid 索引**的位图（各 `MAX_SKILL_NUM`
+位，见 §4.1 的定义），和列表放在一起：
 
-```c
-/* gBuf 前 0x400 位是 learned，紧接的 0x400 位是 equipped */
-static u8 *const skill_list_mapping_learned  = (void *)&gBuf[0];
-static u8 *const skill_list_mapping_equipped = (void *)&gBuf[MAX_SKILL_NUM / 8];
-```
+| 表 | 内容 | 何时重建 | 用处 |
+|---|---|---|---|
+| `learned_mapping` | 公共 + 个人两张位图**汇总**到 sid 空间 | 跟着列表一起建（签名变化 / `ResetLearnedSkillList()`） | `UnitHasLearnedSkill()` 一次 `check_bit`，O(1) |
+| `equipped_mapping` | 12 个装备槽里的有效 sid | 列表重建时建一次；**装备/卸下后要再调 `ResetLearnedSkillList()`** | 学习时自动装备前判「已装」；prep 区分已装备项 |
 
-| 表 | 内容 | 用处 |
-|---|---|---|
-| `skill_list_mapping_learned` | 把公共 + 个人两张位图**汇总**到 sid 空间（按表内位置置位的项，翻译成对应的 sid） | `UnitHasLearnedSkill()` 直接 `check_bit(map, sid)`，一次比较 |
-| `skill_list_mapping_equipped` | 12 个装备槽里所有有效 sid | 学习时自动装备前先判「已装」；prep 用来把已装备的项画灰/画绿 |
-
-- 两张表都是**临时**的：`gBuf` 是共享 scratch，`setup_skill_list()` 会清掉前
-  `MAX_SKILL_NUM` 字节，所以每次用之前都要重建，不能缓存。
-- P/J 表的固定技能**不进** equipped 表：它们不占装备槽、也不可卸，判断「技能列表
-  里有没有」由 `setup_skill_list()` 自己按 sid 去重。
+- 两张表和列表同生命周期，`ResetLearnedSkillList()` 一次 `CpuFill16` 就把三者清干净，
+  不需要单独管理。
+- **learned 必须缓存**：它是每帧 UI 查询（prep 右列表要判断每个格子学过没有），
+  每次重建 128 字节 + 96 项扫描 ≈ 3000 cycles，21 个格子就是一帧预算的 20% 以上。
+- **equipped 的失效点不同**：列表签名只认 `pinfo / jinfo / level / uid`，装备槽变化
+  不会触发重建，所以 prep 每次装备/卸下后都要调 `ResetLearnedSkillList()`，
+  否则 `equipped_mapping` 会滞后。
+- P/J 表的固定技能**不进** `equipped_mapping`：它们不占装备槽、也不可卸；技能列表里
+  有没有它们由 `setup_skill_list()` 按 sid 去重。
 - 汇总位图顺便解决了「同一个 sid 同时出现在公共表和个人表」的重复问题：按 sid
   置位天然只有一位。
+- **学 / 忘之外不要直接写 `learned_skills_*`**：位图和列表都不知道，必须配套调
+  `ResetLearnedSkillList()`。
 
+## 5. 习得条件在哪
+## 5. 习得条件在哪
 ## 5. 习得条件在哪
 
 本系统**不提供**条件表。以下都是调用方的职责，各自在自己的流程里调
