@@ -54,7 +54,10 @@ enum prepscreen_videoalloc {
 	OBPAL_PREPMENU_4 = 0x04,
 	OBPAL_PREPMENU_5 = 0x05,
 	OBPAL_PREPMENU_6 = 0x06,
-	OBPAL_PREPMENU_SKILL = 0x07, /* skill icon sheet */
+	/* skill icon sheet; 1 bank at OBJ 11.  The gmap objects own 6..9, so
+	 * do not put the skill icons there (see src/Common/prepscreen/docs/
+	 * palettes.md 8.1). */
+	OBPAL_PREPMENU_SKILL = 0x0B,
 	OBPAL_PREPMENU_8 = 0x08,
 	OBPAL_PREPMENU_D = 0x0D,
 };
