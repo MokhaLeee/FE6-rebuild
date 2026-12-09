@@ -1,7 +1,7 @@
 # reloc 数据隔离：现状评估与后续工作
 
 本文记录 2026-11-16 对 reloc 方案的审计结果、风险和后续工作。
-地址模型见 `docs/sections.md`，开发规范见 `src/reloc/README.md`。
+地址模型见 `docs/memory.md`，开发规范见 `src/reloc/README.md`。
 
 ## 1. 摘要
 
@@ -18,7 +18,7 @@
 
 ## 2. 布局与预算
 
-设计目标（`docs/sections.md`）：reloc 区固定 `0x08100000`–`0x08120000`
+设计目标（`docs/memory.md`）：reloc 区固定 `0x08100000`–`0x08120000`
 （`0x20000`），kdata 从 `0x08120000` 起，kdata 和 user data 大小不强制。
 
 当前实现只填了 reloc 区的前 `0x5C` 字节，`0x0810005C`–`0x08120000` 是空洞。
@@ -98,11 +98,11 @@
 
 `lds/gba_cart.lds` 用 `0x100000` / `0x120000` 作为 reloc 和 kdata 基址，
 没有 `ASSERT`。代码长过 1 MiB 时是否报错取决于 ld 的重叠检查，不应依赖。
-需要的断言列表见 `docs/sections.md` 2.6。
+需要的断言列表见 `docs/memory.md` 2.6。
 
 ### 3.6 旧布局文档（已修正）
 
-旧版 `docs/sections.md` 写的是 `0x08010000` / `0x08012000` / `0x08050000`，
+旧版布局文档写的是 `0x08010000` / `0x08012000` / `0x08050000`，
 和实现不一致。2026-11-16 已按实测布局重写为内存模型文档（含 reloc 区
 固定 `0x20000` 的设计）。后续只需保证改 `lds` 时同步更新它。
 
@@ -141,7 +141,7 @@
    验收：`objdump` 扫描不再有用户区命中的 `.word`。
 2. 给 `gSkillInfo` / `gIndividualAnimConf` 补 `GAMEINFO_DATA`，或删单元格。
    验收：22 个单元格目标全部落在 `[__rodata_start, __rodata_end)`。
-3. 在 `lds` 里加 `RELOC_SIZE = 0x20000` 和 `docs/sections.md` 2.6 的断言。
+3. 在 `lds` 里加 `RELOC_SIZE = 0x20000` 和 `docs/memory.md` 2.6 的断言。
    验收：故意把 `.text` 撑过 1 MiB 时链接失败。
 
 ### P1（把纪律变成构建检查）
@@ -162,8 +162,8 @@
 1. `fe6extract` 增加 `reloc` 子命令：列出/改写单元格，校验目标区间。
 2. 提供整区 delta 搬移工具，输入是 manifest 里的指针字段描述，而不是盲目扫描。
 3. 用 emulator 加一条回归：改单元格 → 进游戏 → 读新表。
-4. 决定是否固定 `__rodata_start`（发布模型，见 `docs/sections.md` 5.3）。
-5. 让 `lds` 里的 `RELOC_SIZE` 与 `docs/sections.md` 的常量一一对应，
+4. 决定是否固定 `__rodata_start`（发布模型，见 `docs/memory.md` 5.3）。
+5. 让 `lds` 里的 `RELOC_SIZE` 与 `docs/memory.md` 的常量一一对应，
    避免文档和脚本各写一份。
 
 ## 7. 备选方案对比
@@ -204,7 +204,7 @@ grep -E '\.word\s+0x08[4-8]' /tmp/fe6re.dis | sort -u
 
 ## 附录 C：旧布局对照（归档）
 
-旧版 `docs/sections.md` 的表格与实现不符，重写前的值记录在此，供查旧工具：
+旧版布局文档的表格与实现不符，重写前的值记录在此，供查旧工具：
 
 | 旧文档 | 当前实际 |
 |---|---|

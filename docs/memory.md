@@ -1,12 +1,11 @@
-# ROM 内存模型与数据隔离
+# 内存模型与数据隔离
 
-本文（文件名沿用 `sections.md`）定义 fe6-rebuild 的 ROM 地址空间模型：
-代码、reloc 指针区、内核数据（kdata）和用户数据（user data）各自占哪一段、
-哪些大小是强制的、哪些不是。
+本文定义 fe6-rebuild 的地址空间模型：ROM 里代码、reloc 指针区、内核数据（kdata）
+和用户数据（user data）各自占哪一段、哪些大小是强制的、哪些不是。EWRAM / IWRAM /
+SRAM 的划分后续补进本文件（§6 预留）。
 
 - 开发规范（怎么新增表、怎么写消费者）：`src/reloc/README.md`
 - 现状评估与后续工作：`src/reloc/assessment.md`
-- 本文取代旧版本文中的 `0x08010000` / `0x08012000` / `0x08050000` 布局表。
 
 ## 1. 总览
 
@@ -178,7 +177,15 @@ ASSERT(__rodata_end <= 0x0A000000,
 | user data | `0x084BC148`–`0x088FD450`，约 4.25 MiB |
 | ROM 文件 | 9,426,000 B，距 32 MiB 上限约 23 MiB |
 
-## 6. 与旧版本文档的关系
+## 6. RAM 划分（待补）
 
-旧版 `sections.md` 的 `0x08010000` / `0x08012000` / `0x08050000` 已被本文取代。
-旧版里 "gamedata 要声明成 `CONTENT_DATA`" 的提醒保留在 2.5。
+运行时内存还没写进本文件，计划补：
+
+- **EWRAM**（`0x02000000`，256 KiB）：`.ewram_data`、覆盖层区（`.ov0` / `.ovw` /
+  `.ov1` …，多个覆盖层共用同一段地址）、各系统的静态缓冲；
+- **IWRAM**（`0x03000000`，32 KiB）：`.iwram_code` 与 `.iwram_data`，含启动时从
+  ROM 拷入的段；
+- **SRAM**（`0x0E000000`，32 KiB）：存档槽布局，细节见
+  `src/Core/SaveData/README.md`。
+
+地址表等各系统的缓冲定型后再补，避免现在写死、以后跟着改。
