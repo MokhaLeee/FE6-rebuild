@@ -4,8 +4,8 @@
 > 范围：全屏战斗动画（banim，含 C07 handler）。地图快速战斗（manim）的
 > info window 不在这里；manim 的 HP/MP 条见 `src/Common/manim/MpAnim.c`。
 >
-> 相关文档：`docs/banim-hpbar.md`（HP 条的四层颜色与实现）、
-> `docs/banim-hpcost.md`、`docs/banim-triangle-attack-trim.md`
+> 相关文档：`docs/develop-notes/banim-hpbar.md`（HP 条的四层颜色与实现）、
+> `docs/develop-notes/banim-hpcost.md`、`docs/develop-notes/banim-triangle-attack-trim.md`
 > （OBJ 8 / 10 为何空闲）、`src/Common/banim/C07/README.md`。
 
 ---
@@ -262,7 +262,7 @@ banim 侧调用时 `pal = OBPAL_EFX_LVUP`（1），所以 **OBJ 1 和 OBJ 2 在�
 `EfxFlashHpBar` / `EfxHpBarColorChange` 用。
 
 绘制细节（逐字节拼格、条宽规则、`EkrGauge_BuildHpBarTm` 的移除）见
-`docs/banim-hpbar.md`。
+`docs/develop-notes/banim-hpbar.md`。
 
 ### 4.6 调色板常量全是“槽号”，别名是故意的
 
@@ -317,7 +317,7 @@ banim 侧调用时 `pal = OBPAL_EFX_LVUP`（1），所以 **OBJ 1 和 OBJ 2 在�
 2. **还没接战斗数据**：`gEkrGaugeMp` 现在只在 `_SetupBanim()` 里取一次
    `bu->unit.mp`（战斗结束值），条是静止的。逐击扣 MP 需要
    `gBattleHits` 记录每轮 MP delta、`gEfxMpLut`，以及在 C07 里驱动，
-   见 `docs/banim-hpbar.md` §6。
+   见 `docs/develop-notes/banim-hpbar.md` §6。
 
 3. **后续如果还要加条/图标**：OBJ 6 与 OBJ 8 / 10（`OBPAL_EFX_SPARE_L/R`）
    空闲，用 8 / 10 时顺手删掉 `EkrFae_StartTransfer()` 里那两行没人读的副本。
@@ -344,6 +344,6 @@ banim 侧调用时 `pal = OBPAL_EFX_LVUP`（1），所以 **OBJ 1 和 OBJ 2 在�
 | 单位调色板加载 | `src/Common/banim/hacks/AutoLeftOam.c` |
 | 单位精灵的 palette 位 | `src/Common/banim/source/banim_ekrmain.c` 的 `InitLeftAnim()` / `InitRightAnim()` |
 | 神龙变身写 SPARE 槽 | `src/Common/banim/efxdragon/banim_dragonfx_fae.c` |
-| HP 条四层色与逐字节拼格 | `docs/banim-hpbar.md` |
+| HP 条四层色与逐字节拼格 | `docs/develop-notes/banim-hpbar.md` |
 | HP cost 飘字 | `src/Common/banim/hacks/EfxAnimNumber.c` |
 | C07 技能框文字 | `src/Common/banim/C07/efxskillbox.c` |

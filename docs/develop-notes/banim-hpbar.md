@@ -4,7 +4,7 @@
 > 范围：全屏战斗动画的 HP 条（`src/Common/banim/source/banim_ekrgauge.c`）。
 > 地图快速战斗的 manim 血条不在这里，见 `src/Common/manim/MpAnim.c`。
 >
-> 相关文档：`docs/banim-palettes.md`（调色板槽位）、`docs/banim-hpcost.md`
+> 相关文档：`docs/banim-palettes.md`（调色板槽位）、`docs/develop-notes/banim-hpcost.md`
 > （HP cost 动画，复用同一条血条）。
 
 ---

@@ -9,7 +9,7 @@
 > 那块地是魔法和必杀 cutin 撑起来的，三角攻击只是又一个租客。
 >
 > 相关文档：`docs/banim-palettes.md`（调色板布局，OBJ 8 / 10 已同步改为「空闲」）、
-> `docs/banim-hpcost.md`（同样走 C07 / SpellFx 那一套）。
+> `docs/develop-notes/banim-hpcost.md`（同样走 C07 / SpellFx 那一套）。
 
 ---
 

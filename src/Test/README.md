@@ -8,7 +8,7 @@
 > System 第二层有 `Level Cap` / `Back`。其余领域按需求继续。
 >
 > 路线图、测试收敛方案和 MSS 计划见
-> [docs/testmenu-roadmap.md](../../docs/testmenu-roadmap.md)。
+> [docs/develop-notes/testmenu-roadmap.md](../../docs/develop-notes/testmenu-roadmap.md)。
 
 ## 1. 目标
 

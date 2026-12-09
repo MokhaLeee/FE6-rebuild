@@ -435,7 +435,7 @@ if (size > 0x1000)
    `MsuPackedUnitAlly` / `MsuPackedUnitAI` 是否还有补位字节可用，尽量别让记录变长。
 2. **算容量** → SRAM 只要总量 ≤ 槽大小；FLASH 还要按 §5 的 4K 块做装箱（SUS 四块各
    4096、SAV 两块），chunk 不可拆分，`PlaySt` 必须排第一。
-3. **改 chunk 表顺序** → 同步 `gMsuChunk` 上方的布局注释和 `docs/gaiden-magic-mp.md`
+3. **改 chunk 表顺序** → 同步 `gMsuChunk` 上方的布局注释和 `docs/develop-notes/gaiden-magic-mp.md`
    里记录的尺寸表。
 4. **考虑旧存档** → 目前没有版本号，任何布局变化（记录尺寸、顺序、字段增删）都会让
    旧存档读错。SAV 会显示损坏（checksum 失败）；SUS 因为没有校验可能悄悄读错，

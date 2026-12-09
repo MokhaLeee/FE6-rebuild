@@ -4,11 +4,11 @@
 > 范围：全屏战斗动画（banim）HP 条与 MP 条的数据来源，
 > `src/Common/banim/source/banim_ekrcmd.c`、`banim_efxhpbar.c` 与
 > `banim_efxmpbar.c` / `banim_efxmpcost.c`。
-> 相关：`docs/banim-hpbar.md`（条的美术与四层色）、`docs/banim-hpcost.md`
+> 相关：`docs/develop-notes/banim-hpbar.md`（条的美术与四层色）、`docs/develop-notes/banim-hpcost.md`
 > （HP cost 的历史链路）、`docs/banim-palettes.md`。
 > 地图动画（manim）的同类模型见 `src/Common/manim/manim.c`：同样只有
 > 「当前值 + 目标值」，每轮先扣 `hp_cost`，吸血按 `hp_recover` 回，
-> 见 `docs/banim-hpcost.md` §11。
+> 见 `docs/develop-notes/banim-hpcost.md` §11。
 
 ---
 

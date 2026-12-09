@@ -27,7 +27,7 @@ description: 改 FE6 的图块资源（`contents/**/*.png`，预渲染标题字�
 | 文档 | 内容 |
 |---|---|
 | `docs/map-obj-palettes.md` | 地图场景 OBJ 0..15 的调色板槽位与写入者，改图选 bank 必看 |
-| `docs/map-rendering.md` | BG 侧地图渲染管线（ConfImg / TSA / metatile） |
+| `docs/develop-notes/map-rendering.md` | BG 侧地图渲染管线（ConfImg / TSA / metatile） |
 | `docs/banim-palettes.md` | banim 侧调色板布局 |
 
 ## 0. 心智模型

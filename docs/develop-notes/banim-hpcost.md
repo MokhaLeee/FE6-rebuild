@@ -2,7 +2,7 @@
 
 > 状态：接口、banim 表现、manim 表现（§11）和第一个消费方
 > （**武器 HP 消耗**，见 §10）都已实施。
-> gaiden magic 仍按 MP 计费（`docs/gaiden-magic-mp.md`），HP 费用走武器表；
+> gaiden magic 仍按 MP 计费（`docs/develop-notes/gaiden-magic-mp.md`），HP 费用走武器表；
 > 通用接口 `AddBattleHpCost()` 保留给将来的技能/法术。
 >
 > 参考实现：`~/fe8u-cskillsys-kernel`
@@ -14,13 +14,13 @@
 > - `Kernel/Wizardry/Core/BattleSys/HpCost/Source/MapAnimHpCost.c`（manim 侧已移植，见 §11）
 >
 > 相关文档：`src/Common/banim/C07/README.md`、
-> `src/Core/GaidenMagic/README.md`、`docs/battle-damage-calc.md`。
+> `src/Core/GaidenMagic/README.md`、`docs/develop-notes/battle-damage-calc.md`。
 >
 > **2026-12-03 更新**：banim 血条已改为 `gEfxHpCur` 的「当前值 + 阶段目标」
 > 模型，`gEfxHpLut` / `gEfxHpLutOff` / `GetEfxHp()` 已删除。§3、§6、§7、
 > §8、§9、§10 已按新模型改写；§1 / §2 / §4 是当时的实现记录，其中出现的
 > lut 节点与 `BattleGenerateHitHpCost()` 名称只作历史参考。新模型本体见
-> `docs/banim-gauge.md`。
+> `docs/develop-notes/banim-gauge.md`。
 
 ---
 
@@ -29,14 +29,14 @@
 1. **HP cost 不是单独一段动画**，而是几个环节串起来的一条链路：
    - 战斗计算时先扣 HP，并按战斗轮次把扣血量记进 `BattleHit::hp_cost`；
    - banim 每轮用 `EfxGaugeStep_Get()` 从 `gBattleHits` 现算「先 cost、
-     后 hit」两段目标（不再预生成 HP 节点），见 `docs/banim-gauge.md`；
+     后 hit」两段目标（不再预生成 HP 节点），见 `docs/develop-notes/banim-gauge.md`；
    - C07 handler 在每轮攻击动画开头读到 `hp_cost > 0`，播放 `EfxHpCost`；
    - `EfxHpCost` 把 `gEfxHpCur[pos]` 降到 cost 后的值并提交，后续伤害血条
      （`EfxHpHitTarget()`）从扣后的值继续；
    - manim 侧同样每轮先扣（`Manim_RoundHpCostInit()`），见 §11。
 
 2. **第一个消费方是武器 HP 消耗**。写本文时打算让 gaiden magic 按 HP 计费，
-   但它后来改成了 MP（`docs/gaiden-magic-mp.md`），所以 HP 费用改由
+   但它后来改成了 MP（`docs/develop-notes/gaiden-magic-mp.md`），所以 HP 费用改由
    「特定武器」承担：`gWeaponHpCostList[]` 按 iid 配置每命中扣多少 HP
    （见 §10）。通用接口 `AddBattleHpCost(attacker, round, cost)` 仍然公开，
    将来的技能/法术可以照同样方式挂进来。

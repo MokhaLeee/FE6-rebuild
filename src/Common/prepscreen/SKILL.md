@@ -66,7 +66,7 @@ ProcScr_PrepBgScrolling      ← 背景流动画，挂在 PROC_TREE_VSYNC（不�
 `include/prepscreen.h`（759 行）分两段：**上面是跨模块公开接口**（videolloc 常量、`gPrepUiPal`、
 滚动条、`StartBmSupply*`），**`Module internals` 以下是本目录内部**。新加跨模块入口放上半段。
 
-历史/设计：`docs/prepscreen-refactor-plan.md`。**只信 §8**（当前状态 + commit 列表 + 坑）；
+历史/设计：`docs/develop-notes/prepscreen-refactor-plan.md`。**只信 §8**（当前状态 + commit 列表 + 坑）；
 §1–§4 是重构前快照，行号和结构都已过时。§5 是验证方案。
 
 **第一次接手的最短路径**：读本文 §0 + §2 → `grep -n "PROC_LABEL" src/Common/prepscreen/prepmenu.c`

@@ -9,7 +9,7 @@
 >
 > 落地位置：`include/hacks/skill-learn.h`、`src/Core/SkillSys/SkillLearn.c`
 > （待新增）、`gameinfo/skillsys/skill-learn-table.c`。
-> UI 侧接 `docs/game-design/prep-skill-design.md` 的 SKILL EDIT 子屏。
+> UI 侧接 `docs/develop-notes/prep-skill-design.md` 的 SKILL EDIT 子屏。
 
 ## 1. 它是什么，不是什么
 

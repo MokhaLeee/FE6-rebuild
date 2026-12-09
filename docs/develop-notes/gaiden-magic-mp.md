@@ -243,7 +243,7 @@ struct MsuPackedUnitAI {
 - **扣费在命中判定之前**：施法未命中也扣 MP（和 cskillsys 一致）；如果希望
   「miss 不扣」，把扣费挪到 `BattleGenerateHitAttributes()` 之后即可。
 - **和武器 HP 消耗互不干扰**：同一本书（或同一个 iid）如果作为**背包武器**使用，
-  走的是武器 HP 消耗表（`docs/banim-hpcost.md` §10），扣 HP 不扣 MP；
+  走的是武器 HP 消耗表（`docs/develop-notes/banim-hpcost.md` §10），扣 HP 不扣 MP；
   只有通过 `ITEMSLOT_GAIDEN_*` 槽使出的才走这里。判定看槽位，不看 iid。
 - 旧 SAV 存档仍可读；旧 SUS 中断存档不行（记录步长 0x34 → 0x38，且没有版本号校验）。
 - MP 上限实际由职业表给出（现在最高 30），`UNIT_MP_MAX`（99）只是安全钳；再往上

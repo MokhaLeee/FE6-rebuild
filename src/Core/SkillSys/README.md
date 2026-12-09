@@ -19,7 +19,7 @@
 | `SkillMenuData.c` | 按 sid 索引的技能菜单项表（kdata） |
 | `SkillAction.c` | `ActionExecSkill()`：按 sid 分派菜单技能的行动 |
 | `SkillActionData.c` | 按 sid 索引的技能行动函数表（kdata） |
-| `docs/game-design/learned-skills-design.md` | 已学技能（learned skills）系统设计稿；实现落在 `SkillLearn.c` + `include/hacks/skill-learn.h` + `gameinfo/skillsys/skill-learn-*.c`，尚未落地 |
+| `docs/develop-notes/learned-skills-design.md` | 已学技能（learned skills）系统设计稿；实现落在 `SkillLearn.c` + `include/hacks/skill-learn.h` + `gameinfo/skillsys/skill-learn-*.c`，尚未落地 |
 
 对外 API 见 `include/hacks/skill-sys.h`。
 
@@ -28,7 +28,7 @@
 （每 pid 8 + 4 字节位图，配一张全局公共表和每角色一张个人表），由
 `UnitGetLearnedSkillList()` 展开，玩家在 prep 里把其中
 4 个装进 `Unit::skills[]` 才进入 `SkillList`。设计见
-`docs/game-design/learned-skills-design.md`。
+`docs/develop-notes/learned-skills-design.md`。
 
 `SkillMapAnim.c` 有两半，别混：
 
@@ -36,7 +36,7 @@
   每回合调用一次（在 `Manim_NextHit()` 之后、回合脚本之前），ids 从
   `gBattleHits[round]` 取；攻方先演、守方后演，两边都播完才开回合脚本
   （`PROC_WHILE(ManimSkillAnimExists)`）。时序与回合号的推导见
-  `docs/mapanim-skill.md`。
+  `docs/develop-notes/mapanim-skill.md`。
 - **地图上的技能发动**：`NewMuSkillAnim()` / `NewSkillMapAnimMini()`，
   由菜单技能、战后 hook 之类的地图行动使用。
 

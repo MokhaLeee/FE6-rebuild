@@ -64,4 +64,4 @@ Makefile 不需要改。
 
 - `cells` 的值必须是 4 的倍数。
 - 地形由 metatile 在 LUT 里的值决定，不需要单独改。
-- 完整渲染机制见 `docs/map-rendering.md`。
+- 完整渲染机制见 `docs/develop-notes/map-rendering.md`。

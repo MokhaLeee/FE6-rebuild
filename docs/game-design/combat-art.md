@@ -5,9 +5,9 @@
 > 代码落点以源码注释为准，本文只保留**设计判断**与必须统一的口径。
 >
 > 相关文档：
-> - MP 池的存储、上限、每回合回复：`docs/gaiden-magic-mp.md`
+> - MP 池的存储、上限、每回合回复：`docs/develop-notes/gaiden-magic-mp.md`
 > - 减费阀门与光环（战技共用）：`docs/game-design/mp-skills.md`
-> - 伤害管线（战前修正、特效、每击结算）：`docs/battle-damage-calc.md`
+> - 伤害管线（战前修正、特效、每击结算）：`docs/develop-notes/battle-damage-calc.md`
 > - 数据模型：`include/hacks/combat-art.h`
 
 ## 0. 结论

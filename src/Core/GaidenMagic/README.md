@@ -169,7 +169,7 @@ bool CanUnitUseGaidenMagicNow(struct Unit *unit, int item);   /* + 封印 + MP *
   起补位）、敌/友军用 `MsuPackedUnitAI::mp`；SAV 不存 MP，读档回满。尺寸变化后
   旧的中断存档不能再读（没有版本号校验，会按新步长错位），清一次即可。
 
-完整的设计取舍、存档格式和改动记录见 `docs/gaiden-magic-mp.md`。
+完整的设计取舍、存档格式和改动记录见 `docs/develop-notes/gaiden-magic-mp.md`。
 
 ## 4. 解析层
 

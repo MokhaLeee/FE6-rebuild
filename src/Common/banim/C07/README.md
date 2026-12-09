@@ -922,4 +922,4 @@ break NewEfxSkillBox
   - `src/Common/banim/hacks/EfxMagiDummy.c`
   - `src/Core/SkillSys/EfxSkkill.c`
   - `include/hacks/skill-sys.h`
-  - `docs/banim-commands.md`
+  - `docs/develop-notes/banim-commands.md`

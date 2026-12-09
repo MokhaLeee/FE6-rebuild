@@ -8,7 +8,7 @@
 > - `Kernel/Wizardry/Core/SkillSys/SkillMapAnim/MapAnimSkill.c`（图标与光带）
 >
 > 相关文档：`src/Common/manim/README.md`、`src/Core/SkillSys/README.md`、
-> `docs/banim-gauge.md`（banim 侧的同类模型）。
+> `docs/develop-notes/banim-gauge.md`（banim 侧的同类模型）。
 
 ---
 
@@ -46,7 +46,7 @@ FE6 的回合流程更短：
 ```c
 PROC_LABEL(0),
     PROC_REPEAT(Manim_NextHit),             /* 准备命中；命中列表到尾则转 EndManim */
-    PROC_CALL(Manim_RoundHpCostInit),       /* 本轮的 HP cost（docs/banim-hpcost.md §11） */
+    PROC_CALL(Manim_RoundHpCostInit),       /* 本轮的 HP cost（docs/develop-notes/banim-hpcost.md §11） */
     PROC_WHILE(Manim_RoundHpCostPending),
     PROC_CALL(StartManimRoundSkillAnim),    /* 起本回合的技能演出，不阻塞 */
     PROC_WHILE(ManimSkillAnimExists),       /* 攻、守两侧都播完才继续 */
@@ -184,7 +184,7 @@ arm-none-eabi-nm fe6re.elf | grep '__aeabi_.*div'     # 应无输出
    掉血条（`Manim_RoundHpCostInit()` +
    `PROC_WHILE(Manim_RoundHpCostPending)`），再播技能图标与回合。
    没有沿用 fe8u 的 `MapAnimRoundAnim_DisplayHpCost` hook，而是放在
-   `ProcScr_BattleManim` 的回合循环里；见 `docs/banim-hpcost.md` §11。
+   `ProcScr_BattleManim` 的回合循环里；见 `docs/develop-notes/banim-hpcost.md` §11。
 3. **没有做 kernel `PreHit.c` 的相机回中**（`EnsureCameraOntoPosition`）：
    FE6 的回合脚本自己管镜头，且技能图标挂在信息窗上，不依赖相机；
    真正的代价是远距离攻击时光带可能落在画面外（与 vanilla MISS 标签同样）。

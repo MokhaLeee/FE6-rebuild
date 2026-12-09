@@ -5,7 +5,7 @@
 /*
  * Prep probe: copy the per-screen cursor state into EWRAM so the headless
  * harness can read it with --probe (see include/hacks/prep_testmenu.h and
- * docs/prepscreen-refactor-plan.md §5).
+ * docs/develop-notes/prepscreen-refactor-plan.md §5).
  *
  * Each sync writes every field, so switching screens never leaves a stale
  * value behind.  The fold animations (PrepUnitList_FoldIn/FoldOut) keep the last

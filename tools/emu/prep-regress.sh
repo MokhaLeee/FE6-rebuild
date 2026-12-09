@@ -11,7 +11,7 @@
 #   ./tools/emu/prep-regress.sh suite-check         # 对比 testmenu 失败集
 #   ./tools/emu/prep-regress.sh report              # golden 截图汇总（.build/prep-report）
 #
-# 判据与阈值见 docs/prepscreen-refactor-plan.md §5：
+# 判据与阈值见 docs/develop-notes/prepscreen-refactor-plan.md §5：
 #   probes  逐值相同（模型状态，最重要）
 #   hashes  逐帧画面哈希；P1/P2 要求 budget 0，动画拆子 proc 后用 --shift 2
 #   shots   静止帧逐像素相同

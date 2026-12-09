@@ -20,12 +20,12 @@
 `PROC_WHILE(ManimSkillAnimExists)`，没有技能登记时同一帧就通过，不改原版节奏。
 实现不在本目录，在 `src/Core/SkillSys/SkillMapAnim.c`；为什么挂在
 `Manim_NextHit()` 之后、回合号为什么是 `hit_it - 1`、音效怎么换成 FE6 表内
-的值，见 `docs/mapanim-skill.md`。
+的值，见 `docs/develop-notes/mapanim-skill.md`。
 
 技能图标之前还有一段 HP cost：有 `gBattleHits[round].hp_cost` 的回合先用
 `Manim_RoundHpCostInit()` 把攻方血条扣掉再等条走完
 （`PROC_WHILE(Manim_RoundHpCostPending)`），没 cost 的回合同帧通过；
-见 `docs/banim-hpcost.md` §11。
+见 `docs/develop-notes/banim-hpcost.md` §11。
 
 `HealAnim.c` 刻意不读不写 `gManimSt`、`gBattleUnitA`、`gBattleHits`，
 所以技能行动和战后 hook 都能用。
@@ -120,7 +120,7 @@ callback 的形参只有动画 proc，拿不到 unit/amount，这是唯一的成
    `ShowUnitSprite()` + `ForceSyncUnitSpriteSheet()`（外加恢复 Mu 朝向与
    sprite clock），不 `EndMu()`；最后的 `EndAllMus()` 由
    `PlayerPhase_FinishAction()` 之类负责。抢着 `EndMu()` 会出现
-   「Mu 没了、地图精灵还没回来」的几帧空洞，见 `docs/map-heal-flicker.md`。
+   「Mu 没了、地图精灵还没回来」的几帧空洞，见 `docs/develop-notes/map-heal-flicker.md`。
 2. **init 里不要 `RefreshUnitSprites()`。** 行动期间 `gMapUnit` 可能暂时为 0，
    重建 sprite 表会把 `Unit::map_sprite` 置空，动画结束后单位就没了。
    只 `EndAllMus()` 清残留即可。
@@ -139,5 +139,5 @@ grep -rn 'StartMapHealEffect\|StartMapSkillHealAnim' src --include=*.c --include
 
 - 地图治疗不应产生除法库调用：
   `arm-none-eabi-nm fe6re.elf | grep '__aeabi_.*div'` 应无输出。
-- 改完后按 `docs/map-heal-flicker.md` 第 8 节的方法逐帧统计单位像素，
+- 改完后按 `docs/develop-notes/map-heal-flicker.md` 第 8 节的方法逐帧统计单位像素，
   确认动画结束没有空洞帧。

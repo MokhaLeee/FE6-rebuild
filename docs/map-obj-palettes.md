@@ -9,7 +9,7 @@
 >
 > 相关文档：`docs/banim-palettes.md`（banim 侧同样格式的文档）、
 > `src/Common/map-task/README.md`（HP 条/状态图标的 chr 与调色板）、
-> `docs/map-rendering.md`（BG 侧的地图渲染管线）、
+> `docs/develop-notes/map-rendering.md`（BG 侧的地图渲染管线）、
 > `docs/game-design/combat-art.md`（战技名块，本仓库新加的 OBJ 槽）。
 
 ---
@@ -276,7 +276,7 @@ if ((gBmSt.flags & BM_FLAG_LINKARENA) != 0)
 ### 5.3 选槽口诀
 
 1. 新 UI 在地图字段上**一直显示**？优先走 BG（地图 BG 的配色见
-   `docs/map-rendering.md`），不要占 OBJ 槽。
+   `docs/develop-notes/map-rendering.md`），不要占 OBJ 槽。
 2. 只在**目标选择**期间显示？6..9 里挑（目标选择时没有脸/列表/交易/manim；
    9 已被战技名块用掉，6 也被 A 提示用掉，还可以选 7，但注意章开场淡出会碰它，
    见 §3.4）。

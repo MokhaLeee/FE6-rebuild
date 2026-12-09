@@ -17,7 +17,7 @@
 > 25% 回 MP，单次上限 5，clamp 到池上限）。
 >
 > 依赖与背景：
-> - MP 的存储、上限、消耗、每回合回复见 `docs/gaiden-magic-mp.md`；
+> - MP 的存储、上限、消耗、每回合回复见 `docs/develop-notes/gaiden-magic-mp.md`；
 > - 技能框架与“技能 = 触发器 + 决策”的原则见 `docs/game-design/技能分配.md`；
 > - 当前 MP 只由 `GetUnitMpRecovery()` 按职业回复（外加光环），消耗走两个入口：
 >   `GetGaidenWeaponMpCost()`（法术，每击）和 `GetCombatArtMpCost()`（战技，

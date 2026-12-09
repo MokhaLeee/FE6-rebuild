@@ -66,7 +66,7 @@ tools/emu/
 
 脚本设计和新增 case 的方法见 [testmenu/README.md](testmenu/README.md)。
 测试项目录和 EWRAM 探针方案见 [../../src/Test/README.md](../../src/Test/README.md)。
-测试收敛和 MSS 计划见 [../../docs/testmenu-roadmap.md](../../docs/testmenu-roadmap.md)。
+测试收敛和 MSS 计划见 [../../docs/develop-notes/testmenu-roadmap.md](../../docs/develop-notes/testmenu-roadmap.md)。
 
 case 20 是「测试代码自己断言」的样板：`Self Test` 在菜单回调里同步跑完全部断言，
 `Battle Test` 选完入口后由 `CHAPTER_TEST` 的 turn-1 事件直接调 `BattleGenerateReal()`

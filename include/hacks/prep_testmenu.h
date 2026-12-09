@@ -4,7 +4,7 @@
 
 /*
  * Prep screen observe point for the headless test harness
- * (tools/emu/prep-regress.sh, see docs/prepscreen-refactor-plan.md §5). *
+ * (tools/emu/prep-regress.sh, see docs/develop-notes/prepscreen-refactor-plan.md §5). *
  * The prep screens keep their cursor/screen state in heap-allocated procs, so
  * gbarun cannot `--probe` it by symbol.  Every screen loop copies the values a
  * regression script cares about into this EWRAM block once per frame; the
