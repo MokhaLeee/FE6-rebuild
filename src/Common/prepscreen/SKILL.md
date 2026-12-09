@@ -129,7 +129,7 @@ ProcScr_PrepBgScrolling      ← 背景流动画，挂在 PROC_TREE_VSYNC（不�
 | 实现 | 内容 | 判据 |
 |---|---|---|
 | `PrepUnit_DrawItemList()`（`prepmenu.c`，static） | 物品图标 + 名字 + 耐久（BG tilemap） | 默认 |
-| `PrepSkill_DrawLeftPanel()`（`prep_skill.c`） | 把 5×3 个 16×16 技能图标 `Copy2dChr()` 进 OBJ VRAM（`OBCHR_PREPMENU_SKILL` 0x180 起，每图标 2×2 tile 紧凑排，到 0x1BD 为止）；没技能时写 `MSG_PREP_MENU_NO_SKILL`（「特技なし」）。`PrepSkill_PutIconSprites()` 每帧 `PutSprite()`（`PrepUpperDisp_Loop` 里调） | `PrepSkill_ShowsLeftPanel()`：`GetPrepScreenMenuCurrentItemIndex(proc) == PREPMENUITEM_SKILL` |
+| `PrepSkill_DrawLeftPanel()`（`prep_skill.c`） | 把 5×3 个 16×16 技能图标 `Copy2dChr()` 进 OBJ VRAM（`OBCHR_PREPMENU_SKILL` 0x180 起，每图标 2×2 tile 紧凑排，到 0x1BD 为止）；没技能时写 `MSG_PREP_MENU_NO_SKILL`（「特技なし」）。`PrepSkill_PutIconSprites()` 每帧 `PutSprite()`（`PrepUpperDisp_Loop` 里调） | `PrepSkill_ShowsLeftPanel()`：`proc->unit_list_shown != FALSE && GetPrepScreenMenuCurrentItemIndex(proc) == PREPMENUITEM_SKILL`（主菜单没收起时不会提交，避免图标压在菜单项上） |
 
 **为什么走 OAM 而不是 BG**：BG tile 是 8×8 像素，tilemap 没有半 tile 位置，像素级微调只能靠 OAM。
 **OBJ VRAM 0x180 和帮助框共用**：`LoadHelpBoxGfx()` 也解压到 `OBCHR_HELPBOX_180`，所以

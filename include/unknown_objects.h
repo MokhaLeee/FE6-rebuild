@@ -122,16 +122,16 @@ extern u8 const Tsa_StatusScreen_ExtraMapInfoBg[]; // compressed tsa
 extern u8 const Tsa_StatusScreen_FactionInfoBg[]; // tsa
 extern u8 const Tsa_StatusScreen_PlaytimeBg[]; // tsa
 
-extern u8 const Img_Prep_083198CC[]; // img
+extern u8 const Img_PrepItemScreenObjects[]; // img
 extern u16 const Pal_SpinningArrow[];
-extern u8 const Img_Prep_08319EE8[];
-extern u8 const Img_Prep_0831A088[];
-extern u16 const Pal_Prep_0831A248[];
+extern u8 const Tsa_PrepItemScreenBg0[];
+extern u8 const Tsa_PrepItemScreenBg1[];
+extern u16 const Pal_PrepItemScreenKindBar[];
 // extern ??? Img_PrepMenuObjects
 extern u16 const Pal_PrepMenuObjects[]; // pal (x2)
 extern u16 const Pal_PrepGoldPulse[];
-extern u8 const Img_Prep_0831AB1C[]; // img
-extern u16 const Pal_Prep_0831B068[];
+extern u8 const Img_PrepItemScreenTitles[]; // img
+extern u16 const Pal_PrepItemScreenKindCursorPulse[];
 extern u8 const Img_MonologueBG[];
 extern u8 const Tsa_MonologueBG[];
 #define MONOLOGUE_BG_WIDTH 30
@@ -144,16 +144,16 @@ extern u16 const Pal_MonologueBG[];
 extern u32 const Img_VeriticalSpinningArrow[];
 // extern ??? Img_HorizontalSpinningArrow
 // extern ??? Tsa_PrepLeftUnitInfo
-// extern ??? Tsa_UnitList_083210A0
+// extern ??? Tsa_UnitListPanel
 // extern ??? Img_UnitList_Title
 // extern ??? Pal_UnitList_Title
-extern u16 const gUnk_Ui_Pal_08321F24[3 * 0x10];
+extern u16 const gUiWindowThemePals[4 * 0x10];
 // extern ??? Img_PrepWorldMap
 // extern ??? Pal_PrepWorldMap
 // extern ??? Img_PrepGmapObjects
 // extern ??? Pal_PrepGmapObjects
 // extern ??? Tsa_PrepWorldMapPanel
-// extern ??? Pal_Prep_08327108
+// extern ??? Pal_PrepItemScreenTitles
 
 extern struct ProcScr CONST_DATA ProcScr_OpAnim[];
 extern struct ProcScr CONST_DATA ProcScr_WorldMapIntroEvent[];

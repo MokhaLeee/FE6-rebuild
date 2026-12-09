@@ -121,10 +121,12 @@ static void PrepDiscard_Init(struct ProcPrepDiscardScreen *proc)
 		(0x30 - GetStringTextLen(DecodeMsg(proc->units[POS_L]->pinfo->msg_name))) / 2,
 		DecodeMsg(proc->units[POS_L]->pinfo->msg_name));
 
-	Decompress(Img_Prep_083198CC, OBJ_VRAM0 + OBCHR_PREPMENU_390 * CHR_SIZE);
-	ApplyPalettes(Pal_SpinningArrow, 0x10 + OBPAL_PREPMENU_2, 3);
-	Decompress(Img_Prep_0831AB1C, OBJ_VRAM0 + OBCHR_PREPMENU_080 * CHR_SIZE);
-	ApplyPalette(Pal_PrepMenuObjects, 0x10 + OBPAL_PREPMENU_8);
+	Decompress(Img_PrepItemScreenObjects, OBJ_VRAM0 + OBCHR_PREPMENU_390 * CHR_SIZE);
+	/* OBJ 2 = kind cursor/scroll bar, OBJ 4 = item name plate; the middle
+	 * bank (OBJ 3) has no reader. */
+	ApplyObPalette(Pal_SpinningArrow, OBPAL_PREPMENU_2);
+	ApplyObPalette(Pal_SpinningArrow + 0x10 * 2, OBPAL_PREPMENU_4);
+	Decompress(Img_PrepItemScreenTitles, OBJ_VRAM0 + OBCHR_PREPMENU_080 * CHR_SIZE);
 	EnableBgSync(BG0_SYNC_BIT | BG1_SYNC_BIT | BG2_SYNC_BIT);
 
 	NewPrepDiscardHand(proc);

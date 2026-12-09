@@ -784,6 +784,6 @@ extern u16 const Tsa_PrepWorldMapPanel[]; // tiles
 extern u32 const Img_PrepMenuObjects[]; // img(lz)
 extern u32 const Img_PrepGmapObjects[]; // img(lz)
 extern u16 const Pal_PrepGmapObjects[]; // pal (x4)
-extern u16 const Pal_Prep_08327108[]; // pal
+extern u16 const Pal_PrepItemScreenTitles[]; // pal
 extern u32 const Img_PrepWorldMap[]; // img(lz)
 extern u16 const Pal_PrepWorldMap[]; // pal

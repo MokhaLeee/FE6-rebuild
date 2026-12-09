@@ -44,7 +44,12 @@ void PrepSkill_InitTexts(void)
 
 bool PrepSkill_ShowsLeftPanel(struct PrepMenuProc *proc)
 {
-	return GetPrepScreenMenuCurrentItemIndex(proc) == PREPMENUITEM_SKILL;
+	/* the skill grid replaces the item list, so it only exists while the
+	 * left panel (the folded-in unit list) is actually shown.  Without the
+	 * flag the icons would also be submitted on the main menu, on top of
+	 * the menu entries. */
+	return proc->unit_list_shown != FALSE &&
+	       GetPrepScreenMenuCurrentItemIndex(proc) == PREPMENUITEM_SKILL;
 }
 
 static int PrepSkill_IconCount(struct PrepMenuProc *proc)

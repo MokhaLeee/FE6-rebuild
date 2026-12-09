@@ -1,8 +1,8 @@
     .section .rodata
 
 .align 2,0
-.global Img_Prep_083198CC
-Img_Prep_083198CC: @ 083198CC
+.global Img_PrepItemScreenObjects
+Img_PrepItemScreenObjects: @ 083198CC
 	.incbin "fe6-base.gba", 0x3198CC, (0x319E88 - 0x3198CC) @ length: 05BC
 
 .align 2,0
@@ -11,18 +11,18 @@ Pal_SpinningArrow: @ 08319E88
 	.incbin "fe6-base.gba", 0x319E88, (0x319EE8 - 0x319E88) @ length: 0060
 
 .align 2,0
-.global Img_Prep_08319EE8
-Img_Prep_08319EE8: @ 08319EE8
+.global Tsa_PrepItemScreenBg0
+Tsa_PrepItemScreenBg0: @ 08319EE8
 	.incbin "fe6-base.gba", 0x319EE8, (0x31A088 - 0x319EE8) @ length: 01A0
 
 .align 2,0
-.global Img_Prep_0831A088
-Img_Prep_0831A088: @ 0831A088
+.global Tsa_PrepItemScreenBg1
+Tsa_PrepItemScreenBg1: @ 0831A088
 	.incbin "fe6-base.gba", 0x31A088, (0x31A248 - 0x31A088) @ length: 01C0
 
 .align 2,0
-.global Pal_Prep_0831A248
-Pal_Prep_0831A248: @ 0831A248
+.global Pal_PrepItemScreenKindBar
+Pal_PrepItemScreenKindBar: @ 0831A248
 	.incbin "fe6-base.gba", 0x31A248, (0x31A268 - 0x31A248) @ length: 0020
 
 .align 2,0
@@ -42,13 +42,13 @@ Pal_PrepGoldPulse: @ 0831AAFC
 	.incbin "fe6-base.gba", 0x31AAFC, (0x31AB1C - 0x31AAFC) @ length: 0020
 
 .align 2,0
-.global Img_Prep_0831AB1C
-Img_Prep_0831AB1C: @ 0831AB1C
+.global Img_PrepItemScreenTitles
+Img_PrepItemScreenTitles: @ 0831AB1C
 	.incbin "fe6-base.gba", 0x31AB1C, (0x31B068 - 0x31AB1C) @ length: 054C
 
 .align 2,0
-.global Pal_Prep_0831B068
-Pal_Prep_0831B068: @ 0831B068
+.global Pal_PrepItemScreenKindCursorPulse
+Pal_PrepItemScreenKindCursorPulse: @ 0831B068
 	.incbin "fe6-base.gba", 0x31B068, (0x31B0A8 - 0x31B068) @ length: 0040
 
 .align 2,0
@@ -89,8 +89,8 @@ Tsa_PrepLeftUnitInfo: @ 08320FCE
 	.incbin "fe6-base.gba", 0x320FCE, (0x3210A0 - 0x320FCE) @ length: 00D2
 
 .align 2,0
-.global Tsa_UnitList_083210A0
-Tsa_UnitList_083210A0: @ 083210A0
+.global Tsa_UnitListPanel
+Tsa_UnitListPanel: @ 083210A0
 	.incbin "fe6-base.gba", 0x3210A0, (0x3215B8 - 0x3210A0) @ length: 0518
 
 .align 2,0
@@ -106,8 +106,8 @@ Pal_UnitList_Title: @ 08321EE4
 	.incbin "fe6-base.gba", 0x321F04, (0x321F24 - 0x321F04)
 
 .align 2,0
-.global gUnk_Ui_Pal_08321F24
-gUnk_Ui_Pal_08321F24: @ 08321F24
+.global gUiWindowThemePals
+gUiWindowThemePals: @ 08321F24
 	.incbin "fe6-base.gba", 0x321F24, (0x321FA4 - 0x321F24) @ length: 0080
 
 .align 2,0
@@ -141,6 +141,6 @@ Tsa_PrepWorldMapPanel: @ 08326EE6
 	.incbin "fe6-base.gba", 0x326EE6, (0x327108 - 0x326EE6) @ length: 0222
 
 .align 2,0
-.global Pal_Prep_08327108
-Pal_Prep_08327108: @ 08327108
+.global Pal_PrepItemScreenTitles
+Pal_PrepItemScreenTitles: @ 08327108
 	.incbin "fe6-base.gba", 0x327108, (0x327148 - 0x327108) @ length: 0040

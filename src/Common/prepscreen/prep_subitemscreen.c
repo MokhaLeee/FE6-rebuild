@@ -68,11 +68,13 @@ static void PrepSubItemScreen_Init(struct PrepSubItemProc *proc)
 	for (i = 0; i < 8; i++)
 		InitTextDb(&gPrepTexts1[1][i], 7);
 
-	ApplyPalettes(Pal_SpinningArrow, 0x10 + OBPAL_PREPMENU_2, 3);
-	ApplyPalettes(Pal_PrepMenuObjects, 0x10 + OBPAL_PREPMENU_8, 2);
-	ApplyPalette(Pal_Prep_0831A248, BGPAL_PREPMENU_3);
-	Decompress(Img_Prep_08319EE8, gBg0Tm + BGCHR_PREPMENU_280);
-	Decompress(Img_Prep_0831A088, gBg1Tm + BGCHR_PREPMENU_280);
+	/* OBJ 2 = kind cursor/scroll bar, OBJ 4 = item name plate.  Nothing reads
+	 * the middle bank (OBJ 3), so load the two used banks on their own. */
+	ApplyObPalette(Pal_SpinningArrow, OBPAL_PREPMENU_2);
+	ApplyObPalette(Pal_SpinningArrow + 0x10 * 2, OBPAL_PREPMENU_4);
+	ApplyPalette(Pal_PrepItemScreenKindBar, BGPAL_PREPMENU_3);
+	Decompress(Tsa_PrepItemScreenBg0, gBg0Tm + BGCHR_PREPMENU_280);
+	Decompress(Tsa_PrepItemScreenBg1, gBg1Tm + BGCHR_PREPMENU_280);
 
 	proc->scroll_y = 0;
 	proc->scroll_x = 0;
@@ -87,8 +89,8 @@ static void PrepSubItemScreen_Init(struct PrepSubItemProc *proc)
 	proc->proc_menuscroll = StartMenuScrollBar(proc);
 
 	if (proc->screen_kind <= 3) {
-		Decompress(Img_Prep_0831AB1C, OBJ_VRAM0 + 0x1000);
-		Decompress(Img_Prep_083198CC, OBJ_VRAM0 + OBCHR_PREPMENU_390 * CHR_SIZE);
+		Decompress(Img_PrepItemScreenTitles, OBJ_VRAM0 + 0x1000);
+		Decompress(Img_PrepItemScreenObjects, OBJ_VRAM0 + OBCHR_PREPMENU_390 * CHR_SIZE);
 
 		proc->units[0] = proc->proc_parent->unit1;
 		proc->units[1] = proc->proc_parent->unit2;
@@ -97,7 +99,7 @@ static void PrepSubItemScreen_Init(struct PrepSubItemProc *proc)
 			OBCHR_PREPMENU_390 * CHR_SIZE, OBPAL_PREPMENU_2);
 
 	} else {
-		Decompress(Img_Prep_083198CC, OBJ_VRAM0 + OBCHR_PREPMENU_280 * CHR_SIZE);
+		Decompress(Img_PrepItemScreenObjects, OBJ_VRAM0 + OBCHR_PREPMENU_280 * CHR_SIZE);
 		SetPrepMenuScrollBarOam2Info(proc->proc_menuscroll,
 			OBCHR_PREPMENU_280 * CHR_SIZE, OBPAL_PREPMENU_2);
 	}

@@ -26,7 +26,7 @@
 #include "constants/videoalloc_global.h"
 
 /* roster assets; the unit list screen used to declare these */
-extern u8 const Tsa_UnitList_083210A0[];
+extern u8 const Tsa_UnitListPanel[];
 extern u32 const Img_UnitList_Title[];
 extern u16 const Pal_UnitList_Title[];
 extern u32 const Img_HorizontalSpinningArrow[];
@@ -333,7 +333,7 @@ static void SoloAnim_Init(struct ProcSoloAnim *proc)
 
 	SoloAnim_CollectUnits();
 
-	Decompress(Img_Prep_083198CC, OBJ_VRAM0 + 0x390 * CHR_SIZE);
+	Decompress(Img_PrepItemScreenObjects, OBJ_VRAM0 + 0x390 * CHR_SIZE);
 	ApplyPalettes(Pal_SpinningArrow, 0x10 + 1, 3);
 
 	TmFill(gBg0Tm, 0);
@@ -347,7 +347,7 @@ static void SoloAnim_Init(struct ProcSoloAnim *proc)
 	ApplyPalette(Pal_UnitList_Title, 0x10 + 9);
 
 	SetupPrepUiPalette();
-	TmApplyTsa(gBg1Tm, Tsa_UnitList_083210A0, TILEREF(0, BGPAL_WINDOWFRAME));
+	TmApplyTsa(gBg1Tm, Tsa_UnitListPanel, TILEREF(0, BGPAL_WINDOWFRAME));
 
 	for (i = 0; i < 7; i++) {
 		InitText(&sNameTexts[i], 5);

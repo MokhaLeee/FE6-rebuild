@@ -58,7 +58,7 @@ void SetupPrepUiPalette(void)
 	struct PlaySt *play_st = &gPlaySt;
 
 	for (; i < 0x10; i++)
-		gPrepUiPal[i] = gUnk_Ui_Pal_08321F24[play_st->config_window_theme * 0x10 + i];
+		gPrepUiPal[i] = gUiWindowThemePals[play_st->config_window_theme * 0x10 + i];
 }
 
 static struct ProcScr CONST_DATA ProcScr_PrepDescText[];

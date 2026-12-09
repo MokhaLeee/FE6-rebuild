@@ -14,7 +14,7 @@
 1. **prep 没有自己的私有调色板区**：它直接往全局 `gPal` 的 BG 0..15 / OBJ 0..15
    里写。写入入口集中在四个初始化函数：
    `PrepMenu_InitScreenExt()`（`prepmenu.c:614`，主菜单和大部分子屏返回时都走）、
-   `PrepMenu_InitScreen()`（`prepmenu.c:713`，全量重建）、
+   `PrepMenu_InitScreen()`（`prepmenu.c:715`，全量重建）、
    `PrepSubItemScreen_Init()`（`prep_subitemscreen.c:34`，交易/输送队/全物品/地图内
    输送队）、`PrepDiscard_Init()`（`prep_subscreen_discard.c:67`）。
    其余写入都是这几个入口调用的通用 helper（脸、图标、帮助框、系统物件、单位
@@ -29,17 +29,18 @@
 3. **OBJ 这边是分时复用，不是固定分配**：
    OBJ 0/1 = 系统物件（手、状态图标等）；OBJ 2/3 = 菜单物件两套（标题条、MENU
    SELECT / ITEM EDIT / SKILL EDIT 图块、PRESS START、单位高亮）；OBJ 4 = 主菜单
-   里装了 `Pal_Prep_08327108` 但没有读取者，物品子屏里则换成旋转箭头第 3 组给
-   物品名框；OBJ 6..9 = 世界地图物件四组；OBJ 11 = skill 图标色；OBJ 13 = 标题
-   描述 sprite text，OBJ 14 = 帮助框；OBJ 12..15 又是单位 sprite 的蓝/红/绿/灰
-   四个槽。
+   空着（不再加载 `Pal_PrepItemScreenTitles`），物品子屏里给旋转箭头第 3 组当物品名框；
+   OBJ 6..9 = 世界地图物件四组；OBJ 11 = skill 图标色；OBJ 13 = 标题描述 sprite
+   text，OBJ 14 = 帮助框；OBJ 12..15 又是单位 sprite 的蓝/红/绿/灰四个槽。
 
 4. **两个共享点**：
-   - OBJ 6..9 是地图物件，物品屏会被脸（6/7）和 `Pal_PrepMenuObjects`（8/9）
-     临时覆盖，返回时 `InitScreenExt()` 重装。
+   - OBJ 6..9 是地图物件，物品屏会被脸（6/7）临时覆盖，返回时 `InitScreenExt()`
+     重装。
    - OBJ 13/14 写的是描述文字和帮助框的调色板，正好占用单位 sprite 的红/绿槽；
      prep 列表目前只出现蓝方单位（OBJ 12），所以没有炸，属于隐含前提。
-   skill 图标曾经和地图物件抢 OBJ 7/8，现在单独放在 OBJ 11，理由见 §8.1。
+   skill 图标曾经和地图物件抢 OBJ 7/8，现在单独放在 OBJ 11，并且只在人物列表
+   （`unit_list_shown`）里提交，理由见 §8.1。
+   物品屏/舍弃屏里没有读取者的那几组加载已经删掉，删除记录和排查方法见 §8.6。
 
 5. **每帧改颜色的只有几处**：地图光标线（OBJ 6 色 5..14）、PRESS START（OBJ 3
    色 13）、单位高亮（OBJ 3 色 14）、物品种类光标（OBJ 2 色 13）、独白背景滚动
@@ -89,21 +90,36 @@ prep 用到的资产分三类：仓库里 `contents/prepscreen/` 生成的 gbapa
 |---|---|---|---|---|
 | `Pal_PrepMenuObjects` | 0x40 | 2 | `Img_PrepMenuObjects` 的两套色 | OBJ 2..3（`prepmenu.c:663`） |
 | `Pal_PrepGmapObjects` | 0x80 | 4 | 世界地图物件四套色 | OBJ 6..9（`prepmenu.c:665`） |
-| `Pal_Prep_08327108` | 0x40 | 2 | 与武器种类图标色很接近的一套 UI 色（第 1 组像 KindSword 的变体） | 只装第 1 组到 OBJ 4（`prepmenu.c:666`），当前无读取者 |
-| `Pal_SpinningArrow` | 0x60 | 3 | 旋转箭头/种类图标/名框三套色 | BG 15 只装第 1 组（`prepmenu.c:694`）；子屏装 3 组到 OBJ 2..4 |
-| `Pal_Prep_0831A248` | 0x20 | 1 | 武器种类条底色；与 `Pal_SpinningArrow` 第 2 组只差颜色 0/13 | BG 3（仅物品子屏，`prep_subitemscreen.c:73`） |
-| `Pal_MonologueBG` | 0x80 | 4 | 独白背景四组 | BG 10..13（`prepmenu.c:722`） |
-| `Pal_PrepWorldMap` | 0x20 | 1 | 世界地图 | BG 14（`prepmenu.c:726`） |
+| `Pal_PrepItemScreenTitles` | 0x40 | 2 | 与武器种类图标色很接近的一套 UI 色（第 1 组像 KindSword 的变体） | 当前不再加载（`prep_img.s` 里保留数据） |
+| `Pal_SpinningArrow` | 0x60 | 3 | 旋转箭头/种类图标/名框三套色 | BG 15 只装第 1 组（`prepmenu.c:696`）；子屏只装第 1 组到 OBJ 2、第 3 组到 OBJ 4 |
+| `Pal_PrepItemScreenKindBar` | 0x20 | 1 | 武器种类条底色；与 `Pal_SpinningArrow` 第 2 组只差颜色 0/13 | BG 3（仅物品子屏，`prep_subitemscreen.c:75`） |
+| `Pal_MonologueBG` | 0x80 | 4 | 独白背景四组 | BG 10..13（`prepmenu.c:724`） |
+| `Pal_PrepWorldMap` | 0x20 | 1 | 世界地图 | BG 14（`prepmenu.c:725`） |
 | `Pal_PrepGoldPulse` | 0x20 | - | 16 级金色脉冲色，**不是**调色板 | 只按单个颜色取用（`prepscreen_disp.c:620`） |
-| `Pal_Prep_0831B068` | 0x40 | - | 16 级灰白渐变，**不是**调色板；后 16 项没用 | 只按单个颜色取用（`prep_subitemscreen_disp.c:843-845`） |
-| `gUnk_Ui_Pal_08321F24` | 0x80 | 4 | 四套窗口主题色，顺序对应 `config_window_theme` | `SetupPrepUiPalette()` 只拷其中一套到 `gPrepUiPal`，不直接进硬件 |
+| `Pal_PrepItemScreenKindCursorPulse` | 0x40 | - | 16 级灰白渐变，**不是**调色板；后 16 项没用 | 只按单个颜色取用（`prep_subitemscreen_disp.c:843-845`） |
+| `gUiWindowThemePals` | 0x80 | 4 | 四套窗口主题色，顺序对应 `config_window_theme` | `SetupPrepUiPalette()` 只拷其中一套到 `gPrepUiPal`，不直接进硬件 |
 | `gpPal_Icons` | 0x40 | 2 | 物品/技能图标 pal0、属性/武器种类 pal1 | BG 4..5；skill 页只装第 1 组到 OBJ 11 |
 | `Pal_Text` | 0x40 | 2 | 系统字体 / 对话字体 | `ResetText()` 装第 1 组到 BG 0；描述 sprite text 装第 2 组到 OBJ 13 |
 | `Pal_SystemObjects` | 0x40 | 2 | 系统物件色 | OBJ 0..1 |
 | `Pal_UnitSprites` | 0x80 | 4 | 蓝/红/绿/灰单位 sprite 色 | OBJ 12..15 |
 
+图像/TSA 侧的名字也一起改了（原 ROM 地址仍留在 `prep_img.s` 的 `@ 083...`
+注释里）：
+
+| 资产 | 长度 | 内容/用途 |
+|---|---|---|
+| `Img_PrepItemScreenObjects` | 0x5BC | 物品屏 OBJ 物件表：滚动条、物品名框、种类图标/光标 |
+| `Img_PrepItemScreenTitles` | 0x54C | 物品屏标题图：ITEM/TRADE/DISCARD/SUPPLY/VIEW ALL 等（OBJ chr 0x80..0xCF） |
+| `Tsa_PrepItemScreenBg0` | 0x1A0 | 解压到 `gBg0Tm + BGCHR_PREPMENU_280` 的 8 行 tilemap |
+| `Tsa_PrepItemScreenBg1` | 0x1C0 | 解压到 `gBg1Tm + BGCHR_PREPMENU_280` 的 8 行 tilemap |
+| `Tsa_UnitListPanel` | 0x518 | soloanim 铺到 BG1 的人物列表面板 TSA |
+| `gUiWindowThemePals` | 0x80 | 四套窗口主题色（原 `gUnk_Ui_Pal_08321F24`） |
+
+`Pal_PrepItemScreenTitles` 原先是物品屏标题图的预装调色板（OBJ 4）；当前标题
+sprite 没有使用它，所以加载已经删掉（§8.6）。
+
 > 数据关系的小观察：`Pal_SpinningArrow` 第 1 组与 `gpPal_Icons` 第 2 组（KindSword）
-> 的 15 个颜色几乎相同，`Pal_Prep_08327108` 第 1 组又是它的近似变体。改其中一套
+> 的 15 个颜色几乎相同，`Pal_PrepItemScreenTitles` 第 1 组又是它的近似变体。改其中一套
 > 时不要假设另一套会自动跟着变，它们各自 `.incbin` 自不同文件。
 
 ### 1.3 命名陷阱
@@ -113,14 +129,14 @@ prep 用到的资产分三类：仓库里 `contents/prepscreen/` 生成的 gbapa
    所以主菜单的 `LoadHelpBoxGfx(NULL, BGPAL_PREPMENU_E)`（`prepmenu.c:625`、
    `prepmenuitem.c:370`）实际写的是 **OBJ 14**，不是 BG 14。物品子屏用
    `LoadHelpBoxGfx(NULL, -1)`，默认值是 `OBPAL_HELPBOX_5`，写的是 **OBJ 5**。
-2. `PrepDescText_Init(proc, ..., OBPAL_PREPMENU_D)`（`prepmenu.c:710`）内部同样
+2. `PrepDescText_Init(proc, ..., OBPAL_PREPMENU_D)`（`prepmenu.c:712`）内部同样
    再做一次 `(obpal & 0xF) + 0x10`（`prep_utils.c:71-82`），`0x0D` 最终变成
    **OBJ 13**。
 3. `BGPAL_PREPMENU_A` 等于 `BGPAL_PREP_BGSCROLL`（都是 0x0A），但代码里没有任何
    地方用前者；BG 10..13 的写入都走 `BGPAL_PREP_BGSCROLL`。
 4. `OBPAL_PREPMENU_0`、`OBPAL_PREPMENU_5` 定义了但没有引用；OBJ 0/1 的写入实际
    走 `ApplySystemObjectsGraphics()`，OBJ 5 的写入实际走 `OBPAL_HELPBOX_5`。
-5. `Pal_PrepGoldPulse` / `Pal_Prep_0831B068` 文件名带 `Pal_`，但当前用法是
+5. `Pal_PrepGoldPulse` / `Pal_PrepItemScreenKindCursorPulse` 文件名带 `Pal_`，但当前用法是
    “16 级颜色查找表”，不是整组调色板。
 
 ---
@@ -129,7 +145,7 @@ prep 用到的资产分三类：仓库里 `contents/prepscreen/` 生成的 gbapa
 
 ### 2.1 主菜单首次进入：`PrepMenu_InitScreen()`
 
-顺序（`prepmenu.c:713-739` 调 `PrepMenu_InitScreenExt()`，然后补背景）：
+顺序（`prepmenu.c:715-741` 调 `PrepMenu_InitScreenExt()`，然后补背景）：
 
 | 顺序 | 调用 | 写入 |
 |---|---|---|
@@ -143,38 +159,37 @@ prep 用到的资产分三类：仓库里 `contents/prepscreen/` 生成的 gbapa
 | 8 | `SetupPrepUiPalette()` | 只填 `gPrepUiPal[0..15]`，不写硬件 |
 | 9 | `ApplyObPalettes(Pal_PrepMenuObjects, OBPAL_PREPMENU_2, 2)` | OBJ 2..3 |
 | 10 | `ApplyObPalettes(Pal_PrepGmapObjects, OBPAL_PREPMENU_6, 4)` | OBJ 6..9 |
-| 11 | `ApplyObPalette(Pal_Prep_08327108, OBPAL_PREPMENU_4)` | OBJ 4（当前无读取者） |
-| 12 | `ApplyObPalette(gpPal_Icons, OBPAL_PREPMENU_SKILL)` | OBJ 11（skill 图标；不碰 6..9） |
-| 13 | 手写循环 `gPal[OBJ6 + 5 + i] = gPal[OBJ9 + ...]` | OBJ 6 色 5..14 的初始状态 |
-| 14 | `ApplyBgPalette(Pal_SpinningArrow, BGPAL_PREPMENU_F)` | BG 15 |
-| 15 | `PrepDescText_Init(..., OBPAL_PREPMENU_D)` | OBJ 13 = `Pal_Text + 0x10` |
-| 16 | `ApplyBgPalettes(Pal_MonologueBG, BGPAL_PREP_BGSCROLL, 4)` | BG 10..13（只在 `InitScreen` 里，不在 `InitScreenExt` 里） |
-| 17 | `ApplyPalette(Pal_PrepWorldMap, BGPAL_PREPMENU_E)` | BG 14（只在 `InitScreen` 里） |
+| 11 | `ApplyObPalette(gpPal_Icons, OBPAL_PREPMENU_SKILL)` | OBJ 11（skill 图标；不碰 6..9） |
+| 12 | 手写循环 `gPal[OBJ6 + 5 + i] = gPal[OBJ9 + ...]` | OBJ 6 色 5..14 的初始状态 |
+| 13 | `ApplyBgPalette(Pal_SpinningArrow, BGPAL_PREPMENU_F)` | BG 15 |
+| 14 | `PrepDescText_Init(..., OBPAL_PREPMENU_D)` | OBJ 13 = `Pal_Text + 0x10` |
+| 15 | `ApplyBgPalettes(Pal_MonologueBG, BGPAL_PREP_BGSCROLL, 4)` | BG 10..13（只在 `InitScreen` 里，不在 `InitScreenExt` 里） |
+| 16 | `ApplyPalette(Pal_PrepWorldMap, BGPAL_PREPMENU_E)` | BG 14（只在 `InitScreen` 里） |
 
 ### 2.2 子屏返回：`PrepMenu_InitScreenExt()`
 
-`AtMenu_OnSubmenuEnd()`（`prepmenu.c:1140-1181`）的分支决定恢复程度：
+`AtMenu_OnSubmenuEnd()`（`prepmenu.c:1142-1184`）的分支决定恢复程度：
 
 - `TRADE` / `CONVOY` / `DISCARD` / `VIEW_ALL`：只调 `PrepMenu_InitScreenExt()`，
-  不重装 BG 10..14，也不重装 BG 3。重装的是 OBJ 0..4、6..9、13、14，BG 0/1/4/5、
-  15，以及绿字动画；BG 2 由 `PutFaceChibi()` 按需重写。
+  不重装 BG 10..14，也不重装 BG 3。重装的是 OBJ 0..3、6..9、11、13、14，
+  BG 0/1/4/5、15，以及绿字动画；BG 2 由 `PutFaceChibi()` 按需重写。
 - `SAVE_MENU` / `ARMORY` / `STATSCREEN` / 占卜：调 `PrepMenu_InitScreen()`，等于
   全量重来一遍，连带 BG 10..14。
-- 子屏期间被改掉的 BG 3（种类条）和 OBJ 5（帮助框）在返回后**不会恢复**，只是
-  prep 主菜单不再引用它们，所以继续留旧值也无害。
+- 子屏期间被改掉的 BG 3（种类条）、OBJ 4（物品名框）和 OBJ 5（帮助框）在返回后
+  **不会恢复**，只是 prep 主菜单不再引用它们，所以继续留旧值也无害。
 
 ### 2.3 物品子屏：`PrepSubItemScreen_Init()`
 
-交易、输送队、全物品、地图内输送队共用（`prep_subitemscreen.c:34-136`）：
+交易、输送队、全物品、地图内输送队共用（`prep_subitemscreen.c:34-138`）：
 
 | 顺序 | 调用 | 写入 |
 |---|---|---|
 | 1 | `ResetText()` | BG 0 = `Pal_Text` |
 | 2 | `ApplyIconPalettes(BGPAL_ICONS)` | BG 4..5 |
 | 3 | `UnpackUiWindowFrameGraphics()` | BG 1 |
-| 4 | `ApplyPalettes(Pal_SpinningArrow, 0x10 + OBPAL_PREPMENU_2, 3)` | OBJ 2..4 |
-| 5 | `ApplyPalettes(Pal_PrepMenuObjects, 0x10 + OBPAL_PREPMENU_8, 2)` | OBJ 8..9（当前无读取者） |
-| 6 | `ApplyPalette(Pal_Prep_0831A248, BGPAL_PREPMENU_3)` | BG 3（种类条） |
+| 4 | `ApplyObPalette(Pal_SpinningArrow, OBPAL_PREPMENU_2)` | OBJ 2（种类光标/滚动条） |
+| 5 | `ApplyObPalette(Pal_SpinningArrow + 0x10 * 2, OBPAL_PREPMENU_4)` | OBJ 4（物品名框） |
+| 6 | `ApplyPalette(Pal_PrepItemScreenKindBar, BGPAL_PREPMENU_3)` | BG 3（种类条） |
 | 7 | `LoadHelpBoxGfx(NULL, -1)` | OBJ 5 |
 
 注意它**不重装** OBJ 0..1（系统物件）和 OBJ 12..15（单位 sprite）：从 prep 菜单
@@ -184,15 +199,15 @@ prep 用到的资产分三类：仓库里 `contents/prepscreen/` 生成的 gbapa
 
 ### 2.4 舍弃子屏：`PrepDiscard_Init()`
 
-`prep_subscreen_discard.c:67-134`：
+`prep_subscreen_discard.c:67-136`：
 
 | 顺序 | 调用 | 写入 |
 |---|---|---|
 | 1 | `ApplySystemObjectsGraphics()` | OBJ 0..1 |
 | 2 | `ApplyIconPalettes(BGPAL_ICONS)` | BG 4..5 |
 | 3 | `UnpackUiWindowFrameGraphics()` | BG 1 |
-| 4 | `ApplyPalettes(Pal_SpinningArrow, 0x10 + OBPAL_PREPMENU_2, 3)` | OBJ 2..4 |
-| 5 | `ApplyPalette(Pal_PrepMenuObjects, 0x10 + OBPAL_PREPMENU_8)` | 只写 OBJ 8（1 组） |
+| 4 | `ApplyObPalette(Pal_SpinningArrow, OBPAL_PREPMENU_2)` | OBJ 2 |
+| 5 | `ApplyObPalette(Pal_SpinningArrow + 0x10 * 2, OBPAL_PREPMENU_4)` | OBJ 4（物品名框） |
 | 6 | `LoadHelpBoxGfx(NULL, -1)` | OBJ 5 |
 
 这里没有 `ResetText()`，BG 0 沿用进入前的字体调色板；也没有装 BG 3（舍弃屏不画
@@ -207,7 +222,7 @@ prep 用到的资产分三类：仓库里 `contents/prepscreen/` 生成的 gbapa
 | 0 | `BGPAL_TEXT_DEFAULT` | 系统字体 16 色 | `ResetText()` → `Pal_Text`；BG0 色 14 另由 `StartGreenText()` 每 4 帧改 | 所有 `gBg0Tm` 文字、`PrepPutText()` | 每次进 prep / 物品屏重装；离开 prep 时由地图/其它界面重装 |
 | 1 | `BGPAL_WINDOWFRAME` | UI 窗口框（按存档窗口主题） | `UnpackUiWindowFrameGraphics()` → `ApplyUiWindowFramePal(-1)` | `PutUiWindowFrame()`；`TILEREF(0, 1)` / `TILE_PAL_SAFE(1)` 的 tilemap、`Tsa_PrepWorldMapPanel` 面板 | 每个 prep 屏 init 一次 |
 | 2 | `BGPAL_PREPMENU_2` | 选中人物的 chibi 脸 | `PutFaceChibi(..., BGPAL_PREPMENU_2)`（`prepmenu.c:252/298/307`）→ `UnpackFaceChibiGraphics()` → `ApplyPalette(info->pal, 2)` | 左面板 chibi 脸的 BG tile | 每次换人/重画左面板时重写 |
-| 3 | `BGPAL_PREPMENU_3` | 武器种类条底色 | `prep_subitemscreen.c:73` `ApplyPalette(Pal_Prep_0831A248, 3)` | `prep_trade.c:26-27` 的 `BGPAL_PREPMENU_3` 种类条 | 仅物品子屏；prep 主菜单不引用 BG 3 |
+| 3 | `BGPAL_PREPMENU_3` | 武器种类条底色 | `prep_subitemscreen.c:75` `ApplyPalette(Pal_PrepItemScreenKindBar, 3)` | `prep_trade.c:26-27` 的 `BGPAL_PREPMENU_3` 种类条 | 仅物品子屏；prep 主菜单不引用 BG 3 |
 | 4 | `BGPAL_PREPMENU_ICON`（= `BGPAL_ICONS`） | 物品/技能图标 pal0 | `ApplyIconPalettes(4)` | `GetItemIcon()` 的 `TILEREF(0, BGPAL_ICONS)`；`PutIcon(..., OAM2_PAL(BGPAL_PREPMENU_ICON))` | prep / 物品屏 / 舍弃屏 init |
 | 5 | `BGPAL_PREPMENU_AFFIN_ICON`（= 4 + 1） | 属性图标 / 图标 pal1 | 同上，`ApplyIconPalettes(4)` 写 4..5 | `prep_subitemscreen_disp.c:542` | 同上 |
 | 6..9 | - | prep 不写、不读；保留从地图带进来的地形调色板 | 无 | 无 prep BG tile 引用 | 进 prep 后一直留到地图重新加载 |
@@ -231,18 +246,18 @@ attrib 的 palette 位全是 0，代码再统一加 `BGPAL_PREP_BGSCROLL`，所�
 |---|---|---|---|---|---|
 | 0 | `OBPAL_PREPMENU_0`（未引用） | 系统物件 pal0 | 沿用（或地图的） | `ApplySystemObjectsGraphics()`（prep 主菜单、舍弃屏；物品屏不重装） | `PutUiHand()` / `PutFrozenUiHand()`（`ui.c:229/234`）；`prepphase.c:383/410` 的系统箭头；单位脚底 HP 条等通用系统物件用户 |
 | 1 | `OBPAL_PREPMENU_1` | 系统物件 pal1 | 沿用 | 同上 | 主菜单里基本空着；`MenuScroll_Init()` 的默认值，子屏随后会被 `SetPrepMenuScrollBarOam2Info()` 改成 OBJ 2；`soloanim.c` 的滚动条真正用 OBJ 1 |
-| 2 | `OBPAL_PREPMENU_2` | `Pal_PrepMenuObjects` 第 1 组：标题条、`MENU SELECT`、`ITEM EDIT` / `SKILL EDIT` 图块 | `Pal_SpinningArrow` 第 1 组：种类光标、种类图标、滚动条 | 主菜单 `prepmenu.c:663`；子屏 `prep_subitemscreen.c:71` | `prepscreen_disp.c:654/688/698`；`prep_subitemscreen_disp.c:849/850`；`prep_menuscrollbar.c:162`（经 `SetPrepMenuScrollBarOam2Info`） |
-| 3 | `OBPAL_PREPMENU_3` | `Pal_PrepMenuObjects` 第 2 组：PRESS START、单位高亮 | `Pal_SpinningArrow` 第 2 组（当前无读取者） | 同 OBJ 2 | `prepscreen_disp.c:586/637`；颜色 13/14 每帧被改（§5） |
-| 4 | `OBPAL_PREPMENU_4` | `Pal_Prep_08327108` 第 1 组；**当前无读取者** | `Pal_SpinningArrow` 第 3 组：物品名框 | 主菜单 `prepmenu.c:666`；子屏 `prep_subitemscreen.c:71` | 子屏 `Sprite_PrepItemNamePlate*`（`OAM2_PAL(4)`，`prep_subitemscreen_disp.c:125-143`；舍弃屏 `prep_subscreen_discard.c:314`） |
+| 2 | `OBPAL_PREPMENU_2` | `Pal_PrepMenuObjects` 第 1 组：标题条、`MENU SELECT`、`ITEM EDIT` / `SKILL EDIT` 图块 | `Pal_SpinningArrow` 第 1 组：种类光标、种类图标、滚动条 | 主菜单 `prepmenu.c:663`；子屏 `prep_subitemscreen.c:73` | `prepscreen_disp.c:654/688/698`；`prep_subitemscreen_disp.c:849/850`；`prep_menuscrollbar.c:162`（经 `SetPrepMenuScrollBarOam2Info`） |
+| 3 | `OBPAL_PREPMENU_3` | `Pal_PrepMenuObjects` 第 2 组：PRESS START、单位高亮 | 空着（不再装第 2 组） | 主菜单 `prepmenu.c:663` | `prepscreen_disp.c:586/637`；颜色 13/14 每帧被改（§5） |
+| 4 | `OBPAL_PREPMENU_4` | 空着（不再加载 `Pal_PrepItemScreenTitles`） | `Pal_SpinningArrow` 第 3 组：物品名框 | 子屏 `prep_subitemscreen.c:74`；舍弃屏 `prep_subscreen_discard.c:128` | 子屏 `Sprite_PrepItemNamePlate*`（`OAM2_PAL(4)`，`prep_subitemscreen_disp.c:125-143`；舍弃屏 `prep_subscreen_discard.c:314`） |
 | 5 | `OBPAL_PREPMENU_5`（未引用） | 空着 | 帮助框 | 子屏 / 舍弃屏 `LoadHelpBoxGfx(NULL, -1)` → `OBPAL_HELPBOX_5` | `StartHelpBox()` / `StartItemHelpBox()` |
 | 6 | `OBPAL_PREPMENU_6` | `Pal_PrepGmapObjects` 第 1 组：地图光标线、路径线 | 被 `StartFace()` 的 slot 0 覆盖成脸调色板 | 主菜单 `prepmenu.c:665`；脸 `face.c:300-314` | `Sprite_PrepGmapLine*`（`prepscreen_disp.c:258-278`）；色 5..14 每帧改（§5） |
 | 7 | 6 + 1 | `Pal_PrepGmapObjects` 第 2 组：地图光标菱形、战斗地点框 | 被 `StartFace()` 的 slot 1 覆盖成脸调色板 | 主菜单 `prepmenu.c:665`；脸 `face.c:300-314` | `Sprite_PrepGmapMarker` / `Sprite_PrepGmapBattleground`（`prepscreen_disp.c:247-256`）；不再被 skill 图标覆盖 |
-| 8 | 6 + 2 | `Pal_PrepGmapObjects` 第 3 组：章节牌、章节名、数字 | 被 `Pal_PrepMenuObjects` 第 1 组覆盖（当前无读取者） | 主菜单 `prepmenu.c:665`；子屏 `prep_subitemscreen.c:72` | `Sprite_PrepChapterPlate*` / `Sprite_PrepChapterLabel` / `Sprite_PrepChapterDigit*`（`prepscreen_disp.c:280-365`） |
-| 9 | 6 + 3 | `Pal_PrepGmapObjects` 第 4 组：**只作为 OBJ 6 色 5..14 的来源** | 被 `Pal_PrepMenuObjects` 第 2 组覆盖（当前无读取者） | 主菜单 `prepmenu.c:665`；子屏 `prep_subitemscreen.c:72` | 没有 sprite 直接引用 OBJ 9；`PrepMenu_FadeMarkerPal()` 从它拷色 |
+| 8 | 6 + 2 | `Pal_PrepGmapObjects` 第 3 组：章节牌、章节名、数字 | 空着 | 主菜单 `prepmenu.c:665` | `Sprite_PrepChapterPlate*` / `Sprite_PrepChapterLabel` / `Sprite_PrepChapterDigit*`（`prepscreen_disp.c:280-365`） |
+| 9 | 6 + 3 | `Pal_PrepGmapObjects` 第 4 组：**只作为 OBJ 6 色 5..14 的来源** | 空着 | 主菜单 `prepmenu.c:665` | 没有 sprite 直接引用 OBJ 9；`PrepMenu_FadeMarkerPal()` 从它拷色 |
 | 10 | - | 空闲 | 空闲 | 无 | 无 |
-| 11 | `OBPAL_PREPMENU_SKILL` | skill 图标（`PrepSkill_PutIconSprites()` 的 5×3 图标）；其余时间空闲（link arena 的紫色单位 sprite 槽，prep 不用） | 空闲 | `ApplyObPalette(gpPal_Icons, OBPAL_PREPMENU_SKILL)`（`prepmenu.c:672`） | `prep_skill.c:113-120` 的 `OAM2_PAL(OBPAL_PREPMENU_SKILL)` |
+| 11 | `OBPAL_PREPMENU_SKILL` | skill 图标（`PrepSkill_PutIconSprites()` 的 5×3 图标，仅人物列表折进来时提交）；其余时间空闲（link arena 的紫色单位 sprite 槽，prep 不用） | 空闲 | `ApplyObPalette(gpPal_Icons, OBPAL_PREPMENU_SKILL)`（`prepmenu.c:671`） | `prep_skill.c:113-120` 的 `OAM2_PAL(OBPAL_PREPMENU_SKILL)` |
 | 12 | `OBPAL_MAPSPRITES + 0` | 单位 sprite 蓝 | 沿用 | `ApplyUnitSpritePalettes()` | 人物列表上方/下方冒出的单位 sprite（`prepscreen_disp.c:211/229` → `PutUnitSprite()`） |
-| 13 | `OBPAL_PREPMENU_D` / 单位 sprite 红 | 标题描述 sprite text | 沿用 | `PrepDescText_Init()`（`prepmenu.c:710`） | `PrepDescText_Put()`；**覆盖单位 sprite 红槽**（§8.2） |
+| 13 | `OBPAL_PREPMENU_D` / 单位 sprite 红 | 标题描述 sprite text | 沿用 | `PrepDescText_Init()`（`prepmenu.c:712`） | `PrepDescText_Put()`；**覆盖单位 sprite 红槽**（§8.2） |
 | 14 | `BGPAL_PREPMENU_E` 作 OBJ 参数 / 单位 sprite 绿 | 帮助框 | 帮助框在 OBJ 5，这里空着 | `LoadHelpBoxGfx(NULL, BGPAL_PREPMENU_E)`（`prepmenu.c:625`、`prepmenuitem.c:370`） | `StartHelpBox()`；**覆盖单位 sprite 绿槽**（§8.2） |
 | 15 | 单位 sprite 灰 | 空闲 | 空闲 | `ApplyUnitSpritePalettes()` | prep 不画灰方单位，所以没有读取者 |
 
@@ -253,10 +268,10 @@ attrib 的 palette 位全是 0，代码再统一加 `BGPAL_PREP_BGSCROLL`，所�
 | 触发 | 代码 | 目标 | 数据源 | 说明 |
 |---|---|---|---|---|
 | 世界地图显示期间，每帧 | `PrepMenu_FadeMarkerPal()`（`prepscreen_disp.c:445-453`） | OBJ 6 色 5..14 | OBJ 9 的 16 色，按 `(clock / 2 + i) & 0xF` 轮转 | 地图光标线/路径线的金色流光；`EnablePalSync()` |
-| `InitScreenExt` 时一次 | `prepmenu.c:671-674` | OBJ 6 色 5..14 | OBJ 9，按 `(scroll_timer / 4 + i) & 0xF` | 折叠动画开始时的初始相位 |
+| `InitScreenExt` 时一次 | `prepmenu.c:673-676` | OBJ 6 色 5..14 | OBJ 9，按 `(scroll_timer / 4 + i) & 0xF` | 折叠动画开始时的初始相位 |
 | 人物列表显示手/高亮时，每帧 | `PrepDisp_PutHand()`（`prepscreen_disp.c:581-589`） | OBJ 3 色 14 | `gPrepUiPal[(clock / 4) & 0xF]` | 单位高亮的主题色循环；`Sprite_PrepUnitHighlight` 用 OBJ 3 |
 | PRESS START 展开且可见时，每帧 | `PrepDisp_PutPressStart()`（`prepscreen_disp.c:617-637`） | OBJ 3 色 13 | `Pal_PrepGoldPulse[(clock / 8) % 0x10]` | 金色呼吸；`Sprite_PrepPressStart` 用 OBJ 3 |
-| 物品屏种类光标，每帧 | `PrepAllItems_PutKindCursor()`（`prep_subitemscreen_disp.c:840-851`） | OBJ 2 色 13 | `Pal_Prep_0831B068[(timer / 4) & 0xF]` | 种类条上的高亮扫光 |
+| 物品屏种类光标，每帧 | `PrepAllItems_PutKindCursor()`（`prep_subitemscreen_disp.c:840-851`） | OBJ 2 色 13 | `Pal_PrepItemScreenKindCursorPulse[(timer / 4) & 0xF]` | 种类条上的高亮扫光 |
 | 主菜单/人物列表期间，每 4 帧 | `GreenText_OnLoop()`（`text.c:647-653`） | BG 0 色 14 | `Pal_GreenTextColors[GetGameTime()/4 & 0xF]` | `StartGreenText()` 在 `InitScreenExt` 启动，进入子屏的 `PrepItem_BlockUpperfxDisp()` 和退出 prep 时 `EndGreenText()` 停掉 |
 | 打开/关闭子屏、退出 prep | `PrepMenuFade_Init/Out_Loop/In_Loop`（`prepscreen_disp.c:11-108`） | 整个 `gPal[0x200]` | 开始时的 `gPrepFadePal` 快照 | 对 512 项做 `coef/16` 缩放；`/16` 是 2 的幂，直接移位 |
 | 换人 / 重画左面板 | `PutFaceChibi()`（`face.c:491-505`） | BG 2 | 该人物脸的 `info->pal` | 覆盖前一次的脸 |
@@ -281,7 +296,7 @@ attrib 的 palette 位全是 0，代码再统一加 `BGPAL_PREP_BGSCROLL`，所�
 `gPrepUiPal[0x3E]`（`prep_utils.c:53`）只由 `SetupPrepUiPalette()`
 （`prep_utils.c:55-62`）写入：
 
-- 只填 `[0..15]`，来源是 `gUnk_Ui_Pal_08321F24[config_window_theme * 0x10 + i]`
+- 只填 `[0..15]`，来源是 `gUiWindowThemePals[config_window_theme * 0x10 + i]`
   （4 套主题 × 16 色）；`[16..0x3D]` 一直是 0。
 - 实际读取只有两处：prep 单位高亮（`prepscreen_disp.c:588`）和 soloanim 列表
   光标（`soloanim.c:432/434` 的 `gPal[0x19E]`，即 OBJ 9 色 14）。
@@ -323,15 +338,15 @@ OBJ（硬件组号 0..15）
   0  系统物件 pal0（手、系统箭头）
   1  系统物件 pal1（prep 基本不用）
   2  主菜单：标题条/图块；物品屏：种类光标/滚动条
-  3  主菜单：PRESS START/高亮；物品屏：装第 2 组但无读取者
-  4  主菜单：Pal_Prep_08327108（无读取者）；物品屏：物品名框
+  3  主菜单：PRESS START/高亮；物品屏：空
+  4  主菜单：空；物品屏：物品名框
   5  主菜单空；物品屏：帮助框
   6  主菜单：地图光标线（色 5..14 每帧流光）；物品屏：脸 slot 0
   7  主菜单：地图光标菱形；物品屏：脸 slot 1
-  8  主菜单：章节牌；物品屏：Pal_PrepMenuObjects（无读取者）
-  9  主菜单：仅作 OBJ 6 的取色源；物品屏：Pal_PrepMenuObjects 第 2 组（无读取者）
+  8  主菜单：章节牌；物品屏：空
+  9  主菜单：仅作 OBJ 6 的取色源；物品屏：空
   10 空闲（地图天气槽，prep 不画天气）
-  11 skill 图标（人物列表/主菜单光标在 skill 项时）
+  11 skill 图标（只在人物列表里提交；主菜单空）
   12 单位 sprite 蓝（列表冒出的单位）
   13 标题描述 sprite text（= 单位 sprite 红槽）
   14 帮助框（= 单位 sprite 绿槽）
@@ -346,7 +361,7 @@ OBJ（硬件组号 0..15）
 
 `PrepMenu_InitScreenExt()` 现在只把 `Pal_PrepGmapObjects` 装到 OBJ 6..9；skill
 图标色用 `ApplyObPalette(gpPal_Icons, OBPAL_PREPMENU_SKILL)` 单独放 OBJ 11
-（`prepmenu.c:665/672`）。这是有意的：
+（`prepmenu.c:665/671`）。这是有意的：
 
 - `Sprite_PrepGmapMarker` 的 tile 用到 palette 索引 0/1/4，原档
   `Img_PrepGmapObjects_pal2.gbapal` 的索引 4 是 `0x2F5F`（金色）；如果换成
@@ -358,12 +373,9 @@ OBJ（硬件组号 0..15）
 
 历史：`88a0cab9` 曾经把 `gpPal_Icons` 的 2 组装到 OBJ 7..8，覆盖了地图物件的
 调色板；而 `PrepSkill_ShowsLeftPanel()` 只看主菜单光标，不看 `unit_list_shown`，
-主菜单状态下图标和地图光标/章节牌会同时出现。现在图标移到 OBJ 11，这个调色板
-冲突消失。
-
-仍然存在的是 UI 位置问题：`PrepSkill_ShowsLeftPanel()` 不判断 `unit_list_shown`，
-主菜单光标停在 `特技編集` 时图标仍会在 `(12,72)` 提交，压在菜单项上。这和调色板
-无关，是否要收紧条件取决于 skill 页最终想怎么展示。
+主菜单状态下图标和地图光标/章节牌会同时出现。现在图标移到 OBJ 11，并且
+`PrepSkill_ShowsLeftPanel()` 加了 `unit_list_shown` 条件（`prep_skill.c:45-54`），
+只有人物列表折进来时才提交图标；调色板冲突和图标压在菜单项上的问题一起消失。
 
 另外，`PrepSkill_PutIconSprites()` 在 `help_open` 时跳过提交，是因为帮助框和
 skill 图标共用 OBJ VRAM（`OBCHR_HELPBOX_180`），不是调色板冲突。
@@ -379,14 +391,15 @@ prep 人物列表只列蓝方单位（`gPrepUnitList`，OBJ 12），所以红/�
 可见问题。**如果以后在 prep 里画红/绿阵营的单位 sprite（例如敌对单位预览），
 颜色会直接错**，要么换槽，要么在画单位前重装 `Pal_UnitSprites`。
 
-### 8.3 OBJ 2..4 / 8..9 的分时复用
+### 8.3 OBJ 2/3 的分时复用与 OBJ 4 的物品名框
 
-- 主菜单：OBJ 2/3 = `Pal_PrepMenuObjects`，OBJ 4 = `Pal_Prep_08327108`。
-- 物品屏：OBJ 2..4 = `Pal_SpinningArrow` 三组，OBJ 8..9 = `Pal_PrepMenuObjects`
-  两组。
-- 返回时 `TRADE/CONVOY/DISCARD/VIEW_ALL` 只走 `InitScreenExt`，会重装 OBJ 2..4、
-  6..9 和 11，所以主菜单的标题条/PRESS START/skill 图标/地图物件颜色恢复；
-  `SAVE_MENU` 等走全量 `InitScreen`，更彻底。
+- 主菜单：OBJ 2/3 = `Pal_PrepMenuObjects`，OBJ 4 空（不再加载）。
+- 物品屏：OBJ 2 = `Pal_SpinningArrow` 第 1 组（种类光标/滚动条），OBJ 4 =
+  第 3 组（物品名框）；OBJ 3 不再写。
+- 返回时 `TRADE/CONVOY/DISCARD/VIEW_ALL` 只走 `InitScreenExt`，会重装 OBJ 2/3、
+  6..9、11 和 13/14，所以主菜单的标题条/PRESS START/skill 图标/地图物件颜色恢复；
+  OBJ 4 的旧值留在那里，但主菜单没有读取者。`SAVE_MENU` 等走全量 `InitScreen`，
+  更彻底。
 
 风险不在恢复，而在**新代码如果假设某个槽在主菜单和物品屏含义相同**：同一个
 OBJ 2 在两边是完全不同的两套颜色。加 sprite 时先看自己在哪个 screen kind。
@@ -404,19 +417,40 @@ OBJ 2 在两边是完全不同的两套颜色。加 sprite 时先看自己在哪
 `[0..15]`（高亮用 `& 0xF`，soloanim 用 `[8]`），所以没事；以后如果按主题索引
 别的下标，先确认它真的被填过。
 
-### 8.6 “装了但没人读”的调色板
+### 8.6 删除记录：没有读取者的调色板预装
 
-按当前代码搜索 `OAM2_PAL(...)` / `TILEREF(...)` / `PutIcon(...)` 的结果：
+这次删掉了下面几处预装。判定依据是 **prepscreen 内** 找不到对应槽的 sprite
+读取者；外部屏幕也逐一核对过，它们在用到这些槽前都会自己重装（见下表“现在谁
+来填这个槽”）。以后如果遇到“某个界面颜色不对”，先查这张表：
 
-| 写入 | 位置 | 现状 |
+| 删除的加载 | 原位置 | 现在谁来填这个槽 |
 |---|---|---|
-| `Pal_Prep_08327108` → OBJ 4（主菜单） | `prepmenu.c:666` | 主菜单没有 sprite 引用 OBJ 4 |
-| `Pal_PrepMenuObjects` → OBJ 8..9（物品屏） | `prep_subitemscreen.c:72` | 物品屏没有 sprite 引用 OBJ 8/9 |
-| `Pal_SpinningArrow` 第 2 组 → OBJ 3（物品屏） | `prep_subitemscreen.c:71` | 物品屏没有 sprite 引用 OBJ 3 |
-| `Pal_MonologueBG` 第 2..4 组 → BG 11..13 | `prepmenu.c:722` | prep 的 tile 只用 BG 10，剩下 3 组可能留给共享模块 |
-| `Pal_Prep_0831B068` 第 2 组（0x20..0x3F） | `prep_subitemscreen_disp.c:843-845` | 只取前 16 项颜色，后半没用 |
+| `ApplyObPalette(Pal_PrepItemScreenTitles, OBPAL_PREPMENU_4)` | `prepmenu.c` 主菜单初始化 | 主菜单 OBJ 4 没有读取者；物品屏由 `Pal_SpinningArrow` 第 3 组填 |
+| `ApplyPalettes(Pal_PrepMenuObjects, 0x10 + OBPAL_PREPMENU_8, 2)` | `prep_subitemscreen.c` 子屏初始化 | 物品屏 OBJ 8/9 没有读取者；map 的 OBJ 8 由 `mapui.c` / `trademenu.c` 自己装 |
+| `ApplyPalette(Pal_PrepMenuObjects, 0x10 + OBPAL_PREPMENU_8)` | `prep_subscreen_discard.c` 舍弃屏初始化 | 同上 |
+| `Pal_SpinningArrow` 第 2 组 → OBJ 3 | 两处 `ApplyPalettes(..., 3)` | 物品屏 OBJ 3 没有读取者；map 的 OBJ 3 由 `movepath.c` / manim 自己装 |
 
-这些是清理候选，但删之前要确认没有别的模块或未来的布局依赖它们。
+保留、没有删的两处“看起来多余”的写入：
+
+- `Pal_MonologueBG` 第 2..4 组 → BG 11..13：prep 的 tile 只用 BG 10，但这块是
+  与独白/MSS 共享的四组区，保持整组装载。
+- `Pal_PrepItemScreenKindCursorPulse` 的后 16 项：数据是 2 组，代码只把它当 16 项颜色表用。
+
+### 8.6.1 颜色不对时怎么定位
+
+1. 先找坏掉的 sprite 用哪个 palette：grep 它的 `OAM2_PAL(...)` / `TILEREF(...)`，
+   记住槽号（OBJ 0..15 / BG 0..15）。
+2. 如果它在 prep 内，先查 §5 的每帧写入者；如果它跨界面出现，查 §8.6 上表对应的槽。
+3. 需要看实际调色板值时，用模拟器导出那一帧：
+   ```bash
+   ./tools/emu/prep-regress.sh dump --scenario S08 --frame <N>
+   # 输出 pal.bin，范围 0x05000000..0x05000400
+   ```
+   槽 `n` 在 `pal.bin` 里的偏移是：BG 用 `n * 0x20`，OBJ 用 `(0x10 + n) * 0x20`。
+4. 如果槽里是“上一个界面留下的颜色”，说明有屏幕依赖最后写入者；把上表对应的
+   prep 加载加回去，并更新本节。
+5. 优先怀疑这些会重装槽的相邻界面：save menu（OBJ 0..9）、map（OBJ 3/4/8/9）、
+   shop（OBJ 3/4）、statusscreen（OBJ 4）。它们目前都在使用前自己装调色板。
 
 ### 8.7 帮助框调色板随屏幕变
 
@@ -437,7 +471,7 @@ OBJ 2 在两边是完全不同的两套颜色。加 sprite 时先看自己在哪
 4. **新槽优先选**：
    - 主菜单：BG 6..9、OBJ 10（地图天气槽，prep 不画天气）、OBJ 15；OBJ 5 只在
      主菜单空着（物品屏是帮助框）；
-   - 物品屏：OBJ 3/8/9（当前装了没读）、BG 6..9；
+   - 物品屏：OBJ 3/8/9（现在都空出来了）、BG 6..9；
    - 但都要先 grep 一遍 `OAM2_PAL` / `TILE_PAL_SAFE` / `TILEREF` 确认没有别人
      在读。
 5. **改完要重装的地方**：如果是主菜单用，确认 `InitScreenExt()` 会写；
@@ -464,11 +498,12 @@ OBJ 2 在两边是完全不同的两套颜色。加 sprite 时先看自己在哪
 |---|---|
 | 槽位常量 | `include/prepscreen.h:24-62` |
 | `gPrepUiPal` / `SetupPrepUiPalette()` | `prep_utils.c:53-62` |
-| 主菜单全量初始化 | `PrepMenu_InitScreen()` `prepmenu.c:713-739` |
-| 主菜单公共初始化 | `PrepMenu_InitScreenExt()` `prepmenu.c:614-711` |
-| 子屏返回分支 | `AtMenu_OnSubmenuEnd()` `prepmenu.c:1140-1181` |
-| 物品子屏初始化 | `PrepSubItemScreen_Init()` `prep_subitemscreen.c:34-136` |
-| 舍弃子屏初始化 | `PrepDiscard_Init()` `prep_subscreen_discard.c:67-134` |
+| 主菜单全量初始化 | `PrepMenu_InitScreen()` `prepmenu.c:715-741` |
+| 主菜单公共初始化 | `PrepMenu_InitScreenExt()` `prepmenu.c:614-713` |
+| 子屏返回分支 | `AtMenu_OnSubmenuEnd()` `prepmenu.c:1142-1184` |
+| 物品子屏初始化 | `PrepSubItemScreen_Init()` `prep_subitemscreen.c:34-138` |
+| 舍弃子屏初始化 | `PrepDiscard_Init()` `prep_subscreen_discard.c:67-136` |
+| skill 面板提交条件 | `PrepSkill_ShowsLeftPanel()` `prep_skill.c:45-54` |
 | 淡入淡出 | `prepscreen_disp.c:11-108` |
 | 世界地图 sprite / 取色 | `prepscreen_disp.c:247-467` |
 | 手 / PRESS START / 标题 | `prepscreen_disp.c:561-708` |

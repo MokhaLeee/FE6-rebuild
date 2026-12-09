@@ -840,7 +840,7 @@ bool PrepAllItems_SwapItems(struct Unit *unit, u8 u_slot, u16 c_slot)
 static void PrepAllItems_PutKindCursor(u8 page, int timer, int obj_off)
 {
 	u8 tmp = timer;
-	const u16 *src = Pal_Prep_0831B068;
+	const u16 *src = Pal_PrepItemScreenKindCursorPulse;
 
 	gPal[PAL_COLOR_OFFSET(0x10 + OBPAL_PREPMENU_2, 0xD)] = src[(tmp >> 2) & 0xF];
 

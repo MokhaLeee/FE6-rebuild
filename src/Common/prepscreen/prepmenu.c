@@ -663,7 +663,6 @@ static void PrepMenu_InitScreenExt(struct PrepMenuProc *proc)
 	ApplyObPalettes(Pal_PrepMenuObjects, OBPAL_PREPMENU_2, 2);
 	Decompress(Img_PrepGmapObjects, OBJ_VRAM0 + CHR_SIZE * OBCHR_PREPMENU_380);
 	ApplyObPalettes(Pal_PrepGmapObjects, OBPAL_PREPMENU_6, 4);
-	ApplyObPalette(Pal_Prep_08327108, OBPAL_PREPMENU_4);
 
 	/* one icon palette bank for the skill page (PrepSkill_DrawLeftPanel()).
 	 * OBJ 10 is the map's weather bank and 12..15 are unit sprites, so OBJ 11
