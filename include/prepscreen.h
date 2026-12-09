@@ -25,17 +25,29 @@ enum prepscreen_videoalloc {
 	/*
 	 * The unit list's 32x32 chibi face.  It used to live at 0x230, right after
 	 * the shared BG text pool: the pool starts at BGCHR_TEXT_DEFAULT (0x80) and
-	 * grows by one glyph slot per InitText()/InitTextDb() call, so the screen's
-	 * registrations plus the numeric special chars carved at draw time ran into
-	 * the face.  0x2C0 leaves the pool far below it.  The address is time-shared
-	 * with the banim BG tilemap block and the testmenu debug font
+	 * every InitText()/InitTextDb() call carves one more glyph slot off its end,
+	 * so the screen's registrations plus the numeric special chars drawn at run
+	 * time ran into the face.  0x2C0 leaves the pool far below it.  The address
+	 * is time-shared with the banim BG tilemap block and the testmenu debug font
 	 * (BGCHR_DEBUGTEXT_DEFAULT), neither of which is on screen while the prep
 	 * menu is; the unit list caches at most five item icons and the icon
 	 * allocator places them downward from BGCHR_ICON_END (0x300), so they do
 	 * not reach it either.
+	 *
+	 * The pool itself stays below this tile: every prep screen resets it and
+	 * registers only its own handles (see PrepMenu_InitTexts() and
+	 * PrepUnitList_InitTexts()).
 	 */
 	BGCHR_PREPMENU_CHIBI = 0x2C0,
-	BGCHR_PREPMENU_240 = 0x240,
+	/*
+	 * The unit list's 2x1 scrolling arrow marker (BG0).  It used to sit at 0x240,
+	 * inside the BG text pool: the unit list screen registers 203 slots (406
+	 * tiles, up to 0x216) and the numeric special chars add ~28 slots on top, so
+	 * the marker ended up under the pool's last glyphs.  Keep it above the pool;
+	 * the five cached item icons start at 0x2EC (BGCHR_ICON_END - 5 * 4), so
+	 * 0x2D0 stays clear.
+	 */
+	BGCHR_PREPMENU_ARROW = 0x2D0,
 	BGCHR_PREPMENU_280 = 0x280,
 	BGCHR_PREPMENU_328 = 0x328,
 	BGCHR_PREPMENU_368 = 0x368,
@@ -356,6 +368,8 @@ void PrepUnit_UpdateLeftInfoPanel(struct PrepMenuProc *proc);
 void PrepUnit_SelectByPidOrId(struct PrepMenuProc *proc, int unit_id_or_pid, bool by_pid);
 void ReorderPlayerUnitsBasedOnDeployment(void);
 void PrepMenu_DrawMenuItems(struct PrepMenuProc *proc);
+void PrepMenu_InitTexts(void);
+void PrepUnitList_InitTexts(void);
 struct ProcPrepItemListDraw *StartPrepItemListDraw(struct PrepMenuProc *parent);
 void PrepUnit_DrawLeftPanel(struct PrepMenuProc *proc);
 void PrepSkill_InitTexts(void);

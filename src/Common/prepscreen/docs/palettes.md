@@ -229,7 +229,7 @@ sprite 没有使用它，所以加载已经删掉（§8.6）。
 | 10 | `BGPAL_PREP_BGSCROLL`（= `BGPAL_PREPMENU_A`） | 滚动独白背景第 1 组 | `PrepMenu_InitScreen()` 一次装 4 组 `Pal_MonologueBG`；`prep_bgscroll.c` 只染 tilemap | BG3 的滚动背景 tile | 只在全量 `InitScreen` 时重装；跨模块共享（见 §7） |
 | 11..13 | 同上组内 | 独白背景后 3 组 | 同上 | 当前 prep 代码没有 tile 引用；`Tsa_MonologueScrollingBG` 的 palette 位全是 0，tile 统一被加 `BGPAL_PREP_BGSCROLL` | 同上 |
 | 14 | `BGPAL_PREPMENU_E` | 世界地图 | `PrepMenu_InitScreen()` `ApplyPalette(Pal_PrepWorldMap, 14)` | `PrepScreen_DrawScreenInfo()` 的 BG2 世界地图 tile（`prepmenu.c:750/755`） | 只在 `InitScreen` 时重装 |
-| 15 | `BGPAL_PREPMENU_F` | 上下滚动箭头 | `ApplyBgPalette(Pal_SpinningArrow, 15)` | `PrepDisp_PutScrollArrow()` 的 `TILEREF(BGCHR_PREPMENU_240, 15)`（`prepscreen_disp.c:137-148`） | 每次 `InitScreenExt` 重装 |
+| 15 | `BGPAL_PREPMENU_F` | 上下滚动箭头 | `ApplyBgPalette(Pal_SpinningArrow, 15)` | `PrepDisp_PutScrollArrow()` 的 `TILEREF(BGCHR_PREPMENU_ARROW, 15)`（`prepscreen_disp.c:137-148`） | 每次 `InitScreenExt` 重装 |
 
 补充：BG 10..13 虽然装了 4 组，但 `Tsa_MonologueScrollingBG` 的 1200 个 tile
 attrib 的 palette 位全是 0，代码再统一加 `BGPAL_PREP_BGSCROLL`，所以 prep 实际只

@@ -64,11 +64,25 @@ static void PrepDiscard_ClearConfirmDialog(void)
 	EnableBgSync(BG0_SYNC_BIT | BG1_SYNC_BIT);
 }
 
-static void PrepDiscard_Init(struct ProcPrepDiscardScreen *proc)
+static void PrepDiscard_InitTexts(void)
 {
 	u8 i;
 
-	ResetTextFont();
+	/* the screen owns the BG text pool while it is up: reset it and register
+	 * only the discard screen's handles (left item names + dialog lines) */
+	ResetText();
+
+	InitText(&gPrepTexts3[0], 6);
+
+	for (i = 0; i < 8; i++)
+		InitTextDb(&gPrepTexts1[0][i], 7);
+
+	for (i = 0; i < 4; i++)
+		InitText(&gPrepTexts1[1][i], 7);
+}
+
+static void PrepDiscard_Init(struct ProcPrepDiscardScreen *proc)
+{
 	ClearIcons();
 
 	gDispIo.bg0_ct.priority = 0;
@@ -84,13 +98,7 @@ static void PrepDiscard_Init(struct ProcPrepDiscardScreen *proc)
 	InitIcons();
 	ApplyIconPalettes(BGPAL_ICONS);
 
-	InitText(&gPrepTexts3[0], 6);
-
-	for (i = 0; i < 8; i++)
-		InitTextDb(&gPrepTexts1[0][i], 7);
-
-	for (i = 0; i < 4; i++)
-		InitText(&gPrepTexts1[1][i], 7);
+	PrepDiscard_InitTexts();
 
 	proc->units[POS_L] = proc->proc_parent->unit1;
 	proc->units[POS_R] = proc->proc_parent->unit2;

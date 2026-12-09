@@ -31,15 +31,32 @@ static u8 PrepItemScreen_EntryLabel(u8 entry)
 	}
 }
 
+static void PrepSubItemScreen_InitTexts(void)
+{
+	u8 i;
+
+	/* the screen owns the BG text pool: reset it and register only what the
+	 * item screens draw, so they never stack on the menu screen's texts */
+	ResetText();
+
+	InitText(&gPrepTexts3[0], 6);
+	InitTextDb(&gPrepTexts3[1], 5);
+
+	/* one item name per row of each side; the all-items list scrolls over
+	 * eight rows on the right */
+	for (i = 0; i < 5; i++)
+		InitTextDb(&gPrepTexts1[0][i], 7);
+
+	for (i = 0; i < 8; i++)
+		InitTextDb(&gPrepTexts1[1][i], 7);
+}
+
 static void PrepSubItemScreen_Init(struct PrepSubItemProc *proc)
 {
 	u8 i;
 
 	if (proc->screen_kind <= PREP_ITEM_SCREEN_VIEWALL)
 		proc->drop_mode = 0;
-
-	ResetText();
-	ResetTextFont();
 
 	gDispIo.bg0_ct.priority = 0;
 	gDispIo.bg1_ct.priority = 1;
@@ -59,14 +76,7 @@ static void PrepSubItemScreen_Init(struct PrepSubItemProc *proc)
 	ApplyIconPalettes(BGPAL_ICONS);
 	UnpackUiWindowFrameGraphics();
 
-	InitText(&gPrepTexts3[0], 6);
-	InitTextDb(&gPrepTexts3[1], 5);
-
-	for (i = 0; i < 5; i++)
-		InitTextDb(&gPrepTexts1[0][i], 7);
-
-	for (i = 0; i < 8; i++)
-		InitTextDb(&gPrepTexts1[1][i], 7);
+	PrepSubItemScreen_InitTexts();
 
 	/* OBJ 2 = kind cursor/scroll bar, OBJ 4 = item name plate.  Nothing reads
 	 * the middle bank (OBJ 3), so load the two used banks on their own. */

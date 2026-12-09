@@ -134,8 +134,8 @@ static void PrepDisp_PutScrollArrow(u8 bottom, u8 clock, int visible)
 		i8 __visible = visible;
 
 		if (__visible != 0) {
-			gBg0Tm[TM_OFFSET(0x14, 4)] = frame + TILEREF(BGCHR_PREPMENU_240, BGPAL_PREPMENU_F);
-			gBg0Tm[TM_OFFSET(0x15, 4)] = frame + TILEREF(BGCHR_PREPMENU_240 + 1, BGPAL_PREPMENU_F);
+			gBg0Tm[TM_OFFSET(0x14, 4)] = frame + TILEREF(BGCHR_PREPMENU_ARROW, BGPAL_PREPMENU_F);
+			gBg0Tm[TM_OFFSET(0x15, 4)] = frame + TILEREF(BGCHR_PREPMENU_ARROW + 1, BGPAL_PREPMENU_F);
 		} else {
 			gBg0Tm[TM_OFFSET(0x14, 4)] = 0;
 			gBg0Tm[TM_OFFSET(0x15, 4)] = 0;
@@ -144,8 +144,8 @@ static void PrepDisp_PutScrollArrow(u8 bottom, u8 clock, int visible)
 		i8 __visible = visible;
 
 		if (__visible != 0) {
-			gBg0Tm[TM_OFFSET(0x14, 0x13)] = frame + TILEREF(BGCHR_PREPMENU_240, BGPAL_PREPMENU_F) + TILE_VFLIP;
-			gBg0Tm[TM_OFFSET(0x15, 0x13)] = frame + TILEREF(BGCHR_PREPMENU_240 + 1, BGPAL_PREPMENU_F) + TILE_VFLIP;
+			gBg0Tm[TM_OFFSET(0x14, 0x13)] = frame + TILEREF(BGCHR_PREPMENU_ARROW, BGPAL_PREPMENU_F) + TILE_VFLIP;
+			gBg0Tm[TM_OFFSET(0x15, 0x13)] = frame + TILEREF(BGCHR_PREPMENU_ARROW + 1, BGPAL_PREPMENU_F) + TILE_VFLIP;
 		} else {
 			gBg0Tm[TM_OFFSET(0x14, 0x13)] = 0;
 			gBg0Tm[TM_OFFSET(0x15, 0x13)] = 0;

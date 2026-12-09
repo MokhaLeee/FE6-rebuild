@@ -1110,7 +1110,7 @@ arm-none-eabi-nm fe6re.elf | grep '__aeabi_.*div'   # 必须无输出
    这是原行为（`PICK_UNIT_ITEM` 里的 `count <= 4` 判定依赖 `help == NONE`），
    代价是那个框没法用 B/R 关（要按 A/B 换回列表列）。P3-6 原样保留并加了注释。
 12. **prep 期间进入 banim 会踩 EWRAM overlay 0**：prepscreen 的全局数据
-   （`gPrepUnitList`、`gPrepItemListData`、`gPrepTsaBuf`、`gPrepItemTexts`、
+   （`gPrepUnitList`、`gPrepItemListData`、`gPrepTsaBuf`、`gPrepMenuTexts`、
    `gPrepUnitPool`、`ImgBuf_PrepWorldMap` 等）全部声明为 `EWRAM_OVERLAY(0)`；
    而 `lds/gba_cart.lds` 里 `.ov0` 与 `.ov1`（`ewram_overlay_banim`，装
    `gBanimText` / `gEkrTsaBuffer` / `gBanimPalette*` / `gBanimOamBufs` 等）

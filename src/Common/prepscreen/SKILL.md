@@ -189,9 +189,14 @@ BM_SUPPLY / SUPPLY_DROP）区分界面，靠 `entry_screen`（`PREP_ITEM_ENTRY_*
 - `gPrepItemList`（`struct PrepItemList`）：`data[400]` 全量、`page_table[400]` 当前 kind 页排序后的副本、
   `total_items`、`page_rows`（= 滚动条总量）。`PrepAllItems_SortByKind(page)` 同时做「拷页 + 排序」。
 - `gPrepTsaBuf[0x400]`：左面板 29×29 的 TSA 快照，**折叠动画就是从这里搬**（所以折叠前必须重新生成）。
-- `gPrepTexts1[2][10]` / `gPrepTexts3[2]` / `gPrepItemTexts[5]` / `prep_skill.c` 的 `sPrepSkillText`：
-  物品界面/菜单项/技能页的 Text 池，全部 `EWRAM_OVERLAY(0)`。
-  `gPrepItemTexts` 只有 **5** 个槽，而主菜单最多 6 项 —— 第 6 个会写到 `gPrepTextsUnused[0]` 上（见 §5-5）。
+- `gPrepTexts1[2][10]` / `gPrepTexts3[2]` / `prepmenu.c` 的 `gPrepMenuTexts[6]` /
+  `prep_skill.c` 的 `sPrepSkillText`：物品界面/菜单项/技能页的 Text 池，全部 `EWRAM_OVERLAY(0)`。
+  **每个界面自己 reset + 注册自己的句柄**（`PrepMenu_InitTexts()` / `PrepUnitList_InitTexts()` /
+  `PrepSubItemScreen_InitTexts()` / `PrepDiscard_InitTexts()`）：BG 字库是一个全局递增池，
+  `InitText*` 从 `gActiveFont->chr_counter` 往后切槽，先 `ResetText()` 再注册才不会叠加到上一个界面。
+  主菜单/人物选择/物品界面各自只占自己那份（人物选择约 203 槽 + 数字特殊字符 ~28 槽，到 0x24E；
+  菜单约 102 槽），池的上限是 `BGCHR_PREPMENU_CHIBI`（0x2C0）。
+  `gPrepMenuTexts` 同时当「菜单页条目」和「左面板物品名」用（页压在物品列表上，两者不会同屏）。
 - `gPrepSubMenuIcons[20]`：物品界面图标缓存（0xFF = 空）。
 - 左面板（`TM_OFFSET(0, 8)` 12×11 那一块）平时画物品列表；主菜单光标停在「特技」上
   （`PREPMENUITEM_SKILL`）时改用 OAM 画 5×3 技能图标（见 §2.2 与 `prep_skill.c`），
@@ -283,9 +288,10 @@ tile 与像素别混（§0）。改完 `prep-regress.sh check --scenario S01`（
 4. **`EWRAM_OVERLAY(0)` 的数据被踩** → `lds/gba_cart.lds` 里 `.ov0` 与 banim 的 `.ov1`
    都从 0x02000000 开始，重叠。**prep 期间不要进 banim**（转职/升级动画），新建的 prep 状态
    也不要放 `EWRAM_OVERLAY(0)`（放普通 `.ewdata` 或 proc 字段）。详见 plan §8.5-12。
-5. **主菜单第 6 项文字/状态诡异** → `gPrepItemTexts[ITEMSLOT_INV_COUNT]` 只有 5 个槽但主菜单
-   最多 6 项，第 6 个 `Text` 溢出到 `gPrepTextsUnused[0]`（目前是 write-only 占位，所以没炸）。
-   加第 7 项、或把那两个槽变成真句柄前先扩数组。
+5. **主菜单第 6 项文字/状态诡异** → `gPrepMenuTexts[PREP_MENU_TEXT_MAX]` 只有 6 个槽（主菜单上限）：
+   `PrepMenu_DrawMenuItems()` 会把超出 6 的条目 clamp 掉，加第 7 项要先扩数组并重新算字库预算。
+   字库整体预算见 §2.5；池的硬上限是 `BGCHR_PREPMENU_CHIBI`（0x2C0），越界会踩脸和滚动箭头
+   （箭头已挪到 `BGCHR_PREPMENU_ARROW` = 0x2D0）。
 6. **新页面标题描述串到别的页** → `desc_base` 没设成该页首项 index，slot 撞到交易/舍弃的描述。
 7. **除法**：`/2 /4 /8` 可直接写，其余 `k_udiv/k_umod`，除 10 用 `k_udiv10/k_umod10`；
    链接不带 libgcc/newlib，漏了直接**链接失败**。自查 `arm-none-eabi-nm fe6re.elf | grep '__aeabi_.*div'`。

@@ -412,6 +412,8 @@ static bool PrepUnitList_FoldOut(struct PrepMenuProc *proc)
 
 		proc->screen = PREP_SCREEN_MENU;
 		proc->unit_list_shown = 0;
+		/* back to the menu screen's share of the BG text pool */
+		PrepMenu_InitTexts();
 		PrepMenu_DrawMenuItems(proc);
 
 		pid = UNIT_PID(gPrepUnitList[proc->unit_index]);

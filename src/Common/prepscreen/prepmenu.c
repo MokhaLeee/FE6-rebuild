@@ -37,11 +37,13 @@
 
 EWRAM_OVERLAY(0) struct Unit *gPrepUnitList[64];
 EWRAM_OVERLAY(0) u8 gPrepUnitCount = 0;
-static EWRAM_OVERLAY(0) struct Text gPrepScreenText_PickLeftBar;
+/* the left window: one handle per entry of a menu page, or per item of the
+ * picked unit's list.  The two never show at the same time (a menu page is
+ * drawn over the item list), so both share the same six slots. */
+enum { PREP_MENU_TEXT_MAX = 6 };
+static EWRAM_OVERLAY(0) struct Text gPrepMenuTexts[PREP_MENU_TEXT_MAX];
 static EWRAM_OVERLAY(0) struct Text gPrepScreenTexts_Units[16];
-static EWRAM_OVERLAY(0) struct Text gPrepItemTexts[ITEMSLOT_INV_COUNT];
-/* write-only text handles kept to preserve the EWRAM overlay layout */
-static EWRAM_OVERLAY(0) struct Text gPrepTextsUnused[2];
+static EWRAM_OVERLAY(0) struct Text gPrepScreenText_PickLeftBar;
 static EWRAM_OVERLAY(0) struct Text gPrepScreenText_LeftPersonName;
 EWRAM_OVERLAY(0) u16 gPrepTsaBuf[0x400];
 static EWRAM_OVERLAY(0) u8 gPrepUnitPool[0x1000];
@@ -367,6 +369,11 @@ void PrepMenu_DrawMenuItems(struct PrepMenuProc *proc)
 	const struct prep_menu_page *page = prep_menu_get_page(proc);
 	u8 count = GetPrepMenuItemAmount(proc->menu_page);
 
+	/* one Text per entry; a page that outgrows the window would write past the
+	 * array, so clamp instead of trusting the registration count */
+	if (count > PREP_MENU_TEXT_MAX)
+		count = PREP_MENU_TEXT_MAX;
+
 	if (page->update_items != NULL)
 		page->update_items(proc);
 
@@ -374,7 +381,7 @@ void PrepMenu_DrawMenuItems(struct PrepMenuProc *proc)
 	TmFillRect(gBg1Tm + TM_OFFSET(page->clear_x, page->clear_y), page->clear_w, page->clear_h, 0);
 
 	PutUiWindowFrame(page->frame_x, page->frame_y, page->frame_w, 2 + count * 2, UI_WINDOW_REGULAR);
-	PutPrepScreenMenuItems(gPrepItemTexts, proc->menu_page, gBg0Tm + TM_OFFSET(page->text_x, page->text_y), count);
+	PutPrepScreenMenuItems(gPrepMenuTexts, proc->menu_page, gBg0Tm + TM_OFFSET(page->text_x, page->text_y), count);
 	PutUiEntryHover(page->hover_x, page->hover_y + prep_menu_get_cursor(proc) * 2, 10);
 
 	EnableBgSync(BG0_SYNC_BIT | BG1_SYNC_BIT);
@@ -411,17 +418,17 @@ static void PrepItemListDraw_Loop(struct ProcPrepItemListDraw *proc)
 	int i;
 
 	for (i = 0; i < ITEMSLOT_INV_COUNT; i++) {
-		ClearText(&gPrepItemTexts[proc->row]);
+		ClearText(&gPrepMenuTexts[proc->row]);
 
 		PutIcon(gBg0Tm + TM_OFFSET(1, 9 + proc->row * 2),
 			GetItemIcon(proc->unit->items[proc->row]), TILEREF(0, BGPAL_ICONS));
 
-		Text_SetColor(&gPrepItemTexts[proc->row],
+		Text_SetColor(&gPrepMenuTexts[proc->row],
 			IsItemDisplayUsable(proc->unit, proc->unit->items[proc->row])
 				? TEXT_COLOR_SYSTEM_WHITE : TEXT_COLOR_SYSTEM_GRAY);
-		Text_SetCursor(&gPrepItemTexts[proc->row], 0);
-		Text_DrawString(&gPrepItemTexts[proc->row], GetItemName(proc->unit->items[proc->row]));
-		PutText(&gPrepItemTexts[proc->row], gBg0Tm + TM_OFFSET(3, 9 + proc->row * 2));
+		Text_SetCursor(&gPrepMenuTexts[proc->row], 0);
+		Text_DrawString(&gPrepMenuTexts[proc->row], GetItemName(proc->unit->items[proc->row]));
+		PutText(&gPrepMenuTexts[proc->row], gBg0Tm + TM_OFFSET(3, 9 + proc->row * 2));
 
 		PutNumberOrBlank(gBg0Tm + TM_OFFSET(11, 9 + proc->row * 2),
 			IsItemDisplayUsable(proc->unit, proc->unit->items[proc->row])
@@ -464,17 +471,17 @@ static void PrepUnit_DrawItemList(struct PrepMenuProc *proc)
 	int i, count = GetUnitItemCount(unit);
 
 	for (i = 0; i < count; i++) {
-		ClearText(&gPrepItemTexts[i]);
+		ClearText(&gPrepMenuTexts[i]);
 
 		PutIcon(gBg0Tm + TM_OFFSET(1, 9 + i * 2),
 			GetItemIcon(unit->items[i]), TILEREF(0, BGPAL_ICONS));
 
-		Text_SetColor(&gPrepItemTexts[i],
+		Text_SetColor(&gPrepMenuTexts[i],
 			IsItemDisplayUsable(unit, unit->items[i])
 				? TEXT_COLOR_SYSTEM_WHITE : TEXT_COLOR_SYSTEM_GRAY);
-		Text_SetCursor(&gPrepItemTexts[i], 0);
-		Text_DrawString(&gPrepItemTexts[i], GetItemName(unit->items[i]));
-		PutText(&gPrepItemTexts[i], gBg0Tm + TM_OFFSET(3, 9 + i * 2));
+		Text_SetCursor(&gPrepMenuTexts[i], 0);
+		Text_DrawString(&gPrepMenuTexts[i], GetItemName(unit->items[i]));
+		PutText(&gPrepMenuTexts[i], gBg0Tm + TM_OFFSET(3, 9 + i * 2));
 
 		PutNumberOrBlank(gBg0Tm + TM_OFFSET(11, 9 + i * 2),
 			IsItemDisplayUsable(unit, unit->items[i])
@@ -611,14 +618,60 @@ void RearrangeMandatoryDeployUnits(void)
 	})
 }
 
+/*
+ * The BG text pool is one global glyph area and every InitText()/InitTextDb()
+ * call carves its tiles off the end of it, so a screen that registers without
+ * resetting first stacks on top of whatever screen ran before it.  Each prep
+ * screen therefore has its own init below and is entered through it: the menu /
+ * unit list switch resets the pool, and so does every sub-screen
+ * (PrepSubItemScreen_InitTexts(), PrepDiscard_InitTexts()).
+ *
+ * The left window handles are shared on purpose: a menu page drawn over the
+ * picked unit's item list replaces it, so the unit list does not need a second
+ * set of handles for the same six slots.
+ */
+static void prep_menu_init_left_window_texts(void)
+{
+	int i;
+
+	for (i = 0; i < PREP_MENU_TEXT_MAX; i++)
+		InitTextDb(&gPrepMenuTexts[i], 7);
+}
+
+/* menu screen: the left window plus the world map's location bar */
+void PrepMenu_InitTexts(void)
+{
+	ResetText();
+
+	prep_menu_init_left_window_texts();
+	InitTextDb(&gPrepScreenText_PickLeftBar, 9);
+}
+
+/* unit list screen: the names on the right, the unit info and item list on the
+ * left, the pick counter above them and the skill panel's note */
+void PrepUnitList_InitTexts(void)
+{
+	int i;
+
+	ResetText();
+
+	prep_menu_init_left_window_texts();
+
+	for (i = 0; i < (int)ARRAY_COUNT(gPrepScreenTexts_Units); i++)
+		InitText(&gPrepScreenTexts_Units[i], 5);
+
+	InitText(&gPrepScreenText_LeftPersonName, 7);
+	InitTextDb(&gPrepScreenText_PickLeftBar, 9);
+
+	PrepSkill_InitTexts();
+}
+
 static void PrepMenu_InitScreenExt(struct PrepMenuProc *proc)
 {
 	int i;
 
-	ResetTextFont();
 	ClearIcons();
 	ApplyUnitSpritePalettes();
-	ResetText();
 	InitIcons();
 	ApplyIconPalettes(BGPAL_ICONS);
 	UnpackUiWindowFrameGraphics();
@@ -645,19 +698,10 @@ static void PrepMenu_InitScreenExt(struct PrepMenuProc *proc)
 	TmFill(gBg1Tm, 0);
 	TmFill(gBg2Tm, 0);
 
-	for (i = 0; i < ITEMSLOT_INV_COUNT; i++)
-		InitTextDb(&gPrepItemTexts[i], 7);
-
-	InitText(&gPrepTextsUnused[0], 7);
-	InitText(&gPrepTextsUnused[1], 7);
-
-	PrepSkill_InitTexts();
-
-	for (i = 0; i < 16; i++)
-		InitText(&gPrepScreenTexts_Units[i], 5);
-
-	InitTextDb(&gPrepScreenText_PickLeftBar, 9);
-	InitText(&gPrepScreenText_LeftPersonName, 7);
+	if (proc->unit_list_shown != 0 || proc->screen == PREP_SCREEN_UNITLIST)
+		PrepUnitList_InitTexts();
+	else
+		PrepMenu_InitTexts();
 
 	Decompress(Img_PrepMenuObjects, OBJ_VRAM0 + CHR_SIZE * OBCHR_PREPMENU_240);
 	ApplyObPalettes(Pal_PrepMenuObjects, OBPAL_PREPMENU_2, 2);
@@ -692,7 +736,7 @@ static void PrepMenu_InitScreenExt(struct PrepMenuProc *proc)
 	SetBgOffset(1, 0, 0);
 	SetBgOffset(2, 0, proc->scroll_y - 0x28);
 
-	Decompress(Img_VeriticalSpinningArrow, (void *)VRAM + CHR_SIZE * BGCHR_PREPMENU_240);
+	Decompress(Img_VeriticalSpinningArrow, (void *)VRAM + CHR_SIZE * BGCHR_PREPMENU_ARROW);
 	ApplyBgPalette(Pal_SpinningArrow, BGPAL_PREPMENU_F);
 
 	ResetPrepMenuItem();
@@ -1211,6 +1255,7 @@ PROC_LABEL(L_PREPMENU_FROM_STATSCREEN),
 	PROC_CALL(PrepMenu_EnableDisplay),
 	PROC_GOTO(L_PREPMENU_IDLE),
 PROC_LABEL(L_PREPMENU_FOLD_TO_UNITLIST),
+	PROC_CALL(PrepUnitList_InitTexts),
 	PROC_CALL(PrepScreen_ReloadLeftUnitInfoFromStatscreen),
 	PROC_CALL(PrepMenu_StartUnitListFoldIn),
 	PROC_WHILE_EXISTS(ProcScr_PrepUnitList),
