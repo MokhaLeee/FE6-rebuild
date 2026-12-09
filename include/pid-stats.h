@@ -21,9 +21,10 @@ struct PidStats {
 	/* 0x04 */ u8 defeat_chapter;
 	/* 0x05 */ u8 loss_count;
 	/* 0x06 */ u8 supports[UNIT_SUPPORT_COUNT];
-	/* 0x10 */ u8 learned_skills[0x40 / 8];
-	/* 0x18 */ u16 external_skills[8];
-	/* 0x28 */ u8 _free_[8];
+	/* 0x10 */ u8 learned_skills_common[0x40 / 8];		/* 64 shared slots */
+	/* 0x18 */ u8 learned_skills_personal[0x20 / 8];	/* 32 per-character slots */
+	/* 0x1C */ u16 external_skills[8];
+	/* 0x2C */ u8 _free_[4];
 	/* 0x30 */
 };
 

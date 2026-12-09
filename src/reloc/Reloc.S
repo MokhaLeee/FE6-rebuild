@@ -104,5 +104,8 @@ gpCombatArtRankDefaultTable: .word gCombatArtRankDefaultTable
 .global gpFaceInfo
 gpFaceInfo: .word gFaceInfo
 
-.global gpPidLearnSkillList
-gpPidLearnSkillList: .word gPidLearnSkillList
+.global gpPidLearnCommonSkillList
+gpPidLearnCommonSkillList: .word gPidLearnCommonSkillList
+
+.global gpPidLearnPersonalSkillList
+gpPidLearnPersonalSkillList: .word gPidLearnPersonalSkillList

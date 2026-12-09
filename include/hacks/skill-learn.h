@@ -3,14 +3,21 @@
 #include "prelude.h"
 #include "pid-stats.h"
 
-/* PidStats::learned_skills holds 64 bits per character; the bit index is the
- * position in that character's list. */
-#define MAX_LEARNED_SKILLS 64
+/* Bit counts of the two learned-skill bitmaps in PidStats.  The common one is
+ * shared by every character, the personal one is per character; in both cases
+ * the bit index is the position in the matching learn list. */
+#define MAX_LEARNED_COMMON_SKILLS	64
+#define MAX_LEARNED_PERSONAL_SKILLS	32
 
 /*
- * One variable-length learnable-skill list per pid, SID_NONE terminated and at
- * most MAX_LEARNED_SKILLS entries.  The table lives in the user area and is
- * reached through the reloc cell, so consumers index gpPidLearnSkillList[pid]
- * and never reference gPidLearnSkillList directly.
+ * Learn lists.  Both are SID_NONE terminated and live in the user area behind
+ * a reloc cell, so consumers index gpPidLearnCommonSkillList[slot] /
+ * gpPidLearnPersonalSkillList[pid] and never reference the g... tables
+ * directly.
+ *
+ * The common list is the same for everyone: weapon masteries and generic
+ * high-tier skills that any character may learn.  The personal lists hold the
+ * character-specific ones, at most MAX_LEARNED_PERSONAL_SKILLS each.
  */
-extern u16 const *const *const gpPidLearnSkillList;
+extern u16 const *const gpPidLearnCommonSkillList;
+extern u16 const *const *const gpPidLearnPersonalSkillList;
