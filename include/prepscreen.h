@@ -137,6 +137,12 @@ enum {
 	 * as the FE8 cskillsys prep skill screen (5x3 = 15 slots) */
 	PREP_SKILL_ICON_COLS = 5,
 	PREP_SKILL_ICON_ROWS = 3,
+
+	/* top-left cell of the grid, in tiles (1 tile = 8px).  The BG tilemap has
+	 * no sub-tile position, so this is the finest the icons can be nudged; a
+	 * 2px offset would need them drawn on OAM instead. */
+	PREP_SKILL_ICON_X = 1,
+	PREP_SKILL_ICON_Y = 9,
 };
 
 struct ProcPrepItemListDraw;

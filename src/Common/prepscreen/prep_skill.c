@@ -44,7 +44,8 @@ void PrepSkill_DrawLeftPanel(struct PrepMenuProc *proc)
 
 	if (list->amt == 0) {
 		ClearText(&sPrepSkillText);
-		PutDrawText(&sPrepSkillText, gBg0Tm + TM_OFFSET(2, 9),
+		PutDrawText(&sPrepSkillText,
+			gBg0Tm + TM_OFFSET(PREP_SKILL_ICON_X + 1, PREP_SKILL_ICON_Y),
 			TEXT_COLOR_SYSTEM_GRAY, 0, 0, DecodeMsg(MSG_PREP_MENU_NO_SKILL));
 		return;
 	}
@@ -56,7 +57,8 @@ void PrepSkill_DrawLeftPanel(struct PrepMenuProc *proc)
 			if (i >= list->amt)
 				return;
 
-			PutIcon(gBg0Tm + TM_OFFSET(1 + x * 2, 9 + y * 2),
+			PutIcon(gBg0Tm + TM_OFFSET(PREP_SKILL_ICON_X + x * 2,
+						 PREP_SKILL_ICON_Y + y * 2),
 				SKILL_ICON(list->sid[i]), TILEREF(0, BGPAL_ICONS));
 		}
 	}
