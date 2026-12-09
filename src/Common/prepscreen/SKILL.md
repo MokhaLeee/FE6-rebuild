@@ -112,7 +112,8 @@ ProcScr_PrepBgScrolling      ← 背景流动画，挂在 PROC_TREE_VSYNC（不�
 `SKILL EDIT`）折进来，人物列表按 A 打开该页，页压在原来的物品面板那一块、B 回人物列表，
 页里是「特技１／特技２」两个占位项。主菜单图 `Img_PrepMenuObjects` 现在由
 `contents/prepscreen/Img_PrepMenuObjects.png` 生成，`SKILL EDIT` 直接画在它的空闲 tile
-（`0x86..0x8F` / `+0x20`）里，用 `Sprite_PrepTitleSkillEdit` 引用。
+（`0x8E..0x97` / `+0x20`，PNG 的 (112,32) 起 80×16，就在 `ITEM EDIT` 下面一格）里，
+用 `Sprite_PrepTitleSkillEdit` 引用。
 
 技能页也带标题描述：`desc_base = PREPMENUITEM_SKILL1 - PREP_MENU_DESC_SKILL1`
 （`desc_base` 是“映射到 slot 0 的 item index”，所以新页要把自己的 index 减到槽位号上），两个选项分别落到
@@ -283,15 +284,18 @@ tile 与像素别混（§0）。改完 `prep-regress.sh check --scenario S01`（
     `item index - slot 号` 的基数：物品页是 `PREPMENUITEM_TRADE`（slot 0），技能页要落到表尾
     的新槽位，所以写成 `PREPMENUITEM_SKILL1 - PREP_MENU_DESC_SKILL1`。
 15. **技能模式的标题条**：`SKILL EDIT` 和 `ITEM EDIT` 一样是预渲染图块，只是它不在
-    `fe6-base.gba` 里：源图是 `contents/prepscreen/Img_PrepMenuObjects.png`，画在最后两块空
-    tile（`0x86..0x8F` 顶行 / `0xA6..0xAF` 底行，PNG 的 (48,32) 起 80×16 区域），由
+    `fe6-base.gba` 里：源图是 `contents/prepscreen/Img_PrepMenuObjects.png`，画在 `ITEM EDIT`
+    正下方那格（`0x8E..0x97` 顶行 / `0xAE..0xB7` 底行，PNG 的 (112,32) 起 80×16 区域），由
     `prep_img.s` 的 `.incbin "contents/prepscreen/Img_PrepMenuObjects.4bpp.lz"` 进 ROM（调色板
-    用同一 PNG 生成的 `.gbapal` 两个 bank）。`Sprite_PrepTitleSkillEdit` 三块 32/32/16 像素，
+    用同一 PNG 生成的 `.gbapal` 两个 bank）。图块在表里按一列排：`MENU SELECT` (112,0)、
+    `ITEM EDIT` (112,16)、`SKILL EDIT` (112,32)，三个字的左边缘对齐、词间距都是 8px。
+    `Sprite_PrepTitleSkillEdit` 三块 32/32/16 像素（tile base `0x8E/0x92/0x96`），
     在 `PrepDisp_PutTitleSprite()` 里按 `menu_item` 选图。注意这张图**不能加长**：
     `0x240 + 0xC0` tile 已经到 `0x6000`（描述文字 sprite text 区），新字母只能塞空 tile。
     字形来源：`I/T/E/D` 直接从 ITEM EDIT 的 8px cell 抠出来（`EDIT` 整段原样复制），`L` 由
     `E` 去掉上横和中横得到，`S/K` 是手绘的——ROM 没有这套斜体字库，`MENU SELECT` 是大字号，
-    不能混用。
+    不能混用。`Img_PrepMenuObjects_pal2.png` 是同一份 tile 用第二个调色板 bank 渲染的检查副本，
+    改图时要一起挪，别只改一张。
 16. **proc 结构体别超过 0x6C 字节**：`SpawnProc()` 从 `sProcArray[]` 里切 `sizeof(struct
     ProcDummy)`（0x6C）一块给 proc 用；结构体再大就会写到下一个 proc 的 header 上，症状是
     黑屏 / 花屏 / 卡死。`PrepMenuProc` 已经是 0x68，接近上限；`ProcPrepDescText` 只有 0x54，
