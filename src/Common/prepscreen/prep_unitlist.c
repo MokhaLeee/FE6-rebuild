@@ -366,7 +366,9 @@ static bool PrepUnitList_FoldIn(struct PrepMenuProc *proc)
 
 	scroll_timer = (proc->scroll_timer += 0x10 - k_udiv(proc->scroll_timer, 0xC)) >> 3;
 
-	for (i = 0; i < 7; i++) {
+	/* 8 rows, not 7: the last one is the panel's bottom border (TSA row 7),
+	 * and the clear above wiped it */
+	for (i = 0; i < 8; i++) {
 		for (j = 0; j != scroll_timer; j++) {
 			gBg1Tm[TM_OFFSET(j, i)] = gPrepTsaBuf[TM_OFFSET(j - scroll_timer + 13, i + 10)];
 			gBg0Tm[TM_OFFSET(j, i)] = gPrepTsaBuf[TM_OFFSET(j - scroll_timer + 13, i)];
@@ -390,7 +392,8 @@ static bool PrepUnitList_FoldOut(struct PrepMenuProc *proc)
 	scroll_timer = (proc->scroll_timer += 0x10 - k_udiv(proc->scroll_timer, 0xC)) / 8;
 	r8 = 13 - scroll_timer;
 
-	for (i = 0; i < 7; i++) {
+	/* same 8 rows as FoldIn: row 7 is the panel's bottom border */
+	for (i = 0; i < 8; i++) {
 		for (j = 0; j < 13; j++) {
 			if (j < r8) {
 				gBg1Tm[TM_OFFSET(j, i)] = gPrepTsaBuf[TM_OFFSET(scroll_timer + j, i + 10)];
