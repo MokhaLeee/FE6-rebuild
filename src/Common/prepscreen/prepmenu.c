@@ -249,7 +249,7 @@ void PrepScreen_ReloadLeftUnitInfo(struct Unit *unit)
 
 	PrepUnit_DrawLeftUnitInfo(unit, gPrepTsaBuf);
 
-	PutFaceChibi(GetUnitFid(unit), gPrepTsaBuf + TM_OFFSET(1, 1), BGCHR_PREPMENU_230, BGPAL_PREPMENU_2, FALSE);
+	PutFaceChibi(GetUnitFid(unit), gPrepTsaBuf + TM_OFFSET(1, 1), BGCHR_PREPMENU_CHIBI, BGPAL_PREPMENU_2, FALSE);
 }
 
 static void PrepUnitUpdatePinfoAsync_work(struct ProcPrepUnitPinfoAsync *proc)
@@ -295,7 +295,7 @@ static void PrepUnit_DrawLeftInfoPanel(struct PrepMenuProc *proc)
 		for (ix = 0; ix < 13; ix++)
 			(gBg1Tm + TM_OFFSET(0, iy))[ix] = tiles[13 * (7 - iy) + ix] + TILEREF(0, 1);
 
-	PutFaceChibi(GetUnitFid(gPrepUnitList[proc->unit_index]), gBg0Tm + TM_OFFSET(1, 1), BGCHR_PREPMENU_230, BGPAL_PREPMENU_2, FALSE);
+	PutFaceChibi(GetUnitFid(gPrepUnitList[proc->unit_index]), gBg0Tm + TM_OFFSET(1, 1), BGCHR_PREPMENU_CHIBI, BGPAL_PREPMENU_2, FALSE);
 
 	UpdatePrepUnitPinfoAsync(proc);
 
@@ -304,7 +304,7 @@ static void PrepUnit_DrawLeftInfoPanel(struct PrepMenuProc *proc)
 
 void PrepUnit_UpdateLeftInfoPanel(struct PrepMenuProc *proc)
 {
-	PutFaceChibi(GetUnitFid(gPrepUnitList[proc->unit_index]), gBg0Tm + TM_OFFSET(1, 1), BGCHR_PREPMENU_230, BGPAL_PREPMENU_2, FALSE);
+	PutFaceChibi(GetUnitFid(gPrepUnitList[proc->unit_index]), gBg0Tm + TM_OFFSET(1, 1), BGCHR_PREPMENU_CHIBI, BGPAL_PREPMENU_2, FALSE);
 
 	UpdatePrepUnitPinfoAsync(proc);
 }

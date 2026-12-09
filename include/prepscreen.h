@@ -17,12 +17,24 @@
 
 /*
  * VRAM / palette slots reserved by the prep screens.  The values are the
- * original numbers.  BGPAL_PREP_BGSCROLL is the one entry other modules also
- * use: the monologue-style backdrop (BG3, four palettes) is shared with the
- * unit list and the modern statscreen.
+ * original numbers unless a comment below says otherwise.  BGPAL_PREP_BGSCROLL
+ * is the one entry other modules also use: the monologue-style backdrop (BG3,
+ * four palettes) is shared with the unit list and the modern statscreen.
  */
 enum prepscreen_videoalloc {
-	BGCHR_PREPMENU_230 = 0x230,
+	/*
+	 * The unit list's 32x32 chibi face.  It used to live at 0x230, right after
+	 * the shared BG text pool: the pool starts at BGCHR_TEXT_DEFAULT (0x80) and
+	 * grows by one glyph slot per InitText()/InitTextDb() call, so the screen's
+	 * registrations plus the numeric special chars carved at draw time ran into
+	 * the face.  0x2C0 leaves the pool far below it.  The address is time-shared
+	 * with the banim BG tilemap block and the testmenu debug font
+	 * (BGCHR_DEBUGTEXT_DEFAULT), neither of which is on screen while the prep
+	 * menu is; the unit list caches at most five item icons and the icon
+	 * allocator places them downward from BGCHR_ICON_END (0x300), so they do
+	 * not reach it either.
+	 */
+	BGCHR_PREPMENU_CHIBI = 0x2C0,
 	BGCHR_PREPMENU_240 = 0x240,
 	BGCHR_PREPMENU_280 = 0x280,
 	BGCHR_PREPMENU_328 = 0x328,
