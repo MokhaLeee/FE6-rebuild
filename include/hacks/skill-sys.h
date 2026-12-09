@@ -19,13 +19,15 @@ char *GetSkillDescStr(const u16 sid);
 char *GetSkillNameStr(const u16 sid);
 char *GetMenuSkillNameStr(const u16 sid);
 
+struct SkillListSign {
+	const struct PInfo *pinfo;
+	const struct JInfo *jinfo;
+	i8 level, uid;
+	u8 _pad_[2];
+};
+
 struct SkillList {
-	struct {
-		const struct PInfo *pinfo;
-		const struct JInfo *jinfo;
-		i8 level, uid;
-		u8 _pad_[2];
-	} sign;
+	struct SkillListSign sign;
 
 	u8 amt;
 	u8 _pad_;

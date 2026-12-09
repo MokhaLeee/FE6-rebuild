@@ -2,6 +2,7 @@
 
 #include "prelude.h"
 #include "pid-stats.h"
+#include "skill-sys.h"
 
 /* Bit counts of the two learned-skill bitmaps in PidStats.  The common one is
  * shared by every character, the personal one is per character; in both cases
@@ -21,3 +22,20 @@
  */
 extern u16 const *const gpPidLearnCommonSkillList;
 extern u16 const *const *const gpPidLearnPersonalSkillList;
+
+struct LearnedSkillList {
+	struct SkillListSign sign;
+
+	u8 amt;
+	u8 _pad_;
+	u16 sid[MAX_LEARNED_COMMON_SKILLS + MAX_LEARNED_PERSONAL_SKILLS];
+};
+
+struct LearnedSkillList *UnitGetLearnedSkillList(struct Unit *unit);
+void ResetLearnedSkillList(void);
+
+int GetCommonLearnSkillIndex(u16 sid);
+int GetPersonalLearnSkillIndex(fu8 pid, u16 sid);
+bool UnitHasLearnedSkill(struct Unit *unit, u16 sid);
+bool UnitLearnSkill(struct Unit *unit, u16 sid);
+bool UnitForgetSkill(struct Unit *unit, u16 sid);
