@@ -34,6 +34,9 @@ enum prepscreen_videoalloc {
 	OBCHR_PREPMENU_280 = 0x280,
 	OBCHR_PREPMENU_380 = 0x380,
 	OBCHR_PREPMENU_390 = 0x390,
+	/* the 5x3 skill icon set: one 16x16 icon per 2x2 tile block, so the
+	 * fifteen of them end at 0x1BC, just below OBCHR_MANIM_EFFECT (0x1C0) */
+	OBCHR_PREPMENU_SKILL = 0x180,
 
 	BGPAL_PREPMENU_2 = 0x02,
 	BGPAL_PREPMENU_3 = 0x03,
@@ -51,6 +54,7 @@ enum prepscreen_videoalloc {
 	OBPAL_PREPMENU_4 = 0x04,
 	OBPAL_PREPMENU_5 = 0x05,
 	OBPAL_PREPMENU_6 = 0x06,
+	OBPAL_PREPMENU_SKILL = 0x07, /* skill icon sheet */
 	OBPAL_PREPMENU_8 = 0x08,
 	OBPAL_PREPMENU_D = 0x0D,
 };
@@ -138,11 +142,11 @@ enum {
 	PREP_SKILL_ICON_COLS = 5,
 	PREP_SKILL_ICON_ROWS = 3,
 
-	/* top-left cell of the grid, in tiles (1 tile = 8px).  The BG tilemap has
-	 * no sub-tile position, so this is the finest the icons can be nudged; a
-	 * 2px offset would need them drawn on OAM instead. */
-	PREP_SKILL_ICON_X = 1,
-	PREP_SKILL_ICON_Y = 9,
+	/* top-left corner of the grid, in pixels: the icons are sprites, so any
+	 * position is reachable (a 2px nudge is just +2) */
+	PREP_SKILL_ICON_X = 12,
+	PREP_SKILL_ICON_Y = 72,
+	PREP_SKILL_ICON_STEP = 16, /* 16x16 icon + no gap */
 };
 
 struct ProcPrepItemListDraw;
@@ -342,6 +346,7 @@ void PrepUnit_DrawLeftPanel(struct PrepMenuProc *proc);
 void PrepSkill_InitTexts(void);
 bool PrepSkill_ShowsLeftPanel(struct PrepMenuProc *proc);
 void PrepSkill_DrawLeftPanel(struct PrepMenuProc *proc);
+void PrepSkill_PutIconSprites(struct PrepMenuProc *proc);
 void PrepUnit_DrawPickLeftBar(struct PrepMenuProc *proc);
 void PrepUnit_DrawUnitListNames(struct PrepMenuProc *proc, fu8 row);
 void RearrangeMandatoryDeployUnits(void);

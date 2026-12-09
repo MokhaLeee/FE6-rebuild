@@ -665,6 +665,9 @@ static void PrepMenu_InitScreenExt(struct PrepMenuProc *proc)
 	ApplyObPalettes(Pal_PrepGmapObjects, OBPAL_PREPMENU_6, 4);
 	ApplyObPalette(Pal_Prep_08327108, OBPAL_PREPMENU_4);
 
+	/* the skill page's icon sheets, for PrepSkill_DrawLeftPanel() */
+	ApplyObPalettes(gpPal_Icons, OBPAL_PREPMENU_SKILL, 2);
+
 	for (i = 0; i < 10; i++) {
 		gPal[OBPAL_OFFSET(OBPAL_PREPMENU_6) + 5 + i] =
 			gPal[OBPAL_OFFSET(OBPAL_PREPMENU_6 + 3) + ((proc->scroll_timer / 4 + i) & 0x0F)];
@@ -919,6 +922,11 @@ static void PrepMenu_MenuScreenInput(struct PrepMenuProc *proc)
 	if (proc->help_open != FALSE && (gKeySt->pressed & (KEY_BUTTON_B | KEY_BUTTON_R)) != 0) {
 		CloseHelpBox();
 		proc->help_open = FALSE;
+
+		/* the help box overwrote the skill icons' OBJ VRAM */
+		if (PrepSkill_ShowsLeftPanel(proc))
+			PrepSkill_DrawLeftPanel(proc);
+
 		return;
 	}
 

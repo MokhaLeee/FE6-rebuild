@@ -131,7 +131,7 @@ static const IconGetterFunc IconGetters[ICON_SHEET_AMT] = {
 	[ICON_SHEET_SKILL3] = GetSkillIcon4,
 };
 
-static const u8 *GetIconGfx(u32 icon)
+const u8 *GetIconGfx(u32 icon)
 {
 	if (ICON_SHEET(icon) < ICON_SHEET_AMT)
 		return IconGetters[ICON_SHEET(icon)](ICON_INDEX(icon));

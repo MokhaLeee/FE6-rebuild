@@ -55,7 +55,7 @@ ProcScr_PrepBgScrolling      ← 背景流动画，挂在 PROC_TREE_VSYNC（不�
 | `prep_subitemscreen_disp.c` | 851 | 列表渲染、图标缓存、物品描述、3 个 fx proc、光标 helper | 物品列表画错时 |
 | `prep_scroll.c` | 181 | 列表滚动 / 翻页动画子 proc | 动画时序 |
 | `prep_confirm.c` | 102 | 是/否 对话框子 proc（比内联版晚约 3 帧） | 对话框 |
-| `prep_skill.c` | 65 | 技能页左面板：技能图标网格（判据 + 绘制），物品面板的绘制一点不碰 | 改技能页左面板 |
+| `prep_skill.c` | 122 | 技能页左面板：技能图标（`Copy2dChr` 进 OBJ VRAM + 每帧 `PutSprite`），物品面板的绘制一点不碰 | 改技能页左面板 |
 | `prep_menuscrollbar.c` | 262 | 滚动条 proc（实际只有物品界面用；头文件注释说「菜单和人物列表共用」已过时） | 滚动条 |
 | `prep_utils.c` | 181 | `gPrepUiPal`、`ProcScr_PrepDescText`（含 `Msg_PrepMenuDesc[]`）、帮助框错误框、光标 clamp | 描述文字 / 调色板 |
 | `prepphase.c` | 503 | **地图侧的出击阶段**（部署位置、地图换位），不是 prep 菜单 | 改地图阶段时 |
@@ -128,8 +128,13 @@ ProcScr_PrepBgScrolling      ← 背景流动画，挂在 PROC_TREE_VSYNC（不�
 
 | 实现 | 内容 | 判据 |
 |---|---|---|
-| `PrepUnit_DrawItemList()`（`prepmenu.c`，static） | 物品图标 + 名字 + 耐久 | 默认 |
-| `PrepSkill_DrawLeftPanel()`（`prep_skill.c`） | 5×3 技能图标网格（`PREP_SKILL_ICON_COLS/ROWS`，16×16 画在 `(1+x*2, 9+y*2)`，调色板 `BGPAL_ICONS`），没技能时写 `MSG_PREP_MENU_NO_SKILL`（「特技なし」） | `PrepSkill_ShowsLeftPanel()`：`GetPrepScreenMenuCurrentItemIndex(proc) == PREPMENUITEM_SKILL` |
+| `PrepUnit_DrawItemList()`（`prepmenu.c`，static） | 物品图标 + 名字 + 耐久（BG tilemap） | 默认 |
+| `PrepSkill_DrawLeftPanel()`（`prep_skill.c`） | 把 5×3 个 16×16 技能图标 `Copy2dChr()` 进 OBJ VRAM（`OBCHR_PREPMENU_SKILL` 0x180 起，每图标 2×2 tile 紧凑排，到 0x1BD 为止）；没技能时写 `MSG_PREP_MENU_NO_SKILL`（「特技なし」）。`PrepSkill_PutIconSprites()` 每帧 `PutSprite()`（`PrepUpperDisp_Loop` 里调） | `PrepSkill_ShowsLeftPanel()`：`GetPrepScreenMenuCurrentItemIndex(proc) == PREPMENUITEM_SKILL` |
+
+**为什么走 OAM 而不是 BG**：BG tile 是 8×8 像素，tilemap 没有半 tile 位置，像素级微调只能靠 OAM。
+**OBJ VRAM 0x180 和帮助框共用**：`LoadHelpBoxGfx()` 也解压到 `OBCHR_HELPBOX_180`，所以
+`PrepMenuHelpbox()` 打开时重载帮助框图形、`PrepMenu_MenuScreenInput()` 关闭时调
+`PrepSkill_DrawLeftPanel()` 恢复图标，`PrepSkill_PutIconSprites()` 在 `help_open` 期间不提交 sprite。
 
 两个实现都**只填内容**，谁也不认识对方——物品页（`PREP_MENU_PAGE_ITEM`）的绘制因此完全不受影响。
 判据只看**主菜单光标**，所以 `prep_menu_unitlist_page_cancel()` 必须先把
@@ -137,7 +142,8 @@ ProcScr_PrepBgScrolling      ← 背景流动画，挂在 PROC_TREE_VSYNC（不�
 换人走的 `StartPrepItemListDraw()` 也分派：技能最多 15 个，直接调 `PrepUnit_DrawLeftPanel()`
 画完返回 `NULL`（不启逐帧 proc）；物品才 `SpawnProc(ProcScr_PrepItemListDraw)` 每帧画 5 行。
 `ProcPrepItemListDraw` 只服务物品列表，内部没有技能分支。
-按 A 进技能页后这一块被 `PrepMenu_DrawMenuItems()` 清掉重画成「特技１／特技２」窗口，图标不再可见。
+按 A 进技能页后这一块被 `PrepMenu_DrawMenuItems()` 清掉重画成「特技１／特技２」窗口，
+`PrepSkill_ShowsLeftPanel()` 变假，sprite 不再提交。
 
 ### 2.3 菜单项与回调协议
 
@@ -183,13 +189,13 @@ BM_SUPPLY / SUPPLY_DROP）区分界面，靠 `entry_screen`（`PREP_ITEM_ENTRY_*
 - `gPrepItemList`（`struct PrepItemList`）：`data[400]` 全量、`page_table[400]` 当前 kind 页排序后的副本、
   `total_items`、`page_rows`（= 滚动条总量）。`PrepAllItems_SortByKind(page)` 同时做「拷页 + 排序」。
 - `gPrepTsaBuf[0x400]`：左面板 29×29 的 TSA 快照，**折叠动画就是从这里搬**（所以折叠前必须重新生成）。
-- `gPrepTexts1[2][10]` / `gPrepTexts3[2]` / `gPrepItemTexts[5]`：物品界面/菜单项的 Text 池。
+- `gPrepTexts1[2][10]` / `gPrepTexts3[2]` / `gPrepItemTexts[5]` / `prep_skill.c` 的 `sPrepSkillText`：
+  物品界面/菜单项/技能页的 Text 池，全部 `EWRAM_OVERLAY(0)`。
   `gPrepItemTexts` 只有 **5** 个槽，而主菜单最多 6 项 —— 第 6 个会写到 `gPrepTextsUnused[0]` 上（见 §5-5）。
 - `gPrepSubMenuIcons[20]`：物品界面图标缓存（0xFF = 空）。
 - 左面板（`TM_OFFSET(0, 8)` 12×11 那一块）平时画物品列表；主菜单光标停在「特技」上
-  （`PREPMENUITEM_SKILL`）时改画技能图标网格（5×3，见 §2.2 与 `prep_skill.c`），
-  两条路径共用 `ClearIcons()` + `PutIcon()`，图标槽位是 `BGCHR_ICON_END - n*4` 往下 32 个，
-  15 个技能图标放得下。
+  （`PREPMENUITEM_SKILL`）时改用 OAM 画 5×3 技能图标（见 §2.2 与 `prep_skill.c`），
+  图形常驻 `OBCHR_PREPMENU_SKILL`（0x180），每帧 `PrepSkill_PutIconSprites()` 提交。
 - 全局数据全部 `EWRAM_OVERLAY(0)`（见 §5-4）。
 
 ---

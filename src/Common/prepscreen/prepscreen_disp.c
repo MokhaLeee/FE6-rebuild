@@ -791,6 +791,7 @@ static void PrepUpperDisp_Loop(struct ProcPrepUpperDisp *proc)
 
 	PrepDisp_PutHand(proc);
 	PrepDisp_PutTitleSprite(proc);
+	PrepSkill_PutIconSprites(proc->proc_parent);
 
 	if ((++proc->arrow_clock / 8) > PREPDISP_ARROW_FRAMES - 1)
 		proc->arrow_clock = 0;

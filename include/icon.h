@@ -32,3 +32,8 @@ void ApplyIconPalette(int num, int palid);
 void PutIcon(u16 * tm, int icon, int tileref);
 void ClearIcon(int icon);
 void PutIconObjImg(int icon, int chr);
+
+/* 16x16 2bpp tiles of one icon, for callers that copy them to OBJ VRAM
+ * themselves (Copy2dChr) instead of going through PutIcon(). */
+const u8 *GetIconGfx(u32 icon);
+extern u16 const *const gpPal_Icons;
