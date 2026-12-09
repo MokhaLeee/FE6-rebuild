@@ -15,15 +15,18 @@ enum {
 };
 
 struct PidStats {
-	u32 win_count : 9;
-	u32 battle_count : 11;
-	u32 exp_gained : 12;
-	u8 defeat_chapter;
-	u8 loss_count;
-	u8 supports[UNIT_SUPPORT_COUNT];
+	/* 0x00 */ u32 win_count    : 9;
+	/*      */ u32 battle_count : 11;
+	/*      */ u32 exp_gained   : 12;
+	/* 0x04 */ u8 defeat_chapter;
+	/* 0x05 */ u8 loss_count;
+	/* 0x06 */ u8 supports[UNIT_SUPPORT_COUNT];
+	/* 0x10 */ u8 learned_skills[0x100 / 8];
+	/* 0x30 */ u8 _free_[0x10];
+	/* 0x40 */
 };
 
-#define PID_STATS_COUNT 70
+#define PID_STATS_COUNT 50
 
 extern struct PidStats EWRAM_DATA gPidStats[PID_STATS_COUNT];
 
