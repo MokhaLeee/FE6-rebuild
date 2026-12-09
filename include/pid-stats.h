@@ -40,8 +40,6 @@ static inline struct PidStats *get_pid_stats_unsafe(fu8 pid)
 	return &gPidStats[pid];
 }
 struct PidStats *GetPidStats(fu8 pid);
-bool PidStatsHasExternalSkill(fu8 pid, u16 sid);
-bool PidStatsAddExternalSkill(fu8 pid, u16 sid);
 
 void ClearPidStats(void);
 void PidStatsAddBattle(struct Unit *unit);

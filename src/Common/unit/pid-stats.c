@@ -1,7 +1,6 @@
 #include "pid-stats.h"
 
 #include "bm.h"
-#include "skill-sys.h"
 
 struct PidStats EWRAM_DATA gPidStats[PID_STATS_COUNT] = { { 0 } };
 
@@ -21,47 +20,6 @@ struct PidStats *GetPidStats(fu8 pid)
 		return NULL;
 
 	return get_pid_stats_unsafe(pid);
-}
-
-/* Extra skills that bypass the learned pool: always active, not removable,
- * stored with the character so they survive a save. */
-bool PidStatsHasExternalSkill(fu8 pid, u16 sid)
-{
-	struct PidStats *stats = GetPidStats(pid);
-	int i;
-
-	if (stats == NULL)
-		return false;
-
-	for (i = 0; i < (int) ARRAY_COUNT(stats->external_skills); i++) {
-		if (stats->external_skills[i] == sid)
-			return true;
-	}
-
-	return false;
-}
-
-bool PidStatsAddExternalSkill(fu8 pid, u16 sid)
-{
-	struct PidStats *stats = GetPidStats(pid);
-	int i;
-
-	if (stats == NULL || sid == 0 || sid >= MAX_SKILL_NUM)
-		return false;
-
-	for (i = 0; i < (int) ARRAY_COUNT(stats->external_skills); i++) {
-		if (stats->external_skills[i] == sid)
-			return true;
-	}
-
-	for (i = 0; i < (int) ARRAY_COUNT(stats->external_skills); i++) {
-		if (stats->external_skills[i] == 0) {
-			stats->external_skills[i] = sid;
-			return true;
-		}
-	}
-
-	return false;
 }
 
 void PidStatsAddBattle(struct Unit *unit)
