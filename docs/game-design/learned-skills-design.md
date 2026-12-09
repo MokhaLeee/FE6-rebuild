@@ -18,7 +18,7 @@
 | **是** | 两张位图：64 位公共 + 32 位个人；两张对应表：一张全局公共表、每角色一张个人表（都在 ROM），把每一位映射回 skill id |
 | **是** | 一套读写 API：`UnitLearnSkill()` / `UnitForgetSkill()` / `UnitHasLearnedSkill()` / `UnitGetLearnedSkillList()` |
 | **不是** | 习得条件表。没有 `CharLearnEntry`；升级、武器等级、职业熟练度、道具、对话、村庄各自在自己的流程里调 API |
-| **不是** | 生效路径。学会 ≠ 生效，只有进 `Unit::skills[]` 才会进战斗快照 |
+| **不是** | 生效路径。学会 ≠ 生效，只有进装备槽（`Unit::skills[]` / `external_skills`）才会进战斗快照 |
 
 ```
 gPidLearnCommonSkillList[0..63]        ROM：公共表，全体共用
@@ -28,7 +28,7 @@ gPidLearnPersonalSkillList[pid]        ROM：每角色一张个人表（≤32）
 PidStats::learned_skills_personal(4B)  存档：学过哪 32 个个人技能
         │  UnitGetLearnedSkillList()
         ▼
-Unit::skills[4]                        存档：本场装备
+装备槽 12 个：Unit::skills[4] + PidStats::external_skills[8]
         │  setup_skill_list()
         ▼
 BattleUnit::skills_bitfile             本场快照
@@ -57,7 +57,8 @@ extern u16 const *const *const gpPidLearnPersonalSkillList;
 - bit `i` 置位 ⇔ 学过对应表的第 `i` 项；两张表各自独立编号。
 - 表是可变长的：有 10 项就 10 项，不占满。
 - 只列「学会之后才能装备」的技能。P / J 表的固定技能始终生效，不进这里。
-- 一次性、常驻授予的技能走 `external_skills`（见 §2.4），不要硬塞进对应表。
+- 一次性给的技能是「装备」问题，不是「学习」问题：直接写进装备槽（见 §2.4），
+  不要为了它往对应表里塞。
 - 表在 `gameinfo/skillsys/skill-learn-table.c`，两个 reloc 单元格（0x88 / 0x8C），
   和 `gSkillPTable` / `gSkillJTable` 同构。
 
@@ -99,29 +100,40 @@ struct PidStats {
 - 位操作直接用 `include/hacks/klib.h` 的 `check_bit()` / `set_bit()` / `clear_bit()`；
   bit 下标只来自对应表，不会越界。
 
-### 2.3 和 `Unit::skills[]` 的关系
+### 2.3 和装备槽的关系
 
-- 「已学」是知识，「已装备」是出场配置，两者独立存档：位图在 `PidStats`，
-  `unit->skills[]` 在单位记录里。
-- `UnitLearnSkill()` 学会一个新技能时，如果 `unit->skills[]` 还有空槽就顺手装进去，
-  免得「章节中期学会的技能」整章用不上；槽满就只进位图，等 prep 再选。
-- `UnitForgetSkill()` 反过来要**同时**清掉 `unit->skills[]` 里对应的那一项，
-  否则会出现「忘了但还装着」。
+「已学」是知识，「已装备」是出场配置，两者独立存档。**装备槽有两个来源，语义完全
+等效**：
 
-### 2.4 `external_skills[8]`（常驻技能，不进学池）
+| 槽 | 位置 | 数量 | 存档位置 |
+|---|---|---|---|
+| `Unit::skills[]` | 单位记录 | 4 | SAV / SUS 的单位 packed 记录 |
+| `PidStats::external_skills[]` | pid 统计 | 8 | SAV / SUS 的 `PidStats` |
 
-`PidStats` 的 0x1C..0x2B 是 8 个 `u16`，存「绕过学池、直接常驻生效」的技能：
+- 两边合起来 **12 个装备槽**，都进 `setup_skill_list()`，都在 prep 里可装可卸；
+  唯一的区别是存放位置和数量，不是「固定 / 可卸」的区别。
+- 之所以分两处：`MsaPackedUnit` / `MsuPackedUnitAlly` 里 `skills[4]` 是定死的
+  （改它会动单位打包格式和存档排布），把多出来的 8 个槽放进 `PidStats`，
+  扩槽就不用碰单位记录。
+- `UnitLearnSkill()` 学会一个新技能时，从 12 个槽里找第一个空的装进去，免得
+  「章节中期学会的技能」整章用不上；槽满就只进位图，等 prep 再选。
+- `UnitForgetSkill()` 反过来要**同时**清掉两个来源里对应的那一项，否则会出现
+  「忘了但还装着」。
 
-- 写进去就生效，不需要装备，不占 `Unit::skills[]` 的动态槽；和 P/J 表一样属于
-  「不可卸」的固定技能。用于剧情一次性授予、或者两张表都装不下的特例。
-- 生效路径：`setup_skill_list()` 在动态槽之后追加，`JudgeSkillFast()` 也读，
-  所以列表、战斗位图、Nihil / 移动 / MP aura 这些 fast 判定看到的是同一集合。
-- 写入只走 `PidStatsAddExternalSkill(pid, sid)`（去重 + 第一个空槽，槽满返回
-  `false`），查询用 `PidStatsHasExternalSkill(pid, sid)`。
-- prep 的 EQUIPPED 列表会显示它们，但卸下动作只清 `unit->skills[]`，碰到 external
-  要走「固定技能」的拒绝分支（灰字 + SE 6C）。
-- `SkillList` 的缓存签名只含 `pinfo` / `jinfo` / `level` / `uid`，不含学习状态；
-  中途授予后要 `ResetSkillList()`。
+### 2.4 `external_skills[8]`（第二组装备槽）
+
+`PidStats` 的 0x1C..0x2B 是 8 个 `u16`，和 `Unit::skills[]` **等效**的装备槽：
+
+- 写进去就生效，和 `unit->skills[]` 一样进 `setup_skill_list()`；`JudgeSkillFast()`
+  也读它们，所以列表、战斗位图、Nihil / 移动 / MP aura 这些 fast 判定看到的是
+  同一集合。
+- 与 P/J 表不同：P/J 表的固定技能不可卸，这 8 个槽和 `unit->skills[]` 一样可卸。
+- **没有专用 API**：和 `unit->skills[i] = sid` 一样直接读写，装/卸由 prep 或调用方
+  自己负责（学习相关的 API 只有 §4 那三个 + 一个列表读取）。
+- prep 的 EQUIPPED 列表把 4 + 8 个槽一起显示；卸下时按 sid 找到它在哪个来源，
+  清掉对应那一项即可。
+- `SkillList` 的缓存签名只含 `pinfo` / `jinfo` / `level` / `uid`，不含装备状态；
+  中途改动后要 `ResetSkillList()`。
 
 ## 3. 为什么是 64 + 32
 
@@ -142,17 +154,25 @@ struct PidStats {
 
 ## 4. API
 
-```c
-int GetCommonLearnSkillIndex(u16 sid);			/* 公共表下标，-1 = 不可学 */
-int GetPersonalLearnSkillIndex(fu8 pid, u16 sid);	/* 个人表下标，-1 = 不可学 */
+对外只有三个：学会、忘记、查是否学会。
 
-bool UnitHasLearnedSkill(struct Unit *unit, u16 sid);
+```c
 bool UnitLearnSkill(struct Unit *unit, u16 sid);	/* false = 两张表都没有 */
 bool UnitForgetSkill(struct Unit *unit, u16 sid);	/* false = 两张表都没有 */
+bool UnitHasLearnedSkill(struct Unit *unit, u16 sid);
+
+/* prep 右列表用：先公共、后个人，按对应表顺序展开 */
 int UnitGetLearnedSkillList(struct Unit *unit, u16 *out, int max);
 ```
 
-实现要点（`SkillLearn.c`）：
+`SkillLearn.c` 内部还需要两个查表下标的小函数（`static`，不导出）：
+
+```c
+static int GetCommonLearnSkillIndex(u16 sid);		/* -1 = 不在公共表 */
+static int GetPersonalLearnSkillIndex(fu8 pid, u16 sid);	/* -1 = 不在个人表 */
+```
+
+实现要点：
 
 ```c
 bool UnitLearnSkill(struct Unit *unit, u16 sid)
@@ -197,9 +217,12 @@ bool UnitLearnSkill(struct Unit *unit, u16 sid)
 
 - 查找顺序：先公共、后个人。同一个 sid 不应该同时出现在两张表里（测试用例会查）。
 - `UnitLearnSkill()` 幂等：已经学过直接返回 `true`，不会重复装备。
-- `UnitForgetSkill()` 清位，并把 `unit->skills[]` 里同 sid 的槽清 0。
+- `UnitForgetSkill()` 清位，并把 12 个装备槽里同 sid 的那一项清 0。
 - `UnitGetLearnedSkillList()` 先按公共表顺序、再按个人表顺序展开，prep 右列表
   直接用；输出顺序静态，光标位置不会因为「最近学了什么」而跳。
+
+装备槽（`unit->skills[]` 和 `external_skills`）**没有专用 API**：和已有的
+`unit->skills[i] = sid` 一样直接读写，谁装进槽里由 prep 或调用方自己决定。
 
 ## 5. 习得条件在哪
 
@@ -256,10 +279,11 @@ SUS  块 0  PlaySt 0x20 + PidStats 0x960        = 0x980
 int amt = UnitGetLearnedSkillList(unit, sLearnBuf, ARRAY_COUNT(sLearnBuf));
 ```
 
-- 装备：把选中的 sid 写进 `unit->skills[]` 的第一个空槽；卸下：该槽清 0。
-  技能**留在已学池里**，卸下不删除。
+- 装备：从 12 个槽（`unit->skills[]` 4 个 + `external_skills` 8 个）里找第一个空的
+  写进去；卸下：按 sid 找到它在哪个来源，清掉对应那一项。技能**留在已学池里**，
+  卸下不删除。
 - 右列表里已装备的项画绿；P/J 表固定技能不出现（不可卸）。
-- `external_skills` 会出现在 EQUIPPED，但卸下要拒绝（固定技能）。
+- `external_skills` 和 `Unit::skills[]` 一等公民，同样显示、同样可卸。
 
 ## 8. 风险与边界
 
@@ -268,12 +292,14 @@ int amt = UnitGetLearnedSkillList(unit, sLearnBuf, ARRAY_COUNT(sLearnBuf));
 2. **两张表不许重叠**：同一个 sid 同时出现在公共表和个人表会让「学到的到底是哪一个
    bit」产生歧义，测试用例会查。
 3. **只许表尾追加**：见 §6。
-4. **学不到表外的技能**：`UnitLearnSkill()` 返回 `false`。一次性授予走
-   `PidStatsAddExternalSkill()`。
+4. **学不到表外的技能**：`UnitLearnSkill()` 返回 `false`。剧情一次性给的技能直接
+   装进装备槽（`unit->skills[]` / `external_skills`），不要为了它往对应表里塞。
 5. **`UnitLearnSkill()` 有副作用**（自动装备），战斗中途调用要确认 `unit` 是真实
    地图单位，不是 `BattleUnit` 副本或转职预览的临时单位。
-6. **缓存**：`SkillList` 的签名不含学习状态，授予后要 `ResetSkillList()`。
+6. **缓存**：`SkillList` 的签名不含学习 / 装备状态，改动后要 `ResetSkillList()`。
 7. **不要在战斗中直接读位图**：战斗只认 `BattleUnit::skills_bitfile`。
+8. **两个装备槽来源要一起清**：`UnitForgetSkill()` / prep 卸下只清一边，会让
+   「已学」和「已装备」脱节（忘了还装着，或卸了还在列表里）。
 
 ## 9. 测试
 
