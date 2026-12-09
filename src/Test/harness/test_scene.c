@@ -16,6 +16,7 @@
 #include "constants/iids.h"
 #include "constants/jids.h"
 #include "constants/pids.h"
+#include "constants/skills.h"
 
 #include "test_chapter.h"
 #include "test_scene.h"
@@ -45,6 +46,28 @@ void test_scene_start_chapter(int chapter)
 	test_scene_start_chapter_impl(chapter);
 }
 
+/*
+ * Give Roy a full dynamic skill loadout in the prep test chapter.  The P table
+ * only has two slots and both are taken (MpHunter / ManaBurn), so the prep
+ * skill page would show two icons; Unit.skills[] adds the four RAM slots the
+ * design doc reserves for the loadout.  Only the prep scenario writes them, so
+ * the battle cases keep their own numbers.
+ */
+static void test_scene_give_roy_skills(void)
+{
+	static u16 const skills[UNIT_DYNAMIC_SKILLS_COUNT] = {
+		SID_HpDrain, SID_Lifetaker, SID_Vantage, SID_MpSiphon,
+	};
+	struct Unit *roy = GetUnitByPid(PID_ROY);
+	int i;
+
+	if (roy == NULL)
+		return;
+
+	for (i = 0; i < UNIT_DYNAMIC_SKILLS_COUNT; i++)
+		roy->skills[i] = skills[i];
+}
+
 void test_scene_start_prep(void)
 {
 	RandInit(GetGameTime());
@@ -55,6 +78,7 @@ void test_scene_start_prep(void)
 
 	WriteNewGameSave(SAVE_GAME0, FALSE);
 	BatchCreateUnits(UnitInfo_TestPrep_Blue);
+	test_scene_give_roy_skills();
 
 	gPlaySt.chapter = CHAPTER_TEST;
 	gPlaySt.turn = 1;
@@ -77,6 +101,7 @@ void test_scene_start_prep_full(void)
 
 	WriteNewGameSave(SAVE_GAME0, FALSE);
 	BatchCreateUnits(UnitInfo_TestPrepFull_Blue);
+	test_scene_give_roy_skills();
 
 	gPlaySt.chapter = CHAPTER_TEST;
 	gPlaySt.turn = 1;
