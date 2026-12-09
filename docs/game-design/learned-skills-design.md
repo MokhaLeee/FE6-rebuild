@@ -181,8 +181,11 @@ struct LearnedSkillList {
 };
 ```
 
-- 单份缓存（`EWRAM_DATA`），和 `SkillList` 一样用 `SkillListSign` 判断是否需要重建：
-  换职业、升级、换单位槽都会失效。
+- 单份缓存（`EWRAM_OVERLAY(0)`，和 prep / 状态画面的 scratch 同段），和 `SkillList`
+  一样用 `SkillListSign` 判断是否需要重建：换职业、升级、换单位槽都会失效。
+- overlay 0 与 banim / 世界地图等覆盖层共用地址，内容可能在切屏时被别的模块覆盖；
+  签名检查能兜住「单位换了」的情况，但 prep 打开时仍应显式调一次
+  `ResetLearnedSkillList()`。
 - **签名不包含两张位图**，所以 `UnitLearnSkill()` / `UnitForgetSkill()` 写完位图后
   会调 `ResetLearnedSkillList()` 强制下次重建；prep 在中途改装备不需要重置（装备
   不进这张列表）。
@@ -225,6 +228,31 @@ bool UnitLearnSkill(struct Unit *unit, u16 sid)
   再 `external_skills`），已经装着就不重复放；12 个都满就只学不装。
 - `UnitForgetSkill()` 对称：清位 + 清装备槽 + `ResetLearnedSkillList()`。
 - 幂等：重复学同一个技能只是重复 `set_bit()`，不会多占槽。
+
+### 4.3 两张「按 sid 索引」的汇总位图
+
+公共 / 个人两张位图是**按表内位置**编号的，查一个 sid 要先查表；装备槽又散在
+`unit->skills[]` 和 `external_skills` 两处，判断「这个技能是不是已经装了」要扫 12 项。
+所以 `LearnSkill.c` 里另外维护两张**按 sid 索引**的 scratch 位图（各 `MAX_SKILL_NUM`
+位），需要时现建：
+
+```c
+/* gBuf 前 0x400 位是 learned，紧接的 0x400 位是 equipped */
+static u8 *const skill_list_mapping_learned  = (void *)&gBuf[0];
+static u8 *const skill_list_mapping_equipped = (void *)&gBuf[MAX_SKILL_NUM / 8];
+```
+
+| 表 | 内容 | 用处 |
+|---|---|---|
+| `skill_list_mapping_learned` | 把公共 + 个人两张位图**汇总**到 sid 空间（按表内位置置位的项，翻译成对应的 sid） | `UnitHasLearnedSkill()` 直接 `check_bit(map, sid)`，一次比较 |
+| `skill_list_mapping_equipped` | 12 个装备槽里所有有效 sid | 学习时自动装备前先判「已装」；prep 用来把已装备的项画灰/画绿 |
+
+- 两张表都是**临时**的：`gBuf` 是共享 scratch，`setup_skill_list()` 会清掉前
+  `MAX_SKILL_NUM` 字节，所以每次用之前都要重建，不能缓存。
+- P/J 表的固定技能**不进** equipped 表：它们不占装备槽、也不可卸，判断「技能列表
+  里有没有」由 `setup_skill_list()` 自己按 sid 去重。
+- 汇总位图顺便解决了「同一个 sid 同时出现在公共表和个人表」的重复问题：按 sid
+  置位天然只有一位。
 
 ## 5. 习得条件在哪
 
@@ -294,8 +322,9 @@ u16 sid = list->sid[cursor];
 
 1. **上限**：公共 64、个人每角色 32。超了要扩位图（公共 128 位 = 16 B），
    但这会改 `PidStats` 尺寸、触发存档重排，尽量别走。
-2. **两张表不许重叠**：同一个 sid 同时出现在公共表和个人表会让「学到的到底是哪一个
-   bit」产生歧义，测试用例会查。
+2. **两张表可以重叠，但没必要**：代码已经能处理同一个 sid 同时出现在公共表和个人表
+   （学/忘写两张位图、查询取或、列表去重），所以不会出错；但它仍然是冗余内容，
+   写表时尽量别重复。
 3. **只许表尾追加**：见 §6。
 4. **学不到表外的技能**：`UnitLearnSkill()` 返回 `false`。剧情一次性给的技能直接
    装进装备槽（`unit->skills[]` / `external_skills`），不要为了它往对应表里塞。
@@ -311,15 +340,16 @@ u16 sid = list->sid[cursor];
 按仓库约定写成 testmenu 同步自检 case（`Skill → Learned`），断言写进
 `gTestMenuProbe`：
 
-1. **表一致性**：公共表长度 ≤ 64；每个角色的个人表长度 ≤ 32；两张表内部无重复，
-   且公共表与个人表**不重叠**。
+1. **表一致性**：公共表长度 ≤ 64；每个角色的个人表长度 ≤ 32；两张表内部无重复。
 2. **往返**：`UnitLearnSkill(u, sid)` → `UnitHasLearnedSkill()` 真；
-   `UnitForgetSkill()` → 假，且 `unit->skills[]` 里同 sid 也被清掉。
-3. **幂等**：连续学同一个技能两次，两张位图都不变、`unit->skills[]` 不出现两份。
+   `UnitForgetSkill()` → 假，且 12 个装备槽里同 sid 也被清掉。
+3. **幂等**：连续学同一个技能两次，两张位图都不变、装备槽不出现两份。
 4. **表外拒绝**：随便挑一个两张表里都没有的 sid，`UnitLearnSkill()` 返回 `false`
    且位图不变。
 5. **敌我隔离**：`affinity == 0` 的 pid 调用返回 `false`（`GetPidStats()` 为 NULL）。
 6. **列表顺序**：`UnitGetLearnedSkillList()` 先公共后个人，各自按表顺序。
+7. **重叠**：把同一个 sid 临时塞进两张表，学一次后 `UnitGetLearnedSkillList()`
+   里只出现一次，忘记后两张位图都清掉。
 
 ## 10. 实施顺序
 
