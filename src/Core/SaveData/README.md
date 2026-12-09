@@ -16,6 +16,7 @@
 | `include/save_game.h` | 单位保存数量（52/50/10）、`PlaySt` 相关 API；旧的 `GameSaveBlock` / `SuspendSaveBlock` 已废弃 |
 | `include/save_stats.h` | `ChapterStats`、通关记录 API |
 | `include/pid-stats.h` | `PidStats`、`DEFEAT_CAUSE_*`、各 pid 统计 API |
+| `include/hacks/skill-learn.h` | `SkillDynStat`（已学技能位图 + 8 个装备槽）、学习表与 `LearnSkill` API |
 | `include/hacks/save-hw.h` | `struct SaveHwOps`（init / wipe / write / read）+ 后端表声明 |
 | `modular-save/GlobalInfo.c` | 元数据区（`GlobalSaveInfo`）的读、写、初始化 |
 | `modular-save/BlockInfo.c` | `SaveBlockInfo` 表、槽地址、有效性判定 |
@@ -24,6 +25,7 @@
 | `source/save_core.c` | 低层工具：`Checksum16`、`SramChecksum32`、地址换算 |
 | `source/save_stats.c` | 章节统计的清空 / 累加、通关记录 |
 | `src/Common/unit/pid-stats.c` | pid 统计的清空 / 累加（战斗数、胜场、败因等） |
+| `src/Core/SkillSys/SkillDyn.c` | `gSkillDynStats` 的取用（按 pid + affinity 过滤）与清空 |
 | `hw-ops/hw.c` | 编译期选 `SaveHwOps_Sram` / `SaveHwOps_Flash`（`gSaveHwOps`），`WriteSave()` / `ReadSave()` / `WipeSave()` 全走 ops；`ops_4k` 标志决定写路径 |
 | `hw-ops/gbasram*.c` | SRAM 后端（常编）：`SaveHwOps_Sram` 表 + `ReadSramFast` / `WriteAndVerifySramFast` / `WipeSram` |
 | `hw-ops/gbaflash*.c` | flash 后端（常编）：`SaveHwOps_Flash` 表 + `flash_init` / `flash_read` / `flash_write` / `flash_reset`，每次写会先擦扇区 |
@@ -187,7 +189,9 @@ block 1  [0x3C00 .. 0x46FF]  used 0x09C0   (flash: 块 0 0x5000, 块 1 0x6000)
 0x2C20  ├────────────────────────┼────────┤
         │ supply 100 x u16       │ 0x00C8 │
 0x2CE8  ├────────────────────────┼────────┤
-        │ gPidStats[50]          │ 0x0960 │
+        │ gPidStats[50]          │ 0x03E8 │
+0x30D0  ├────────────────────────┼────────┤
+        │ gSkillDynStats[50]     │ 0x0578 │
 0x3648  ├────────────────────────┼────────┤
         │ gChapterStats[32]      │ 0x0080 │
 0x36C8  ├────────────────────────┼────────┤
@@ -203,10 +207,11 @@ block 1  [0x3C00 .. 0x46FF]  used 0x09C0   (flash: 块 0 0x5000, 块 1 0x6000)
 |---|---|---|---|---|---|
 | 0 | 0x0000 | 0x0020 | 0 | `PlaySt` | `EMS_SavePlaySt` / `EMS_LoadPlaySt` |
 | 1 | 0x0020 | 0x00C8 | 0 | supply items, 100 x u16 | `EMS_SaveSupplyItem` / `EMS_LoadSupplyItem` |
-| 2 | 0x00E8 | 0x0960 | 0 | `gPidStats[50]` (0x30 each) | `EMS_SavePidStats` / `EMS_LoadPidStats` |
-| 3 | 0x0A48 | 0x0080 | 0 | `gChapterStats[32]` | `EMS_SaveChapterStats` / `EMS_LoadChapterStats` |
-| 4 | 0x0AC8 | 0x0005 | 0 | permanent flags | `EMS_SavePermanentFlags` / `EMS_LoadPermanentFlags` |
-| 5 | 0x0ACD | 0x09C0 | 1 | ally units, 52 x `MsaPackedUnit` (0x30) | `Msa_SaveUnit_Ally` / `Msa_LoadUnit_Ally` |
+| 2 | 0x00E8 | 0x03E8 | 0 | `gPidStats[50]` (0x14 each) | `EMS_SavePidStats` / `EMS_LoadPidStats` |
+| 3 | 0x04D0 | 0x0578 | 0 | `gSkillDynStats[50]` (0x1C each) | `EMS_SaveDynSkillStats` / `EMS_LoadDynSkillStats` |
+| 4 | 0x0A48 | 0x0080 | 0 | `gChapterStats[32]` | `EMS_SaveChapterStats` / `EMS_LoadChapterStats` |
+| 5 | 0x0AC8 | 0x0005 | 0 | permanent flags | `EMS_SavePermanentFlags` / `EMS_LoadPermanentFlags` |
+| 6 | 0x0ACD | 0x09C0 | 1 | ally units, 52 x `MsaPackedUnit` (0x30) | `Msa_SaveUnit_Ally` / `Msa_LoadUnit_Ally` |
 | - | 0x148D | - | - | end (absolute 0x408D) | - |
 
 ### 4.2 `gMsuChunk`（中断存档，SRAM 槽 0x0100 / FLASH 槽 0x1000，总量 0x255B = 9563）
@@ -219,7 +224,9 @@ SUS 两种介质的写法不同，所以给两张图。
 0x0100  ┌────────────────────────┬────────┐
         │ PlaySt                 │ 0x0020 │
 0x0120  ├────────────────────────┼────────┤
-        │ gPidStats[50]          │ 0x0960 │
+        │ gPidStats[50]          │ 0x03E8 │
+0x0508  ├────────────────────────┼────────┤
+        │ gSkillDynStats[50]     │ 0x0578 │
 0x0A80  ├────────────────────────┼────────┤
         │ ally units 52 x 0x38   │ 0x0B60 │
 0x15E0  ├────────────────────────┼────────┤
@@ -248,7 +255,9 @@ block 0  [0x1000 .. 0x1FFF]  used 0x980, gap 0x680
 0x1000  ┌────────────────────────┬────────┐
         │ PlaySt                 │ 0x0020 │
 0x1020  ├────────────────────────┼────────┤
-        │ gPidStats[50]          │ 0x0960 │
+        │ gPidStats[50]          │ 0x03E8 │
+0x1408  ├────────────────────────┼────────┤
+        │ gSkillDynStats[50]     │ 0x0578 │
 0x1980  └────────────────────────┴────────┘
 
 block 1  [0x2000 .. 0x2FFF]  used 0xB60, gap 0x4A0
@@ -285,16 +294,17 @@ block 3  [0x4000 .. 0x4FFF]  used 0x0A3
 | # | Contents | Size | Packer |
 |---|---|---|---|
 | 0 | `PlaySt` | 0x0020 | `EMS_SavePlaySt` / `EMS_LoadPlaySt` |
-| 1 | `gPidStats[50]` (0x30 each) | 0x0960 | `EMS_SavePidStats` / `EMS_LoadPidStats` |
-| 2 | ally units, 52 x `MsuPackedUnitAlly` (0x38) | 0x0B60 | `Msu_SaveUnit_Ally` / `Msu_LoadUnit_Ally` |
-| 3 | red units, 50 x `MsuPackedUnitAI` (0x3C) | 0x0BB8 | `Msu_SaveUnit_Enemy` / `Msu_LoadUnit_Enemy` |
-| 4 | green units, 10 x `MsuPackedUnitAI` (0x3C) | 0x0258 | `Msu_SaveUnit_Npc` / `Msu_LoadUnit_Npc` |
-| 5 | traps, 32 x `Trap` (0x8) | 0x0100 | `Msa_SaveTrap` / `Msa_LoadTrap` |
-| 6 | supply items, 100 x u16 | 0x00C8 | `EMS_SaveSupplyItem` / `EMS_LoadSupplyItem` |
-| 7 | `gChapterStats[32]` | 0x0080 | `EMS_SaveChapterStats` / `EMS_LoadChapterStats` |
-| 8 | chapter flags | 0x0004 | `MSU_SaveChapterFlags` / `MSU_LoadChapterFlags` |
-| 9 | permanent flags | 0x0005 | `EMS_SavePermanentFlags` / `EMS_LoadPermanentFlags` |
-| 10 | `Action` (+ RNG state) | 0x001A | `MSU_SaveActionRand` / `MSU_LoadActionRnad` |
+| 1 | `gPidStats[50]` (0x14 each) | 0x03E8 | `EMS_SavePidStats` / `EMS_LoadPidStats` |
+| 2 | `gSkillDynStats[50]` (0x1C each) | 0x0578 | `EMS_SaveDynSkillStats` / `EMS_LoadDynSkillStats` |
+| 3 | ally units, 52 x `MsuPackedUnitAlly` (0x38) | 0x0B60 | `Msu_SaveUnit_Ally` / `Msu_LoadUnit_Ally` |
+| 4 | red units, 50 x `MsuPackedUnitAI` (0x3C) | 0x0BB8 | `Msu_SaveUnit_Enemy` / `Msu_LoadUnit_Enemy` |
+| 5 | green units, 10 x `MsuPackedUnitAI` (0x3C) | 0x0258 | `Msu_SaveUnit_Npc` / `Msu_LoadUnit_Npc` |
+| 6 | traps, 32 x `Trap` (0x8) | 0x0100 | `Msa_SaveTrap` / `Msa_LoadTrap` |
+| 7 | supply items, 100 x u16 | 0x00C8 | `EMS_SaveSupplyItem` / `EMS_LoadSupplyItem` |
+| 8 | `gChapterStats[32]` | 0x0080 | `EMS_SaveChapterStats` / `EMS_LoadChapterStats` |
+| 9 | chapter flags | 0x0004 | `MSU_SaveChapterFlags` / `MSU_LoadChapterFlags` |
+| 10 | permanent flags | 0x0005 | `EMS_SavePermanentFlags` / `EMS_LoadPermanentFlags` |
+| 11 | `Action` (+ RNG state) | 0x001A | `MSU_SaveActionRand` / `MSU_LoadActionRnad` |
 | - | end | 0x255B | - |
 
 ## 5. 4K 分块规则（只对 FLASH，改数据前必读）
@@ -332,14 +342,14 @@ SRAM 不分块：`ems_*_loop()` 走 `#else` 分支，每个槽一段连续写，
 ### 5.2 当前布局（已排好，勿随手调）
 
 ```
-块 0  PlaySt 0x20 + PidStats 0x960                                  = 0x980
+块 0  PlaySt 0x20 + PidStats 0x3E8 + SkillDynStats 0x578            = 0x980
 块 1  我方单位 0xB60                                                = 0xB60
 块 2  敌军 0xBB8 + 友军 0x258 + 陷阱 0x100 + 补给品 0xC8            = 0xFD8
 块 3  章节统计 0x80 + 章节 flag 0x4 + 永久 flag 0x5 + Action 0x1A    = 0xA3
 ```
 
-`gMsuChunk` 的注释里写了这段算术；顺序就是按这个排的（PidStats 0x960 之后，我方
-单位不能再和它挤在块 0，往后挪到块 1）。
+`gMsuChunk` 的注释里写了这段算术；顺序就是按这个排的（PidStats + SkillDynStats 之后，
+我方单位不能再和它们挤在块 0，往后挪到块 1）。
 
 ### 5.3 越界是怎么发生的（真实教训）
 
@@ -420,8 +430,8 @@ if (size > 0x1000)
 - SAV：SRAM 槽 0x1B00、FLASH 槽 0x2000，都截到 0x1000。数据 5261 字节已经越过 4K，
   **只有前 4096 字节（`0xACD` 之后的 0x533 字节，约 27 个我方单位）在校验范围内**，
   剩下的单位没有保护。
-- SUS：SRAM 槽 0x2B00、FLASH 槽 0x4000，都只校验前 4K（`PlaySt` + `PidStats` 0x980
-  之后余下的 0x680 字节，约 29 个我方单位开头），
+- SUS：SRAM 槽 0x2B00、FLASH 槽 0x4000，都只校验前 4K（`PlaySt` + `PidStats` +
+  `gSkillDynStats` 共 0x980 之后余下的 0x680 字节，约 29 个我方单位开头），
   **敌军 / 友军 / 陷阱 / 补给品 / 章节统计 / `Action` 没有校验**。
 
 所以「SUS 越界写坏 SAV0」能被 SAV0 的 checksum 抓到；但「SUS 后半段被写坏」不会报错，

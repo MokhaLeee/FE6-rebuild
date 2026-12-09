@@ -18,7 +18,7 @@
 | **是** | 两张位图：64 位公共 + 32 位个人；两张对应表：一张全局公共表、每角色一张个人表（都在 ROM），把每一位映射回 skill id |
 | **是** | 一套读写 API：`UnitLearnSkill()` / `UnitForgetSkill()` / `UnitHasLearnedSkill()` / `UnitGetLearnedSkillList()` |
 | **不是** | 习得条件表。没有 `CharLearnEntry`；升级、武器等级、职业熟练度、道具、对话、村庄各自在自己的流程里调 API |
-| **不是** | 生效路径。学会 ≠ 生效，只有进装备槽（`Unit::skills[]` / `external_skills`）才会进战斗快照 |
+| **不是** | 生效路径。学会 ≠ 生效，只有进装备槽（`Unit::skills[]` / `SkillDynStat::skills`）才会进战斗快照 |
 
 ```
 gPidLearnCommonSkillList[0..63]        ROM：公共表，全体共用
@@ -28,7 +28,7 @@ gPidLearnPersonalSkillList[pid]        ROM：每角色一张个人表（≤32）
 PidStats::learned_skills_personal(4B)  存档：学过哪 32 个个人技能
         │  UnitGetLearnedSkillList()
         ▼
-装备槽 12 个：Unit::skills[4] + PidStats::external_skills[8]
+装备槽 12 个：Unit::skills[4] + SkillDynStat::skills[8]
         │  setup_skill_list()
         ▼
 BattleUnit::skills_bitfile             本场快照
@@ -79,26 +79,26 @@ GAMEINFO_DATA u16 const *const gPidLearnPersonalSkillList[PID_STATS_COUNT] = {
 ### 2.2 两张位图
 
 ```c
-struct PidStats {
-	/* 0x00 */ u32 win_count    : 9;
-	/*      */ u32 battle_count : 11;
-	/*      */ u32 exp_gained   : 12;
-	/* 0x04 */ u8 defeat_chapter;
-	/* 0x05 */ u8 loss_count;
-	/* 0x06 */ u8 supports[UNIT_SUPPORT_COUNT];
-	/* 0x10 */ u8 learned_skills_common[0x40 / 8];		/* 64 slots */
-	/* 0x18 */ u8 learned_skills_personal[0x20 / 8];	/* 32 slots */
-	/* 0x1C */ u16 external_skills[8];
-	/* 0x2C */ u8 _free_[4];
-	/* 0x30 */
+/* 技能相关的运行时状态，独立于 PidStats */
+struct SkillDynStat {
+	/* 0x00 */ u8 learned_skills_common[0x40 / 8];		/* 64 slots */
+	/* 0x08 */ u8 learned_skills_personal[0x20 / 8];	/* 32 slots */
+	/* 0x0C */ u16 skills[8];				/* 装备槽 */
+	/* 0x1C */
 };
+
+extern struct SkillDynStat EWRAM_DATA gSkillDynStats[DYNAMIC_SKILL_UNITS];
 ```
 
-- 每个角色 8 + 4 = **12 字节**的学习记录，50 个角色 600 字节（每份存档）。
-- `PidStats` 总量仍是 **0x30**，所以**存档排布不变**：SAV 5261 / SUS 9563，
-  SRAM 25602（余 7166），4K 装箱也不用动（见 §6）。
+- 每个角色 **0x1C = 28 字节**，50 个角色 1400 字节（每份存档）。
+- `PidStats` 这边只留下战斗账本（`0x14`），技能状态不再和它共用结构，存档里也拆成
+  两个 chunk：`gPidStats` 0x3E8 + `gSkillDynStats` 0x578。
+- 两者加起来仍是 0x960，所以**存档总量与 4K 装箱不变**：SAV 5261 / SUS 9563，
+  SRAM 25602（余 7166，见 §6）。
 - 位操作直接用 `include/hacks/klib.h` 的 `check_bit()` / `set_bit()` / `clear_bit()`；
   bit 下标只来自对应表，不会越界。
+- `GetDynSkillStats(pid)` 和 `GetPidStats()` 同一套规则：pid 0 / 越界 / affinity 为 0
+  返回 `NULL`；需要 IWRAM 热路径时用 `get_dyn_skill_unsafe(pid)`。
 
 ### 2.3 和装备槽的关系
 
@@ -108,7 +108,7 @@ struct PidStats {
 | 槽 | 位置 | 数量 | 存档位置 |
 |---|---|---|---|
 | `Unit::skills[]` | 单位记录 | 4 | SAV / SUS 的单位 packed 记录 |
-| `PidStats::external_skills[]` | pid 统计 | 8 | SAV / SUS 的 `PidStats` |
+| `SkillDynStat::skills[]` | pid 统计（技能块） | 8 | SAV / SUS 的 `gSkillDynStats` |
 
 - 两边合起来 **12 个装备槽**，都进 `setup_skill_list()`，都在 prep 里可装可卸；
   唯一的区别是存放位置和数量，不是「固定 / 可卸」的区别。
@@ -120,9 +120,9 @@ struct PidStats {
 - `UnitForgetSkill()` 反过来要**同时**清掉两个来源里对应的那一项，否则会出现
   「忘了但还装着」。
 
-### 2.4 `external_skills[8]`（第二组装备槽）
+### 2.4 `SkillDynStat::skills[8]`（第二组装备槽）
 
-`PidStats` 的 0x1C..0x2B 是 8 个 `u16`，和 `Unit::skills[]` **等效**的装备槽：
+`SkillDynStat` 的 0x0C..0x1B 是 8 个 `u16`，和 `Unit::skills[]` **等效**的装备槽：
 
 - 写进去就生效，和 `unit->skills[]` 一样进 `setup_skill_list()`；`JudgeSkillFast()`
   也读它们，所以列表、战斗位图、Nihil / 移动 / MP aura 这些 fast 判定看到的是
@@ -223,7 +223,7 @@ bool UnitLearnSkill(struct Unit *unit, u16 sid)
   `false` 表示两张学习表里都没有它 —— 这个角色根本学不了，调用方直接失败。
   一次调用就把「能不能学」和「改哪一位」都解决，不用先单独判断再查一遍。
 - `try_equip_learned_skill()`：先把 12 个装备槽折成 `equipped_mapping`，已经装着就
-  不动；否则从 `unit->skills[]` 找第一个空槽，再退到 `external_skills`；12 个都满就
+  不动；否则从 `unit->skills[]` 找第一个空槽，再退到 `SkillDynStat::skills`；12 个都满就
   只学不装。
 - `UnitForgetSkill()` 对称：清位 + 清装备槽 + `ResetLearnedSkillList()`。
 - 幂等：重复学同一个技能只是重复 `set_bit()`，不会多占槽。
@@ -232,7 +232,7 @@ bool UnitLearnSkill(struct Unit *unit, u16 sid)
 ### 4.3 两张「按 sid 索引」的汇总位图
 
 公共 / 个人两张位图是**按表内位置**编号的，查一个 sid 要先查表；装备槽又散在
-`unit->skills[]` 和 `external_skills` 两处，判断「这个技能是不是已经装了」要扫 12 项。
+`unit->skills[]` 和 `SkillDynStat::skills` 两处，判断「这个技能是不是已经装了」要扫 12 项。
 所以 `struct LearnedSkillList` 里额外带两张**按 sid 索引**的位图（各 `MAX_SKILL_NUM`
 位，见 §4.1 的定义），和列表放在一起：
 
@@ -278,9 +278,9 @@ bool UnitLearnSkill(struct Unit *unit, u16 sid)
 
 ## 6. 存档
 
-- `PidStats` 仍是 **0x30**：`learned_skills_common` 8 B + `learned_skills_personal`
-  4 B 取代了原来 8 B 的单一掩码，`external_skills` 8 项 + `_free_[4]` 补齐。
-- 排布**不变**（50 pid）：
+- 技能状态从 `PidStats` 拆到 **`SkillDynStat`（0x1C/pid）**，单独一个 chunk；
+  `PidStats` 缩到 0x14（只剩战斗账本）。两块加起来仍是 0x960，所以**总量与装箱不变**。
+- 排布（50 pid）：
 
 | | 数值 | 槽 | 余量 |
 |---|---|---|---|
@@ -292,7 +292,7 @@ bool UnitLearnSkill(struct Unit *unit, u16 sid)
 
 ```
 SAV  块 0  到 permanent flags 0xACD；块 1  我方单位 0x9C0
-SUS  块 0  PlaySt 0x20 + PidStats 0x960        = 0x980
+SUS  块 0  PlaySt 0x20 + PidStats 0x3E8 + SkillDynStats 0x578 = 0x980
      块 1  我方单位 0xB60                      = 0xB60
      块 2  敌军 0xBB8 + 友军 0x258 + 陷阱 0x100 + 补给 0xC8 = 0xFD8
      块 3  章节统计 0x80 + flag 0x4/0x5 + Action 0x1A      = 0xA3
@@ -300,8 +300,8 @@ SUS  块 0  PlaySt 0x20 + PidStats 0x960        = 0x980
 
 - **表顺序即 bit 语义**：公共表只许表尾追加；个人表对每个角色也只许表尾追加。
   中间插入或删除会让旧档的 bit 指向别的技能，且 checksum 不报错。
-- 旧档：`PidStats` 尺寸没变，上一版（0x30、64 位单掩码）的存档能读，但位图含义
-  变了（原来 64 位现在拆成 64 + 32），开发期清一次档最省事。
+- 旧档：`PidStats` 与 `SkillDynStat` 的尺寸、chunk 顺序都变了（尽管总量相同），
+  旧档的 checksum 能抓到 SAV，SUS 会静默读错；开发期清一次档。
 
 ## 7. 和 prep skill edit 的接法
 
@@ -315,11 +315,11 @@ int amt = list->amt;
 u16 sid = list->sid[cursor];
 ```
 
-- 装备：从 12 个槽（`unit->skills[]` 4 个 + `external_skills` 8 个）里找第一个空的
+- 装备：从 12 个槽（`unit->skills[]` 4 个 + `SkillDynStat::skills` 8 个）里找第一个空的
   写进去；卸下：按 sid 找到它在哪个来源，清掉对应那一项。技能**留在已学池里**，
   卸下不删除（卸下不会让 `LearnedSkillList` 失效，只有学/忘才会）。
 - 右列表里已装备的项画绿；P/J 表固定技能不出现（不可卸）。
-- `external_skills` 和 `Unit::skills[]` 一等公民，同样显示、同样可卸。
+- `SkillDynStat::skills` 和 `Unit::skills[]` 一等公民，同样显示、同样可卸。
 
 ## 8. 风险与边界
 
@@ -330,7 +330,7 @@ u16 sid = list->sid[cursor];
    写表时尽量别重复。
 3. **只许表尾追加**：见 §6。
 4. **学不到表外的技能**：`UnitLearnSkill()` 返回 `false`。剧情一次性给的技能直接
-   装进装备槽（`unit->skills[]` / `external_skills`），不要为了它往对应表里塞。
+   装进装备槽（`unit->skills[]` / `SkillDynStat::skills`），不要为了它往对应表里塞。
 5. **`UnitLearnSkill()` 有副作用**（自动装备），战斗中途调用要确认 `unit` 是真实
    地图单位，不是 `BattleUnit` 副本或转职预览的临时单位。
 6. **缓存**：`SkillList` 的签名不含学习 / 装备状态，改动后要 `ResetSkillList()`。
