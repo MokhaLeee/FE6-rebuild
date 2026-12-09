@@ -13,6 +13,7 @@
 #include "save_core.h"
 #include "constants/chapters.h"
 #include "savelayout.h"
+#include "skill-learn.h"
 #include "save-hw.h"
 #include "debug.h"
 
@@ -255,6 +256,7 @@ void WriteNewGameSave(int save_id, int is_hard)
 	InitPlayConfig(is_hard);
 	InitUnits();
 	ClearPidStats();
+	ClearDynSkillStats();
 	ClearChapterStats();
 	ClearSupplyItems();
 	ResetPermanentFlags();

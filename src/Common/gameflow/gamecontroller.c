@@ -12,6 +12,7 @@
 #include "eventfunctions.h"
 #include "statscreen.h"
 #include "save_stats.h"
+#include "skill-learn.h"
 #include "save_game.h"
 #include "save_xmap.h"
 #include "savemenu.h"
@@ -366,6 +367,7 @@ void GC_InitTutorial(struct GameController * proc)
 void GC_InitTrialChapter(struct GameController * proc)
 {
     ClearPidStats();
+    ClearDynSkillStats();
     CleanupUnitsBeforeChapter();
 }
 

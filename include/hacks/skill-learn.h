@@ -24,6 +24,34 @@ extern u16 const *const gpPidLearnCommonSkillList;
 extern u16 const *const *const gpPidLearnPersonalSkillList;
 
 /*
+ * Per-character dynamic skill state.  It lives outside PidStats so the skill
+ * paths touch a 0x1C record of their own and the save carries it as a separate
+ * chunk; entries are indexed by pid, entry 0 unused, like gPidStats.
+ *
+ *   learned_skills_common    64 shared slots, bit i = gpPidLearnCommonSkillList[i]
+ *   learned_skills_personal  32 per-character slots, bit i = that pid's list[i]
+ *   skills                   8 extra equipped slots, beside Unit::skills[]
+ */
+struct SkillDynStat {
+	/* 0x00 */ u8 learned_skills_common[0x40 / 8];
+	/* 0x08 */ u8 learned_skills_personal[0x20 / 8];
+	/* 0x0C */ u16 skills[8];
+	/* 0x1C */
+};
+
+#define DYNAMIC_SKILL_UNITS 50
+
+extern struct SkillDynStat EWRAM_DATA gSkillDynStats[DYNAMIC_SKILL_UNITS];
+
+static inline struct SkillDynStat *get_dyn_skill_unsafe(fu8 pid)
+{
+	return &gSkillDynStats[pid];
+}
+
+struct SkillDynStat *GetDynSkillStats(fu8 pid);
+void ClearDynSkillStats(void);
+
+/*
  * Cached view of one unit's skills, plus two sid-indexed bitmaps so a "does
  * this unit have sid X" question is a single bit test.  learned_mapping is
  * built with the list; equipped_mapping only reflects the twelve equipped

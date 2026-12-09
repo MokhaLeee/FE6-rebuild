@@ -10,8 +10,8 @@
 /*
  * Learned skill view of one unit.
  *
- * The authoritative state is two per-character bitmaps in PidStats
- * (learned_skills_common / learned_skills_personal).  Their bit index is the
+ * The authoritative state is two per-character bitmaps in SkillDynStat
+ * (gSkillDynStats, one entry per pid).  Their bit index is the
  * position in the matching learn list, so a "has this unit learned sid X"
  * question would first have to find X in a list.  The cache below expands both
  * bitmaps once into the sid space (learned_mapping) and keeps the ordered sid
@@ -120,12 +120,12 @@ static void write_sign(struct LearnedSkillList *list, const struct Unit *unit)
 	list->sign.uid   = unit->id;
 }
 
-/* Fold the twelve equipped slots (Unit::skills[] then external_skills) into one
- * sid bitmap.  Cheap and rebuilt on demand, because equipping does not change
+/* Fold the twelve equipped slots (Unit::skills[] then SkillDynStat::skills) into
+ * one sid bitmap.  Cheap and rebuilt on demand, because equipping does not change
  * the unit signature that guards the rest of the cache. */
 static void build_equipped_skill_mapping(struct LearnedSkillList *list, const struct Unit *unit)
 {
-	struct PidStats *stats;
+	struct SkillDynStat *dyn;
 	int i;
 
 	memset(list->equipped_mapping, 0, sizeof(list->equipped_mapping));
@@ -138,14 +138,14 @@ static void build_equipped_skill_mapping(struct LearnedSkillList *list, const st
 			set_bit(list->equipped_mapping, unit->skills[i]);
 	}
 
-	stats = GetPidStats(UNIT_PID(unit));
+	dyn = GetDynSkillStats(UNIT_PID(unit));
 
-	if (stats == NULL)
+	if (dyn == NULL)
 		return;
 
-	for (i = 0; i < (int)ARRAY_COUNT(stats->external_skills); i++) {
-		if (is_valid_sid(stats->external_skills[i]))
-			set_bit(list->equipped_mapping, stats->external_skills[i]);
+	for (i = 0; i < (int)ARRAY_COUNT(dyn->skills); i++) {
+		if (is_valid_sid(dyn->skills[i]))
+			set_bit(list->equipped_mapping, dyn->skills[i]);
 	}
 }
 
@@ -168,7 +168,7 @@ static void append_learned_sid(struct LearnedSkillList *list, u16 sid)
 
 static void setup_learned_skill_list(struct LearnedSkillList *list, const struct Unit *unit)
 {
-	struct PidStats *stats;
+	struct SkillDynStat *dyn;
 	u16 const *table;
 	int pid, i, amt;
 
@@ -181,14 +181,14 @@ static void setup_learned_skill_list(struct LearnedSkillList *list, const struct
 	}
 
 	pid = UNIT_PID(unit);
-	stats = GetPidStats(pid);
+	dyn = GetDynSkillStats(pid);
 
-	if (stats != NULL) {
+	if (dyn != NULL) {
 		table = gpPidLearnCommonSkillList;
 		amt = learn_list_amt(table, MAX_LEARNED_COMMON_SKILLS);
 
 		for (i = 0; i < amt; i++) {
-			if (check_bit(stats->learned_skills_common, i))
+			if (check_bit(dyn->learned_skills_common, i))
 				append_learned_sid(list, table[i]);
 		}
 
@@ -196,7 +196,7 @@ static void setup_learned_skill_list(struct LearnedSkillList *list, const struct
 		amt = learn_list_amt(table, MAX_LEARNED_PERSONAL_SKILLS);
 
 		for (i = 0; i < amt; i++) {
-			if (check_bit(stats->learned_skills_personal, i))
+			if (check_bit(dyn->learned_skills_personal, i))
 				append_learned_sid(list, table[i]);
 		}
 	}
@@ -248,7 +248,7 @@ bool UnitHasLearnedSkill(struct Unit *unit, u16 sid)
 
 /* Write the bit (or bits, when the same sid is listed twice) and report whether
  * the character can learn it at all. */
-static bool set_learned_bit(struct PidStats *stats, fu8 pid, u16 sid, bool on)
+static bool set_learned_bit(struct SkillDynStat *dyn, fu8 pid, u16 sid, bool on)
 {
 	bool found = false;
 	int index;
@@ -257,9 +257,9 @@ static bool set_learned_bit(struct PidStats *stats, fu8 pid, u16 sid, bool on)
 
 	if (index >= 0) {
 		if (on)
-			set_bit(stats->learned_skills_common, index);
+			set_bit(dyn->learned_skills_common, index);
 		else
-			clear_bit(stats->learned_skills_common, index);
+			clear_bit(dyn->learned_skills_common, index);
 
 		found = true;
 	}
@@ -268,9 +268,9 @@ static bool set_learned_bit(struct PidStats *stats, fu8 pid, u16 sid, bool on)
 
 	if (index >= 0) {
 		if (on)
-			set_bit(stats->learned_skills_personal, index);
+			set_bit(dyn->learned_skills_personal, index);
 		else
-			clear_bit(stats->learned_skills_personal, index);
+			clear_bit(dyn->learned_skills_personal, index);
 
 		found = true;
 	}
@@ -279,11 +279,11 @@ static bool set_learned_bit(struct PidStats *stats, fu8 pid, u16 sid, bool on)
 }
 
 /* Put a freshly learned skill into the first free equipped slot: Unit::skills[]
- * first, then PidStats::external_skills.  A skill that is already in one of them
+ * first, then SkillDynStat::skills.  A skill that is already in one of them
  * is left alone. */
 static void try_equip_learned_skill(struct Unit *unit, u16 sid)
 {
-	struct PidStats *stats;
+	struct SkillDynStat *dyn;
 	int i;
 
 	build_equipped_skill_mapping(&sLearnedSkillList, unit);
@@ -298,14 +298,14 @@ static void try_equip_learned_skill(struct Unit *unit, u16 sid)
 		}
 	}
 
-	stats = GetPidStats(UNIT_PID(unit));
+	dyn = GetDynSkillStats(UNIT_PID(unit));
 
-	if (stats == NULL)
+	if (dyn == NULL)
 		return;
 
-	for (i = 0; i < (int)ARRAY_COUNT(stats->external_skills); i++) {
-		if (stats->external_skills[i] == 0) {
-			stats->external_skills[i] = sid;
+	for (i = 0; i < (int)ARRAY_COUNT(dyn->skills); i++) {
+		if (dyn->skills[i] == 0) {
+			dyn->skills[i] = sid;
 			return;
 		}
 	}
@@ -315,7 +315,7 @@ static void try_equip_learned_skill(struct Unit *unit, u16 sid)
  * the player drops it. */
 static void unequip_learned_skill(struct Unit *unit, u16 sid)
 {
-	struct PidStats *stats;
+	struct SkillDynStat *dyn;
 	int i;
 
 	for (i = 0; i < (int)ARRAY_COUNT(unit->skills); i++) {
@@ -323,30 +323,30 @@ static void unequip_learned_skill(struct Unit *unit, u16 sid)
 			unit->skills[i] = 0;
 	}
 
-	stats = GetPidStats(UNIT_PID(unit));
+	dyn = GetDynSkillStats(UNIT_PID(unit));
 
-	if (stats == NULL)
+	if (dyn == NULL)
 		return;
 
-	for (i = 0; i < (int)ARRAY_COUNT(stats->external_skills); i++) {
-		if (stats->external_skills[i] == sid)
-			stats->external_skills[i] = 0;
+	for (i = 0; i < (int)ARRAY_COUNT(dyn->skills); i++) {
+		if (dyn->skills[i] == sid)
+			dyn->skills[i] = 0;
 	}
 }
 
 bool UnitLearnSkill(struct Unit *unit, u16 sid)
 {
-	struct PidStats *stats;
+	struct SkillDynStat *dyn;
 
 	if (unit == NULL || unit->pinfo == NULL)
 		return false;
 
-	stats = GetPidStats(UNIT_PID(unit));
+	dyn = GetDynSkillStats(UNIT_PID(unit));
 
-	if (stats == NULL)
+	if (dyn == NULL)
 		return false;
 
-	if (!set_learned_bit(stats, UNIT_PID(unit), sid, true))
+	if (!set_learned_bit(dyn, UNIT_PID(unit), sid, true))
 		return false;
 
 	try_equip_learned_skill(unit, sid);
@@ -357,17 +357,17 @@ bool UnitLearnSkill(struct Unit *unit, u16 sid)
 
 bool UnitForgetSkill(struct Unit *unit, u16 sid)
 {
-	struct PidStats *stats;
+	struct SkillDynStat *dyn;
 
 	if (unit == NULL || unit->pinfo == NULL)
 		return false;
 
-	stats = GetPidStats(UNIT_PID(unit));
+	dyn = GetDynSkillStats(UNIT_PID(unit));
 
-	if (stats == NULL)
+	if (dyn == NULL)
 		return false;
 
-	if (!set_learned_bit(stats, UNIT_PID(unit), sid, false))
+	if (!set_learned_bit(dyn, UNIT_PID(unit), sid, false))
 		return false;
 
 	unequip_learned_skill(unit, sid);

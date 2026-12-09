@@ -3,6 +3,7 @@
 #include "battle.h"
 #include "hardware.h"
 #include "pid-stats.h"
+#include "skill-learn.h"
 
 #include "skill-sys.h"
 #include "klib.h"
@@ -67,7 +68,7 @@ static void setup_skill_list(struct SkillList *list, const struct Unit *unit)
 	if (UNIT_IS_VALID(unit) && unit->jinfo != NULL) {
 		int pid = UNIT_PID(unit);
 		int jid = UNIT_JID(unit);
-		struct PidStats *pid_stat = GetPidStats(pid);
+		struct SkillDynStat *dyn_skill = GetDynSkillStats(pid);
 
 		memset(ref_buf, 0, MAX_SKILL_NUM);
 
@@ -83,9 +84,9 @@ static void setup_skill_list(struct SkillList *list, const struct Unit *unit)
 		for (i = 0; i < (int)ARRAY_COUNT(unit->skills); i++)
 			ADD_LIST(unit->skills[i]);
 
-		if (pid_stat) {
-			for (i = 0; i < (int)ARRAY_COUNT(pid_stat->external_skills); i++)
-				ADD_LIST(pid_stat->external_skills[i]);
+		if (dyn_skill) {
+			for (i = 0; i < (int)ARRAY_COUNT(dyn_skill->skills); i++)
+				ADD_LIST(dyn_skill->skills[i]);
 		}
 	}
 }

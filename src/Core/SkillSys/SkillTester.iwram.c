@@ -1,6 +1,7 @@
 #include "prelude.h"
 #include "unit.h"
 #include "pid-stats.h"
+#include "skill-learn.h"
 #include "battle.h"
 #include "skill-sys.h"
 #include "klib.h"
@@ -35,11 +36,11 @@ bool JudgeSkillFast(struct Unit *unit, int sid)
 		if (unlikely(unit->skills[i] == sid))
 			return true;
 
-	if (pid < PID_STATS_COUNT) {
-		struct PidStats *pid_stat = get_pid_stats_unsafe(pid);
+	if (pid < DYNAMIC_SKILL_UNITS) {
+		struct SkillDynStat *dyn_skill = get_dyn_skill_unsafe(pid);
 
-		for (i = 0; i < (int)ARRAY_COUNT(pid_stat->external_skills); i++)
-			if (unlikely(pid_stat->external_skills[i] == sid))
+		for (i = 0; i < (int)ARRAY_COUNT(dyn_skill->skills); i++)
+			if (unlikely(dyn_skill->skills[i] == sid))
 				return true;
 	}
 
