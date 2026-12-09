@@ -29,11 +29,23 @@ struct PidStats {
 
 extern struct PidStats EWRAM_DATA gPidStats[PID_STATS_COUNT];
 
+/*
+ * Shared guard for the per-pid tables (gPidStats, gSkillDynStats): pid 0, a
+ * pid past the table and a character with no support affinity (enemies, NPCs)
+ * have no entry.  Keeping the rule in one place stops the two accessors from
+ * drifting apart.
+ */
+static inline bool pid_has_stats(fu8 pid, int count)
+{
+	if (pid == 0 || pid >= count)
+		return false;
+
+	return GetPInfo(pid)->affinity != 0;
+}
+
 static inline struct PidStats *get_pid_stats_unsafe(fu8 pid)
 {
-	/**
-	 * inline function, better to use GetPidStats()
-	 */
+	/* no guard: the caller has already checked pid_has_stats() */
 	return &gPidStats[pid];
 }
 struct PidStats *GetPidStats(fu8 pid);

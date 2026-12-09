@@ -17,10 +17,7 @@ struct SkillDynStat EWRAM_DATA gSkillDynStats[DYNAMIC_SKILL_UNITS];
  * entry, so a caller can tell "no state" from "all zero". */
 struct SkillDynStat *GetDynSkillStats(fu8 pid)
 {
-	if (pid == 0 || pid >= DYNAMIC_SKILL_UNITS)
-		return NULL;
-
-	if (GetPInfo(pid)->affinity == 0)
+	if (!pid_has_stats(pid, DYNAMIC_SKILL_UNITS))
 		return NULL;
 
 	return get_dyn_skill_unsafe(pid);

@@ -13,10 +13,7 @@ void ClearPidStats(void)
 
 struct PidStats *GetPidStats(fu8 pid)
 {
-	if (pid == 0 || pid >= PID_STATS_COUNT)
-		return NULL;
-
-	if (GetPInfo(pid)->affinity == 0)
+	if (!pid_has_stats(pid, PID_STATS_COUNT))
 		return NULL;
 
 	return get_pid_stats_unsafe(pid);
