@@ -1,5 +1,4 @@
 #include "prelude.h"
-#include "hardware.h"
 #include "unit.h"
 #include "pid-stats.h"
 
@@ -9,102 +8,91 @@
 #include "constants/skills.h"
 
 /*
- * Learned skill list and the learn / forget entry points.
+ * Learned skill view of one unit.
  *
- * The list is a cached view of what a unit has learned: the common bitmap
- * expanded through gpPidLearnCommonSkillList, then the personal bitmap through
- * that pid's entry of gpPidLearnPersonalSkillList.  It is rebuilt whenever the
- * unit signature changes (same rule as struct SkillList), and explicitly by
- * ResetLearnedSkillList() after a learn / forget, because the signature does
- * not include the bitmaps.
+ * The authoritative state is two per-character bitmaps in PidStats
+ * (learned_skills_common / learned_skills_personal).  Their bit index is the
+ * position in the matching learn list, so a "has this unit learned sid X"
+ * question would first have to find X in a list.  The cache below expands both
+ * bitmaps once into the sid space (learned_mapping) and keeps the ordered sid
+ * list the prep screen wants; it also carries the equipped slots folded into
+ * another sid bitmap (equipped_mapping).
+ *
+ * Lifetime: rebuilt when the unit signature changes, and thrown away by
+ * ResetLearnedSkillList(), which every learn / forget and every equipment
+ * change has to call.  The signature does not cover the bitmaps or the slots,
+ * so nothing else can notice those edits.
  */
 
-/*
- * One cached list, in the same EWRAM overlay as the other prep / status screen
- * scratch.  Overlay 0 is shared with the banim and world map layers, so the
- * content can be clobbered between screens; the sign check rebuilds it after a
- * unit change, and prep should call ResetLearnedSkillList() when it opens.
- */
 static EWRAM_OVERLAY(0) struct LearnedSkillList sLearnedSkillList;
 
-/*
- * Two scratch bitmaps in gBuf, both indexed by sid (MAX_SKILL_NUM bits each):
- *
- *   learned   the common + personal bitmaps aggregated into one sid space
- *   equipped  the twelve equipped slots (Unit::skills[] + external_skills)
- *
- * They are rebuilt on demand, never cached: gBuf is shared scratch and
- * setup_skill_list() clears its first MAX_SKILL_NUM bytes, so anything put
- * here can be gone by the next call.
- */
-static u8 *const skill_list_mapping_learned  = (void *)&gBuf[0];
-static u8 *const skill_list_mapping_equipped = (void *)&gBuf[MAX_SKILL_NUM / 8];
-
-static int learn_table_amt(u16 const *table, int max);
-
+/* A sid worth putting in a bitmap: 0 is "no skill", beyond MAX_SKILL_NUM the
+ * bitmap would not have room for it. */
 static bool is_valid_sid(u16 sid)
 {
 	return sid > SID_NONE && sid < MAX_SKILL_NUM;
 }
 
-static void build_learned_skill_mapping(struct Unit *unit)
+/* Length of a learn list, i.e. where the SID_NONE terminator sits.  Capped at
+ * `max` so a list without a terminator cannot run past its array. */
+static int learn_list_amt(u16 const *table, int max)
 {
-	struct PidStats *stats;
-	u16 const *table;
-	int pid, i, amt;
-
-	memset(skill_list_mapping_learned, 0, MAX_SKILL_NUM / 8);
-
-	if (unit == NULL || unit->pinfo == NULL)
-		return;
-
-	pid = UNIT_PID(unit);
-	stats = GetPidStats(pid);
-
-	if (stats == NULL)
-		return;
-
-	table = gpPidLearnCommonSkillList;
-	amt = learn_table_amt(table, MAX_LEARNED_COMMON_SKILLS);
-
-	for (i = 0; i < amt; i++) {
-		if (check_bit(stats->learned_skills_common, i) && is_valid_sid(table[i]))
-			set_bit(skill_list_mapping_learned, table[i]);
-	}
-
-	table = gpPidLearnPersonalSkillList[pid];
-	amt = learn_table_amt(table, MAX_LEARNED_PERSONAL_SKILLS);
-
-	for (i = 0; i < amt; i++) {
-		if (check_bit(stats->learned_skills_personal, i) && is_valid_sid(table[i]))
-			set_bit(skill_list_mapping_learned, table[i]);
-	}
-}
-
-static void build_equipped_skill_mapping(struct Unit *unit)
-{
-	struct PidStats *stats;
 	int i;
 
-	memset(skill_list_mapping_equipped, 0, MAX_SKILL_NUM / 8);
+	if (table == NULL)
+		return 0;
 
-	if (unit == NULL || unit->pinfo == NULL)
-		return;
-
-	for (i = 0; i < (int)ARRAY_COUNT(unit->skills); i++) {
-		if (is_valid_sid(unit->skills[i]))
-			set_bit(skill_list_mapping_equipped, unit->skills[i]);
+	for (i = 0; i < max; i++) {
+		if (table[i] == SID_NONE)
+			break;
 	}
 
-	stats = GetPidStats(UNIT_PID(unit));
+	return i;
+}
 
-	if (stats == NULL)
-		return;
+/* Bit index of `sid` in the shared learn list, -1 when it is not learnable. */
+static int find_common_learn_index(u16 sid)
+{
+	u16 const *table = gpPidLearnCommonSkillList;
+	int i;
 
-	for (i = 0; i < (int)ARRAY_COUNT(stats->external_skills); i++) {
-		if (is_valid_sid(stats->external_skills[i]))
-			set_bit(skill_list_mapping_equipped, stats->external_skills[i]);
+	if (!is_valid_sid(sid) || table == NULL)
+		return -1;
+
+	for (i = 0; i < MAX_LEARNED_COMMON_SKILLS; i++) {
+		if (table[i] == SID_NONE)
+			break;
+
+		if (table[i] == sid)
+			return i;
 	}
+
+	return -1;
+}
+
+/* Bit index of `sid` in that character's personal list, -1 when absent. */
+static int find_personal_learn_index(fu8 pid, u16 sid)
+{
+	u16 const *table;
+	int i;
+
+	if (!is_valid_sid(sid) || pid == 0 || pid >= PID_STATS_COUNT)
+		return -1;
+
+	table = gpPidLearnPersonalSkillList[pid];
+
+	if (table == NULL)
+		return -1;
+
+	for (i = 0; i < MAX_LEARNED_PERSONAL_SKILLS; i++) {
+		if (table[i] == SID_NONE)
+			break;
+
+		if (table[i] == sid)
+			return i;
+	}
+
+	return -1;
 }
 
 static bool check_sign(const struct LearnedSkillList *list, const struct Unit *unit)
@@ -132,106 +120,47 @@ static void write_sign(struct LearnedSkillList *list, const struct Unit *unit)
 	list->sign.uid   = unit->id;
 }
 
-/* Table length, i.e. where the SID_NONE terminator sits; capped at `max` so a
- * missing terminator can never run past the array. */
-static int learn_table_amt(u16 const *table, int max)
+/* Fold the twelve equipped slots (Unit::skills[] then external_skills) into one
+ * sid bitmap.  Cheap and rebuilt on demand, because equipping does not change
+ * the unit signature that guards the rest of the cache. */
+static void build_equipped_skill_mapping(struct LearnedSkillList *list, const struct Unit *unit)
 {
+	struct PidStats *stats;
 	int i;
 
-	if (table == NULL)
-		return 0;
+	memset(list->equipped_mapping, 0, sizeof(list->equipped_mapping));
 
-	for (i = 0; i < max; i++) {
-		if (table[i] == SID_NONE)
-			break;
+	if (unit == NULL || unit->pinfo == NULL)
+		return;
+
+	for (i = 0; i < (int)ARRAY_COUNT(unit->skills); i++) {
+		if (is_valid_sid(unit->skills[i]))
+			set_bit(list->equipped_mapping, unit->skills[i]);
 	}
 
-	return i;
-}
+	stats = GetPidStats(UNIT_PID(unit));
 
-int GetCommonLearnSkillIndex(u16 sid)
-{
-	u16 const *table = gpPidLearnCommonSkillList;
-	int i, amt = learn_table_amt(table, MAX_LEARNED_COMMON_SKILLS);
+	if (stats == NULL)
+		return;
 
-	if (sid == SID_NONE)
-		return -1;
-
-	for (i = 0; i < amt; i++) {
-		if (table[i] == sid)
-			return i;
-	}
-
-	return -1;
-}
-
-int GetPersonalLearnSkillIndex(fu8 pid, u16 sid)
-{
-	u16 const *table;
-	int i, amt;
-
-	if (pid == 0 || pid >= PID_STATS_COUNT)
-		return -1;
-
-	if (sid == SID_NONE)
-		return -1;
-
-	table = gpPidLearnPersonalSkillList[pid];
-	amt = learn_table_amt(table, MAX_LEARNED_PERSONAL_SKILLS);
-
-	for (i = 0; i < amt; i++) {
-		if (table[i] == sid)
-			return i;
-	}
-
-	return -1;
-}
-
-/*
- * A skill may be listed both as common and as personal.  That is redundant but
- * not forbidden, so every entry point below has to cope with it: learn and
- * forget write every bitmap that lists the sid, has is an OR of both, and the
- * list builder drops duplicates.
- */
-
-/* Set or clear the bit in every bitmap that lists `sid`. */
-static void set_learned_bit(struct PidStats *stats, fu8 pid, u16 sid, bool on)
-{
-	int index;
-
-	index = GetCommonLearnSkillIndex(sid);
-
-	if (index >= 0) {
-		if (on)
-			set_bit(stats->learned_skills_common, index);
-		else
-			clear_bit(stats->learned_skills_common, index);
-	}
-
-	index = GetPersonalLearnSkillIndex(pid, sid);
-
-	if (index >= 0) {
-		if (on)
-			set_bit(stats->learned_skills_personal, index);
-		else
-			clear_bit(stats->learned_skills_personal, index);
+	for (i = 0; i < (int)ARRAY_COUNT(stats->external_skills); i++) {
+		if (is_valid_sid(stats->external_skills[i]))
+			set_bit(list->equipped_mapping, stats->external_skills[i]);
 	}
 }
 
-static bool is_known_skill(fu8 pid, u16 sid)
-{
-	return GetCommonLearnSkillIndex(sid) >= 0
-		|| GetPersonalLearnSkillIndex(pid, sid) >= 0;
-}
-
+/* The list and its learned bitmap are two views of the same set: append keeps
+ * them together and drops duplicates, so a sid listed as both common and
+ * personal still shows up once. */
 static void append_learned_sid(struct LearnedSkillList *list, u16 sid)
 {
-	int i;
+	if (!is_valid_sid(sid))
+		return;
 
-	for (i = 0; i < list->amt; i++) {
-		if (list->sid[i] == sid)
-			return;
-	}
+	if (check_bit(list->learned_mapping, sid))
+		return;
+
+	set_bit(list->learned_mapping, sid);
 
 	if (list->amt < ARRAY_COUNT(list->sid))
 		list->sid[list->amt++] = sid;
@@ -244,41 +173,40 @@ static void setup_learned_skill_list(struct LearnedSkillList *list, const struct
 	int pid, i, amt;
 
 	list->amt = 0;
+	memset(list->learned_mapping, 0, sizeof(list->learned_mapping));
 
-	if (!UNIT_IS_VALID(unit) || unit->pinfo == NULL)
+	if (!UNIT_IS_VALID(unit) || unit->pinfo == NULL) {
+		memset(list->equipped_mapping, 0, sizeof(list->equipped_mapping));
 		return;
+	}
 
 	pid = UNIT_PID(unit);
 	stats = GetPidStats(pid);
 
-	if (stats == NULL)
-		return;
+	if (stats != NULL) {
+		table = gpPidLearnCommonSkillList;
+		amt = learn_list_amt(table, MAX_LEARNED_COMMON_SKILLS);
 
-	/* common */
-	table = gpPidLearnCommonSkillList;
-	amt = learn_table_amt(table, MAX_LEARNED_COMMON_SKILLS);
+		for (i = 0; i < amt; i++) {
+			if (check_bit(stats->learned_skills_common, i))
+				append_learned_sid(list, table[i]);
+		}
 
-	for (i = 0; i < amt; i++) {
-		if (check_bit(stats->learned_skills_common, i))
-			append_learned_sid(list, table[i]);
+		table = gpPidLearnPersonalSkillList[pid];
+		amt = learn_list_amt(table, MAX_LEARNED_PERSONAL_SKILLS);
+
+		for (i = 0; i < amt; i++) {
+			if (check_bit(stats->learned_skills_personal, i))
+				append_learned_sid(list, table[i]);
+		}
 	}
 
-	/* personal */
-	table = gpPidLearnPersonalSkillList[pid];
-	amt = learn_table_amt(table, MAX_LEARNED_PERSONAL_SKILLS);
-
-	for (i = 0; i < amt; i++) {
-		if (check_bit(stats->learned_skills_personal, i))
-			append_learned_sid(list, table[i]);
-	}
+	build_equipped_skill_mapping(list, unit);
 }
 
-void ResetLearnedSkillList(void)
-{
-	CpuFill16(0, &sLearnedSkillList, sizeof(sLearnedSkillList));
-}
-
-struct LearnedSkillList *UnitGetLearnedSkillList(struct Unit *unit)
+/* Refresh the cache for `unit` if it belongs to somebody else (or to another
+ * class / level of the same somebody). */
+static struct LearnedSkillList *ensure_learned_skill_list(struct Unit *unit)
 {
 	if (unit == NULL) {
 		ResetLearnedSkillList();
@@ -293,32 +221,74 @@ struct LearnedSkillList *UnitGetLearnedSkillList(struct Unit *unit)
 	return &sLearnedSkillList;
 }
 
+void ResetLearnedSkillList(void)
+{
+	CpuFill16(0, &sLearnedSkillList, sizeof(sLearnedSkillList));
+}
+
+struct LearnedSkillList *UnitGetLearnedSkillList(struct Unit *unit)
+{
+	return ensure_learned_skill_list(unit);
+}
+
 bool UnitHasLearnedSkill(struct Unit *unit, u16 sid)
 {
+	struct LearnedSkillList *list;
+
 	if (unit == NULL || unit->pinfo == NULL)
 		return false;
 
 	if (!is_valid_sid(sid))
 		return false;
 
-	build_learned_skill_mapping(unit);
+	list = ensure_learned_skill_list(unit);
 
-	return check_bit(skill_list_mapping_learned, sid);
+	return check_bit(list->learned_mapping, sid);
+}
+
+/* Write the bit (or bits, when the same sid is listed twice) and report whether
+ * the character can learn it at all. */
+static bool set_learned_bit(struct PidStats *stats, fu8 pid, u16 sid, bool on)
+{
+	bool found = false;
+	int index;
+
+	index = find_common_learn_index(sid);
+
+	if (index >= 0) {
+		if (on)
+			set_bit(stats->learned_skills_common, index);
+		else
+			clear_bit(stats->learned_skills_common, index);
+
+		found = true;
+	}
+
+	index = find_personal_learn_index(pid, sid);
+
+	if (index >= 0) {
+		if (on)
+			set_bit(stats->learned_skills_personal, index);
+		else
+			clear_bit(stats->learned_skills_personal, index);
+
+		found = true;
+	}
+
+	return found;
 }
 
 /* Put a freshly learned skill into the first free equipped slot: Unit::skills[]
- * first, then PidStats::external_skills.  Both are plain storage, so there is
- * nothing else to do when all twelve are taken. */
+ * first, then PidStats::external_skills.  A skill that is already in one of them
+ * is left alone. */
 static void try_equip_learned_skill(struct Unit *unit, u16 sid)
 {
 	struct PidStats *stats;
 	int i;
 
-	/* Already equipped in one of the twelve slots: nothing to do.  The equipped
-	 * bitmap is the same one the prep screen will use to grey out taken skills. */
-	build_equipped_skill_mapping(unit);
+	build_equipped_skill_mapping(&sLearnedSkillList, unit);
 
-	if (check_bit(skill_list_mapping_equipped, sid))
+	if (check_bit(sLearnedSkillList.equipped_mapping, sid))
 		return;
 
 	for (i = 0; i < (int)ARRAY_COUNT(unit->skills); i++) {
@@ -345,13 +315,15 @@ static void try_equip_learned_skill(struct Unit *unit, u16 sid)
  * the player drops it. */
 static void unequip_learned_skill(struct Unit *unit, u16 sid)
 {
-	struct PidStats *stats = GetPidStats(UNIT_PID(unit));
+	struct PidStats *stats;
 	int i;
 
 	for (i = 0; i < (int)ARRAY_COUNT(unit->skills); i++) {
 		if (unit->skills[i] == sid)
 			unit->skills[i] = 0;
 	}
+
+	stats = GetPidStats(UNIT_PID(unit));
 
 	if (stats == NULL)
 		return;
@@ -374,10 +346,9 @@ bool UnitLearnSkill(struct Unit *unit, u16 sid)
 	if (stats == NULL)
 		return false;
 
-	if (!is_known_skill(UNIT_PID(unit), sid))
+	if (!set_learned_bit(stats, UNIT_PID(unit), sid, true))
 		return false;
 
-	set_learned_bit(stats, UNIT_PID(unit), sid, true);
 	try_equip_learned_skill(unit, sid);
 	ResetLearnedSkillList();
 
@@ -396,10 +367,9 @@ bool UnitForgetSkill(struct Unit *unit, u16 sid)
 	if (stats == NULL)
 		return false;
 
-	if (!is_known_skill(UNIT_PID(unit), sid))
+	if (!set_learned_bit(stats, UNIT_PID(unit), sid, false))
 		return false;
 
-	set_learned_bit(stats, UNIT_PID(unit), sid, false);
 	unequip_learned_skill(unit, sid);
 	ResetLearnedSkillList();
 

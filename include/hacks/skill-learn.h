@@ -23,19 +23,26 @@
 extern u16 const *const gpPidLearnCommonSkillList;
 extern u16 const *const *const gpPidLearnPersonalSkillList;
 
+/*
+ * Cached view of one unit's skills, plus two sid-indexed bitmaps so a "does
+ * this unit have sid X" question is a single bit test.  learned_mapping is
+ * built with the list; equipped_mapping only reflects the twelve equipped
+ * slots and has to be refreshed after equipment changes.
+ */
 struct LearnedSkillList {
 	struct SkillListSign sign;
 
 	u8 amt;
 	u8 _pad_;
 	u16 sid[MAX_LEARNED_COMMON_SKILLS + MAX_LEARNED_PERSONAL_SKILLS];
+
+	u8 learned_mapping[MAX_SKILL_NUM / 8];
+	u8 equipped_mapping[MAX_SKILL_NUM / 8];
 };
 
 struct LearnedSkillList *UnitGetLearnedSkillList(struct Unit *unit);
 void ResetLearnedSkillList(void);
 
-int GetCommonLearnSkillIndex(u16 sid);
-int GetPersonalLearnSkillIndex(fu8 pid, u16 sid);
 bool UnitHasLearnedSkill(struct Unit *unit, u16 sid);
 bool UnitLearnSkill(struct Unit *unit, u16 sid);
 bool UnitForgetSkill(struct Unit *unit, u16 sid);
