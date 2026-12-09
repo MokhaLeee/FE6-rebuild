@@ -2,6 +2,7 @@
 #include "unit.h"
 #include "battle.h"
 #include "hardware.h"
+#include "pid-stats.h"
 
 #include "skill-sys.h"
 #include "klib.h"
@@ -47,7 +48,10 @@ static void setup_skill_list(struct SkillList *list, const struct Unit *unit)
 	#define ADD_LIST(_sid) { \
 		int _tmp_sid = _sid; \
 		\
-		if (SKILL_IS_VALID(_tmp_sid) && ref_buf[_tmp_sid] == 0) { \
+		/* Sid 0 and anything past MAX_SKILL_NUM come straight from the save \
+		 * data; ref_buf is only MAX_SKILL_NUM bytes long, so drop them before \
+		 * using the sid as an index. */ \
+		if (_tmp_sid > 0 && _tmp_sid < MAX_SKILL_NUM && ref_buf[_tmp_sid] == 0) { \
 			ref_buf[_tmp_sid] = 1; \
 			list->sid[list->amt++] = _tmp_sid; \
 			if (list->amt >= ARRAY_COUNT(list->sid)) \
@@ -55,6 +59,7 @@ static void setup_skill_list(struct SkillList *list, const struct Unit *unit)
 		} \
 	}
 
+	int i;
 	u8 *ref_buf = (u8 *)gBuf;
 
 	list->amt = 0;
@@ -62,6 +67,7 @@ static void setup_skill_list(struct SkillList *list, const struct Unit *unit)
 	if (UNIT_IS_VALID(unit) && unit->jinfo != NULL) {
 		int pid = UNIT_PID(unit);
 		int jid = UNIT_JID(unit);
+		struct PidStats *pid_stat = GetPidStats(pid);
 
 		memset(ref_buf, 0, MAX_SKILL_NUM);
 
@@ -74,10 +80,13 @@ static void setup_skill_list(struct SkillList *list, const struct Unit *unit)
 		ADD_LIST(gpSkillJTable[jid].sid[1]);
 
 		/* dynamic */
-		ADD_LIST(unit->skills[0]);
-		ADD_LIST(unit->skills[1]);
-		ADD_LIST(unit->skills[2]);
-		ADD_LIST(unit->skills[3]);
+		for (i = 0; i < (int)ARRAY_COUNT(unit->skills); i++)
+			ADD_LIST(unit->skills[i]);
+
+		if (pid_stat) {
+			for (i = 0; i < (int)ARRAY_COUNT(pid_stat->external_skills); i++)
+				ADD_LIST(pid_stat->external_skills[i]);
+		}
 	}
 }
 

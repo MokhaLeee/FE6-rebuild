@@ -22,7 +22,8 @@ struct PidStats {
 	/* 0x05 */ u8 loss_count;
 	/* 0x06 */ u8 supports[UNIT_SUPPORT_COUNT];
 	/* 0x10 */ u8 learned_skills[0x100 / 8];
-	/* 0x30 */ u8 _free_[0x10];
+	/* 0x30 */ u16 external_skills[6];
+	/* 0x3C */ u8 _free_[4];
 	/* 0x40 */
 };
 
@@ -30,8 +31,18 @@ struct PidStats {
 
 extern struct PidStats EWRAM_DATA gPidStats[PID_STATS_COUNT];
 
-void ClearPidStats(void);
+static inline struct PidStats *get_pid_stats_unsafe(fu8 pid)
+{
+	/**
+	 * inline function, better to use GetPidStats()
+	 */
+	return &gPidStats[pid];
+}
 struct PidStats *GetPidStats(fu8 pid);
+bool PidStatsHasExternalSkill(fu8 pid, u16 sid);
+bool PidStatsAddExternalSkill(fu8 pid, u16 sid);
+
+void ClearPidStats(void);
 void PidStatsAddBattle(struct Unit *unit);
 void PidStatsAddWin(fu8 pid);
 void PidStatsAddLoss(fu8 pid);
