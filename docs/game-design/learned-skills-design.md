@@ -154,30 +154,48 @@ struct PidStats {
 
 ## 4. API
 
-对外只有三个：学会、忘记、查是否学会。
+对外只有三个写入/查询接口，加一个给 prep 用的缓存列表。
 
 ```c
 bool UnitLearnSkill(struct Unit *unit, u16 sid);	/* false = 两张表都没有 */
 bool UnitForgetSkill(struct Unit *unit, u16 sid);	/* false = 两张表都没有 */
 bool UnitHasLearnedSkill(struct Unit *unit, u16 sid);
 
-/* prep 右列表用：先公共、后个人，按对应表顺序展开 */
-int UnitGetLearnedSkillList(struct Unit *unit, u16 *out, int max);
+/* prep 右列表用：先公共、后个人，按对应表顺序展开；带缓存 */
+struct LearnedSkillList *UnitGetLearnedSkillList(struct Unit *unit);
+void ResetLearnedSkillList(void);
 ```
 
-`SkillLearn.c` 内部还需要两个查表下标的小函数（`static`，不导出）：
+`GetCommonLearnSkillIndex()` / `GetPersonalLearnSkillIndex()` 也对外（`-1` = 不在表里），
+用来把 sid 映射到「哪张位图的第几位」；学习/忘记内部就是靠它们分流。
+
+### 4.1 `struct LearnedSkillList`
 
 ```c
-static int GetCommonLearnSkillIndex(u16 sid);		/* -1 = 不在公共表 */
-static int GetPersonalLearnSkillIndex(fu8 pid, u16 sid);	/* -1 = 不在个人表 */
+struct LearnedSkillList {
+	struct SkillListSign sign;	/* pinfo / jinfo / level / uid */
+
+	u8 amt;
+	u8 _pad_;
+	u16 sid[MAX_LEARNED_COMMON_SKILLS + MAX_LEARNED_PERSONAL_SKILLS];
+};
 ```
 
-实现要点：
+- 单份缓存（`EWRAM_DATA`），和 `SkillList` 一样用 `SkillListSign` 判断是否需要重建：
+  换职业、升级、换单位槽都会失效。
+- **签名不包含两张位图**，所以 `UnitLearnSkill()` / `UnitForgetSkill()` 写完位图后
+  会调 `ResetLearnedSkillList()` 强制下次重建；prep 在中途改装备不需要重置（装备
+  不进这张列表）。
+- 内容顺序：先公共表的顺序，再个人表的顺序；和 `UnitGetLearnedSkillList()` 的
+  文档一致，光标位置不会因为「最近学了什么」而跳。
+
+### 4.2 实现要点
 
 ```c
 bool UnitLearnSkill(struct Unit *unit, u16 sid)
 {
 	struct PidStats *stats;
+	u8 *bits;
 	int index;
 
 	if (unit == NULL || unit->pinfo == NULL)
@@ -188,41 +206,25 @@ bool UnitLearnSkill(struct Unit *unit, u16 sid)
 	if (stats == NULL)
 		return false;
 
-	index = GetCommonLearnSkillIndex(sid);
+	bits = get_learned_bits(stats, UNIT_PID(unit), sid, &index);
 
-	if (index >= 0) {
-		if (check_bit(stats->learned_skills_common, index))
-			return true;
-
-		set_bit(stats->learned_skills_common, index);
-		TryEquipLearnedSkill(unit, sid);
-
-		return true;
-	}
-
-	index = GetPersonalLearnSkillIndex(UNIT_PID(unit), sid);
-
-	if (index < 0)
+	if (bits == NULL)
 		return false;
 
-	if (check_bit(stats->learned_skills_personal, index))
-		return true;
-
-	set_bit(stats->learned_skills_personal, index);
-	TryEquipLearnedSkill(unit, sid);
+	set_bit(bits, index);
+	try_equip_learned_skill(unit, sid);
+	ResetLearnedSkillList();
 
 	return true;
 }
 ```
 
-- 查找顺序：先公共、后个人。同一个 sid 不应该同时出现在两张表里（测试用例会查）。
-- `UnitLearnSkill()` 幂等：已经学过直接返回 `true`，不会重复装备。
-- `UnitForgetSkill()` 清位，并把 12 个装备槽里同 sid 的那一项清 0。
-- `UnitGetLearnedSkillList()` 先按公共表顺序、再按个人表顺序展开，prep 右列表
-  直接用；输出顺序静态，光标位置不会因为「最近学了什么」而跳。
-
-装备槽（`unit->skills[]` 和 `external_skills`）**没有专用 API**：和已有的
-`unit->skills[i] = sid` 一样直接读写，谁装进槽里由 prep 或调用方自己决定。
+- `get_learned_bits()`：先查公共表、再查个人表，返回对应的位图指针 + 下标；
+  两张表都没有就返回 `NULL`，调用方返回 `false`。
+- `try_equip_learned_skill()`：从 12 个装备槽里找第一个空的（先 `unit->skills[]`，
+  再 `external_skills`），已经装着就不重复放；12 个都满就只学不装。
+- `UnitForgetSkill()` 对称：清位 + 清装备槽 + `ResetLearnedSkillList()`。
+- 幂等：重复学同一个技能只是重复 `set_bit()`，不会多占槽。
 
 ## 5. 习得条件在哪
 
@@ -276,12 +278,15 @@ SUS  块 0  PlaySt 0x20 + PidStats 0x960        = 0x980
 
 ```c
 /* 右列表面板每页 21 个 */
-int amt = UnitGetLearnedSkillList(unit, sLearnBuf, ARRAY_COUNT(sLearnBuf));
+struct LearnedSkillList *list = UnitGetLearnedSkillList(unit);
+
+int amt = list->amt;
+u16 sid = list->sid[cursor];
 ```
 
 - 装备：从 12 个槽（`unit->skills[]` 4 个 + `external_skills` 8 个）里找第一个空的
   写进去；卸下：按 sid 找到它在哪个来源，清掉对应那一项。技能**留在已学池里**，
-  卸下不删除。
+  卸下不删除（卸下不会让 `LearnedSkillList` 失效，只有学/忘才会）。
 - 右列表里已装备的项画绿；P/J 表固定技能不出现（不可卸）。
 - `external_skills` 和 `Unit::skills[]` 一等公民，同样显示、同样可卸。
 

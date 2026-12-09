@@ -10,6 +10,7 @@
 |---|---|
 | `SkillInfo.c` | 技能名/说明文本、图标 |
 | `SkillList.c` | 技能列表缓存与快照（本文重点） |
+| `LearnSkill.c` | 已学技能：学习 / 忘记 / 查询、`LearnedSkillList` 缓存 |
 | `SkillTester.c` | 列表遍历式判定 `JudgeSkillViaList()` |
 | `SkillTester.iwram.c` | 快速判定 `JudgeSkillFast()`、战斗位图判定 `JudgeSkillInBattle()` |
 | `SkillMapAnim.c` | 地图动画里的技能图标与小人动画（战斗回合 + 地图技能发动） |
