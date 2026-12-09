@@ -173,6 +173,13 @@ arm-none-eabi-nm fe6re.elf | grep ' FooTable$'
 | `0x64` | `gpGaidenPinfoConfigList` | `gGaidenPinfoConfigList` | user |
 | `0x68` | `gpGaidenWeaponCostList` | `gGaidenWeaponCostList` | user |
 | `0x6C` | `gpBattleBGDataTable` | `gBattleBGDataTable` | user |
+| `0x70` | `gpCombatArtInfo` | `gCombatArtInfo` | user |
+| `0x74` | `gpCombatArtWeaponTable` | `gCombatArtWeaponTable` | user |
+| `0x78` | `gpCombatArtRankPTable` | `gCombatArtRankPTable` | user |
+| `0x7C` | `gpCombatArtRankJTable` | `gCombatArtRankJTable` | user |
+| `0x80` | `gpCombatArtRankDefaultTable` | `gCombatArtRankDefaultTable` | user |
+| `0x84` | `gpFaceInfo` | `gFaceInfo` | user |
+| `0x88` | `gpPidLearnSkillList` | `gPidLearnSkillList` | user |
 
 `0x48` / `0x4C` 的目标落在 kdata，因为定义处漏了 `GAMEINFO_DATA`；
 评估文档的 P0 清单里有这两项。
@@ -185,7 +192,7 @@ arm-none-eabi-nm fe6re.elf | grep ' FooTable$'
 # 单元格地址
 arm-none-eabi-nm -n fe6re.elf | grep -E '^0810'
 
-# reloc 区内容（当前只有前 0x5C 字节）
+# reloc 区内容（当前只有前 0x8C 字节）
 arm-none-eabi-objdump -s -j .reloc fe6re.elf
 
 # 用户区边界
