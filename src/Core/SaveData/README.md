@@ -14,14 +14,16 @@
 | `include/save_core.h` | `GlobalSaveInfo` / `SaveBlockInfo` 结构、全局区读写、`Checksum16` |
 | `include/savelayout.h` | SRAM / FLASH 两套布局（`ems_format_offset_sram/flash`、`EMS_BLOCK_*`、`struct EmsBlockInfo`）、`struct EmsChunk`、chunk 表声明 |
 | `include/save_game.h` | 单位保存数量（52/50/10）、`PlaySt` 相关 API；旧的 `GameSaveBlock` / `SuspendSaveBlock` 已废弃 |
-| `include/save_stats.h` | `PidStats` / `ChapterStats` |
+| `include/save_stats.h` | `ChapterStats`、通关记录 API |
+| `include/pid-stats.h` | `PidStats`、`DEFEAT_CAUSE_*`、各 pid 统计 API |
 | `include/hacks/save-hw.h` | `struct SaveHwOps`（init / wipe / write / read）+ 后端表声明 |
 | `modular-save/GlobalInfo.c` | 元数据区（`GlobalSaveInfo`）的读、写、初始化 |
 | `modular-save/BlockInfo.c` | `SaveBlockInfo` 表、槽地址、有效性判定 |
 | `modular-save/EmsFuncs.c` | 两张 chunk 表 + 各 chunk 的打包 / 解包函数 |
 | `source/save_game.c` | 存档流程（写 / 读 / 复制 / 失效）、ems 读写循环、校验 |
 | `source/save_core.c` | 低层工具：`Checksum16`、`SramChecksum32`、地址换算 |
-| `source/save_stats.c` | 统计数据的清空 / 累加 |
+| `source/save_stats.c` | 章节统计的清空 / 累加、通关记录 |
+| `src/Common/unit/pid-stats.c` | pid 统计的清空 / 累加（战斗数、胜场、败因等） |
 | `hw-ops/hw.c` | 编译期选 `SaveHwOps_Sram` / `SaveHwOps_Flash`（`gSaveHwOps`），`WriteSave()` / `ReadSave()` / `WipeSave()` 全走 ops；`ops_4k` 标志决定写路径 |
 | `hw-ops/gbasram*.c` | SRAM 后端（常编）：`SaveHwOps_Sram` 表 + `ReadSramFast` / `WriteAndVerifySramFast` / `WipeSram` |
 | `hw-ops/gbaflash*.c` | flash 后端（常编）：`SaveHwOps_Flash` 表 + `flash_init` / `flash_read` / `flash_write` / `flash_reset`，每次写会先擦扇区 |
