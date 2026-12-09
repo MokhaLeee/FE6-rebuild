@@ -2,7 +2,7 @@
 
 本文定义 fe6-rebuild 的地址空间模型：ROM 里代码、reloc 指针区、内核数据（kdata）
 和用户数据（user data）各自占哪一段、哪些大小是强制的、哪些不是。EWRAM / IWRAM /
-SRAM 的划分后续补进本文件（§6 预留）。
+SRAM 的划分见 §6。
 
 - 开发规范（怎么新增表、怎么写消费者）：`src/reloc/README.md`
 - 现状评估与后续工作：`src/reloc/assessment.md`
@@ -177,15 +177,114 @@ ASSERT(__rodata_end <= 0x0A000000,
 | user data | `0x084BC148`–`0x088FD450`，约 4.25 MiB |
 | ROM 文件 | 9,426,000 B，距 32 MiB 上限约 23 MiB |
 
-## 6. RAM 划分（待补）
+## 6. RAM 划分
 
-运行时内存还没写进本文件，计划补：
+ROM 是只读的，运行时状态放在 EWRAM / IWRAM / SRAM 三块里。这一节说它们的划分，
+以及新数据该往哪一块放。
 
-- **EWRAM**（`0x02000000`，256 KiB）：`.ewram_data`、覆盖层区（`.ov0` / `.ovw` /
-  `.ov1` …，多个覆盖层共用同一段地址）、各系统的静态缓冲；
-- **IWRAM**（`0x03000000`，32 KiB）：`.iwram_code` 与 `.iwram_data`，含启动时从
-  ROM 拷入的段；
-- **SRAM**（`0x0E000000`，32 KiB）：存档槽布局，细节见
-  `src/Core/SaveData/README.md`。
+### 6.1 总览
 
-地址表等各系统的缓冲定型后再补，避免现在写死、以后跟着改。
+| 区域 | 起点 | 容量 | 内容 |
+|---|---|---|---|
+| EWRAM | `0x02000000` | 256 KiB | 覆盖层区（`0x02000000`–`0x02019440`）+ `.ewdata` 常驻数据（`0x02019440`–`0x02037100`） |
+| IWRAM | `0x03000000` | 32 KiB | `.iwram_code`、`.bss`/`iwram_data`、栈、IRQ 标志 |
+| SRAM | `0x0E000000` | 32 KiB | 存档槽，见 `src/Core/SaveData/README.md` |
+
+### 6.2 EWRAM（`0x02000000`，256 KiB）
+
+```
+0x02000000  ┌────────────────────────────┐
+            │ overlay area (ov0..4/wm)   │  0x19440, shared by all six overlays
+0x02019440  ├────────────────────────────┤
+            │ .ewdata (resident)         │  0x1DC00
+0x02037100  ├────────────────────────────┤
+            │ free                       │  0x8F00 (35.8 KiB)
+0x02040000  └────────────────────────────┘
+```
+
+#### 6.2.1 覆盖层区
+
+六个输出段都从 `0x02000000` 开始、`NOLOAD`、**互相覆盖**：同一时刻只有一个在
+用，靠「切换场景时显式初始化」保证状态干净，而不是靠清零。
+
+| 段 | 属性 | 谁在用 | 大小 | 结束地址 |
+|---|---|---|---|---|
+| `.ov0` | `EWRAM_OVERLAY(0)` / `EWRAM_OVERLAY_BMAP` | 地图、prep、状态画面、预言、结局… | `0x16320`（88.8 KiB） | `0x02016320` |
+| `.ovw` | `EWRAM_OVERLAY(worldmap)` | 世界地图（`gWmImgBuf`） | `0x9600`（37.5 KiB） | `0x02009600` |
+| `.ov1` | `EWRAM_OVERLAY(banim)` / `EWRAM_OVERLAY_ANIM` | 战斗动画、战斗弹窗 | `0x19440`（101.1 KiB） | `0x02019440` |
+| `.ov2` | `EWRAM_OVERLAY(savemenu)` / `EWRAM_OVERLAY_ENTR` | 存档菜单（`ENTR` 目前为空） | `0x468`（1.1 KiB） | `0x02000468` |
+| `.ov3` | `EWRAM_OVERLAY_TEST` | testmenu（暂空） | 0 | — |
+| `.ov4` | `EWRAM_OVERLAY_PROMOTION` | 转职画面 | `0xFF54`（63.8 KiB） | `0x0200FF54` |
+
+覆盖层区的结束地址取六者最大：`0x02019440`（banim）。也就是说整块预留 101 KiB，
+实际同时只占其中一块。
+
+命名有两种：数字 `EWRAM_OVERLAY(0..4)`（历史写法，`0` 用得最多），和带名字的
+`EWRAM_OVERLAY(worldmap)` / `(banim)` / `(savemenu)`。`lds/gba_cart.lds` 里
+`.ov1` / `.ov2` 各出现两次（先收 banim / savemenu，再收数字 `1` / `2`），它们地址
+相同，等价于共用。`include/attributes.h` 里的 `EWRAM_OVERLAY_BMAP` / `_ANIM` /
+`_ENTR` / `_TEST` / `_PROMOTION` 就是数字别名。
+
+> 读 `nm` 时注意：`__ewram_ov1_end` / `__ewram_ov2_end` / `__ewram_ov3_end` 会被
+> 后面那个空的重复定义覆盖成 `0x02000000`，不是真实用量。判断覆盖层区大小用
+> `__ewram_overlay_end`，或者 `objdump -h` 看每个 `.ov*` 段。
+
+#### 6.2.2 `.ewdata` 常驻数据
+
+从 `__ewram_overlay_end` 起（对齐 `0x100`，所以 LMA `0x02019440`、VMA `0x02019500`），
+收 `EWRAM_DATA` 的常驻全局，末尾是 crt0 的 scratch `gBuf`（`0x2000`，固定在
+`0x02035100`）：
+
+```
+0x02019500  .ewram* / ewram_data / .ewram_data    resident EWRAM globals
+            ...
+0x02035100  gBuf                                 0x2000, crt0 / system scratch
+0x02037100  __ewram_end
+```
+
+- `gBuf` 放在最后是刻意的：它被很多系统当临时缓冲（`setup_skill_list()` 的
+  去重表、存档打包、各种加载器），放在低地址会和常驻数据抢空间。
+- 用 `EWRAM_DATA` 声明的变量都在这里，跨场景存活。
+
+### 6.3 IWRAM（`0x03000000`，32 KiB）
+
+```
+0x03000000  ┌────────────────────────────┐
+            │ .iwram_code                │  0x133C (4.8 KiB), copied from ROM at boot
+0x0300133C  ├────────────────────────────┤
+            │ .bss / iwram_data / COMMON │  0x42DC (16.7 KiB)
+0x03005618  ├────────────────────────────┤
+            │ free                       │  0x27E8 (10 KiB)
+0x03007E00  ├────────────────────────────┤
+            │ usr stack (0x1A0)          │
+0x03007FA0  ├────────────────────────────┤
+            │ irq stack (0x60)           │
+0x03008000  └────────────────────────────┘  __iwram_top
+```
+
+- `.iwram_code`：`IWRAM_FUNC` 标记的函数，VMA 在 IWRAM、LMA 在 ROM
+  （`0x0807F140`），crt0 启动时整段拷进去。只给真正热、且必须零等待的函数
+  （中断、逐帧计时、战斗热路径），普通代码留在 ROM 里跑。
+- `.bss` 段同时收 `iwram_data` / `.iwram_data` / `COMMON`，`IWRAM_DATA` 的变量
+  和普通 `bss` 都在这里。
+- 栈：`__sp_usr = 0x03007E00`、`__sp_irq = 0x03007FA0`，`0x03007FF8` 是
+  `__irq_flags`。
+- 32 KiB 很紧（已用约 22 KiB，其中栈 0.5 KiB），**没有自动溢出检查**：段写超了
+  链接器会报错，但运行期栈溢出不会，往 IWRAM 加东西要谨慎。
+
+### 6.4 SRAM（`0x0E000000`，32 KiB）
+
+存档介质，槽布局、4K 分块、校验范围都在 `src/Core/SaveData/README.md`，这里不重复。
+
+### 6.5 新数据放哪
+
+| 情况 | 放哪 |
+|---|---|
+| 跨场景存活、启动时初始化一次 | `EWRAM_DATA`（`.ewdata`） |
+| 只在某个界面 / 某段流程里用的 scratch | `EWRAM_OVERLAY(n)`，并确认该界面独占 |
+| 每帧都要跑、且必须零等待的函数 | `IWRAM_FUNC` + `IWRAM_DATA`（省着用） |
+| 只读表、文本、图像 | ROM（kdata / 用户区，见 §2） |
+
+覆盖层里的变量**不会自动清零**：进界面时自己 `= 0` / `memset`，退出时不要指望
+别人帮你清。共用同一块的模块之间没有隔离检查，命名上说明归属（`gPrep*`、
+`gAugury*`…）是唯一的约定。
