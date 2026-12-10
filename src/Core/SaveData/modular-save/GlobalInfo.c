@@ -3,6 +3,8 @@
 #include "save.h"
 #include "savelayout.h"
 #include "util.h"
+
+#include <string.h>
 #include "save-hw.h"
 
 /*
@@ -48,7 +50,7 @@ bool ReadGlobalSaveInfo(struct GlobalSaveInfo *info)
 	src = CART_SRAM + 0;
 	ReadSave(src, info, sizeof(struct GlobalSaveInfo));
 
-	if (!StringEquals(info->name, save_marker()))
+	if (strcmp(info->name, save_marker()) != 0)
 		return FALSE;
 
 	if (info->magic32 == SAVE_MAGIC32 && info->magic16 == SAVE_MAGIC16 && info->checksum == Checksum16(info, GLOBALSIZEINFO_SIZE_FOR_CHECKSUM))
@@ -76,7 +78,7 @@ void InitGlobalSaveInfo(void)
 
 	WipeSave();
 
-	StringCopy(info.name, save_marker());
+	strcpy(info.name, save_marker());
 	info.magic32 = SAVE_MAGIC32;
 	info.magic16 = SAVE_MAGIC16;
 	info.completed = FALSE;

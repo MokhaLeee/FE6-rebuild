@@ -1945,7 +1945,7 @@ int GetStrTalkLen(char const * str, bool isBubbleOpen)
                 break;
 
             case 0x06:
-                StringCopy(sTalkSt->buf_unk_str, buf); // BUG: arguments are reversed?
+                strcpy(sTalkSt->buf_unk_str, buf);
                 currentLineLen += GetStrTalkLen(buf, isBubbleOpen);
 
                 str++;

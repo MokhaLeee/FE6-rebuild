@@ -26,8 +26,6 @@ struct PalFadeSt
 };
 
 int Interpolate(int method, int lo, int hi, int x, int end);
-bool StringEquals(char const * strA, char const * strB);
-void StringCopy(char * dst, char const * src);
 void Decompress(void const * src, void * dst);
 int GetDataSize(void const * data);
 void Register2dChrMove(u8 const * img, u8 * vram, int width, int height);
@@ -137,7 +135,6 @@ void PlaySeDelayed(int song, int delay);
 void _StartBgm(short song);
 void _FadeBgmOut(short speed);
 void BrightenPalette(int palid);
-// SioMemCpy
 void PutDrawTextCentered(struct Text * text, int x, int y, char const * str, int width);
 void VecMulMat(int const * vec, int const * mat, int * ovec);
 void MatMulMat(int const * lmat, int const * rmat, int * omat);
