@@ -6,10 +6,15 @@
 #include "skill-sys.h"
 #include "klib.h"
 
+_Static_assert(ARRAY_COUNT(((struct Unit *)0)->skills) == 4,
+	       "expand the dynamic skill checks when Unit::skills[] changes");
+_Static_assert(ARRAY_COUNT(((struct SkillDynStat *)0)->skills) == 8,
+	       "expand the dynamic skill checks when SkillDynStat::skills[] changes");
+
 IWRAM_FUNC
 bool JudgeSkillFast(struct Unit *unit, int sid)
 {
-	int i, pid, jid;
+	int pid, jid;
 
 	if (unlikely(sid == 0))
 		return false;
@@ -32,16 +37,36 @@ bool JudgeSkillFast(struct Unit *unit, int sid)
 	if (unlikely(gpSkillJTable[jid].sid[1] == sid))
 		return true;
 
-	for (i = 0; i < UNIT_DYNAMIC_SKILLS_COUNT; i++)
-		if (unlikely(unit->skills[i] == sid))
-			return true;
+	/* UNIT_DYNAMIC_SKILLS_COUNT */
+	if (unlikely(unit->skills[0] == sid))
+		return true;
+	if (unlikely(unit->skills[1] == sid))
+		return true;
+	if (unlikely(unit->skills[2] == sid))
+		return true;
+	if (unlikely(unit->skills[3] == sid))
+		return true;
 
 	if (pid < UNIT_AMOUNT_BLUE) {
 		struct SkillDynStat *dyn_skill = get_dyn_skill_unsafe(pid);
 
-		for (i = 0; i < (int)ARRAY_COUNT(dyn_skill->skills); i++)
-			if (unlikely(dyn_skill->skills[i] == sid))
-				return true;
+		/* ARRAY_COUNT(dyn_skill->skills) */
+		if (unlikely(dyn_skill->skills[0] == sid))
+			return true;
+		if (unlikely(dyn_skill->skills[1] == sid))
+			return true;
+		if (unlikely(dyn_skill->skills[2] == sid))
+			return true;
+		if (unlikely(dyn_skill->skills[3] == sid))
+			return true;
+		if (unlikely(dyn_skill->skills[4] == sid))
+			return true;
+		if (unlikely(dyn_skill->skills[5] == sid))
+			return true;
+		if (unlikely(dyn_skill->skills[6] == sid))
+			return true;
+		if (unlikely(dyn_skill->skills[7] == sid))
+			return true;
 	}
 
 	return false;
