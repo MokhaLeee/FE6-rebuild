@@ -74,7 +74,8 @@ enum {
 	SKILLSCREEN_RIGHT_W = 15,
 	SKILLSCREEN_RIGHT_H = 16,
 
-	SKILLSCREEN_NAME_COL = 17,  /* text column, tiles */
+	/* the icons are 16x16, so they cover tiles 16-17; the names start on 18 */
+	SKILLSCREEN_NAME_COL = 18,  /* text column, tiles */
 	SKILLSCREEN_ROW_Y = 5,      /* first row, tiles (y = 40) */
 	SKILLSCREEN_ROW_STEP = 2,   /* tiles per row */
 	SKILLSCREEN_ROW_COUNT = 7,
