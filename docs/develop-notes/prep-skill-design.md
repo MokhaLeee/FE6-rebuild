@@ -66,13 +66,13 @@
  5  |                          ||                              |
  6  |   [  ][  ][  ][  ][  ]   ||  [  ][  ][  ][  ][  ][  ][  ]|
  7  |                          ||                              |
- 8  |                          ||                              |
+ 8  |   [  ][  ][  ][  ][  ]   ||  [  ][  ][  ][  ][  ][  ][  ]|
  9  |                          ||                              |
 10  |   [  ][  ][  ][  ][  ]   ||  [  ][  ][  ][  ][  ][  ][  ]|
 11  |                          ||                              |
-12  |                          ||                              |
+12  |   [  ][  ][  ][  ][  ]   ||                              |
 13  |                          ||                              |
-14  |   [  ][  ][  ][  ][  ]   ||  [  ][  ][  ][  ][  ][  ][  ]|
+14  |                          ||                              |
 15  +--------------------------++------------------------------+
 16  +----------------------------------------------------------+
 17  | 剣術の極意                                               |
@@ -81,8 +81,10 @@
 ```
 
 - 标题条（y 0..2）：`SKILL EDIT` 图块 + 右侧「残り n」（还能装备几个）。
-- 左面板（x 0..13, y 3..15）：`EQUIPPED n / 4`，下面 5 列 × 3 行图标，
-  图标起点 `(2, 6)`、步进 2 tile；空槽画淡色占位。
+- 左面板（x 0..13, y 3..15）：`EQUIPPED n / 4`，下面 5 列 × 4 行图标，
+  图标起点 `(2, 6)`、步进 2 tile（上下相邻，所以隔行就是图标的下半截）；
+  实际能画多少由 `SkillList::amt` 决定，一块 OBJ VRAM 最多 16 个，第 17 个
+  会绕回来压掉第 1 个。
 - 右面板（x 14..29, y 3..15）：`LEARNED`，下面 7 列 × 3 行图标，
   图标起点 `(16, 6)`、步进 2 tile，一页 21 个；超过一页用右面板滚动条。
 - 底部描述条（y 16..19）：光标所指技能的名字 + 一行描述
@@ -90,9 +92,11 @@
 - 手光标：左列表 `(1, 6 + row*2)`，右列表 `(15, 6 + row*2)`，两边各记一个
   `cursor`（`page_cursor[]` 那种 u8 数组）。
 
-> 为什么左边 5 列、右边 7 列：和 cskillsys 的 `PREP_SLLIST_LENGTH/HEIGHT`
-> （5x3，已装备）与 `PREP_SRLIST_LENGTH/HEIGHT`（7x4，可学）对齐，只是 FE6 的
-> 屏幕高度只有 20 tile，右列表从 4 行压到 3 行。
+> 为什么左边 5 列 × 4 行、右边 7 列 × 3 行：列数沿用 cskillsys 的
+> `PREP_SLLIST_LENGTH`（5，已装备）与 `PREP_SRLIST_LENGTH`（7，可学）。
+> 行数两边各自来的——左边 4 行是现在左面板已经在用的网格
+> （`PREP_SKILL_ICON_ROWS`），保持预览和子屏一致；右边 3 行是从 cskillsys 的
+> 4 行压下来的，给滚动条和「一页 21 个」留位。两栏因此不等高，右侧底下空两行。
 
 ### 3.2 空状态
 
@@ -127,7 +131,8 @@
 `struct SkillList` / `struct PrepEquipSkillList` 对应：
 
 ```c
-/* 左列表：进场生效的技能 = P 表 + J 表 + Unit.skills[] 动态槽（只读视图） */
+/* 左列表：进场生效的技能 = P 表 + J 表 + Unit.skills[] 动态槽
+ *        + SkillDynStat.skills[] 额外装备槽（只读视图） */
 struct SkillList *GetSkillList(struct Unit *unit);      /* 已有 */
 
 /* 右列表：这个单位学过、但没进场的技能池 */
@@ -142,7 +147,7 @@ struct PrepEquipSkillList *GetPrepEquipSkillList(struct Unit *unit);  /* 新增 
   「画面显示有、实际不生效」。
 - **右列表**是新数据：FE6 目前没有「学习池」，先按 `unit->id` 建一张全局表
   （`EWRAM_OVERLAY(0)`，和 prep 其它状态同段），测试阶段用
-  `src/Test/harness/test_scene.c` 的 `test_scene_give_roy_skills()` 填。
+  `src/Test/fixtures/test-chapter.c` 的 `TestChapter_GiveRoySkills()` 填。
 - 装备 = 把技能写进 `unit->skills[]` 的第一个空槽；卸下 = 该槽清 0。
   动态槽只有 **4** 个（`UNIT_DYNAMIC_SKILLS_COUNT`），要扩到 6 得同时改
   `Unit.skills[]` 和存档打包（`EmsFuncs.c`），**不在这次范围内**。
@@ -153,7 +158,7 @@ struct PrepEquipSkillList *GetPrepEquipSkillList(struct Unit *unit);  /* 新增 
 
 | 键 | 左列表（EQUIPPED） | 右列表（LEARNED） |
 |---|---|---|
-| 方向键 | 移动光标（5x3 网格） | 移动光标（7x3 网格，越界滚页） |
+| 方向键 | 移动光标（5x4 网格） | 移动光标（7x3 网格，越界滚页） |
 | 左右 | 切到右列表（保持行号） | 切到左列表（保持行号） |
 | A | 卸下该技能（固定技能拒绝，SE 6C） | 装备到第一个空槽；满槽则覆盖「已选中」的槽 |
 | B | 退出子屏回人物列表（`PREP_MENU_ACTION_DONE`） | 同左 |
@@ -272,8 +277,8 @@ void StartPrepSkillScreen(struct PrepMenuProc *parent)
   `proc->proc_parent->xxx`（和 `PrepSubItemProc` 一样）。
 - `PrepSkillScreen_OnEnd()` 清 BG0/1/2 + `EndFaceById`，和
   `PrepSubItem_OnEnd()` 对应。
-- 每帧 `PrepSkillScreen_PutIconSprites()` 提交 14 个图标（5+7 列，2 行时
-  最多 24 个，但一页只显示 21 个）。
+- 每帧 `PrepSkillScreen_PutIconSprites()` 提交两栏可见的图标（左 5×4 最多 20 格、
+  右 7×3 一页 21 个），和 `prep_skill.c` 一样一帧提交完，不做逐帧分批。
 
 ### 6.5 和现有 `prep_skill.c` 的关系
 
