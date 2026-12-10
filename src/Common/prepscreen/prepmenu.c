@@ -229,7 +229,12 @@ static void PrepUnit_DrawLeftUnitInfo(struct Unit *unit, u16 *tm)
 	PutDrawText(&gPrepScreenText_LeftPersonName, tm + TM_OFFSET(3, 5), TEXT_COLOR_SYSTEM_WHITE, text_offset, 0, DecodeMsg(unit->pinfo->msg_name));
 }
 
-void PrepScreen_ReloadLeftUnitInfo(struct Unit *unit)
+/*
+ * Left unit info panel: decompress the tilemap and lay its 13 * 8 entries
+ * out bottom-up (row iy takes row 7 - iy of the block), so the callers only
+ * give the rectangle origin.  The 0x070C width/height header is skipped.
+ */
+static void PrepScreen_PutLeftUnitInfoTsa(u16 *tm)
 {
 	u16 const *tiles;
 	int ix, iy;
@@ -237,11 +242,16 @@ void PrepScreen_ReloadLeftUnitInfo(struct Unit *unit)
 	Decompress(Tsa_PrepLeftUnitInfo, gBuf);
 	tiles = (u16 const *)gBuf + 1;
 
-	TmFillRect(gPrepTsaBuf, 29, 29, 0);
-
 	for (iy = 0; iy < 8; iy++)
 		for (ix = 0; ix < 13; ix++)
-			gPrepTsaBuf[TM_OFFSET(ix, iy + 10)] = tiles[ix + (7 - iy) * 13] + TILEREF(0, 1);
+			tm[TM_OFFSET(ix, iy)] = tiles[ix + (7 - iy) * 13] + TILEREF(0, 1);
+}
+
+void PrepScreen_ReloadLeftUnitInfo(struct Unit *unit)
+{
+	TmFillRect(gPrepTsaBuf, 29, 29, 0);
+
+	PrepScreen_PutLeftUnitInfoTsa(gPrepTsaBuf + TM_OFFSET(0, 10));
 
 	ClearText(&gPrepScreenText_LeftPersonName);
 
@@ -286,12 +296,6 @@ static void UpdatePrepUnitPinfoAsync(struct PrepMenuProc *parent)
 
 static void PrepUnit_DrawLeftInfoPanel(struct PrepMenuProc *proc)
 {
-	u16 const *tiles;
-	int ix, iy;
-
-	Decompress(Tsa_PrepLeftUnitInfo, gBuf);
-	tiles = (u16 const *)gBuf + 1;
-
 	PutSpecialChar(gBg0Tm + TM_OFFSET(9, 3), TEXT_COLOR_SYSTEM_GOLD, TEXT_SPECIAL_SLASH);
 	PutSpecialChar(gBg0Tm + TM_OFFSET(5, 3), TEXT_COLOR_SYSTEM_GOLD, TEXT_SPECIAL_HP_A);
 	PutSpecialChar(gBg0Tm + TM_OFFSET(6, 3), TEXT_COLOR_SYSTEM_GOLD, TEXT_SPECIAL_HP_B);
@@ -299,9 +303,7 @@ static void PrepUnit_DrawLeftInfoPanel(struct PrepMenuProc *proc)
 	PutSpecialChar(gBg0Tm + TM_OFFSET(6, 1), TEXT_COLOR_SYSTEM_GOLD, TEXT_SPECIAL_LV_B);
 	PutSpecialChar(gBg0Tm + TM_OFFSET(9, 1), TEXT_COLOR_SYSTEM_GOLD, TEXT_SPECIAL_EXP_E);
 
-	for (iy = 0; iy < 8; iy++)
-		for (ix = 0; ix < 13; ix++)
-			(gBg1Tm + TM_OFFSET(0, iy))[ix] = tiles[13 * (7 - iy) + ix] + TILEREF(0, 1);
+	PrepScreen_PutLeftUnitInfoTsa(gBg1Tm);
 
 	PutFaceChibi(GetUnitFid(gPrepUnitList[proc->unit_index]), gBg0Tm + TM_OFFSET(1, 1), BGCHR_PREPMENU_CHIBI, BGPAL_PREPMENU_2, FALSE);
 
