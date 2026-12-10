@@ -143,7 +143,7 @@ extern u16 Tsa_MonologueScrollingBG[MONOLOGUE_BG_WIDTH * MONOLOGUE_BG_HEIGHT];
 extern u16 const Pal_MonologueBG[];
 extern u32 const Img_VeriticalSpinningArrow[];
 // extern ??? Img_HorizontalSpinningArrow
-// extern ??? Tsa_PrepLeftUnitInfo
+extern u16 const Tsa_PrepLeftUnitInfo[]; // tsa, 13 x 8, decompressed into gBuf
 // extern ??? Tsa_UnitListPanel
 // extern ??? Img_UnitList_Title
 // extern ??? Pal_UnitList_Title

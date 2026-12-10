@@ -81,12 +81,10 @@ Img_VeriticalSpinningArrow: @ 08320E18
 Img_HorizontalSpinningArrow: @ 08320EEC
 	.incbin "gamedata/ui/prep/Img_HorizontalSpinningArrow.4bpp.lz"
 
-.short 0x70C
-
 .align 2,0
 .global Tsa_PrepLeftUnitInfo
 Tsa_PrepLeftUnitInfo: @ 08320FCE
-	.incbin "fe6-base.gba", 0x320FCE, (0x3210A0 - 0x320FCE) @ length: 00D2
+	.incbin "contents/prepscreen/Tsa_PrepLeftUnitInfo.dmp.lz"
 
 .align 2,0
 .global Img_UnitList_Title

@@ -231,8 +231,11 @@ static void PrepUnit_DrawLeftUnitInfo(struct Unit *unit, u16 *tm)
 
 void PrepScreen_ReloadLeftUnitInfo(struct Unit *unit)
 {
-	u16 const *tiles = Tsa_PrepLeftUnitInfo;
+	u16 const *tiles;
 	int ix, iy;
+
+	Decompress(Tsa_PrepLeftUnitInfo, gBuf);
+	tiles = (u16 const *)gBuf + 1;
 
 	TmFillRect(gPrepTsaBuf, 29, 29, 0);
 
@@ -283,8 +286,11 @@ static void UpdatePrepUnitPinfoAsync(struct PrepMenuProc *parent)
 
 static void PrepUnit_DrawLeftInfoPanel(struct PrepMenuProc *proc)
 {
-	u16 const *tiles = Tsa_PrepLeftUnitInfo;
+	u16 const *tiles;
 	int ix, iy;
+
+	Decompress(Tsa_PrepLeftUnitInfo, gBuf);
+	tiles = (u16 const *)gBuf + 1;
 
 	PutSpecialChar(gBg0Tm + TM_OFFSET(9, 3), TEXT_COLOR_SYSTEM_GOLD, TEXT_SPECIAL_SLASH);
 	PutSpecialChar(gBg0Tm + TM_OFFSET(5, 3), TEXT_COLOR_SYSTEM_GOLD, TEXT_SPECIAL_HP_A);
