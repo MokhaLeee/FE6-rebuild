@@ -35,7 +35,7 @@ EWRAM_OVERLAY(banim) u32 gEfxHpBarResireFlag = 0;
 EWRAM_OVERLAY(banim) u32 gEfxTeonoState = 0;
 EWRAM_OVERLAY(banim) u32 gEfxTerrainLayerLow = 0;
 EWRAM_OVERLAY(banim) struct Vec2i gEkrBg2QuakeVec;
-EWRAM_OVERLAY(banim) i16 gEfxSpecalEffectExist[2];
+EWRAM_OVERLAY(banim) i16 gEfxSpecialEffectExist[2];
 EWRAM_OVERLAY(banim) struct ProcEfxStatusUnit *gpProcEfxStatusUnits[2];
 EWRAM_OVERLAY(banim) struct ProcEfxWeaponIcon *gpProcEfxWeaponIcon = NULL;
 EWRAM_OVERLAY(banim) struct ProcEfxSpellCast *gpProcEfxSpellCast = NULL;

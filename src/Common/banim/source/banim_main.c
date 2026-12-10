@@ -82,7 +82,7 @@ static bool Banim_C03_EfxSpecial(struct Anim *anim)
 		anim->flags3 |= ANIM_BIT3_BLOCKING;
 
 		if (GetAnimLayer(anim) == 0)
-			NewEfxSpecalEffect(anim);
+			NewEfxSpecialEffect(anim);
 	}
 
 	if (anim->flags3 & ANIM_BIT3_BLOCKEND) {
@@ -293,7 +293,7 @@ void BattleAIS_ExecCommands(void)
 					break;
 
 				/**
-				 * C03: EfxSpecalEffect
+				 * C03: EfxSpecialEffect
 				 */
 				case BAS_CMD(0x03):
 					Banim_C03_EfxSpecial(anim);

@@ -13,32 +13,76 @@
 #include "constants/songs.h"
 #include "constants/banims.h"
 
+/*
+ * Only the NewEfx* entry points that banim_main.c and the manakete dragon
+ * effect call leave this file; everything else is file local.  The proc
+ * scripts sit above the functions they point at, so the callbacks and the
+ * sub-proc spawners are forward declared here.
+ */
+static void EfxYushaSpinShield_Null(struct ProcEfx *proc);
+static void NewEfxYushaSpinShieldOBJ(struct Anim *anim, int state);
+static void EfxYushaSpinShieldOBJ_1(struct ProcEfxOBJ *proc);
+static void EfxYushaSpinShieldOBJ_2(struct ProcEfxOBJ *proc);
+static void EfxYushaSpinShieldOBJ_3(struct ProcEfxOBJ *proc);
+static void EfxYushaSpinShieldOBJ_4(struct ProcEfxOBJ *proc);
+static void EfxHurtmutEff00_Null(struct ProcEfx *proc);
+static void NewEfxHurtmutEff00OBJ(struct Anim *anim);
+static void EfxHurtmutEff00OBJ_1(struct ProcEfxOBJ *proc);
+static void EfxHurtmutEff00OBJ_2(struct ProcEfxOBJ *proc);
+static void EfxHurtmutEff00OBJ_3(struct ProcEfxOBJ *proc);
+static void NewEfxHurtmutEff01OBJ(struct Anim *anim);
+static void EfxHurtmutEff01OBJ_1(struct ProcEfxOBJ *proc);
+static void EfxHurtmutEff01OBJ_2(struct ProcEfxOBJ *proc);
+static void EfxHurtmutEff01OBJ_3(struct ProcEfxOBJ *proc);
+static void EfxSunakemuri_Null(struct ProcEfx *proc);
+static void NewEfxSunakemuriOBJ(struct Anim *anim, int type);
+static void EfxSunakemuriOBJ_Loop(struct ProcEfxOBJ *proc);
+static void EfxKingPika_Loop(struct ProcEfx *proc);
+static void EfxSongFE6_Loop(struct ProcEfxOBJ *proc);
+static void EfxDanceOBJ_Loop(struct ProcEfxOBJ *proc);
+static void EfxMosaicEffect_1(struct ProcEfxBG *proc);
+static void EfxMosaicEffect_2(struct ProcEfxBG *proc);
+static void EfxSpecialEffect_Null(struct ProcEfx *proc);
+static void NewEfxSRankWeaponEffect(struct Anim *anim);
+static void EfxSRankWeaponEffect_Loop(struct ProcEfx *proc);
+static void NewEfxSRankWeaponEffectBG(struct Anim *anim);
+static void EfxSRankWeaponEffectBG_Loop(struct ProcEfxBG *proc);
+static void HBlank_EfxSRankWeaponEffectSCR(void);
+static void NewEfxSRankWeaponEffectSCR(void);
+static void EfxSRankWeaponEffectSCR_Loop(struct ProcEfx *proc);
+static void NewEfxSRankWeaponEffectSCR2(struct ProcEfx *scr_proc);
+static void NewEfxMagdhisEffectBG(struct Anim *anim, int frames);
+static void EfxMagdhisEffect_Loop(struct ProcEfx *proc);
+static void EfxMagdhisEffectBG_Loop(struct ProcEfxBG *proc);
+static void EfxMantBatabata_1(struct ProcEfxOBJ *proc);
+static void EfxMantBatabata_2(struct ProcEfxOBJ *proc);
+
 /**
  * C26: banim_code_toss_sword
  * C27: banim_code_toss_shield
  */
-struct ProcScr CONST_DATA ProcScr_EfxYushaSpinShield[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxYushaSpinShield[] = {
 	PROC_NAME_DEBUG("efxYushaSpinShield"),
 	PROC_REPEAT(EfxYushaSpinShield_Null),
 	PROC_END,
 };
 
-void NewEfxYushaSpinShield(struct Anim *anim, int r1)
+void NewEfxYushaSpinShield(struct Anim *anim, int state)
 {
 	struct ProcEfx *proc;
 
 	proc = SpawnProc(ProcScr_EfxYushaSpinShield, PROC_TREE_3);
 	proc->anim = anim;
 	proc->timer = 0;
-	NewEfxYushaSpinShieldOBJ(anim, r1);
+	NewEfxYushaSpinShieldOBJ(anim, state);
 }
 
-void EfxYushaSpinShield_Null(struct ProcEfx *proc)
+static void EfxYushaSpinShield_Null(struct ProcEfx *proc)
 {
 	Proc_Break(proc);
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxYushaSpinShieldOBJ[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxYushaSpinShieldOBJ[] = {
 	PROC_NAME_DEBUG("efxYushaSpinShieldOBJ"),
 	PROC_REPEAT(EfxYushaSpinShieldOBJ_1),
 	PROC_REPEAT(EfxYushaSpinShieldOBJ_2),
@@ -47,7 +91,7 @@ struct ProcScr CONST_DATA ProcScr_EfxYushaSpinShieldOBJ[] = {
 	PROC_END,
 };
 
-void NewEfxYushaSpinShieldOBJ(struct Anim *anim, int r1)
+static void NewEfxYushaSpinShieldOBJ(struct Anim *anim, int state)
 {
 	u32 *scr1, *scr2;
 	struct ProcEfxOBJ *proc;
@@ -56,9 +100,9 @@ void NewEfxYushaSpinShieldOBJ(struct Anim *anim, int r1)
 	proc = SpawnProc(ProcScr_EfxYushaSpinShieldOBJ, PROC_TREE_3);
 	proc->anim = anim;
 	proc->timer = 0;
-	proc->unk29 = r1;
+	proc->unk29 = state;
 
-	if (r1 == 0) {
+	if (state == 0) {
 		scr1 = AnimScr_YushaSpinShieldOBJ_LeftTypeA;
 		scr2 = AnimScr_YushaSpinShieldOBJ_RightTypeA;
 	} else {
@@ -81,7 +125,7 @@ void NewEfxYushaSpinShieldOBJ(struct Anim *anim, int r1)
 		anim2->oam2 |= OAM2_PAL(OBPAL_EFX_UNIT_R) + VRAMOFF_OBJ_6000 / CHR_SIZE;
 }
 
-void EfxYushaSpinShieldOBJ_1(struct ProcEfxOBJ *proc)
+static void EfxYushaSpinShieldOBJ_1(struct ProcEfxOBJ *proc)
 {
 	struct Anim *anim2 = proc->anim2;
 
@@ -111,7 +155,7 @@ void EfxYushaSpinShieldOBJ_1(struct ProcEfxOBJ *proc)
 	Proc_Break(proc);
 }
 
-void EfxYushaSpinShieldOBJ_2(struct ProcEfxOBJ *proc)
+static void EfxYushaSpinShieldOBJ_2(struct ProcEfxOBJ *proc)
 {
 	if (!(proc->anim->flags3 & ANIM_BIT3_C01_BLOCK_END_PREBATTLE))
 		return;
@@ -123,7 +167,7 @@ void EfxYushaSpinShieldOBJ_2(struct ProcEfxOBJ *proc)
 	Proc_Break(proc);
 }
 
-void EfxYushaSpinShieldOBJ_3(struct ProcEfxOBJ *proc)
+static void EfxYushaSpinShieldOBJ_3(struct ProcEfxOBJ *proc)
 {
 	struct Anim *anim2 = proc->anim2;
 
@@ -153,7 +197,7 @@ void EfxYushaSpinShieldOBJ_3(struct ProcEfxOBJ *proc)
 	Proc_Break(proc);
 }
 
-void EfxYushaSpinShieldOBJ_4(struct ProcEfxOBJ *proc)
+static void EfxYushaSpinShieldOBJ_4(struct ProcEfxOBJ *proc)
 {
 	if (++proc->timer == 0x14) {
 		proc->timer = 0;
@@ -165,7 +209,7 @@ void EfxYushaSpinShieldOBJ_4(struct ProcEfxOBJ *proc)
 /**
  * C2C: banim_code_effect_sealed_sword_fire
  */
-CONST_DATA struct ProcScr ProcScr_EfxHurtmutEff00[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxHurtmutEff00[] = {
 	PROC_NAME_DEBUG("efxHurtmutEff00"),
 	PROC_REPEAT(EfxHurtmutEff00_Null),
 	PROC_END,
@@ -188,12 +232,12 @@ void NewEfxHurtmutEff00(struct Anim *anim)
 		NewEfxHurtmutEff01OBJ(anim);
 }
 
-void EfxHurtmutEff00_Null(struct ProcEfx *proc)
+static void EfxHurtmutEff00_Null(struct ProcEfx *proc)
 {
 	Proc_Break(proc);
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxHurtmutEff00OBJ[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxHurtmutEff00OBJ[] = {
 	PROC_NAME_DEBUG("efxHurtmutEff00OBJ"),
 	PROC_REPEAT(EfxHurtmutEff00OBJ_1),
 	PROC_SLEEP(26),
@@ -203,7 +247,7 @@ struct ProcScr CONST_DATA ProcScr_EfxHurtmutEff00OBJ[] = {
 	PROC_END,
 };
 
-void NewEfxHurtmutEff00OBJ(struct Anim *anim)
+static void NewEfxHurtmutEff00OBJ(struct Anim *anim)
 {
 	struct ProcEfxOBJ *proc;
 
@@ -214,7 +258,7 @@ void NewEfxHurtmutEff00OBJ(struct Anim *anim)
 	proc->anim2 = EfxCreateFrontAnim(anim, AnimScr_Common, AnimScr_Common, AnimScr_Common, AnimScr_Common);
 }
 
-void EfxHurtmutEff00OBJ_1(struct ProcEfxOBJ *proc)
+static void EfxHurtmutEff00OBJ_1(struct ProcEfxOBJ *proc)
 {
 	struct Anim *anim2 = proc->anim2;
 
@@ -233,7 +277,7 @@ void EfxHurtmutEff00OBJ_1(struct ProcEfxOBJ *proc)
 	Proc_Break(proc);
 }
 
-void EfxHurtmutEff00OBJ_2(struct ProcEfxOBJ *proc)
+static void EfxHurtmutEff00OBJ_2(struct ProcEfxOBJ *proc)
 {
 	struct Anim *anim2 = proc->anim2;
 
@@ -252,14 +296,14 @@ void EfxHurtmutEff00OBJ_2(struct ProcEfxOBJ *proc)
 	Proc_Break(proc);
 }
 
-void EfxHurtmutEff00OBJ_3(struct ProcEfxOBJ *proc)
+static void EfxHurtmutEff00OBJ_3(struct ProcEfxOBJ *proc)
 {
 	gEfxBgSemaphore--;
 	BasRemove(proc->anim2);
 	Proc_Break(proc);
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxHurtmutEff01OBJ[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxHurtmutEff01OBJ[] = {
 	PROC_NAME_DEBUG("efxHurtmutEff01OBJ"),
 	PROC_REPEAT(EfxHurtmutEff01OBJ_1),
 	PROC_SLEEP(58),
@@ -269,7 +313,7 @@ struct ProcScr CONST_DATA ProcScr_EfxHurtmutEff01OBJ[] = {
 	PROC_END,
 };
 
-void NewEfxHurtmutEff01OBJ(struct Anim *anim)
+static void NewEfxHurtmutEff01OBJ(struct Anim *anim)
 {
 	struct ProcEfxOBJ *proc;
 
@@ -280,7 +324,7 @@ void NewEfxHurtmutEff01OBJ(struct Anim *anim)
 	proc->anim2 = EfxCreateFrontAnim(anim, AnimScr_Common, AnimScr_Common, AnimScr_Common, AnimScr_Common);
 }
 
-void EfxHurtmutEff01OBJ_1(struct ProcEfxOBJ *proc)
+static void EfxHurtmutEff01OBJ_1(struct ProcEfxOBJ *proc)
 {
 	struct Anim *anim2 = proc->anim2;
 
@@ -299,7 +343,7 @@ void EfxHurtmutEff01OBJ_1(struct ProcEfxOBJ *proc)
 	Proc_Break(proc);
 }
 
-void EfxHurtmutEff01OBJ_2(struct ProcEfxOBJ *proc)
+static void EfxHurtmutEff01OBJ_2(struct ProcEfxOBJ *proc)
 {
 	struct Anim *anim2 = proc->anim2;
 
@@ -318,7 +362,7 @@ void EfxHurtmutEff01OBJ_2(struct ProcEfxOBJ *proc)
 	Proc_Break(proc);
 }
 
-void EfxHurtmutEff01OBJ_3(struct ProcEfxOBJ *proc)
+static void EfxHurtmutEff01OBJ_3(struct ProcEfxOBJ *proc)
 {
 	gEfxBgSemaphore--;
 	BasRemove(proc->anim2);
@@ -330,7 +374,7 @@ void EfxHurtmutEff01OBJ_3(struct ProcEfxOBJ *proc)
  * C31: banim_code_effect_dirt_wave_small
  * C32: banim_code_effect_dirt_wave_medium
  */
-struct ProcScr CONST_DATA ProcScr_EfxSunakemuri[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxSunakemuri[] = {
 	PROC_NAME_DEBUG("efxSunakemuri"),
 	PROC_REPEAT(EfxSunakemuri_Null),
 	PROC_END,
@@ -348,18 +392,18 @@ void NewEfxSunakemuri(struct Anim *anim, int type)
 	}
 }
 
-void EfxSunakemuri_Null(struct ProcEfx *proc)
+static void EfxSunakemuri_Null(struct ProcEfx *proc)
 {
 	Proc_Break(proc);
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxSunakemuriOBJ[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxSunakemuriOBJ[] = {
 	PROC_NAME_DEBUG("efxSunakemuriOBJ"),
 	PROC_REPEAT(EfxSunakemuriOBJ_Loop),
 	PROC_END,
 };
 
-void NewEfxSunakemuriOBJ(struct Anim *anim, int type)
+static void NewEfxSunakemuriOBJ(struct Anim *anim, int type)
 {
 	int terrain;
 	u32 *scr1, *scr2;
@@ -477,7 +521,7 @@ void NewEfxSunakemuriOBJ(struct Anim *anim, int type)
 	SpellFx_RegisterObjGfx(Img_EfxSunakemuriOBJ, 0x1000);
 }
 
-void EfxSunakemuriOBJ_Loop(struct ProcEfxOBJ *proc)
+static void EfxSunakemuriOBJ_Loop(struct ProcEfxOBJ *proc)
 {
 	if (++proc->timer == 0x9) {
 		gEfxBgSemaphore--;
@@ -489,7 +533,7 @@ void EfxSunakemuriOBJ_Loop(struct ProcEfxOBJ *proc)
 /**
  * C39: banim_code_hit_fake
  */
-struct ProcScr CONST_DATA ProcScr_EfxKingPika[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxKingPika[] = {
 	PROC_NAME_DEBUG("efxKingPika"),
 	PROC_REPEAT(EfxKingPika_Loop),
 	PROC_END,
@@ -504,7 +548,7 @@ void NewEfxKingPika(struct Anim *anim)
 	proc->timer = 0;
 }
 
-void EfxKingPika_Loop(struct ProcEfx *proc)
+static void EfxKingPika_Loop(struct ProcEfx *proc)
 {
 	struct Anim *anim = proc->anim;
 	int time = ++proc->timer;
@@ -532,8 +576,8 @@ void EfxKingPika_Loop(struct ProcEfx *proc)
 /**
  * C44: singer
  */
-struct ProcScr CONST_DATA ProcScr_EfxSongFE6[] = {
-	PROC_19,
+static struct ProcScr CONST_DATA ProcScr_EfxSongFE6[] = {
+	PROC_NAME_DEBUG("efxSongFE6"),
 	PROC_REPEAT(EfxSongFE6_Loop),
 	PROC_END,
 };
@@ -561,10 +605,10 @@ void NewEfxSongFE6(struct Anim *anim)
 	PlaySFX(SONG_EE, 0x100, proc->anim->xPosition, 1);
 }
 
-void EfxSongFE6_Loop(struct ProcEfxOBJ *proc)
+static void EfxSongFE6_Loop(struct ProcEfxOBJ *proc)
 {
 	if (++proc->timer == 0x18)
-		PlaySFX(0xEE, 0x100, proc->anim->xPosition, 0x1);
+		PlaySFX(SONG_EE, 0x100, proc->anim->xPosition, 0x1);
 
 	if (proc->timer > proc->terminator) {
 		BasRemove(proc->anim2);
@@ -576,7 +620,7 @@ void EfxSongFE6_Loop(struct ProcEfxOBJ *proc)
 /**
  * C45: dancer
  */
-struct ProcScr CONST_DATA ProcScr_EfxDanceOBJ[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxDanceOBJ[] = {
 	PROC_NAME_DEBUG("efxDanceOBJ"),
 	PROC_REPEAT(EfxDanceOBJ_Loop),
 	PROC_END,
@@ -605,7 +649,7 @@ void NewEfxDanceOBJ(struct Anim *anim)
 	PlaySFX(SONG_E1, 0x100, proc->anim->xPosition, 1);
 }
 
-void EfxDanceOBJ_Loop(struct ProcEfxOBJ *proc)
+static void EfxDanceOBJ_Loop(struct ProcEfxOBJ *proc)
 {
 	if (++proc->timer > proc->terminator) {
 		BasRemove(proc->anim2);
@@ -617,14 +661,14 @@ void EfxDanceOBJ_Loop(struct ProcEfxOBJ *proc)
 /**
  * Unused mosaic effect
  */
-struct ProcScr CONST_DATA ProcScr_EfxMosaicEffect[] = {
-	PROC_19,
+static struct ProcScr CONST_DATA ProcScr_EfxMosaicEffect[] = {
+	PROC_NAME_DEBUG("efxMosaicEffect"),
 	PROC_REPEAT(EfxMosaicEffect_1),
 	PROC_REPEAT(EfxMosaicEffect_2),
 	PROC_END,
 };
 
-void NewEfxMosaicEffect(struct Anim *anim, int duration, int hi)
+void NewEfxMosaicEffect(struct Anim *anim, int duration, int level)
 {
 	struct ProcEfxBG *proc;
 
@@ -637,13 +681,13 @@ void NewEfxMosaicEffect(struct Anim *anim, int duration, int hi)
 
 	proc->timer = 0;
 	proc->terminator = duration;
-	proc->unk30 = hi;
+	proc->unk30 = level;
 
 	gDispIo.bg3_ct.mosaic = true;
 	SetMosaicDisp(0);
 }
 
-void EfxMosaicEffect_1(struct ProcEfxBG *proc)
+static void EfxMosaicEffect_1(struct ProcEfxBG *proc)
 {
 	int ret = Interpolate(
 		INTERPOLATE_LINEAR,
@@ -659,7 +703,7 @@ void EfxMosaicEffect_1(struct ProcEfxBG *proc)
 	}
 }
 
-void EfxMosaicEffect_2(struct ProcEfxBG *proc)
+static void EfxMosaicEffect_2(struct ProcEfxBG *proc)
 {
 	int ret = Interpolate(
 		INTERPOLATE_LINEAR,
@@ -680,22 +724,22 @@ void EfxMosaicEffect_2(struct ProcEfxBG *proc)
 /**
  * Shinning effect for legend weapon
  */
-struct ProcScr CONST_DATA ProcScr_EfxSpecalEffect[] = {
-	PROC_NAME_DEBUG("efxSpecalEffect"),
-	PROC_REPEAT(EfxSpecalEffect_Null),
+static struct ProcScr CONST_DATA ProcScr_EfxSpecialEffect[] = {
+	PROC_NAME_DEBUG("efxSpecialEffect"),
+	PROC_REPEAT(EfxSpecialEffect_Null),
 	PROC_END,
 };
 
-void NewEfxSpecalEffect(struct Anim *anim)
+void NewEfxSpecialEffect(struct Anim *anim)
 {
 	struct ProcEfx *proc;
 	struct Anim *anim1, *anim2;
 
-	if (gEfxSpecalEffectExist[GetAnimPosition(anim)] == false) {
-		int is_legency;
+	if (gEfxSpecialEffectExist[GetAnimPosition(anim)] == false) {
+		int is_legendary;
 		struct BattleUnit *bu;
 
-		gEfxSpecalEffectExist[GetAnimPosition(anim)] = true;
+		gEfxSpecialEffectExist[GetAnimPosition(anim)] = true;
 
 		if (GetAnimPosition(anim) == POS_L)
 			bu = gpEkrBattleUnitLeft;
@@ -704,12 +748,12 @@ void NewEfxSpecalEffect(struct Anim *anim)
 
 #if 0
 		// FE8
-		not_legency = !(IsWeaponLegency(bu->weapon_before) == false);
+		not_legendary = !(IsWeaponLegency(bu->weapon_before) == false);
 #endif
 		(void)GetItemKind(bu->weapon_before);
-		is_legency = (GetItemRequiredExp(bu->weapon_before) == 0xFB) ? true : false;
+		is_legendary = (GetItemRequiredExp(bu->weapon_before) == 0xFB) ? true : false;
 
-		if (!is_legency) {
+		if (!is_legendary) {
 			anim1 = gAnims[GetAnimPosition(anim) * 2];
 			anim2 = gAnims[GetAnimPosition(anim) * 2 + 1];
 
@@ -726,25 +770,25 @@ void NewEfxSpecalEffect(struct Anim *anim)
 		return;
 	}
 
-	proc = SpawnProc(ProcScr_EfxSpecalEffect, PROC_TREE_3);
+	proc = SpawnProc(ProcScr_EfxSpecialEffect, PROC_TREE_3);
 	proc->anim = anim;
 	proc->timer = 0x0;
 	PlaySFX(SONG_F0, 0x100, 0x78, 0x0);
 	NewEfxSRankWeaponEffect(anim);
 }
 
-void EfxSpecalEffect_Null(ProcPtr proc)
+static void EfxSpecialEffect_Null(struct ProcEfx *proc)
 {
 	Proc_Break(proc);
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxSRankWeaponEffect[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxSRankWeaponEffect[] = {
 	PROC_NAME_DEBUG("efxSRankWeaponEffect"),
 	PROC_REPEAT(EfxSRankWeaponEffect_Loop),
 	PROC_END,
 };
 
-void NewEfxSRankWeaponEffect(struct Anim *anim)
+static void NewEfxSRankWeaponEffect(struct Anim *anim)
 {
 	struct ProcEfx *proc;
 
@@ -755,7 +799,7 @@ void NewEfxSRankWeaponEffect(struct Anim *anim)
 	proc->timer = 0x0;
 }
 
-void EfxSRankWeaponEffect_Loop(struct ProcEfx *proc)
+static void EfxSRankWeaponEffect_Loop(struct ProcEfx *proc)
 {
 	int time = ++proc->timer;
 
@@ -782,13 +826,13 @@ void EfxSRankWeaponEffect_Loop(struct ProcEfx *proc)
 	}
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxSRankWeaponEffectBG[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxSRankWeaponEffectBG[] = {
 	PROC_NAME_DEBUG("efxSRankWeaponEffectBG"),
 	PROC_REPEAT(EfxSRankWeaponEffectBG_Loop),
 	PROC_END,
 };
 
-void NewEfxSRankWeaponEffectBG(struct Anim *anim)
+static void NewEfxSRankWeaponEffectBG(struct Anim *anim)
 {
 	struct ProcEfxBG *proc;
 
@@ -802,7 +846,7 @@ void NewEfxSRankWeaponEffectBG(struct Anim *anim)
 	SpellFx_SetSomeColorEffect();
 }
 
-void EfxSRankWeaponEffectBG_Loop(struct ProcEfxBG *proc)
+static void EfxSRankWeaponEffectBG_Loop(struct ProcEfxBG *proc)
 {
 	if (++proc->timer == 0x3C) {
 		SpellFx_ClearBG1();
@@ -811,25 +855,19 @@ void EfxSRankWeaponEffectBG_Loop(struct ProcEfxBG *proc)
 	}
 }
 
-void HBlank_EfxSRankWeaponEffectSCR(void)
+static void HBlank_EfxSRankWeaponEffectSCR(void)
 {
 	if (!(REG_DISPSTAT & DISPSTAT_VBLANK))
 		REG_BG1VOFS = *gpBg1ScrollOffset++;
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxSRankWeaponEffectSCR[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxSRankWeaponEffectSCR[] = {
 	PROC_NAME_DEBUG("efxSRankWeaponEffectSCR"),
 	PROC_REPEAT(EfxSRankWeaponEffectSCR_Loop),
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxSRankWeaponEffectSCR2[] = {
-	PROC_NAME_DEBUG("efxSRankWeaponEffectSCR2"),
-	PROC_REPEAT(EfxSRankWeaponEffectSCR2_Loop),
-	PROC_END,
-};
-
-CONST_DATA i16 EfxSRankWeaponEffectSCR_Ref[] = {
+static CONST_DATA i16 s_efx_srank_scroll_offsets[] = {
 	0xFF00, 0xFF05, 0xFF09, 0xFF0E, 0xFF12, 0xFF16, 0xFF1B, 0xFF1F,
 	0xFF23, 0xFF28, 0xFF2C, 0xFF30, 0xFF35, 0xFF39, 0xFF3D, 0xFF42,
 	0xFF46, 0xFF4A, 0xFF4F, 0xFF53, 0xFF57, 0xFF5C, 0xFF60, 0xFF64,
@@ -847,7 +885,7 @@ CONST_DATA i16 EfxSRankWeaponEffectSCR_Ref[] = {
 	0x00E1, 0x00E5, 0x00EA, 0x00EE, 0x00F2, 0x00F7, 0x00FB, 0x0100,
 };
 
-void NewEfxSRankWeaponEffectSCR(void)
+static void NewEfxSRankWeaponEffectSCR(void)
 {
 	struct ProcEfx *proc;
 
@@ -858,7 +896,7 @@ void NewEfxSRankWeaponEffectSCR(void)
 	NewEfxSRankWeaponEffectSCR2(proc);
 }
 
-void EfxSRankWeaponEffectSCR_Loop(struct ProcEfx *proc)
+static void EfxSRankWeaponEffectSCR_Loop(struct ProcEfx *proc)
 {
 	int i;
 	u16 *dst1, *dst2;
@@ -873,7 +911,7 @@ void EfxSRankWeaponEffectSCR_Loop(struct ProcEfx *proc)
 
 	for (i = 0; i < 160; i++) {
 		if (i < 120) {
-			int ref = EfxSRankWeaponEffectSCR_Ref[i] * proc->unk44 >> 0xC;
+			int ref = s_efx_srank_scroll_offsets[i] * proc->unk44 >> 0xC;
 
 			if (ref) {
 				if (i < 60) {
@@ -893,33 +931,56 @@ void EfxSRankWeaponEffectSCR_Loop(struct ProcEfx *proc)
 	}
 }
 
-void NewEfxSRankWeaponEffectSCR2(struct ProcEfx *seff_scr)
+struct ProcEfxSRankWeaponEffectSCR2
 {
-	struct ProcEfxSRankSCR2 *proc;
+	PROC_HEADER;
+	STRUCT_PAD(0x29, 0x2C);
+
+	/* 2C */ i16 timer;
+	/* 2E */ i16 terminator;
+
+	STRUCT_PAD(0x30, 0x44);
+
+	/* 44 */ u32 unk44;
+
+	STRUCT_PAD(0x48, 0x5C);
+
+	/* 5C */ struct ProcEfx *scr;
+};
+
+static void EfxSRankWeaponEffectSCR2_Loop(struct ProcEfxSRankWeaponEffectSCR2 *proc)
+{
+	struct ProcEfx *scr_proc = proc->scr;
+
+	scr_proc->unk44 =
+		Interpolate(INTERPOLATE_LINEAR, 0, 0x40000, proc->timer, proc->terminator);
+
+	if (++proc->timer > proc->terminator) {
+		Proc_End(scr_proc);
+		Proc_Break(proc);
+	}
+}
+
+static struct ProcScr CONST_DATA ProcScr_EfxSRankWeaponEffectSCR2[] = {
+	PROC_NAME_DEBUG("efxSRankWeaponEffectSCR2"),
+	PROC_REPEAT(EfxSRankWeaponEffectSCR2_Loop),
+	PROC_END,
+};
+
+static void NewEfxSRankWeaponEffectSCR2(struct ProcEfx *scr_proc)
+{
+	struct ProcEfxSRankWeaponEffectSCR2 *proc;
 
 	proc = SpawnProc(ProcScr_EfxSRankWeaponEffectSCR2, PROC_TREE_3);
 	proc->timer = 0;
 	proc->terminator = 0x28;
-	proc->seff_scr1 = seff_scr;
-}
-
-void EfxSRankWeaponEffectSCR2_Loop(struct ProcEfxSRankSCR2 *proc)
-{
-	struct ProcEfx *seff_scr = proc->seff_scr1;
-
-	seff_scr->unk44 =
-		Interpolate(INTERPOLATE_LINEAR, 0, 0x40000, proc->timer, proc->terminator);
-
-	if (++proc->timer > proc->terminator) {
-		Proc_End(seff_scr);
-		Proc_Break(proc);
-	}
+	proc->scr = scr_proc;
 }
 
 /**
  * Some efx-dragon effects?
  */
-struct ProcScr CONST_DATA ProcScr_EfxMagdhisEffect[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxMagdhisEffect[] = {
 	PROC_NAME_DEBUG("efxMagdhisEffect"),
 	PROC_REPEAT(EfxMagdhisEffect_Loop),
 	PROC_END,
@@ -935,7 +996,7 @@ void NewEfxMagdhisEffect(struct Anim *anim)
 	proc->timer = 0;
 }
 
-void EfxMagdhisEffect_Loop(struct ProcEfx *proc)
+static void EfxMagdhisEffect_Loop(struct ProcEfx *proc)
 {
 	if (++proc->timer == 0x11) {
 		NewEfxMagdhisEffectBG(proc->anim, 0x49);
@@ -947,20 +1008,20 @@ void EfxMagdhisEffect_Loop(struct ProcEfx *proc)
 		Proc_Break(proc);
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxMagdhisEffectBG[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxMagdhisEffectBG[] = {
 	PROC_NAME_DEBUG("efxMagdhisEffectBG"),
 	PROC_REPEAT(EfxMagdhisEffectBG_Loop),
 	PROC_END,
 };
 
-CONST_DATA u16 *TsaArray_EfxMagdhisEffectBG[] = {
+static CONST_DATA u16 *s_magdhis_bg_tsa[] = {
 	Tsa1_EfxMagdhisEffectBG,
 	Tsa2_EfxMagdhisEffectBG,
 	Tsa3_EfxMagdhisEffectBG,
 	Tsa4_EfxMagdhisEffectBG
 };
 
-const i16 FrameConf_EfxMagdhisEffectBG[] = {
+static const i16 s_magdhis_bg_frames[] = {
 	0, 2,
 	1, 2,
 	2, 2,
@@ -972,7 +1033,7 @@ const i16 FrameConf_EfxMagdhisEffectBG[] = {
 	-2
 };
 
-void NewEfxMagdhisEffectBG(struct Anim *anim, int arg1)
+static void NewEfxMagdhisEffectBG(struct Anim *anim, int frames)
 {
 	struct ProcEfxBG *proc;
 
@@ -982,11 +1043,11 @@ void NewEfxMagdhisEffectBG(struct Anim *anim, int arg1)
 	proc->anim = anim;
 	proc->timer = 0;
 	proc->terminator = 0;
-	proc->unk30 = arg1;
+	proc->unk30 = frames;
 	proc->frame = 0;
-	proc->frame_config = FrameConf_EfxMagdhisEffectBG;
-	proc->tsal = TsaArray_EfxMagdhisEffectBG;
-	proc->tsar = TsaArray_EfxMagdhisEffectBG;
+	proc->frame_config = s_magdhis_bg_frames;
+	proc->tsal = s_magdhis_bg_tsa;
+	proc->tsar = s_magdhis_bg_tsa;
 
 	SpellFx_RegisterBgPal(Pal_EfxMagdhisEffectBG, 0x20);
 	SpellFx_RegisterBgGfx(Img_EfxMagdhisEffectBG, 0x2000);
@@ -999,7 +1060,7 @@ void NewEfxMagdhisEffectBG(struct Anim *anim, int arg1)
 	SetBgOffset(BG_1, 0x10, 0x0);
 }
 
-void EfxMagdhisEffectBG_Loop(struct ProcEfxBG *proc)
+static void EfxMagdhisEffectBG_Loop(struct ProcEfxBG *proc)
 {
 	i16 ret = EfxAdvanceFrameLut(
 		&proc->timer,
@@ -1029,7 +1090,7 @@ void EfxMagdhisEffectBG_Loop(struct ProcEfxBG *proc)
 /**
  * C47: banim_code_cape_flowing
  */
-struct ProcScr CONST_DATA ProcScr_EfxMantBatabata[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxMantBatabata[] = {
 	PROC_NAME_DEBUG("efxMantBatabata"),
 	PROC_REPEAT(EfxMantBatabata_1),
 	PROC_REPEAT(EfxMantBatabata_2),
@@ -1090,7 +1151,7 @@ void NewEfxMantBatabata(struct Anim *anim)
 	SetAnimStateHidden(GetAnimPosition(proc->anim));
 }
 
-void EfxMantBatabata_1(struct ProcEfxOBJ *proc)
+static void EfxMantBatabata_1(struct ProcEfxOBJ *proc)
 {
 	proc->anim2->xPosition = proc->anim->xPosition;
 
@@ -1103,7 +1164,7 @@ void EfxMantBatabata_1(struct ProcEfxOBJ *proc)
 	Proc_Break(proc);
 }
 
-void EfxMantBatabata_2(struct ProcEfxOBJ *proc)
+static void EfxMantBatabata_2(struct ProcEfxOBJ *proc)
 {
 	proc->anim2->xPosition = proc->anim->xPosition;
 

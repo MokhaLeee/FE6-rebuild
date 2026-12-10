@@ -216,8 +216,8 @@ void EkrEfxStatusClear(void)
 	gEfxTeonoState = 0;
 	gEfxTerrainLayerLow = 0;
 	SetEkrBg2QuakeVec(0, 0);
-	gEfxSpecalEffectExist[0] = 0;
-	gEfxSpecalEffectExist[1] = 0;
+	gEfxSpecialEffectExist[0] = 0;
+	gEfxSpecialEffectExist[1] = 0;
 	gEkrHitNow[0] = 0;
 	gEkrHitNow[1] = 0;
 	gpProcEfxStatusUnits[0] = NULL;

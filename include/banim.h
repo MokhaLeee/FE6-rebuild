@@ -1829,75 +1829,23 @@ void EfxNormalEffectBG_Loop(struct ProcEfxBG *proc);
 
 /**
  * efxmisc
+ *
+ * Only these spawners leave banim_efxmisc.c; the proc scripts, their callbacks
+ * and the sub-proc spawners are file local there.
  */
+extern i16 gEfxSpecialEffectExist[2];
+
 void NewEfxYushaSpinShield(struct Anim *anim, int state);
-void EfxYushaSpinShield_Null(struct ProcEfx *proc);
-void NewEfxYushaSpinShieldOBJ(struct Anim *anim, int state);
-void EfxYushaSpinShieldOBJ_1(struct ProcEfxOBJ *proc);
-void EfxYushaSpinShieldOBJ_2(struct ProcEfxOBJ *proc);
-void EfxYushaSpinShieldOBJ_3(struct ProcEfxOBJ *proc);
-void EfxYushaSpinShieldOBJ_4(struct ProcEfxOBJ *proc);
 void NewEfxHurtmutEff00(struct Anim *anim);
-void EfxHurtmutEff00_Null(struct ProcEfx *proc);
-void NewEfxHurtmutEff00OBJ(struct Anim *anim);
-void EfxHurtmutEff00OBJ_1(struct ProcEfxOBJ *proc);
-void EfxHurtmutEff00OBJ_2(struct ProcEfxOBJ *proc);
-void EfxHurtmutEff00OBJ_3(struct ProcEfxOBJ *proc);
-void NewEfxHurtmutEff01OBJ(struct Anim *anim);
-void EfxHurtmutEff01OBJ_1(struct ProcEfxOBJ *proc);
-void EfxHurtmutEff01OBJ_2(struct ProcEfxOBJ *proc);
-void EfxHurtmutEff01OBJ_3(struct ProcEfxOBJ *proc);
 void NewEfxMagfcast(struct Anim *anim, int type);
 void NewEfxSunakemuri(struct Anim *anim, int type);
-void EfxSunakemuri_Null(struct ProcEfx *proc);
-void NewEfxSunakemuriOBJ(struct Anim *anim, int type);
-void EfxSunakemuriOBJ_Loop(struct ProcEfxOBJ *proc);
 void NewEfxKingPika(struct Anim *anim);
-void EfxKingPika_Loop(struct ProcEfx *proc);
 void NewEfxSongFE6(struct Anim *anim);
-void EfxSongFE6_Loop(struct ProcEfxOBJ *proc);
 void NewEfxDanceOBJ(struct Anim *anim);
-void EfxDanceOBJ_Loop(struct ProcEfxOBJ *proc);
-void NewEfxMosaicEffect(struct Anim *anim, int duration, int hi);
-void EfxMosaicEffect_1(struct ProcEfxBG *proc);
-void EfxMosaicEffect_2(struct ProcEfxBG *proc);
-
-struct ProcEfxSRankSCR2
-{
-	PROC_HEADER;
-	STRUCT_PAD(0x29, 0x2C);
-
-	/* 2C */ i16 timer;
-	/* 2E */ i16 terminator;
-
-	STRUCT_PAD(0x30, 0x44);
-
-	/* 44 */ u32 unk44;
-
-	STRUCT_PAD(0x48, 0x5C);
-
-	/* 5C */ struct ProcEfx *seff_scr1;
-};
-extern i16 gEfxSpecalEffectExist[2];
-
-void NewEfxSpecalEffect(struct Anim *anim);
-void EfxSpecalEffect_Null(ProcPtr proc);
-void NewEfxSRankWeaponEffect(struct Anim *anim);
-void EfxSRankWeaponEffect_Loop(struct ProcEfx *proc);
-void NewEfxSRankWeaponEffectBG(struct Anim *anim);
-void EfxSRankWeaponEffectBG_Loop(struct ProcEfxBG *proc);
-void HBlank_EfxSRankWeaponEffectSCR(void);
-void NewEfxSRankWeaponEffectSCR(void);
-void EfxSRankWeaponEffectSCR_Loop(struct ProcEfx *proc);
-void NewEfxSRankWeaponEffectSCR2(struct ProcEfx *seff_scr);
-void EfxSRankWeaponEffectSCR2_Loop(struct ProcEfxSRankSCR2 *proc);
+void NewEfxMosaicEffect(struct Anim *anim, int duration, int level);
+void NewEfxSpecialEffect(struct Anim *anim);
 void NewEfxMagdhisEffect(struct Anim *anim);
-void EfxMagdhisEffect_Loop(struct ProcEfx *proc);
-void NewEfxMagdhisEffectBG(struct Anim *anim, int);
-void EfxMagdhisEffectBG_Loop(struct ProcEfxBG *proc);
 void NewEfxMantBatabata(struct Anim *anim);
-void EfxMantBatabata_1(struct ProcEfxOBJ *proc);
-void EfxMantBatabata_2(struct ProcEfxOBJ *proc);
 
 enum efxopmagic_index
 {
@@ -2674,27 +2622,6 @@ extern CONST_DATA struct ProcScr ProcScr_EfxCriricalEffectBGCOL[];
 extern CONST_DATA struct ProcScr ProcScr_EfxNormalEffect[];
 extern CONST_DATA struct ProcScr ProcScr_EfxNormalEffectBG[];
 extern CONST_DATA u16 *TSAs_EfxNormalEffectBG[];
-extern CONST_DATA struct ProcScr ProcScr_EfxYushaSpinShield[];
-extern CONST_DATA struct ProcScr ProcScr_EfxYushaSpinShieldOBJ[];
-extern CONST_DATA struct ProcScr ProcScr_EfxHurtmutEff00[];
-extern CONST_DATA struct ProcScr ProcScr_EfxHurtmutEff00OBJ[];
-extern CONST_DATA struct ProcScr ProcScr_EfxHurtmutEff01OBJ[];
-extern CONST_DATA struct ProcScr ProcScr_EfxSunakemuri[];
-extern CONST_DATA struct ProcScr ProcScr_EfxSunakemuriOBJ[];
-extern CONST_DATA struct ProcScr ProcScr_EfxKingPika[];
-extern CONST_DATA struct ProcScr ProcScr_EfxSongFE6[];
-extern CONST_DATA struct ProcScr ProcScr_EfxDanceOBJ[];
-extern CONST_DATA struct ProcScr ProcScr_EfxMosaicEffect[];
-extern CONST_DATA struct ProcScr ProcScr_EfxSpecalEffect[];
-extern CONST_DATA struct ProcScr ProcScr_EfxSRankWeaponEffect[];
-extern CONST_DATA struct ProcScr ProcScr_EfxSRankWeaponEffectBG[];
-extern CONST_DATA struct ProcScr ProcScr_EfxSRankWeaponEffectSCR[];
-extern CONST_DATA struct ProcScr ProcScr_EfxSRankWeaponEffectSCR2[];
-extern CONST_DATA i16 EfxSRankWeaponEffectSCR_Ref[];
-extern CONST_DATA struct ProcScr ProcScr_EfxMagdhisEffect[];
-extern CONST_DATA struct ProcScr ProcScr_EfxMagdhisEffectBG[];
-extern CONST_DATA u16 *TsaArray_EfxMagdhisEffectBG[];
-extern CONST_DATA struct ProcScr ProcScr_EfxMantBatabata[];
 extern CONST_DATA struct ProcScr ProcScr_EfxopFire[];
 extern CONST_DATA struct ProcScr ProcScr_EfxopFireBG[];
 extern CONST_DATA u16 *TsaArray_EfxopFireBG[];
@@ -3011,7 +2938,6 @@ extern u16 const SfxArray_EfxReserveBG[];
 extern u16 const SfxLocArray_EfxReserveBG[];
 extern const u16 Frames_EfxCriricalEffectBGCOL[];
 extern const u16 FrameConf_EfxNormalEffectBG[];
-extern i16 const FrameConf_EfxMagdhisEffectBG[];
 // extern ??? frames
 // extern ??? frames_EfxopLiveBGCOL
 extern const u8 Img_TeonoOBJ[];
