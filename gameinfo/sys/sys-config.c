@@ -9,5 +9,5 @@ const struct SysConfig gSysConfig = {
     .banim_mp_bar = true,
     /* Collapse / reopen the screen with the centre WindowBox wipe on the
      * banim intro and outro. */
-    .banim_window_box_wipe = true,
+    .banim_window_box_wipe = false,
 };
