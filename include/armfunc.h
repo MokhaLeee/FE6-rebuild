@@ -11,7 +11,6 @@ void ColorFadeTick(void);
 void ClearOam(void * oam, int count);
 u32 Checksum32(void const * buf, int size);
 void TmApplyTsa(u16 * tm, u8 const * tsa, u16 tileref);
-void TmApplyTsaBottomUp(u16 * tm, u16 const * tsa, u16 tileref);
 void TmCopyRect(u16 const * src, u16 * dst, int width, int height);
 void TmFillRect(u16 * tm, int width, int height, u16 tileref);
 void DrawGlyph(u16 const * cvtLut, void * chr, u32 const * glyph, int offset);

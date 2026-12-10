@@ -3,12 +3,12 @@
 /*
  * Left unit info panel of the prep menu: 13 * 8 tiles behind the 0x070C
  * width/height header (the word that used to be a bare .short in prep_img.s,
- * taken from 0x320FCC).  The rows are stored bottom-up, so the callers skip
- * the header and index the payload as tiles[ix + (7 - iy) * 13] after
- * decompressing it into gBuf, exactly like the original code.
+ * taken from 0x320FCC).  The rows are stored bottom-up, which is the order
+ * TmApplyTsa() walks, so the block is decompressed into gBuf and handed over
+ * unchanged.
  */
 const u16 Tsa_PrepLeftUnitInfo[] = {
-	13 | (7 << 8),
+	12 | (7 << 8),
 	0x0010, 0x0011, 0x0011, 0x0011, 0x0011, 0x0011, 0x0011, 0x0011, 0x0011, 0x0011, 0x0011, 0x0011, 0x0012,
 	0x0052, 0x0053, 0x0054, 0x0025, 0x0025, 0x0025, 0x0025, 0x0025, 0x0025, 0x0025, 0x0058, 0x0059, 0x005A,
 	0x004F, 0x0050, 0x0051, 0x0033, 0x0033, 0x0033, 0x0033, 0x0033, 0x0033, 0x0033, 0x0055, 0x0056, 0x0057,

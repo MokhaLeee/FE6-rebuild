@@ -230,21 +230,14 @@ static void PrepUnit_DrawLeftUnitInfo(struct Unit *unit, u16 *tm)
 }
 
 /*
- * Left unit info panel: decompress the tilemap and lay its 13 * 8 entries
- * out bottom-up (row iy takes row 7 - iy of the block), so the callers only
- * give the rectangle origin.  The 0x070C width/height header is skipped.
+ * Left unit info panel: decompress the tilemap and lay its 13 * 8 entries out
+ * from the given origin.  The block is stored bottom-up, which is what
+ * TmApplyTsa() walks, so its header word can be used as-is.
  */
 static void PrepScreen_PutLeftUnitInfoTsa(u16 *tm)
 {
-	u16 const *tiles;
-	int ix, iy;
-
 	Decompress(Tsa_PrepLeftUnitInfo, gBuf);
-	tiles = (u16 const *)gBuf + 1;
-
-	for (iy = 0; iy < 8; iy++)
-		for (ix = 0; ix < 13; ix++)
-			tm[TM_OFFSET(ix, iy)] = tiles[ix + (7 - iy) * 13] + TILEREF(0, 1);
+	TmApplyTsa(tm, gBuf, TILEREF(BGCHR_WINDOWFRAME, BGPAL_WINDOWFRAME));
 }
 
 void PrepScreen_ReloadLeftUnitInfo(struct Unit *unit)
