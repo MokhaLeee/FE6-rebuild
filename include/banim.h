@@ -1147,7 +1147,15 @@ void NewEkrTogiColor(void);
 void EndEkrTogiColor(void);
 void EkrTogiColor_Loop(struct ProcEkrTogiColor *proc);
 
-/* efxmagic */
+/**
+ * efxmagic
+ *
+ * The magic spell animations live in src/Common/banim/efxmagic/, one file
+ * per spell family, reached through gEkrSpellAnimLut.  Only
+ * StartSpellAnimation and the spawners below leave the directory; the proc
+ * scripts, their callbacks and the per spell proc structs are file local
+ * there, and efxmagic/efxmagic.h carries the little the spells share.
+ */
 struct ProcEfxMagic
 {
 	PROC_HEADER;
