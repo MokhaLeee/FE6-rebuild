@@ -31,8 +31,9 @@ void TmFillRect(u16 *tm, int width, int height, u16 tileref)
 }
 
 IWRAM_FUNC
-void TmCopyRect(u16 const *src, u16 *dst, int width, int height)
+void TmCopyRect(void const *src, u16 *dst, int width, int height)
 {
+	u16 const *in = src;
 	int ix, iy;
 
 	if (width <= 0 || height <= 0)
@@ -40,17 +41,17 @@ void TmCopyRect(u16 const *src, u16 *dst, int width, int height)
 
 	for (iy = 0; iy < height; iy++) {
 		for (ix = 0; ix < width; ix++)
-			dst[ix] = src[ix];
+			dst[ix] = in[ix];
 
-		src += 0x20;
+		in += 0x20;
 		dst += 0x20;
 	}
 }
 
 IWRAM_FUNC
-void TmApplyTsa(u16 *tm, u8 const *tsa, u16 tileref)
+void TmApplyTsa(u16 *tm, void const *tsa, u16 tileref)
 {
-	u16 const *tiles = (u16 const *)tsa;
+	u16 const *tiles = tsa;
 	int width = (tiles[0] & 0xFF) + 1;
 	int height = (tiles[0] >> 8 & 0xFF) + 1;
 	int ix, iy;

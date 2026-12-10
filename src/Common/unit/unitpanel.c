@@ -1,6 +1,5 @@
 #include "unitpanel.h"
 
-#include "armfunc.h"
 #include "proc.h"
 #include "oam.h"
 #include "icon.h"
@@ -12,6 +11,7 @@
 #include "unitsprite.h"
 #include "faction.h"
 #include "ui.h"
+#include "hardware.h"
 
 #include "constants/videoalloc_global.h"
 

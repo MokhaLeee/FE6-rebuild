@@ -1,6 +1,5 @@
 #include "savemenu.h"
 
-#include "armfunc.h"
 #include "hardware.h"
 #include "datamove.h"
 #include "oam.h"

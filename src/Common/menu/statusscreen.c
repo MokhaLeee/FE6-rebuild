@@ -4,7 +4,6 @@
 
 #include "hardware.h"
 #include "oam.h"
-#include "armfunc.h"
 #include "sound.h"
 #include "icon.h"
 #include "sprite.h"

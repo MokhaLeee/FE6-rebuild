@@ -11,7 +11,6 @@
 #include "util.h"
 #include "mapui.h"
 #include "save_stats.h"
-#include "armfunc.h"
 #include "text.h"
 #include "msg.h"
 #include "mu.h"

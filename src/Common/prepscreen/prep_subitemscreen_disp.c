@@ -8,7 +8,7 @@
 #include "supply.h"
 #include "ui.h"
 #include "helpbox.h"
-#include "armfunc.h"
+#include "hardware.h"
 
 #include "klib.h"
 #include "prepscreen.h"

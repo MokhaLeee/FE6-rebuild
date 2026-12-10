@@ -10,7 +10,6 @@ static int util_div_signed(int value, int divisor)
 
 #include "hardware.h"
 #include "datamove.h"
-#include "armfunc.h"
 #include "sound.h"
 #include "text.h"
 #include "bm.h"

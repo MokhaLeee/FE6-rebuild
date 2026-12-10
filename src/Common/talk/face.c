@@ -1,6 +1,5 @@
 #include "face.h"
 
-#include "armfunc.h"
 #include "random.h"
 #include "hardware.h"
 #include "datamove.h"

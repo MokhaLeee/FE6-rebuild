@@ -13,7 +13,6 @@ static int bmfx_div_signed(int value, int divisor)
 			    : -(int)k_udiv(-value, divisor);
 }
 
-#include "armfunc.h"
 #include "chapter_title.h"
 #include "hardware.h"
 #include "oam.h"

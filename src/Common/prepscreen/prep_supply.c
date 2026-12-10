@@ -11,7 +11,6 @@
 #include "icon.h"
 #include "util.h"
 #include "sound.h"
-#include "armfunc.h"
 #include "helpbox.h"
 #include "action.h"
 #include "item.h"

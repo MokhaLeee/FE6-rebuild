@@ -1,11 +1,7 @@
 #include "text.h"
-
 #include "klib.h"
-
 #include "hardware.h"
-#include "armfunc.h"
 #include "proc.h"
-
 #include "constants/videoalloc_global.h"
 
 struct SpecialCharSt
@@ -25,6 +21,8 @@ struct TextPrintProc
     /* 35 */ i8 clock;
     /* 36 */ i8 char_per_tick;
 };
+
+extern IWRAM_FUNC void DrawGlyph(u16 const *cvtLut, void *chr, u32 const *glyph, int offset);
 
 static u8 * GetTextDrawDest(struct Text * text);
 static u16 const * GetColorLut(int color);

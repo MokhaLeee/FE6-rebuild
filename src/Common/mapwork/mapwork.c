@@ -1,6 +1,5 @@
 #include "mapwork.h"
 
-#include "armfunc.h"
 #include "random.h"
 #include "item.h"
 #include "unit.h"

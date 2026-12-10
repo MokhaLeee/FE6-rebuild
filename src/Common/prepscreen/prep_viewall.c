@@ -12,7 +12,6 @@
 #include "util.h"
 #include "sound.h"
 #include "unit.h"
-#include "armfunc.h"
 #include "helpbox.h"
 #include "faction.h"
 #include "prepscreen.h"

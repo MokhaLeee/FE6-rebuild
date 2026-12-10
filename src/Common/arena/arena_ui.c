@@ -14,7 +14,6 @@
 #include "manim.h"
 #include "gold.h"
 #include "action.h"
-#include "armfunc.h"
 #include "sound.h"
 #include "event.h"
 #include "util.h"

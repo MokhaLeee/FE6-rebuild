@@ -1,6 +1,5 @@
 #include "battlepreview.h"
 
-#include "armfunc.h"
 #include "hardware.h"
 #include "oam.h"
 #include "icon.h"

@@ -1,7 +1,6 @@
 #include "prelude.h"
 
 #include "klib.h"
-#include "armfunc.h"
 #include "hardware.h"
 #include "proc.h"
 #include "oam.h"

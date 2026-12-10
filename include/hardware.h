@@ -208,11 +208,16 @@ void RefreshKeySt(struct KeySt * keySt);
 void ClearKeySt(struct KeySt * keySt);
 void InitKeySt(struct KeySt * keySt);
 void SetBgOffset(u16 bgid, u16 x_offset, u16 y_offset);
-void func_fe6_08001AE4(void);
-void func_fe6_08001B18(u8 a, u8 b);
-void func_fe6_08001B4C(u16 * a, u16 * b);
-void func_fe6_08001B8C(void * tm, void const * in_data, u8 base, u8 linebits);
-void func_fe6_08001C68(u16 * tm, short const * in_data, int unused);
+
+/* tm API */
+void TmApplyTsaBytes(void * tm, void const *in_data, u8 base, u8 linebits);
+void TmApplyTsaDelta(u16 * tm, void const *in_data, int unused);
+void TmApplyTsa(u16 * tm, void const *tsa, u16 tileref);
+void TmCopyRect(void const *src, u16 *dst, int width, int height);
+void TmFillRect(u16 *tm, int width, int height, u16 tileref);
+
+/* col fade */
+IWRAM_FUNC void ColorFadeTick(void);
 void ColorFadeInit(void);
 void ColFadeDirect(u16 const * in_pal, int bank, int count, int unk);
 void ColFadeStep(int a, int b, int c, int d);

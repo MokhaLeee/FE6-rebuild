@@ -3,7 +3,6 @@
 #include "irq.h"
 #include "random.h"
 #include "hardware.h"
-#include "armfunc.h"
 #include "proc.h"
 #include "spriteanim.h"
 #include "debugtext.h"

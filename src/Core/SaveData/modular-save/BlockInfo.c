@@ -1,6 +1,5 @@
 #include "prelude.h"
 #include "hardware.h"
-#include "armfunc.h"
 #include "save.h"
 #include "savelayout.h"
 

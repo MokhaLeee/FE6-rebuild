@@ -1,11 +1,9 @@
 #include "event.h"
 #include "eventscript.h"
 
-#include "armfunc.h"
 #include "hardware.h"
 #include "oam.h"
 #include "sound.h"
-#include "armfunc.h"
 #include "proc.h"
 #include "icon.h"
 #include "sprite.h"

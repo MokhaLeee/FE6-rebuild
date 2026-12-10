@@ -2,7 +2,6 @@
 
 #include "proc.h"
 #include "hardware.h"
-#include "armfunc.h"
 #include "prepscreen.h"
 
 /*

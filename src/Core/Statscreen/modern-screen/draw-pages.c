@@ -8,7 +8,6 @@
 #include "item.h"
 #include "battle.h"
 #include "icon.h"
-#include "armfunc.h"
 #include "support.h"
 
 #include "klib.h"

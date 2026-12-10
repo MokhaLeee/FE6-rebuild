@@ -1,6 +1,5 @@
 #include "prelude.h"
 
-#include "armfunc.h"
 #include "hardware.h"
 #include "sound.h"
 #include "icon.h"

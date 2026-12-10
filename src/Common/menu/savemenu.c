@@ -3,7 +3,6 @@
 #include "klib.h"
 
 #include "gbaio.h"
-#include "armfunc.h"
 #include "hardware.h"
 #include "oam.h"
 #include "sound.h"
@@ -266,7 +265,7 @@ void SaveMenu_SetupActiveDisplay(struct SaveMenuProc *proc)
 			   CHR_SIZE * BGCHR_SAVEMENU_2_0);
 
 	/* SPINNY BOI LETSGO */
-	func_fe6_08001B8C(gBg3Tm,
+	TmApplyTsaBytes(gBg3Tm,
 			  Tsa_SaveMenuSpinDecoration,
 			  0,
 			  5 /* 32 bytes per line */);

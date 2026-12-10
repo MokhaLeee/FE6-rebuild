@@ -1,7 +1,6 @@
 #include "prelude.h"
 
 #include "hardware.h"
-#include "armfunc.h"
 #include "proc.h"
 #include "sprite.h"
 #include "oam.h"

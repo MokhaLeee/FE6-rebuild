@@ -1,7 +1,5 @@
 #include "msg.h"
 
-#include "armfunc.h"
-
 extern char const * const gMsgTable[];
 
 char EWRAM_DATA sMsgString[0x1000];

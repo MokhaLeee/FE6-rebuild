@@ -13,7 +13,6 @@
 #include "item.h"
 #include "text.h"
 #include "icon.h"
-#include "armfunc.h"
 #include "helpbox.h"
 #include "prepscreen.h"
 #include "sound.h"

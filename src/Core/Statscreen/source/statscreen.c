@@ -2,7 +2,6 @@
 
 #include <stdlib.h>
 
-#include "armfunc.h"
 #include "hardware.h"
 #include "oam.h"
 #include "sound.h"
