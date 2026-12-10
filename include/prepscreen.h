@@ -58,8 +58,11 @@ enum prepscreen_videoalloc {
 	OBCHR_PREPMENU_280 = 0x280,
 	OBCHR_PREPMENU_380 = 0x380,
 	OBCHR_PREPMENU_390 = 0x390,
-	/* the 5x3 skill icon set: one 16x16 icon per 2x2 tile block, so the
-	 * fifteen of them end at 0x1BC, just below OBCHR_MANIM_EFFECT (0x1C0) */
+	/* the skill icon block: under 2D OBJ mapping a row is 0x20 tiles wide and
+	 * an icon takes two of them, so the two rows 0x180/0x1A0 hold sixteen
+	 * 16x16 icons and the block ends at 0x1BF.  The address is shared with the
+	 * help box (OBCHR_HELPBOX_180), which is why PrepSkill_DrawLeftPanel() has
+	 * to be re-run when the box closes. */
 	OBCHR_PREPMENU_SKILL = 0x180,
 
 	BGPAL_PREPMENU_2 = 0x02,
@@ -164,8 +167,8 @@ enum {
 
 	PREP_ITEMKIND_PAGE_COUNT = 9,
 
-	/* skill icons in the left panel, 16x16 pixels = 2x2 tiles each; same grid
-	 * as the FE8 cskillsys prep skill screen (5x3 = 15 slots) */
+	/* skill icons in the left panel, 16x16 pixels = 2x2 tiles each.  The grid
+	 * is only a layout: the loops stop at the list's own entry count. */
 	PREP_SKILL_ICON_COLS = 5,
 	PREP_SKILL_ICON_ROWS = 4,
 

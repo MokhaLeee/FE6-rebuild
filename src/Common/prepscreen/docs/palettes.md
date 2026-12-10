@@ -255,7 +255,7 @@ attrib 的 palette 位全是 0，代码再统一加 `BGPAL_PREP_BGSCROLL`，所�
 | 8 | 6 + 2 | `Pal_PrepGmapObjects` 第 3 组：章节牌、章节名、数字 | 空着 | 主菜单 `prepmenu.c:665` | `Sprite_PrepChapterPlate*` / `Sprite_PrepChapterLabel` / `Sprite_PrepChapterDigit*`（`prepscreen_disp.c:280-365`） |
 | 9 | 6 + 3 | `Pal_PrepGmapObjects` 第 4 组：**只作为 OBJ 6 色 5..14 的来源** | 空着 | 主菜单 `prepmenu.c:665` | 没有 sprite 直接引用 OBJ 9；`PrepMenu_FadeMarkerPal()` 从它拷色 |
 | 10 | - | 空闲 | 空闲 | 无 | 无 |
-| 11 | `OBPAL_PREPMENU_SKILL` | skill 图标（`PrepSkill_PutIconSprites()` 的 5×3 图标，仅人物列表折进来时提交）；其余时间空闲（link arena 的紫色单位 sprite 槽，prep 不用） | 空闲 | `ApplyObPalette(gpPal_Icons, OBPAL_PREPMENU_SKILL)`（`prepmenu.c:671`） | `prep_skill.c:113-120` 的 `OAM2_PAL(OBPAL_PREPMENU_SKILL)` |
+| 11 | `OBPAL_PREPMENU_SKILL` | skill 图标（`PrepSkill_PutIconSprites()` 的 5×4 图标，仅人物列表折进来时提交）；其余时间空闲（link arena 的紫色单位 sprite 槽，prep 不用） | 空闲 | `ApplyObPalette(gpPal_Icons, OBPAL_PREPMENU_SKILL)`（`prepmenu.c:671`） | `prep_skill.c:113-120` 的 `OAM2_PAL(OBPAL_PREPMENU_SKILL)` |
 | 12 | `OBPAL_MAPSPRITES + 0` | 单位 sprite 蓝 | 沿用 | `ApplyUnitSpritePalettes()` | 人物列表上方/下方冒出的单位 sprite（`prepscreen_disp.c:211/229` → `PutUnitSprite()`） |
 | 13 | `OBPAL_PREPMENU_D` / 单位 sprite 红 | 标题描述 sprite text | 沿用 | `PrepDescText_Init()`（`prepmenu.c:712`） | `PrepDescText_Put()`；**覆盖单位 sprite 红槽**（§8.2） |
 | 14 | `BGPAL_PREPMENU_E` 作 OBJ 参数 / 单位 sprite 绿 | 帮助框 | 帮助框在 OBJ 5，这里空着 | `LoadHelpBoxGfx(NULL, BGPAL_PREPMENU_E)`（`prepmenu.c:625`、`prepmenuitem.c:370`） | `StartHelpBox()`；**覆盖单位 sprite 绿槽**（§8.2） |

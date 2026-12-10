@@ -88,6 +88,8 @@ static void setup_skill_list(struct SkillList *list, const struct Unit *unit)
 			for (i = 0; i < (int)ARRAY_COUNT(dyn_skill->skills); i++)
 				ADD_LIST(dyn_skill->skills[i]);
 		}
+
+		/* maybe we could expand more proces here... */
 	}
 }
 

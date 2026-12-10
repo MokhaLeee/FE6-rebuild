@@ -454,8 +454,8 @@ static struct ProcScr CONST_DATA ProcScr_PrepItemListDraw[] = {
 
 struct ProcPrepItemListDraw *StartPrepItemListDraw(struct PrepMenuProc *parent)
 {
-	/* at most 15 skill icons: the skill list is drawn in one go instead of the
-	 * item list's five-rows-per-frame pass, so there is no proc to keep */
+	/* the skill grid is drawn in one go, unlike the item list's
+	 * five-rows-per-frame pass, so there is no proc to keep */
 	if (PrepSkill_ShowsLeftPanel(parent)) {
 		PrepUnit_DrawLeftPanel(parent);
 		return NULL;

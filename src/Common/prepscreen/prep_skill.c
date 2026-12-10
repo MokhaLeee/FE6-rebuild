@@ -52,30 +52,22 @@ bool PrepSkill_ShowsLeftPanel(struct PrepMenuProc *proc)
 	       GetPrepScreenMenuCurrentItemIndex(proc) == PREPMENUITEM_SKILL;
 }
 
-static int PrepSkill_IconCount(struct PrepMenuProc *proc)
-{
-	int count = GetSkillList(gPrepUnitList[proc->unit_index])->amt;
-
-	if (count > PREP_SKILL_ICON_COLS * PREP_SKILL_ICON_ROWS)
-		count = PREP_SKILL_ICON_COLS * PREP_SKILL_ICON_ROWS;
-
-	return count;
-}
-
 /*
  * Copy the picked unit's skill sheets into OBJ VRAM.  Icons are packed one per
- * 2x2 tile block, two tiles per row, so the fifteen of them stay inside
- * 0x180..0x1BD and never reach the anim effect tiles at 0x1C0.
+ * 2x2 tile block, two tiles per row: under 2D OBJ mapping icon n lands on
+ * 0x180+2n / 0x181+2n (upper row) and 0x1A0+2n / 0x1A1+2n (lower row), so the
+ * block covers sixteen of them and a seventeenth wraps back onto the first.
  */
 void PrepSkill_DrawLeftPanel(struct PrepMenuProc *proc)
 {
 	struct SkillList *list = GetSkillList(gPrepUnitList[proc->unit_index]);
 	u8 *vram = OBJ_VRAM0 + OBCHR_PREPMENU_SKILL * CHR_SIZE;
+	int count = list->amt;
 	int x, y;
 
 	ClearText(&sPrepSkillText);
 
-	if (list->amt == 0) {
+	if (count == 0) {
 		PutDrawText(&sPrepSkillText,
 			gBg0Tm + TM_OFFSET(PREP_SKILL_ICON_X / 8 + 1, PREP_SKILL_ICON_Y / 8),
 			TEXT_COLOR_SYSTEM_GRAY, 0, 0, DecodeMsg(MSG_PREP_MENU_NO_SKILL));
@@ -86,7 +78,7 @@ void PrepSkill_DrawLeftPanel(struct PrepMenuProc *proc)
 		for (x = 0; x < PREP_SKILL_ICON_COLS; x++) {
 			int off = x + y * PREP_SKILL_ICON_COLS;
 
-			if (off >= list->amt)
+			if (off >= count)
 				return;
 
 			Copy2dChr(GetIconGfx(SKILL_ICON(list->sid[off])),
@@ -98,7 +90,8 @@ void PrepSkill_DrawLeftPanel(struct PrepMenuProc *proc)
 /* one 16x16 sprite per icon, redrawn every frame like the other prep sprites */
 void PrepSkill_PutIconSprites(struct PrepMenuProc *proc)
 {
-	int count = PrepSkill_IconCount(proc);
+	struct SkillList *list;
+	int count;
 	int x, y;
 
 	if (!PrepSkill_ShowsLeftPanel(proc))
@@ -107,6 +100,9 @@ void PrepSkill_PutIconSprites(struct PrepMenuProc *proc)
 	/* the help box owns OBJ VRAM while it is open */
 	if (proc->help_open != FALSE)
 		return;
+
+	list = GetSkillList(gPrepUnitList[proc->unit_index]);
+	count = list->amt;
 
 	for (y = 0; y < PREP_SKILL_ICON_ROWS; y++) {
 		for (x = 0; x < PREP_SKILL_ICON_COLS; x++) {
