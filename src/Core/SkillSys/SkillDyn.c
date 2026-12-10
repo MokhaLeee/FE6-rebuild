@@ -11,13 +11,13 @@
  * own chunk and read on the skill paths, not with the battle counters.
  */
 
-struct SkillDynStat EWRAM_DATA gSkillDynStats[DYNAMIC_SKILL_UNITS];
+struct SkillDynStat EWRAM_DATA gSkillDynStats[UNIT_AMOUNT_BLUE];
 
 /* Same rule as GetPidStats(): pid 0 and non-playable characters have no
  * entry, so a caller can tell "no state" from "all zero". */
 struct SkillDynStat *GetDynSkillStats(fu8 pid)
 {
-	if (!pid_has_stats(pid, DYNAMIC_SKILL_UNITS))
+	if (!pid_has_stats(pid, UNIT_AMOUNT_BLUE))
 		return NULL;
 
 	return get_dyn_skill_unsafe(pid);

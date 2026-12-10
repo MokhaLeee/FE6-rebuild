@@ -25,9 +25,7 @@ struct PidStats {
 	/* 0x14 */
 };
 
-#define PID_STATS_COUNT 50
-
-extern struct PidStats EWRAM_DATA gPidStats[PID_STATS_COUNT];
+extern struct PidStats EWRAM_DATA gPidStats[UNIT_AMOUNT_BLUE];
 
 /*
  * Shared guard for the per-pid tables (gPidStats, gSkillDynStats): pid 0, a

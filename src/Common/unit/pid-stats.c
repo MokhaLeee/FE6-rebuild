@@ -2,7 +2,7 @@
 
 #include "bm.h"
 
-struct PidStats EWRAM_DATA gPidStats[PID_STATS_COUNT] = { { 0 } };
+struct PidStats EWRAM_DATA gPidStats[UNIT_AMOUNT_BLUE] = { { 0 } };
 
 const int sizeof_bwl = sizeof(struct PidStats);
 
@@ -13,7 +13,7 @@ void ClearPidStats(void)
 
 struct PidStats *GetPidStats(fu8 pid)
 {
-	if (!pid_has_stats(pid, PID_STATS_COUNT))
+	if (!pid_has_stats(pid, UNIT_AMOUNT_BLUE))
 		return NULL;
 
 	return get_pid_stats_unsafe(pid);

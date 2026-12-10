@@ -76,7 +76,7 @@ static int find_personal_learn_index(fu8 pid, u16 sid)
 	u16 const *table;
 	int i;
 
-	if (!is_valid_sid(sid) || pid == 0 || pid >= PID_STATS_COUNT)
+	if (!is_valid_sid(sid) || pid == 0 || pid >= UNIT_AMOUNT_BLUE)
 		return -1;
 
 	table = gpPidLearnPersonalSkillList[pid];

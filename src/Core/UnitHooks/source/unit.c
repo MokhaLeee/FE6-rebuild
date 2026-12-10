@@ -83,18 +83,6 @@ struct Unit *const gUnitLut[0x100] = {
 	[FACTION_BLUE + 0x30] = gUnitArrayBlue + 47,
 	[FACTION_BLUE + 0x31] = gUnitArrayBlue + 48,
 	[FACTION_BLUE + 0x32] = gUnitArrayBlue + 49,
-	[FACTION_BLUE + 0x33] = gUnitArrayBlue + 50,
-	[FACTION_BLUE + 0x34] = gUnitArrayBlue + 51,
-	[FACTION_BLUE + 0x35] = gUnitArrayBlue + 52,
-	[FACTION_BLUE + 0x36] = gUnitArrayBlue + 53,
-	[FACTION_BLUE + 0x37] = gUnitArrayBlue + 54,
-	[FACTION_BLUE + 0x38] = gUnitArrayBlue + 55,
-	[FACTION_BLUE + 0x39] = gUnitArrayBlue + 56,
-	[FACTION_BLUE + 0x3A] = gUnitArrayBlue + 57,
-	[FACTION_BLUE + 0x3B] = gUnitArrayBlue + 58,
-	[FACTION_BLUE + 0x3C] = gUnitArrayBlue + 59,
-	[FACTION_BLUE + 0x3D] = gUnitArrayBlue + 60,
-	[FACTION_BLUE + 0x3E] = gUnitArrayBlue + 61,
 
 	[FACTION_RED + 0x01] = gUnitArrayRed + 0,
 	[FACTION_RED + 0x02] = gUnitArrayRed + 1,
@@ -157,16 +145,6 @@ struct Unit *const gUnitLut[0x100] = {
 	[FACTION_GREEN + 0x08] = gUnitArrayGreen + 7,
 	[FACTION_GREEN + 0x09] = gUnitArrayGreen + 8,
 	[FACTION_GREEN + 0x0A] = gUnitArrayGreen + 9,
-	[FACTION_GREEN + 0x0B] = gUnitArrayGreen + 10,
-	[FACTION_GREEN + 0x0C] = gUnitArrayGreen + 11,
-	[FACTION_GREEN + 0x0D] = gUnitArrayGreen + 12,
-	[FACTION_GREEN + 0x0E] = gUnitArrayGreen + 13,
-	[FACTION_GREEN + 0x0F] = gUnitArrayGreen + 14,
-	[FACTION_GREEN + 0x10] = gUnitArrayGreen + 15,
-	[FACTION_GREEN + 0x11] = gUnitArrayGreen + 16,
-	[FACTION_GREEN + 0x12] = gUnitArrayGreen + 17,
-	[FACTION_GREEN + 0x13] = gUnitArrayGreen + 18,
-	[FACTION_GREEN + 0x14] = gUnitArrayGreen + 19,
 
 	[FACTION_PURPLE + 0x01] = gUnitArrayPurple + 0,
 	[FACTION_PURPLE + 0x02] = gUnitArrayPurple + 1,
@@ -220,6 +198,11 @@ struct Unit *GetFreeUnit(int faction)
 
 	for (i = first; i < last; ++i) {
 		struct Unit *unit = GetUnit(i);
+
+		/* the faction's slots end where the LUT stops naming them;
+		 * past that there is no unit to reuse */
+		if (unit == NULL)
+			break;
 
 		if (unit->pinfo == NULL)
 			return unit;
@@ -620,6 +603,11 @@ inline char const *GetUnitRescueName(struct Unit *unit)
 void UnitChangeFaction(struct Unit *unit, int faction)
 {
 	struct Unit *newUnit = GetFreeUnit(faction);
+
+	/* the target faction is full: keep the unit where it is rather than
+	 * writing through a NULL slot */
+	if (newUnit == NULL)
+		return;
 
 	if (gActiveUnit == unit)
 		gActiveUnit = newUnit;

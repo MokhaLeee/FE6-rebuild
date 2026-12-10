@@ -756,7 +756,7 @@ const struct EmsChunk gMsaChunk[] = {
 		.load = EMS_LoadPermanentFlags,
 	},
 	{
-		.size = UNIT_SAVE_AMOUNT_BLUE * sizeof(struct MsaPackedUnit),
+		.size = UNIT_AMOUNT_BLUE * sizeof(struct MsaPackedUnit),
 		.save = Msa_SaveUnit_Ally,
 		.load = Msa_LoadUnit_Ally,
 	},
@@ -770,7 +770,7 @@ const struct EmsChunk gMsaChunk[] = {
  * whole blocks, and this order packs them as:
  *
  *   block 0: PlaySt 0x20 + PidStats 0x3E8 + SkillDynStats 0x578        = 0x980
- *   block 1: ally units 0xB60                                          = 0xB60
+ *   block 1: ally units 0xAF0                                          = 0xAF0
  *   block 2: red 0xBB8 + green 0x258 + traps 0x100 + supply 0xC8       = 0xFD8
  *   block 3: chapter stats 0x80 + flags 0x4 + 0x5 + Action 0x1A        = 0xA3
  *
@@ -805,17 +805,17 @@ const struct EmsChunk gMsuChunk[] = {
 		.load = EMS_LoadDynSkillStats,
 	},
 	{
-		.size = UNIT_SAVE_AMOUNT_BLUE * sizeof(struct MsuPackedUnitAlly),
+		.size = UNIT_AMOUNT_BLUE * sizeof(struct MsuPackedUnitAlly),
 		.save = Msu_SaveUnit_Ally,
 		.load = Msu_LoadUnit_Ally,
 	},
 	{
-		.size = UNIT_SAVE_AMOUNT_RED * sizeof(struct MsuPackedUnitAI),
+		.size = UNIT_AMOUNT_RED * sizeof(struct MsuPackedUnitAI),
 		.save = Msu_SaveUnit_Enemy,
 		.load = Msu_LoadUnit_Enemy,
 	},
 	{
-		.size = UNIT_SAVE_AMOUNT_GREEN * sizeof(struct MsuPackedUnitAI),
+		.size = UNIT_AMOUNT_GREEN * sizeof(struct MsuPackedUnitAI),
 		.save = Msu_SaveUnit_Npc,
 		.load = Msu_LoadUnit_Npc,
 	},

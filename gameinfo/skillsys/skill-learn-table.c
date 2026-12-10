@@ -35,6 +35,6 @@ GAMEINFO_DATA static u16 const sLearnSkill_Roy[] = {
 	SID_NONE,
 };
 
-GAMEINFO_DATA u16 const *const gPidLearnPersonalSkillList[PID_STATS_COUNT] = {
+GAMEINFO_DATA u16 const *const gPidLearnPersonalSkillList[UNIT_AMOUNT_BLUE] = {
 	[PID_ROY] = sLearnSkill_Roy,
 };

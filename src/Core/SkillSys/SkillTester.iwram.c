@@ -36,7 +36,7 @@ bool JudgeSkillFast(struct Unit *unit, int sid)
 		if (unlikely(unit->skills[i] == sid))
 			return true;
 
-	if (pid < DYNAMIC_SKILL_UNITS) {
+	if (pid < UNIT_AMOUNT_BLUE) {
 		struct SkillDynStat *dyn_skill = get_dyn_skill_unsafe(pid);
 
 		for (i = 0; i < (int)ARRAY_COUNT(dyn_skill->skills); i++)

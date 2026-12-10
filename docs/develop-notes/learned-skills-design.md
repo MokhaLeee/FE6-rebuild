@@ -71,7 +71,7 @@ GAMEINFO_DATA static u16 const sLearnSkill_Roy[] = {
 	SID_HpDrain, SID_Vantage, SID_Lifetaker, SID_MpSiphon, SID_NONE,
 };
 
-GAMEINFO_DATA u16 const *const gPidLearnPersonalSkillList[PID_STATS_COUNT] = {
+GAMEINFO_DATA u16 const *const gPidLearnPersonalSkillList[UNIT_AMOUNT_BLUE] = {
 	[PID_ROY] = sLearnSkill_Roy,
 };
 ```
@@ -87,14 +87,14 @@ struct SkillDynStat {
 	/* 0x1C */
 };
 
-extern struct SkillDynStat EWRAM_DATA gSkillDynStats[DYNAMIC_SKILL_UNITS];
+extern struct SkillDynStat EWRAM_DATA gSkillDynStats[UNIT_AMOUNT_BLUE];
 ```
 
-- 每个角色 **0x1C = 28 字节**，50 个角色 1400 字节（每份存档）。
+- 每个角色 **0x1C = 28 字节**，`UNIT_AMOUNT_BLUE` 个角色（当前 50）共 1400 字节（每份存档）。
 - `PidStats` 这边只留下战斗账本（`0x14`），技能状态不再和它共用结构，存档里也拆成
   两个 chunk：`gPidStats` 0x3E8 + `gSkillDynStats` 0x578。
-- 两者加起来仍是 0x960，所以**存档总量与 4K 装箱不变**：SAV 5261 / SUS 9563，
-  SRAM 25602（余 7166，见 §6）。
+- 两者加起来仍是 0x960，所以只有单位记录本身的条数影响总量：SAV 5165 / SUS 9451，
+  SRAM 25202（余 7566，见 §6）。
 - 位操作直接用 `include/hacks/klib.h` 的 `check_bit()` / `set_bit()` / `clear_bit()`；
   bit 下标只来自对应表，不会越界。
 - `GetDynSkillStats(pid)` 和 `GetPidStats()` 同一套规则：pid 0 / 越界 / affinity 为 0
@@ -279,21 +279,22 @@ bool UnitLearnSkill(struct Unit *unit, u16 sid)
 ## 6. 存档
 
 - 技能状态从 `PidStats` 拆到 **`SkillDynStat`（0x1C/pid）**，单独一个 chunk；
-  `PidStats` 缩到 0x14（只剩战斗账本）。两块加起来仍是 0x960，所以**总量与装箱不变**。
-- 排布（50 pid）：
+  `PidStats` 缩到 0x14（只剩战斗账本）。两块加起来仍是 0x960，所以只有单位记录
+  本身的条数影响总量。
+- 排布（`UNIT_AMOUNT_*` 各 50 / 50 / 10）：
 
 | | 数值 | 槽 | 余量 |
 |---|---|---|---|
-| SAV | 5261 = 0x148D | SRAM 0x1B00 / FLASH 0x2000 | 1651 / 2931 |
-| SUS | 9563 = 0x255B | SRAM 0x2B00 / FLASH 0x4000 | 1445 / 6821 |
-| SRAM 总计 | 25602 | 32768 | 7166 |
+| SAV | 5165 = 0x142D | SRAM 0x1B00 / FLASH 0x2000 | 1747 / 3027 |
+| SUS | 9451 = 0x24EB | SRAM 0x2B00 / FLASH 0x4000 | 1557 / 6933 |
+| SRAM 总计 | 25202 | 32768 | 7566 |
 
 4K 装箱（FLASH）：
 
 ```
-SAV  块 0  到 permanent flags 0xACD；块 1  我方单位 0x9C0
+SAV  块 0  到 permanent flags 0xACD；块 1  我方单位 0x960
 SUS  块 0  PlaySt 0x20 + PidStats 0x3E8 + SkillDynStats 0x578 = 0x980
-     块 1  我方单位 0xB60                      = 0xB60
+     块 1  我方单位 0xAF0                      = 0xAF0
      块 2  敌军 0xBB8 + 友军 0x258 + 陷阱 0x100 + 补给 0xC8 = 0xFD8
      块 3  章节统计 0x80 + flag 0x4/0x5 + Action 0x1A      = 0xA3
 ```

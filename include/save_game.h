@@ -13,13 +13,6 @@
 
 enum
 {
-    UNIT_SAVE_AMOUNT_BLUE = 52,
-    UNIT_SAVE_AMOUNT_RED = 50,
-    UNIT_SAVE_AMOUNT_GREEN = 10,
-};
-
-enum
-{
     // flags for GameSavePackedUnit::flags
 
     SAVEUNIT_FLAG_DEAD       = 1 << 0,
@@ -99,9 +92,9 @@ struct SuspendSavePackedUnit
 struct GameSaveBlock
 {
     struct PlaySt play_st;
-    struct GameSavePackedUnit units[UNIT_SAVE_AMOUNT_BLUE];
+    struct GameSavePackedUnit units[UNIT_AMOUNT_BLUE];
     u16 supply_items[SUPPLY_ITEM_COUNT];
-    struct PidStats pid_stats[PID_STATS_COUNT];
+    struct PidStats pid_stats[UNIT_AMOUNT_BLUE];
     struct ChapterStats chapter_stats[CHAPTER_STATS_COUNT];
     u8 permanent_flags[sizeof(gPermanentFlagBits)];
 };
@@ -110,10 +103,10 @@ struct SuspendSaveBlock
 {
     struct PlaySt play_st;
     struct Action action;
-    struct SuspendSavePackedUnit units[UNIT_SAVE_AMOUNT_BLUE + UNIT_SAVE_AMOUNT_RED + UNIT_SAVE_AMOUNT_GREEN];
+    struct SuspendSavePackedUnit units[UNIT_AMOUNT_BLUE + UNIT_AMOUNT_RED + UNIT_AMOUNT_GREEN];
     struct Trap traps[TRAP_MAX_COUNT];
     u16 supply_items[SUPPLY_ITEM_COUNT];
-    struct PidStats pid_stats[PID_STATS_COUNT];
+    struct PidStats pid_stats[UNIT_AMOUNT_BLUE];
     struct ChapterStats chapter_stats[CHAPTER_STATS_COUNT];
     u8 permanent_flags[sizeof(gPermanentFlagBits)];
     u8 chapter_flags[sizeof(gChapterFlagBits)];

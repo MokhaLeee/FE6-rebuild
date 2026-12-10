@@ -26,7 +26,9 @@ extern u16 const *const *const gpPidLearnPersonalSkillList;
 /*
  * Per-character dynamic skill state.  It lives outside PidStats so the skill
  * paths touch a 0x1C record of their own and the save carries it as a separate
- * chunk; entries are indexed by pid, entry 0 unused, like gPidStats.
+ * chunk; entries are indexed by pid, entry 0 unused, like gPidStats.  Sized by
+ * UNIT_AMOUNT_BLUE for the same reason: the table walks pid along with the
+ * unit slots, so the two capacities stay in one place.
  *
  *   learned_skills_common    64 shared slots, bit i = gpPidLearnCommonSkillList[i]
  *   learned_skills_personal  32 per-character slots, bit i = that pid's list[i]
@@ -39,9 +41,7 @@ struct SkillDynStat {
 	/* 0x1C */
 };
 
-#define DYNAMIC_SKILL_UNITS 50
-
-extern struct SkillDynStat EWRAM_DATA gSkillDynStats[DYNAMIC_SKILL_UNITS];
+extern struct SkillDynStat EWRAM_DATA gSkillDynStats[UNIT_AMOUNT_BLUE];
 
 static inline struct SkillDynStat *get_dyn_skill_unsafe(fu8 pid)
 {

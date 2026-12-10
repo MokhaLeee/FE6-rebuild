@@ -75,7 +75,7 @@ FLASH (64K)
 0x10000  └──────────────────────────┴────────┘
 ```
 
-SRAM 只有 32K，布局贴着容量排（当前数据 25602 字节，剩 7166）；flash 是 64K，所以那套
+SRAM 只有 32K，布局贴着容量排（当前数据 25202 字节，剩 7566）；flash 是 64K，所以那套
 放得开：SUS 4 个扇区（4 个全用上）、每个章节存档 2 个扇区（用 2 个），最后还空着 8K。
 
 两套布局各是一张 `struct EmsBlockInfo { u16 offset; u16 size; }` 表
@@ -172,17 +172,17 @@ SRAM 只有 32K，布局贴着容量排（当前数据 25602 字节，剩 7166�
 三张结构体都有 `_Static_assert` 锁尺寸；打包入口先 `memset(pack, 0, sizeof(*pack))`，
 避免补位字节把栈上垃圾写进存档。
 
-### 4.1 `gMsaChunk`（章节存档，SRAM 槽 0x2C00 / FLASH 槽 0x5000，总量 0x148D = 5261）
+### 4.1 `gMsaChunk`（章节存档，SRAM 槽 0x2C00 / FLASH 槽 0x5000，总量 0x142D = 5165）
 
-SAV 一共 5261 字节，槽内偏移两种介质完全相同，但 **4K 模式下我方单位整块落到块 1**
-（`0xACD + 0x9C0 > 0x1000`，chunk 不能跨块也不拆）。图里标 SRAM 的绝对地址，FLASH 下
+SAV 一共 5165 字节，槽内偏移两种介质完全相同，但 **4K 模式下我方单位整块落到块 1**
+（`0xACD + 0x960 > 0x1000`，chunk 不能跨块也不拆）。图里标 SRAM 的绝对地址，FLASH 下
 整体 +0x2400（0x5000 - 0x2C00）。
 
 ```
 MSA / SAV0 slot (SRAM): 0x2C00 .. 0x46FF, slot size 0x1B00
 
 block 0  [0x2C00 .. 0x3BFF]  used 0x0ACD, rest 0x533 unused
-block 1  [0x3C00 .. 0x46FF]  used 0x09C0   (flash: 块 0 0x5000, 块 1 0x6000)
+block 1  [0x3C00 .. 0x46FF]  used 0x0960   (flash: 块 0 0x5000, 块 1 0x6000)
 
 0x2C00  ┌────────────────────────┬────────┐
         │ PlaySt                 │ 0x0020 │
@@ -197,8 +197,8 @@ block 1  [0x3C00 .. 0x46FF]  used 0x09C0   (flash: 块 0 0x5000, 块 1 0x6000)
 0x36C8  ├────────────────────────┼────────┤
         │ permanent flags        │ 0x0005 │
 0x36CD  ├────────────────────────┼────────┤
-        │ ally units 52 x 0x30   │ 0x09C0 │
-0x408D  └────────────────────────┴────────┘
+        │ ally units 50 x 0x30   │ 0x0960 │
+0x402D  └────────────────────────┴────────┘
 ```
 
 `Slot off` 相对槽起点，`Block` 是 4K 模式下落进哪个块。
@@ -211,14 +211,14 @@ block 1  [0x3C00 .. 0x46FF]  used 0x09C0   (flash: 块 0 0x5000, 块 1 0x6000)
 | 3 | 0x04D0 | 0x0578 | 0 | `gSkillDynStats[50]` (0x1C each) | `EMS_SaveDynSkillStats` / `EMS_LoadDynSkillStats` |
 | 4 | 0x0A48 | 0x0080 | 0 | `gChapterStats[32]` | `EMS_SaveChapterStats` / `EMS_LoadChapterStats` |
 | 5 | 0x0AC8 | 0x0005 | 0 | permanent flags | `EMS_SavePermanentFlags` / `EMS_LoadPermanentFlags` |
-| 6 | 0x0ACD | 0x09C0 | 1 | ally units, 52 x `MsaPackedUnit` (0x30) | `Msa_SaveUnit_Ally` / `Msa_LoadUnit_Ally` |
-| - | 0x148D | - | - | end (absolute 0x408D) | - |
+| 6 | 0x0ACD | 0x0960 | 1 | ally units, 50 x `MsaPackedUnit` (0x30) | `Msa_SaveUnit_Ally` / `Msa_LoadUnit_Ally` |
+| - | 0x142D | - | - | end (absolute 0x402D) | - |
 
-### 4.2 `gMsuChunk`（中断存档，SRAM 槽 0x0100 / FLASH 槽 0x1000，总量 0x255B = 9563）
+### 4.2 `gMsuChunk`（中断存档，SRAM 槽 0x0100 / FLASH 槽 0x1000，总量 0x24EB = 9451）
 
 SUS 两种介质的写法不同，所以给两张图。
 
-**SRAM：一段连续写，0x0100 一路排到 0x265B**
+**SRAM：一段连续写，0x0100 一路排到 0x25EB**
 
 ```
 0x0100  ┌────────────────────────┬────────┐
@@ -228,24 +228,24 @@ SUS 两种介质的写法不同，所以给两张图。
 0x0508  ├────────────────────────┼────────┤
         │ gSkillDynStats[50]     │ 0x0578 │
 0x0A80  ├────────────────────────┼────────┤
-        │ ally units 52 x 0x38   │ 0x0B60 │
-0x15E0  ├────────────────────────┼────────┤
+        │ ally units 50 x 0x38   │ 0x0AF0 │
+0x1570  ├────────────────────────┼────────┤
         │ red units 50 x 0x3C    │ 0x0BB8 │
-0x2198  ├────────────────────────┼────────┤
+0x2128  ├────────────────────────┼────────┤
         │ green units 10 x 0x3C  │ 0x0258 │
-0x23F0  ├────────────────────────┼────────┤
+0x2380  ├────────────────────────┼────────┤
         │ traps 32 x 0x8         │ 0x0100 │
-0x24F0  ├────────────────────────┼────────┤
+0x2480  ├────────────────────────┼────────┤
         │ supply 100 x u16       │ 0x00C8 │
-0x25B8  ├────────────────────────┼────────┤
+0x2548  ├────────────────────────┼────────┤
         │ gChapterStats[32]      │ 0x0080 │
-0x2638  ├────────────────────────┼────────┤
+0x25C8  ├────────────────────────┼────────┤
         │ chapter flags          │ 0x0004 │
-0x263C  ├────────────────────────┼────────┤
+0x25CC  ├────────────────────────┼────────┤
         │ permanent flags        │ 0x0005 │
-0x2641  ├────────────────────────┼────────┤
+0x25D1  ├────────────────────────┼────────┤
         │ Action + RNG           │ 0x001A │
-0x265B  └────────────────────────┴────────┘
+0x25EB  └────────────────────────┴────────┘
 ```
 
 **FLASH：按 4K 块攒，槽 0x1000 长 0x4000 = 四个块，现在四块全用上**
@@ -260,10 +260,10 @@ block 0  [0x1000 .. 0x1FFF]  used 0x980, gap 0x680
         │ gSkillDynStats[50]     │ 0x0578 │
 0x1980  └────────────────────────┴────────┘
 
-block 1  [0x2000 .. 0x2FFF]  used 0xB60, gap 0x4A0
+block 1  [0x2000 .. 0x2FFF]  used 0xAF0, gap 0x510
 0x2000  ┌────────────────────────┬────────┐
-        │ ally units 52 x 0x38   │ 0x0B60 │
-0x2B60  └────────────────────────┴────────┘
+        │ ally units 50 x 0x38   │ 0x0AF0 │
+0x2AF0  └────────────────────────┴────────┘
 
 block 2  [0x3000 .. 0x3FFF]  used 0xFD8, gap 0x028
 0x3000  ┌────────────────────────┬────────┐
@@ -288,7 +288,7 @@ block 3  [0x4000 .. 0x4FFF]  used 0x0A3
 0x40A3  └────────────────────────┴────────┘
 ```
 
-块内用量 0x980 / 0xB60 / 0xFD8 / 0x0A3（合计 9563），flash 下块间留下 0x680 / 0x4A0 /
+块内用量 0x980 / 0xAF0 / 0xFD8 / 0x0A3（合计 9451），flash 下块间留下 0x680 / 0x510 /
 0x28 的空洞；SRAM 没有块，也就没有空洞。
 
 | # | Contents | Size | Packer |
@@ -296,7 +296,7 @@ block 3  [0x4000 .. 0x4FFF]  used 0x0A3
 | 0 | `PlaySt` | 0x0020 | `EMS_SavePlaySt` / `EMS_LoadPlaySt` |
 | 1 | `gPidStats[50]` (0x14 each) | 0x03E8 | `EMS_SavePidStats` / `EMS_LoadPidStats` |
 | 2 | `gSkillDynStats[50]` (0x1C each) | 0x0578 | `EMS_SaveDynSkillStats` / `EMS_LoadDynSkillStats` |
-| 3 | ally units, 52 x `MsuPackedUnitAlly` (0x38) | 0x0B60 | `Msu_SaveUnit_Ally` / `Msu_LoadUnit_Ally` |
+| 3 | ally units, 50 x `MsuPackedUnitAlly` (0x38) | 0x0AF0 | `Msu_SaveUnit_Ally` / `Msu_LoadUnit_Ally` |
 | 4 | red units, 50 x `MsuPackedUnitAI` (0x3C) | 0x0BB8 | `Msu_SaveUnit_Enemy` / `Msu_LoadUnit_Enemy` |
 | 5 | green units, 10 x `MsuPackedUnitAI` (0x3C) | 0x0258 | `Msu_SaveUnit_Npc` / `Msu_LoadUnit_Npc` |
 | 6 | traps, 32 x `Trap` (0x8) | 0x0100 | `Msa_SaveTrap` / `Msa_LoadTrap` |
@@ -305,7 +305,7 @@ block 3  [0x4000 .. 0x4FFF]  used 0x0A3
 | 9 | chapter flags | 0x0004 | `MSU_SaveChapterFlags` / `MSU_LoadChapterFlags` |
 | 10 | permanent flags | 0x0005 | `EMS_SavePermanentFlags` / `EMS_LoadPermanentFlags` |
 | 11 | `Action` (+ RNG state) | 0x001A | `MSU_SaveActionRand` / `MSU_LoadActionRnad` |
-| - | end | 0x255B | - |
+| - | end | 0x24EB | - |
 
 ## 5. 4K 分块规则（只对 FLASH，改数据前必读）
 
@@ -322,8 +322,8 @@ block 3  [0x4000 .. 0x4FFF]  used 0x0A3
 | 块 2 | 0x3000 – 0x3FFF | 4096 | 敌军 + 友军 + 陷阱 + 补给品 |
 | 块 3 | 0x4000 – 0x4FFF | 4096 | 章节统计 + flags + Action |
 
-四块都用上了，SUS 槽没有余量了。SAV 槽 0x5000 长 0x2000，5261 字节占两块（块 0 用
-0x0ACD，我方单位整块落到块 1 的 0x09C0）。
+四块都用上了，SUS 槽没有余量了。SAV 槽 0x5000 长 0x2000，5165 字节占两块（块 0 用
+0x0ACD，我方单位整块落到块 1 的 0x0960）。
 
 SRAM 不分块：`ems_*_loop()` 走 `#else` 分支，每个槽一段连续写，下面这些约束对它
 不成立（但 chunk 的 `size` 仍然不能超过 `gBuf`，见 §5.4）。
@@ -343,7 +343,7 @@ SRAM 不分块：`ems_*_loop()` 走 `#else` 分支，每个槽一段连续写，
 
 ```
 块 0  PlaySt 0x20 + PidStats 0x3E8 + SkillDynStats 0x578            = 0x980
-块 1  我方单位 0xB60                                                = 0xB60
+块 1  我方单位 0xAF0                                                = 0xAF0
 块 2  敌军 0xBB8 + 友军 0x258 + 陷阱 0x100 + 补给品 0xC8            = 0xFD8
 块 3  章节统计 0x80 + 章节 flag 0x4 + 永久 flag 0x5 + Action 0x1A    = 0xA3
 ```
@@ -427,8 +427,8 @@ if (size > 0x1000)
 
 也就是说：
 
-- SAV：SRAM 槽 0x1B00、FLASH 槽 0x2000，都截到 0x1000。数据 5261 字节已经越过 4K，
-  **只有前 4096 字节（`0xACD` 之后的 0x533 字节，约 27 个我方单位）在校验范围内**，
+- SAV：SRAM 槽 0x1B00、FLASH 槽 0x2000，都截到 0x1000。数据 5165 字节已经越过 4K，
+  **只有前 4096 字节（`0xACD` 之后的 0x533 字节，约 28 个我方单位）在校验范围内**，
   剩下的单位没有保护。
 - SUS：SRAM 槽 0x2B00、FLASH 槽 0x4000，都只校验前 4K（`PlaySt` + `PidStats` +
   `gSkillDynStats` 共 0x980 之后余下的 0x680 字节，约 29 个我方单位开头），
