@@ -294,6 +294,7 @@ enum prepscreen_sub_action {
 	PREP_SUB_ACTION_SAVE_MENU = 7,
 	PREP_SUB_ACTION_8 = 8,
 	PREP_SUB_ACTION_ARMORY = 10,
+	PREP_SUB_ACTION_SKILL = 11, /* skill selection sub screen (prep_skillscreen.c) */
 };
 
 struct ProcPrepUnitPinfoAsync {
@@ -676,6 +677,17 @@ void PrepSubItem_StartSupplyScreen(struct PrepSubItemProc *proc);
 void PrepSubItem_SelLoop1(struct PrepSubItemProc *proc);
 void PrepSubItem_SelLoop2(struct PrepSubItemProc *proc);
 void StartPrepSubItemScreen(struct PrepMenuProc *parent, const struct PrepItemScreenArgs *args);
+
+/*
+ * The skill selection sub screen (prep_skillscreen.c), opened from the skill
+ * page (PREP_MENU_PAGE_SKILL).  It borrows the prep menu's header, so the unit
+ * and the page that opened it stay on the parent (proc->proc_parent).
+ */
+struct ProcPrepSkillProc {
+	/* 00 */ PROC_HEADER_EXT(struct PrepMenuProc);
+};
+
+void StartPrepSkillScreen(struct PrepMenuProc *parent);
 
 struct ProcPrepDiscardScreen {
 	PROC_HEADER_EXT(struct PrepMenuProc);

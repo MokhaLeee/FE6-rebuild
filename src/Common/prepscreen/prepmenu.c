@@ -1176,6 +1176,11 @@ static void AtMenu_StartSubmenu(struct PrepMenuProc *proc)
 		StartModernPrepStatScreen(GetUnitFromPrepList(proc->unit_index), proc);
 		break;
 
+	case PREP_SUB_ACTION_SKILL:
+		StartPrepSkillScreen(proc);
+		PrepItem_BlockUpperfxDisp(proc);
+		break;
+
 	default:
 		break;
 	}
@@ -1211,6 +1216,18 @@ static void AtMenu_OnSubmenuEnd(struct PrepMenuProc *proc)
 		PrepMenu_InitScreen(proc);
 		Proc_Goto(proc->disp_proc, L_PREPUPPERDISP_INIT);
 		break;
+
+	case PREP_SUB_ACTION_SKILL:
+		/* the skill sub screen rebuilds the menu like the item screens, so it
+		 * returns to the idle loop instead of taking the fade the sub actions
+		 * above PREP_SUB_ACTION_STATSCREEN use */
+		PrepMenu_InitScreenExt(proc);
+		Proc_Goto(proc->disp_proc, L_PREPUPPERDISP_INIT);
+		StartWindowBox(proc, -1);
+
+		proc->sub_action = PREP_SUB_ACTION_NONE;
+		Proc_Break(proc);
+		return;
 
 	default:
 		break;

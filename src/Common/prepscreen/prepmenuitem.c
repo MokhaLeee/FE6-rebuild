@@ -249,15 +249,21 @@ enum prep_menu_action PrepScreenMenu_OnSkill(struct PrepMenuProc *proc)
 	return PREP_MENU_ACTION_FOLD_TO_UNITLIST;
 }
 
-/* the skill page has no content yet: acknowledge the press and stay on it */
+/*
+ * SKILL1 / SKILL2 open the skill selection sub screen for the picked unit.  The
+ * screen is a full rebuild of the prep menu (like the item screens), so it comes
+ * in through the window box wipe and leaves through AtMenu_OnSubmenuEnd.
+ */
 enum prep_menu_action PrepScreenMenu_OnSkillSlot(struct PrepMenuProc *proc)
 {
 	if (proc->screen != PREP_SCREEN_MENU)
 		return PREP_MENU_ACTION_DONE;
 
-	PlaySe(SONG_6C);
+	StartWindowBox(proc, 1);
+	proc->sub_action = PREP_SUB_ACTION_SKILL;
+	PlaySe(SONG_6A);
 
-	return PREP_MENU_ACTION_DONE;
+	return PREP_MENU_ACTION_SUBMENU_START;
 }
 
 /* visible menu items of a page, in display order */
