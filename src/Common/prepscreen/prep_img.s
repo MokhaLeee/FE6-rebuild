@@ -13,12 +13,12 @@ Pal_SpinningArrow: @ 08319E88
 .align 2,0
 .global Tsa_PrepItemScreenBg0
 Tsa_PrepItemScreenBg0: @ 08319EE8
-	.incbin "fe6-base.gba", 0x319EE8, (0x31A088 - 0x319EE8) @ length: 01A0
+	.incbin "contents/prepscreen/Tsa_PrepItemScreenBg0.dmp.lz"
 
 .align 2,0
 .global Tsa_PrepItemScreenBg1
 Tsa_PrepItemScreenBg1: @ 0831A088
-	.incbin "fe6-base.gba", 0x31A088, (0x31A248 - 0x31A088) @ length: 01C0
+	.incbin "contents/prepscreen/Tsa_PrepItemScreenBg1.dmp.lz"
 
 .align 2,0
 .global Pal_PrepItemScreenKindBar

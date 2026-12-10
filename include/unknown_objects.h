@@ -124,8 +124,8 @@ extern u8 const Tsa_StatusScreen_PlaytimeBg[]; // tsa
 
 extern u8 const Img_PrepItemScreenObjects[]; // img
 extern u16 const Pal_SpinningArrow[];
-extern u8 const Tsa_PrepItemScreenBg0[];
-extern u8 const Tsa_PrepItemScreenBg1[];
+extern u16 const Tsa_PrepItemScreenBg0[]; // compressed tilemap, 32 x 8 entries
+extern u16 const Tsa_PrepItemScreenBg1[]; // compressed tilemap, 32 x 8 entries
 extern u16 const Pal_PrepItemScreenKindBar[];
 // extern ??? Img_PrepMenuObjects
 extern u16 const Pal_PrepMenuObjects[]; // pal (x2)
