@@ -26,6 +26,8 @@
 #include "constants/pids.h"
 #include "constants/skills.h"
 
+#include "skill-learn.h"
+
 #include "test_chapter.h"
 #include "test_cases.h"
 #include "test_probe.h"
@@ -667,6 +669,47 @@ static void TestCombatArtBattle(struct EventProc *proc)
 	test_probe_set_value(3, flags);
 	test_probe_set_flags(flags);
 	test_probe_finish(flags == 0x3FFF);
+}
+
+/*
+ * Give Roy a full dynamic skill loadout for the prep test chapter.  The P table
+ * only has two slots and both are taken (MpHunter / ManaBurn), and the J table
+ * adds two more (RangeBonusBow1 / HealingFocus), so the prep skill page would
+ * show four icons.  Unit.skills[] adds the four RAM slots the design doc
+ * reserves for the loadout, and SkillDynStat.skills[] the eight extra equipped
+ * slots; filling both tops the page out at sixteen entries -- a full grid at
+ * five icons per row, and exactly the most the OBJ VRAM block can hold.
+ *
+ * The eight extra slots use the status bonuses on purpose: nothing reads
+ * SID_SklBonus .. SID_MovBonus yet, so the count is a pure display test and no
+ * battle number moves.  Only the prep scenario calls this; the battle cases set
+ * their own loadouts in the turn-1 event.
+ */
+void TestChapter_GiveRoySkills(void)
+{
+	static u16 const unit_skills[UNIT_DYNAMIC_SKILLS_COUNT] = {
+		SID_HpDrain, SID_Lifetaker, SID_Vantage, SID_MpSiphon,
+	};
+	static u16 const dyn_skills[8] = {
+		SID_SklBonus, SID_SpdBonus, SID_LckBonus, SID_DefBonus,
+		SID_ResBonus, SID_MovBonus, SID_BlowKilling, SID_BlowUncanny,
+	};
+	struct SkillDynStat *dyn;
+	struct Unit *roy = GetUnitByPid(PID_ROY);
+	int i;
+
+	if (roy == NULL)
+		return;
+
+	for (i = 0; i < UNIT_DYNAMIC_SKILLS_COUNT; i++)
+		roy->skills[i] = unit_skills[i];
+
+	dyn = GetDynSkillStats(PID_ROY);
+	if (dyn == NULL)
+		return;
+
+	for (i = 0; i < (int)ARRAY_COUNT(dyn->skills); i++)
+		dyn->skills[i] = dyn_skills[i];
 }
 
 struct UnitInfo const UnitInfo_TestPrep_Blue[] = {

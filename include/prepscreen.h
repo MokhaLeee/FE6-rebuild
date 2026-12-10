@@ -167,7 +167,7 @@ enum {
 	/* skill icons in the left panel, 16x16 pixels = 2x2 tiles each; same grid
 	 * as the FE8 cskillsys prep skill screen (5x3 = 15 slots) */
 	PREP_SKILL_ICON_COLS = 5,
-	PREP_SKILL_ICON_ROWS = 3,
+	PREP_SKILL_ICON_ROWS = 4,
 
 	/* top-left corner of the grid, in pixels: the icons are sprites, so any
 	 * position is reachable (a 2px nudge is just +2) */
