@@ -25,8 +25,9 @@
  * Laid out like the supply screen: the picked unit on the left -- the portrait
  * and the window frame below it that will hold the equipped skills -- and a
  * list of skill icons + names on the right.  Step 1 is static: the list shows
- * the first seven entries of the unit's skill list and nothing scrolls; the
- * loop only handles B.
+ * the first seven entries of the unit's skill list and nothing scrolls yet;
+ * the right frame gets the item lists' scroll bar, fed from scroll_y (0 until
+ * the list learns to move).  The loop only handles B.
  *
  * The skill icons are 16x16 sheets copied into this screen's own OBJ VRAM block
  * (SKILLSCREEN_OBJ_CHR, below) and submitted as sprites every frame, the same
@@ -83,6 +84,12 @@ enum {
 	SKILLSCREEN_ICON_PX = 128,  /* icon column, pixels */
 	SKILLSCREEN_ICON_Y = 40,    /* first row, pixels */
 	SKILLSCREEN_ICON_STEP = 16,
+
+	/* the scroll bar keeps the supply list's geometry; its sprites live in
+	 * the item screen's 0x390 block, and 7 rows are visible at a time */
+	SKILLSCREEN_SCROLL_X = 0xE0,
+	SKILLSCREEN_SCROLL_Y = 0x30,
+	SKILLSCREEN_SCROLL_SEGMENTS = 0xC,
 };
 
 /* one 16x16 4bpp sprite; the tile comes from the oam2 argument */
@@ -180,6 +187,35 @@ static void PrepSkillScreen_PutIconSprites(struct ProcPrepSkillProc *proc)
 	}
 }
 
+/*
+ * The scroll bar is the item lists' proc; its sprites come from the item
+ * screen's OBJ block.  This screen's icon block (0x1C0..0x1FF) and the
+ * portrait (0x2F0..0x367) are both lower, so borrow the supply screen's
+ * 0x390 block, which nothing here loads over.
+ */
+static void PrepSkillScreen_InitScrollBar(struct ProcPrepSkillProc *proc)
+{
+	Decompress(Img_PrepItemScreenObjects,
+		OBJ_VRAM0 + OBCHR_PREPMENU_390 * CHR_SIZE);
+	ApplyObPalette(Pal_SpinningArrow, OBPAL_PREPMENU_2);
+
+	proc->proc_menuscroll = StartMenuScrollBar(proc);
+	SetPrepMenuScrollBarOam2Info(proc->proc_menuscroll,
+		OBCHR_PREPMENU_390 * CHR_SIZE, OBPAL_PREPMENU_2);
+}
+
+static void PrepSkillScreen_PutScrollBar(struct ProcPrepSkillProc *proc)
+{
+	struct SkillList *list = GetSkillList(proc->unit);
+
+	/* total is the whole list, the visible window is the seven rows; until
+	 * the list scrolls, scroll_y keeps the thumb at the top */
+	SetPrepMenuScrollBarBaseInfo(proc->proc_menuscroll,
+		SKILLSCREEN_SCROLL_X, SKILLSCREEN_SCROLL_Y,
+		SKILLSCREEN_SCROLL_SEGMENTS, proc->scroll_y,
+		list->amt, SKILLSCREEN_ROW_COUNT);
+}
+
 static void PrepSkillScreen_Init(struct ProcPrepSkillProc *proc)
 {
 	/* the window frames live on BG0 (middle tiles) and BG1 (border tiles); the
@@ -208,6 +244,9 @@ static void PrepSkillScreen_Init(struct ProcPrepSkillProc *proc)
 	PrepSkillScreen_DrawUnit(proc);
 	PrepSkillScreen_DrawSkillList(proc);
 
+	proc->scroll_y = 0;
+	PrepSkillScreen_InitScrollBar(proc);
+
 	EnableBgSync(BG0_SYNC_BIT | BG1_SYNC_BIT | BG2_SYNC_BIT);
 
 	/* the prep menu closed the circle on the way in; open it again on the
@@ -218,6 +257,7 @@ static void PrepSkillScreen_Init(struct ProcPrepSkillProc *proc)
 static void PrepSkillScreen_Loop(struct ProcPrepSkillProc *proc)
 {
 	PrepSkillScreen_PutIconSprites(proc);
+	PrepSkillScreen_PutScrollBar(proc);
 
 	/* nothing but the way out yet: close the circle before tearing down, so
 	 * going back to the prep menu uses the same wipe the entry used
