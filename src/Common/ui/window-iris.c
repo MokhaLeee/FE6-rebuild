@@ -18,6 +18,14 @@
  * it back towards the point, either way in 40 frames.  (The rectangular
  * companion, WindowBox, uses the opposite sign convention.)
  *
+ * It also owns the display enable bit the way WindowBox does -- on while the
+ * wipe runs, off again once a close has collapsed -- and it leaves WIN1 in the
+ * shape the wipe ended in: full screen after an open, zero width after a close.
+ * The HBlank handler is what actually shapes the window, so the final shape has
+ * to be written to the SetWin1Box() shadow registers before the handler goes
+ * away; otherwise UpdateDispIo() keeps writing the stale rectangle back into
+ * REG_WIN1H every VBlank.
+ *
  * The two per-scanline tables are EWRAM overlay 0 scratch (EWRAM_OVERLAY(0)).
  * Overlay 0 and the banim overlay both start at the same EWRAM base, so this
  * effect is BM only:
@@ -81,6 +89,7 @@ static void WindowIris_Init(struct WindowIrisProc *proc)
 {
 	u16 i;
 
+	SetDispEnable(1, 1, 1, 1, 1);
 	SetWinEnable(0, 1, 0);
 
 	if (proc->direction < 0) {
@@ -124,9 +133,16 @@ static void WindowIris_Loop(struct WindowIrisProc *proc)
 {
 	i16 i;
 
-	proc->pos += proc->direction;
+	proc->timer++;
 
-	LIMIT_AREA(proc->pos, 0, 150);
+	/* 150 is the radius that covers the 240x160 screen (a corner is 144.2
+	 * away from the centre) and 40 frames do not divide it, so derive the
+	 * radius from the timer instead of stepping it by direction: 15 / 4 walks
+	 * 0..150 in exactly forty frames and is a power-of-two divide. */
+	proc->pos = proc->timer * 15 / 4;
+
+	if (proc->direction < 0)
+		proc->pos = 150 - proc->pos;
 
 	for (i = 0; i < 160; i++) {
 		i16 distance;
@@ -147,7 +163,6 @@ static void WindowIris_Loop(struct WindowIrisProc *proc)
 		sWindowIrisWinH[1][i].right = distance + 120;
 	}
 
-	proc->timer++;
 	if (proc->timer == 40)
 		Proc_Break(proc);
 }
@@ -155,6 +170,18 @@ static void WindowIris_Loop(struct WindowIrisProc *proc)
 static void WindowIris_End(struct WindowIrisProc *proc)
 {
 	SetOnHBlankA(NULL);
+
+	/* With the HBlank handler gone, UpdateDispIo() writes the SetWin1Box()
+	 * shadow rectangle back into REG_WIN1H every frame, so park the shape the
+	 * wipe ended in there: the full screen after an open, nothing after a
+	 * close.  A close also turns the display off, like WindowBox, so the next
+	 * screen can build itself behind a blank screen. */
+	if (proc->direction > 0) {
+		SetWin1Box(0, 0, 240, 160);
+	} else {
+		SetWin1Box(120, 0, 120, 160);
+		SetDispEnable(0, 0, 0, 0, 0);
+	}
 }
 
 ProcPtr StartWindowIris(ProcPtr parent, i8 direction)

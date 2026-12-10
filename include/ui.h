@@ -43,8 +43,11 @@ void UnpackUiWindowFrameGraphics(void);
  * be using WIN1 for anything else at the same time.
  */
 
-/* circular wipe: direction > 0 opens from the centre, < 0 closes onto it;
- * uses EWRAM overlay 0, so BM only -- never call it from a banim */
+/* circular wipe: direction > 0 opens from the centre, < 0 closes onto it (the
+ * opposite convention to StartWindowBox).  It enables the display while it runs,
+ * turns it off when a close finishes and parks the window shape the wipe ended
+ * in, so it can replace the box one-for-one; uses EWRAM overlay 0, so BM only --
+ * never call it from a banim */
 ProcPtr StartWindowIris(ProcPtr parent, i8 direction);
 
 /* rectangular wipe: direction > 0 collapses to the centre (display off, the
