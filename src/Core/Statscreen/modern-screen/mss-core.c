@@ -63,18 +63,18 @@ enum {
  * on-screen state. Keeping it global lets the sprite proc and the slide procs
  * read/write the same values.
  */
-static struct MssSlideState s_mss_slide_u;
-static struct MssSlideState s_mss_slide_l;
-static struct MssSlideState s_mss_slide_r;
-static int s_mss_slide_mode;
+static EWRAM_OVERLAY(0) struct MssSlideState s_mss_slide_u;
+static EWRAM_OVERLAY(0) struct MssSlideState s_mss_slide_l;
+static EWRAM_OVERLAY(0) struct MssSlideState s_mss_slide_r;
+static EWRAM_OVERLAY(0) int s_mss_slide_mode;
 
 /*
  * Page changes only animate the panels whose content actually changes: the
  * right panel is identical on pages 0 and 1, and the upper panel is identical
  * on pages 1..3. Those panels stay drawn while the rest slides.
  */
-static int s_mss_right_slides;
-static int s_mss_left_block;
+static EWRAM_OVERLAY(0) int s_mss_right_slides;
+static EWRAM_OVERLAY(0) int s_mss_left_block;
 
 static const struct ProcScr ProcScr_mss_sprites[];
 
