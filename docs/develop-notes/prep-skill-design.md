@@ -1,7 +1,88 @@
 # Prep Skill 技能遴选子界面设计
 
-> 设计稿，不是实现记录。参考 FE6 的 `prep_subitemscreen.c`（物品子界面全屏重建）
+> 设计稿 + 实现进展。参考 FE6 的 `prep_subitemscreen.c`（物品子界面全屏重建）
 > + FE8 cskillsys kernel 的 `PrepSkill2`（技能装备屏）的交互。
+>
+> 2026-12-10：基础子屏已落地（静态 UI + B 退出），见 §0；§2 的四框布局草图已被
+> §0.2 的 supply 式左右栏取代。
+
+---
+
+## 0. 实现进展（2026-12-10）
+
+基础子屏已经落地：**静态 UI + B 退出**，还没有光标、滚动和装备逻辑。
+
+| 项 | 状态 | 位置 |
+|---|---|---|
+| SKILL1/SKILL2 → 子屏 | ✅ | `PrepScreenMenu_OnSkillSlot()`（`prepmenuitem.c`） |
+| `PREP_SUB_ACTION_SKILL` + 起/收 | ✅ | `include/prepscreen.h`、`AtMenu_StartSubmenu()` / `AtMenu_OnSubmenuEnd()`（`prepmenu.c`） |
+| 子屏 proc + 静态布局 | ✅ | `src/Common/prepscreen/prep_skillscreen.c` |
+| 右侧技能列表 | ✅ 前 7 项，不滚动 | `GetSkillList(unit)` + `GetSkillNameStr()` |
+| 光标 / 上下移动 / 滚动条 | ❌ | — |
+| A 装备 / 卸下 | ❌ | — |
+| 帮助框、标题条 `SKILL EDIT`、「残り n」 | ❌ | — |
+
+提交：`230727f3`（入口）、`e0837052`（修 `WindowIris`）、`28613619`（子屏走 iris）、
+`fbe0b79b`（iris 提速到 20 帧）、`1046a337`（supply 式布局）、`120a1b8f`（去掉角色名）。
+
+### 0.1 和这份设计稿的差异
+
+1. **转场用 `StartWindowIris()`，不是最初草案里的 `OPEN_SUBSCREEN` 淡入淡出。**
+   淡变（`StartPrepMenuFadeIn`）会把 `gPal` 全部 0x200 项压黑、把 display 关掉，
+   子屏只会在黑屏里画完，等 `FADE_BACK` 才拉回来；改用 20 帧圆形 iris 后，进入、
+   B 退出、父 rebuilt 三处都是同一个转场。`window-iris.c` 为此外补了三件事：
+   自己 `SetDispEnable(1,...)`、收拢结束时关显示、结束时把终态 `SetWin1Box` 停进
+   影子寄存器（HBlank 一停，`UpdateDispIo()` 每帧会用影子值覆盖 `REG_WIN1H`）。
+   方向约定和 `WindowBox` **相反**：`> 0` 打开、`< 0` 收拢。
+2. **`AtMenu_OnSubmenuEnd()` 的 SKILL 分支不进 `L_PREPMENU_FADE_BACK`。**
+   `sub_action` 11 落在「`> PREP_SUB_ACTION_STATSCREEN`」那一侧，但那条路会再叠
+   一次淡变（调色板又黑一次）。分支里自己 `PrepMenu_InitScreenExt()` + iris(+1) +
+   `Proc_Break()` 回 idle。
+3. **左栏不是 EQUIPPED 图标网格**，改成 supply 式：头像 + 下方一个空框（留给已
+   装备技能）。**角色名已删除**（2026-12-10），§2 的四框草图不再适用。
+4. **数据源只有 `GetSkillList()`**：§3 的学习池 `PrepEquipSkillList` 还没接，
+   `learned_skills` 也只做到数据层。
+5. **图标不再借用 `OBCHR_PREPMENU_SKILL`（0x180）**：子屏用自己的 OBJ chr
+   `0x1C0` + OBJ pal `0x0A`，理由见 §5。
+
+### 0.2 当前实际布局
+
+画法和 `src/Core/Statscreen/modern-screen/README.md` 一样：横轴 30 tile、每个 tile
+两个字符，左边是行号。`[  ]` 是 16x16 技能图标（占 2x2 tile），`SKILL` 是技能名。
+
+```
+ 0
+ 1
+ 2      PORTRAIT
+ 3      96x80
+ 4                                +----------------------------+
+ 5                                | [  ]SKILL                  |
+ 6                                |                            |
+ 7                                | [  ]SKILL                  |
+ 8    +--------------------------+|                            |
+ 9    |                          || [  ]SKILL                  |
+10    |                          ||                            |
+11    |                          || [  ]SKILL                  |
+12    |                          ||                            |
+13    |                          || [  ]SKILL                  |
+14    |                          ||                            |
+15    |                          || [  ]SKILL                  |
+16    |                          ||                            |
+17    |                          || [  ]SKILL                  |
+18    |                          ||                            |
+19    +--------------------------++----------------------------+
+```
+
+`PORTRAIT` 是 96x80 的 OBJ，压在左框顶边上（y -4..76）；左框（tile 1..14, y 8..19）
+现在空着，留给已装备技能；右框（tile 15..29, y 4..19）里是 7 行「图标 + 技能名」。
+
+| 元素 | 实现 |
+|---|---|
+| 左框 | `PutUiWindowFrame(1, 8, 14, 12)`，x 8..120、y 64..160 |
+| 头像 | `StartFace(0, fid, 0x40, -4, FACE_DISP_KIND(FACE_96x80_FLIPPED))`，x 16..112、y -4..76 |
+| 右框 | `PutUiWindowFrame(15, 4, 15, 16)`，x 120..240、y 32..160 |
+| 列表行 | 首行 `y = 40`（tile 5）、步进 16px、7 行；图标 tile 16..17（x 128），文字 tile 18（x 144） |
+| 空池 | 第 0 行画灰色 `MSG_PREP_MENU_NO_SKILL`（特技なし） |
 
 ---
 
@@ -17,49 +98,15 @@
 
 ---
 
-## 2. 为什么不叠加在 prep 菜单上
+## 2. 最初的四框布局（已废弃）
 
-上一版设计是「复用左/右面板，右面板临时顶掉单位列表」。问题：
-
-- 右面板的单位列表走 **BG2 + `-16 tile` 的 x 偏移**（`SetBgOffset(2, -0x80, ...)`），
-  要在同一块画学习池得反复算偏移，还容易和滚动条打架；
-- 两列表加起来 5x3 + 7x4 塞进 12 + 17 tile 的面板，右边只剩 1 列余量；
-- 清屏/重画要同时照顾 `PrepMenu_DrawMenuItems()` 的窗口、手光标、帮助框，
-  状态散在 `prepmenu.c` / `prepscreen_disp.c` / `prepmenuitem.c` 三处。
-
-**改成和 `prep_subitemscreen.c` 一样的全屏子屏**：
-
-- 进来先 `ResetText()` + `TmFill(gBg*Tm)` + 重载图形，屏幕完全归自己；
-- 自己的 `ProcScr` 跑输入，B 退出时清屏；`AtMenu_OnSubmenuEnd` 负责把 prep 菜单
-  整个重建回来（`PrepMenu_InitScreenExt` + `L_PREPUPPERDISP_INIT` + `StartWindowBox(-1)`）；
-- prep 菜单的 `sub_action` 机制已经处理好了「淡入 → 子屏 → 淡出 → 重建」，
-  不需要新写生命周期。
-
-> 参考实现：`StartPrepSubItemScreen()` / `ProcScr_PrepSubItemScreen` /
-> `PrepSubItemScreen_Init()` / `PrepSubItem_OnEnd()`（`prep_subitemscreen.c`）。
-> 技能屏没有「交易 / 输送队 / 全物品」几个变体，只要一条脚本。
-
----
-
-## 3. 布局
-
-坐标单位是 **tile**（8x8）。图里 **2 个字符 = 1 个 tile**，横轴数字是 tile 的 x
-（0..29），和 `gBg0Tm` / `gBg1Tm` / `gBg2Tm` 一一对应。
-
-图例：
-
-- `+ - |`：`PutUiWindowFrame()` 面板边框
-- `[  ]`：16x16 技能图标（占 2x2 tile，画成 4 个字符宽）
-- `>`：手光标（`PutUiHand`，16x16 OAM，压在图标左上角）
-- `####`：分隔线
-- **文字是 8x16，占上下两行 tile**，图里只画在上面那一行；隔行空白是文字的下半截
-
-### 3.1 总览
+> 立项时的草图，只留一张总览作对照；当前实现见 §0.2。图里 2 个字符 = 1 tile，
+> 左侧行号是 tile 的 y。`[  ]` 是 16x16 技能图标（占 2x2 tile）。
 
 ```
     001122334455667788990011223344556677889900112233445566778899
  0  +----------------------------------------------------------+
- 1  | SKILL EDIT                                    残り 3       |
+ 1  | SKILL EDIT                                     LEFT 3      |
  2  +----------------------------------------------------------+
  3  +--------------------------++------------------------------+
  4  | EQUIPPED          4 / 4  || LEARNED                      |
@@ -75,57 +122,14 @@
 14  |                          ||                              |
 15  +--------------------------++------------------------------+
 16  +----------------------------------------------------------+
-17  | 剣術の極意                                               |
-18  | 剣装備時、必殺 +10                                       |
+17  | SKILL NAME                                               |
+18  | description                                              |
 19  +----------------------------------------------------------+
 ```
 
-- 标题条（y 0..2）：`SKILL EDIT` 图块 + 右侧「残り n」（还能装备几个）。
-- 左面板（x 0..13, y 3..15）：`EQUIPPED n / 4`，下面 5 列 × 4 行图标，
-  图标起点 `(2, 6)`、步进 2 tile（上下相邻，所以隔行就是图标的下半截）；
-  实际能画多少由 `SkillList::amt` 决定，一块 OBJ VRAM 最多 16 个，第 17 个
-  会绕回来压掉第 1 个。
-- 右面板（x 14..29, y 3..15）：`LEARNED`，下面 7 列 × 3 行图标，
-  图标起点 `(16, 6)`、步进 2 tile，一页 21 个；超过一页用右面板滚动条。
-- 底部描述条（y 16..19）：光标所指技能的名字 + 一行描述
-  （`GetSkillNameStr()` / `GetSkillDescStr()`，和状态画面同源）。
-- 手光标：左列表 `(1, 6 + row*2)`，右列表 `(15, 6 + row*2)`，两边各记一个
-  `cursor`（`page_cursor[]` 那种 u8 数组）。
-
-> 为什么左边 5 列 × 4 行、右边 7 列 × 3 行：列数沿用 cskillsys 的
-> `PREP_SLLIST_LENGTH`（5，已装备）与 `PREP_SRLIST_LENGTH`（7，可学）。
-> 行数两边各自来的——左边 4 行是现在左面板已经在用的网格
-> （`PREP_SKILL_ICON_ROWS`），保持预览和子屏一致；右边 3 行是从 cskillsys 的
-> 4 行压下来的，给滚动条和「一页 21 个」留位。两栏因此不等高，右侧底下空两行。
-
-### 3.2 空状态
-
-```
-    001122334455667788990011223344556677889900112233445566778899
- 4  | EQUIPPED          0 / 4  || LEARNED                      |
- 5  |                          ||                              |
- 6  |   なし                    ||  [  ][  ][  ][  ][  ][  ][  ]|
-```
-
-- 一个技能都没有时左面板只显示灰色「なし」（`MSG_PREP_MENU_NO_SKILL`），
-  右列表照常可挑（挑中就直接进第一个槽）。
-- 学习池为空时右面板显示灰色「なし」，手光标只能停在左列表。
-
-### 3.3 满槽
-
-```
-    001122334455667788990011223344556677889900112233445566778899
- 4  | EQUIPPED          4 / 4  || LEARNED                      |
- 6  |   [  ][  ][  ][  ][  ]   ||  [  ][  ][  ][  ][  ][  ][  ]|
-```
-
-槽满时按 A：**替换光标所在的槽**（不是拒绝）——先在左列表按 A 选中一个槽，
-再切到右列表按 A 覆盖。第一次按 A 时左列表该槽闪一下（`gPrepProbe` 记
-`slot_armed`），第二次按 A 才写入，避免误触。
-
 ---
 
-## 4. 数据模型
+## 3. 数据模型
 
 两个列表都是「有序的技能 id 数组 + 数量」，和 cskillsys 的
 `struct SkillList` / `struct PrepEquipSkillList` 对应：
@@ -154,7 +158,7 @@ struct PrepEquipSkillList *GetPrepEquipSkillList(struct Unit *unit);  /* 新增 
 
 ---
 
-## 5. 交互
+## 4. 交互
 
 | 键 | 左列表（EQUIPPED） | 右列表（LEARNED） |
 |---|---|---|
@@ -172,89 +176,15 @@ struct PrepEquipSkillList *GetPrepEquipSkillList(struct Unit *unit);  /* 新增 
 
 ---
 
-## 6. 接入（和 `prep_subitemscreen.c` 同构）
+## 5. 实际实现（2026-12-10）
 
-### 6.1 新增 sub_action
+`src/Common/prepscreen/prep_skillscreen.c`：
 
 ```c
-/* include/prepscreen.h */
-enum prepscreen_sub_action {
-	...
-	PREP_SUB_ACTION_ARMORY = 10,
-	PREP_SUB_ACTION_SKILL = 11,   /* 技能遴选子屏 */
+struct ProcPrepSkillProc {
+	/* 00 */ PROC_HEADER_EXT(struct PrepMenuProc);
+	/* 2C */ struct Unit *unit;
 };
-```
-
-### 6.2 入口（`prepmenuitem.c`）
-
-```c
-enum prep_menu_action PrepScreenMenu_OnSkillSlot(struct PrepMenuProc *proc)
-{
-	if (proc->screen != PREP_SCREEN_MENU)
-		return PREP_MENU_ACTION_DONE;
-
-	PlaySe(SONG_6A);
-	proc->sub_action = PREP_SUB_ACTION_SKILL;
-
-	return PREP_MENU_ACTION_OPEN_SUBSCREEN;
-}
-```
-
-### 6.3 起/收（`prepmenu.c`）
-
-```c
-static void AtMenu_StartSubmenu(struct PrepMenuProc *proc)
-{
-	switch (proc->sub_action) {
-	...
-	case PREP_SUB_ACTION_SKILL:
-		StartPrepSkillScreen(proc);
-		PrepItem_BlockUpperfxDisp(proc);
-		break;
-	}
-	Proc_Break(proc);
-}
-
-static void AtMenu_OnSubmenuEnd(struct PrepMenuProc *proc)
-{
-	switch (proc->sub_action) {
-	...
-	case PREP_SUB_ACTION_SKILL:
-		PrepMenu_InitScreenExt(proc);
-		Proc_Goto(proc->disp_proc, L_PREPUPPERDISP_INIT);
-		StartWindowBox(proc, -1);
-		break;
-	}
-
-	/* 11 > PREP_SUB_ACTION_STATSCREEN，走 L_PREPMENU_FADE_BACK */
-}
-```
-
-### 6.4 子屏 proc（`prep_skillscreen.c`）
-
-```c
-static void PrepSkillScreen_Init(struct ProcPrepSkillProc *proc)
-{
-	ResetText();
-	ResetTextFont();
-	TmFill(gBg0Tm, 0);
-	TmFill(gBg1Tm, 0);
-	TmFill(gBg2Tm, 0);
-
-	InitText(&sTitleText, 7);
-	InitText(&sNameText, 15);
-	InitText(&sDescText[0], 20);
-	InitText(&sDescText[1], 20);
-
-	PutUiWindowFrame(0, 3, 14, 13, UI_WINDOW_REGULAR);   /* 左面板 */
-	PutUiWindowFrame(14, 3, 16, 13, UI_WINDOW_REGULAR);  /* 右面板 */
-	PutUiWindowFrame(0, 16, 30, 4, UI_WINDOW_REGULAR);   /* 描述条 */
-
-	PrepSkillScreen_LoadIconGfx(proc);   /* Copy2dChr → OBJ VRAM 0x180 */
-	PrepSkillScreen_DrawLists(proc);
-
-	EnableBgSync(BG0_SYNC_BIT | BG1_SYNC_BIT | BG2_SYNC_BIT);
-}
 
 static struct ProcScr CONST_DATA ProcScr_PrepSkillScreen[] = {
 	PROC_19,
@@ -267,46 +197,56 @@ static struct ProcScr CONST_DATA ProcScr_PrepSkillScreen[] = {
 
 void StartPrepSkillScreen(struct PrepMenuProc *parent)
 {
-	struct ProcPrepSkillProc *proc = SpawnProcLocking(ProcScr_PrepSkillScreen, parent);
+	struct ProcPrepSkillProc *proc;
+	u8 index = parent->menu_unit_index;
 
-	proc->unit = GetUnitFromPrepList(parent->menu_unit_index);
+	/* menu_unit_index is 0xFF until the unit list has picked someone; fall back
+	 * to the cursor so a stray call cannot index past gPrepUnitList */
+	if (index >= parent->unit_count)
+		index = parent->unit_index;
+
+	proc = SpawnProcLocking(ProcScr_PrepSkillScreen, parent);
+	proc->unit = GetUnitFromPrepList(index);
 }
 ```
 
-- `ProcPrepSkillProc` 用 `PROC_HEADER_EXT(struct PrepMenuProc)`，父字段走
-  `proc->proc_parent->xxx`（和 `PrepSubItemProc` 一样）。
-- `PrepSkillScreen_OnEnd()` 清 BG0/1/2 + `EndFaceById`，和
-  `PrepSubItem_OnEnd()` 对应。
-- 每帧 `PrepSkillScreen_PutIconSprites()` 提交两栏可见的图标（左 5×4 最多 20 格、
-  右 7×3 一页 21 个），和 `prep_skill.c` 一样一帧提交完，不做逐帧分批。
+- `PrepSkillScreen_Init()`：BG 优先级、清 BG0/1/2、`UnpackUiWindowFrameGraphics()`、
+  画左/右框、`ResetText()` 后注册 7 个 12-tile 句柄、`Copy2dChr()` 载入前 7 个图标、
+  写技能名，最后 `StartWindowIris(proc, 1)`。
+- `PrepSkillScreen_Loop()`：每帧 `PutSprite()` 提交 7 个图标；`B` → `StartWindowIris(proc, -1)`
+  + `Proc_Break()`。
+- `PrepSkillScreen_OnEnd()`：`EndFaceById(0)` + 清三层 tilemap。
 
-### 6.5 和现有 `prep_skill.c` 的关系
+**VRAM 分配**（本文件自己的 enum，不再引用 `prepscreen.h` 的图标块）：
 
-`prep_skill.c` 现在的 `PrepSkill_DrawLeftPanel()` / `PrepSkill_PutIconSprites()`
-是给**人物列表技能模式**画的（`PREP_MENU_PAGE_SKILL` 那一页）。改全屏子屏后：
+| 资源 | 地址 | 说明 |
+|---|---|---|
+| OBJ chr | `0x1C0`（`OBCHR_MANIM_EFFECT`） | prep 不跑 banim/manim，无人加载；`savemenu.c` 也借这块 |
+| OBJ pal | `0x0A` | prep 期间未使用（地图上归天气，天气和 prep 不同屏） |
 
-- `PREP_MENU_PAGE_SKILL` 页本身可以删掉，`PrepScreenMenu_OnSkill()` 直接从
-  人物列表打开子屏；
-- 或者保留那一页当「预览」，A 才进子屏——但两套绘制要共用
-  `PrepSkillScreen_LoadIconGfx()`，别复制。
-
-**建议**：保留 `PREP_MENU_PAGE_SKILL` 当预览（左面板 5×4 图标），A 进全屏子屏
-做遴选。这样「特技１／特技２」两个占位项可以删掉，页里只留提示文字。
+> 2D OBJ 映射下行宽 0x20 tile，所以图标 n 落在 `0x1C0+2n` 和 `0x1E0+2n`；`0x1E0`
+> 是 face slot 2 的起点，而 prep **只用 face slot 0**（`OBCHR_FACE_DEFAULT0`，0x2F0）。
+> 以后 prep 若要第二张脸，先给图标换块。
 
 ---
 
-## 7. 待办 / 风险
+## 6. 待办 / 风险
 
-1. **学习池数据源**：已学技能存在 `PidStats::learned_skills`（每 pid 8 字节 / 64 位位图），
-   数据模型、对应表与置位时机见 `docs/develop-notes/learned-skills-design.md`；
-   这里只剩 UI 接线没做。
-2. **动态槽 4 个**：设计文档说「进场带 4~6 个」，现在只能 4 个，扩到 6 要动
+1. **学习池数据源**（未做）：已学技能存在 `PidStats::learned_skills`（每 pid 8 字节 /
+   64 位位图），数据模型、对应表与置位时机见
+   `docs/develop-notes/learned-skills-design.md`；这里只剩 UI 接线没做，当前子屏
+   只列 `GetSkillList()`。
+2. **动态槽 4 个**（未做）：设计文档说「进场带 4~6 个」，现在只能 4 个，扩到 6 要动
    `Unit.skills[]`，影响所有存档。
-3. **帮助框和技能图标共用 OBJ VRAM 0x180**（见 SKILL.md §2.2），子屏打开
-   帮助框时也要走「重载帮助框图形 → 关闭后恢复图标」那套。
-4. **手光标两份**：`ProcPrepUpperDisp` 每帧只 PutSprite 一个手，子屏里自己
-   管两份，别和 prep 菜单的混。
-5. **`PrepMenu_InitScreenExt()` 会重置 `gPrepMenuItemCnt`**（`ResetPrepMenuItem()`），
-   子屏退出后 `AtMenu_OnSubmenuEnd` 重建时菜单项要重新注册——
-   `PrepMenu_InitScreenExt` 里已经调了 `InitPrepScreenMainMenu()`，确认走的是
-   同一条路。
+3. **帮助框的 VRAM 冲突已经解决一半**：子屏图标改用 `0x1C0` 后不再和帮助框
+   （`OBCHR_HELPBOX_180`）共用，子屏以后开帮助框不用重载图标；但 `PREP_MENU_PAGE_SKILL`
+   的预览网格仍用 `0x180`，菜单里开关帮助框还是要 `PrepSkill_DrawLeftPanel()` 恢复。
+4. **手光标**（未做）：子屏还没有光标。`ProcPrepUpperDisp` 每帧只 PutSprite 一个手，
+   子屏要自己管，别和 prep 菜单的混。
+5. **`PrepMenu_InitScreenExt()` 会重置 `gPrepMenuItemCnt`**：已按物品屏的路径处理 ——
+   `AtMenu_OnSubmenuEnd` 的 SKILL 分支调 `PrepMenu_InitScreenExt()`，里面会
+   `ResetPrepMenuItem()` + `InitPrepScreenMainMenu(proc)`，页面（`page_cursor`）不变。
+6. **还没做的交互**：上下移动、7 行窗口滚动 + 滚动条（`StartMenuScrollBar` +
+   `SetPrepMenuScrollBarBaseInfo`）、A 键装备/卸下、SKILL1/SKILL2 区分
+   （现在两个槽共用 `PrepScreenMenu_OnSkillSlot()`，没区分按的是哪个）、
+   标题条 `SKILL EDIT` sprite 与「残り n」。
