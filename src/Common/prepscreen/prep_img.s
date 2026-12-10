@@ -89,11 +89,6 @@ Tsa_PrepLeftUnitInfo: @ 08320FCE
 	.incbin "fe6-base.gba", 0x320FCE, (0x3210A0 - 0x320FCE) @ length: 00D2
 
 .align 2,0
-.global Tsa_UnitListPanel
-Tsa_UnitListPanel: @ 083210A0
-	.incbin "fe6-base.gba", 0x3210A0, (0x3215B8 - 0x3210A0) @ length: 0518
-
-.align 2,0
 .global Img_UnitList_Title
 Img_UnitList_Title: @ 083215B8
 	.incbin "gamedata/ui/unit-list/Img_UnitList_Title.4bpp.lz"
