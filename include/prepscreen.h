@@ -95,7 +95,8 @@ extern u16 gPrepUiPal[0x3E];
 /* the scrolling monologue backdrop; lives on the vsync tree, not on a parent */
 ProcPtr StartPrepBgScrolling(void);
 
-/* menu scroll bar, shared by the prep menu and the unit list */
+/* menu scroll bar: used by the item/supply/view-all lists and the solo anim
+ * roster, not by the prep menu or the unit list */
 struct MenuScrollBarProc;
 
 ProcPtr StartMenuScrollBar(ProcPtr parent);

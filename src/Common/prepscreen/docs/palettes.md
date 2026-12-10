@@ -374,7 +374,7 @@ OBJ（硬件组号 0..15）
 历史：`88a0cab9` 曾经把 `gpPal_Icons` 的 2 组装到 OBJ 7..8，覆盖了地图物件的
 调色板；而 `PrepSkill_ShowsLeftPanel()` 只看主菜单光标，不看 `unit_list_shown`，
 主菜单状态下图标和地图光标/章节牌会同时出现。现在图标移到 OBJ 11，并且
-`PrepSkill_ShowsLeftPanel()` 加了 `unit_list_shown` 条件（`prep_skill.c:45-54`），
+`PrepSkill_ShowsLeftPanel()` 加了 `unit_list_shown` 条件（`prep_skill.c:45-53`），
 只有人物列表折进来时才提交图标；调色板冲突和图标压在菜单项上的问题一起消失。
 
 另外，`PrepSkill_PutIconSprites()` 在 `help_open` 时跳过提交，是因为帮助框和
@@ -503,7 +503,7 @@ OBJ 2 在两边是完全不同的两套颜色。加 sprite 时先看自己在哪
 | 子屏返回分支 | `AtMenu_OnSubmenuEnd()` `prepmenu.c:1142-1184` |
 | 物品子屏初始化 | `PrepSubItemScreen_Init()` `prep_subitemscreen.c:34-138` |
 | 舍弃子屏初始化 | `PrepDiscard_Init()` `prep_subscreen_discard.c:67-136` |
-| skill 面板提交条件 | `PrepSkill_ShowsLeftPanel()` `prep_skill.c:45-54` |
+| skill 面板提交条件 | `PrepSkill_ShowsLeftPanel()` `prep_skill.c:45-53` |
 | 淡入淡出 | `prepscreen_disp.c:11-108` |
 | 世界地图 sprite / 取色 | `prepscreen_disp.c:247-467` |
 | 手 / PRESS START / 标题 | `prepscreen_disp.c:561-708` |

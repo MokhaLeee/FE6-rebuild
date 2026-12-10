@@ -46,24 +46,24 @@ ProcScr_PrepBgScrolling      ← 背景流动画，挂在 PROC_TREE_VSYNC（不�
 
 | 文件 | 行 | 负责 | 什么时候才需要读 |
 |---|---|---|---|
-| `prepmenu.c` | 1213 | `ProcScr_AtMenu`、主菜单页面表、Init/绘制、`PrepMenu_Loop`、`AtMenu_OnSubmenuEnd` | 几乎总是第一站 |
-| `prepmenuitem.c` | 403 | 菜单项表 + `PrepScreenMenu_On*` 回调 + 可见项查找 + 帮助框 + desc slot | 加菜单项 / 改选项行为 |
-| `prep_unitlist.c` | 446 | 人物选择屏幕 proc（部署开关、滚动、折叠动画、START） | 人物选择相关 bug |
-| `prepscreen_disp.c` | 825 | 上屏信息 proc：标题条、手、PRESS START、地图、章节牌、淡入淡出 | 标题/提示/显示异常 |
-| `prep_subitemscreen.c` | 311 | 物品界面公共层 + 两条脚本（prep / 地图内输送队） | 物品界面生命周期 |
-| `prep_trade.c` / `prep_supply.c` / `prep_viewall.c` / `prep_subscreen_discard.c` | 304 / 646 / 353 / 329 | 四个具体物品界面 | 只读你要改的那个 |
+| `prepmenu.c` | 1295 | `ProcScr_AtMenu`、主菜单页面表、Init/绘制、`PrepMenu_Loop`、`AtMenu_OnSubmenuEnd` | 几乎总是第一站 |
+| `prepmenuitem.c` | 420 | 菜单项表 + `PrepScreenMenu_On*` 回调 + 可见项查找 + 帮助框 + desc slot | 加菜单项 / 改选项行为 |
+| `prep_unitlist.c` | 451 | 人物选择屏幕 proc（部署开关、滚动、折叠动画、START） | 人物选择相关 bug |
+| `prepscreen_disp.c` | 842 | 上屏信息 proc：标题条、手、PRESS START、地图、章节牌、淡入淡出 | 标题/提示/显示异常 |
+| `prep_subitemscreen.c` | 323 | 物品界面公共层 + 两条脚本（prep / 地图内输送队） | 物品界面生命周期 |
+| `prep_trade.c` / `prep_supply.c` / `prep_viewall.c` / `prep_subscreen_discard.c` | 304 / 646 / 353 / 339 | 四个具体物品界面 | 只读你要改的那个 |
 | `prep_subitemscreen_disp.c` | 851 | 列表渲染、图标缓存、物品描述、3 个 fx proc、光标 helper | 物品列表画错时 |
 | `prep_scroll.c` | 181 | 列表滚动 / 翻页动画子 proc | 动画时序 |
 | `prep_confirm.c` | 102 | 是/否 对话框子 proc（比内联版晚约 3 帧） | 对话框 |
-| `prep_skill.c` | 122 | 技能页左面板：技能图标（`Copy2dChr` 进 OBJ VRAM + 每帧 `PutSprite`），物品面板的绘制一点不碰 | 改技能页左面板 |
+| `prep_skill.c` | 123 | 技能页左面板：技能图标（`Copy2dChr` 进 OBJ VRAM + 每帧 `PutSprite`），物品面板的绘制一点不碰 | 改技能页左面板 |
 | `prep_menuscrollbar.c` | 262 | 滚动条 proc（实际只有物品界面用；头文件注释说「菜单和人物列表共用」已过时） | 滚动条 |
-| `prep_utils.c` | 181 | `gPrepUiPal`、`ProcScr_PrepDescText`（含 `Msg_PrepMenuDesc[]`）、帮助框错误框、光标 clamp | 描述文字 / 调色板 |
+| `prep_utils.c` | 183 | `gPrepUiPal`、`ProcScr_PrepDescText`（含 `Msg_PrepMenuDesc[]`）、帮助框错误框、光标 clamp | 描述文字 / 调色板 |
 | `prepphase.c` | 503 | **地图侧的出击阶段**（部署位置、地图换位），不是 prep 菜单 | 改地图阶段时 |
 | `prep_bgscroll.c` | 73 | BG3 流动背景（vsync 树） | 背景 |
 | `prep_testmenu.c` | 135 | 探针 `gPrepProbe` + `prep_probe_sync_*` | 加探针字段 |
 | `prep_img.s` | - | 图形数据 | 不用读 |
 
-`include/prepscreen.h`（759 行）分两段：**上面是跨模块公开接口**（videolloc 常量、`gPrepUiPal`、
+`include/prepscreen.h`（819 行）分两段：**上面是跨模块公开接口**（videolloc 常量、`gPrepUiPal`、
 滚动条、`StartBmSupply*`），**`Module internals` 以下是本目录内部**。新加跨模块入口放上半段。
 
 历史/设计：`docs/develop-notes/prepscreen-refactor-plan.md`。**只信 §8**（当前状态 + commit 列表 + 坑）；

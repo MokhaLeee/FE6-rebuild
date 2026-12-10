@@ -7,7 +7,8 @@
 
 ## 1. 目标
 
-现在的 `PREP_MENU_PAGE_SKILL` 只是占位：左面板画 5x3 个技能图标（`prep_skill.c`），
+现在的 `PREP_MENU_PAGE_SKILL` 还是占位：左面板画一版 5×4 的技能图标网格
+（`prep_skill.c`，画多少个由 `SkillList::amt` 决定，一块 OBJ VRAM 最多 16 个），
 页里是「特技１／特技２」两个空槽。要把它变成**能真正挑技能**的子界面：
 
 1. 左边看**已装备**的技能（进场生效的），右边看**已学会**的技能池；
@@ -284,7 +285,7 @@ void StartPrepSkillScreen(struct PrepMenuProc *parent)
 - 或者保留那一页当「预览」，A 才进子屏——但两套绘制要共用
   `PrepSkillScreen_LoadIconGfx()`，别复制。
 
-**建议**：保留 `PREP_MENU_PAGE_SKILL` 当预览（左面板 5x3 图标），A 进全屏子屏
+**建议**：保留 `PREP_MENU_PAGE_SKILL` 当预览（左面板 5×4 图标），A 进全屏子屏
 做遴选。这样「特技１／特技２」两个占位项可以删掉，页里只留提示文字。
 
 ---
