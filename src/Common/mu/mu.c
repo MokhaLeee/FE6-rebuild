@@ -25,7 +25,7 @@ u16 const *const gMuFlashPalLut[] = {
 	[MU_FLASH_RED]   = Pal_AllRed,
 	[MU_FLASH_GREEN] = Pal_AllGreen,
 	[MU_FLASH_BLUE]  = Pal_AllBlue,
-	[MU_FLASH_5]	 = Pal_085C4F2C,
+	[MU_FLASH_YELLOW]	 = Pal_AllYellow,
 };
 
 struct ProcScr const ProcScr_MuStepSe[] =

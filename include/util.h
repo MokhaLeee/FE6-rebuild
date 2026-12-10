@@ -26,7 +26,6 @@ struct PalFadeSt
 };
 
 int Interpolate(int method, int lo, int hi, int x, int end);
-void func_fe6_08013BEC(void);
 bool StringEquals(char const * strA, char const * strB);
 void StringCopy(char * dst, char const * src);
 void Decompress_Unused_08013C74(void const * src, void * dst);
@@ -37,17 +36,13 @@ void Copy2dChr(void const * src, u8 * dst, int width, int height);
 void ApplyBitmap(u8 const * src, void * dst, int width, int height);
 void PutAppliedBitmap(u16 * tm, int tileref, int width, int height);
 void PutDigits(u16 * tm, u8 const * src, int tileref, int len);
-// func_fe6_08013EBC
-// func_fe6_08013EC4
-// func_fe6_08013ED8
-void func_fe6_08013EE4(i16 * array);
-void func_fe6_08013F04(i16 * array, int x_a, int y_a, int x_b, int y_b);
-struct Vec2i * func_fe6_08013F7C(int arg_0);
+void InitScanlineExtents(i16 * array);
+void AddLineToScanlineExtents(i16 * array, int x_a, int y_a, int x_b, int y_b);
+struct Vec2i * BuildCircleLut(int arg_0);
 void DarkenPals(int reduction);
-// func_fe6_0801412C
-// func_fe6_08014130
+// Unused_0801412C
+// Unused_08014130
 void StartSpacialSeTest(void);
-void func_fe6_080141DC(void);
 void StartPalFadeToBlack(int palid, int duration, ProcPtr parent);
 void StartPalFadeToWhite(int palid, int duration, ProcPtr parent);
 struct PalFadeSt * StartPalFade(u16 const * colors, int pal, int duration, ProcPtr parent);
@@ -78,15 +73,15 @@ void StartSlowLockingFadeFromBlack(ProcPtr parent);
 void StartFastLockingFadeFromBlack(ProcPtr parent);
 void StartSlowLockingFadeToWhite(ProcPtr parent);
 void StartSlowLockingFadeFromWhite(ProcPtr parent);
-// func_fe6_08014778
-// func_fe6_08014790
-// func_fe6_080147A8
-// func_fe6_080147C0
-// func_fe6_080147D8
-// func_fe6_080147F0
-// func_fe6_08014804
-// func_fe6_08014818
-// func_fe6_0801482C
+// FadeToBlackWithCallBack_Speed04
+// FadeToBlackWithCallBack_Speed08
+// FadeToBlackWithCallBack_Speed10
+// FadeToBlackWithCallBack_Speed20
+// FadeToBlackWithCallBack_Speed40
+// FadeFromBlack_Speed08
+// FadeFromBlack_Speed10
+// FadeFromBlack_Speed20
+// FadeFromBlack_Speed40
 void FadeInBlackWithCallBack_Speed04(ProcPtr parent);
 void FadeInBlackWithCallBack_Speed08(ProcPtr parent);
 void FadeInBlackWithCallBack_Speed10(ProcPtr parent);
@@ -98,38 +93,36 @@ void FadeInBlackSpeed08Unk(ProcPtr parent);
 void FadeInBlackSpeed10(ProcPtr parent);
 void FadeInBlackSpeed20(ProcPtr parent);
 void FadeInBlackSpeed40(ProcPtr parent);
-// func_fe6_08014934
-// func_fe6_08014948
-// func_fe6_0801495C
-// func_fe6_08014970
-// func_fe6_08014984
-// func_fe6_08014998
+// LockingFadeFromWhite_Speed10
+// LockingFadeToWhite_Speed10
+// LockingFadeFromWhite_Speed08
+// FadeFromWhite_Speed04
+// FadeFromWhite_Speed08
+// LockingFadeToWhite_Speed08WithCallBack
 void WhileFadeExists(ProcPtr proc);
-// func_fe6_080149CC
+// LockingFadeToBlack_Speed40WithCallBack
 void StartFadeCore(int kind, int speed, ProcPtr parent, Func end_callback);
 // EndFadeCore
 // ColFade_Init
 // ColFade_Loop
 // ColFade_Step
-void func_fe6_08014AB8(void);
-// func_fe6_08014ACC
+// ColFadeSetAndClearCallBack
 void RemoveFadeCoreCallBack(void);
 void Fade_CommonCallBack(void);
-void func_fe6_08014B68(void);
 void StartTemporaryLock(ProcPtr proc, int arg_1);
 int NumberToString(int number, char * buf);
 struct Text * PutStringCentered(u16 * tm, int color, int width, char const * str);
 struct Text * PutString(u16 * tm, int color, char const * str);
-void func_fe6_08014D50(void);
-// func_fe6_08014D60
-void func_fe6_08014D9C(u16 const * colors, int pal_offset, int pal_size, int interval, ProcPtr parent);
-void func_fe6_08014DB4(u16 const * colors, int pal_offset, int pal_size, int interval, ProcPtr parent);
-// func_fe6_08014DCC
-void func_fe6_08014E30(u16 * tm, int x, int y, u16 tileref, int width, int height);
-void func_fe6_08014E98(u16 * tm, int x, int y, u16 tileref, int width, int height, u16 const * src, bool hflip);
-void func_fe6_08014F70(u16 * tm, int x, int y, u16 tileref, int width, int height, u16 const * src, int arg_7);
-void func_fe6_0801501C(u16 * tm, int x, int y, u16 tileref, int width, int height, u8 const * src, int arg_7);
-// func_fe6_080150DC
+void EndPalCycle(void);
+// PalCycle_Start
+void StartPalCycle(u16 const * colors, int pal_offset, int pal_size, int interval, ProcPtr parent);
+void StartPalCycleReverse(u16 const * colors, int pal_offset, int pal_size, int interval, ProcPtr parent);
+// PalCycle_Loop
+void PutTmRectTiles(u16 * tm, int x, int y, u16 tileref, int width, int height);
+void BlitTmRect(u16 * tm, int x, int y, u16 tileref, int width, int height, u16 const * src, bool hflip);
+void BlitTmRectFrame(u16 * tm, int x, int y, u16 tileref, int width, int height, u16 const * src, int arg_7);
+void BlitTmRectFrameBottomUp(u16 * tm, int x, int y, u16 tileref, int width, int height, u8 const * src, int arg_7);
+// BlitTmRectFromBlob
 void CallDelayed(void (* func)(void), int delay);
 void CallDelayedArg(void (* func)(int), int arg, int delay);
 void ClearTm(u8 * out, int size);
@@ -137,7 +130,7 @@ void ClearTm(u8 * out, int size);
 void SetTm(u16 * out, int size, int value);
 void StartPartialGameLock(ProcPtr proc);
 void VramCopy(void const * src, void * dst, int size);
-void func_fe6_08015298(u8 const * src, u8 * dst, int width, int height);
+void CopyChrRect(u8 const * src, u8 * dst, int width, int height);
 void PutTmLinear(u16 const * src, u16 * dst, int size, u16 tileref);
 u16 * GetTmOffsetById(int bgid, int x, int y);
 void Clear4bppFirstTm(void);
@@ -156,14 +149,12 @@ void MatCopy(int const * src, int * dst);
 void MatRotA(int * mat, short angle);
 void MatRotB(int * mat, short angle);
 void MatRotC(int * mat, short angle);
-void func_fe6_08015858(void);
 int VecDotVec(int const * lvec, int const * rvec);
 void VecCrossVec(int const * lvec, int const * rvec, int * ovec);
-int func_fe6_080158B8(int arg_0, int arg_1, int arg_2, int arg_3);
 
 extern u16 CONST_DATA Pal_AllBlack[];
 extern u16 CONST_DATA Pal_AllWhite[];
 extern u16 CONST_DATA Pal_AllRed[];
 extern u16 CONST_DATA Pal_AllGreen[];
 extern u16 CONST_DATA Pal_AllBlue[];
-extern u16 CONST_DATA Pal_085C4F2C[];
+extern u16 CONST_DATA Pal_AllYellow[];

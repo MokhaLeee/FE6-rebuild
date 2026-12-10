@@ -411,7 +411,7 @@ void EfxCircleWIN_Loop(struct ProcEfxCircleWIN *proc)
 	unk_54 = proc->unk_54;
 	var = unk_54[proc->unk_2e];
 
-	vec = func_fe6_08013F7C(var);
+	vec = BuildCircleLut(var);
 
 	if (unk_54[proc->unk_2e + 1] != 0xFFFF)
 		proc->unk_2e++;

@@ -725,9 +725,9 @@ void PutWmMapTextGfx(const void *img_src, u8 *vram_dst)
 
 	Decompress(img_src, buf);
 
-	func_fe6_08015298(buf, vram_dst, 8, 4);
-	func_fe6_08015298(buf + 0x400, vram_dst + 0x100, 4, 4);
-	func_fe6_08015298(buf + 0x600, vram_dst + 0x180, 1, 4);
+	CopyChrRect(buf, vram_dst, 8, 4);
+	CopyChrRect(buf + 0x400, vram_dst + 0x100, 4, 4);
+	CopyChrRect(buf + 0x600, vram_dst + 0x180, 1, 4);
 }
 
 void WmMapTextDisp_Init(struct ProcWmMapText *proc)

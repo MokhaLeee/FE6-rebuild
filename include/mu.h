@@ -26,7 +26,7 @@ enum
     MU_FLASH_RED,
     MU_FLASH_GREEN,
     MU_FLASH_BLUE,
-    MU_FLASH_5,
+    MU_FLASH_YELLOW,
 };
 
 struct MuInfo

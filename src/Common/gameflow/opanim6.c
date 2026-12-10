@@ -28,7 +28,7 @@ void func_fe6_0809AA20(int a, int b)
 {
 	TmFill(gBg0Tm, 0xFF);
 
-	func_fe6_08014E98(
+	BlitTmRect(
 		gBg0Tm, b, 0, 0,
 		OpAnim_08691E10[a].tileref, 20,
 		(u16 *)gBuf + OpAnim_08691E10[a].unk_00,

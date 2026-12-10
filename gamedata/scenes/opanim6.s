@@ -50,7 +50,7 @@ ProcScr_TitleScreenFromOp: @ 08692130
 	PROC_END_EACH ProcScr_TitleLensFlare
 	PROC_CALL Title_PlayRevealSe
 	PROC_CALL Title_StartBgm
-	PROC_CALL func_fe6_08014934
+	PROC_CALL LockingFadeFromWhite_Speed10
 	PROC_SLEEP 0
 	PROC_CALL Title_ReinitTimer
 	PROC_REPEAT Title_Idle

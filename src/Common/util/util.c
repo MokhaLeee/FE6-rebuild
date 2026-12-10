@@ -2,6 +2,9 @@
 
 #include "klib.h"
 
+static void ColFadeSetDefault(void);
+static void FadeBrightenCallBack(void);
+
 static int util_div_signed(int value, int divisor)
 {
 	return (value >= 0) ? (int)k_udiv(value, divisor)
@@ -69,7 +72,7 @@ int Interpolate(int method, int lo, int hi, int x, int end)
     return result;
 }
 
-void func_fe6_08013BEC(void)
+void Unused_08013BEC(void)
 {
 }
 
@@ -139,52 +142,6 @@ void Decompress(void const * src, void * dst)
 int GetDataSize(void const * data)
 {
     return *((u32 const *) data) >> 8;
-}
-
-struct Unk_08013CEC
-{
-    u8 * dst;
-    int unk_04;
-};
-
-struct Unk * Unused_08013CEC(struct Unk_08013CEC * unk, int arg_1, int arg_2)
-{
-    unk->dst = (u8 *) arg_2;
-
-    arg_1 = (arg_1 & 0xFFE0) >> 5;
-    arg_2 = (arg_2 & 0xFFE0) >> 5;
-
-    unk->unk_04 = arg_2 - arg_1;
-
-    return (struct Unk *)unk;
-}
-
-int Unused_08013D04(struct Unk_08013CEC * unk, u8 const * src)
-{
-    int size, old;
-
-    Decompress(src, unk->dst);
-
-    size = GetDataSize(src);
-
-    unk->dst += size;
-
-    old = unk->unk_04;
-    unk->unk_04 += size / 0x20;
-
-    return old;
-}
-
-int Unused_08013D34(struct Unk_08013CEC * unk, int arg_1)
-{
-    int old;
-
-    unk->dst += arg_1 << 5;
-
-    old = unk->unk_04;
-    unk->unk_04 += arg_1;
-
-    return old;
 }
 
 void Register2dChrMove(u8 const * src, u8 * dst, int width, int height)
@@ -316,29 +273,7 @@ void PutDigits(u16 * tm, u8 const * src, int tileref, int len)
     }
 }
 
-struct Unk_08013EBC
-{
-    /* 00 */ u8 pad_00[0x4C - 0x00];
-    /* 4C */ u16 unk_4C;
-};
-
-void func_fe6_08013EBC(struct Unk_08013EBC * unk, int value)
-{
-    unk->unk_4C = value;
-}
-
-void func_fe6_08013EC4(struct Unk_08013EBC * unk)
-{
-    unk->unk_4C++;
-    unk->unk_4C &= 0x7FFF;
-}
-
-void func_fe6_08013ED8(struct Unk_08013EBC * unk)
-{
-    unk->unk_4C--;
-}
-
-void func_fe6_08013EE4(i16 * array)
+void InitScanlineExtents(i16 * array)
 {
     int i;
 
@@ -349,7 +284,7 @@ void func_fe6_08013EE4(i16 * array)
     }
 }
 
-void func_fe6_08013F04(i16 * array, int x_a, int y_a, int x_b, int y_b)
+void AddLineToScanlineExtents(i16 * array, int x_a, int y_a, int x_b, int y_b)
 {
     int q16_slope, q16_x, i;
 
@@ -392,7 +327,7 @@ void func_fe6_08013F04(i16 * array, int x_a, int y_a, int x_b, int y_b)
     }
 }
 
-struct Vec2i * func_fe6_08013F7C(int arg_0)
+struct Vec2i * BuildCircleLut(int arg_0)
 {
     #define BUF ((struct Vec2i *) gBuf)
 
@@ -489,11 +424,11 @@ void DarkenPals(int reduction)
     RegisterDataMove(buf, (u16 *) PLTT, sizeof(gPal));
 }
 
-void func_fe6_0801412C(void)
+void Unused_0801412C(void)
 {
 }
 
-void func_fe6_08014130(char const * arg_0)
+void Unused_08014130(char const * arg_0)
 {
     SHOULD_BE_STATIC char SHOULD_BE_CONST unk[] = "@@LWFOVDBK@@";
 
@@ -538,7 +473,7 @@ void StartSpacialSeTest(void)
     SpawnProc(ProcScr_SpacialSeTest, PROC_TREE_3);
 }
 
-void func_fe6_080141DC(void)
+void Unused_080141DC(void)
 {
 }
 
@@ -899,47 +834,47 @@ void StartSlowLockingFadeFromWhite(ProcPtr parent)
     StartLockingFadeFromWhite(0x04, parent);
 }
 
-void func_fe6_08014778(ProcPtr parent)
+void FadeToBlackWithCallBack_Speed04(ProcPtr parent)
 {
     StartFadeCore(1, 0x04, parent, Fade_CommonCallBack);
 }
 
-void func_fe6_08014790(ProcPtr parent)
+void FadeToBlackWithCallBack_Speed08(ProcPtr parent)
 {
     StartFadeCore(1, 0x08, parent, Fade_CommonCallBack);
 }
 
-void func_fe6_080147A8(ProcPtr parent)
+void FadeToBlackWithCallBack_Speed10(ProcPtr parent)
 {
     StartFadeCore(1, 0x10, parent, Fade_CommonCallBack);
 }
 
-void func_fe6_080147C0(ProcPtr parent)
+void FadeToBlackWithCallBack_Speed20(ProcPtr parent)
 {
     StartFadeCore(1, 0x20, parent, Fade_CommonCallBack);
 }
 
-void func_fe6_080147D8(ProcPtr parent)
+void FadeToBlackWithCallBack_Speed40(ProcPtr parent)
 {
     StartFadeCore(1, 0x40, parent, Fade_CommonCallBack);
 }
 
-void func_fe6_080147F0(ProcPtr parent)
+void FadeFromBlack_Speed08(ProcPtr parent)
 {
     StartFadeCore(0, 0x08, parent, NULL);
 }
 
-void func_fe6_08014804(ProcPtr parent)
+void FadeFromBlack_Speed10(ProcPtr parent)
 {
     StartFadeCore(0, 0x10, parent, NULL);
 }
 
-void func_fe6_08014818(ProcPtr parent)
+void FadeFromBlack_Speed20(ProcPtr parent)
 {
     StartFadeCore(0, 0x20, parent, NULL);
 }
 
-void func_fe6_0801482C(ProcPtr parent)
+void FadeFromBlack_Speed40(ProcPtr parent)
 {
     StartFadeCore(0, 0x40, parent, NULL);
 }
@@ -982,7 +917,7 @@ void FadeInBlackSpeed08(ProcPtr parent)
 void FadeInBlackSpeed08Unk(ProcPtr parent)
 {
     StartFadeCore(2, 0x08, parent, NULL);
-    func_fe6_08014AB8();
+    ColFadeSetDefault();
 }
 
 void FadeInBlackSpeed10(ProcPtr parent)
@@ -1000,34 +935,34 @@ void FadeInBlackSpeed40(ProcPtr parent)
     StartFadeCore(2, 0x40, parent, NULL);
 }
 
-void func_fe6_08014934(ProcPtr parent)
+void LockingFadeFromWhite_Speed10(ProcPtr parent)
 {
     StartFadeCore(6, 0x10, parent, NULL);
 }
 
-void func_fe6_08014948(ProcPtr parent)
+void LockingFadeToWhite_Speed10(ProcPtr parent)
 {
     StartFadeCore(7, 0x10, parent, NULL);
 }
 
-void func_fe6_0801495C(ProcPtr parent)
+void LockingFadeFromWhite_Speed08(ProcPtr parent)
 {
     StartFadeCore(6, 0x08, parent, NULL);
 }
 
-void func_fe6_08014970(ProcPtr parent)
+void FadeFromWhite_Speed04(ProcPtr parent)
 {
     StartFadeCore(4, 0x04, parent, NULL);
 }
 
-void func_fe6_08014984(ProcPtr parent)
+void FadeFromWhite_Speed08(ProcPtr parent)
 {
     StartFadeCore(4, 0x08, parent, NULL);
 }
 
-void func_fe6_08014998(ProcPtr parent)
+void LockingFadeToWhite_Speed08WithCallBack(ProcPtr parent)
 {
-    StartFadeCore(7, 0x08, parent, func_fe6_08014B68);
+    StartFadeCore(7, 0x08, parent, FadeBrightenCallBack);
 }
 
 void WhileFadeExists(ProcPtr proc)
@@ -1036,7 +971,7 @@ void WhileFadeExists(ProcPtr proc)
         Proc_Break(proc);
 }
 
-void func_fe6_080149CC(ProcPtr parent, Func func)
+void LockingFadeToBlack_Speed40WithCallBack(ProcPtr parent, Func func)
 {
     StartFadeCore(3, 0x40, parent, func);
 }
@@ -1159,13 +1094,13 @@ bool ColFade_Step(struct FadeCoreProc * proc)
     return TRUE;
 }
 
-void func_fe6_08014AB8(void)
+static void ColFadeSetDefault(void)
 {
     ColFadeSet(0x10, 0x10, 0);
     RemoveFadeCoreCallBack();
 }
 
-void func_fe6_08014ACC(int a, int b)
+void ColFadeSetAndClearCallBack(int a, int b)
 {
     ColFadeSet(a, b, 0);
     RemoveFadeCoreCallBack();
@@ -1188,7 +1123,7 @@ void Fade_CommonCallBack(void)
     SetDispEnable(0, 0, 0, 0, 0);
 }
 
-void func_fe6_08014B68(void)
+static void FadeBrightenCallBack(void)
 {
     SetBlendBrighten(0x10);
 
@@ -1258,7 +1193,7 @@ struct Text * PutString(u16 * tm, int color, char const * str)
     return text;
 }
 
-struct UnkProc_085C4E64
+struct PalCycleProc
 {
     /* 00 */ PROC_HEADER;
 
@@ -1271,23 +1206,23 @@ struct UnkProc_085C4E64
     /* 3A */ u16 reverseOrder;
 };
 
-void func_fe6_08014DCC(struct UnkProc_085C4E64 * proc);
+static void PalCycle_Loop(struct PalCycleProc * proc);
 
-struct ProcScr CONST_DATA ProcScr_085C4E64[] =
+struct ProcScr CONST_DATA ProcScr_PalCycle[] =
 {
-    PROC_REPEAT(func_fe6_08014DCC),
+    PROC_REPEAT(PalCycle_Loop),
 };
 
-void func_fe6_08014D50(void)
+void EndPalCycle(void)
 {
-    Proc_EndEach(ProcScr_085C4E64);
+    Proc_EndEach(ProcScr_PalCycle);
 }
 
-struct UnkProc_085C4E64 * func_fe6_08014D60(u16 const * colors, int pal_offset, int pal_size, int interval, ProcPtr parent)
+static struct PalCycleProc * PalCycle_Start(u16 const * colors, int pal_offset, int pal_size, int interval, ProcPtr parent)
 {
-    struct UnkProc_085C4E64 * proc;
+    struct PalCycleProc * proc;
 
-    proc = SpawnProc(ProcScr_085C4E64, parent);
+    proc = SpawnProc(ProcScr_PalCycle, parent);
 
     proc->colors = colors;
     proc->palOffset = pal_offset;
@@ -1300,17 +1235,17 @@ struct UnkProc_085C4E64 * func_fe6_08014D60(u16 const * colors, int pal_offset, 
     return proc;
 }
 
-void func_fe6_08014D9C(u16 const * colors, int pal_offset, int pal_size, int interval, ProcPtr parent)
+void StartPalCycle(u16 const * colors, int pal_offset, int pal_size, int interval, ProcPtr parent)
 {
-    func_fe6_08014D60(colors, pal_offset, pal_size, interval, parent)->reverseOrder = FALSE;
+    PalCycle_Start(colors, pal_offset, pal_size, interval, parent)->reverseOrder = FALSE;
 }
 
-void func_fe6_08014DB4(u16 const * colors, int pal_offset, int pal_size, int interval, ProcPtr parent)
+void StartPalCycleReverse(u16 const * colors, int pal_offset, int pal_size, int interval, ProcPtr parent)
 {
-    func_fe6_08014D60(colors, pal_offset, pal_size, interval, parent)->reverseOrder = TRUE;
+    PalCycle_Start(colors, pal_offset, pal_size, interval, parent)->reverseOrder = TRUE;
 }
 
-void func_fe6_08014DCC(struct UnkProc_085C4E64 * proc)
+void PalCycle_Loop(struct PalCycleProc * proc)
 {
     int colornum;
 
@@ -1334,7 +1269,7 @@ void func_fe6_08014DCC(struct UnkProc_085C4E64 * proc)
     proc->counter++;
 }
 
-void func_fe6_08014E30(u16 * tm, int x, int y, u16 tileref, int width, int height)
+void PutTmRectTiles(u16 * tm, int x, int y, u16 tileref, int width, int height)
 {
     int ix, iy;
 
@@ -1348,7 +1283,7 @@ void func_fe6_08014E30(u16 * tm, int x, int y, u16 tileref, int width, int heigh
     }
 }
 
-void func_fe6_08014E98(u16 * tm, int x, int y, u16 tileref, int width, int height, u16 const * src, bool hflip)
+void BlitTmRect(u16 * tm, int x, int y, u16 tileref, int width, int height, u16 const * src, bool hflip)
 {
     int ix, iy;
 
@@ -1382,7 +1317,7 @@ void func_fe6_08014E98(u16 * tm, int x, int y, u16 tileref, int width, int heigh
     }
 }
 
-void func_fe6_08014F70(u16 * tm, int x, int y, u16 tileref, int width, int height, u16 const * src, int arg_7)
+void BlitTmRectFrame(u16 * tm, int x, int y, u16 tileref, int width, int height, u16 const * src, int arg_7)
 {
     int ix, iy;
 
@@ -1406,7 +1341,7 @@ void func_fe6_08014F70(u16 * tm, int x, int y, u16 tileref, int width, int heigh
     }
 }
 
-void func_fe6_0801501C(u16 * tm, int x, int y, u16 tileref, int width, int height, u8 const * src, int arg_7)
+void BlitTmRectFrameBottomUp(u16 * tm, int x, int y, u16 tileref, int width, int height, u8 const * src, int arg_7)
 {
     int ix, iy;
     int r0, r5;
@@ -1434,7 +1369,7 @@ void func_fe6_0801501C(u16 * tm, int x, int y, u16 tileref, int width, int heigh
     }
 }
 
-void func_fe6_080150DC(u16 * tm, int x, int y, u32 const * arg_3, u16 tileref)
+void BlitTmRectFromBlob(u16 * tm, int x, int y, u32 const * arg_3, u16 tileref)
 {
     i16 iy, ix;
 
@@ -1572,7 +1507,7 @@ u16 CONST_DATA Pal_AllWhite[] = { RGB_16TIMES(31, 31, 31) };
 u16 CONST_DATA Pal_AllRed[]   = { RGB_16TIMES(31, 0,  0)  };
 u16 CONST_DATA Pal_AllGreen[] = { RGB_16TIMES(0,  31, 0)  };
 u16 CONST_DATA Pal_AllBlue[]  = { RGB_16TIMES(0,  0,  31) };
-u16 CONST_DATA Pal_085C4F2C[] = { RGB_16TIMES(30, 31, 1)  };
+u16 CONST_DATA Pal_AllYellow[] = { RGB_16TIMES(30, 31, 1)  };
 
 #undef RGB_16TIMES
 
@@ -1606,7 +1541,7 @@ void VramCopy(void const * src, void * dst, int size)
         CpuFastCopy(src, dst, size);
 }
 
-void func_fe6_08015298(u8 const * src, u8 * dst, int width, int height)
+void CopyChrRect(u8 const * src, u8 * dst, int width, int height)
 {
     int i, line_size = width * CHR_SIZE;
 
@@ -1882,10 +1817,6 @@ void MatRotC(int * mat, short angle)
     mat[8] = 1 << 12;
 }
 
-void func_fe6_08015858(void)
-{
-}
-
 int VecDotVec(int const * lvec, int const * rvec)
 {
     return ((lvec[0] * rvec[0]) + (lvec[1] * rvec[1]) + (lvec[2] * rvec[2])) >> 12;
@@ -1898,7 +1829,7 @@ void VecCrossVec(int const * lvec, int const * rvec, int * ovec)
     ovec[2] = (lvec[0] * rvec[1] - lvec[1] * rvec[0]) >> 12;
 }
 
-int func_fe6_080158B8(int arg_0, int arg_1, int arg_2, int arg_3)
+int Cross2D(int arg_0, int arg_1, int arg_2, int arg_3)
 {
     return arg_3 * arg_0 - arg_2 * arg_1;
 }

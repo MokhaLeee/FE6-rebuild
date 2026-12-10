@@ -1398,7 +1398,7 @@ void ManimFortifyFx_Init(struct ManimFortifyFxProc * proc)
     proc->unused_40 = 0;
     proc->shine_count = 0;
 
-    func_fe6_08014D9C(Pal_ManimHeal, 0x20 * BGPAL_MANIM_EFFECT, 0x20, 2, proc);
+    StartPalCycle(Pal_ManimHeal, 0x20 * BGPAL_MANIM_EFFECT, 0x20, 2, proc);
 }
 
 i16 CONST_DATA gManimFortifyShineOffsets[] =
@@ -1413,8 +1413,8 @@ void ManimFortifyFx_Loop(struct ManimFortifyFxProc * proc)
 {
     if (proc->shine_count > 2)
     {
-        func_fe6_08014D50();
-        func_fe6_08014DB4(Pal_ManimHeal, 0x20 * BGPAL_MANIM_EFFECT, 0x20, 4, proc);
+        EndPalCycle();
+        StartPalCycleReverse(Pal_ManimHeal, 0x20 * BGPAL_MANIM_EFFECT, 0x20, 4, proc);
 
         Decompress(Img_ManimFortify, ((void *) VRAM) + GetBgChrOffset(2) + BGCHR_MANIM_EFFECT * CHR_SIZE);
 
@@ -1451,7 +1451,7 @@ struct ProcScr CONST_DATA ProcScr_ManimFortifyBlink[] =
 
 void ManimFortifyBlink_Init(struct ManimFortifyBlinkProc * proc)
 {
-    func_fe6_08014D50();
+    EndPalCycle();
 
     TmFill(gBg2Tm, 0);
     EnableBgSync(BG2_SYNC_BIT);
@@ -1534,7 +1534,7 @@ void ManimFortifyShine_Init(struct ManimFortifyShineProc * proc)
 
 void ManimFortifyShine_Start(struct ManimFortifyShineProc * proc)
 {
-    func_fe6_08014E30(gBg2Tm, proc->x, proc->y, TILEREF(BGCHR_MANIM_EFFECT, BGPAL_MANIM_EFFECT), proc->square_size, proc->square_size);
+    PutTmRectTiles(gBg2Tm, proc->x, proc->y, TILEREF(BGCHR_MANIM_EFFECT, BGPAL_MANIM_EFFECT), proc->square_size, proc->square_size);
     EnableBgSync(BG2_SYNC_BIT);
     SetBlendAlpha(0, 0x10);
     proc->counter = 0;
@@ -1654,7 +1654,7 @@ void ManimAntitoxinFx_Loop(struct ManimAntitoxinFxProc * proc)
         UINT8_MAX, // end
     };
 
-    func_fe6_08014F70(gBg2Tm, proc->x / 8 - 3, proc->y / 8 - 3, TILEREF(BGCHR_MANIM_EFFECT, BGPAL_MANIM_EFFECT), 6, 6, Tsa_ManimAntitoxin, lut[proc->counter / 2]);
+    BlitTmRectFrame(gBg2Tm, proc->x / 8 - 3, proc->y / 8 - 3, TILEREF(BGCHR_MANIM_EFFECT, BGPAL_MANIM_EFFECT), 6, 6, Tsa_ManimAntitoxin, lut[proc->counter / 2]);
     EnableBgSync(BG2_SYNC_BIT);
 
     proc->counter++;
@@ -1748,10 +1748,10 @@ void ManimHealFx_Init(struct ManimHealFxProc * proc)
 
     Decompress(proc->img, ((void *) VRAM) + GetBgChrOffset(2) + CHR_SIZE * BGCHR_MANIM_EFFECT);
 
-    func_fe6_08014E30(gBg2Tm, SCREEN_TILE_X(proc->unit->x) - 2, SCREEN_TILE_Y(proc->unit->y) - 2, TILEREF(BGCHR_MANIM_EFFECT, BGPAL_MANIM_EFFECT), 6, 6);
+    PutTmRectTiles(gBg2Tm, SCREEN_TILE_X(proc->unit->x) - 2, SCREEN_TILE_Y(proc->unit->y) - 2, TILEREF(BGCHR_MANIM_EFFECT, BGPAL_MANIM_EFFECT), 6, 6);
     EnableBgSync(BG2_SYNC_BIT);
 
-    func_fe6_08014DB4(proc->pal, BGPAL_MANIM_EFFECT * 0x20, 0x20, 4, proc);
+    StartPalCycleReverse(proc->pal, BGPAL_MANIM_EFFECT * 0x20, 0x20, 4, proc);
 
     proc->ca = 0;
     proc->cb = 0x10;
@@ -1801,7 +1801,7 @@ void ManimHealFx_FadeOut(struct ManimHealFxProc * proc)
 
 void ManimFx_End(ProcPtr proc)
 {
-    func_fe6_08014D50();
+    EndPalCycle();
 
     TmFill(gBg2Tm, 0);
     EnableBgSync(BG2_SYNC_BIT);
@@ -1814,7 +1814,7 @@ void ManimFx_EndWithHBlank(ProcPtr proc)
 {
     SetOnHBlankA(NULL);
 
-    func_fe6_08014D50();
+    EndPalCycle();
 
     TmFill(gBg2Tm, 0);
     EnableBgSync(BG2_SYNC_BIT);
@@ -1881,7 +1881,7 @@ void ManimWarpFx_Loop(struct ManimWarpFxProc * proc)
         UINT8_MAX, // end
     };
 
-    func_fe6_08014F70(gBg2Tm, proc->x - 1, proc->y - 3, TILEREF(BGCHR_MANIM_EFFECT, BGPAL_MANIM_EFFECT), 4, 6, TsaRef_ManimWarp, lut[proc->counter / 2]);
+    BlitTmRectFrame(gBg2Tm, proc->x - 1, proc->y - 3, TILEREF(BGCHR_MANIM_EFFECT, BGPAL_MANIM_EFFECT), 4, 6, TsaRef_ManimWarp, lut[proc->counter / 2]);
     EnableBgSync(BG2_SYNC_BIT);
 
     proc->counter++;
@@ -2126,7 +2126,7 @@ void ManimHammerneFx_Loop(struct ManimHammerneFxProc * proc)
         UINT8_MAX, // end
     };
 
-    func_fe6_0801501C(gBg2Tm,
+    BlitTmRectFrameBottomUp(gBg2Tm,
         proc->x / 8 - 2, proc->y / 8 - 9,
         TILEREF(BGCHR_MANIM_EFFECT, BGPAL_MANIM_EFFECT),
         4, 11, Tsa_ManimHammerne,
@@ -2193,7 +2193,7 @@ void ManimRestoreFx_Loop(struct ManimHammerneFxProc * proc)
         UINT8_MAX, // end
     };
 
-    func_fe6_0801501C(gBg2Tm,
+    BlitTmRectFrameBottomUp(gBg2Tm,
         proc->x / 8 - 2, proc->y / 8 - 9,
         TILEREF(BGCHR_MANIM_EFFECT, BGPAL_MANIM_EFFECT),
         4, 11, Tsa_ManimRestore,
@@ -2408,7 +2408,7 @@ void ManimSilenceFx_Start(struct ManimSilenceFxProc * proc)
 {
     PlaySeSpacial(SONG_84, proc->x);
 
-    func_fe6_08014E30(gBg2Tm, proc->x / 8 - 2, proc->y / 8 - 2, TILEREF(BGCHR_MANIM_EFFECT, BGPAL_MANIM_EFFECT), 4, 4);
+    PutTmRectTiles(gBg2Tm, proc->x / 8 - 2, proc->y / 8 - 2, TILEREF(BGCHR_MANIM_EFFECT, BGPAL_MANIM_EFFECT), 4, 4);
     EnableBgSync(BG2_SYNC_BIT);
 
     SetBlendTargetA(0, 0, 1, 0, 0); SetBlendBackdropA(0);
@@ -2483,7 +2483,7 @@ void ManimBarrierFx_Loop(struct ManimBarrierFxProc * proc)
         UINT8_MAX, // end
     };
 
-    func_fe6_0801501C(gBg2Tm,
+    BlitTmRectFrameBottomUp(gBg2Tm,
         proc->x / 8 - 2, proc->y / 8 - 8,
         TILEREF(BGCHR_MANIM_EFFECT, BGPAL_MANIM_EFFECT),
         4, 10, Tsa_ManimBarrier,
@@ -2553,7 +2553,7 @@ void ManimUnlockFx_Init(struct ManimUnlockFxProc * proc)
     SetBgOffset(2, 0, 0);
     Decompress(Img_ManimUnlockBg, ((void *) VRAM) + GetBgChrOffset(2) + CHR_SIZE * BGCHR_MANIM_EFFECT);
 
-    func_fe6_0801501C(gBg2Tm,
+    BlitTmRectFrameBottomUp(gBg2Tm,
         proc->x / 8 - 2, proc->y / 8 - 2,
         TILEREF(BGCHR_MANIM_EFFECT, BGPAL_MANIM_EFFECT),
         4, 4, Tsa_ManimUnlockBg, 0);
@@ -2563,7 +2563,7 @@ void ManimUnlockFx_Init(struct ManimUnlockFxProc * proc)
     Decompress(Img_ManimUnlockObj, OBJ_VRAM0 + CHR_SIZE * OBCHR_MANIM_EFFECT);
     ApplyPalette(Pal_ManimUnlockObj, 0x10 + OBPAL_MANIM_EFFECT);
 
-    func_fe6_08014D9C(Pal_ManimUnlockBg, 0x20 * BGPAL_MANIM_EFFECT, 0x20, 4, proc);
+    StartPalCycle(Pal_ManimUnlockBg, 0x20 * BGPAL_MANIM_EFFECT, 0x20, 4, proc);
 
     InitScanlineEffect();
     func_fe6_08069C74();

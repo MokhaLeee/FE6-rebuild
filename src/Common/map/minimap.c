@@ -563,12 +563,12 @@ void Minimap_OpenAnim(struct MinimapProc * proc)
         arr[i].y = ((a2 * unk) >> 20) + 80;
     }
 
-    func_fe6_08013EE4(gMinimapBackWinBuf);
+    InitScanlineExtents(gMinimapBackWinBuf);
 
-    func_fe6_08013F04(gMinimapBackWinBuf, arr[0].x, arr[0].y, arr[1].x, arr[1].y);
-    func_fe6_08013F04(gMinimapBackWinBuf, arr[1].x, arr[1].y, arr[2].x, arr[2].y);
-    func_fe6_08013F04(gMinimapBackWinBuf, arr[2].x, arr[2].y, arr[3].x, arr[3].y);
-    func_fe6_08013F04(gMinimapBackWinBuf, arr[3].x, arr[3].y, arr[0].x, arr[0].y);
+    AddLineToScanlineExtents(gMinimapBackWinBuf, arr[0].x, arr[0].y, arr[1].x, arr[1].y);
+    AddLineToScanlineExtents(gMinimapBackWinBuf, arr[1].x, arr[1].y, arr[2].x, arr[2].y);
+    AddLineToScanlineExtents(gMinimapBackWinBuf, arr[2].x, arr[2].y, arr[3].x, arr[3].y);
+    AddLineToScanlineExtents(gMinimapBackWinBuf, arr[3].x, arr[3].y, arr[0].x, arr[0].y);
 
     InitMinimapWindowBuffers();
 
@@ -630,12 +630,12 @@ void Minimap_CloseAnim(struct MinimapProc * proc)
         arr[i].y = ((a2 * unk) >> 20) + 80;
     }
 
-    func_fe6_08013EE4(gMinimapBackWinBuf);
+    InitScanlineExtents(gMinimapBackWinBuf);
 
-    func_fe6_08013F04(gMinimapBackWinBuf, arr[0].x, arr[0].y, arr[1].x, arr[1].y);
-    func_fe6_08013F04(gMinimapBackWinBuf, arr[1].x, arr[1].y, arr[2].x, arr[2].y);
-    func_fe6_08013F04(gMinimapBackWinBuf, arr[2].x, arr[2].y, arr[3].x, arr[3].y);
-    func_fe6_08013F04(gMinimapBackWinBuf, arr[3].x, arr[3].y, arr[0].x, arr[0].y);
+    AddLineToScanlineExtents(gMinimapBackWinBuf, arr[0].x, arr[0].y, arr[1].x, arr[1].y);
+    AddLineToScanlineExtents(gMinimapBackWinBuf, arr[1].x, arr[1].y, arr[2].x, arr[2].y);
+    AddLineToScanlineExtents(gMinimapBackWinBuf, arr[2].x, arr[2].y, arr[3].x, arr[3].y);
+    AddLineToScanlineExtents(gMinimapBackWinBuf, arr[3].x, arr[3].y, arr[0].x, arr[0].y);
 
     InitMinimapWindowBuffers();
 
