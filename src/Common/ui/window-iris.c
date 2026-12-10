@@ -15,8 +15,8 @@
  *     half = sqrt(pos * pos - (i - 80) * (i - 80))
  *
  * direction > 0 opens the screen from that centre point, direction < 0 closes
- * it back towards the point, either way in 40 frames.  (The rectangular
- * companion, WindowBox, uses the opposite sign convention.)
+ * it back towards the point, either way in 20 frames (WindowBox takes forty).
+ * (The rectangular companion, WindowBox, uses the opposite sign convention.)
  *
  * It also owns the display enable bit the way WindowBox does -- on while the
  * wipe runs, off again once a close has collapsed -- and it leaves WIN1 in the
@@ -136,10 +136,11 @@ static void WindowIris_Loop(struct WindowIrisProc *proc)
 	proc->timer++;
 
 	/* 150 is the radius that covers the 240x160 screen (a corner is 144.2
-	 * away from the centre) and 40 frames do not divide it, so derive the
-	 * radius from the timer instead of stepping it by direction: 15 / 4 walks
-	 * 0..150 in exactly forty frames and is a power-of-two divide. */
-	proc->pos = proc->timer * 15 / 4;
+	 * away from the centre) and 20 frames do not divide it, so derive the
+	 * radius from the timer instead of stepping it by direction: 15 / 2
+	 * walks 0..150 in exactly twenty frames -- twice the pace of WindowBox --
+	 * and is a power-of-two divide. */
+	proc->pos = proc->timer * 15 / 2;
 
 	if (proc->direction < 0)
 		proc->pos = 150 - proc->pos;
@@ -163,7 +164,7 @@ static void WindowIris_Loop(struct WindowIrisProc *proc)
 		sWindowIrisWinH[1][i].right = distance + 120;
 	}
 
-	if (proc->timer == 40)
+	if (proc->timer == 20)
 		Proc_Break(proc);
 }
 
