@@ -28,7 +28,6 @@ struct PalFadeSt
 int Interpolate(int method, int lo, int hi, int x, int end);
 bool StringEquals(char const * strA, char const * strB);
 void StringCopy(char * dst, char const * src);
-void Decompress_Unused_08013C74(void const * src, void * dst);
 void Decompress(void const * src, void * dst);
 int GetDataSize(void const * data);
 void Register2dChrMove(u8 const * img, u8 * vram, int width, int height);
@@ -40,8 +39,6 @@ void InitScanlineExtents(i16 * array);
 void AddLineToScanlineExtents(i16 * array, int x_a, int y_a, int x_b, int y_b);
 struct Vec2i * BuildCircleLut(int arg_0);
 void DarkenPals(int reduction);
-// Unused_0801412C
-// Unused_08014130
 void StartSpacialSeTest(void);
 void StartPalFadeToBlack(int palid, int duration, ProcPtr parent);
 void StartPalFadeToWhite(int palid, int duration, ProcPtr parent);

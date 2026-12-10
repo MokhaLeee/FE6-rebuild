@@ -7,12 +7,6 @@
 
 #include "klib.h"
 
-static int bmfx_div_signed(int value, int divisor)
-{
-	return (value >= 0) ? (int)k_udiv(value, divisor)
-			    : -(int)k_udiv(-value, divisor);
-}
-
 #include "chapter_title.h"
 #include "hardware.h"
 #include "oam.h"
@@ -1120,8 +1114,8 @@ static void UnitPrepSwapAnim_Loop(struct UnitPrepSwapAnimProc * proc)
     int xd = proc->x_target - proc->x_from;
     int yd = proc->y_target - proc->y_from;
 
-    int xunk = bmfx_div_signed(xd * SIN_Q12(var >> 9), proc->unk_44);
-    int yunk = bmfx_div_signed(yd * SIN_Q12(var >> 9), proc->unk_44);
+    int xunk = k_sdiv(xd * SIN_Q12(var >> 9), proc->unk_44);
+    int yunk = k_sdiv(yd * SIN_Q12(var >> 9), proc->unk_44);
 
     int x = ((xd * var) >> 16) + yunk;
     int y = ((yd * var) >> 16) - xunk;

@@ -15,12 +15,6 @@
 
 #include "klib.h"
 
-static int save_menu_div_signed(int value, int divisor)
-{
-	return (value >= 0) ? (int)k_udiv(value, divisor)
-			    : -(int)k_udiv(-value, divisor);
-}
-
 extern u16 const SpriteAnim_SaveMenuSuspendIcon[]; /* sprite anim */
 
 extern struct SaveMenuOptionSprite SaveMenu_ExtraMenuOptionSprites[];
@@ -539,7 +533,7 @@ void SaveMenu_DrawPlayTime(ProcPtr proc)
 	fu8 y, x;
 	u16 hours, minutes, seconds;
 
-	y = (0x20 - save_menu_div_signed(sm_proc->panel_scroll_x * 0x20, 220));
+	y = (0x20 - k_sdiv(sm_proc->panel_scroll_x * 0x20, 220));
 	y = y + 144;
 	x = 144;
 
@@ -772,7 +766,7 @@ void SaveMenu_DrawMainMenuHeader(struct SaveMenuUiDrawProc *proc)
 	fu8 id;
 	fu16 y;
 
-	y = (0x100 + (0xD0 + save_menu_div_signed(proc->proc_parent->panel_scroll_x * 48, 220))) &
+	y = (0x100 + (0xD0 + k_sdiv(proc->proc_parent->panel_scroll_x * 48, 220))) &
 	    0x1FF;
 
 	PutSpriteExt(4, 0x38, y, Sprite_0868A0FC, OAM2_PAL(2));

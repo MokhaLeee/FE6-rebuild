@@ -304,7 +304,7 @@ static void mss_put_stat(int num, int x, int y, int base, int total, int max)
 		TILEREF(0, BGPAL_MSS_STATBAR),
 		k_udiv(max * 41, scale),
 		k_udiv(base * 41, scale),
-		bonus > 0 ? k_udiv(bonus * 41, scale) : -k_udiv(-bonus * 41, scale));
+		k_sdiv(bonus * 41, scale));
 }
 
 /*

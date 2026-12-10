@@ -5,12 +5,6 @@
 static void ColFadeSetDefault(void);
 static void FadeBrightenCallBack(void);
 
-static int util_div_signed(int value, int divisor)
-{
-	return (value >= 0) ? (int)k_udiv(value, divisor)
-			    : -(int)k_udiv(-value, divisor);
-}
-
 #include "hardware.h"
 #include "datamove.h"
 #include "sound.h"
@@ -72,10 +66,6 @@ int Interpolate(int method, int lo, int hi, int x, int end)
     return result;
 }
 
-void Unused_08013BEC(void)
-{
-}
-
 bool StringEquals(char const * strA, char const * strB)
 {
     while (*strA | *strB)
@@ -105,12 +95,6 @@ static void UnpackRaw(void const * src, void * dst)
         CpuCopy16(src + 4, dst, size);
     else
         CpuFastCopy(src + 4, dst, size);
-}
-
-void Decompress_Unused_08013C74(void const * src, void * dst)
-{
-    LZ77UnCompWram(src, gBuf);
-    CpuFastCopy(gBuf, dst, GetDataSize(src));
 }
 
 void Decompress(void const * src, void * dst)
@@ -301,7 +285,7 @@ void AddLineToScanlineExtents(i16 * array, int x_a, int y_a, int x_b, int y_b)
         y_a = tmp;
     }
 
-    q16_slope = util_div_signed((x_b - x_a) << 16, y_b - y_a);
+    q16_slope = k_sdiv((x_b - x_a) << 16, y_b - y_a);
     q16_x = x_a << 16;
 
     if (y_b > DISPLAY_HEIGHT)
@@ -424,17 +408,6 @@ void DarkenPals(int reduction)
     RegisterDataMove(buf, (u16 *) PLTT, sizeof(gPal));
 }
 
-void Unused_0801412C(void)
-{
-}
-
-void Unused_08014130(char const * arg_0)
-{
-    SHOULD_BE_STATIC char SHOULD_BE_CONST unk[] = "@@LWFOVDBK@@";
-
-    (void)unk;
-}
-
 static void SpacialSeTest_OnInit(struct Proc * proc)
 {
     proc->timer1 = 0;
@@ -471,10 +444,6 @@ struct ProcScr CONST_DATA ProcScr_SpacialSeTest[] =
 void StartSpacialSeTest(void)
 {
     SpawnProc(ProcScr_SpacialSeTest, PROC_TREE_3);
-}
-
-void Unused_080141DC(void)
-{
 }
 
 void StartPalFadeToBlack(int palid, int duration, ProcPtr parent)
