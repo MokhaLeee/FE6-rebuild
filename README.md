@@ -100,6 +100,8 @@ spread (who learns what, and when) is still being tuned into the campaign.
 - Player-facing design notes: `docs/game-design/` (combat arts, MP skills, skill
   distribution) and `docs/` (gaiden magic, level cap 99 / promotion, map rendering, banim,
   ...).
+- Known issues: `docs/known-issues.md` (problems we know about and are deliberately
+  deferring; add new ones there instead of leaving them in commit messages).
 - Implementation design notes: `docs/develop-notes/` (memory-adjacent systems, prep UI, data layout).
 - Module notes: `src/Core/*/README.md`, `src/Common/*/README.md`, `src/Test/README.md`.
 - Test harness and testmenu: `tools/emu/SKILL.md`, `docs/develop-notes/testmenu-roadmap.md`.

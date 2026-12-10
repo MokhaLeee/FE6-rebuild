@@ -12,7 +12,7 @@
 
 留在 `docs/` 根目录的是**查阅类**文档：`memory.md`（地址空间模型）、
 `banim-palettes.md` / `map-obj-palettes.md`（调色板布局现状）、`GLOSSARY.md`、
-`credits.md`、`upstream-sync.md`（项目流程）。
+`credits.md`、`upstream-sync.md`（项目流程）、`known-issues.md`（已知但暂不处理的问题）。
 
 ## 内容
 
