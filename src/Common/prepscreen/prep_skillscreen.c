@@ -81,18 +81,19 @@ static void PrepSkillScreen_Init(struct ProcPrepSkillProc *proc)
 
 	EnableBgSync(BG0_SYNC_BIT | BG1_SYNC_BIT | BG2_SYNC_BIT);
 
-	/* the prep menu collapsed the display into the centre on the way in */
-	StartWindowBox(proc, -1);
+	/* the prep menu closed the circle on the way in; open it again on the
+	 * frames we just drew (the wipe turns the display on itself) */
+	StartWindowIris(proc, 1);
 }
 
 static void PrepSkillScreen_Loop(struct ProcPrepSkillProc *proc)
 {
-	/* nothing but the way out yet: collapse the display into the centre first,
-	 * so going back to the prep menu uses the same box wipe the item screens do
+	/* nothing but the way out yet: close the circle before tearing down, so
+	 * going back to the prep menu uses the same wipe the entry used
 	 * (AtMenu_OnSubmenuEnd opens it again on the rebuilt menu) */
 	if (gKeySt->pressed & KEY_BUTTON_B) {
 		PlaySe(SONG_6B);
-		StartWindowBox(proc, 1);
+		StartWindowIris(proc, -1);
 		Proc_Break(proc);
 	}
 }

@@ -1223,7 +1223,7 @@ static void AtMenu_OnSubmenuEnd(struct PrepMenuProc *proc)
 		 * above PREP_SUB_ACTION_STATSCREEN use */
 		PrepMenu_InitScreenExt(proc);
 		Proc_Goto(proc->disp_proc, L_PREPUPPERDISP_INIT);
-		StartWindowBox(proc, -1);
+		StartWindowIris(proc, 1);
 
 		proc->sub_action = PREP_SUB_ACTION_NONE;
 		Proc_Break(proc);
