@@ -685,6 +685,7 @@ void StartPrepSubItemScreen(struct PrepMenuProc *parent, const struct PrepItemSc
  */
 struct ProcPrepSkillProc {
 	/* 00 */ PROC_HEADER_EXT(struct PrepMenuProc);
+	/* 2C */ struct Unit *unit;   /* whose skills the screen lists */
 };
 
 void StartPrepSkillScreen(struct PrepMenuProc *parent);
