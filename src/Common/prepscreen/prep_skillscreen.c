@@ -22,11 +22,11 @@
 /*
  * Skill selection sub screen (docs/develop-notes/prep-skill-design.md).
  *
- * Laid out like the supply screen: the picked unit on the left -- its name on a
- * bar of its own, the portrait under it and a window frame below that will hold
- * the equipped skills -- and a scrolling list of skill icons + names on the
- * right.  Step 1 is static: the list shows the first seven entries of the
- * unit's skill list and nothing scrolls; the loop only handles B.
+ * Laid out like the supply screen: the picked unit on the left -- the portrait
+ * and the window frame below it that will hold the equipped skills -- and a
+ * list of skill icons + names on the right.  Step 1 is static: the list shows
+ * the first seven entries of the unit's skill list and nothing scrolls; the
+ * loop only handles B.
  *
  * The skill icons are 16x16 sheets copied into this screen's own OBJ VRAM block
  * (SKILLSCREEN_OBJ_CHR, below) and submitted as sprites every frame, the same
@@ -59,37 +59,28 @@ enum {
 };
 
 enum {
-	/* left half, top to bottom: a name bar of its own, the portrait, then the
-	 * frame that will hold the equipped skills */
-	SKILLSCREEN_NAME_X = 0,
-	SKILLSCREEN_NAME_Y = 0,
-	SKILLSCREEN_NAME_W = 14,
-	SKILLSCREEN_NAME_H = 4,
-	SKILLSCREEN_NAME_TEXT_X = 1,
-	SKILLSCREEN_NAME_TEXT_Y = 1,
-	SKILLSCREEN_NAME_PX = 96,   /* inner width of the bar, in pixels */
-
 	SKILLSCREEN_FACE_X = 0x40,  /* the portrait is centred on x = 64 */
-	SKILLSCREEN_FACE_Y = 32,
+	SKILLSCREEN_FACE_Y = -4,
 
-	SKILLSCREEN_LEFT_X = 0,
-	SKILLSCREEN_LEFT_Y = 14,
+	/* left frame, the slot the supply screen puts its item list in */
+	SKILLSCREEN_LEFT_X = 1,
+	SKILLSCREEN_LEFT_Y = 8,
 	SKILLSCREEN_LEFT_W = 14,
-	SKILLSCREEN_LEFT_H = 6,
+	SKILLSCREEN_LEFT_H = 12,
 
-	/* right half: one row per skill, two tiles tall */
-	SKILLSCREEN_RIGHT_X = 14,
-	SKILLSCREEN_RIGHT_Y = 3,
-	SKILLSCREEN_RIGHT_W = 16,
-	SKILLSCREEN_RIGHT_H = 17,
+	/* right frame: the skill list, aligned on the left frame's right edge */
+	SKILLSCREEN_RIGHT_X = 15,
+	SKILLSCREEN_RIGHT_Y = 4,
+	SKILLSCREEN_RIGHT_W = 15,
+	SKILLSCREEN_RIGHT_H = 16,
 
 	SKILLSCREEN_NAME_COL = 17,  /* text column, tiles */
-	SKILLSCREEN_ROW_Y = 4,      /* first row, tiles */
+	SKILLSCREEN_ROW_Y = 5,      /* first row, tiles (y = 40) */
 	SKILLSCREEN_ROW_STEP = 2,   /* tiles per row */
 	SKILLSCREEN_ROW_COUNT = 7,
 
-	SKILLSCREEN_ICON_PX = 120,  /* icon column, pixels */
-	SKILLSCREEN_ICON_Y = 32,    /* first row, pixels */
+	SKILLSCREEN_ICON_PX = 128,  /* icon column, pixels */
+	SKILLSCREEN_ICON_Y = 40,    /* first row, pixels */
 	SKILLSCREEN_ICON_STEP = 16,
 };
 
@@ -99,7 +90,6 @@ static u16 CONST_DATA Sprite_SkillIcon[] = {
 	OAM0_SHAPE_16x16, OAM1_SIZE_16x16, 0,
 };
 
-static EWRAM_OVERLAY(0) struct Text sUnitNameText;
 static EWRAM_OVERLAY(0) struct Text sSkillTexts[SKILLSCREEN_ROW_COUNT];
 
 static void PrepSkillScreen_InitTexts(void)
@@ -110,16 +100,14 @@ static void PrepSkillScreen_InitTexts(void)
 	 * only the handles it draws, so nothing stacks on the menu's glyphs */
 	ResetText();
 
-	InitText(&sUnitNameText, 12);
-
 	for (i = 0; i < SKILLSCREEN_ROW_COUNT; i++)
 		InitText(&sSkillTexts[i], 12);
 }
 
 /*
- * Copy the visible skill sheets into OBJ VRAM.  Icons are packed one per 2x2
- * tile block, two tiles per row: under 2D OBJ mapping icon n lands on
- * 0x180+2n / 0x181+2n (upper row) and 0x1A0+2n / 0x1A1+2n (lower row).
+ * Copy the visible skill sheets into this screen's OBJ VRAM block.  Icons are
+ * packed one per 2x2 tile block, two tiles per row: under 2D OBJ mapping icon n
+ * lands on 0x1C0+2n / 0x1C1+2n (upper row) and 0x1E0+2n / 0x1E1+2n (lower row).
  */
 static void PrepSkillScreen_LoadIcons(struct ProcPrepSkillProc *proc)
 {
@@ -137,21 +125,11 @@ static void PrepSkillScreen_LoadIcons(struct ProcPrepSkillProc *proc)
 
 static void PrepSkillScreen_DrawUnit(struct ProcPrepSkillProc *proc)
 {
-	char *name = DecodeMsg(proc->unit->pinfo->msg_name);
-
-	PutUiWindowFrame(SKILLSCREEN_NAME_X, SKILLSCREEN_NAME_Y,
-		SKILLSCREEN_NAME_W, SKILLSCREEN_NAME_H, UI_WINDOW_REGULAR);
-
-	PrepPutText(&sUnitNameText,
-		gBg0Tm + TM_OFFSET(SKILLSCREEN_NAME_TEXT_X, SKILLSCREEN_NAME_TEXT_Y),
-		TEXT_COLOR_SYSTEM_WHITE,
-		(SKILLSCREEN_NAME_PX - GetStringTextLen(name)) / 2, name);
-
 	PutUiWindowFrame(SKILLSCREEN_LEFT_X, SKILLSCREEN_LEFT_Y,
 		SKILLSCREEN_LEFT_W, SKILLSCREEN_LEFT_H, UI_WINDOW_REGULAR);
 
-	StartFace(SKILLSCREEN_FACE_SLOT, GetUnitFid(proc->unit), SKILLSCREEN_FACE_X, SKILLSCREEN_FACE_Y,
-		FACE_DISP_KIND(FACE_96x80_FLIPPED));
+	StartFace(SKILLSCREEN_FACE_SLOT, GetUnitFid(proc->unit), SKILLSCREEN_FACE_X,
+		SKILLSCREEN_FACE_Y, FACE_DISP_KIND(FACE_96x80_FLIPPED));
 }
 
 static void PrepSkillScreen_DrawSkillList(struct ProcPrepSkillProc *proc)
