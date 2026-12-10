@@ -632,30 +632,34 @@ void EfxopLiveBGCOL_Loop(struct ProcEfxBGCOL *proc)
 	}
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxopLiveALPHA[] = {
-	PROC_19,
-	PROC_REPEAT(EfxopLiveALPHA_Loop1),
-	PROC_REPEAT(EfxopLiveALPHA_Loop2),
-	PROC_END,
+struct ProcEfxOpALPHA
+{
+	PROC_HEADER;
+
+	/* 29 */ u8 unk29;
+
+	STRUCT_PAD(0x2A, 0x2C);
+
+	/* 2C */ i16 timer;
+	/* 2E */ i16 delay;
+	/* 30 */ i16 duration_total;
+
+	STRUCT_PAD(0x32, 0x44);
+
+	/* 44 */ int lo, hi, type;
+
+	STRUCT_PAD(0x50, 0x5C);
+
+	/* 5C */ struct Anim *anim;
 };
 
-void NewEfxopLiveALPHA(struct Anim *anim, int timer, int delay, int type, struct ProcEfx *unused)
-{
-	struct ProcEfxALPHA *proc = SpawnProc(ProcScr_EfxopLiveALPHA, PROC_TREE_3);
-
-	proc->anim = anim;
-	proc->timer = timer;
-	proc->delay = delay;
-	proc->unk29 = type;
-}
-
-void EfxopLiveALPHA_Loop1(struct ProcEfxALPHA *proc)
+static void EfxopLiveALPHA_Loop1(struct ProcEfxOpALPHA *proc)
 {
 	if (--proc->timer == 0)
 		Proc_Break(proc);
 }
 
-void EfxopLiveALPHA_Loop2(struct ProcEfxALPHA *proc)
+static void EfxopLiveALPHA_Loop2(struct ProcEfxOpALPHA *proc)
 {
 	int bldA;
 
@@ -671,6 +675,23 @@ void EfxopLiveALPHA_Loop2(struct ProcEfxALPHA *proc)
 
 	SetBlendAlpha(bldA, 16);
 	proc->timer++;
+}
+
+struct ProcScr CONST_DATA ProcScr_EfxopLiveALPHA[] = {
+	PROC_19,
+	PROC_REPEAT(EfxopLiveALPHA_Loop1),
+	PROC_REPEAT(EfxopLiveALPHA_Loop2),
+	PROC_END,
+};
+
+void NewEfxopLiveALPHA(struct Anim *anim, int timer, int delay, int type, struct ProcEfx *unused)
+{
+	struct ProcEfxOpALPHA *proc = SpawnProc(ProcScr_EfxopLiveALPHA, PROC_TREE_3);
+
+	proc->anim = anim;
+	proc->timer = timer;
+	proc->delay = delay;
+	proc->unk29 = type;
 }
 
 struct ProcScr CONST_DATA ProcScr_EfxopLiveOBJ[] = {

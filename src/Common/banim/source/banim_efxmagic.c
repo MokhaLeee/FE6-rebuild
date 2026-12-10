@@ -22,6 +22,570 @@ EWRAM_OVERLAY(banim) u16 gpBg1ScrollOffsetList3_unused[0xA0];
 EWRAM_OVERLAY(banim) int gEfxMagicChk_N = 0;
 EWRAM_OVERLAY(banim) int gEfxPurgeCounter = 0;
 
+/*
+ * Proc structs that only the effects in this file use; they used to be
+ * declared in include/banim.h.
+ */
+struct ProcEfxRstWIN
+{
+	PROC_HEADER;
+
+	STRUCT_PAD(0x29, 0x2C);
+
+	/* 2C */ i16 timer;
+	/* 2E */ i16 step;
+
+	STRUCT_PAD(0x30, 0x32);
+
+	/* 32 */ u16 diff_per_step;
+
+	STRUCT_PAD(0x34, 0x44);
+
+	/* 44 */ u32 duration;
+	/* 48 */ u32 timer2;
+
+	STRUCT_PAD(0x4C, 0x54);
+
+	/* 54 */ i16 *frame_conf;
+	/* 58 */ i16 **bufs;
+
+	/* 5C */ struct Anim *anim;
+};
+
+struct ProcEfxCircleWIN
+{
+	PROC_HEADER;
+	STRUCT_PAD(0x29, 0x2c);
+
+	/* 2C */ i16 timer;
+	/* 2E */ i16 radius_index;
+	/* 30 */ i16 unk_30;
+	/* 32 */ i16 offset;
+
+	STRUCT_PAD(0x34, 0x3a);
+
+	/* 3A */ u16 centre;
+
+	STRUCT_PAD(0x3c, 0x44);
+
+	/* 44 */ int duration;
+
+	STRUCT_PAD(0x48, 0x54);
+
+	/* 54 */ u16 *radii;
+	/* 58 */ int unk_58;
+	/* 5C */ struct Anim *anim;
+};
+
+struct ProcEfxALPHA
+{
+	PROC_HEADER;
+
+	/* 29 */ u8 unk29;
+
+	STRUCT_PAD(0x2A, 0x2C);
+
+	/* 2C */ i16 timer;
+	/* 2E */ i16 delay;
+	/* 30 */ i16 duration_total;
+
+	STRUCT_PAD(0x32, 0x44);
+
+	/* 44 */ int lo, hi, type;
+
+	STRUCT_PAD(0x50, 0x5C);
+
+	/* 5C */ struct Anim *anim;
+};
+
+struct ProcEfxMagicQuake
+{
+	PROC_HEADER;
+	STRUCT_PAD(0x29, 0x2c);
+
+	/* 2C */ i16 timer, duration;
+
+	STRUCT_PAD(0x30, 0x5c);
+
+	/* 5C */ struct Anim *anim;
+	/* 60 */ ProcPtr qproc;
+};
+
+struct ProcEfxMagicOBJ
+{
+	PROC_HEADER;
+
+	STRUCT_PAD(0x29, 0x2C);
+
+	/* 2C */ i16 timer;
+	/* 2E */ i16 terminator;
+	/* 30 */ i16 unk_30;
+
+	STRUCT_PAD(0x32, 0x5C);
+
+	/* 5C */ struct Anim *anim;
+	/* 60 */ struct Anim *anim2;
+
+	/* 64 */ ProcPtr seproc;
+};
+
+struct ProcEfxRST
+{
+	PROC_HEADER;
+
+	STRUCT_PAD(0x29, 0x2C);
+	/* 2C */ i16 timer;
+	/* 2E */ i16 duration;
+	/* 30 */ i16 unk30;
+	STRUCT_PAD(0x32, 0x5C);
+	/* 5C */ struct BaSprite *anim;
+	STRUCT_PAD(0x60, 0x64);
+	/* 64 */ ProcPtr efxproc;
+};
+
+struct ProcEfxAureolaOBJ
+{
+	PROC_HEADER;
+
+	/* 2B */ STRUCT_PAD(0x29, 0x2C);
+	/* 2C */ i16 timer;
+	/* 2E */ i16 step;
+	/* 30 */ i16 unk30;
+	/* 32 */ i16 unk32;
+	/* 34 */ i16 unk34;
+	/* 36 */ i16 unk36;
+	/* 38 */ i16 unk38;
+	/* 3A */ i16 unk3A;
+	/* 3C */ i16 unk3C;
+	/* 3E */ STRUCT_PAD(0x3E, 0x44);
+	/* 44 */ u32 unk44;
+	/* 48 */ u32 unk48;
+	/* 4C */ u32 frame;
+	/* 50 */ u32 speed;
+	/* 54 */ i16 *unk54;
+	/* 58 */ i16 **unk58;
+	/* 5C */ struct Anim *anim;
+	/* 60 */ struct Anim *anim2;
+	/* 64 */ struct Anim *anim3;
+};
+
+struct ProcEfxApocalypseDummy
+{
+	PROC_HEADER;
+
+	STRUCT_PAD(0x29, 0x2C);
+	/* 2C */ i16 timer;
+	/* 2E */ i16 duration;
+	STRUCT_PAD(0x30, 0x5C);
+	/* 5C */ struct BaSprite *anim;
+	STRUCT_PAD(0x60, 0x64);
+	/* 64 */ ProcPtr efxproc;
+};
+
+struct ProcEfxApocalypseOBJ2
+{
+	PROC_HEADER;
+
+	STRUCT_PAD(0x29, 0x2C);
+	/* 2C */ i16 timer;
+	/* 2E */ i16 phase1_duration;
+	/* 30 */ i16 phase2_duration;
+	STRUCT_PAD(0x32, 0x5C);
+	/* 5C */ struct Anim *anim;
+	/* 60 */ struct Anim *anim2;
+};
+
+struct ProcEfxApocalypseOBJ3
+{
+	PROC_HEADER;
+
+	STRUCT_PAD(0x29, 0x2C);
+	/* 2C */ i16 timer;
+	/* 2E */ i16 duration;
+	/* 30 */ i16 phase_counter;
+	STRUCT_PAD(0x32, 0x44);
+	/* 44 */ int spawn_threshold;
+	/* 48 */ int unk48;
+	/* 4C */ int rnd_index;
+	STRUCT_PAD(0x50, 0x5C);
+	/* 5C */ struct Anim *anim;
+};
+
+struct ProcEfxApocalypseOBJ3RND
+{
+	PROC_HEADER;
+
+	STRUCT_PAD(0x29, 0x2C);
+	/* 2C */ i16 timer;
+	/* 2E */ i16 duration;
+	STRUCT_PAD(0x30, 0x32);
+	/* 32 */ i16 x_center;
+	STRUCT_PAD(0x34, 0x3A);
+	/* 3A */ i16 y_center;
+	STRUCT_PAD(0x3C, 0x44);
+	/* 44 */ int lo;
+	/* 48 */ int angle;
+	STRUCT_PAD(0x4C, 0x5C);
+	/* 5C */ struct Anim *anim;
+	/* 60 */ struct Anim *anim2;
+};
+
+struct ProcEfxEclipseBG
+{
+	PROC_HEADER;
+
+	/* 29 */ u8 unk29;
+
+	STRUCT_PAD(0x2A, 0x2C);
+
+	/* 2C */ i16 timer;
+	/* 2E */ i16 terminator;
+	/* 30 */ i16 unk30;
+
+	STRUCT_PAD(0x32, 0x44);
+
+	/* 44 */ u32 frame;
+	/* 48 */ const i16 *frame_config;
+	/* 4C */ u16 **tsal;
+	/* 50 */ u16 **tsar;
+	/* 54 */ u16 **img;
+	/* 58 */ u16 *pal;
+	/* 5C */ struct Anim *anim;
+};
+
+/*
+ * The proc scripts sit above the callbacks they point at, so the file
+ * local half needs forward declarations; the prototypes come from the
+ * ones include/banim.h used to carry.
+ */
+static void EfxRestRST_End(struct ProcEfx *proc);
+static void EfxRestRST_Loop(struct ProcEfx *proc);
+static void EfxDummyRST_End(struct ProcEfx *proc);
+static void EfxDummyRST_Loop(struct ProcEfx *proc);
+static void EfxRestWIN_Loop(struct ProcEfxRstWIN *proc);
+static void EfxRestWINH_Dummy(struct ProcEfx *proc);
+static void EfxRestWINH_Loop(struct ProcEfx *proc);
+static void EfxALPHA_Loop(struct ProcEfxALPHA *proc);
+static void EfxCircleWIN_Loop(struct ProcEfxCircleWIN *proc);
+static void EfxMagicQUAKE_Loop(struct ProcEfxMagicQuake *proc);
+static void EfxTeono_Loop(struct ProcEfxMagic *proc);
+static void NewEfxTeonoOBJ(struct Anim *anim);
+static void EfxTeonoOBJ_Loop(struct ProcEfxMagicOBJ *proc);
+static void EfxTeonoOBJ_End(struct ProcEfxMagicOBJ *proc);
+static void NewEfxTeonoOBJ2(struct Anim *anim);
+static void EfxTeonoOBJ2_Loop(struct ProcEfxMagicOBJ *proc);
+static ProcPtr NewEfxTeonoSE(struct Anim *anim, struct Anim *anim2);
+static void EfxTeonoSE_End(struct ProcEfxMagicOBJ *proc);
+static void EfxTeonoSE_Loop(struct ProcEfxMagicOBJ *proc);
+static void EfxArrow_Loop(struct ProcEfx *proc);
+static void NewEfxArrowOBJ(struct Anim *anim);
+static void EfxArrowOBJ_Loop(struct ProcEfxMagicOBJ *proc);
+static void EfxTeyari_Loop(struct ProcEfx *proc);
+static void NewEfxTeyariOBJ(struct Anim *anim, int type);
+static void EfxTeyariOBJ_Loop(struct ProcEfxMagicOBJ *proc);
+static void EfxSong_Loop(struct ProcEfx *proc);
+static void NewEfxSongBG(struct Anim *anim);
+static void EfxSongBG_Loop(struct ProcEfxBG *proc);
+static void NewEfxSongBGCOL(struct Anim *anim);
+static void EfxSongBGCOL_Loop(struct ProcEfxBGCOL *proc);
+static void EfxDance_Loop(struct ProcEfx *proc);
+static void EfxShooter_Loop(struct ProcEfx *proc);
+static void NewEfxShooterOBJ(struct Anim *anim);
+static void EfxShooterOBJ_Loop(struct ProcEfxOBJ *proc);
+static void EfxEckesachs_Loop(struct ProcEfx *proc);
+static void NewEfxEckesachsBG(struct Anim *anim, int duration);
+static void EfxEckesachsBG_Loop(struct ProcEfxBG *proc);
+static void Pal_EfxEckesachsBGCtrl(struct Anim *anim, int duration);
+static void EfxEckesachsBGCtrl_Loop(struct ProcEfxBG *proc);
+static void NewEfxEckesachsBGCOL(struct Anim *anim);
+static void EfxEckesachsBGCOL_Loop(struct ProcEfxBGCOL *proc);
+static void EfxHurtmut_Loop(struct ProcEfx *proc);
+static void NewEfxHurtmutOBJ(struct Anim *anim);
+static void EfxHurtmutOBJ_Loop(struct ProcEfxOBJ *proc);
+static void EfxFirebreath_Loop(struct ProcEfx *proc);
+static void NewEfxFirebreathOBJ(struct Anim *anim);
+static void EfxFirebreathOBJ_Loop(struct ProcEfxOBJ *proc);
+static void NewEfxFirebreathBG(struct Anim *anim);
+static void EfxFirebreathBG_Loop(struct ProcEfxBG *proc);
+static void NewEfxFirebreathBGCOL(struct Anim *anim);
+static void EfxFirebreathBGCOL_Loop(struct ProcEfxBGCOL *proc);
+static void EfxIcebreath_Loop(struct ProcEfx *proc);
+static void NewEfxIcebreathOBJ(struct Anim *anim);
+static void EfxIcebreathOBJ_OnEnd(struct ProcEfxOBJ *proc);
+static void EfxDarkbreath_Loop(struct ProcEfx *proc);
+static void NewEfxDarkbreathBG(struct Anim *anim);
+static void EfxDarkbreathBG_Loop(struct ProcEfxBG *proc);
+static void NewEfxDarkbreathBGCOL(struct Anim *anim);
+static void EfxDarkbreathBGCOL_Loop(struct ProcEfxBGCOL *proc);
+static void NewEfxDarkbreathOBJ(struct Anim *anim);
+static void EfxDarkbreathOBJ_Loop(struct ProcEfxOBJ *proc);
+static void EfxThunder_Loop(struct ProcEfx *proc);
+static void NewEfxThunderBG(struct Anim *anim);
+static void EfxThunderBG_Loop(struct ProcEfxBG *proc);
+static void NewEfxThunderBGCOL(struct Anim *anim);
+static void EfxThunderBGCOL_Loop(struct ProcEfxBGCOL *proc);
+static void NewEfxThunderOBJ(struct Anim *anim);
+static void EfxThunderOBJ_Loop(struct ProcEfxOBJ *proc);
+static void EfxFire_Loop(struct ProcEfx *proc);
+static void NewEfxFireBG(struct Anim *anim);
+static void EfxFireBG_Loop(struct ProcEfxBG *proc);
+static void NewEfxFireOBJ(struct Anim *anim);
+static void EfxFireOBJ_Loop(struct ProcEfxOBJ *proc);
+static void NewEfxFireHITBG(struct Anim *anim);
+static void EfxFireHITBG_Loop(struct ProcEfxBG *proc);
+static void NewEfxElfireBG(struct Anim *anim);
+static void EfxElfireBG_Loop(struct ProcEfxBG *proc);
+static void NewEfxElfireBGCOL(struct Anim *anim);
+static void EfxElfireBGCOL_Loop(struct ProcEfxBGCOL *proc);
+static void NewEfxElfireOBJ(struct Anim *anim);
+static void EfxElfireOBJ_Loop(struct ProcEfxOBJ *proc);
+static void EfxFimbulvetr_Loop(struct ProcEfx *proc);
+static void NewEfxFimbulvetrBGTR(struct Anim *anim);
+static void EfxFimbulvetrBGTR_Loop(struct ProcEfxBG *proc);
+static void NewEfxFimbulvetrBG(struct Anim *anim);
+static void EfxFimbulvetrBG_Loop(struct ProcEfxBG *proc);
+static void NewEfxFimbulvetrOBJ(struct Anim *anim);
+static void EfxFimbulvetrOBJ_Loop(struct ProcEfxOBJ *proc);
+static void NewEfxFimbulvetrOBJ2(struct Anim *anim);
+static void EfxFimbulvetrOBJ2_Loop(struct ProcEfxOBJ *proc);
+static void NewEfxFimbulvetrOBJ2Fall(struct Anim *anim, int kind);
+static void EfxFimbulvetrOBJ2Fall_Loop(struct ProcEfxOBJ *proc);
+static void EfxThunderstorm_Loop(struct ProcEfx *proc);
+static void NewEfxThunderstormBG(struct Anim *anim);
+static void EfxThunderstormBG_Loop(struct ProcEfxBG *proc);
+static void NewEfxThunderstormOBJ(struct Anim *anim);
+static void EfxThunderstormOBJ_Loop(struct ProcEfxOBJ *proc);
+static void EfxThunderstormOBJ_End(struct ProcEfxOBJ *proc);
+static void NewEfxThunderstormCOLOR(struct Anim *anim);
+static void EfxThunderstormCOLOR_LoopA(struct ProcEfxBGCOL *proc);
+static void EfxThunderstormCOLOR_LoopB(struct ProcEfxBGCOL *proc);
+static void EfxThunderstormCOLOR_LoopC(struct ProcEfxBGCOL *proc);
+static void NewEfxThunderstormDARK(struct Anim *anim, int timer, int terminator);
+static void EfxThunderstormDARK_LoopA(struct ProcEfxBGCOL *proc);
+static void EfxThunderstormDARK_LoopB(struct ProcEfxBGCOL *proc);
+static void EfxAlacalibur_Loop(struct ProcEfx *proc);
+static void NewEfxAlacaliburBG(struct Anim *anim);
+static void EfxAlacaliburBG_Loop(struct ProcEfxBG *proc);
+static void NewEfxAlacaliburBGCOL(struct Anim *anim);
+static void EfxAlacaliburBGCOL_Loop(struct ProcEfxBGCOL *proc);
+static void NewEfxAlacaliburOBJ(struct Anim *anim);
+static void EfxAlacaliburOBJ_Loop(struct ProcEfxOBJ *proc);
+static void EfxMistyrain_Loop(struct ProcEfx *proc);
+static void NewEfxMistyrainBG1(struct Anim *anim);
+static void NewEfxMistyrainBG2(struct Anim *anim);
+static void NewEfxMistyrainBG_Loop(struct ProcEfxBG *proc);
+static void NewEfxMistyrainOBJ(struct Anim *anim);
+static struct ProcEfxOBJ *NewEfxMistyrainOBJ2(struct Anim *anim);
+static void EfxMistyrainOBJ_OnEnd(struct ProcEfxOBJ *proc);
+static void EfxMistyrainOBJ1_Loop1(struct ProcEfxOBJ *proc);
+static void EfxMistyrainOBJ1_Loop2(struct ProcEfxOBJ *proc);
+static void EfxMistyrainOBJ1_Loop3(struct ProcEfxOBJ *proc);
+static void EfxMistyrainOBJ2_Loop1(struct ProcEfxOBJ *proc);
+static void EfxMistyrainOBJ2_Loop2(struct ProcEfxOBJ *proc);
+static void EfxResire_Loop(struct ProcEfx *proc);
+static void NewEfxResireBG(struct Anim *anim, int type);
+static void NewEfxResireBG2(struct Anim *anim);
+static void EfxResireBG_Loop1(struct ProcEfxBG *proc);
+static void EfxResireBG_Loop2(struct ProcEfxBG *proc);
+static void EfxResireBG_Loop3(struct ProcEfxBG *proc);
+static void EfxResireBG_Loop4(struct ProcEfxBG *proc);
+static void EfxResireBG2_Loop(struct ProcEfxBG *proc);
+static void NewEfxResireRST(struct Anim *anim, ProcPtr proc_rst, int duration);
+static void EfxResireRST_Loop(struct ProcEfxRST *proc);
+static void EfxLightning_Loop(struct ProcEfx *proc);
+static void NewEfxLightningBG(struct Anim *anim);
+static void EfxLightningBG_Loop(struct ProcEfxBG *proc);
+static void EfxPurge_Loop(struct ProcEfx *proc);
+static void NewEfxPurgeBG(struct Anim *anim);
+static void EfxPurgeBG_Loop(struct ProcEfxBG *proc);
+static void NewEfxPurgeOBJRND(struct Anim *anim);
+static void EfxPurgeOBJRND_Loop(struct ProcEfxOBJ *proc);
+static void NewEfxPurgeOBJ(struct Anim *anim, int x, int y);
+static void EfxPurgeOBJ_OnEnd(struct ProcEfxOBJ *proc);
+static void EfxForblaze_Loop(struct ProcEfx *proc);
+static void NewEfxForblazeBG1(struct Anim *anim);
+static void EfxForblazeBG1_Loop(struct ProcEfxBG *proc);
+static void NewEfxForblazeBGCOL1(struct Anim *anim, int duration);
+static void EfxForblazeBGCOL1_Loop(struct ProcEfxBGCOL *proc);
+static void NewEfxForblazeBGCtrl1(void);
+static void EfxForblazeBGCtrl1_Loop1(ProcPtr proc);
+static void EfxForblazeBGCtrl1_Loop2(ProcPtr proc);
+static void EfxForblazeBGCtrl1_Loop3(ProcPtr proc);
+static void NewEfxForblazeOBJHandle(struct Anim *anim, int duration);
+static void EfxForblazeOBJHandle_Loop(struct ProcEfx *proc);
+static void NewEfxForblazeOBJ(struct Anim *anim, int x, int y);
+static void EfxForblazeOBJ_Loop(struct ProcEfxMagicOBJ *proc);
+static void NewEfxForblazeBG2(struct Anim *anim, int duration);
+static void EfxForblazeBG2_Loop(struct ProcEfxBG *proc);
+static void NewEfxForblazeOBJCtrl(struct Anim *anim);
+static void EfxForblazeOBJCtrl_Loop(struct ProcEfxMagic *proc);
+static void NewEfxForblazeOBJFall(struct Anim *anim, int duration, int unused);
+static void EfxForblazeOBJFall_Loop(struct ProcEfxOBJ *proc);
+static void HBlank_EfxForblaze(void);
+static void NewEfxForblazeRST(int duration);
+static void EfxForblazeRST_Loop(struct ProcEfxMagic *proc);
+static void EfxDivine_Loop(struct ProcEfx *proc);
+static void NewEfxDivineBG(struct Anim *anim);
+static void NewEfxDivineBG2(struct Anim *anim);
+static void NewEfxDivineBG3(struct Anim *anim);
+static void EfxDivineBG_Loop(struct ProcEfxBG *proc);
+static void NewEfxDivineOBJ(struct Anim *anim);
+static void EfxDivineOBJ_Loop(struct ProcEfxOBJ *proc);
+static void EfxAureola_Loop(struct ProcEfx *proc);
+static void NewEfxAureolaBG(struct Anim *anim);
+static void EfxAureolaBG_Loop(struct ProcEfxBG *proc);
+static void NewEfxAureolaBG2(struct Anim *anim, int duration);
+static void EfxAureolaBG2_Loop(struct ProcEfxBG *proc);
+static void NewEfxAureolaBG2COL(struct Anim *anim, int);
+static void EfxAureolaBG2COL_Loop(struct ProcEfxBGCOL *proc);
+static void NewEfxAureolaOBJ(struct Anim *anim, int);
+static void EfxAureolaOBJ_Loop(struct ProcEfxMagic *proc);
+static void NewEfxAureolaOBJCtrl(struct Anim *anim, int);
+static void EfxAureolaOBJCtrl_Loop(struct ProcEfxAureolaOBJ *proc);
+static void NewEfxAureolaOBJ2(struct Anim *anim, int);
+static void EfxAureolaOBJ2_Loop(struct ProcEfxAureolaOBJ *proc);
+static void NewEfxAureolaOBJ3(struct Anim *anim);
+static void EfxAureolaOBJ3_Loop(struct ProcEfxAureolaOBJ *proc);
+static void NewEfxAureolaOBJ3Ctrl(struct Anim *anim, int);
+static void EfxAureolaOBJ3Ctrl_Loop(struct ProcEfxAureolaOBJ *proc);
+static void EfxApocalypse_Loop(struct ProcEfx *proc);
+static void NewEfxApocalypseBG(struct Anim *anim, int);
+static void EfxApocalypseBG_Loop(struct ProcEfxBG *proc);
+static void NewEfxApocalypseBGCtrl(struct Anim *anim);
+static void EfxApocalypseBGCtrl_Loop(struct ProcEfxBG *proc);
+static void NewEfxApocalypseBGCOL(struct Anim *anim);
+static void EfxApocalypseBGCOL_Loop(struct ProcEfxBGCOL *proc);
+static void NewEfxApocalypseOBJ(struct Anim *anim);
+static void EfxApocalypseOBJ_Loop1(struct ProcEfxOBJ *proc);
+static void EfxApocalypseOBJ_Loop2(struct ProcEfxOBJ *proc);
+static void EfxApocalypseOBJ_Loop3(struct ProcEfxOBJ *proc);
+static void EfxApocalypseOBJ_Loop4(struct ProcEfxOBJ *proc);
+static void NewEfxApocalypseBGCOL2(struct Anim *anim, int);
+static void EfxApocalypseBGCOL2_Loop(struct ProcEfxBGCOL *proc);
+static void NewEfxApocalypseDummy(struct Anim *anim, ProcPtr, int);
+static void EfxApocalypseDummy_Loop(struct ProcEfxApocalypseDummy *proc);
+static void NewEfxApocalypseBgFlash1(struct Anim *anim, int, int);
+static void EfxApocalypseBgFlash1_Loop(struct ProcEfxFlashing *proc);
+static void NewEfxApocalypseBgFlash2(struct Anim *anim, int, int);
+static void EfxApocalypseBgFlash2_Loop1(struct ProcEfxFlashing *proc);
+static void EfxApocalypseBgFlash2_Loop2(struct ProcEfxFlashing *proc);
+static void NewEfxApocalypseBG2(struct Anim *anim, int);
+static void EfxApocalypseBG2_Loop(struct ProcEfxBG *proc);
+static void NewEfxApocalypseOBJ2(struct Anim *anim, int, int);
+static void EfxApocalypseOBJ2_Loop1(struct ProcEfxApocalypseOBJ2 *proc);
+static void EfxApocalypseOBJ2_Loop2(struct ProcEfxApocalypseOBJ2 *proc);
+static void NewEfxApocalypseOBJ3(struct Anim *anim, int);
+static void EfxApocalypseOBJ3_Loop(struct ProcEfxApocalypseOBJ3 *proc);
+static void NewEfxApocalypseOBJ3RND(struct Anim *anim, int duration, int lo, u32 state);
+static void EfxApocalypseOBJ3RND_Loop(struct ProcEfxApocalypseOBJ3RND *proc);
+static void EfxHazymoon_Loop(struct ProcEfx *proc);
+static void NewEfxHazymoonBG1(struct Anim *anim);
+static void NewEfxHazymoonBG2(struct Anim *anim);
+static void NewEfxHazymoonBG3(struct Anim *anim);
+static void EfxHazymoonBG_Loop(struct ProcEfxEclipseBG *proc);
+static void NewEfxHazymoonOBJ2(struct Anim *anim);
+static void EfxHazymoonOBJ2_OnEnd(struct ProcEfxMagicOBJ *proc);
+static void EfxHazymoonOBJ2_Loop1(struct ProcEfxMagicOBJ *proc);
+static void EfxHazymoonOBJ2_Loop2(struct ProcEfxMagicOBJ *proc);
+static void EfxHazymoonOBJ2_Loop3(struct ProcEfxMagicOBJ *proc);
+static void NewEfxHazymoonOBJ3(struct Anim *anim);
+static void EfxHazymoonOBJ3_Loop(struct ProcEfxMagicOBJ *proc);
+static void NewEfxHazymoonOBJ3RND(struct Anim *anim, int x, int y);
+static void EfxHazymoonOBJ3RND_Loop(struct ProcEfxMagicOBJ *proc);
+static void EfxFenrir_Loop(struct ProcEfx *proc);
+static void NewEfxFenrirBG(struct Anim *anim, int duration);
+static void EfxFenrirBG_OnEnd(void);
+static void EfxFenrirBG_Loop(struct ProcEfxBG *proc);
+static void NewEfxFenrirBGCOL(struct Anim *anim, int duration);
+static void EfxFenrirBGCOL_OnEnd(void);
+static void EfxFenrirBGCOL_Loop(struct ProcEfxBGCOL *proc);
+static void NewEfxFenrirOBJ(struct Anim *anim, int duration);
+static void EfxFenrirOBJ_Loop(struct ProcEfxOBJ *proc);
+static void NewEfxFenrirBG2_A(struct Anim *anim);
+static void NewEfxFenrirBG2_B(struct Anim *anim);
+static void EfxFenrirBG2_Loop(struct ProcEfxBG *proc);
+static void NewEfxFenrirOBJ2(struct Anim *anim);
+static void EfxFenrirOBJ2_Loop(struct ProcEfxOBJ *proc);
+static void NewEfxFenrirOBJ2Chiri(struct Anim *anim, int idx);
+static void EfxFenrirOBJ2Chiri_Loop(struct ProcEfxOBJ *proc);
+static void EfxLive_Loop(struct ProcEfx *proc);
+static void EfxRelive_Loop(struct ProcEfx *proc);
+static void EfxRecover_Loop(struct ProcEfx *proc);
+static void EfxReblow_Loop(struct ProcEfx *proc);
+static void NewEfxLiveBG_A(struct Anim *anim, u32 type);
+static void NewEfxLiveBG_B(struct Anim *anim, u32 type);
+static void EfxLiveBG_Loop(struct ProcEfxBG *proc);
+static void NewEfxLiveBGCOL_A(struct Anim *anim, u32 type);
+static void NewEfxLiveBGCOL_B(struct Anim *anim, u32 type);
+static void EfxLiveBGCOL_Loop(struct ProcEfxBGCOL *proc);
+static void NewEfxLiveALPHA(struct Anim *anim, int timer, int duration, int type);
+static void EfxLiveALPHA_Delay(struct ProcEfxALPHA *proc);
+static void EfxLiveALPHA_Loop(struct ProcEfxALPHA *proc);
+static void NewEfxLiveOBJ(struct Anim *anim);
+static void EfxLiveOBJ_Loop(struct ProcEfxOBJ *proc);
+static void EfxReserveOBJ_Loop1(struct ProcEfxOBJ *proc);
+static void EfxReserveOBJ_Loop2(struct ProcEfxOBJ *proc);
+static void NewEfxReblowOBJ(struct Anim *anim, u32 kind);
+static void EfxReblowOBJ_Loop1(struct ProcEfxOBJ *proc);
+static void EfxReblowOBJ_Loop2(struct ProcEfxOBJ *proc);
+static void EfxReserve_Loop(struct ProcEfx *proc);
+static void NewEfxReserveBG(struct Anim *anim);
+static void EfxReserveBG_Loop(struct ProcEfxBG *proc);
+static void NewEfxReserveBGCOL(struct Anim *anim, u32 kind);
+static void EfxReserveBGCOL_Loop(struct ProcEfxBGCOL *proc);
+static void NewEfxReserveBG2(struct Anim *anim);
+static void EfxReserveBG2_Loop(struct ProcEfxBG *proc);
+static void NewEfxReserveBGCOL2(struct Anim *anim, u32 kind);
+static void EfxReserveBGCOL2_Loop(struct ProcEfxBGCOL *proc);
+static void EfxRest_Loop(struct ProcEfx *proc);
+static void NewEfxRestBG(struct Anim *anim);
+static void EfxRestBG_Loop(struct ProcEfxBG *proc);
+static void NewEfxRestOBJ(struct Anim *anim);
+static void EfxRestOBJ_Loop(void);
+static void EfxSilence_Loop(struct ProcEfx *proc);
+static void NewEfxSilenceBG(struct Anim *anim);
+static void EfxSilenceBG_Loop(struct ProcEfxBG *proc);
+static void NewEfxSilenceOBJ(struct Anim *anim);
+static void EfxSilenceOBJ_OnEnd(struct ProcEfxOBJ *proc);
+static void EfxSleep_Loop(struct ProcEfx *proc);
+static void NewEfxSleepBG(struct Anim *anim);
+static void EfxSleepBG_Loop(struct ProcEfxBG *proc);
+static void NewEfxSleepOBJ(struct Anim *anim);
+static void NewEfxSleepOBJ2(struct Anim *anim);
+static void EfxSleepOBJ_OnEnd(void);
+static void NewEfxSleepSE(struct Anim *anim);
+static void EfxSleepSE_PlaySE(struct ProcEfx *proc);
+static void EfxSleepSE_OnEnd(void);
+static void EfxHammarne_Loop(struct ProcEfx *proc);
+static void NewEfxHammarneBG(struct Anim *anim);
+static void EfxHammarneBG_Loop(struct ProcEfxBG *proc);
+static void NewEfxHammarneOBJ(struct Anim *anim);
+static void EfxHammarneOBJ_OnEnd(void);
+static void EfxBerserk_Loop(struct ProcEfx *proc);
+static void NewEfxBerserkBG(struct Anim *anim, int duration);
+static void EfxBerserkBG_Loop(struct ProcEfxBG *proc);
+static void NewEfxBerserkCLONE(struct Anim *anim, int duration);
+static void EfxBerserkCLONE_Loop(struct ProcEfxBG *proc);
+static void EfxBerserkCLONE_OnEnd(void);
+static void NewEfxBerserkOBJ(struct Anim *anim);
+static void EfxBerserkOBJ_OnEnd(struct ProcEfxOBJ *proc);
+static void EfxBerserkOBJ_Loop1(struct ProcEfxOBJ *proc);
+static void EfxBerserkOBJ_Loop3(struct ProcEfxOBJ *proc);
+static void EfxBerserkOBJ_Loop5(struct ProcEfxOBJ *proc);
+static void EfxBerserkOBJ_Loop7(struct ProcEfxOBJ *proc);
+static void EfxBerserkOBJ_Loop9(struct ProcEfxOBJ *proc);
+static void EfxBerserkOBJ_Loop2(struct ProcEfxOBJ *proc);
+static void EfxBerserkOBJ_Loop4(struct ProcEfxOBJ *proc);
+static void EfxBerserkOBJ_Loop6(struct ProcEfxOBJ *proc);
+static void EfxBerserkOBJ_Loop8(struct ProcEfxOBJ *proc);
+static void EfxBerserkOBJ_Loop10(struct ProcEfxOBJ *proc);
+static void EfxMshield_Loop(struct ProcEfx *proc);
+static void NewEfxMshieldBG(struct Anim *anim);
+static void EfxMshieldBG_Loop(struct ProcEfxBG *proc);
+static void NewEfxMshieldOBJ(struct Anim *anim);
+static void NewEfxMshieldOBJ2(struct Anim *anim);
+static void EfxMshieldOBJ_OnEnd(struct ProcEfxOBJ *proc);
+
 void StartSpellAnimation(struct Anim *anim)
 {
 	i16 index = gEkrSpellAnimIndex[GetAnimPosition(anim)];
@@ -33,12 +597,7 @@ void StartSpellAnimation(struct Anim *anim)
 	}
 }
 
-void func_fe6_0804C8D0(void)
-{
-	return;
-}
-
-struct ProcScr CONST_DATA ProcScr_EfxRestRST[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxRestRST[] = {
 	PROC_NAME_DEBUG("efxRestRST"),
 	PROC_ONEND(EfxRestRST_End),
 	PROC_REPEAT(EfxRestRST_Loop),
@@ -63,12 +622,12 @@ ProcPtr NewEfxRestRST(struct Anim *anim, int duration, int step, int frame, int 
 	return proc;
 }
 
-void EfxRestRST_End(struct ProcEfx *proc)
+static void EfxRestRST_End(struct ProcEfx *proc)
 {
 	gEfxBgSemaphore--;
 }
 
-void EfxRestRST_Loop(struct ProcEfx *proc)
+static void EfxRestRST_Loop(struct ProcEfx *proc)
 {
 	u8 val1;
 	u32 i;
@@ -91,14 +650,14 @@ void EfxRestRST_Loop(struct ProcEfx *proc)
 		Proc_End(proc);
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxDummyRST[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxDummyRST[] = {
 	PROC_NAME_DEBUG("efxDummyRST"),
 	PROC_ONEND(EfxDummyRST_End),
 	PROC_REPEAT(EfxDummyRST_Loop),
 	PROC_END,
 };
 
-void NewDummvRST(struct Anim *anim, int unk44)
+void NewDummyRST(struct Anim *anim, int duration)
 {
 	struct ProcEfx *proc;
 
@@ -108,15 +667,15 @@ void NewDummvRST(struct Anim *anim, int unk44)
 	proc->anim = anim;
 	proc->timer = 0;
 	proc->step = 0;
-	proc->unk44 = unk44;
+	proc->unk44 = duration;
 }
 
-void EfxDummyRST_End(struct ProcEfx *proc)
+static void EfxDummyRST_End(struct ProcEfx *proc)
 {
 	gEfxBgSemaphore--;
 }
 
-void EfxDummyRST_Loop(struct ProcEfx *proc)
+static void EfxDummyRST_Loop(struct ProcEfx *proc)
 {
 	u32 i;
 	u16 *buf;
@@ -133,7 +692,7 @@ void EfxDummyRST_Loop(struct ProcEfx *proc)
 		Proc_End(proc);
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxRestWIN[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxRestWIN[] = {
 	PROC_NAME_DEBUG("efxRestWIN"),
 	PROC_REPEAT(EfxRestWIN_Loop),
 	PROC_END
@@ -166,7 +725,7 @@ void NewEfxRestWIN(struct Anim *anim, int duration, void *frame_conf, void *bufs
 	}
 }
 
-void EfxRestWIN_Loop(struct ProcEfxRstWIN *proc)
+static void EfxRestWIN_Loop(struct ProcEfxRstWIN *proc)
 {
 	u32 i;
 	u16 val2;
@@ -206,14 +765,14 @@ void EfxRestWIN_Loop(struct ProcEfxRstWIN *proc)
 	}
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxRestWINH[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxRestWINH[] = {
 	PROC_NAME_DEBUG("efxRestWINH"),
 	PROC_REPEAT(EfxRestWINH_Dummy),
 	PROC_REPEAT(EfxRestWINH_Loop),
 	PROC_END,
 };
 
-void NewEfxRestWINH(struct Anim *anim, int a, i16 b, void (*hblank)(void))
+static void NewEfxRestWINH(struct Anim *anim, int duration, i16 bg_offset, void (*hblank)(void))
 {
 	u32 i;
 	u16 *buf;
@@ -223,19 +782,19 @@ void NewEfxRestWINH(struct Anim *anim, int a, i16 b, void (*hblank)(void))
 
 	buf = gpBg2ScrollOffsetTable1;
 	for (i = 0; i < 0xA0; buf++, i++)
-		*buf = b;
+		*buf = bg_offset;
 
 	buf = gpBg2ScrollOffsetTable2;
 	for (i = 0; i < 0xA0; buf++, i++)
-		*buf = b;
+		*buf = bg_offset;
 
 	buf = gpBg1ScrollOffsetList1;
 	for (i = 0; i < 0xA0; buf++, i++)
-		*buf = b;
+		*buf = bg_offset;
 
 	buf = gpBg1ScrollOffsetList2;
 	for (i = 0; i < 0xA0; buf++, i++)
-		*buf = b;
+		*buf = bg_offset;
 
 	gEkrBg2ScrollFlip = 0;
 	gEkrBg1ScrollFlip = 0;
@@ -250,20 +809,20 @@ void NewEfxRestWINH(struct Anim *anim, int a, i16 b, void (*hblank)(void))
 	proc = SpawnProc(ProcScr_EfxRestWINH, PROC_TREE_VSYNC);
 	proc->anim = anim;
 	proc->timer = 0;
-	proc->unk44 = a;
+	proc->unk44 = duration;
 }
 
-void NewEfxRestWINH_(struct Anim *anim, int a, void (*hblank)(void))
+void NewEfxRestWINH_(struct Anim *anim, int duration, void (*hblank)(void))
 {
-	NewEfxRestWINH(anim, a, 0, hblank);
+	NewEfxRestWINH(anim, duration, 0, hblank);
 }
 
-void EfxRestWINH_Dummy(struct ProcEfx *proc)
+static void EfxRestWINH_Dummy(struct ProcEfx *proc)
 {
 	Proc_Break(proc);
 }
 
-void EfxRestWINH_Loop(struct ProcEfx *proc)
+static void EfxRestWINH_Loop(struct ProcEfx *proc)
 {
 	if (gBmSt.main_loop_ended != false) {
 		if (gEkrBg2ScrollFlip == 1) {
@@ -302,7 +861,7 @@ void EfxRestWINH_DefaultHblank(void)
 	}
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxALPHA[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxALPHA[] = {
 	PROC_NAME_DEBUG("efxALPHA"),
 	PROC_REPEAT(EfxALPHA_Loop),
 	PROC_END,
@@ -324,7 +883,7 @@ void NewEfxALPHA(struct Anim *anim, int delay, int duration2, int lo, int hi, in
 	proc->type = type;
 }
 
-void EfxALPHA_Loop(struct ProcEfxALPHA *proc)
+static void EfxALPHA_Loop(struct ProcEfxALPHA *proc)
 {
 	int bldA, bldB;
 
@@ -365,13 +924,13 @@ void EfxALPHA_Loop(struct ProcEfxALPHA *proc)
 	}
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxCircleWIN[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxCircleWIN[] = {
 	PROC_NAME_DEBUG("efxCircleWIN"),
 	PROC_REPEAT(EfxCircleWIN_Loop),
 	PROC_END,
 };
 
-void NewEfxCircleWIN(struct Anim *anim, int terminator, u16 *c, u16 d, u16 e)
+void NewEfxCircleWIN(struct Anim *anim, int duration, u16 *radii, u16 offset, u16 centre)
 {
 	struct ProcEfxCircleWIN *proc;
 
@@ -382,22 +941,22 @@ void NewEfxCircleWIN(struct Anim *anim, int terminator, u16 *c, u16 d, u16 e)
 	proc->anim = anim;
 
 	proc->timer = 0;
-	proc->unk_2e = 0;
+	proc->radius_index = 0;
 
-	proc->unk_44 = terminator;
-	proc->unk_54 = c;
+	proc->duration = duration;
+	proc->radii = radii;
 
 	GetAnimAnotherSide(anim);
 
-	proc->unk_32 = d;
-	proc->unk_3a = e;
+	proc->offset = offset;
+	proc->centre = centre;
 
 	return;
 }
 
-void EfxCircleWIN_Loop(struct ProcEfxCircleWIN *proc)
+static void EfxCircleWIN_Loop(struct ProcEfxCircleWIN *proc)
 {
-	u16 *unk_54;
+	u16 *radii;
 	struct Vec2i *vec;
 	i16 a, b;
 	i16 x, y;
@@ -408,19 +967,19 @@ void EfxCircleWIN_Loop(struct ProcEfxCircleWIN *proc)
 			   ? gpBg2ScrollOffsetTable2
 			   : gpBg2ScrollOffsetTable1;
 
-	unk_54 = proc->unk_54;
-	var = unk_54[proc->unk_2e];
+	radii = proc->radii;
+	var = radii[proc->radius_index];
 
 	vec = BuildCircleLut(var);
 
-	if (unk_54[proc->unk_2e + 1] != 0xFFFF)
-		proc->unk_2e++;
+	if (radii[proc->radius_index + 1] != 0xFFFF)
+		proc->radius_index++;
 
-	a = proc->unk_3a - var;
+	a = proc->centre - var;
 	if (a < 0)
 		a = 0;
 
-	b = var + proc->unk_3a;
+	b = var + proc->centre;
 	if (b > DISPLAY_HEIGHT)
 		b = DISPLAY_HEIGHT;
 
@@ -430,11 +989,11 @@ void EfxCircleWIN_Loop(struct ProcEfxCircleWIN *proc)
 			continue;
 		}
 
-		x = vec->x + proc->unk_32;
+		x = vec->x + proc->offset;
 		if (x < 0)
 			x = 0;
 
-		y = vec->y + proc->unk_32;
+		y = vec->y + proc->offset;
 		if (y > DISPLAY_WIDTH)
 			y = DISPLAY_WIDTH;
 
@@ -444,20 +1003,20 @@ void EfxCircleWIN_Loop(struct ProcEfxCircleWIN *proc)
 
 	proc->timer++;
 
-	if (proc->timer == proc->unk_44) {
+	if (proc->timer == proc->duration) {
 		gEfxBgSemaphore--;
 		SetBlendNone();
 		Proc_Break(proc);
 	}
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxMagicQUAKE[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxMagicQUAKE[] = {
 	PROC_NAME_DEBUG("efxMagicQUAKE"),
 	PROC_REPEAT(EfxMagicQUAKE_Loop),
 	PROC_END,
 };
 
-void NewEfxMagicQUAKE(struct Anim *anim, int duration)
+static void NewEfxMagicQUAKE(struct Anim *anim, int duration)
 {
 	struct ProcEfxMagicQuake *proc;
 
@@ -470,7 +1029,7 @@ void NewEfxMagicQUAKE(struct Anim *anim, int duration)
 	proc->duration = duration;
 }
 
-void EfxMagicQUAKE_Loop(struct ProcEfxMagicQuake *proc)
+static void EfxMagicQUAKE_Loop(struct ProcEfxMagicQuake *proc)
 {
 	i16 x1, y1, x2, y2;
 
@@ -524,10 +1083,42 @@ void EfxMagicQUAKE_Loop(struct ProcEfxMagicQuake *proc)
 	}
 }
 
-#if 0 /* provided by src/Core/BanimHacks/EfxMagiDummy.c */
-struct ProcScr CONST_DATA ProcScr_EfxDummyMagic[] = {
-	PROC_NAME_DEBUG("efxDummymagic"),
-	PROC_REPEAT(EfxDummyMagic_Loop),
+static void efxmagidummy_loop(struct ProcEfxMagic *proc)
+{
+	struct Anim *anim_other = GetAnimAnotherSide(proc->anim);
+	int frame = EfxGetCamMovDuration();
+	int time = proc->timer++;
+
+	if (time == 0) {
+		NewEfxSpellCast();
+		NewEfxFarAttackWithDistance(proc->anim, -1);
+	}
+
+	if (time == (frame + 4)) {
+		int hitted = CheckRoundMiss(GetAnimRoundType(anim_other));
+
+		anim_other->flags3 |= ANIM_BIT3_C02_BLOCK_END | ANIM_BIT3_C01_BLOCK_END_INBATTLE;
+		StartBattleAnimHitEffectsDefault(anim_other, hitted);
+
+		if (hitted == EKR_HITTED)
+			EfxPlayHittedSFX(anim_other);
+
+		return;
+	}
+
+	if (time == (frame + 0x30)) {
+		if (GetAnimNextRoundType(anim_other) != ANIM_ROUND_INVALID)
+			anim_other->flags3 |= ANIM_BIT3_NEXT_ROUND_START;
+
+		EndEfxSpellCastAsync();
+		SpellFx_Finish();
+		Proc_Break(proc);
+		return;
+	}
+}
+
+static const struct ProcScr ProcScr_efxmagidummy[] = {
+	PROC_REPEAT(efxmagidummy_loop),
 	PROC_END,
 };
 
@@ -538,34 +1129,13 @@ void NewEfxDummyMagic(struct Anim *anim)
 	SpellFx_Begin();
 	SpellFx_ClearBG1Position();
 
-	proc = SpawnProc(ProcScr_EfxDummyMagic, PROC_TREE_3);
+	proc = SpawnProc(ProcScr_efxmagidummy, PROC_TREE_3);
 	proc->anim = anim;
 	proc->timer = 0;
 }
 
-void EfxDummyMagic_Loop(struct ProcEfxMagic *proc)
-{
-	struct Anim *anim_other = GetAnimAnotherSide(proc->anim);
-	int time = ++proc->timer;
-
-	if (time == 1) {
-		anim_other->flags3 |= ANIM_BIT3_C02_BLOCK_END | ANIM_BIT3_C01_BLOCK_END_INBATTLE;
-		return;
-	}
-
-	if (time == 10) {
-		if (GetAnimNextRoundType(anim_other) != ANIM_ROUND_INVALID)
-			anim_other->flags3 |= ANIM_BIT3_NEXT_ROUND_START;
-
-		SpellFx_Finish();
-		Proc_Break(proc);
-		return;
-	}
-}
-#endif
-
 /* HandAxe */
-struct ProcScr CONST_DATA ProcScr_EfxTeono[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxTeono[] = {
 	PROC_NAME_DEBUG("efxTeono"),
 	PROC_REPEAT(EfxTeono_Loop),
 	PROC_END,
@@ -584,7 +1154,7 @@ void NewEfxTeono(struct Anim *anim)
 	proc->hitted = CheckRoundMiss(GetAnimRoundTypeAnotherSide(anim));
 }
 
-void EfxTeono_Loop(struct ProcEfxMagic *proc)
+static void EfxTeono_Loop(struct ProcEfxMagic *proc)
 {
 	struct Anim *animc = GetAnimAnotherSide(proc->anim);
 
@@ -622,14 +1192,14 @@ void EfxTeono_Loop(struct ProcEfxMagic *proc)
 	}
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxTeonoOBJ[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxTeonoOBJ[] = {
 	PROC_NAME_DEBUG("efxTeonoOBJ"),
-	PROC_REPEAT(EfxTeonoObj_Loop),
-	PROC_REPEAT(EfxTeonoObj_End),
+	PROC_REPEAT(EfxTeonoOBJ_Loop),
+	PROC_REPEAT(EfxTeonoOBJ_End),
 	PROC_END,
 };
 
-void NewEfxTeonoOBJ(struct Anim *anim)
+static void NewEfxTeonoOBJ(struct Anim *anim)
 {
 	struct Anim *anim2;
 	struct ProcEfxMagicOBJ *proc;
@@ -657,7 +1227,7 @@ void NewEfxTeonoOBJ(struct Anim *anim)
 	SpellFx_RegisterObjGfx(Img_TeonoOBJ, 0x1000);
 }
 
-void EfxTeonoObj_Loop(struct ProcEfxMagicOBJ *proc)
+static void EfxTeonoOBJ_Loop(struct ProcEfxMagicOBJ *proc)
 {
 	if (++proc->timer == proc->terminator) {
 		gEfxBgSemaphore--;
@@ -672,20 +1242,20 @@ void EfxTeonoObj_Loop(struct ProcEfxMagicOBJ *proc)
 	}
 }
 
-void EfxTeonoObj_End(struct ProcEfxMagicOBJ *proc)
+static void EfxTeonoOBJ_End(struct ProcEfxMagicOBJ *proc)
 {
 	Proc_End(proc->seproc);
 	NewEfxTeonoOBJ2(proc->anim);
 	Proc_Break(proc);
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxTeonoOBJ2[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxTeonoOBJ2[] = {
 	PROC_NAME_DEBUG("efxTeonoOBJ2"),
 	PROC_REPEAT(EfxTeonoOBJ2_Loop),
 	PROC_END
 };
 
-void NewEfxTeonoOBJ2(struct Anim *anim)
+static void NewEfxTeonoOBJ2(struct Anim *anim)
 {
 	struct Anim *anim2;
 	struct ProcEfxMagicOBJ *proc;
@@ -707,7 +1277,7 @@ void NewEfxTeonoOBJ2(struct Anim *anim)
 	proc->seproc = NewEfxTeonoSE(proc->anim, proc->anim2);
 }
 
-void EfxTeonoOBJ2_Loop(struct ProcEfxMagicOBJ *proc)
+static void EfxTeonoOBJ2_Loop(struct ProcEfxMagicOBJ *proc)
 {
 	if (++proc->timer == 17) {
 		gEfxBgSemaphore--;
@@ -718,14 +1288,14 @@ void EfxTeonoOBJ2_Loop(struct ProcEfxMagicOBJ *proc)
 	}
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxTeonoSE[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxTeonoSE[] = {
 	PROC_NAME_DEBUG("efxTeonoSE"),
 	PROC_ONEND(EfxTeonoSE_End),
 	PROC_REPEAT(EfxTeonoSE_Loop),
 	PROC_END,
 };
 
-ProcPtr NewEfxTeonoSE(struct Anim *anim, struct Anim *anim2)
+static ProcPtr NewEfxTeonoSE(struct Anim *anim, struct Anim *anim2)
 {
 	struct ProcEfxMagicOBJ *proc;
 
@@ -739,12 +1309,12 @@ ProcPtr NewEfxTeonoSE(struct Anim *anim, struct Anim *anim2)
 	return proc;
 }
 
-void EfxTeonoSE_End(struct ProcEfxMagicOBJ *proc)
+static void EfxTeonoSE_End(struct ProcEfxMagicOBJ *proc)
 {
 	gEfxBgSemaphore--;
 }
 
-void EfxTeonoSE_Loop(struct ProcEfxMagicOBJ *proc)
+static void EfxTeonoSE_Loop(struct ProcEfxMagicOBJ *proc)
 {
 	if (++proc->timer == 0x8) {
 		int sound_pos;
@@ -758,7 +1328,7 @@ void EfxTeonoSE_Loop(struct ProcEfxMagicOBJ *proc)
 }
 
 /* Arrow */
-struct ProcScr CONST_DATA ProcScr_EfxArrow[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxArrow[] = {
 	PROC_NAME_DEBUG("efxArrowOBJ"),
 	PROC_REPEAT(EfxArrow_Loop),
 	PROC_END,
@@ -777,7 +1347,7 @@ void NewEfxArrow(struct Anim *anim)
 	proc->hitted = CheckRoundMiss(GetAnimRoundTypeAnotherSide(anim));
 }
 
-void EfxArrow_Loop(struct ProcEfx *proc)
+static void EfxArrow_Loop(struct ProcEfx *proc)
 {
 	struct Anim *animc = GetAnimAnotherSide(proc->anim);
 	int frame = EfxGetCamMovDuration();
@@ -816,13 +1386,13 @@ void EfxArrow_Loop(struct ProcEfx *proc)
 	}
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxArrowOBJ[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxArrowOBJ[] = {
 	PROC_NAME_DEBUG("efxArrowOBJ"),
-	PROC_REPEAT(EfxArrowObj_Loop),
+	PROC_REPEAT(EfxArrowOBJ_Loop),
 	PROC_END
 };
 
-void NewEfxArrowOBJ(struct Anim *anim)
+static void NewEfxArrowOBJ(struct Anim *anim)
 {
 	struct ProcEfxMagicOBJ *proc;
 
@@ -836,7 +1406,7 @@ void NewEfxArrowOBJ(struct Anim *anim)
 	SpellFx_RegisterObjGfx(Img_EfxArrowOBJ, 0x60);
 }
 
-void EfxArrowObj_Loop(struct ProcEfxMagicOBJ *proc)
+static void EfxArrowOBJ_Loop(struct ProcEfxMagicOBJ *proc)
 {
 	if (++proc->timer == 4) {
 		gEfxBgSemaphore--;
@@ -845,7 +1415,7 @@ void EfxArrowObj_Loop(struct ProcEfxMagicOBJ *proc)
 	}
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxTeyari[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxTeyari[] = {
 	PROC_NAME_DEBUG("efxTeyariOBJ"),
 	PROC_REPEAT(EfxTeyari_Loop),
 	PROC_END,
@@ -919,7 +1489,7 @@ void StartSpellAnimJavelinPaladin(struct Anim *anim)
 	SpellFx_RegisterObjGfx(Img_SpellJavelinPaladin, 0x1000);
 }
 
-void StartSpellAnimJavelinPrgasusKnight(struct Anim *anim)
+void StartSpellAnimJavelinPegasusKnight(struct Anim *anim)
 {
 	struct ProcEfx *proc;
 
@@ -987,7 +1557,7 @@ void StartSpellAnimJavelinWyvernLord(struct Anim *anim)
 	SpellFx_RegisterObjGfx(Img_SpellJavelinWyvernLord, 0x1000);
 }
 
-void StartSpellAnimJavelinGenerial(struct Anim *anim)
+void StartSpellAnimJavelinGeneral(struct Anim *anim)
 {
 	struct ProcEfx *proc;
 
@@ -1004,7 +1574,7 @@ void StartSpellAnimJavelinGenerial(struct Anim *anim)
 	SpellFx_RegisterObjGfx(Img_SpellJavelinGenerial, 0x1000);
 }
 
-void EfxTeyari_Loop(struct ProcEfx *proc)
+static void EfxTeyari_Loop(struct ProcEfx *proc)
 {
 	if (++proc->timer == 1) {
 		NewEfxFarAttackWithDistance(proc->anim, -1);
@@ -1042,13 +1612,13 @@ void EfxTeyari_Loop(struct ProcEfx *proc)
 	}
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxTeyariOBJ[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxTeyariOBJ[] = {
 	PROC_NAME_DEBUG("efxTeyariOBJ"),
-	PROC_REPEAT(EfxTeyariObj_Loop),
+	PROC_REPEAT(EfxTeyariOBJ_Loop),
 	PROC_END,
 };
 
-void NewEfxTeyariOBJ(struct Anim *anim, int type)
+static void NewEfxTeyariOBJ(struct Anim *anim, int type)
 {
 	struct Anim *anim2;
 	struct ProcEfxMagicOBJ *proc;
@@ -1076,7 +1646,7 @@ void NewEfxTeyariOBJ(struct Anim *anim, int type)
 		anim2->xPosition -= 0x38;
 }
 
-void EfxTeyariObj_Loop(struct ProcEfxMagicOBJ *proc)
+static void EfxTeyariOBJ_Loop(struct ProcEfxMagicOBJ *proc)
 {
 	if (++proc->timer == 0xC) {
 		gEfxBgSemaphore--;
@@ -1088,7 +1658,7 @@ void EfxTeyariObj_Loop(struct ProcEfxMagicOBJ *proc)
 /**
  * Efx song
  */
-struct ProcScr CONST_DATA ProcScr_EfxSong[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxSong[] = {
 	PROC_NAME_DEBUG("efxSong"),
 	PROC_REPEAT(EfxSong_Loop),
 	PROC_END,
@@ -1107,7 +1677,7 @@ void StartSpellAnimSong(struct Anim *anim)
 	proc->hitted = CheckRoundMiss(GetAnimRoundTypeAnotherSide(anim));
 }
 
-void EfxSong_Loop(struct ProcEfx *proc)
+static void EfxSong_Loop(struct ProcEfx *proc)
 {
 	struct Anim *anim = GetAnimAnotherSide(proc->anim);
 
@@ -1147,13 +1717,13 @@ void EfxSong_Loop(struct ProcEfx *proc)
 	}
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxSongBG[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxSongBG[] = {
 	PROC_NAME_DEBUG("efxSongBG"),
 	PROC_REPEAT(EfxSongBG_Loop),
 	PROC_END,
 };
 
-void NewEfxSongBG(struct Anim *anim)
+static void NewEfxSongBG(struct Anim *anim)
 {
 	struct ProcEfxBG *proc;
 
@@ -1171,7 +1741,7 @@ void NewEfxSongBG(struct Anim *anim)
 	SpellFx_SetSomeColorEffect();
 }
 
-void EfxSongBG_Loop(struct ProcEfxBG *proc)
+static void EfxSongBG_Loop(struct ProcEfxBG *proc)
 {
 	if (++proc->timer == 0x1F) {
 		SpellFx_ClearBG1();
@@ -1181,14 +1751,14 @@ void EfxSongBG_Loop(struct ProcEfxBG *proc)
 	}
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxSongBGCOL[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxSongBGCOL[] = {
 	PROC_NAME_DEBUG("efxSongBGCOL"),
 	PROC_MARK(PROC_MARK_PAL_CHG),
 	PROC_REPEAT(EfxSongBGCOL_Loop),
 	PROC_END,
 };
 
-void NewEfxSongBGCOL(struct Anim *anim)
+static void NewEfxSongBGCOL(struct Anim *anim)
 {
 	static const i16 frames[] = {
 		0, 1,
@@ -1236,7 +1806,7 @@ void NewEfxSongBGCOL(struct Anim *anim)
 	proc->pal = Pal_EfxSongBG;
 }
 
-void EfxSongBGCOL_Loop(struct ProcEfxBGCOL *proc)
+static void EfxSongBGCOL_Loop(struct ProcEfxBGCOL *proc)
 {
 	int ret = EfxAdvanceFrameLut(&proc->timer, (i16 *)&proc->frame, proc->frame_config);
 
@@ -1256,7 +1826,7 @@ void EfxSongBGCOL_Loop(struct ProcEfxBGCOL *proc)
 /**
  * Dance
  */
-struct ProcScr CONST_DATA ProcScr_EfxDance[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxDance[] = {
 	PROC_NAME_DEBUG("efxDance"),
 	PROC_REPEAT(EfxDance_Loop),
 	PROC_END,
@@ -1275,7 +1845,7 @@ void StartSpellAnimDance(struct Anim *anim)
 	proc->hitted = CheckRoundMiss(GetAnimRoundTypeAnotherSide(anim));
 }
 
-void EfxDance_Loop(struct ProcEfx *proc)
+static void EfxDance_Loop(struct ProcEfx *proc)
 {
 	struct Anim *anim = GetAnimAnotherSide(proc->anim);
 
@@ -1312,7 +1882,7 @@ void EfxDance_Loop(struct ProcEfx *proc)
 /**
  * Ballista
  */
-struct ProcScr CONST_DATA ProcScr_efxShooter[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxShooter[] = {
 	PROC_NAME_DEBUG("efxShooter"),
 	PROC_REPEAT(EfxShooter_Loop),
 	PROC_END,
@@ -1325,7 +1895,7 @@ void StartSpellAnimBallista(struct Anim *anim)
 	SpellFx_Begin();
 	SpellFx_ClearBG1Position();
 
-	proc = SpawnProc(ProcScr_efxShooter, PROC_TREE_3);
+	proc = SpawnProc(ProcScr_EfxShooter, PROC_TREE_3);
 	proc->anim = anim;
 	proc->timer = 0;
 	proc->hitted = CheckRoundMiss(GetAnimRoundTypeAnotherSide(anim));
@@ -1333,7 +1903,7 @@ void StartSpellAnimBallista(struct Anim *anim)
 	PlaySFX(SONG_136, 0x100, proc->anim->xPosition, 1);
 }
 
-void EfxShooter_Loop(struct ProcEfx *proc)
+static void EfxShooter_Loop(struct ProcEfx *proc)
 {
 	int timer;
 	struct Anim *anim = GetAnimAnotherSide(proc->anim);
@@ -1388,13 +1958,13 @@ void EfxShooter_Loop(struct ProcEfx *proc)
 	}
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxShooterOBJ[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxShooterOBJ[] = {
 	PROC_NAME_DEBUG("efxShooterOBJ"),
 	PROC_REPEAT(EfxShooterOBJ_Loop),
 	PROC_END,
 };
 
-void NewEfxShooterOBJ(struct Anim *anim)
+static void NewEfxShooterOBJ(struct Anim *anim)
 {
 	struct ProcEfxOBJ *proc;
 	struct Anim *frontAnim;
@@ -1417,7 +1987,7 @@ void NewEfxShooterOBJ(struct Anim *anim)
 		frontAnim->oam2 |= OAM2_CHR(VRAMOFF_OBJ_6000 / CHR_SIZE) + OAM2_PAL(OBPAL_EFX_UNIT_R);
 }
 
-void EfxShooterOBJ_Loop(struct ProcEfxOBJ *proc)
+static void EfxShooterOBJ_Loop(struct ProcEfxOBJ *proc)
 {
 	proc->timer++;
 
@@ -1433,7 +2003,7 @@ void EfxShooterOBJ_Loop(struct ProcEfxOBJ *proc)
 /**
  * Eckesachs
  */
-struct ProcScr CONST_DATA ProcScr_EfxEckesachs[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxEckesachs[] = {
 	PROC_19,
 	PROC_REPEAT(EfxEckesachs_Loop),
 	PROC_END,
@@ -1453,7 +2023,7 @@ void StartSpellAnimEckesachs(struct Anim *anim)
 	proc->hitted = CheckRoundMiss(GetAnimRoundTypeAnotherSide(anim)); // missed...
 }
 
-void EfxEckesachs_Loop(struct ProcEfx *proc)
+static void EfxEckesachs_Loop(struct ProcEfx *proc)
 {
 	struct Anim *anim_other = GetAnimAnotherSide(proc->anim);
 	int time = ++proc->timer;
@@ -1493,13 +2063,13 @@ void EfxEckesachs_Loop(struct ProcEfx *proc)
 	}
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxEckesachsBG[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxEckesachsBG[] = {
 	PROC_19,
 	PROC_REPEAT(EfxEckesachsBG_Loop),
 	PROC_END,
 };
 
-void NewEfxEckesachsBG(struct Anim *anim, int duration)
+static void NewEfxEckesachsBG(struct Anim *anim, int duration)
 {
 	struct ProcEfxBG *proc;
 
@@ -1523,7 +2093,7 @@ void NewEfxEckesachsBG(struct Anim *anim, int duration)
 	SetWinEnable(0, 0, 0);
 }
 
-void EfxEckesachsBG_Loop(struct ProcEfxBG *proc)
+static void EfxEckesachsBG_Loop(struct ProcEfxBG *proc)
 {
 	if (++proc->timer == proc->terminator) {
 		SpellFx_ClearBG1();
@@ -1533,13 +2103,13 @@ void EfxEckesachsBG_Loop(struct ProcEfxBG *proc)
 	}
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxEckesachsBGCtrl[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxEckesachsBGCtrl[] = {
 	PROC_19,
 	PROC_REPEAT(EfxEckesachsBGCtrl_Loop),
 	PROC_END,
 };
 
-void Pal_EfxEckesachsBGCtrl(struct Anim *anim, int duration)
+static void Pal_EfxEckesachsBGCtrl(struct Anim *anim, int duration)
 {
 	struct ProcEfxBG *proc;
 
@@ -1556,7 +2126,7 @@ void Pal_EfxEckesachsBGCtrl(struct Anim *anim, int duration)
 		proc->frame = -0xD8;
 }
 
-void EfxEckesachsBGCtrl_Loop(struct ProcEfxBG *proc)
+static void EfxEckesachsBGCtrl_Loop(struct ProcEfxBG *proc)
 {
 	int x;
 
@@ -1580,14 +2150,14 @@ void EfxEckesachsBGCtrl_Loop(struct ProcEfxBG *proc)
 	}
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxEckesachsBGCOL[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxEckesachsBGCOL[] = {
 	PROC_19,
 	PROC_MARK(10),
 	PROC_REPEAT(EfxEckesachsBGCOL_Loop),
 	PROC_END,
 };
 
-void NewEfxEckesachsBGCOL(struct Anim *anim)
+static void NewEfxEckesachsBGCOL(struct Anim *anim)
 {
 	static const i16 frames[] = {
 		0, 1,
@@ -1613,7 +2183,7 @@ void NewEfxEckesachsBGCOL(struct Anim *anim)
 	proc->pal = Pal_EfxEckesachsBG;
 }
 
-void EfxEckesachsBGCOL_Loop(struct ProcEfxBGCOL *proc)
+static void EfxEckesachsBGCOL_Loop(struct ProcEfxBGCOL *proc)
 {
 	int ret = EfxAdvanceFrameLut(&proc->timer, (i16 *)&proc->frame, proc->frame_config);
 
@@ -1634,7 +2204,7 @@ void EfxEckesachsBGCOL_Loop(struct ProcEfxBGCOL *proc)
 /**
  * Binding blade
  */
-struct ProcScr CONST_DATA ProcScr_EfxHurtmut[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxHurtmut[] = {
 	PROC_NAME_DEBUG("efxHurtmut"),
 	PROC_REPEAT(EfxHurtmut_Loop),
 	PROC_END,
@@ -1654,7 +2224,7 @@ void StartSpellAnimBindingBlade(struct Anim *anim)
 	proc->hitted = CheckRoundMiss(GetAnimRoundTypeAnotherSide(anim));
 }
 
-void EfxHurtmut_Loop(struct ProcEfx *proc)
+static void EfxHurtmut_Loop(struct ProcEfx *proc)
 {
 	struct Anim *anim = GetAnimAnotherSide(proc->anim);
 	int duration = EfxGetCamMovDuration();
@@ -1695,13 +2265,13 @@ void EfxHurtmut_Loop(struct ProcEfx *proc)
 	}
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxHurtmutOBJ[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxHurtmutOBJ[] = {
 	PROC_NAME_DEBUG("efxHurtmutOBJ"),
 	PROC_REPEAT(EfxHurtmutOBJ_Loop),
 	PROC_END,
 };
 
-void NewEfxHurtmutOBJ(struct Anim *anim)
+static void NewEfxHurtmutOBJ(struct Anim *anim)
 {
 	struct ProcEfxOBJ *proc;
 	u32 *scr;
@@ -1724,7 +2294,7 @@ void NewEfxHurtmutOBJ(struct Anim *anim)
 	SpellFx_RegisterObjGfx(Img_BreathSprites, 0x1000);
 }
 
-void EfxHurtmutOBJ_Loop(struct ProcEfxOBJ *proc)
+static void EfxHurtmutOBJ_Loop(struct ProcEfxOBJ *proc)
 {
 	proc->timer++;
 
@@ -1738,7 +2308,7 @@ void EfxHurtmutOBJ_Loop(struct ProcEfxOBJ *proc)
 /**
  * Fire breath
  */
-struct ProcScr CONST_DATA ProcScr_EfxFirebreath[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxFirebreath[] = {
 	PROC_NAME_DEBUG("efxFirebreath"),
 	PROC_REPEAT(EfxFirebreath_Loop),
 	PROC_END,
@@ -1759,7 +2329,7 @@ void StartSpellAnimFireBreath(struct Anim *anim)
 	return;
 }
 
-void EfxFirebreath_Loop(struct ProcEfx *proc)
+static void EfxFirebreath_Loop(struct ProcEfx *proc)
 {
 	int timer;
 	struct Anim *anim = GetAnimAnotherSide(proc->anim);
@@ -1800,13 +2370,13 @@ void EfxFirebreath_Loop(struct ProcEfx *proc)
 	}
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxFirebreathOBJ[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxFirebreathOBJ[] = {
 	PROC_NAME_DEBUG("efxFirebreathOBJ"),
 	PROC_REPEAT(EfxFirebreathOBJ_Loop),
 	PROC_END,
 };
 
-void NewEfxFirebreathOBJ(struct Anim *anim)
+static void NewEfxFirebreathOBJ(struct Anim *anim)
 {
 	struct ProcEfxOBJ *proc;
 	struct Anim *frontAnim;
@@ -1836,7 +2406,7 @@ void NewEfxFirebreathOBJ(struct Anim *anim)
 	SpellFx_RegisterObjGfx(Img_BreathSprites, 32 * 4 * CHR_SIZE);
 }
 
-void EfxFirebreathOBJ_Loop(struct ProcEfxOBJ *proc)
+static void EfxFirebreathOBJ_Loop(struct ProcEfxOBJ *proc)
 {
 	proc->timer++;
 
@@ -1847,13 +2417,13 @@ void EfxFirebreathOBJ_Loop(struct ProcEfxOBJ *proc)
 	}
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxFirebreathBG[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxFirebreathBG[] = {
 	PROC_NAME_DEBUG("efxFirebreathBG"),
 	PROC_REPEAT(EfxFirebreathBG_Loop),
 	PROC_END,
 };
 
-void NewEfxFirebreathBG(struct Anim *anim)
+static void NewEfxFirebreathBG(struct Anim *anim)
 {
 	struct ProcEfxBG *proc;
 
@@ -1882,7 +2452,7 @@ void NewEfxFirebreathBG(struct Anim *anim)
 #endif
 }
 
-void EfxFirebreathBG_Loop(struct ProcEfxBG *proc)
+static void EfxFirebreathBG_Loop(struct ProcEfxBG *proc)
 {
 	proc->timer++;
 
@@ -1894,14 +2464,14 @@ void EfxFirebreathBG_Loop(struct ProcEfxBG *proc)
 	}
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxFirebreathBGCOL[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxFirebreathBGCOL[] = {
 	PROC_NAME_DEBUG("efxFirebreathBGCOL"),
 	PROC_MARK(PROC_MARK_PAL_CHG),
 	PROC_REPEAT(EfxFirebreathBGCOL_Loop),
 	PROC_END,
 };
 
-void NewEfxFirebreathBGCOL(struct Anim *anim)
+static void NewEfxFirebreathBGCOL(struct Anim *anim)
 {
 	static const i16 frames[] = {
 		4, 2,
@@ -1926,7 +2496,7 @@ void NewEfxFirebreathBGCOL(struct Anim *anim)
 	proc->pal = Pal_EfxElfireBGCOL;
 }
 
-void EfxFirebreathBGCOL_Loop(struct ProcEfxBGCOL *proc)
+static void EfxFirebreathBGCOL_Loop(struct ProcEfxBGCOL *proc)
 {
 	int ret = EfxAdvanceFrameLut(&proc->timer, (i16 *)&proc->frame, proc->frame_config);
 
@@ -1952,7 +2522,7 @@ void EfxFirebreathBGCOL_Loop(struct ProcEfxBGCOL *proc)
 /**
  * Ice breath (by Fae)
  */
-struct ProcScr CONST_DATA ProcScr_EfxIcebreath[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxIcebreath[] = {
 	PROC_NAME_DEBUG("efxIcebreath"),
 	PROC_REPEAT(EfxIcebreath_Loop),
 	PROC_END,
@@ -1972,7 +2542,7 @@ void StartSpellAnimIceBreath(struct Anim *anim)
 	proc->hitted = CheckRoundMiss(GetAnimRoundTypeAnotherSide(anim));
 }
 
-void EfxIcebreath_Loop(struct ProcEfx *proc)
+static void EfxIcebreath_Loop(struct ProcEfx *proc)
 {
 	int timer;
 	struct Anim *anim = GetAnimAnotherSide(proc->anim);
@@ -2009,14 +2579,14 @@ void EfxIcebreath_Loop(struct ProcEfx *proc)
 	}
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxIcebreathOBJ[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxIcebreathOBJ[] = {
 	PROC_NAME_DEBUG("efxIcebreathOBJ"),
 	PROC_ONEND(EfxIcebreathOBJ_OnEnd),
 	PROC_SLEEP(52),
 	PROC_END,
 };
 
-void NewEfxIcebreathOBJ(struct Anim *anim)
+static void NewEfxIcebreathOBJ(struct Anim *anim)
 {
 	struct ProcEfxOBJ *proc;
 	struct Anim *frontAnim;
@@ -2042,7 +2612,7 @@ void NewEfxIcebreathOBJ(struct Anim *anim)
 	SpellFx_RegisterObjGfx(Img_BreathSprites, 32 * 4 * CHR_SIZE);
 }
 
-void EfxIcebreathOBJ_OnEnd(struct ProcEfxOBJ *proc)
+static void EfxIcebreathOBJ_OnEnd(struct ProcEfxOBJ *proc)
 {
 	gEfxBgSemaphore--;
 	BasRemove(proc->anim2);
@@ -2051,7 +2621,7 @@ void EfxIcebreathOBJ_OnEnd(struct ProcEfxOBJ *proc)
 /**
  * Dark breath (by Idunn)
  */
-struct ProcScr CONST_DATA ProcScr_EfxDarkbreath[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxDarkbreath[] = {
 	PROC_NAME_DEBUG("efxDarkbreath"),
 	PROC_REPEAT(EfxDarkbreath_Loop),
 	PROC_END,
@@ -2070,7 +2640,7 @@ void StartSpellAnimDarkBreath(struct Anim *anim)
 	proc->hitted = CheckRoundMiss(GetAnimRoundTypeAnotherSide(anim));
 }
 
-void EfxDarkbreath_Loop(struct ProcEfx *proc)
+static void EfxDarkbreath_Loop(struct ProcEfx *proc)
 {
 	int timer;
 	struct Anim *anim = GetAnimAnotherSide(proc->anim);
@@ -2113,13 +2683,13 @@ void EfxDarkbreath_Loop(struct ProcEfx *proc)
 	}
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxDarkbreathBG[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxDarkbreathBG[] = {
 	PROC_NAME_DEBUG("efxDarkbreathBG"),
 	PROC_REPEAT(EfxDarkbreathBG_Loop),
 	PROC_END,
 };
 
-u16 *CONST_DATA Tsa_EfxDarkbreathBG[] = {
+static u16 *CONST_DATA Tsa_EfxDarkbreathBG[] = {
 	Tsa_EfxDarkbreathBG1,
 	Tsa_EfxDarkbreathBG2,
 	Tsa_EfxDarkbreathBG3,
@@ -2134,7 +2704,7 @@ u16 *CONST_DATA Tsa_EfxDarkbreathBG[] = {
 	Tsa_EfxDarkbreathBG12,
 };
 
-void NewEfxDarkbreathBG(struct Anim *anim)
+static void NewEfxDarkbreathBG(struct Anim *anim)
 {
 	static const i16 frames[] = {
 		11, 12,
@@ -2173,7 +2743,7 @@ void NewEfxDarkbreathBG(struct Anim *anim)
 	SpellFx_SetSomeColorEffect();
 }
 
-void EfxDarkbreathBG_Loop(struct ProcEfxBG *proc)
+static void EfxDarkbreathBG_Loop(struct ProcEfxBG *proc)
 {
 	int ret = EfxAdvanceFrameLut(&proc->timer, (i16 *)&proc->frame, proc->frame_config);
 
@@ -2193,14 +2763,14 @@ void EfxDarkbreathBG_Loop(struct ProcEfxBG *proc)
 	}
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxDarkbreathBGCOL[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxDarkbreathBGCOL[] = {
 	PROC_NAME_DEBUG("efxDarkbreathBGCOL"),
 	PROC_MARK(PROC_MARK_PAL_CHG),
 	PROC_REPEAT(EfxDarkbreathBGCOL_Loop),
 	PROC_END,
 };
 
-void NewEfxDarkbreathBGCOL(struct Anim *anim)
+static void NewEfxDarkbreathBGCOL(struct Anim *anim)
 {
 	static const i16 frames[] = {
 		0, 2,
@@ -2258,7 +2828,7 @@ void NewEfxDarkbreathBGCOL(struct Anim *anim)
 	proc->pal = Pal_EfxThunderstormBG;
 }
 
-void EfxDarkbreathBGCOL_Loop(struct ProcEfxBGCOL *proc)
+static void EfxDarkbreathBGCOL_Loop(struct ProcEfxBGCOL *proc)
 {
 	int ret = EfxAdvanceFrameLut(&proc->timer, (i16 *)&proc->frame, proc->frame_config);
 
@@ -2276,13 +2846,13 @@ void EfxDarkbreathBGCOL_Loop(struct ProcEfxBGCOL *proc)
 	}
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxDarkbreathOBJ[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxDarkbreathOBJ[] = {
 	PROC_NAME_DEBUG("efxDarkbreathOBJ"),
 	PROC_REPEAT(EfxDarkbreathOBJ_Loop),
 	PROC_END,
 };
 
-void NewEfxDarkbreathOBJ(struct Anim *anim)
+static void NewEfxDarkbreathOBJ(struct Anim *anim)
 {
 	struct ProcEfxOBJ *proc;
 	struct Anim *frontAnim;
@@ -2308,7 +2878,7 @@ void NewEfxDarkbreathOBJ(struct Anim *anim)
 	SpellFx_RegisterObjGfx(Img_BreathSprites, 32 * 4 * CHR_SIZE);
 }
 
-void EfxDarkbreathOBJ_Loop(struct ProcEfxOBJ *proc)
+static void EfxDarkbreathOBJ_Loop(struct ProcEfxOBJ *proc)
 {
 	proc->timer++;
 
@@ -2322,7 +2892,7 @@ void EfxDarkbreathOBJ_Loop(struct ProcEfxOBJ *proc)
 /**
  * Thunder
  */
-struct ProcScr CONST_DATA ProcScr_EfxThunder[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxThunder[] = {
 	PROC_NAME_DEBUG("efxThunder"),
 	PROC_REPEAT(EfxThunder_Loop),
 	PROC_END,
@@ -2342,7 +2912,7 @@ void StartSpellAnimThunder(struct Anim *anim)
 	proc->hitted = CheckRoundMiss(GetAnimRoundTypeAnotherSide(anim));
 }
 
-void EfxThunder_Loop(struct ProcEfx *proc)
+static void EfxThunder_Loop(struct ProcEfx *proc)
 {
 	struct Anim *animc = GetAnimAnotherSide(proc->anim);
 	int cur, frame = EfxGetCamMovDuration();
@@ -2379,13 +2949,13 @@ void EfxThunder_Loop(struct ProcEfx *proc)
 	}
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxThunderBG[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxThunderBG[] = {
 	PROC_NAME_DEBUG("efxThunderBG"),
 	PROC_REPEAT(EfxThunderBG_Loop),
 	PROC_END,
 };
 
-void NewEfxThunderBG(struct Anim *anim)
+static void NewEfxThunderBG(struct Anim *anim)
 {
 	static const i16 frame_config[] = {
 		0, 4, 1, 40, -1
@@ -2423,7 +2993,7 @@ void NewEfxThunderBG(struct Anim *anim)
 	}
 }
 
-void EfxThunderBG_Loop(struct ProcEfxBG *proc)
+static void EfxThunderBG_Loop(struct ProcEfxBG *proc)
 {
 	int val, ret;
 
@@ -2453,14 +3023,14 @@ void EfxThunderBG_Loop(struct ProcEfxBG *proc)
 	}
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxThunderBGCOL[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxThunderBGCOL[] = {
 	PROC_NAME_DEBUG("efxThunderBGCOL"),
 	PROC_MARK(PROC_MARK_PAL_CHG),
 	PROC_REPEAT(EfxThunderBGCOL_Loop),
 	PROC_END,
 };
 
-void NewEfxThunderBGCOL(struct Anim *anim)
+static void NewEfxThunderBGCOL(struct Anim *anim)
 {
 	static const i16 frame_config[] = {
 		0, 4,
@@ -2493,7 +3063,7 @@ void NewEfxThunderBGCOL(struct Anim *anim)
 	proc->pal = Pal_EfxThunderBGCOL;
 }
 
-void EfxThunderBGCOL_Loop(struct ProcEfxBGCOL *proc)
+static void EfxThunderBGCOL_Loop(struct ProcEfxBGCOL *proc)
 {
 	int ret;
 
@@ -2512,13 +3082,13 @@ void EfxThunderBGCOL_Loop(struct ProcEfxBGCOL *proc)
 	}
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxThunderOBJ[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxThunderOBJ[] = {
 	PROC_NAME_DEBUG("efxThunderOBJ"),
 	PROC_REPEAT(EfxThunderOBJ_Loop),
 	PROC_END,
 };
 
-void NewEfxThunderOBJ(struct Anim *anim)
+static void NewEfxThunderOBJ(struct Anim *anim)
 {
 	struct ProcEfxOBJ *proc;
 
@@ -2532,7 +3102,7 @@ void NewEfxThunderOBJ(struct Anim *anim)
 	SpellFx_RegisterObjGfx(Img_EfxThunderOBJ, 0x1000);
 }
 
-void EfxThunderOBJ_Loop(struct ProcEfxOBJ *proc)
+static void EfxThunderOBJ_Loop(struct ProcEfxOBJ *proc)
 {
 	if (++proc->timer > 0x32) {
 		BasRemove(proc->anim2);
@@ -2541,7 +3111,7 @@ void EfxThunderOBJ_Loop(struct ProcEfxOBJ *proc)
 	}
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxFire[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxFire[] = {
 	PROC_NAME_DEBUG("efxFire"),
 	PROC_REPEAT(EfxFire_Loop),
 	PROC_END,
@@ -2577,7 +3147,7 @@ void StartSpellAnimElfire(struct Anim *anim)
 	proc->hitted = CheckRoundMiss(GetAnimRoundTypeAnotherSide(anim));
 }
 
-void EfxFire_Loop(struct ProcEfx *proc)
+static void EfxFire_Loop(struct ProcEfx *proc)
 {
 	int r5, r7, r8, r9, time;
 	struct Anim *animc = GetAnimAnotherSide(proc->anim);
@@ -2636,13 +3206,13 @@ void EfxFire_Loop(struct ProcEfx *proc)
 	}
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxFireBG[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxFireBG[] = {
 	PROC_NAME_DEBUG("efxFireBG"),
 	PROC_REPEAT(EfxFireBG_Loop),
 	PROC_END,
 };
 
-void NewEfxFireBG(struct Anim *anim)
+static void NewEfxFireBG(struct Anim *anim)
 {
 	static const i16 frame_config[] = {
 		0, 3,
@@ -2706,7 +3276,7 @@ void NewEfxFireBG(struct Anim *anim)
 	SpellFx_SetSomeColorEffect();
 }
 
-void EfxFireBG_Loop(struct ProcEfxBG *proc)
+static void EfxFireBG_Loop(struct ProcEfxBG *proc)
 {
 	int ret;
 
@@ -2727,19 +3297,19 @@ void EfxFireBG_Loop(struct ProcEfxBG *proc)
 	}
 }
 
-struct ProcScr CONST_DATA ProcScr_efxFireOBJ[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxFireOBJ[] = {
 	PROC_NAME_DEBUG("efxFireOBJ"),
 	PROC_REPEAT(EfxFireOBJ_Loop),
 	PROC_END,
 };
 
-void NewEfxFireOBJ(struct Anim *anim)
+static void NewEfxFireOBJ(struct Anim *anim)
 {
 	struct Anim *anim2;
 	struct ProcEfxOBJ *proc;
 
 	gEfxBgSemaphore++;
-	proc = SpawnProc(ProcScr_efxFireOBJ, PROC_TREE_3);
+	proc = SpawnProc(ProcScr_EfxFireOBJ, PROC_TREE_3);
 	proc->anim = anim;
 	proc->timer = 0;
 	anim2 = EfxCreateFrontAnim(anim, AnimScr_EfxFireOBJ_R_Front, AnimScr_EfxFireOBJ_L_Front, AnimScr_EfxFireOBJ_R_Back, AnimScr_EfxFireOBJ_L_Back);
@@ -2756,7 +3326,7 @@ void NewEfxFireOBJ(struct Anim *anim)
 	SpellFx_RegisterObjGfx(Img_EfxFireOBJ, 0x1000);
 }
 
-void EfxFireOBJ_Loop(struct ProcEfxOBJ *proc)
+static void EfxFireOBJ_Loop(struct ProcEfxOBJ *proc)
 {
 	int time = ++proc->timer;
 
@@ -2772,13 +3342,13 @@ void EfxFireOBJ_Loop(struct ProcEfxOBJ *proc)
 	}
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxFireHITBG[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxFireHITBG[] = {
 	PROC_NAME_DEBUG("efxFireHITBG"),
 	PROC_REPEAT(EfxFireHITBG_Loop),
 	PROC_END,
 };
 
-CONST_DATA u16 *ImgArray_EfxFireHITBG[] = {
+static CONST_DATA u16 *ImgArray_EfxFireHITBG[] = {
 	Img_EfxFireHITBG_0812FFF8,
 	Img_EfxFireHITBG_0812FFF8,
 	Img_EfxFireHITBG_0812FFF8,
@@ -2802,7 +3372,7 @@ CONST_DATA u16 *ImgArray_EfxFireHITBG[] = {
 	Img_EfxFireHITBG_081382E8
 };
 
-CONST_DATA u16 *TsaArray_EfxFireHITBG[] = {
+static CONST_DATA u16 *TsaArray_EfxFireHITBG[] = {
 	Tsa_EfxFireHITBG_08138C10,
 	Tsa_EfxFireHITBG_08138CBC,
 	Tsa_EfxFireHITBG_08138D74,
@@ -2826,7 +3396,7 @@ CONST_DATA u16 *TsaArray_EfxFireHITBG[] = {
 	Tsa_EfxFireHITBG_0813A574
 };
 
-const i16 FrameConf_EfxFireHITBG[] = {
+static const i16 FrameConf_EfxFireHITBG[] = {
 	0, 1,
 	1, 1,
 	2, 1,
@@ -2851,7 +3421,7 @@ const i16 FrameConf_EfxFireHITBG[] = {
 	-1
 };
 
-void NewEfxFireHITBG(struct Anim *anim)
+static void NewEfxFireHITBG(struct Anim *anim)
 {
 	struct ProcEfxBG *proc;
 
@@ -2877,7 +3447,7 @@ void NewEfxFireHITBG(struct Anim *anim)
 		SetBgOffset(BG_1, 0xE8, 0x0);
 }
 
-void EfxFireHITBG_Loop(struct ProcEfxBG *proc)
+static void EfxFireHITBG_Loop(struct ProcEfxBG *proc)
 {
 	int ret = EfxAdvanceFrameLut(&proc->timer, (i16 *)&proc->frame, proc->frame_config);
 
@@ -2898,13 +3468,13 @@ void EfxFireHITBG_Loop(struct ProcEfxBG *proc)
 	}
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxElfireBG[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxElfireBG[] = {
 	PROC_NAME_DEBUG("efxElfireBG"),
 	PROC_REPEAT(EfxElfireBG_Loop),
 	PROC_END,
 };
 
-void NewEfxElfireBG(struct Anim *anim)
+static void NewEfxElfireBG(struct Anim *anim)
 {
 	struct ProcEfxBG *proc;
 
@@ -2932,7 +3502,7 @@ void NewEfxElfireBG(struct Anim *anim)
 		VRAMOFF_BANIM_SPELL_BG / CHR_SIZE);
 }
 
-void EfxElfireBG_Loop(struct ProcEfxBG *proc)
+static void EfxElfireBG_Loop(struct ProcEfxBG *proc)
 {
 	if (++proc->timer == 0x28) {
 		SpellFx_ClearBG1();
@@ -2942,14 +3512,14 @@ void EfxElfireBG_Loop(struct ProcEfxBG *proc)
 	}
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxElfireBGCOL[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxElfireBGCOL[] = {
 	PROC_NAME_DEBUG("efxElfireBGCOL"),
 	PROC_MARK(PROC_MARK_PAL_CHG),
 	PROC_REPEAT(EfxElfireBGCOL_Loop),
 	PROC_END,
 };
 
-void NewEfxElfireBGCOL(struct Anim *anim)
+static void NewEfxElfireBGCOL(struct Anim *anim)
 {
 	static const i16 frame_config[] = {
 		0, 2,
@@ -2988,7 +3558,7 @@ void NewEfxElfireBGCOL(struct Anim *anim)
 	SpellFx_RegisterBgPal(Pal_EfxElfireBGCOL, 0x20);
 }
 
-void EfxElfireBGCOL_Loop(struct ProcEfxBGCOL *proc)
+static void EfxElfireBGCOL_Loop(struct ProcEfxBGCOL *proc)
 {
 	int ret = EfxAdvanceFrameLut(&proc->timer, (i16 *)&proc->frame, proc->frame_config);
 
@@ -3005,13 +3575,13 @@ void EfxElfireBGCOL_Loop(struct ProcEfxBGCOL *proc)
 	}
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxElfireOBJ[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxElfireOBJ[] = {
 	PROC_NAME_DEBUG("efxElfireOBJ"),
 	PROC_REPEAT(EfxElfireOBJ_Loop),
 	PROC_END,
 };
 
-void NewEfxElfireOBJ(struct Anim *anim)
+static void NewEfxElfireOBJ(struct Anim *anim)
 {
 	struct Anim *anim2;
 	struct ProcEfxOBJ *proc;
@@ -3034,7 +3604,7 @@ void NewEfxElfireOBJ(struct Anim *anim)
 	SpellFx_RegisterObjGfx(Img_EfxElfireOBJ, 0x800);
 }
 
-void EfxElfireOBJ_Loop(struct ProcEfxOBJ *proc)
+static void EfxElfireOBJ_Loop(struct ProcEfxOBJ *proc)
 {
 	if (++proc->timer > 0x28) {
 		BasRemove(proc->anim2);
@@ -3046,19 +3616,19 @@ void EfxElfireOBJ_Loop(struct ProcEfxOBJ *proc)
 /**
  * Fimbulvetr
  */
-struct ProcScr CONST_DATA ProcScr_EfxFimbulvetr[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxFimbulvetr[] = {
 	PROC_NAME_DEBUG("efxFimbulvetr"),
 	PROC_REPEAT(EfxFimbulvetr_Loop),
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxFimbulvetrBGTR[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxFimbulvetrBGTR[] = {
 	PROC_NAME_DEBUG("efxFimbulvetrBGTR"),
 	PROC_REPEAT(EfxFimbulvetrBGTR_Loop),
 	PROC_END,
 };
 
-CONST_DATA u16 *TsaArray_EfxFimbulvetrBGTR[] = {
+static CONST_DATA u16 *TsaArray_EfxFimbulvetrBGTR[] = {
 	Tsa_EfxFimbulvetrBGTR_081521E0,
 	Tsa_EfxFimbulvetrBGTR_081523CC,
 	Tsa_EfxFimbulvetrBGTR_081525A4,
@@ -3067,7 +3637,7 @@ CONST_DATA u16 *TsaArray_EfxFimbulvetrBGTR[] = {
 	Tsa_EfxFimbulvetrBGTR_08152BE8,
 };
 
-CONST_DATA u16 *ImgArray_EfxFimbulvetrBGTR[] = {
+static CONST_DATA u16 *ImgArray_EfxFimbulvetrBGTR[] = {
 	Img_EfxFimbulvetrBGTR_0814B39C,
 	Img_EfxFimbulvetrBGTR_0814C5A4,
 	Img_EfxFimbulvetrBGTR_0814D700,
@@ -3076,13 +3646,13 @@ CONST_DATA u16 *ImgArray_EfxFimbulvetrBGTR[] = {
 	Img_EfxFimbulvetrBGTR_08150F7C,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxFimbulvetrBG[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxFimbulvetrBG[] = {
 	PROC_NAME_DEBUG("efxFimbulvetrBG"),
 	PROC_REPEAT(EfxFimbulvetrBG_Loop),
 	PROC_END,
 };
 
-CONST_DATA u16 *TsaArray_EfxFimbulvetrBG[] = {
+static CONST_DATA u16 *TsaArray_EfxFimbulvetrBG[] = {
 	Tsa_EfxFimbulvetrBG_0814A4B8,
 	Tsa_EfxFimbulvetrBG_0814A55C,
 	Tsa_EfxFimbulvetrBG_0814A604,
@@ -3096,7 +3666,7 @@ CONST_DATA u16 *TsaArray_EfxFimbulvetrBG[] = {
 	Tsa_EfxFimbulvetrBG_0814B16C,
 };
 
-CONST_DATA u16 *ImgArray_EfxFimbulvetrBG[] = {
+static CONST_DATA u16 *ImgArray_EfxFimbulvetrBG[] = {
 	Img_EfxFimbulvetrBG_08144A20,
 	Img_EfxFimbulvetrBG_08144A20,
 	Img_EfxFimbulvetrBG_08144A20,
@@ -3110,19 +3680,19 @@ CONST_DATA u16 *ImgArray_EfxFimbulvetrBG[] = {
 	Img_EfxFimbulvetrBG_081489E4,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxFimbulvetrOBJ[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxFimbulvetrOBJ[] = {
 	PROC_NAME_DEBUG("efxFimbulvetrOBJ"),
 	PROC_REPEAT(EfxFimbulvetrOBJ_Loop),
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxFimbulvetrOBJ2[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxFimbulvetrOBJ2[] = {
 	PROC_NAME_DEBUG("efxFimbulvetrOBJ2"),
 	PROC_REPEAT(EfxFimbulvetrOBJ2_Loop),
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxFimbulvetrOBJ2Fall[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxFimbulvetrOBJ2Fall[] = {
 	PROC_NAME_DEBUG("efxFimbulvetrOBJ2Fall"),
 	PROC_REPEAT(EfxFimbulvetrOBJ2Fall_Loop),
 	PROC_END,
@@ -3143,7 +3713,7 @@ void StartSpellAnimFimbulvetr(struct Anim *anim)
 	proc->hitted = CheckRoundMiss(GetAnimRoundTypeAnotherSide(anim));
 }
 
-void EfxFimbulvetr_Loop(struct ProcEfx *proc)
+static void EfxFimbulvetr_Loop(struct ProcEfx *proc)
 {
 	struct Anim *anim = GetAnimAnotherSide(proc->anim);
 	int duration = EfxGetCamMovDuration();
@@ -3194,7 +3764,7 @@ void EfxFimbulvetr_Loop(struct ProcEfx *proc)
 	}
 }
 
-void NewEfxFimbulvetrBGTR(struct Anim *anim)
+static void NewEfxFimbulvetrBGTR(struct Anim *anim)
 {
 	struct ProcEfxBG *proc;
 
@@ -3252,7 +3822,7 @@ void NewEfxFimbulvetrBGTR(struct Anim *anim)
 	SpellFx_SetSomeColorEffect();
 }
 
-void EfxFimbulvetrBGTR_Loop(struct ProcEfxBG *proc)
+static void EfxFimbulvetrBGTR_Loop(struct ProcEfxBG *proc)
 {
 	int ret = EfxAdvanceFrameLut(&proc->timer, (i16 *)&proc->frame, proc->frame_config);
 
@@ -3275,7 +3845,7 @@ void EfxFimbulvetrBGTR_Loop(struct ProcEfxBG *proc)
 	}
 }
 
-void NewEfxFimbulvetrBG(struct Anim *anim)
+static void NewEfxFimbulvetrBG(struct Anim *anim)
 {
 	struct ProcEfxBG *proc;
 
@@ -3317,7 +3887,7 @@ void NewEfxFimbulvetrBG(struct Anim *anim)
 	SpellFx_SetSomeColorEffect();
 }
 
-void EfxFimbulvetrBG_Loop(struct ProcEfxBG *proc)
+static void EfxFimbulvetrBG_Loop(struct ProcEfxBG *proc)
 {
 	int ret;
 
@@ -3342,7 +3912,7 @@ void EfxFimbulvetrBG_Loop(struct ProcEfxBG *proc)
 	}
 }
 
-void NewEfxFimbulvetrOBJ(struct Anim *anim)
+static void NewEfxFimbulvetrOBJ(struct Anim *anim)
 {
 	struct ProcEfxOBJ *proc;
 
@@ -3359,7 +3929,7 @@ void NewEfxFimbulvetrOBJ(struct Anim *anim)
 	SpellFx_RegisterObjGfx(Img_EfxFimbulvetrOBJ, 32 * 4 * CHR_SIZE);
 }
 
-void EfxFimbulvetrOBJ_Loop(struct ProcEfxOBJ *proc)
+static void EfxFimbulvetrOBJ_Loop(struct ProcEfxOBJ *proc)
 {
 	proc->timer++;
 
@@ -3370,7 +3940,7 @@ void EfxFimbulvetrOBJ_Loop(struct ProcEfxOBJ *proc)
 	}
 }
 
-void NewEfxFimbulvetrOBJ2(struct Anim *anim)
+static void NewEfxFimbulvetrOBJ2(struct Anim *anim)
 {
 	struct ProcEfxOBJ *proc;
 
@@ -3387,7 +3957,7 @@ void NewEfxFimbulvetrOBJ2(struct Anim *anim)
 	SpellFx_RegisterObjGfx(Img_EfxFimbulvetrOBJ, 32 * 4 * CHR_SIZE);
 }
 
-void EfxFimbulvetrOBJ2_Loop(struct ProcEfxOBJ *proc)
+static void EfxFimbulvetrOBJ2_Loop(struct ProcEfxOBJ *proc)
 {
 	int i;
 
@@ -3398,7 +3968,7 @@ void EfxFimbulvetrOBJ2_Loop(struct ProcEfxOBJ *proc)
 	Proc_Break(proc);
 }
 
-void NewEfxFimbulvetrOBJ2Fall(struct Anim *anim, int unk)
+static void NewEfxFimbulvetrOBJ2Fall(struct Anim *anim, int unk)
 {
 	struct ProcEfxOBJ *proc;
 	struct Anim *anim2;
@@ -3439,7 +4009,7 @@ void NewEfxFimbulvetrOBJ2Fall(struct Anim *anim, int unk)
 	proc->unk40 = (BanimSpawnRandB(UINT16_MAX - 240) & 0x3FF) - 0x100;
 }
 
-void EfxFimbulvetrOBJ2Fall_Loop(struct ProcEfxOBJ *proc)
+static void EfxFimbulvetrOBJ2Fall_Loop(struct ProcEfxOBJ *proc)
 {
 	struct Anim *anim = proc->anim2;
 
@@ -3488,19 +4058,19 @@ void EfxFimbulvetrOBJ2Fall_Loop(struct ProcEfxOBJ *proc)
 /**
  * Bloting
  */
-struct ProcScr CONST_DATA ProcScr_EfxThunderstorm[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxThunderstorm[] = {
 	PROC_NAME_DEBUG("efxThunderstorm"),
 	PROC_REPEAT(EfxThunderstorm_Loop),
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxThunderstormBG[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxThunderstormBG[] = {
 	PROC_NAME_DEBUG("efxThunderstormBG"),
 	PROC_REPEAT(EfxThunderstormBG_Loop),
 	PROC_END,
 };
 
-CONST_DATA u16 *ImgArray_EfxThunderstormBG[] = {
+static CONST_DATA u16 *ImgArray_EfxThunderstormBG[] = {
 	Img_EfxThunderstormBG_0813BD94,
 	Img_EfxThunderstormBG_0813BD94,
 	Img_EfxThunderstormBG_0813BD94,
@@ -3514,7 +4084,7 @@ CONST_DATA u16 *ImgArray_EfxThunderstormBG[] = {
 	Img_EfxThunderstormBG_0813D9D0,
 };
 
-CONST_DATA u16 *TsaArray_EfxThunderstormBG[] = {
+static CONST_DATA u16 *TsaArray_EfxThunderstormBG[] = {
 	Tsa_EfxThunderstormBG_0813E7BC,
 	Tsa_EfxThunderstormBG_0813E950,
 	Tsa_EfxThunderstormBG_0813EB58,
@@ -3528,7 +4098,7 @@ CONST_DATA u16 *TsaArray_EfxThunderstormBG[] = {
 	Tsa_EfxThunderstormBG_0813F3EC,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxThunderstormOBJ[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxThunderstormOBJ[] = {
 	PROC_NAME_DEBUG("efxThunderstormOBJ"),
 	PROC_REPEAT(EfxThunderstormOBJ_Loop),
 	PROC_SLEEP(100),
@@ -3536,7 +4106,7 @@ struct ProcScr CONST_DATA ProcScr_EfxThunderstormOBJ[] = {
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxThunderstormCOLOR[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxThunderstormCOLOR[] = {
 	PROC_NAME_DEBUG("efxThunderstormCOLOR"),
 	PROC_SLEEP(94),
 	PROC_REPEAT(EfxThunderstormCOLOR_LoopA),
@@ -3547,7 +4117,7 @@ struct ProcScr CONST_DATA ProcScr_EfxThunderstormCOLOR[] = {
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxThunderstormDARK[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxThunderstormDARK[] = {
 	PROC_NAME_DEBUG("efxThunderstormDARK"),
 	PROC_REPEAT(EfxThunderstormDARK_LoopA),
 	PROC_REPEAT(EfxThunderstormDARK_LoopB),
@@ -3568,7 +4138,7 @@ void StartSpellAnimBolting(struct Anim *anim)
 	proc->hitted = CheckRoundMiss(GetAnimRoundTypeAnotherSide(anim));
 }
 
-void EfxThunderstorm_Loop(struct ProcEfx *proc)
+static void EfxThunderstorm_Loop(struct ProcEfx *proc)
 {
 	struct Anim *anim = GetAnimAnotherSide(proc->anim);
 
@@ -3603,7 +4173,7 @@ void EfxThunderstorm_Loop(struct ProcEfx *proc)
 	}
 }
 
-void NewEfxThunderstormBG(struct Anim *anim)
+static void NewEfxThunderstormBG(struct Anim *anim)
 {
 	static const i16 frames[] = {
 		 0,  2,
@@ -3643,7 +4213,7 @@ void NewEfxThunderstormBG(struct Anim *anim)
 	SpellFx_SetSomeColorEffect();
 }
 
-void EfxThunderstormBG_Loop(struct ProcEfxBG *proc)
+static void EfxThunderstormBG_Loop(struct ProcEfxBG *proc)
 {
 	int ret = EfxAdvanceFrameLut(&proc->timer, (i16 *)&proc->frame, proc->frame_config);
 
@@ -3664,7 +4234,7 @@ void EfxThunderstormBG_Loop(struct ProcEfxBG *proc)
 	}
 }
 
-void NewEfxThunderstormOBJ(struct Anim *anim)
+static void NewEfxThunderstormOBJ(struct Anim *anim)
 {
 	struct ProcEfxOBJ *proc;
 
@@ -3674,7 +4244,7 @@ void NewEfxThunderstormOBJ(struct Anim *anim)
 	proc->anim = anim;
 }
 
-void EfxThunderstormOBJ_Loop(struct ProcEfxOBJ *proc)
+static void EfxThunderstormOBJ_Loop(struct ProcEfxOBJ *proc)
 {
 	proc->anim2 = EfxCreateFrontAnim(proc->anim, AnimScr_EfxThunderstormOBJ, AnimScr_EfxThunderstormOBJ, AnimScr_EfxThunderstormOBJ, AnimScr_EfxThunderstormOBJ);
 
@@ -3684,7 +4254,7 @@ void EfxThunderstormOBJ_Loop(struct ProcEfxOBJ *proc)
 	Proc_Break(proc);
 }
 
-void EfxThunderstormOBJ_End(struct ProcEfxOBJ *proc)
+static void EfxThunderstormOBJ_End(struct ProcEfxOBJ *proc)
 {
 	BasRemove(proc->anim2);
 
@@ -3692,7 +4262,7 @@ void EfxThunderstormOBJ_End(struct ProcEfxOBJ *proc)
 	Proc_Break(proc);
 }
 
-void NewEfxThunderstormCOLOR(struct Anim *anim)
+static void NewEfxThunderstormCOLOR(struct Anim *anim)
 {
 	struct ProcEfxBGCOL *proc;
 
@@ -3702,7 +4272,7 @@ void NewEfxThunderstormCOLOR(struct Anim *anim)
 	proc->anim = anim;
 }
 
-void EfxThunderstormCOLOR_LoopA(struct ProcEfxBGCOL *proc)
+static void EfxThunderstormCOLOR_LoopA(struct ProcEfxBGCOL *proc)
 {
 	PlaySFX(SONG_11A, 0x100, proc->anim->xPosition, 1);
 
@@ -3714,7 +4284,7 @@ void EfxThunderstormCOLOR_LoopA(struct ProcEfxBGCOL *proc)
 	Proc_Break(proc);
 }
 
-void EfxThunderstormCOLOR_LoopB(struct ProcEfxBGCOL *proc)
+static void EfxThunderstormCOLOR_LoopB(struct ProcEfxBGCOL *proc)
 {
 	int ret = Interpolate(INTERPOLATE_LINEAR, 16, 0, proc->timer, proc->timer2);
 
@@ -3731,7 +4301,7 @@ void EfxThunderstormCOLOR_LoopB(struct ProcEfxBGCOL *proc)
 	}
 }
 
-void EfxThunderstormCOLOR_LoopC(struct ProcEfxBGCOL *proc)
+static void EfxThunderstormCOLOR_LoopC(struct ProcEfxBGCOL *proc)
 {
 	int ret = Interpolate(INTERPOLATE_LINEAR, 16, 0, proc->timer, proc->timer2);
 
@@ -3749,7 +4319,7 @@ void EfxThunderstormCOLOR_LoopC(struct ProcEfxBGCOL *proc)
 	}
 }
 
-void NewEfxThunderstormDARK(struct Anim *anim, int timer, int terminator)
+static void NewEfxThunderstormDARK(struct Anim *anim, int timer, int terminator)
 {
 	struct ProcEfxBGCOL *proc;
 
@@ -3764,7 +4334,7 @@ void NewEfxThunderstormDARK(struct Anim *anim, int timer, int terminator)
 	proc->terminator = terminator;
 }
 
-void EfxThunderstormDARK_LoopA(struct ProcEfxBGCOL *proc)
+static void EfxThunderstormDARK_LoopA(struct ProcEfxBGCOL *proc)
 {
 	int ret = Interpolate(INTERPOLATE_LINEAR, 0, 16, proc->timer, proc->timer2);
 
@@ -3780,7 +4350,7 @@ void EfxThunderstormDARK_LoopA(struct ProcEfxBGCOL *proc)
 	}
 }
 
-void EfxThunderstormDARK_LoopB(struct ProcEfxBGCOL *proc)
+static void EfxThunderstormDARK_LoopB(struct ProcEfxBGCOL *proc)
 {
 	CpuFastCopy(gEfxPal, (u16 *)PLTT, PLTT_SIZE);
 	DisablePalSync();
@@ -3796,37 +4366,37 @@ void EfxThunderstormDARK_LoopB(struct ProcEfxBGCOL *proc)
 /**
  * Ex-calibur
  */
-struct ProcScr CONST_DATA ProcScr_EfxAlacalibur[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxAlacalibur[] = {
 	PROC_NAME_DEBUG("efxAlacalibur"),
 	PROC_REPEAT(EfxAlacalibur_Loop),
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxAlacaliburBG[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxAlacaliburBG[] = {
 	PROC_NAME_DEBUG("efxAlacaliburBG"),
 	PROC_REPEAT(EfxAlacaliburBG_Loop),
 	PROC_END,
 };
 
-CONST_DATA u16 *TsaArray_EfxAlacaliburBG[] = {
+static CONST_DATA u16 *TsaArray_EfxAlacaliburBG[] = {
 	Tsa_EfxAlacaliburBG_0815B424,
 	Tsa_EfxAlacaliburBG_0815B5AC,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxAlacaliburBGCOL[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxAlacaliburBGCOL[] = {
 	PROC_NAME_DEBUG("efxAlacaliburBGCOL"),
 	PROC_MARK(PROC_MARK_PAL_CHG),
 	PROC_REPEAT(EfxAlacaliburBGCOL_Loop),
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxAlacaliburOBJ[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxAlacaliburOBJ[] = {
 	PROC_NAME_DEBUG("efxAlacaliburOBJ"),
 	PROC_REPEAT(EfxAlacaliburOBJ_Loop),
 	PROC_END,
 };
 
-void StartSpellAnimAircalibur(struct Anim *anim)
+void StartSpellAnimAlacalibur(struct Anim *anim)
 {
 	struct ProcEfx *proc;
 
@@ -3841,7 +4411,7 @@ void StartSpellAnimAircalibur(struct Anim *anim)
 	proc->hitted = CheckRoundMiss(GetAnimRoundTypeAnotherSide(anim));
 }
 
-void EfxAlacalibur_Loop(struct ProcEfx *proc)
+static void EfxAlacalibur_Loop(struct ProcEfx *proc)
 {
 	int time;
 	struct Anim *anim = GetAnimAnotherSide(proc->anim);
@@ -3889,7 +4459,7 @@ void EfxAlacalibur_Loop(struct ProcEfx *proc)
 	}
 }
 
-void NewEfxAlacaliburBG(struct Anim *anim)
+static void NewEfxAlacaliburBG(struct Anim *anim)
 {
 	static const i16 frames[] = {
 		0, 2,
@@ -3917,7 +4487,7 @@ void NewEfxAlacaliburBG(struct Anim *anim)
 		SetBgOffset(BG_1, 0xE8, 0);
 }
 
-void EfxAlacaliburBG_Loop(struct ProcEfxBG *proc)
+static void EfxAlacaliburBG_Loop(struct ProcEfxBG *proc)
 {
 	int ret = EfxAdvanceFrameLut(&proc->timer, (i16 *)&proc->frame, proc->frame_config);
 
@@ -3937,7 +4507,7 @@ void EfxAlacaliburBG_Loop(struct ProcEfxBG *proc)
 	}
 }
 
-void NewEfxAlacaliburBGCOL(struct Anim *anim)
+static void NewEfxAlacaliburBGCOL(struct Anim *anim)
 {
 	static const i16 frames[] = {
 		2, 1,
@@ -3965,7 +4535,7 @@ void NewEfxAlacaliburBGCOL(struct Anim *anim)
 	SpellFx_RegisterBgPal(Pal_EfxAlacaliburBGCOL, 0x20);
 }
 
-void EfxAlacaliburBGCOL_Loop(struct ProcEfxBGCOL *proc)
+static void EfxAlacaliburBGCOL_Loop(struct ProcEfxBGCOL *proc)
 {
 	int ret = EfxAdvanceFrameLut(&proc->timer, (s16 *)&proc->frame, proc->frame_config);
 
@@ -3983,7 +4553,7 @@ void EfxAlacaliburBGCOL_Loop(struct ProcEfxBGCOL *proc)
 	}
 }
 
-void NewEfxAlacaliburOBJ(struct Anim *anim)
+static void NewEfxAlacaliburOBJ(struct Anim *anim)
 {
 	struct ProcEfxOBJ *proc;
 	struct Anim *frontAnim;
@@ -4007,7 +4577,7 @@ void NewEfxAlacaliburOBJ(struct Anim *anim)
 	SpellFx_RegisterObjGfx(Img_EfxAlacaliburOBJ, 0x1000);
 }
 
-void EfxAlacaliburOBJ_Loop(struct ProcEfxOBJ *proc)
+static void EfxAlacaliburOBJ_Loop(struct ProcEfxOBJ *proc)
 {
 	proc->timer++;
 
@@ -4020,19 +4590,19 @@ void EfxAlacaliburOBJ_Loop(struct ProcEfxOBJ *proc)
 /**
  * Flux
  */
-struct ProcScr CONST_DATA ProcScr_EfxMistyrain[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxMistyrain[] = {
 	PROC_NAME_DEBUG("efxMistyrain"),
 	PROC_REPEAT(EfxMistyrain_Loop),
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxMistyrainBG[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxMistyrainBG[] = {
 	PROC_NAME_DEBUG("efxMistyrainBG"),
 	PROC_REPEAT(NewEfxMistyrainBG_Loop),
 	PROC_END,
 };
 
-CONST_DATA u16 *TsaArray_EfxMistyrainBG[] = {
+static CONST_DATA u16 *TsaArray_EfxMistyrainBG[] = {
 	Tsa_EfxMistyrainBG_0815F8C0,
 	Tsa_EfxMistyrainBG_0815F9BC,
 	Tsa_EfxMistyrainBG_0815FABC,
@@ -4076,7 +4646,7 @@ CONST_DATA u16 *TsaArray_EfxMistyrainBG[] = {
 	Tsa_EfxMistyrainBG_08161CE0,
 };
 
-CONST_DATA u16 *ImgArray_EfxMistyrainBG[] = {
+static CONST_DATA u16 *ImgArray_EfxMistyrainBG[] = {
 	Img_EfxMistyrainBG_0815BEF4,
 	Img_EfxMistyrainBG_0815BEF4,
 	Img_EfxMistyrainBG_0815BEF4,
@@ -4120,7 +4690,7 @@ CONST_DATA u16 *ImgArray_EfxMistyrainBG[] = {
 	Img_EfxMistyrainBG_0815BEF4,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxMistyrainOBJ[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxMistyrainOBJ[] = {
 	PROC_NAME_DEBUG("efxMistyrainOBJ"),
 	PROC_ONEND(EfxMistyrainOBJ_OnEnd),
 	PROC_REPEAT(EfxMistyrainOBJ1_Loop1),
@@ -4132,7 +4702,7 @@ struct ProcScr CONST_DATA ProcScr_EfxMistyrainOBJ[] = {
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxMistyrainOBJ2[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxMistyrainOBJ2[] = {
 	PROC_NAME_DEBUG("efxMistyrainOBJ2"),
 	PROC_ONEND(EfxMistyrainOBJ_OnEnd),
 	PROC_REPEAT(EfxMistyrainOBJ2_Loop1),
@@ -4155,7 +4725,7 @@ void StartSpellAnimFlux(struct Anim *anim)
 	proc->hitted = CheckRoundMiss(GetAnimRoundTypeAnotherSide(anim));
 }
 
-void EfxMistyrain_Loop(struct ProcEfx *proc)
+static void EfxMistyrain_Loop(struct ProcEfx *proc)
 {
 	struct Anim *anim = GetAnimAnotherSide(proc->anim);
 	int duration = EfxGetCamMovDuration();
@@ -4216,7 +4786,7 @@ void EfxMistyrain_Loop(struct ProcEfx *proc)
 	}
 }
 
-void NewEfxMistyrainBG1(struct Anim *anim)
+static void NewEfxMistyrainBG1(struct Anim *anim)
 {
 	static const i16 frames[] = {
 		 0, 2,
@@ -4263,7 +4833,7 @@ void NewEfxMistyrainBG1(struct Anim *anim)
 	gDispIo.bg_off[1].y += 8;
 }
 
-void NewEfxMistyrainBG2(struct Anim *anim)
+static void NewEfxMistyrainBG2(struct Anim *anim)
 {
 	static const i16 frames[] = {
 		12, 6,
@@ -4323,7 +4893,7 @@ void NewEfxMistyrainBG2(struct Anim *anim)
 	}
 }
 
-void NewEfxMistyrainBG_Loop(struct ProcEfxBG *proc)
+static void NewEfxMistyrainBG_Loop(struct ProcEfxBG *proc)
 {
 	int ret = EfxAdvanceFrameLut(&proc->timer, (s16 *)&proc->frame, proc->frame_config);
 
@@ -4345,7 +4915,7 @@ void NewEfxMistyrainBG_Loop(struct ProcEfxBG *proc)
 	}
 }
 
-void NewEfxMistyrainOBJ(struct Anim *anim)
+static void NewEfxMistyrainOBJ(struct Anim *anim)
 {
 	struct ProcEfxOBJ *proc;
 	const AnimScr *scr;
@@ -4361,7 +4931,7 @@ void NewEfxMistyrainOBJ(struct Anim *anim)
 	proc->anim2 = EfxCreateFrontAnim(proc->anim, scr, scr, scr, scr);
 }
 
-struct ProcEfxOBJ *NewEfxMistyrainOBJ2(struct Anim *anim)
+static struct ProcEfxOBJ *NewEfxMistyrainOBJ2(struct Anim *anim)
 {
 	struct ProcEfxOBJ *proc;
 	u32 *scr;
@@ -4379,13 +4949,13 @@ struct ProcEfxOBJ *NewEfxMistyrainOBJ2(struct Anim *anim)
 	return proc;
 }
 
-void EfxMistyrainOBJ_OnEnd(struct ProcEfxOBJ *proc)
+static void EfxMistyrainOBJ_OnEnd(struct ProcEfxOBJ *proc)
 {
 	gEfxBgSemaphore--;
 	BasRemove(proc->anim2);
 }
 
-void EfxMistyrainOBJ1_Loop1(struct ProcEfxOBJ *proc)
+static void EfxMistyrainOBJ1_Loop1(struct ProcEfxOBJ *proc)
 {
 	proc->anim2->script = AnimScr_EfxMistyrainOBJ1_1;
 	proc->anim2->scrCur = AnimScr_EfxMistyrainOBJ1_1;
@@ -4398,7 +4968,7 @@ void EfxMistyrainOBJ1_Loop1(struct ProcEfxOBJ *proc)
 	Proc_Break(proc);
 }
 
-void EfxMistyrainOBJ1_Loop2(struct ProcEfxOBJ *proc)
+static void EfxMistyrainOBJ1_Loop2(struct ProcEfxOBJ *proc)
 {
 	proc->anim2->script = AnimScr_EfxMistyrainOBJ1_2;
 	proc->anim2->scrCur = AnimScr_EfxMistyrainOBJ1_2;
@@ -4411,7 +4981,7 @@ void EfxMistyrainOBJ1_Loop2(struct ProcEfxOBJ *proc)
 	Proc_Break(proc);
 }
 
-void EfxMistyrainOBJ1_Loop3(struct ProcEfxOBJ *proc)
+static void EfxMistyrainOBJ1_Loop3(struct ProcEfxOBJ *proc)
 {
 	proc->anim2->script = AnimScr_EfxMistyrainOBJ1_3;
 	proc->anim2->scrCur = AnimScr_EfxMistyrainOBJ1_3;
@@ -4424,7 +4994,7 @@ void EfxMistyrainOBJ1_Loop3(struct ProcEfxOBJ *proc)
 	Proc_Break(proc);
 }
 
-void EfxMistyrainOBJ2_Loop1(struct ProcEfxOBJ *proc)
+static void EfxMistyrainOBJ2_Loop1(struct ProcEfxOBJ *proc)
 {
 	struct Anim *anim = proc->anim2;
 
@@ -4439,7 +5009,7 @@ void EfxMistyrainOBJ2_Loop1(struct ProcEfxOBJ *proc)
 	Proc_Break(proc);
 }
 
-void EfxMistyrainOBJ2_Loop2(struct ProcEfxOBJ *proc)
+static void EfxMistyrainOBJ2_Loop2(struct ProcEfxOBJ *proc)
 {
 	struct Anim *anim = proc->anim2;
 
@@ -4457,13 +5027,13 @@ void EfxMistyrainOBJ2_Loop2(struct ProcEfxOBJ *proc)
 /**
  * Nosferatu
  */
-struct ProcScr CONST_DATA ProcScr_EfxResire[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxResire[] = {
 	PROC_NAME_DEBUG("efxResire"),
 	PROC_REPEAT(EfxResire_Loop),
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxResireBG[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxResireBG[] = {
 	PROC_NAME_DEBUG("efxResireBG"),
 	PROC_REPEAT(EfxResireBG_Loop1),
 	PROC_REPEAT(EfxResireBG_Loop2),
@@ -4472,13 +5042,13 @@ struct ProcScr CONST_DATA ProcScr_EfxResireBG[] = {
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxResireBG2[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxResireBG2[] = {
 	PROC_NAME_DEBUG("efxResireBG2"),
 	PROC_REPEAT(EfxResireBG2_Loop),
 	PROC_END,
 };
 
-CONST_DATA u16 *ImgArray_EfxResireBG[] = {
+static CONST_DATA u16 *ImgArray_EfxResireBG[] = {
 	Img_EfxResireBG_081629F4,
 	Img_EfxResireBG_081629F4,
 	Img_EfxResireBG_081629F4,
@@ -4532,7 +5102,7 @@ CONST_DATA u16 *ImgArray_EfxResireBG[] = {
 	Img_EfxResireBG_0816AA48,
 };
 
-CONST_DATA u16 *TsaArray_EfxResireBG[] = {
+static CONST_DATA u16 *TsaArray_EfxResireBG[] = {
 	Tsa_EfxResireBG_0816B348,
 	Tsa_EfxResireBG_0816B478,
 	Tsa_EfxResireBG_0816B524,
@@ -4586,7 +5156,7 @@ CONST_DATA u16 *TsaArray_EfxResireBG[] = {
 	Tsa_EfxResireBG_0816E320,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxResireRST[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxResireRST[] = {
 	PROC_NAME_DEBUG("efxResireRST"),
 	PROC_REPEAT(EfxResireRST_Loop),
 	PROC_END,
@@ -4606,7 +5176,7 @@ void StartSpellAnimNosferatu(struct Anim *anim)
 	proc->hitted = CheckRoundMiss(GetAnimRoundTypeAnotherSide(anim));
 }
 
-void EfxResire_Loop(struct ProcEfx *proc)
+static void EfxResire_Loop(struct ProcEfx *proc)
 {
 	struct Anim *anim = GetAnimAnotherSide(proc->anim);
 	int duration = EfxGetCamMovDuration();
@@ -4657,7 +5227,7 @@ void EfxResire_Loop(struct ProcEfx *proc)
 	}
 }
 
-void NewEfxResireBG(struct Anim *anim, int type)
+static void NewEfxResireBG(struct Anim *anim, int type)
 {
 	static const i16 frames[] = {
 		1, 3,
@@ -4715,7 +5285,7 @@ void NewEfxResireBG(struct Anim *anim, int type)
 	}
 }
 
-const i16 FrameConf_EfxResireBG3[] = {
+static const i16 FrameConf_EfxResireBG3[] = {
 	0x1C, 1,
 	0x1D, 1,
 	0x1E, 1,
@@ -4742,12 +5312,12 @@ const i16 FrameConf_EfxResireBG3[] = {
 	-1
 };
 
-const i16 FrameConf_EfxResireBG2[] = {
+static const i16 FrameConf_EfxResireBG2[] = {
 	0, 90,
 	-1
 };
 
-void NewEfxResireBG2(struct Anim *anim)
+static void NewEfxResireBG2(struct Anim *anim)
 {
 	struct ProcEfxBG *proc;
 
@@ -4775,7 +5345,7 @@ void NewEfxResireBG2(struct Anim *anim)
 	}
 }
 
-void EfxResireBG_Loop1(struct ProcEfxBG *proc)
+static void EfxResireBG_Loop1(struct ProcEfxBG *proc)
 {
 	int ret = EfxAdvanceFrameLut(&proc->timer, (s16 *)&proc->frame, proc->frame_config);
 
@@ -4807,7 +5377,7 @@ void EfxResireBG_Loop1(struct ProcEfxBG *proc)
 	}
 }
 
-void EfxResireBG_Loop2(struct ProcEfxBG *proc)
+static void EfxResireBG_Loop2(struct ProcEfxBG *proc)
 {
 	if (gEfxHpBarResireFlag == 2) {
 		gEfxBgSemaphore--;
@@ -4842,7 +5412,7 @@ void EfxResireBG_Loop2(struct ProcEfxBG *proc)
 	}
 }
 
-void EfxResireBG_Loop3(struct ProcEfxBG *proc)
+static void EfxResireBG_Loop3(struct ProcEfxBG *proc)
 {
 	struct Anim *anim = GetAnimAnotherSide(proc->anim);
 
@@ -4863,7 +5433,7 @@ void EfxResireBG_Loop3(struct ProcEfxBG *proc)
 	}
 }
 
-void EfxResireBG_Loop4(struct ProcEfxBG *proc)
+static void EfxResireBG_Loop4(struct ProcEfxBG *proc)
 {
 	int ret = EfxAdvanceFrameLut(&proc->timer, (s16 *)&proc->frame, proc->frame_config);
 
@@ -4889,7 +5459,7 @@ void EfxResireBG_Loop4(struct ProcEfxBG *proc)
 	}
 }
 
-void EfxResireBG2_Loop(struct ProcEfxBG *proc)
+static void EfxResireBG2_Loop(struct ProcEfxBG *proc)
 {
 	int ret = EfxAdvanceFrameLut(&proc->timer, (s16 *)&proc->frame, proc->frame_config);
 
@@ -4912,7 +5482,7 @@ void EfxResireBG2_Loop(struct ProcEfxBG *proc)
 	}
 }
 
-void NewEfxResireRST(struct Anim *anim, ProcPtr efxproc, int c)
+static void NewEfxResireRST(struct Anim *anim, ProcPtr efxproc, int c)
 {
 	struct ProcEfxRST *proc;
 
@@ -4925,7 +5495,7 @@ void NewEfxResireRST(struct Anim *anim, ProcPtr efxproc, int c)
 	proc->efxproc = efxproc;
 }
 
-void EfxResireRST_Loop(struct ProcEfxRST *proc)
+static void EfxResireRST_Loop(struct ProcEfxRST *proc)
 {
 	struct ProcEfx *otherProc = proc->efxproc;
 
@@ -4942,19 +5512,19 @@ void EfxResireRST_Loop(struct ProcEfxRST *proc)
 /**
  * Light
  */
-struct ProcScr CONST_DATA ProcScr_EfxLightning[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxLightning[] = {
 	PROC_NAME_DEBUG("efxLightning"),
 	PROC_REPEAT(EfxLightning_Loop),
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxLightningBG[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxLightningBG[] = {
 	PROC_NAME_DEBUG("efxLightningBG"),
 	PROC_REPEAT(EfxLightningBG_Loop),
 	PROC_END,
 };
 
-CONST_DATA u16 *ImgArray_EfxLightningBG[] = {
+static CONST_DATA u16 *ImgArray_EfxLightningBG[] = {
 	Img_EfxLightningBG_081531C8,
 	Img_EfxLightningBG_081531C8,
 	Img_EfxLightningBG_081531C8,
@@ -4990,7 +5560,7 @@ CONST_DATA u16 *ImgArray_EfxLightningBG[] = {
 	Img_EfxLightningBG_081571C8,
 };
 
-CONST_DATA u16 *PalArray_EfxLightningBG[] = {
+static CONST_DATA u16 *PalArray_EfxLightningBG[] = {
 	Pal_EfxLightningBG_08157BE8,
 	Pal_EfxLightningBG_08157BE8,
 	Pal_EfxLightningBG_08157BE8,
@@ -5026,7 +5596,7 @@ CONST_DATA u16 *PalArray_EfxLightningBG[] = {
 	Pal_EfxLightningBG_08157C08,
 };
 
-CONST_DATA u16 *TsaArray_EfxLightningBG[] = {
+static CONST_DATA u16 *TsaArray_EfxLightningBG[] = {
 	Tsa_EfxLightningBG_08157C28,
 	Tsa_EfxLightningBG_08157D4C,
 	Tsa_EfxLightningBG_08157E6C,
@@ -5062,19 +5632,19 @@ CONST_DATA u16 *TsaArray_EfxLightningBG[] = {
 	Tsa_EfxLightningBG_08159CE0,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxPurge[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxPurge[] = {
 	PROC_NAME_DEBUG("efxPurge"),
 	PROC_REPEAT(EfxPurge_Loop),
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxPurgeBG[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxPurgeBG[] = {
 	PROC_NAME_DEBUG("efxPurgeBG"),
 	PROC_REPEAT(EfxPurgeBG_Loop),
 	PROC_END,
 };
 
-CONST_DATA u16 *ImgArray_EfxPurgeBG[] = {
+static CONST_DATA u16 *ImgArray_EfxPurgeBG[] = {
 	Img_EfxLightningBG_081531C8,
 	Img_EfxLightningBG_081531C8,
 	Img_EfxLightningBG_081531C8,
@@ -5155,7 +5725,7 @@ CONST_DATA u16 *ImgArray_EfxPurgeBG[] = {
 	Img_EfxPurgeBG_081A2948,
 };
 
-CONST_DATA u16 *PalArray_EfxPurgeBG[] = {
+static CONST_DATA u16 *PalArray_EfxPurgeBG[] = {
 	Pal_EfxLightningBG_08157BE8,
 	Pal_EfxLightningBG_08157BE8,
 	Pal_EfxLightningBG_08157BE8,
@@ -5236,7 +5806,7 @@ CONST_DATA u16 *PalArray_EfxPurgeBG[] = {
 	Pal_EfxPurgeBG_081A3C6C,
 };
 
-CONST_DATA u16 *TsaArray_EfxPurgeBG[] = {
+static CONST_DATA u16 *TsaArray_EfxPurgeBG[] = {
 	Tsa_EfxPurgeBG_081A3C8C,
 	Tsa_EfxPurgeBG_081A3DB0,
 	Tsa_EfxPurgeBG_081A3ED0,
@@ -5317,14 +5887,14 @@ CONST_DATA u16 *TsaArray_EfxPurgeBG[] = {
 	Tsa_EfxPurgeBG_081AAB5C,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxPurgeOBJRND[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxPurgeOBJRND[] = {
 	PROC_NAME_DEBUG("efxPurgeOBJRND"),
 	PROC_REPEAT(EfxPurgeOBJRND_Loop),
 	PROC_SLEEP(69),
 	PROC_END,
 };
 
-CONST_DATA int Vecs_EfxPurgeOBJRND[] = {
+static CONST_DATA int Vecs_EfxPurgeOBJRND[] = {
 	0xD0, 0x30,
 	0xA0, 0x90,
 	0x40, 0x40,
@@ -5334,7 +5904,7 @@ CONST_DATA int Vecs_EfxPurgeOBJRND[] = {
 	0x50, 0x80,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxPurgeOBJ[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxPurgeOBJ[] = {
 	PROC_NAME_DEBUG("efxPurgeOBJ"),
 	PROC_ONEND(EfxPurgeOBJ_OnEnd),
 	PROC_SLEEP(69),
@@ -5355,7 +5925,7 @@ void StartSpellAnimLightning(struct Anim *anim)
 	proc->hitted = CheckRoundMiss(GetAnimRoundTypeAnotherSide(anim));
 }
 
-void EfxLightning_Loop(struct ProcEfx *proc)
+static void EfxLightning_Loop(struct ProcEfx *proc)
 {
 	struct Anim *anim = GetAnimAnotherSide(proc->anim);
 	int duration = EfxGetCamMovDuration();
@@ -5396,7 +5966,7 @@ void EfxLightning_Loop(struct ProcEfx *proc)
 	}
 }
 
-void NewEfxLightningBG(struct Anim *anim)
+static void NewEfxLightningBG(struct Anim *anim)
 {
 	struct ProcEfxBG *proc;
 
@@ -5459,7 +6029,7 @@ void NewEfxLightningBG(struct Anim *anim)
 	}
 }
 
-void EfxLightningBG_Loop(struct ProcEfxBG *proc)
+static void EfxLightningBG_Loop(struct ProcEfxBG *proc)
 {
 	int ret = EfxAdvanceFrameLut(&proc->timer, (s16 *)&proc->frame, proc->frame_config);
 
@@ -5507,7 +6077,7 @@ void StartSpellAnimPurge(struct Anim *anim)
 	gEfxPurgeCounter = 0;
 }
 
-void EfxPurge_PlaySFX(int location, int type)
+static void EfxPurge_PlaySFX(int location, int type)
 {
 	if (gEfxPurgeCounter & 1)
 		PlaySFX(SONG_FE, 0x100, location, type);
@@ -5517,7 +6087,7 @@ void EfxPurge_PlaySFX(int location, int type)
 	gEfxPurgeCounter++;
 }
 
-void EfxPurge_Loop(struct ProcEfx *proc)
+static void EfxPurge_Loop(struct ProcEfx *proc)
 {
 	struct Anim *anim = GetAnimAnotherSide(proc->anim);
 	int duration = EfxGetCamMovDuration();
@@ -5581,7 +6151,7 @@ void EfxPurge_Loop(struct ProcEfx *proc)
 	}
 }
 
-void NewEfxPurgeBG(struct Anim *anim)
+static void NewEfxPurgeBG(struct Anim *anim)
 {
 	struct ProcEfxBG *proc;
 
@@ -5700,7 +6270,7 @@ void NewEfxPurgeBG(struct Anim *anim)
 	SpellFx_SetSomeColorEffect();
 }
 
-void EfxPurgeBG_Loop(struct ProcEfxBG *proc)
+static void EfxPurgeBG_Loop(struct ProcEfxBG *proc)
 {
 	int ret = EfxAdvanceFrameLut(&proc->timer, (s16 *)&proc->frame, proc->frame_config);
 
@@ -5724,7 +6294,7 @@ void EfxPurgeBG_Loop(struct ProcEfxBG *proc)
 	}
 }
 
-void NewEfxPurgeOBJRND(struct Anim *anim)
+static void NewEfxPurgeOBJRND(struct Anim *anim)
 {
 	struct ProcEfxOBJ *proc;
 
@@ -5739,7 +6309,7 @@ void NewEfxPurgeOBJRND(struct Anim *anim)
 	proc->unk48 = 6;
 }
 
-void EfxPurgeOBJRND_Loop(struct ProcEfxOBJ *proc)
+static void EfxPurgeOBJRND_Loop(struct ProcEfxOBJ *proc)
 {
 	if (++proc->timer > proc->unk44) {
 		int x, y;
@@ -5759,7 +6329,7 @@ void EfxPurgeOBJRND_Loop(struct ProcEfxOBJ *proc)
 	}
 }
 
-void NewEfxPurgeOBJ(struct Anim *anim, int x, int y)
+static void NewEfxPurgeOBJ(struct Anim *anim, int x, int y)
 {
 	struct ProcEfxOBJ *proc;
 	struct Anim *frontAnim;
@@ -5779,7 +6349,7 @@ void NewEfxPurgeOBJ(struct Anim *anim, int x, int y)
 	SpellFx_RegisterObjGfx(Img_EfxPurgeOBJ, 32 * 4 * CHR_SIZE);
 }
 
-void EfxPurgeOBJ_OnEnd(struct ProcEfxOBJ *proc)
+static void EfxPurgeOBJ_OnEnd(struct ProcEfxOBJ *proc)
 {
 	BasRemove(proc->anim2);
 	gEfxBgSemaphore--;
@@ -5788,19 +6358,19 @@ void EfxPurgeOBJ_OnEnd(struct ProcEfxOBJ *proc)
 /**
  * Forblaze
  */
-struct ProcScr CONST_DATA ProcScr_EfxForblaze[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxForblaze[] = {
 	PROC_NAME_DEBUG("efxForblaze"),
 	PROC_REPEAT(EfxForblaze_Loop),
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxForblazeBG1[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxForblazeBG1[] = {
 	PROC_NAME_DEBUG("efxForblazeBG1"),
 	PROC_REPEAT(EfxForblazeBG1_Loop),
 	PROC_END,
 };
 
-CONST_DATA u16 *TsaArray_EfxForblazeBG1[] = {
+static CONST_DATA u16 *TsaArray_EfxForblazeBG1[] = {
 	Tsa_EfxForblazeBG1_0814092C,
 	Tsa_EfxForblazeBG1_081409DC,
 	Tsa_EfxForblazeBG1_08140A98,
@@ -5816,7 +6386,7 @@ CONST_DATA u16 *TsaArray_EfxForblazeBG1[] = {
 	Tsa_EfxForblazeBG1_08141288,
 };
 
-CONST_DATA u16 *ImgArray_EfxForblazeBG1[] = {
+static CONST_DATA u16 *ImgArray_EfxForblazeBG1[] = {
 	Img_EfxForblazeBG1_0813F5E0,
 	Img_EfxForblazeBG1_0813F5E0,
 	Img_EfxForblazeBG1_0813F5E0,
@@ -5832,14 +6402,14 @@ CONST_DATA u16 *ImgArray_EfxForblazeBG1[] = {
 	Img_EfxForblazeBG1_0813FF7C,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxForblazeBGCOL1[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxForblazeBGCOL1[] = {
 	PROC_NAME_DEBUG("efxForblazeBGCOL1"),
 	PROC_MARK(PROC_MARK_PAL_CHG),
 	PROC_REPEAT(EfxForblazeBGCOL1_Loop),
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxForblazeBGCtrl1[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxForblazeBGCtrl1[] = {
 	PROC_NAME_DEBUG("efxForblazeBGCtrl1"),
 	PROC_SLEEP(35),
 	PROC_REPEAT(EfxForblazeBGCtrl1_Loop1),
@@ -5850,13 +6420,13 @@ struct ProcScr CONST_DATA ProcScr_EfxForblazeBGCtrl1[] = {
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxForblazeObjHandle[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxForblazeOBJHandle[] = {
 	PROC_NAME_DEBUG("efxForblazeObjHandle"),
-	PROC_REPEAT(EfxForblazeObjHandle_Loop),
+	PROC_REPEAT(EfxForblazeOBJHandle_Loop),
 	PROC_END,
 };
 
-CONST_DATA int XposArray_EfxForblazeOBJ[] = {
+static CONST_DATA int XposArray_EfxForblazeOBJ[] = {
 	0x14,
 	0x6B,
 	0xE4,
@@ -5881,31 +6451,31 @@ CONST_DATA int XposArray_EfxForblazeOBJ[] = {
 	-1,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxForblazeOBJ[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxForblazeOBJ[] = {
 	PROC_NAME_DEBUG("efxForblazeOBJ"),
 	PROC_REPEAT(EfxForblazeOBJ_Loop),
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxForblazeBG2[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxForblazeBG2[] = {
 	PROC_NAME_DEBUG("efxForblazeBG2"),
 	PROC_REPEAT(EfxForblazeBG2_Loop),
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxForblazeOBJCtrl[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxForblazeOBJCtrl[] = {
 	PROC_NAME_DEBUG("efxForblazeOBJCtrl"),
 	PROC_REPEAT(EfxForblazeOBJCtrl_Loop),
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxForblazeOBJFall[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxForblazeOBJFall[] = {
 	PROC_NAME_DEBUG("efxForblazeOBJFall"),
 	PROC_REPEAT(EfxForblazeOBJFall_Loop),
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxForblazeRST[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxForblazeRST[] = {
 	PROC_NAME_DEBUG("efxForblazeRST"),
 	PROC_REPEAT(EfxForblazeRST_Loop),
 	PROC_END,
@@ -5925,7 +6495,7 @@ void StartSpellAnimForblaze(struct Anim *anim)
 	proc->hitted = CheckRoundMiss(GetAnimRoundTypeAnotherSide(anim));
 }
 
-void EfxForblaze_Loop(struct ProcEfx *proc)
+static void EfxForblaze_Loop(struct ProcEfx *proc)
 {
 	struct Anim *anim = GetAnimAnotherSide(proc->anim);
 	int duration = EfxGetCamMovDuration();
@@ -5944,7 +6514,7 @@ void EfxForblaze_Loop(struct ProcEfx *proc)
 	}
 
 	if (proc->timer == (duration + 0x5A)) {
-		NewEfxForblazeObjHandle(anim, 0x3C);
+		NewEfxForblazeOBJHandle(anim, 0x3C);
 		PlaySFX(SONG_12E, 0x100, 0x78, 0);
 		return;
 	}
@@ -5983,7 +6553,7 @@ void EfxForblaze_Loop(struct ProcEfx *proc)
 	}
 }
 
-void NewEfxForblazeBG1(struct Anim *anim)
+static void NewEfxForblazeBG1(struct Anim *anim)
 {
 	struct ProcEfxBG *proc;
 
@@ -6051,7 +6621,7 @@ void NewEfxForblazeBG1(struct Anim *anim)
 	SpellFx_SetSomeColorEffect();
 }
 
-void EfxForblazeBG1_Loop(struct ProcEfxBG *proc)
+static void EfxForblazeBG1_Loop(struct ProcEfxBG *proc)
 {
 	int ret = EfxAdvanceFrameLut(&proc->timer, (s16 *)&proc->frame, proc->frame_config);
 
@@ -6075,7 +6645,7 @@ void EfxForblazeBG1_Loop(struct ProcEfxBG *proc)
 	}
 }
 
-void NewEfxForblazeBGCOL1(struct Anim *anim, int duration)
+static void NewEfxForblazeBGCOL1(struct Anim *anim, int duration)
 {
 	struct ProcEfxBGCOL *proc;
 
@@ -6101,7 +6671,7 @@ void NewEfxForblazeBGCOL1(struct Anim *anim, int duration)
 	SpellFx_RegisterBgPal(Pal_EfxForblazeBG1, PLTT_SIZE_4BPP);
 }
 
-void EfxForblazeBGCOL1_Loop(struct ProcEfxBGCOL *proc)
+static void EfxForblazeBGCOL1_Loop(struct ProcEfxBGCOL *proc)
 {
 	int ret = EfxAdvanceFrameLut(&proc->timer, (i16 *)&proc->frame, proc->frame_config);
 
@@ -6118,28 +6688,28 @@ void EfxForblazeBGCOL1_Loop(struct ProcEfxBGCOL *proc)
 	}
 }
 
-void NewEfxForblazeBGCtrl1(void)
+static void NewEfxForblazeBGCtrl1(void)
 {
 	gEfxBgSemaphore++;
 
 	SpawnProc(ProcScr_EfxForblazeBGCtrl1, PROC_TREE_3);
 }
 
-void EfxForblazeBGCtrl1_Loop1(ProcPtr proc)
+static void EfxForblazeBGCtrl1_Loop1(ProcPtr proc)
 {
 	gDispIo.bg_off[BG_1].y = 8;
 
 	Proc_Break(proc);
 }
 
-void EfxForblazeBGCtrl1_Loop2(ProcPtr proc)
+static void EfxForblazeBGCtrl1_Loop2(ProcPtr proc)
 {
 	gDispIo.bg_off[BG_1].y = 16;
 
 	Proc_Break(proc);
 }
 
-void EfxForblazeBGCtrl1_Loop3(ProcPtr proc)
+static void EfxForblazeBGCtrl1_Loop3(ProcPtr proc)
 {
 	gDispIo.bg_off[BG_1].y = 24;
 
@@ -6147,13 +6717,13 @@ void EfxForblazeBGCtrl1_Loop3(ProcPtr proc)
 	Proc_Break(proc);
 }
 
-void NewEfxForblazeObjHandle(struct Anim *anim, int duration)
+static void NewEfxForblazeOBJHandle(struct Anim *anim, int duration)
 {
 	struct ProcEfx *proc;
 
 	gEfxBgSemaphore++;
 
-	proc = SpawnProc(ProcScr_EfxForblazeObjHandle, PROC_TREE_3);
+	proc = SpawnProc(ProcScr_EfxForblazeOBJHandle, PROC_TREE_3);
 	proc->anim = anim;
 	proc->timer = 0;
 	proc->step = duration;
@@ -6166,7 +6736,7 @@ void NewEfxForblazeObjHandle(struct Anim *anim, int duration)
 	SpellFx_RegisterObjPal(Pal_EfxForblazeOBJ, PLTT_SIZE_4BPP);
 }
 
-void EfxForblazeObjHandle_Loop(struct ProcEfx *proc)
+static void EfxForblazeOBJHandle_Loop(struct ProcEfx *proc)
 {
 	int x;
 
@@ -6192,7 +6762,7 @@ void EfxForblazeObjHandle_Loop(struct ProcEfx *proc)
 	NewEfxForblazeOBJ(proc->anim, x, 0x50);
 }
 
-void NewEfxForblazeOBJ(struct Anim *anim, int x, int y)
+static void NewEfxForblazeOBJ(struct Anim *anim, int x, int y)
 {
 	struct Anim *anim2;
 	struct ProcEfxMagicOBJ *proc;
@@ -6209,7 +6779,7 @@ void NewEfxForblazeOBJ(struct Anim *anim, int x, int y)
 	anim2->yPosition = y;
 }
 
-void EfxForblazeOBJ_Loop(struct ProcEfxMagicOBJ *proc)
+static void EfxForblazeOBJ_Loop(struct ProcEfxMagicOBJ *proc)
 {
 	proc->timer++;
 
@@ -6220,7 +6790,7 @@ void EfxForblazeOBJ_Loop(struct ProcEfxMagicOBJ *proc)
 	}
 }
 
-void NewEfxForblazeBG2(struct Anim *anim, int duration)
+static void NewEfxForblazeBG2(struct Anim *anim, int duration)
 {
 	struct ProcEfxBG *proc;
 
@@ -6242,7 +6812,7 @@ void NewEfxForblazeBG2(struct Anim *anim, int duration)
 	SetWinEnable(0, 0, 0);
 }
 
-void EfxForblazeBG2_Loop(struct ProcEfxBG *proc)
+static void EfxForblazeBG2_Loop(struct ProcEfxBG *proc)
 {
 	if ((proc->timer & 1) == 0) {
 		const u16 *pal_src;
@@ -6307,7 +6877,7 @@ void EfxForblazeBG2_Loop(struct ProcEfxBG *proc)
 	}
 }
 
-void NewEfxForblazeOBJCtrl(struct Anim *anim)
+static void NewEfxForblazeOBJCtrl(struct Anim *anim)
 {
 	struct ProcEfxMagic *proc;
 
@@ -6325,7 +6895,7 @@ void NewEfxForblazeOBJCtrl(struct Anim *anim)
 	SpellFx_RegisterObjPal(Pal_EfxForblazeOBJ, PLTT_SIZE_4BPP);
 }
 
-void EfxForblazeOBJCtrl_Loop(struct ProcEfxMagic *proc)
+static void EfxForblazeOBJCtrl_Loop(struct ProcEfxMagic *proc)
 {
 	proc->timer++;
 
@@ -6357,7 +6927,7 @@ void EfxForblazeOBJCtrl_Loop(struct ProcEfxMagic *proc)
 	}
 }
 
-void NewEfxForblazeOBJFall(struct Anim *anim, int type, int unused)
+static void NewEfxForblazeOBJFall(struct Anim *anim, int type, int unused)
 {
 	u32 tmp;
 	struct Anim *new_anim;
@@ -6414,7 +6984,7 @@ void NewEfxForblazeOBJFall(struct Anim *anim, int type, int unused)
 	new_anim->yPosition = proc->unk3A;
 }
 
-void EfxForblazeOBJFall_Loop(struct ProcEfxOBJ *proc)
+static void EfxForblazeOBJFall_Loop(struct ProcEfxOBJ *proc)
 {
 	int ret;
 	struct Anim *sub_anim = proc->anim2;
@@ -6437,7 +7007,7 @@ void EfxForblazeOBJFall_Loop(struct ProcEfxOBJ *proc)
 	proc->timer++;
 }
 
-void HBlank_EfxForblaze(void)
+static void HBlank_EfxForblaze(void)
 {
 	if (!(REG_DISPSTAT & DISPSTAT_VBLANK)) {
 		REG_BG1HOFS = *gpBg2ScrollOffset;
@@ -6447,7 +7017,7 @@ void HBlank_EfxForblaze(void)
 	}
 }
 
-void NewEfxForblazeRST(int duration)
+static void NewEfxForblazeRST(int duration)
 {
 	struct ProcEfxMagic *proc;
 
@@ -6459,7 +7029,7 @@ void NewEfxForblazeRST(int duration)
 	proc->unk30 = 0;
 }
 
-void EfxForblazeRST_Loop(struct ProcEfxMagic *proc)
+static void EfxForblazeRST_Loop(struct ProcEfxMagic *proc)
 {
 	u32 i;
 	u16 *buf;
@@ -6484,19 +7054,19 @@ void EfxForblazeRST_Loop(struct ProcEfxMagic *proc)
 	}
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxDivine[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxDivine[] = {
 	PROC_NAME_DEBUG("efxDivine"),
 	PROC_REPEAT(EfxDivine_Loop),
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxDivineBG[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxDivineBG[] = {
 	PROC_NAME_DEBUG("efxDivineBG"),
 	PROC_REPEAT(EfxDivineBG_Loop),
 	PROC_END,
 };
 
-CONST_DATA u16 *ImgArray_EfxDivineBG[] = {
+static CONST_DATA u16 *ImgArray_EfxDivineBG[] = {
 	Img_EfxDivineBG1_081762DC,
 	Img_EfxDivineBG1_081762DC,
 	Img_EfxDivineBG1_081762DC,
@@ -6519,7 +7089,7 @@ CONST_DATA u16 *ImgArray_EfxDivineBG[] = {
 	Img_EfxDivineBG1_081762DC,
 };
 
-CONST_DATA u16 *TsaArray_EfxDivineBG[] = {
+static CONST_DATA u16 *TsaArray_EfxDivineBG[] = {
 	Tsa_EfxDivineBG1_08179AB8,
 	Tsa_EfxDivineBG1_08179B58,
 	Tsa_EfxDivineBG1_08179C00,
@@ -6542,19 +7112,19 @@ CONST_DATA u16 *TsaArray_EfxDivineBG[] = {
 	Tsa_EfxDivineBG1_0817A84C,
 };
 
-CONST_DATA u16 *ImgArray_EfxDivineBG2[] = {
+static CONST_DATA u16 *ImgArray_EfxDivineBG2[] = {
 	Img_EfxDivineBG1_081762DC,
 	Img_EfxDivineBG1_081762DC,
 	Img_EfxDivineBG1_081762DC,
 };
 
-CONST_DATA u16 *TsaArray_EfxDivineBG2[] = {
+static CONST_DATA u16 *TsaArray_EfxDivineBG2[] = {
 	Tsa_EfxDivineBG2_0817A8E8,
 	Tsa_EfxDivineBG2_0817A984,
 	Tsa_EfxDivineBG2_0817AA20,
 };
 
-CONST_DATA u16 *ImgArray_EfxDivineBG3[] = {
+static CONST_DATA u16 *ImgArray_EfxDivineBG3[] = {
 	Img_EfxDivineBG3_0816E3CC,
 	Img_EfxDivineBG3_0816E3CC,
 	Img_EfxDivineBG3_0816E980,
@@ -6578,7 +7148,7 @@ CONST_DATA u16 *ImgArray_EfxDivineBG3[] = {
 	Img_EfxDivineBG3_08175D7C,
 };
 
-CONST_DATA u16 *TsaArray_EfxDivineBG3[] = {
+static CONST_DATA u16 *TsaArray_EfxDivineBG3[] = {
 	Tsa_EfxDivineBG3_08176A8C,
 	Tsa_EfxDivineBG3_08176C20,
 	Tsa_EfxDivineBG3_08176E24,
@@ -6602,25 +7172,25 @@ CONST_DATA u16 *TsaArray_EfxDivineBG3[] = {
 	Tsa_EfxDivineBG3_08179990,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxDivineOBJ[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxDivineOBJ[] = {
 	PROC_NAME_DEBUG("efxDivineOBJ"),
 	PROC_REPEAT(EfxDivineOBJ_Loop),
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxAureola[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxAureola[] = {
 	PROC_NAME_DEBUG("efxAureola"),
 	PROC_REPEAT(EfxAureola_Loop),
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxAureolaBG[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxAureolaBG[] = {
 	PROC_NAME_DEBUG("efxAureolaBG"),
 	PROC_REPEAT(EfxAureolaBG_Loop),
 	PROC_END,
 };
 
-CONST_DATA u16 *ImgArray_EfxAureolaBG[] = {
+static CONST_DATA u16 *ImgArray_EfxAureolaBG[] = {
 	Img_EfxAureolaBG2,
 	Img_EfxAureolaBG_081BA374,
 	Img_EfxAureolaBG_081BA374,
@@ -6628,7 +7198,7 @@ CONST_DATA u16 *ImgArray_EfxAureolaBG[] = {
 	Img_EfxAureolaBG_081BA374,
 };
 
-CONST_DATA u16 *TsaArray_EfxAureolaBG[] = {
+static CONST_DATA u16 *TsaArray_EfxAureolaBG[] = {
 	Tsa_EfxAureolaBG_081BB3DC,
 	Tsa_EfxAureolaBG_081BB75C,
 	Tsa_EfxAureolaBG_081BB8E0,
@@ -6636,44 +7206,44 @@ CONST_DATA u16 *TsaArray_EfxAureolaBG[] = {
 	Tsa_EfxAureolaBG_081BBB00,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxAureolaBG2[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxAureolaBG2[] = {
 	PROC_NAME_DEBUG("efxAureolaBG2"),
 	PROC_REPEAT(EfxAureolaBG2_Loop),
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxAureolaBG2COL[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxAureolaBG2COL[] = {
 	PROC_NAME_DEBUG("efxAureolaBG2COL"),
 	PROC_MARK(PROC_MARK_PAL_CHG),
 	PROC_REPEAT(EfxAureolaBG2COL_Loop),
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxAureolaOBJ[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxAureolaOBJ[] = {
 	PROC_NAME_DEBUG("efxAureolaOBJ"),
 	PROC_REPEAT(EfxAureolaOBJ_Loop),
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxAureolaOBJCtrl[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxAureolaOBJCtrl[] = {
 	PROC_NAME_DEBUG("efxAureolaOBJCtrl"),
 	PROC_REPEAT(EfxAureolaOBJCtrl_Loop),
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxAureolaOBJ2[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxAureolaOBJ2[] = {
 	PROC_NAME_DEBUG("efxAureolaOBJ2"),
 	PROC_REPEAT(EfxAureolaOBJ2_Loop),
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxAureolaOBJ3[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxAureolaOBJ3[] = {
 	PROC_NAME_DEBUG("efxAureolaOBJ3"),
 	PROC_REPEAT(EfxAureolaOBJ3_Loop),
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxAureolaOBJ3Ctrl[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxAureolaOBJ3Ctrl[] = {
 	PROC_NAME_DEBUG("efxAureolaOBJ3Ctrl"),
 	PROC_REPEAT(EfxAureolaOBJ3Ctrl_Loop),
 	PROC_END,
@@ -6696,7 +7266,7 @@ void StartSpellAnimDivine(struct Anim *anim)
 	proc->hitted = CheckRoundMiss(GetAnimRoundTypeAnotherSide(anim));
 }
 
-void EfxDivine_Loop(struct ProcEfx *proc)
+static void EfxDivine_Loop(struct ProcEfx *proc)
 {
 	struct Anim *anim = GetAnimAnotherSide(proc->anim);
 	int duration = EfxGetCamMovDuration();
@@ -6754,7 +7324,7 @@ void EfxDivine_Loop(struct ProcEfx *proc)
 	}
 }
 
-void NewEfxDivineBG(struct Anim *anim)
+static void NewEfxDivineBG(struct Anim *anim)
 {
 	struct ProcEfxBG *proc;
 
@@ -6812,7 +7382,7 @@ void NewEfxDivineBG(struct Anim *anim)
 	SpellFx_SetSomeColorEffect();
 }
 
-void NewEfxDivineBG2(struct Anim *anim)
+static void NewEfxDivineBG2(struct Anim *anim)
 {
 	struct ProcEfxBG *proc;
 
@@ -6846,7 +7416,7 @@ void NewEfxDivineBG2(struct Anim *anim)
 	SpellFx_SetSomeColorEffect();
 }
 
-void NewEfxDivineBG3(struct Anim *anim)
+static void NewEfxDivineBG3(struct Anim *anim)
 {
 	struct ProcEfxBG *proc;
 
@@ -6899,7 +7469,7 @@ void NewEfxDivineBG3(struct Anim *anim)
 	SpellFx_SetSomeColorEffect();
 }
 
-void EfxDivineBG_Loop(struct ProcEfxBG *proc)
+static void EfxDivineBG_Loop(struct ProcEfxBG *proc)
 {
 	int ret = EfxAdvanceFrameLut(&proc->timer, (s16 *)&proc->frame, proc->frame_config);
 
@@ -6921,7 +7491,7 @@ void EfxDivineBG_Loop(struct ProcEfxBG *proc)
 	}
 }
 
-void NewEfxDivineOBJ(struct Anim *anim)
+static void NewEfxDivineOBJ(struct Anim *anim)
 {
 	struct ProcEfxOBJ *proc;
 	struct Anim *frontAnim;
@@ -6944,7 +7514,7 @@ void NewEfxDivineOBJ(struct Anim *anim)
 	SpellFx_RegisterObjGfx(Img_EfxDivineOBJ, 32 * 4 * CHR_SIZE);
 }
 
-void EfxDivineOBJ_Loop(struct ProcEfxOBJ *proc)
+static void EfxDivineOBJ_Loop(struct ProcEfxOBJ *proc)
 {
 	proc->timer++;
 
@@ -6972,7 +7542,7 @@ void StartSpellAnimAureola(struct Anim *anim)
 	proc->hitted = CheckRoundMiss(GetAnimRoundTypeAnotherSide(anim));
 }
 
-void EfxAureola_Loop(struct ProcEfx *proc)
+static void EfxAureola_Loop(struct ProcEfx *proc)
 {
 	struct Anim *anim = GetAnimAnotherSide(proc->anim);
 	int duration = EfxGetCamMovDuration();
@@ -7030,7 +7600,7 @@ void EfxAureola_Loop(struct ProcEfx *proc)
 	}
 }
 
-void NewEfxAureolaBG(struct Anim *anim)
+static void NewEfxAureolaBG(struct Anim *anim)
 {
 	struct ProcEfxBG *proc;
 
@@ -7068,7 +7638,7 @@ void NewEfxAureolaBG(struct Anim *anim)
 	}
 }
 
-void EfxAureolaBG_Loop(struct ProcEfxBG *proc)
+static void EfxAureolaBG_Loop(struct ProcEfxBG *proc)
 {
 	int ret = EfxAdvanceFrameLut(&proc->timer, (i16 *)&proc->frame, proc->frame_config);
 
@@ -7089,7 +7659,7 @@ void EfxAureolaBG_Loop(struct ProcEfxBG *proc)
 	}
 }
 
-void NewEfxAureolaBG2(struct Anim *anim, int duration)
+static void NewEfxAureolaBG2(struct Anim *anim, int duration)
 {
 	struct ProcEfxBG *proc;
 
@@ -7110,7 +7680,7 @@ void NewEfxAureolaBG2(struct Anim *anim, int duration)
 	SpellFx_SetSomeColorEffect();
 }
 
-void EfxAureolaBG2_Loop(struct ProcEfxBG *proc)
+static void EfxAureolaBG2_Loop(struct ProcEfxBG *proc)
 {
 	if (1 & proc->timer) {
 		int x = (proc->unk32 -= 12);
@@ -7143,7 +7713,7 @@ void EfxAureolaBG2_Loop(struct ProcEfxBG *proc)
 	}
 }
 
-void NewEfxAureolaBG2COL(struct Anim *anim, int duration)
+static void NewEfxAureolaBG2COL(struct Anim *anim, int duration)
 {
 	struct ProcEfxBGCOL *proc;
 
@@ -7168,7 +7738,7 @@ void NewEfxAureolaBG2COL(struct Anim *anim, int duration)
 	SpellFx_RegisterBgPal(Pal_EfxAureolaBG2, 0x20);
 }
 
-void EfxAureolaBG2COL_Loop(struct ProcEfxBGCOL *proc)
+static void EfxAureolaBG2COL_Loop(struct ProcEfxBGCOL *proc)
 {
 	int ret = EfxAdvanceFrameLut(&proc->timer, (i16 *)&proc->frame, proc->frame_config);
 
@@ -7185,7 +7755,7 @@ void EfxAureolaBG2COL_Loop(struct ProcEfxBGCOL *proc)
 	}
 }
 
-void NewEfxAureolaOBJ(struct Anim *anim, int duration)
+static void NewEfxAureolaOBJ(struct Anim *anim, int duration)
 {
 	struct ProcEfxMagic *proc;
 
@@ -7202,7 +7772,7 @@ void NewEfxAureolaOBJ(struct Anim *anim, int duration)
 	SpellFx_RegisterObjGfx(Img_EfxAureolaOBJ, 0x1000);
 }
 
-void EfxAureolaOBJ_Loop(struct ProcEfxMagic *proc)
+static void EfxAureolaOBJ_Loop(struct ProcEfxMagic *proc)
 {
 	int i;
 
@@ -7222,7 +7792,7 @@ void EfxAureolaOBJ_Loop(struct ProcEfxMagic *proc)
 	}
 }
 
-void NewEfxAureolaOBJCtrl(struct Anim *anim, int unused)
+static void NewEfxAureolaOBJCtrl(struct Anim *anim, int unused)
 {
 	int rn1, rn2;
 	struct Anim *anim2;
@@ -7277,7 +7847,7 @@ void NewEfxAureolaOBJCtrl(struct Anim *anim, int unused)
 	anim2->yPosition = 0x100;
 }
 
-void EfxAureolaOBJCtrl_Loop(struct ProcEfxAureolaOBJ *proc)
+static void EfxAureolaOBJCtrl_Loop(struct ProcEfxAureolaOBJ *proc)
 {
 	u16 x, y;
 	struct Anim *anim = proc->anim2;
@@ -7297,7 +7867,7 @@ void EfxAureolaOBJCtrl_Loop(struct ProcEfxAureolaOBJ *proc)
 	proc->timer++;
 }
 
-void NewEfxAureolaOBJ2(struct Anim *anim, int duration)
+static void NewEfxAureolaOBJ2(struct Anim *anim, int duration)
 {
 	struct Anim *anim2, *anim3;
 	struct ProcEfxAureolaOBJ *proc;
@@ -7339,7 +7909,7 @@ void NewEfxAureolaOBJ2(struct Anim *anim, int duration)
 	anim3->yPosition = proc->unk3A;
 }
 
-void EfxAureolaOBJ2_Loop(struct ProcEfxAureolaOBJ *proc)
+static void EfxAureolaOBJ2_Loop(struct ProcEfxAureolaOBJ *proc)
 {
 	struct Anim *anim2 = proc->anim2;
 	struct Anim *anim3 = proc->anim3;
@@ -7364,7 +7934,7 @@ void EfxAureolaOBJ2_Loop(struct ProcEfxAureolaOBJ *proc)
 	}
 }
 
-void NewEfxAureolaOBJ3(struct Anim *anim)
+static void NewEfxAureolaOBJ3(struct Anim *anim)
 {
 	struct ProcEfxAureolaOBJ *proc;
 
@@ -7377,7 +7947,7 @@ void NewEfxAureolaOBJ3(struct Anim *anim)
 	proc->unk48 = 0;
 }
 
-void EfxAureolaOBJ3_Loop(struct ProcEfxAureolaOBJ *proc)
+static void EfxAureolaOBJ3_Loop(struct ProcEfxAureolaOBJ *proc)
 {
 	u32 i;
 
@@ -7397,7 +7967,7 @@ void EfxAureolaOBJ3_Loop(struct ProcEfxAureolaOBJ *proc)
 	}
 }
 
-void NewEfxAureolaOBJ3Ctrl(struct Anim *anim, int unused)
+static void NewEfxAureolaOBJ3Ctrl(struct Anim *anim, int unused)
 {
 	u32 rn, tmp1, tmp2;
 	struct Anim *anim2;
@@ -7441,7 +8011,7 @@ void NewEfxAureolaOBJ3Ctrl(struct Anim *anim, int unused)
 	anim2->yPosition = 0x100;
 }
 
-void EfxAureolaOBJ3Ctrl_Loop(struct ProcEfxAureolaOBJ *proc)
+static void EfxAureolaOBJ3Ctrl_Loop(struct ProcEfxAureolaOBJ *proc)
 {
 	u16 x, y;
 	struct Anim *anim = proc->anim2;
@@ -7461,33 +8031,33 @@ void EfxAureolaOBJ3Ctrl_Loop(struct ProcEfxAureolaOBJ *proc)
 	proc->timer++;
 }
 
-struct ProcScr CONST_DATA ProcScr_EfxApocalypse[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxApocalypse[] = {
 	PROC_NAME_DEBUG("efxApocalypse"),
 	PROC_REPEAT(EfxApocalypse_Loop),
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxApocalypseBG[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxApocalypseBG[] = {
 	PROC_NAME_DEBUG("efxApocalypseBG"),
 	PROC_REPEAT(EfxApocalypseBG_Loop),
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxApocalypseBGCtrl[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxApocalypseBGCtrl[] = {
 	PROC_NAME_DEBUG("efxApocalypseBGCtrl"),
 	PROC_SLEEP(145),
 	PROC_REPEAT(EfxApocalypseBGCtrl_Loop),
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxApocalypseBGCOL[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxApocalypseBGCOL[] = {
 	PROC_NAME_DEBUG("efxApocalypseBGCOL"),
 	PROC_MARK(PROC_MARK_PAL_CHG),
 	PROC_REPEAT(EfxApocalypseBGCOL_Loop),
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxApocalypseOBJ[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxApocalypseOBJ[] = {
 	PROC_NAME_DEBUG("efxApocalypseOBJ"),
 	PROC_SLEEP(195),
 	PROC_REPEAT(EfxApocalypseOBJ_Loop1),
@@ -7506,7 +8076,7 @@ extern CONST_DATA AnimScr AnimScr_085EB964[];
 extern CONST_DATA AnimScr AnimScr_085EB96C[];
 extern CONST_DATA AnimScr AnimScr_085EB974[];
 
-CONST_DATA u32 *AnimArray_EfxApocalypseOBJ[] = {
+static CONST_DATA u32 *AnimArray_EfxApocalypseOBJ[] = {
 	(u32 *)AnimScr_085EB93C,
 	(u32 *)AnimScr_085EB944,
 	(u32 *)AnimScr_085EB94C,
@@ -7517,66 +8087,66 @@ CONST_DATA u32 *AnimArray_EfxApocalypseOBJ[] = {
 	(u32 *)AnimScr_085EB974,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxApocalypseBGCOL2[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxApocalypseBGCOL2[] = {
 	PROC_NAME_DEBUG("efxApocalypseBGCOL2"),
 	PROC_MARK(PROC_MARK_PAL_CHG),
 	PROC_REPEAT(EfxApocalypseBGCOL2_Loop),
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxApocalypseDummy[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxApocalypseDummy[] = {
 	PROC_NAME_DEBUG("efxApocalypseDummy"),
 	PROC_REPEAT(EfxApocalypseDummy_Loop),
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxApocalypseBgFlash1[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxApocalypseBgFlash1[] = {
 	PROC_NAME_DEBUG("efxApocalypseBgFlash1"),
 	PROC_REPEAT(EfxApocalypseBgFlash1_Loop),
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxApocalypseBgFlash2[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxApocalypseBgFlash2[] = {
 	PROC_NAME_DEBUG("efxApocalypseBgFlash2"),
 	PROC_REPEAT(EfxApocalypseBgFlash2_Loop1),
 	PROC_REPEAT(EfxApocalypseBgFlash2_Loop2),
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxApocalypseBG2[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxApocalypseBG2[] = {
 	PROC_NAME_DEBUG("efxApocalypseBG2"),
 	PROC_REPEAT(EfxApocalypseBG2_Loop),
 	PROC_END,
 };
 
-CONST_DATA u16 *ImgArray_EfxApocalypseBG2[] = {
+static CONST_DATA u16 *ImgArray_EfxApocalypseBG2[] = {
 	Img_EfxApocalypseBG2_0817BBD4,
 	Img_EfxApocalypseBG2_0817D4E0,
 	Img_EfxApocalypseBG2_0817ED8C,
 	Img_EfxApocalypseBG2_081804F4,
 };
 
-CONST_DATA u16 *TsaArray_EfxApocalypseBG2[] = {
+static CONST_DATA u16 *TsaArray_EfxApocalypseBG2[] = {
 	Tsa_EfxApocalypseBG2_08181E80,
 	Tsa_EfxApocalypseBG2_08182320,
 	Tsa_EfxApocalypseBG2_081827B0,
 	Tsa_EfxApocalypseBG2_08182C4C,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxApocalypseOBJ2[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxApocalypseOBJ2[] = {
 	PROC_NAME_DEBUG("efxApocalypseOBJ2"),
 	PROC_REPEAT(EfxApocalypseOBJ2_Loop1),
 	PROC_REPEAT(EfxApocalypseOBJ2_Loop2),
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxApocalypseOBJ3[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxApocalypseOBJ3[] = {
 	PROC_NAME_DEBUG("efxApocalypseOBJ3"),
 	PROC_REPEAT(EfxApocalypseOBJ3_Loop),
 	PROC_END,
 };
 
-CONST_DATA int DuraArray_EfxApocalypseOBJ3RND[] = {
+static CONST_DATA int DuraArray_EfxApocalypseOBJ3RND[] = {
 	43, 38, 44, 36, 43, 41, 50, 44,
 	48, 35, 36, 34, 44, 45, 35, 35,
 	49, 38, 35, 44, 50, 46, 31, 45,
@@ -7586,7 +8156,7 @@ CONST_DATA int DuraArray_EfxApocalypseOBJ3RND[] = {
 	42, 49, -1,
 };
 
-CONST_DATA int LoArray_EfxApocalypseOBJ3RND[] = {
+static CONST_DATA int LoArray_EfxApocalypseOBJ3RND[] = {
 	0x7C34, 0x85C7, 0x3FB2, 0x7C4D, 0x8810, 0xFF13, 0xDB8E, 0xA559,
 	0x7A6C, 0x585F, 0x9EEA, 0x3365, 0xFD48, 0xA3AB, 0x83C6, 0xC871,
 	0x5AA4, 0x12F7, 0x2422, 0x267D, 0x7C80, 0xF843, 0xB9FE, 0x2F89,
@@ -7596,7 +8166,7 @@ CONST_DATA int LoArray_EfxApocalypseOBJ3RND[] = {
 	0xEF84, 0x4D57,
 };
 
-CONST_DATA int StateArray_EfxApocalypseOBJ3RND[] = {
+static CONST_DATA int StateArray_EfxApocalypseOBJ3RND[] = {
 	1, 0, 6, 0, 2, 3, 4, 4,
 	0, 3, 4, 5, 6, 4, 5, 6,
 	4, 5, 1, 6, 3, 2, 4, 0,
@@ -7606,7 +8176,7 @@ CONST_DATA int StateArray_EfxApocalypseOBJ3RND[] = {
 	3, 2,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxApocalypseOBJ3RND[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxApocalypseOBJ3RND[] = {
 	PROC_NAME_DEBUG("efxApocalypseOBJ3RND"),
 	PROC_REPEAT(EfxApocalypseOBJ3RND_Loop),
 	PROC_END,
@@ -7629,7 +8199,7 @@ void StartSpellAnimApocalypse(struct Anim *anim)
 	proc->hitted = CheckRoundMiss(GetAnimRoundTypeAnotherSide(anim));
 }
 
-void EfxApocalypse_Loop(struct ProcEfx *proc)
+static void EfxApocalypse_Loop(struct ProcEfx *proc)
 {
 	struct Anim *anim_other = GetAnimAnotherSide(proc->anim);
 	int duration = EfxGetCamMovDuration();
@@ -7697,7 +8267,7 @@ void EfxApocalypse_Loop(struct ProcEfx *proc)
 	}
 }
 
-void NewEfxApocalypseBG(struct Anim *anim, int duration)
+static void NewEfxApocalypseBG(struct Anim *anim, int duration)
 {
 	struct ProcEfxBG *proc;
 
@@ -7716,7 +8286,7 @@ void NewEfxApocalypseBG(struct Anim *anim, int duration)
 	SetWinEnable(0, 0, 0);
 }
 
-void EfxApocalypseBG_Loop(struct ProcEfxBG *proc)
+static void EfxApocalypseBG_Loop(struct ProcEfxBG *proc)
 {
 	if (++proc->timer == proc->terminator) {
 		SpellFx_ClearBG1();
@@ -7726,7 +8296,7 @@ void EfxApocalypseBG_Loop(struct ProcEfxBG *proc)
 	}
 }
 
-void NewEfxApocalypseBGCtrl(struct Anim *anim)
+static void NewEfxApocalypseBGCtrl(struct Anim *anim)
 {
 	struct ProcEfxBG *proc;
 
@@ -7740,7 +8310,7 @@ void NewEfxApocalypseBGCtrl(struct Anim *anim)
 	proc->unk30 = 0;
 }
 
-void EfxApocalypseBGCtrl_Loop(struct ProcEfxBG *proc)
+static void EfxApocalypseBGCtrl_Loop(struct ProcEfxBG *proc)
 {
 	u16 ret = Interpolate(INTERPOLATE_LINEAR, 0, 0xFF, proc->unk30, 0x96);
 	int tmp1;
@@ -7773,7 +8343,7 @@ void EfxApocalypseBGCtrl_Loop(struct ProcEfxBG *proc)
 	}
 }
 
-void NewEfxApocalypseBGCOL(struct Anim *anim)
+static void NewEfxApocalypseBGCOL(struct Anim *anim)
 {
 	struct ProcEfxBGCOL *proc;
 
@@ -7789,7 +8359,7 @@ void NewEfxApocalypseBGCOL(struct Anim *anim)
 	EnablePalSync();
 }
 
-void EfxApocalypseBGCOL_Loop(struct ProcEfxBGCOL *proc)
+static void EfxApocalypseBGCOL_Loop(struct ProcEfxBGCOL *proc)
 {
 	int ret = Interpolate(0, 0x10, 0, proc->timer, proc->timer2);
 
@@ -7804,7 +8374,7 @@ void EfxApocalypseBGCOL_Loop(struct ProcEfxBGCOL *proc)
 	}
 }
 
-void NewEfxApocalypseOBJ(struct Anim *anim)
+static void NewEfxApocalypseOBJ(struct Anim *anim)
 {
 	u32 i;
 	struct ProcEfxOBJ *proc;
@@ -7819,7 +8389,7 @@ void NewEfxApocalypseOBJ(struct Anim *anim)
 	SpellFx_RegisterObjGfx(Img_EfxApocalypseOBJ, 0x800);
 }
 
-void EfxApocalypseOBJ_Loop1(struct ProcEfxOBJ *proc)
+static void EfxApocalypseOBJ_Loop1(struct ProcEfxOBJ *proc)
 {
 	struct Anim *sub_anim;
 	const u32 *scr;
@@ -7846,7 +8416,7 @@ void EfxApocalypseOBJ_Loop1(struct ProcEfxOBJ *proc)
 	Proc_Break(proc);
 }
 
-void EfxApocalypseOBJ_Loop2(struct ProcEfxOBJ *proc)
+static void EfxApocalypseOBJ_Loop2(struct ProcEfxOBJ *proc)
 {
 	struct BaSprite *anim2 = proc->anim2;
 	i16 interp = Interpolate(0, 0xB4, 0x32, proc->timer, 0x3C);
@@ -7879,7 +8449,7 @@ void EfxApocalypseOBJ_Loop2(struct ProcEfxOBJ *proc)
 	}
 }
 
-void EfxApocalypseOBJ_Loop3(struct ProcEfxOBJ *proc)
+static void EfxApocalypseOBJ_Loop3(struct ProcEfxOBJ *proc)
 {
 	struct BaSprite *anim2 = proc->anim2;
 	i16 interp = Interpolate(0, 0x32, 0, proc->timer, 0x50);
@@ -7916,7 +8486,7 @@ void EfxApocalypseOBJ_Loop3(struct ProcEfxOBJ *proc)
 	}
 }
 
-void EfxApocalypseOBJ_Loop4(struct ProcEfxOBJ *proc)
+static void EfxApocalypseOBJ_Loop4(struct ProcEfxOBJ *proc)
 {
 	struct BaSprite *anim2 = proc->anim2;
 	i16 interp;
@@ -7958,7 +8528,7 @@ void EfxApocalypseOBJ_Loop4(struct ProcEfxOBJ *proc)
 	}
 }
 
-void NewEfxApocalypseBGCOL2(struct Anim *anim, int duration)
+static void NewEfxApocalypseBGCOL2(struct Anim *anim, int duration)
 {
 	struct ProcEfxBGCOL *proc;
 
@@ -7993,7 +8563,7 @@ void NewEfxApocalypseBGCOL2(struct Anim *anim, int duration)
 	proc->pal = Pals_EfxApocalypseBGCOL2;
 }
 
-void EfxApocalypseBGCOL2_Loop(struct ProcEfxBGCOL *proc)
+static void EfxApocalypseBGCOL2_Loop(struct ProcEfxBGCOL *proc)
 {
 	int ret;
 
@@ -8010,7 +8580,7 @@ void EfxApocalypseBGCOL2_Loop(struct ProcEfxBGCOL *proc)
 	}
 }
 
-void NewEfxApocalypseDummy(struct Anim *anim, ProcPtr efxproc, int duration)
+static void NewEfxApocalypseDummy(struct Anim *anim, ProcPtr efxproc, int duration)
 {
 	struct ProcEfxApocalypseDummy *proc;
 
@@ -8023,7 +8593,7 @@ void NewEfxApocalypseDummy(struct Anim *anim, ProcPtr efxproc, int duration)
 	proc->efxproc = efxproc;
 }
 
-void EfxApocalypseDummy_Loop(struct ProcEfxApocalypseDummy *proc)
+static void EfxApocalypseDummy_Loop(struct ProcEfxApocalypseDummy *proc)
 {
 	struct ProcEfx *efxproc = proc->efxproc;
 
@@ -8037,7 +8607,7 @@ void EfxApocalypseDummy_Loop(struct ProcEfxApocalypseDummy *proc)
 	}
 }
 
-void NewEfxApocalypseBgFlash1(struct Anim *anim, int terminator, int duration)
+static void NewEfxApocalypseBgFlash1(struct Anim *anim, int terminator, int duration)
 {
 	struct ProcEfxFlashing *proc;
 
@@ -8050,7 +8620,7 @@ void NewEfxApocalypseBgFlash1(struct Anim *anim, int terminator, int duration)
 	proc->anim = anim;
 }
 
-void EfxApocalypseBgFlash1_Loop(struct ProcEfxFlashing *proc)
+static void EfxApocalypseBgFlash1_Loop(struct ProcEfxFlashing *proc)
 {
 	proc->timer++;
 
@@ -8061,7 +8631,7 @@ void EfxApocalypseBgFlash1_Loop(struct ProcEfxFlashing *proc)
 	}
 }
 
-void NewEfxApocalypseBgFlash2(struct Anim *anim, int terminator, int duration)
+static void NewEfxApocalypseBgFlash2(struct Anim *anim, int terminator, int duration)
 {
 	struct ProcEfxFlashing *proc;
 
@@ -8074,7 +8644,7 @@ void NewEfxApocalypseBgFlash2(struct Anim *anim, int terminator, int duration)
 	proc->anim = anim;
 }
 
-void EfxApocalypseBgFlash2_Loop1(struct ProcEfxFlashing *proc)
+static void EfxApocalypseBgFlash2_Loop1(struct ProcEfxFlashing *proc)
 {
 	proc->timer++;
 
@@ -8084,7 +8654,7 @@ void EfxApocalypseBgFlash2_Loop1(struct ProcEfxFlashing *proc)
 	}
 }
 
-void EfxApocalypseBgFlash2_Loop2(struct ProcEfxFlashing *proc)
+static void EfxApocalypseBgFlash2_Loop2(struct ProcEfxFlashing *proc)
 {
 	int ret;
 
@@ -8101,7 +8671,7 @@ void EfxApocalypseBgFlash2_Loop2(struct ProcEfxFlashing *proc)
 	}
 }
 
-void NewEfxApocalypseBG2(struct Anim *anim, int duration)
+static void NewEfxApocalypseBG2(struct Anim *anim, int duration)
 {
 	struct ProcEfxBG *proc;
 	struct Anim *anim_other;
@@ -8144,7 +8714,7 @@ void NewEfxApocalypseBG2(struct Anim *anim, int duration)
 	}
 }
 
-void EfxApocalypseBG2_Loop(struct ProcEfxBG *proc)
+static void EfxApocalypseBG2_Loop(struct ProcEfxBG *proc)
 {
 	struct Anim *anim_other;
 	int ret;
@@ -8184,7 +8754,7 @@ void EfxApocalypseBG2_Loop(struct ProcEfxBG *proc)
 	Proc_End(proc);
 }
 
-void NewEfxApocalypseOBJ2(struct Anim *anim, int duration1, int duration2)
+static void NewEfxApocalypseOBJ2(struct Anim *anim, int duration1, int duration2)
 {
 	struct ProcEfxApocalypseOBJ2 *proc;
 	struct Anim *anim2;
@@ -8213,7 +8783,7 @@ void NewEfxApocalypseOBJ2(struct Anim *anim, int duration1, int duration2)
 	SpellFx_RegisterObjGfx(Img_EfxApocalypseOBJ2_1, 0x1000);
 }
 
-void EfxApocalypseOBJ2_Loop1(struct ProcEfxApocalypseOBJ2 *proc)
+static void EfxApocalypseOBJ2_Loop1(struct ProcEfxApocalypseOBJ2 *proc)
 {
 	struct Anim *anim2 = proc->anim2;
 
@@ -8229,7 +8799,7 @@ void EfxApocalypseOBJ2_Loop1(struct ProcEfxApocalypseOBJ2 *proc)
 	}
 }
 
-void EfxApocalypseOBJ2_Loop2(struct ProcEfxApocalypseOBJ2 *proc)
+static void EfxApocalypseOBJ2_Loop2(struct ProcEfxApocalypseOBJ2 *proc)
 {
 	proc->timer++;
 
@@ -8240,7 +8810,7 @@ void EfxApocalypseOBJ2_Loop2(struct ProcEfxApocalypseOBJ2 *proc)
 	}
 }
 
-void NewEfxApocalypseOBJ3(struct Anim *anim, int duration)
+static void NewEfxApocalypseOBJ3(struct Anim *anim, int duration)
 {
 	struct ProcEfxApocalypseOBJ3 *proc;
 
@@ -8256,7 +8826,7 @@ void NewEfxApocalypseOBJ3(struct Anim *anim, int duration)
 	proc->rnd_index = 0;
 }
 
-void EfxApocalypseOBJ3_Loop(struct ProcEfxApocalypseOBJ3 *proc)
+static void EfxApocalypseOBJ3_Loop(struct ProcEfxApocalypseOBJ3 *proc)
 {
 	int *dura_arr;
 	int idx;
@@ -8291,7 +8861,7 @@ void EfxApocalypseOBJ3_Loop(struct ProcEfxApocalypseOBJ3 *proc)
 	NewEfxApocalypseOBJ3RND(proc->anim, dura, lo, state);
 }
 
-void NewEfxApocalypseOBJ3RND(struct Anim *anim, int duration, int lo, u32 state)
+static void NewEfxApocalypseOBJ3RND(struct Anim *anim, int duration, int lo, u32 state)
 {
 	struct ProcEfxApocalypseOBJ3RND *proc;
 	const AnimScr *scr;
@@ -8344,7 +8914,7 @@ void NewEfxApocalypseOBJ3RND(struct Anim *anim, int duration, int lo, u32 state)
 		anim2->oam2 = (anim2->oam2 & 0xF3FF) | 0x400;
 }
 
-void EfxApocalypseOBJ3RND_Loop(struct ProcEfxApocalypseOBJ3RND *proc)
+static void EfxApocalypseOBJ3RND_Loop(struct ProcEfxApocalypseOBJ3RND *proc)
 {
 	struct Anim *anim2 = proc->anim2;
 	i16 radius;
@@ -8379,19 +8949,19 @@ void EfxApocalypseOBJ3RND_Loop(struct ProcEfxApocalypseOBJ3RND *proc)
 		Proc_Break(proc);
 	}
 }
-struct ProcScr CONST_DATA ProcScr_EfxHazymoon[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxHazymoon[] = {
 	PROC_NAME_DEBUG("efxHazymoon"),
 	PROC_REPEAT(EfxHazymoon_Loop),
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxHazymoonBG[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxHazymoonBG[] = {
 	PROC_NAME_DEBUG("efxHazymoonBG"),
 	PROC_REPEAT(EfxHazymoonBG_Loop),
 	PROC_END,
 };
 
-CONST_DATA u16 *TsaArray_EfxHazymoonBG[] = {
+static CONST_DATA u16 *TsaArray_EfxHazymoonBG[] = {
 	Tsa_EfxHazymoonBG_0818BC0C,
 	Tsa_EfxHazymoonBG_0818BDB0,
 	Tsa_EfxHazymoonBG_0818BE50,
@@ -8421,7 +8991,7 @@ CONST_DATA u16 *TsaArray_EfxHazymoonBG[] = {
 	Tsa_EfxHazymoonBG_0818DBA4,
 };
 
-CONST_DATA u16 *ImgArray_EfxHazymoonBG[] = {
+static CONST_DATA u16 *ImgArray_EfxHazymoonBG[] = {
 	Img_EfxHazymoonBG_0818398C,
 	Img_EfxHazymoonBG_08183CD4,
 	Img_EfxHazymoonBG_08183CD4,
@@ -8451,7 +9021,7 @@ CONST_DATA u16 *ImgArray_EfxHazymoonBG[] = {
 	Img_EfxHazymoonBG_0818B438,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxHazymoonOBJ2[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxHazymoonOBJ2[] = {
 	PROC_NAME_DEBUG("efxHazymoonOBJ2"),
 	PROC_ONEND(EfxHazymoonOBJ2_OnEnd),
 	PROC_REPEAT(EfxHazymoonOBJ2_Loop1),
@@ -8463,38 +9033,38 @@ struct ProcScr CONST_DATA ProcScr_EfxHazymoonOBJ2[] = {
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxHazymoonOBJ3[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxHazymoonOBJ3[] = {
 	PROC_NAME_DEBUG("efxHazymoonOBJ3"),
 	PROC_REPEAT(EfxHazymoonOBJ3_Loop),
 	PROC_END,
 };
 
-CONST_DATA u16 gEclipseAnimSpriteCoordinates[] = {
+static CONST_DATA u16 gEclipseAnimSpriteCoordinates[] = {
 	0x60, 0x38, 0x30, 0x68, 0xA0, 0x40, 0x58, 0x88,
 	0xA0, 0x88, 0xC0, 0x60,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxHazymoonOBJ3RND[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxHazymoonOBJ3RND[] = {
 	PROC_NAME_DEBUG("efxHazymoonOBJ3RND"),
 	PROC_ONEND(EfxHazymoonOBJ3RND_Loop),
 	PROC_SLEEP(100),
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxFenrir[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxFenrir[] = {
 	PROC_NAME_DEBUG("efxFenrir"),
 	PROC_REPEAT(EfxFenrir_Loop),
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxFenrirBG[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxFenrirBG[] = {
 	PROC_NAME_DEBUG("efxFenrirBG"),
 	PROC_ONEND(EfxFenrirBG_OnEnd),
 	PROC_REPEAT(EfxFenrirBG_Loop),
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxFenrirBGCOL[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxFenrirBGCOL[] = {
 	PROC_NAME_DEBUG("efxFenrirBGCOL"),
 	PROC_MARK(PROC_MARK_PAL_CHG),
 	PROC_ONEND(EfxFenrirBGCOL_OnEnd),
@@ -8502,19 +9072,19 @@ struct ProcScr CONST_DATA ProcScr_EfxFenrirBGCOL[] = {
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxFenrirOBJ[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxFenrirOBJ[] = {
 	PROC_NAME_DEBUG("efxFenrirOBJ"),
 	PROC_REPEAT(EfxFenrirOBJ_Loop),
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxFenrirBG2[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxFenrirBG2[] = {
 	PROC_NAME_DEBUG("efxFenrirBG2"),
 	PROC_REPEAT(EfxFenrirBG2_Loop),
 	PROC_END,
 };
 
-CONST_DATA u16 *ImgArray_EfxFenrirBG2_A[] = {
+static CONST_DATA u16 *ImgArray_EfxFenrirBG2_A[] = {
 	Img_EfxFenrirBG2_A_0818F5EC,
 	Img_EfxFenrirBG2_A_0818F5EC,
 	Img_EfxFenrirBG2_A_0818F5EC,
@@ -8568,7 +9138,7 @@ CONST_DATA u16 *ImgArray_EfxFenrirBG2_A[] = {
 	Img_EfxFenrirBG2_A_081929D0,
 };
 
-CONST_DATA u16 *TsaArray_EfxFenrirBG2_A[] = {
+static CONST_DATA u16 *TsaArray_EfxFenrirBG2_A[] = {
 	Tsa_EfxFenrirBG2_A_081935D8,
 	Tsa_EfxFenrirBG2_A_08193694,
 	Tsa_EfxFenrirBG2_A_08193750,
@@ -8622,19 +9192,19 @@ CONST_DATA u16 *TsaArray_EfxFenrirBG2_A[] = {
 	Tsa_EfxFenrirBG2_A_08197A68,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxFenrirOBJ2[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxFenrirOBJ2[] = {
 	PROC_NAME_DEBUG("efxFenrirOBJ2"),
 	PROC_REPEAT(EfxFenrirOBJ2_Loop),
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_EfxFenrirOBJ2Chiri[] = {
+static struct ProcScr CONST_DATA ProcScr_EfxFenrirOBJ2Chiri[] = {
 	PROC_NAME_DEBUG("efxFenrirOBJ2Chiri"),
 	PROC_REPEAT(EfxFenrirOBJ2Chiri_Loop),
 	PROC_END,
 };
 
-CONST_DATA int gFenrirSpriteAngles[] = {
+static CONST_DATA int gFenrirSpriteAngles[] = {
 	184, 85, 66, 119, 158, 39, 135, 210,
 };
 
@@ -8655,7 +9225,7 @@ void StartSpellAnimEclipse(struct Anim *anim)
 	proc->hitted = CheckRoundMiss(GetAnimRoundTypeAnotherSide(anim));
 }
 
-void EfxHazymoon_Loop(struct ProcEfx *proc)
+static void EfxHazymoon_Loop(struct ProcEfx *proc)
 {
 	struct Anim *anim = GetAnimAnotherSide(proc->anim);
 	int duration = EfxGetCamMovDuration();
@@ -8724,7 +9294,7 @@ void EfxHazymoon_Loop(struct ProcEfx *proc)
 	}
 }
 
-void NewEfxHazymoonBG1(struct Anim *anim)
+static void NewEfxHazymoonBG1(struct Anim *anim)
 {
 	struct ProcEfxEclipseBG *proc;
 
@@ -8750,7 +9320,7 @@ void NewEfxHazymoonBG1(struct Anim *anim)
 	SetWinEnable(0, 0, 0);
 }
 
-void NewEfxHazymoonBG2(struct Anim *anim)
+static void NewEfxHazymoonBG2(struct Anim *anim)
 {
 	struct ProcEfxEclipseBG *proc;
 
@@ -8815,7 +9385,7 @@ void NewEfxHazymoonBG2(struct Anim *anim)
 	SetBlendAlpha(12, 6);
 }
 
-void NewEfxHazymoonBG3(struct Anim *anim)
+static void NewEfxHazymoonBG3(struct Anim *anim)
 {
 	struct ProcEfxEclipseBG *proc;
 
@@ -8851,7 +9421,7 @@ void NewEfxHazymoonBG3(struct Anim *anim)
 	SpellFx_SetSomeColorEffect();
 }
 
-void EfxHazymoonBG_Loop(struct ProcEfxEclipseBG *proc)
+static void EfxHazymoonBG_Loop(struct ProcEfxEclipseBG *proc)
 {
 	i16 ret = EfxAdvanceFrameLut(&proc->timer, (s16 *)&proc->frame, proc->frame_config);
 
@@ -8873,7 +9443,7 @@ void EfxHazymoonBG_Loop(struct ProcEfxEclipseBG *proc)
 	}
 }
 
-void NewEfxHazymoonOBJ2(struct BaSprite *anim)
+static void NewEfxHazymoonOBJ2(struct BaSprite *anim)
 {
 	struct ProcEfxMagicOBJ *proc;
 	struct BaSprite *anim_front;
@@ -8904,13 +9474,13 @@ void NewEfxHazymoonOBJ2(struct BaSprite *anim)
 		anim_front->xPosition -= 0x10;
 }
 
-void EfxHazymoonOBJ2_OnEnd(struct ProcEfxMagicOBJ *proc)
+static void EfxHazymoonOBJ2_OnEnd(struct ProcEfxMagicOBJ *proc)
 {
 	gEfxBgSemaphore--;
 	BasRemove(proc->anim2);
 }
 
-void EfxHazymoonOBJ2_Loop1(struct ProcEfxMagicOBJ *proc)
+static void EfxHazymoonOBJ2_Loop1(struct ProcEfxMagicOBJ *proc)
 {
 	struct BaSprite *anim = proc->anim2;
 
@@ -8929,7 +9499,7 @@ void EfxHazymoonOBJ2_Loop1(struct ProcEfxMagicOBJ *proc)
 	}
 }
 
-void EfxHazymoonOBJ2_Loop2(struct ProcEfxMagicOBJ *proc)
+static void EfxHazymoonOBJ2_Loop2(struct ProcEfxMagicOBJ *proc)
 {
 	struct BaSprite *anim = proc->anim2;
 
@@ -8948,7 +9518,7 @@ void EfxHazymoonOBJ2_Loop2(struct ProcEfxMagicOBJ *proc)
 	}
 }
 
-void EfxHazymoonOBJ2_Loop3(struct ProcEfxMagicOBJ *proc)
+static void EfxHazymoonOBJ2_Loop3(struct ProcEfxMagicOBJ *proc)
 {
 	struct BaSprite *anim = proc->anim2;
 
@@ -8967,7 +9537,7 @@ void EfxHazymoonOBJ2_Loop3(struct ProcEfxMagicOBJ *proc)
 	}
 }
 
-void NewEfxHazymoonOBJ3(struct BaSprite *anim)
+static void NewEfxHazymoonOBJ3(struct BaSprite *anim)
 {
 	struct ProcEfxMagicOBJ *proc;
 
@@ -8983,7 +9553,7 @@ void NewEfxHazymoonOBJ3(struct BaSprite *anim)
 	SpellFx_RegisterObjGfx(Img_EfxMistyrainOBJ1_1, 0x1000);
 }
 
-void EfxHazymoonOBJ3_Loop(struct ProcEfxMagicOBJ *proc)
+static void EfxHazymoonOBJ3_Loop(struct ProcEfxMagicOBJ *proc)
 {
 	i16 r2;
 	i16 x, y;
@@ -9009,7 +9579,7 @@ void EfxHazymoonOBJ3_Loop(struct ProcEfxMagicOBJ *proc)
 	}
 }
 
-void NewEfxHazymoonOBJ3RND(struct BaSprite *anim, int x, int y)
+static void NewEfxHazymoonOBJ3RND(struct BaSprite *anim, int x, int y)
 {
 	struct ProcEfxMagicOBJ *proc;
 	struct BaSprite *anim_front;
@@ -9026,7 +9596,7 @@ void NewEfxHazymoonOBJ3RND(struct BaSprite *anim, int x, int y)
 	anim_front->yPosition = y;
 }
 
-void EfxHazymoonOBJ3RND_Loop(struct ProcEfxMagicOBJ *proc)
+static void EfxHazymoonOBJ3RND_Loop(struct ProcEfxMagicOBJ *proc)
 {
 	gEfxBgSemaphore--;
 	BasRemove(proc->anim2);
@@ -9049,7 +9619,7 @@ void StartSpellAnimFenrir(struct Anim *anim)
 	proc->hitted = CheckRoundMiss(GetAnimRoundTypeAnotherSide(anim));
 }
 
-void EfxFenrir_Loop(struct ProcEfx *proc)
+static void EfxFenrir_Loop(struct ProcEfx *proc)
 {
 	struct Anim *anim;
 	int duration;
@@ -9113,7 +9683,7 @@ void EfxFenrir_Loop(struct ProcEfx *proc)
 	}
 }
 
-void NewEfxFenrirBG(struct Anim *anim, int duration)
+static void NewEfxFenrirBG(struct Anim *anim, int duration)
 {
 	struct ProcEfxBG *proc;
 
@@ -9135,14 +9705,14 @@ void NewEfxFenrirBG(struct Anim *anim, int duration)
 	SetWinEnable(0, 0, 0);
 }
 
-void EfxFenrirBG_OnEnd(void)
+static void EfxFenrirBG_OnEnd(void)
 {
 	SpellFx_ClearBG1();
 	gEfxBgSemaphore--;
 	SpellFx_ClearColorEffects();
 }
 
-void EfxFenrirBG_Loop(struct ProcEfxBG *proc)
+static void EfxFenrirBG_Loop(struct ProcEfxBG *proc)
 {
 	gDispIo.bg_off[BG_1].y++;
 	gDispIo.bg_off[BG_1].x--;
@@ -9153,7 +9723,7 @@ void EfxFenrirBG_Loop(struct ProcEfxBG *proc)
 		Proc_Break(proc);
 }
 
-void NewEfxFenrirBGCOL(struct Anim *anim, int duration)
+static void NewEfxFenrirBGCOL(struct Anim *anim, int duration)
 {
 	struct ProcEfxBGCOL *proc;
 
@@ -9190,12 +9760,12 @@ void NewEfxFenrirBGCOL(struct Anim *anim, int duration)
 	SpellFx_RegisterBgPal(Pal_EfxFenrirBGCOL, 0x20);
 }
 
-void EfxFenrirBGCOL_OnEnd(void)
+static void EfxFenrirBGCOL_OnEnd(void)
 {
 	gEfxBgSemaphore--;
 }
 
-void EfxFenrirBGCOL_Loop(struct ProcEfxBGCOL *proc)
+static void EfxFenrirBGCOL_Loop(struct ProcEfxBGCOL *proc)
 {
 	int ret;
 	const u16 *pal;
@@ -9213,7 +9783,7 @@ void EfxFenrirBGCOL_Loop(struct ProcEfxBGCOL *proc)
 		Proc_Break(proc);
 }
 
-void NewEfxFenrirOBJ(struct Anim *anim, int duration)
+static void NewEfxFenrirOBJ(struct Anim *anim, int duration)
 {
 	struct ProcEfxOBJ *proc;
 
@@ -9229,7 +9799,7 @@ void NewEfxFenrirOBJ(struct Anim *anim, int duration)
 	SpellFx_RegisterObjGfx(Img_EfxFenrirOBJ, 32 * 4 * CHR_SIZE);
 }
 
-void EfxFenrirOBJ_Loop(struct ProcEfxOBJ *proc)
+static void EfxFenrirOBJ_Loop(struct ProcEfxOBJ *proc)
 {
 	proc->timer++;
 
@@ -9240,7 +9810,7 @@ void EfxFenrirOBJ_Loop(struct ProcEfxOBJ *proc)
 	}
 }
 
-void NewEfxFenrirBG2_A(struct Anim *anim)
+static void NewEfxFenrirBG2_A(struct Anim *anim)
 {
 	struct ProcEfxBG *proc;
 
@@ -9336,7 +9906,7 @@ void NewEfxFenrirBG2_A(struct Anim *anim)
 	}
 }
 
-void NewEfxFenrirBG2_B(struct Anim *anim)
+static void NewEfxFenrirBG2_B(struct Anim *anim)
 {
 	struct ProcEfxBG *proc;
 
@@ -9362,7 +9932,7 @@ void NewEfxFenrirBG2_B(struct Anim *anim)
 	}
 }
 
-void EfxFenrirBG2_Loop(struct ProcEfxBG *proc)
+static void EfxFenrirBG2_Loop(struct ProcEfxBG *proc)
 {
 	int ret;
 	u16 **tsal;
@@ -9393,7 +9963,7 @@ void EfxFenrirBG2_Loop(struct ProcEfxBG *proc)
 	}
 }
 
-void NewEfxFenrirOBJ2(struct Anim *anim)
+static void NewEfxFenrirOBJ2(struct Anim *anim)
 {
 	struct ProcEfxOBJ *proc;
 
@@ -9409,7 +9979,7 @@ void NewEfxFenrirOBJ2(struct Anim *anim)
 	SpellFx_RegisterObjGfx(Img_EfxFenrirOBJ, 32 * 4 * CHR_SIZE);
 }
 
-void EfxFenrirOBJ2_Loop(struct ProcEfxOBJ *proc)
+static void EfxFenrirOBJ2_Loop(struct ProcEfxOBJ *proc)
 {
 	proc->timer++;
 
@@ -9427,7 +9997,7 @@ void EfxFenrirOBJ2_Loop(struct ProcEfxOBJ *proc)
 	}
 }
 
-void NewEfxFenrirOBJ2Chiri(struct Anim *anim, int idx)
+static void NewEfxFenrirOBJ2Chiri(struct Anim *anim, int idx)
 {
 	struct ProcEfxOBJ *proc;
 	struct Anim *anim2;
@@ -9461,7 +10031,7 @@ void NewEfxFenrirOBJ2Chiri(struct Anim *anim, int idx)
 	proc->unk3A = anim->yPosition;
 }
 
-void EfxFenrirOBJ2Chiri_Loop(struct ProcEfxOBJ *proc)
+static void EfxFenrirOBJ2Chiri_Loop(struct ProcEfxOBJ *proc)
 {
 	struct Anim *anim2 = proc->anim2;
 	int ret = Interpolate(INTERPOLATE_LINEAR, 0, 300, proc->timer, proc->terminator);
@@ -9483,7 +10053,7 @@ void EfxFenrirOBJ2Chiri_Loop(struct ProcEfxOBJ *proc)
 /**
  * Heal
  */
-CONST_DATA struct ProcScr ProcScr_EfxLive[] = {
+static CONST_DATA struct ProcScr ProcScr_EfxLive[] = {
 	PROC_NAME_DEBUG("efxLive"),
 	PROC_REPEAT(EfxLive_Loop),
 	PROC_END,
@@ -9502,7 +10072,7 @@ void StartSpellAnimHeal(struct Anim *anim)
 	proc->timer = 0;
 }
 
-void EfxLive_Loop(struct ProcEfx *proc)
+static void EfxLive_Loop(struct ProcEfx *proc)
 {
 	struct Anim *target = GetAnimAnotherSide(proc->anim);
 
@@ -9544,7 +10114,7 @@ void EfxLive_Loop(struct ProcEfx *proc)
 	}
 }
 
-CONST_DATA struct ProcScr ProcScr_EfxRelive[] = {
+static CONST_DATA struct ProcScr ProcScr_EfxRelive[] = {
 	PROC_NAME_DEBUG("efxRelive"),
 	PROC_REPEAT(EfxRelive_Loop),
 	PROC_END,
@@ -9563,7 +10133,7 @@ void StartSpellAnimMend(struct Anim *anim)
 	proc->timer = 0;
 }
 
-void EfxRelive_Loop(struct ProcEfx *proc)
+static void EfxRelive_Loop(struct ProcEfx *proc)
 {
 	struct Anim *target = GetAnimAnotherSide(proc->anim);
 	int duration = EfxGetCamMovDuration();
@@ -9610,7 +10180,7 @@ void EfxRelive_Loop(struct ProcEfx *proc)
 	}
 }
 
-CONST_DATA struct ProcScr ProcScr_EfxRecover[] = {
+static CONST_DATA struct ProcScr ProcScr_EfxRecover[] = {
 	PROC_NAME_DEBUG("efxRecover"),
 	PROC_REPEAT(EfxRecover_Loop),
 	PROC_END,
@@ -9629,7 +10199,7 @@ void StartSpellAnimRecover(struct Anim *anim)
 	proc->timer = 0;
 }
 
-void EfxRecover_Loop(struct ProcEfx *proc)
+static void EfxRecover_Loop(struct ProcEfx *proc)
 {
 	struct Anim *target = GetAnimAnotherSide(proc->anim);
 	int duration = EfxGetCamMovDuration();
@@ -9676,7 +10246,7 @@ void EfxRecover_Loop(struct ProcEfx *proc)
 	}
 }
 
-CONST_DATA struct ProcScr ProcScr_EfxReblow[] = {
+static CONST_DATA struct ProcScr ProcScr_EfxReblow[] = {
 	PROC_NAME_DEBUG("efxReblow"),
 	PROC_REPEAT(EfxReblow_Loop),
 	PROC_END,
@@ -9695,7 +10265,7 @@ void StartSpellAnimPhysic(struct Anim *anim)
 	proc->timer = 0;
 }
 
-void EfxReblow_Loop(struct ProcEfx *proc)
+static void EfxReblow_Loop(struct ProcEfx *proc)
 {
 	struct Anim *target = GetAnimAnotherSide(proc->anim);
 	int duration = EfxGetCamMovDuration();
@@ -9744,27 +10314,27 @@ void EfxReblow_Loop(struct ProcEfx *proc)
 	}
 }
 
-CONST_DATA struct ProcScr ProcScr_EfxLiveBG[] = {
+static CONST_DATA struct ProcScr ProcScr_EfxLiveBG[] = {
 	PROC_NAME_DEBUG("efxLiveBG"),
 	PROC_REPEAT(EfxLiveBG_Loop),
 	PROC_END,
 };
 
-CONST_DATA struct ProcScr ProcScr_EfxLiveBGCOL[] = {
+static CONST_DATA struct ProcScr ProcScr_EfxLiveBGCOL[] = {
 	PROC_NAME_DEBUG("efxLiveBGCOL"),
 	PROC_MARK(PROC_MARK_PAL_CHG),
 	PROC_REPEAT(EfxLiveBGCOL_Loop),
 	PROC_END,
 };
 
-CONST_DATA struct ProcScr ProcScr_EfxLiveALPHA[] = {
+static CONST_DATA struct ProcScr ProcScr_EfxLiveALPHA[] = {
 	PROC_NAME_DEBUG("efxLiveALPHA"),
 	PROC_REPEAT(EfxLiveALPHA_Delay),
 	PROC_REPEAT(EfxLiveALPHA_Loop),
 	PROC_END,
 };
 
-CONST_DATA struct ProcScr ProcScr_EfxLiveOBJ[] = {
+static CONST_DATA struct ProcScr ProcScr_EfxLiveOBJ[] = {
 	PROC_NAME_DEBUG("efxLiveOBJ"),
 	PROC_REPEAT(EfxLiveOBJ_Loop),
 	PROC_END,
@@ -9790,7 +10360,7 @@ static const i16 EfxLiveBG_frames_4[] = {
 	-1,
 };
 
-void NewEfxLiveBG_A(struct Anim *anim, u32 type)
+static void NewEfxLiveBG_A(struct Anim *anim, u32 type)
 {
 	struct ProcEfxBG *proc;
 
@@ -9832,7 +10402,7 @@ void NewEfxLiveBG_A(struct Anim *anim, u32 type)
 	SpellFx_SetSomeColorEffect();
 }
 
-void NewEfxLiveBG_B(struct Anim *anim, u32 type)
+static void NewEfxLiveBG_B(struct Anim *anim, u32 type)
 {
 	struct ProcEfxBG *proc;
 
@@ -9873,7 +10443,7 @@ void NewEfxLiveBG_B(struct Anim *anim, u32 type)
 	SpellFx_SetSomeColorEffect();
 }
 
-void EfxLiveBG_Loop(struct ProcEfxBG *proc)
+static void EfxLiveBG_Loop(struct ProcEfxBG *proc)
 {
 	int ret = EfxAdvanceFrameLut(&proc->timer, (i16 *)&proc->frame, proc->frame_config);
 
@@ -9974,7 +10544,7 @@ static const i16 EfxLiveBGCOL_frames_4[] = {
 	-1,
 };
 
-void NewEfxLiveBGCOL_A(struct Anim *anim, u32 type)
+static void NewEfxLiveBGCOL_A(struct Anim *anim, u32 type)
 {
 	struct ProcEfxBGCOL *proc;
 
@@ -9999,7 +10569,7 @@ void NewEfxLiveBGCOL_A(struct Anim *anim, u32 type)
 		proc->pal = Pals3_EfxLiveBGCOL;
 }
 
-void NewEfxLiveBGCOL_B(struct Anim *anim, u32 type)
+static void NewEfxLiveBGCOL_B(struct Anim *anim, u32 type)
 {
 	struct ProcEfxBGCOL *proc;
 
@@ -10024,7 +10594,7 @@ void NewEfxLiveBGCOL_B(struct Anim *anim, u32 type)
 		proc->pal = Pals3_EfxLiveBGCOL;
 }
 
-void EfxLiveBGCOL_Loop(struct ProcEfxBGCOL *proc)
+static void EfxLiveBGCOL_Loop(struct ProcEfxBGCOL *proc)
 {
 	int ret = EfxAdvanceFrameLut(&proc->timer, (i16 *)&proc->frame, proc->frame_config);
 
@@ -10038,7 +10608,7 @@ void EfxLiveBGCOL_Loop(struct ProcEfxBGCOL *proc)
 	}
 }
 
-void NewEfxLiveALPHA(struct Anim *anim, int timer, int duration, int type)
+static void NewEfxLiveALPHA(struct Anim *anim, int timer, int duration, int type)
 {
 	struct ProcEfxALPHA *proc;
 
@@ -10050,7 +10620,7 @@ void NewEfxLiveALPHA(struct Anim *anim, int timer, int duration, int type)
 	proc->unk29 = type;
 }
 
-void EfxLiveALPHA_Delay(struct ProcEfxALPHA *proc)
+static void EfxLiveALPHA_Delay(struct ProcEfxALPHA *proc)
 {
 	proc->timer--;
 
@@ -10060,7 +10630,7 @@ void EfxLiveALPHA_Delay(struct ProcEfxALPHA *proc)
 	Proc_Break(proc);
 }
 
-void EfxLiveALPHA_Loop(struct ProcEfxALPHA *proc)
+static void EfxLiveALPHA_Loop(struct ProcEfxALPHA *proc)
 {
 	int bldA;
 
@@ -10079,7 +10649,7 @@ void EfxLiveALPHA_Loop(struct ProcEfxALPHA *proc)
 	proc->timer++;
 }
 
-void NewEfxLiveOBJ(struct Anim *anim)
+static void NewEfxLiveOBJ(struct Anim *anim)
 {
 	struct ProcEfxOBJ *proc;
 
@@ -10094,14 +10664,14 @@ void NewEfxLiveOBJ(struct Anim *anim)
 	SpellFx_RegisterObjGfx(Img_EfxLiveOBJ, 0x80 << 5);
 }
 
-CONST_DATA struct ProcScr ProcScr_EfxReserveOBJ[] = {
+static CONST_DATA struct ProcScr ProcScr_EfxReserveOBJ[] = {
 	PROC_NAME_DEBUG("efxReserveOBJ"),
 	PROC_REPEAT(EfxReserveOBJ_Loop1),
 	PROC_REPEAT(EfxReserveOBJ_Loop2),
 	PROC_END,
 };
 
-void NewEfxReserveOBJ(struct Anim *anim)
+static void NewEfxReserveOBJ(struct Anim *anim)
 {
 	struct ProcEfxOBJ *proc;
 
@@ -10117,7 +10687,7 @@ void NewEfxReserveOBJ(struct Anim *anim)
 	SpellFx_RegisterObjGfx(Img_EfxLiveOBJ, 0x80 << 5);
 }
 
-void EfxLiveOBJ_Loop(struct ProcEfxOBJ *proc)
+static void EfxLiveOBJ_Loop(struct ProcEfxOBJ *proc)
 {
 	proc->timer++;
 
@@ -10128,7 +10698,7 @@ void EfxLiveOBJ_Loop(struct ProcEfxOBJ *proc)
 	}
 }
 
-void EfxReserveOBJ_Loop1(struct ProcEfxOBJ *proc)
+static void EfxReserveOBJ_Loop1(struct ProcEfxOBJ *proc)
 {
 	struct BaSprite *anim = proc->anim2;
 
@@ -10144,7 +10714,7 @@ void EfxReserveOBJ_Loop1(struct ProcEfxOBJ *proc)
 	Proc_Break(proc);
 }
 
-void EfxReserveOBJ_Loop2(struct ProcEfxOBJ *proc)
+static void EfxReserveOBJ_Loop2(struct ProcEfxOBJ *proc)
 {
 	proc->timer++;
 
@@ -10155,14 +10725,14 @@ void EfxReserveOBJ_Loop2(struct ProcEfxOBJ *proc)
 	}
 }
 
-CONST_DATA struct ProcScr ProcScr_EfxReblowOBJ[] = {
+static CONST_DATA struct ProcScr ProcScr_EfxReblowOBJ[] = {
 	PROC_NAME_DEBUG("efxReblowOBJ"),
 	PROC_REPEAT(EfxReblowOBJ_Loop1),
 	PROC_REPEAT(EfxReblowOBJ_Loop2),
 	PROC_END,
 };
 
-void NewEfxReblowOBJ(struct Anim *anim, u32 kind)
+static void NewEfxReblowOBJ(struct Anim *anim, u32 kind)
 {
 	struct ProcEfxOBJ *proc;
 
@@ -10181,7 +10751,7 @@ void NewEfxReblowOBJ(struct Anim *anim, u32 kind)
 	}
 }
 
-void EfxReblowOBJ_Loop1(struct ProcEfxOBJ *proc)
+static void EfxReblowOBJ_Loop1(struct ProcEfxOBJ *proc)
 {
 	struct BaSprite *anim2;
 	const AnimScr *scrL;
@@ -10244,7 +10814,7 @@ void EfxReblowOBJ_Loop1(struct ProcEfxOBJ *proc)
 	Proc_Break(proc);
 }
 
-void EfxReblowOBJ_Loop2(struct ProcEfxOBJ *proc)
+static void EfxReblowOBJ_Loop2(struct ProcEfxOBJ *proc)
 {
 	proc->timer++;
 
@@ -10255,43 +10825,43 @@ void EfxReblowOBJ_Loop2(struct ProcEfxOBJ *proc)
 	}
 }
 
-CONST_DATA struct ProcScr ProcScr_EfxReserve[] = {
+static CONST_DATA struct ProcScr ProcScr_EfxReserve[] = {
 	PROC_NAME_DEBUG("efxReserve"),
 	PROC_REPEAT(EfxReserve_Loop),
 	PROC_END,
 };
 
-CONST_DATA struct ProcScr ProcScr_EfxReserveBG[] = {
+static CONST_DATA struct ProcScr ProcScr_EfxReserveBG[] = {
 	PROC_NAME_DEBUG("efxReserveBG"),
 	PROC_REPEAT(EfxReserveBG_Loop),
 	PROC_END,
 };
 
-CONST_DATA u16 *TsaArray_EfxReserveBG[] = {
+static CONST_DATA u16 *TsaArray_EfxReserveBG[] = {
 	Tsa_EfxReserveBG_081ADFEC,
 	Tsa_EfxReserveBG_081AE0F8,
 	Tsa_EfxReserveBG_081AE1F8,
 	Tsa_EfxReserveBG_081AE304,
 };
 
-CONST_DATA struct ProcScr ProcScr_EfxReserveBGCOL[] = {
+static CONST_DATA struct ProcScr ProcScr_EfxReserveBGCOL[] = {
 	PROC_NAME_DEBUG("efxReserveBGCOL"),
 	PROC_MARK(PROC_MARK_PAL_CHG),
 	PROC_REPEAT(EfxReserveBGCOL_Loop),
 	PROC_END,
 };
 
-CONST_DATA struct ProcScr ProcScr_EfxReserveBG2[] = {
+static CONST_DATA struct ProcScr ProcScr_EfxReserveBG2[] = {
 	PROC_NAME_DEBUG("efxReserveBG2"),
 	PROC_REPEAT(EfxReserveBG2_Loop),
 	PROC_END,
 };
 
-CONST_DATA u16 *TsaArray_EfxReserveBG2[] = {
+static CONST_DATA u16 *TsaArray_EfxReserveBG2[] = {
 	Tsa_EfxReserveBG2_081AE410,
 };
 
-CONST_DATA struct ProcScr ProcScr_EfxReserveBGCOL2[] = {
+static CONST_DATA struct ProcScr ProcScr_EfxReserveBGCOL2[] = {
 	PROC_NAME_DEBUG("efxReserveBGCOL2"),
 	PROC_MARK(PROC_MARK_PAL_CHG),
 	PROC_REPEAT(EfxReserveBGCOL2_Loop),
@@ -10326,7 +10896,7 @@ void StartSpellAnimLatona(struct Anim *anim)
 	proc->hitted = 1;
 }
 
-void EfxReserve_Loop(struct ProcEfx *proc)
+static void EfxReserve_Loop(struct ProcEfx *proc)
 {
 	proc->timer++;
 
@@ -10352,7 +10922,7 @@ void EfxReserve_Loop(struct ProcEfx *proc)
 	}
 }
 
-void NewEfxReserveBG(struct Anim *anim)
+static void NewEfxReserveBG(struct Anim *anim)
 {
 	struct ProcEfxBG *proc;
 
@@ -10376,7 +10946,7 @@ void NewEfxReserveBG(struct Anim *anim)
 	SpellFx_SetSomeColorEffect();
 }
 
-void EfxReserveBG_Loop(struct ProcEfxBG *proc)
+static void EfxReserveBG_Loop(struct ProcEfxBG *proc)
 {
 	static const u16 sfx[] = {
 		270,
@@ -10417,7 +10987,7 @@ void EfxReserveBG_Loop(struct ProcEfxBG *proc)
 	Proc_Break(proc);
 }
 
-void NewEfxReserveBGCOL(struct Anim *anim, u32 kind)
+static void NewEfxReserveBGCOL(struct Anim *anim, u32 kind)
 {
 	struct ProcEfxBGCOL *proc;
 
@@ -10504,7 +11074,7 @@ void NewEfxReserveBGCOL(struct Anim *anim, u32 kind)
 		proc->pal = Pals2_EfxReserveBGCOL;
 }
 
-void EfxReserveBGCOL_Loop(struct ProcEfxBGCOL *proc)
+static void EfxReserveBGCOL_Loop(struct ProcEfxBGCOL *proc)
 {
 	int ret;
 
@@ -10520,7 +11090,7 @@ void EfxReserveBGCOL_Loop(struct ProcEfxBGCOL *proc)
 	}
 }
 
-void NewEfxReserveBG2(struct Anim *anim)
+static void NewEfxReserveBG2(struct Anim *anim)
 {
 	struct ProcEfxBG *proc;
 
@@ -10553,7 +11123,7 @@ void NewEfxReserveBG2(struct Anim *anim)
 	SetBlendTargetB(0, 0, 0, 1, 0);
 }
 
-void EfxReserveBG2_Loop(struct ProcEfxBG *proc)
+static void EfxReserveBG2_Loop(struct ProcEfxBG *proc)
 {
 	struct Anim *target = GetAnimAnotherSide(proc->anim);
 	struct Anim *caster = proc->anim;
@@ -10584,7 +11154,7 @@ void EfxReserveBG2_Loop(struct ProcEfxBG *proc)
 	Proc_Break(proc);
 }
 
-void NewEfxReserveBGCOL2(struct Anim *anim, u32 kind)
+static void NewEfxReserveBGCOL2(struct Anim *anim, u32 kind)
 {
 	struct ProcEfxBGCOL *proc;
 
@@ -10662,7 +11232,7 @@ void NewEfxReserveBGCOL2(struct Anim *anim, u32 kind)
 		proc->pal = Pals2_EfxReserveBGCOL2;
 }
 
-void EfxReserveBGCOL2_Loop(struct ProcEfxBGCOL *proc)
+static void EfxReserveBGCOL2_Loop(struct ProcEfxBGCOL *proc)
 {
 	int ret;
 
@@ -10678,19 +11248,19 @@ void EfxReserveBGCOL2_Loop(struct ProcEfxBGCOL *proc)
 	}
 }
 
-CONST_DATA struct ProcScr ProcScr_EfxRest[] = {
+static CONST_DATA struct ProcScr ProcScr_EfxRest[] = {
 	PROC_NAME_DEBUG("efxRest"),
 	PROC_REPEAT(EfxRest_Loop),
 	PROC_END,
 };
 
-CONST_DATA struct ProcScr ProcScr_EfxRestBG[] = {
+static CONST_DATA struct ProcScr ProcScr_EfxRestBG[] = {
 	PROC_NAME_DEBUG("efxRestBG"),
 	PROC_REPEAT(EfxRestBG_Loop),
 	PROC_END,
 };
 
-CONST_DATA u16 *TsaArray_EfxRestBG[] = {
+static CONST_DATA u16 *TsaArray_EfxRestBG[] = {
 	Tsa_EfxRestBG_081B1730,
 	Tsa_EfxRestBG_081B17DC,
 	Tsa_EfxRestBG_081B1890,
@@ -10706,7 +11276,7 @@ CONST_DATA u16 *TsaArray_EfxRestBG[] = {
 	Tsa_EfxRestBG_081B2208,
 };
 
-CONST_DATA u16 *ImgArray_EfxRestBG[] = {
+static CONST_DATA u16 *ImgArray_EfxRestBG[] = {
 	Img_EfxRestBG_081AFC70,
 	Img_EfxRestBG_081AFC70,
 	Img_EfxRestBG_081AFC70,
@@ -10722,7 +11292,7 @@ CONST_DATA u16 *ImgArray_EfxRestBG[] = {
 	Img_EfxRestBG_081B0FB4,
 };
 
-CONST_DATA struct ProcScr ProcScr_EfxRestOBJ[] = {
+static CONST_DATA struct ProcScr ProcScr_EfxRestOBJ[] = {
 	PROC_NAME_DEBUG("efxRestOBJ"),
 	PROC_ONEND(EfxRestOBJ_Loop),
 	PROC_SLEEP(80),
@@ -10743,7 +11313,7 @@ void StartSpellAnimRestore(struct Anim *anim)
 	proc->hitted = CheckRoundMiss(GetAnimRoundTypeAnotherSide(anim));
 }
 
-void EfxRest_Loop(struct ProcEfx *proc)
+static void EfxRest_Loop(struct ProcEfx *proc)
 {
 	struct Anim *target;
 	int duration;
@@ -10780,7 +11350,7 @@ void EfxRest_Loop(struct ProcEfx *proc)
 	}
 }
 
-void NewEfxRestBG(struct Anim *anim)
+static void NewEfxRestBG(struct Anim *anim)
 {
 	struct ProcEfxBG *proc;
 
@@ -10814,7 +11384,7 @@ void NewEfxRestBG(struct Anim *anim)
 	SpellFx_SetSomeColorEffect();
 }
 
-void EfxRestBG_Loop(struct ProcEfxBG *proc)
+static void EfxRestBG_Loop(struct ProcEfxBG *proc)
 {
 	int ret = EfxAdvanceFrameLut(&proc->timer, (i16 *)&proc->frame, proc->frame_config);
 
@@ -10837,7 +11407,7 @@ void EfxRestBG_Loop(struct ProcEfxBG *proc)
 	Proc_Break(proc);
 }
 
-void NewEfxRestOBJ(struct Anim *anim)
+static void NewEfxRestOBJ(struct Anim *anim)
 {
 	struct ProcEfxOBJ *proc;
 	struct BaSprite *anim2;
@@ -10858,24 +11428,24 @@ void NewEfxRestOBJ(struct Anim *anim)
 	SpellFx_RegisterObjGfx(Img_EfxHammarneOBJ, 0x80 << 4);
 }
 
-void EfxRestOBJ_Loop(void)
+static void EfxRestOBJ_Loop(void)
 {
 	gEfxBgSemaphore--;
 }
 
-CONST_DATA struct ProcScr ProcScr_EfxSilence[] = {
+static CONST_DATA struct ProcScr ProcScr_EfxSilence[] = {
 	PROC_NAME_DEBUG("efxSilence"),
 	PROC_REPEAT(EfxSilence_Loop),
 	PROC_END,
 };
 
-CONST_DATA struct ProcScr ProcScr_EfxSilenceBG[] = {
+static CONST_DATA struct ProcScr ProcScr_EfxSilenceBG[] = {
 	PROC_NAME_DEBUG("efxSilenceBG"),
 	PROC_REPEAT(EfxSilenceBG_Loop),
 	PROC_END,
 };
 
-CONST_DATA u16 *TsaArray_EfxSilenceBG[] = {
+static CONST_DATA u16 *TsaArray_EfxSilenceBG[] = {
 	Tsa_EfxSilenceBG_081B2E10,
 	Tsa_EfxSilenceBG_081B2F0C,
 	Tsa_EfxSilenceBG_081B2FF4,
@@ -10896,7 +11466,7 @@ CONST_DATA u16 *TsaArray_EfxSilenceBG[] = {
 	Tsa_EfxSilenceBG_081B3C60,
 };
 
-CONST_DATA struct ProcScr ProcScr_EfxSilenceOBJ[] = {
+static CONST_DATA struct ProcScr ProcScr_EfxSilenceOBJ[] = {
 	PROC_NAME_DEBUG("efxSilenceOBJ"),
 	PROC_ONEND(EfxSilenceOBJ_OnEnd),
 	PROC_SLEEP(40),
@@ -10917,7 +11487,7 @@ void StartSpellAnimSilence(struct Anim *anim)
 	proc->hitted = CheckRoundMiss(GetAnimRoundTypeAnotherSide(anim));
 }
 
-void EfxSilence_Loop(struct ProcEfx *proc)
+static void EfxSilence_Loop(struct ProcEfx *proc)
 {
 	struct Anim *target;
 	int duration;
@@ -10955,7 +11525,7 @@ void EfxSilence_Loop(struct ProcEfx *proc)
 	}
 }
 
-void NewEfxSilenceBG(struct Anim *anim)
+static void NewEfxSilenceBG(struct Anim *anim)
 {
 	struct ProcEfxBG *proc;
 
@@ -11001,7 +11571,7 @@ void NewEfxSilenceBG(struct Anim *anim)
 	}
 }
 
-void EfxSilenceBG_Loop(struct ProcEfxBG *proc)
+static void EfxSilenceBG_Loop(struct ProcEfxBG *proc)
 {
 	int ret = EfxAdvanceFrameLut(&proc->timer, (i16 *)&proc->frame, proc->frame_config);
 
@@ -11022,7 +11592,7 @@ void EfxSilenceBG_Loop(struct ProcEfxBG *proc)
 	Proc_Break(proc);
 }
 
-void NewEfxSilenceOBJ(struct Anim *anim)
+static void NewEfxSilenceOBJ(struct Anim *anim)
 {
 	struct ProcEfxOBJ *proc;
 
@@ -11034,25 +11604,25 @@ void NewEfxSilenceOBJ(struct Anim *anim)
 	SpellFx_RegisterObjGfx(Img_EfxSilenceOBJ, 0x80 << 5);
 }
 
-void EfxSilenceOBJ_OnEnd(struct ProcEfxOBJ *proc)
+static void EfxSilenceOBJ_OnEnd(struct ProcEfxOBJ *proc)
 {
 	BasRemove(proc->anim2);
 	gEfxBgSemaphore--;
 }
 
-CONST_DATA struct ProcScr ProcScr_EfxSleep[] = {
+static CONST_DATA struct ProcScr ProcScr_EfxSleep[] = {
 	PROC_NAME_DEBUG("efxSleep"),
 	PROC_REPEAT(EfxSleep_Loop),
 	PROC_END,
 };
 
-CONST_DATA struct ProcScr ProcScr_EfxSleepBG[] = {
+static CONST_DATA struct ProcScr ProcScr_EfxSleepBG[] = {
 	PROC_NAME_DEBUG("efxSleepBG"),
 	PROC_REPEAT(EfxSleepBG_Loop),
 	PROC_END,
 };
 
-CONST_DATA u16 *TsaArray_EfxSleepBG[] = {
+static CONST_DATA u16 *TsaArray_EfxSleepBG[] = {
 	Tsa_EfxSleepBG_081B66A8,
 	Tsa_EfxSleepBG_081B6784,
 	Tsa_EfxSleepBG_081B6860,
@@ -11071,21 +11641,21 @@ CONST_DATA u16 *TsaArray_EfxSleepBG[] = {
 	Tsa_EfxSleepBG_081B738C,
 };
 
-CONST_DATA struct ProcScr ProcScr_EfxSleepOBJ[] = {
+static CONST_DATA struct ProcScr ProcScr_EfxSleepOBJ[] = {
 	PROC_NAME_DEBUG("efxSleepOBJ"),
 	PROC_ONEND(EfxSleepOBJ_OnEnd),
 	PROC_SLEEP(80),
 	PROC_END,
 };
 
-CONST_DATA struct ProcScr ProcScr_EfxSleepOBJ2[] = {
+static CONST_DATA struct ProcScr ProcScr_EfxSleepOBJ2[] = {
 	PROC_NAME_DEBUG("efxSleepOBJ2"),
 	PROC_ONEND(EfxSleepOBJ_OnEnd),
 	PROC_SLEEP(200),
 	PROC_END,
 };
 
-CONST_DATA struct ProcScr ProcScr_EfxSleepSE[] = {
+static CONST_DATA struct ProcScr ProcScr_EfxSleepSE[] = {
 	PROC_NAME_DEBUG("efxSleepSE"),
 	PROC_ONEND(EfxSleepSE_OnEnd),
 	PROC_SLEEP(1),
@@ -11111,7 +11681,7 @@ void StartSpellAnimSleep(struct Anim *anim)
 	proc->hitted = CheckRoundMiss(GetAnimRoundTypeAnotherSide(anim));
 }
 
-void EfxSleep_Loop(struct ProcEfx *proc)
+static void EfxSleep_Loop(struct ProcEfx *proc)
 {
 	struct Anim *target;
 	int duration;
@@ -11149,7 +11719,7 @@ void EfxSleep_Loop(struct ProcEfx *proc)
 	}
 }
 
-void NewEfxSleepBG(struct Anim *anim)
+static void NewEfxSleepBG(struct Anim *anim)
 {
 	struct ProcEfxBG *proc;
 
@@ -11241,7 +11811,7 @@ void NewEfxSleepBG(struct Anim *anim)
 	}
 }
 
-void EfxSleepBG_Loop(struct ProcEfxBG *proc)
+static void EfxSleepBG_Loop(struct ProcEfxBG *proc)
 {
 	int ret = EfxAdvanceFrameLut(&proc->timer, (i16 *)&proc->frame, proc->frame_config);
 
@@ -11262,7 +11832,7 @@ void EfxSleepBG_Loop(struct ProcEfxBG *proc)
 	Proc_Break(proc);
 }
 
-void NewEfxSleepOBJ(struct Anim *anim)
+static void NewEfxSleepOBJ(struct Anim *anim)
 {
 	struct ProcEfxOBJ *proc;
 
@@ -11274,7 +11844,7 @@ void NewEfxSleepOBJ(struct Anim *anim)
 	SpellFx_RegisterObjGfx(Img_EfxHammarneOBJ, 0x80 << 4);
 }
 
-void NewEfxSleepOBJ2(struct Anim *anim)
+static void NewEfxSleepOBJ2(struct Anim *anim)
 {
 	struct ProcEfxOBJ *proc;
 	struct BaSprite *sprite;
@@ -11290,12 +11860,12 @@ void NewEfxSleepOBJ2(struct Anim *anim)
 		sprite->xPosition -= 0x10;
 }
 
-void EfxSleepOBJ_OnEnd(void)
+static void EfxSleepOBJ_OnEnd(void)
 {
 	gEfxBgSemaphore--;
 }
 
-void NewEfxSleepSE(struct Anim *anim)
+static void NewEfxSleepSE(struct Anim *anim)
 {
 	struct ProcEfx *proc;
 
@@ -11304,29 +11874,29 @@ void NewEfxSleepSE(struct Anim *anim)
 	proc->anim = anim;
 }
 
-void EfxSleepSE_PlaySE(struct ProcEfx *proc)
+static void EfxSleepSE_PlaySE(struct ProcEfx *proc)
 {
 	PlaySFX(SONG_11C, 0x100, proc->anim->xPosition, 1);
 }
 
-void EfxSleepSE_OnEnd(void)
+static void EfxSleepSE_OnEnd(void)
 {
 	gEfxBgSemaphore--;
 }
 
-CONST_DATA struct ProcScr ProcScr_EfxHammarne[] = {
+static CONST_DATA struct ProcScr ProcScr_EfxHammarne[] = {
 	PROC_NAME_DEBUG("efxHammarne"),
 	PROC_REPEAT(EfxHammarne_Loop),
 	PROC_END,
 };
 
-CONST_DATA struct ProcScr ProcScr_EfxHammarneBG[] = {
+static CONST_DATA struct ProcScr ProcScr_EfxHammarneBG[] = {
 	PROC_NAME_DEBUG("efxHammarneBG"),
 	PROC_REPEAT(EfxHammarneBG_Loop),
 	PROC_END,
 };
 
-CONST_DATA u16 *TsaArray_EfxHammarneBG[] = {
+static CONST_DATA u16 *TsaArray_EfxHammarneBG[] = {
 	Tsa_EfxHammarneBG_081B4294,
 	Tsa_EfxHammarneBG_081B4340,
 	Tsa_EfxHammarneBG_081B43F0,
@@ -11342,7 +11912,7 @@ CONST_DATA u16 *TsaArray_EfxHammarneBG[] = {
 	Tsa_EfxHammarneBG_081B4D60,
 };
 
-CONST_DATA u16 *ImgArray_EfxHammarneBG[] = {
+static CONST_DATA u16 *ImgArray_EfxHammarneBG[] = {
 	Img_EfxRestBG_081AFC70,
 	Img_EfxRestBG_081AFC70,
 	Img_EfxRestBG_081AFC70,
@@ -11358,7 +11928,7 @@ CONST_DATA u16 *ImgArray_EfxHammarneBG[] = {
 	Img_EfxRestBG_081B0FB4,
 };
 
-CONST_DATA struct ProcScr ProcScr_EfxHammarneOBJ[] = {
+static CONST_DATA struct ProcScr ProcScr_EfxHammarneOBJ[] = {
 	PROC_NAME_DEBUG("efxHammarneOBJ"),
 	PROC_ONEND(EfxHammarneOBJ_OnEnd),
 	PROC_SLEEP(80),
@@ -11379,7 +11949,7 @@ void StartSpellAnimHammerne(struct Anim *anim)
 	proc->hitted = CheckRoundMiss(GetAnimRoundTypeAnotherSide(anim));
 }
 
-void EfxHammarne_Loop(struct ProcEfx *proc)
+static void EfxHammarne_Loop(struct ProcEfx *proc)
 {
 	struct Anim *target;
 	int duration;
@@ -11415,7 +11985,7 @@ void EfxHammarne_Loop(struct ProcEfx *proc)
 	}
 }
 
-void NewEfxHammarneBG(struct Anim *anim)
+static void NewEfxHammarneBG(struct Anim *anim)
 {
 	struct ProcEfxBG *proc;
 
@@ -11449,7 +12019,7 @@ void NewEfxHammarneBG(struct Anim *anim)
 	SpellFx_SetSomeColorEffect();
 }
 
-void EfxHammarneBG_Loop(struct ProcEfxBG *proc)
+static void EfxHammarneBG_Loop(struct ProcEfxBG *proc)
 {
 	int ret = EfxAdvanceFrameLut(&proc->timer, (i16 *)&proc->frame, proc->frame_config);
 
@@ -11472,7 +12042,7 @@ void EfxHammarneBG_Loop(struct ProcEfxBG *proc)
 	Proc_Break(proc);
 }
 
-void NewEfxHammarneOBJ(struct Anim *anim)
+static void NewEfxHammarneOBJ(struct Anim *anim)
 {
 	struct ProcEfxOBJ *proc;
 
@@ -11484,31 +12054,31 @@ void NewEfxHammarneOBJ(struct Anim *anim)
 	SpellFx_RegisterObjGfx(Img_EfxHammarneOBJ, 0x80 << 4);
 }
 
-void EfxHammarneOBJ_OnEnd(void)
+static void EfxHammarneOBJ_OnEnd(void)
 {
 	gEfxBgSemaphore--;
 }
 
-CONST_DATA struct ProcScr ProcScr_EfxBerserk[] = {
+static CONST_DATA struct ProcScr ProcScr_EfxBerserk[] = {
 	PROC_NAME_DEBUG("efxBerserk"),
 	PROC_REPEAT(EfxBerserk_Loop),
 	PROC_END,
 };
 
-CONST_DATA struct ProcScr ProcScr_EfxBerserkBG[] = {
+static CONST_DATA struct ProcScr ProcScr_EfxBerserkBG[] = {
 	PROC_NAME_DEBUG("efxBerserkBG"),
 	PROC_REPEAT(EfxBerserkBG_Loop),
 	PROC_END,
 };
 
-CONST_DATA struct ProcScr ProcScr_EfxBerserkCLONE[] = {
+static CONST_DATA struct ProcScr ProcScr_EfxBerserkCLONE[] = {
 	PROC_NAME_DEBUG("efxBerserkCLONE"),
 	PROC_ONEND(EfxBerserkCLONE_OnEnd),
 	PROC_REPEAT(EfxBerserkCLONE_Loop),
 	PROC_END,
 };
 
-CONST_DATA struct ProcScr ProcScr_EfxBerserkOBJ[] = {
+static CONST_DATA struct ProcScr ProcScr_EfxBerserkOBJ[] = {
 	PROC_NAME_DEBUG("efxBerserkOBJ"),
 	PROC_ONEND(EfxBerserkOBJ_OnEnd),
 	PROC_REPEAT(EfxBerserkOBJ_Loop1),
@@ -11548,7 +12118,7 @@ void StartSpellAnimBerserk(struct Anim *anim)
 	proc->hitted = CheckRoundMiss(GetAnimRoundTypeAnotherSide(anim));
 }
 
-void EfxBerserk_Loop(struct ProcEfx *proc)
+static void EfxBerserk_Loop(struct ProcEfx *proc)
 {
 	struct Anim *target;
 	int duration;
@@ -11583,7 +12153,7 @@ void EfxBerserk_Loop(struct ProcEfx *proc)
 	}
 }
 
-void NewEfxBerserkBG(struct Anim *anim, int duration)
+static void NewEfxBerserkBG(struct Anim *anim, int duration)
 {
 	struct ProcEfxBG *proc;
 
@@ -11611,7 +12181,7 @@ void NewEfxBerserkBG(struct Anim *anim, int duration)
 	anim->oam2 |= 0x0400;
 }
 
-void EfxBerserkBG_Loop(struct ProcEfxBG *proc)
+static void EfxBerserkBG_Loop(struct ProcEfxBG *proc)
 {
 	struct Anim *anim = proc->anim;
 
@@ -11628,7 +12198,7 @@ void EfxBerserkBG_Loop(struct ProcEfxBG *proc)
 	}
 }
 
-void NewEfxBerserkCLONE(struct Anim *anim, int duration)
+static void NewEfxBerserkCLONE(struct Anim *anim, int duration)
 {
 	struct ProcEfxBG *proc;
 
@@ -11639,7 +12209,7 @@ void NewEfxBerserkCLONE(struct Anim *anim, int duration)
 	proc->terminator = duration;
 }
 
-void EfxBerserkCLONE_Loop(struct ProcEfxBG *proc)
+static void EfxBerserkCLONE_Loop(struct ProcEfxBG *proc)
 {
 	struct Anim _anim;
 	struct Anim *anim = proc->anim;
@@ -11658,12 +12228,12 @@ void EfxBerserkCLONE_Loop(struct ProcEfxBG *proc)
 		Proc_Break(proc);
 }
 
-void EfxBerserkCLONE_OnEnd(void)
+static void EfxBerserkCLONE_OnEnd(void)
 {
 	gEfxBgSemaphore--;
 }
 
-void NewEfxBerserkOBJ(struct Anim *anim)
+static void NewEfxBerserkOBJ(struct Anim *anim)
 {
 	struct ProcEfxOBJ *proc;
 	struct BaSprite *anim2;
@@ -11684,13 +12254,13 @@ void NewEfxBerserkOBJ(struct Anim *anim)
 	anim2->oam2 = oam2;
 }
 
-void EfxBerserkOBJ_OnEnd(struct ProcEfxOBJ *proc)
+static void EfxBerserkOBJ_OnEnd(struct ProcEfxOBJ *proc)
 {
 	gEfxBgSemaphore--;
 	BasRemove(proc->anim2);
 }
 
-void EfxBerserkOBJ_Loop1(struct ProcEfxOBJ *proc)
+static void EfxBerserkOBJ_Loop1(struct ProcEfxOBJ *proc)
 {
 	struct BaSprite *anim2 = proc->anim2;
 
@@ -11702,7 +12272,7 @@ void EfxBerserkOBJ_Loop1(struct ProcEfxOBJ *proc)
 	Proc_Break(proc);
 }
 
-void EfxBerserkOBJ_Loop3(struct ProcEfxOBJ *proc)
+static void EfxBerserkOBJ_Loop3(struct ProcEfxOBJ *proc)
 {
 	struct BaSprite *anim2 = proc->anim2;
 
@@ -11714,7 +12284,7 @@ void EfxBerserkOBJ_Loop3(struct ProcEfxOBJ *proc)
 	Proc_Break(proc);
 }
 
-void EfxBerserkOBJ_Loop5(struct ProcEfxOBJ *proc)
+static void EfxBerserkOBJ_Loop5(struct ProcEfxOBJ *proc)
 {
 	struct BaSprite *anim2 = proc->anim2;
 
@@ -11726,7 +12296,7 @@ void EfxBerserkOBJ_Loop5(struct ProcEfxOBJ *proc)
 	Proc_Break(proc);
 }
 
-void EfxBerserkOBJ_Loop7(struct ProcEfxOBJ *proc)
+static void EfxBerserkOBJ_Loop7(struct ProcEfxOBJ *proc)
 {
 	struct BaSprite *anim2 = proc->anim2;
 
@@ -11738,7 +12308,7 @@ void EfxBerserkOBJ_Loop7(struct ProcEfxOBJ *proc)
 	Proc_Break(proc);
 }
 
-void EfxBerserkOBJ_Loop9(struct ProcEfxOBJ *proc)
+static void EfxBerserkOBJ_Loop9(struct ProcEfxOBJ *proc)
 {
 	struct BaSprite *anim2 = proc->anim2;
 
@@ -11750,7 +12320,7 @@ void EfxBerserkOBJ_Loop9(struct ProcEfxOBJ *proc)
 	Proc_Break(proc);
 }
 
-void EfxBerserkOBJ_Loop2(struct ProcEfxOBJ *proc)
+static void EfxBerserkOBJ_Loop2(struct ProcEfxOBJ *proc)
 {
 	struct BaSprite *anim2 = proc->anim2;
 
@@ -11762,7 +12332,7 @@ void EfxBerserkOBJ_Loop2(struct ProcEfxOBJ *proc)
 	Proc_Break(proc);
 }
 
-void EfxBerserkOBJ_Loop4(struct ProcEfxOBJ *proc)
+static void EfxBerserkOBJ_Loop4(struct ProcEfxOBJ *proc)
 {
 	struct BaSprite *anim2 = proc->anim2;
 
@@ -11774,7 +12344,7 @@ void EfxBerserkOBJ_Loop4(struct ProcEfxOBJ *proc)
 	Proc_Break(proc);
 }
 
-void EfxBerserkOBJ_Loop6(struct ProcEfxOBJ *proc)
+static void EfxBerserkOBJ_Loop6(struct ProcEfxOBJ *proc)
 {
 	struct BaSprite *anim2 = proc->anim2;
 
@@ -11786,7 +12356,7 @@ void EfxBerserkOBJ_Loop6(struct ProcEfxOBJ *proc)
 	Proc_Break(proc);
 }
 
-void EfxBerserkOBJ_Loop8(struct ProcEfxOBJ *proc)
+static void EfxBerserkOBJ_Loop8(struct ProcEfxOBJ *proc)
 {
 	struct BaSprite *anim2 = proc->anim2;
 
@@ -11798,7 +12368,7 @@ void EfxBerserkOBJ_Loop8(struct ProcEfxOBJ *proc)
 	Proc_Break(proc);
 }
 
-void EfxBerserkOBJ_Loop10(struct ProcEfxOBJ *proc)
+static void EfxBerserkOBJ_Loop10(struct ProcEfxOBJ *proc)
 {
 	struct BaSprite *anim2 = proc->anim2;
 
@@ -11810,19 +12380,19 @@ void EfxBerserkOBJ_Loop10(struct ProcEfxOBJ *proc)
 	Proc_Break(proc);
 }
 
-CONST_DATA struct ProcScr ProcScr_EfxMshield[] = {
+static CONST_DATA struct ProcScr ProcScr_EfxMshield[] = {
 	PROC_NAME_DEBUG("efxMshield"),
 	PROC_REPEAT(EfxMshield_Loop),
 	PROC_END,
 };
 
-CONST_DATA struct ProcScr ProcScr_EfxMshieldBG[] = {
+static CONST_DATA struct ProcScr ProcScr_EfxMshieldBG[] = {
 	PROC_NAME_DEBUG("efxMshieldBG"),
 	PROC_REPEAT(EfxMshieldBG_Loop),
 	PROC_END,
 };
 
-CONST_DATA u16 *TsaArray_EfxMshieldBG[] = {
+static CONST_DATA u16 *TsaArray_EfxMshieldBG[] = {
 	Tsa_EfxMshieldBG_081B8974,
 	Tsa_EfxMshieldBG_081B8A2C,
 	Tsa_EfxMshieldBG_081B8AF0,
@@ -11830,14 +12400,14 @@ CONST_DATA u16 *TsaArray_EfxMshieldBG[] = {
 	Tsa_EfxMshieldBG_081B8D10,
 };
 
-CONST_DATA struct ProcScr ProcScr_EfxMshieldOBJ[] = {
+static CONST_DATA struct ProcScr ProcScr_EfxMshieldOBJ[] = {
 	PROC_NAME_DEBUG("efxMshieldOBJ"),
 	PROC_ONEND(EfxMshieldOBJ_OnEnd),
 	PROC_SLEEP(220),
 	PROC_END,
 };
 
-CONST_DATA struct ProcScr ProcScr_EfxMshieldOBJ2[] = {
+static CONST_DATA struct ProcScr ProcScr_EfxMshieldOBJ2[] = {
 	PROC_NAME_DEBUG("efxMshieldOBJ2"),
 	PROC_ONEND(EfxMshieldOBJ_OnEnd),
 	PROC_SLEEP(110),
@@ -11858,7 +12428,7 @@ void StartSpellAnimBarrier(struct Anim *anim)
 	proc->hitted = CheckRoundMiss(GetAnimRoundTypeAnotherSide(anim));
 }
 
-void EfxMshield_Loop(struct ProcEfx *proc)
+static void EfxMshield_Loop(struct ProcEfx *proc)
 {
 	struct Anim *target;
 	int duration;
@@ -11893,7 +12463,7 @@ void EfxMshield_Loop(struct ProcEfx *proc)
 	}
 }
 
-void NewEfxMshieldBG(struct Anim *anim)
+static void NewEfxMshieldBG(struct Anim *anim)
 {
 	struct ProcEfxBG *proc;
 
@@ -11965,7 +12535,7 @@ void NewEfxMshieldBG(struct Anim *anim)
 	SpellFx_SetSomeColorEffect();
 }
 
-void EfxMshieldBG_Loop(struct ProcEfxBG *proc)
+static void EfxMshieldBG_Loop(struct ProcEfxBG *proc)
 {
 	int ret = EfxAdvanceFrameLut(&proc->timer, (i16 *)&proc->frame, proc->frame_config);
 
@@ -11986,7 +12556,7 @@ void EfxMshieldBG_Loop(struct ProcEfxBG *proc)
 	Proc_Break(proc);
 }
 
-void NewEfxMshieldOBJ(struct Anim *anim)
+static void NewEfxMshieldOBJ(struct Anim *anim)
 {
 	struct ProcEfxOBJ *proc;
 	struct BaSprite *anim2;
@@ -12002,7 +12572,7 @@ void NewEfxMshieldOBJ(struct Anim *anim)
 	SpellFx_RegisterObjGfx(Img_EfxHammarneOBJ, 0x80 << 4);
 }
 
-void NewEfxMshieldOBJ2(struct Anim *anim)
+static void NewEfxMshieldOBJ2(struct Anim *anim)
 {
 	struct ProcEfxOBJ *proc;
 	struct BaSprite *anim2;
@@ -12016,7 +12586,7 @@ void NewEfxMshieldOBJ2(struct Anim *anim)
 	proc->anim2 = anim2;
 }
 
-void EfxMshieldOBJ_OnEnd(struct ProcEfxOBJ *proc)
+static void EfxMshieldOBJ_OnEnd(struct ProcEfxOBJ *proc)
 {
 	BasRemove(proc->anim2);
 	gEfxBgSemaphore--;

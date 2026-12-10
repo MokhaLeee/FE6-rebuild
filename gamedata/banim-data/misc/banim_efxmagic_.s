@@ -11,11 +11,11 @@ gEkrSpellAnimLut: @ 0x005D0DA0
 	.4byte StartSpellAnimJavelinCavalier
 	.4byte StartSpellAnimJavelinSoldier
 	.4byte StartSpellAnimJavelinPaladin
-	.4byte StartSpellAnimJavelinPrgasusKnight
+	.4byte StartSpellAnimJavelinPegasusKnight
 	.4byte StartSpellAnimJavelinFalcon
 	.4byte StartSpellAnimJavelinWyvernRider
 	.4byte StartSpellAnimJavelinWyvernLord
-	.4byte StartSpellAnimJavelinGenerial
+	.4byte StartSpellAnimJavelinGeneral
 	.4byte 0x00000000
 	.4byte 0x00000000
 	.4byte StartSpellAnimSong
@@ -32,7 +32,7 @@ gEkrSpellAnimLut: @ 0x005D0DA0
 	.4byte StartSpellAnimThunder
 	.4byte StartSpellAnimBolting
 	.4byte StartSpellAnimFimbulvetr
-	.4byte StartSpellAnimAircalibur
+	.4byte StartSpellAnimAlacalibur
 	.4byte StartSpellAnimFlux
 	.4byte StartSpellAnimNosferatu
 	.4byte StartSpellAnimLightning

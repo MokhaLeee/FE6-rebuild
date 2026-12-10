@@ -255,20 +255,6 @@ struct ProcEfxBGCOL
 	/* 5C */ struct BaSprite *anim;
 };
 
-struct ProcEfxRST
-{
-	PROC_HEADER;
-
-	STRUCT_PAD(0x29, 0x2C);
-	/* 2C */ i16 timer;
-	/* 2E */ i16 duration;
-	/* 30 */ i16 unk30;
-	STRUCT_PAD(0x32, 0x5C);
-	/* 5C */ struct BaSprite *anim;
-	STRUCT_PAD(0x60, 0x64);
-	/* 64 */ ProcPtr efxproc;
-};
-
 struct ProcEfxOBJ
 {
 	PROC_HEADER;
@@ -657,19 +643,6 @@ struct ProcEfxFlashing
 	STRUCT_PAD(0x32, 0x5C);
 
 	/* 5C */ struct Anim *anim;
-};
-
-struct ProcEfxApocalypseDummy
-{
-	PROC_HEADER;
-
-	STRUCT_PAD(0x29, 0x2C);
-	/* 2C */ i16 timer;
-	/* 2E */ i16 duration;
-	STRUCT_PAD(0x30, 0x5C);
-	/* 5C */ struct BaSprite *anim;
-	STRUCT_PAD(0x60, 0x64);
-	/* 64 */ ProcPtr efxproc;
 };
 
 void NewEfxFlashBgWhite(struct Anim *anim, int duartion);
@@ -1175,117 +1148,6 @@ void EndEkrTogiColor(void);
 void EkrTogiColor_Loop(struct ProcEkrTogiColor *proc);
 
 /* efxmagic */
-void StartSpellAnimation(struct Anim *anim);
-void func_fe6_0804C8D0(void);
-
-struct ProcEfxRstWIN
-{
-	PROC_HEADER;
-
-	STRUCT_PAD(0x29, 0x2C);
-
-	/* 2C */ i16 timer;
-	/* 2E */ i16 step;
-
-	STRUCT_PAD(0x30, 0x32);
-
-	/* 32 */ u16 diff_per_step;
-
-	STRUCT_PAD(0x34, 0x44);
-
-	/* 44 */ u32 duration;
-	/* 48 */ u32 timer2;
-
-	STRUCT_PAD(0x4C, 0x54);
-
-	/* 54 */ i16 *frame_conf;
-	/* 58 */ i16 **bufs;
-
-	/* 5C */ struct Anim *anim;
-};
-
-ProcPtr NewEfxRestRST(struct Anim *anim, int duration, int step, int frame, int speed);
-void EfxRestRST_End(struct ProcEfx *proc);
-void EfxRestRST_Loop(struct ProcEfx *proc);
-void NewDummvRST(struct Anim *anim, int unk44);
-void EfxDummyRST_End(struct ProcEfx *proc);
-void EfxDummyRST_Loop(struct ProcEfx *proc);
-void NewEfxRestWIN(struct Anim *anim, int unk44, void *unk54, void *unk58);
-void EfxRestWIN_Loop(struct ProcEfxRstWIN *proc);
-void NewEfxRestWINH(struct Anim *anim, int a, i16 b, void (*hblank)(void));
-void NewEfxRestWINH_(struct Anim *anim, int a, void (*hblank)(void));
-void EfxRestWINH_Dummy(struct ProcEfx *proc);
-void EfxRestWINH_Loop(struct ProcEfx *proc);
-void EfxRestWINH_DefaultHblank(void);
-
-struct ProcEfxALPHA
-{
-	PROC_HEADER;
-
-	/* 29 */ u8 unk29;
-
-	STRUCT_PAD(0x2A, 0x2C);
-
-	/* 2C */ i16 timer;
-	/* 2E */ i16 delay;
-	/* 30 */ i16 duration_total;
-
-	STRUCT_PAD(0x32, 0x44);
-
-	/* 44 */ int lo, hi, type;
-
-	STRUCT_PAD(0x50, 0x5C);
-
-	/* 5C */ struct Anim *anim;
-};
-
-void NewEfxALPHA(struct Anim *anim, int delay, int duration2, int lo, int hi, int type);
-void EfxALPHA_Loop(struct ProcEfxALPHA *proc);
-
-struct ProcEfxCircleWIN
-{
-	PROC_HEADER;
-	STRUCT_PAD(0x29, 0x2c);
-
-	/* 2C */ i16 timer;
-	/* 2E */ i16 unk_2e;
-	/* 30 */ i16 unk_30;
-	/* 32 */ i16 unk_32;
-
-	STRUCT_PAD(0x34, 0x3a);
-
-	/* 3A */ u16 unk_3a;
-
-	STRUCT_PAD(0x3c, 0x44);
-
-	/* 44 */ int unk_44;
-
-	STRUCT_PAD(0x48, 0x54);
-
-	/* 54 */ u16 *unk_54;
-	/* 58 */ int unk_58;
-	/* 5C */ struct Anim *anim;
-};
-
-void NewEfxCircleWIN(struct Anim *anim, int terminator, u16 *c, u16 d, u16 e);
-void EfxCircleWIN_Loop(struct ProcEfxCircleWIN *proc);
-
-struct ProcEfxMagicQuake
-{
-	PROC_HEADER;
-	STRUCT_PAD(0x29, 0x2c);
-
-	/* 2C */ i16 timer, duration;
-
-	STRUCT_PAD(0x30, 0x5c);
-
-	/* 5C */ struct Anim *anim;
-	/* 60 */ ProcPtr qproc;
-};
-
-void NewEfxMagicQUAKE(struct Anim *anim, int duration);
-void EfxMagicQUAKE_Loop(struct ProcEfxMagicQuake *proc);
-
 struct ProcEfxMagic
 {
 	PROC_HEADER;
@@ -1309,496 +1171,62 @@ struct ProcEfxMagic
 	ProcPtr unk_64;
 };
 
-struct ProcEfxMagicOBJ
-{
-	PROC_HEADER;
-
-	STRUCT_PAD(0x29, 0x2C);
-
-	/* 2C */ i16 timer;
-	/* 2E */ i16 terminator;
-	/* 30 */ i16 unk_30;
-
-	STRUCT_PAD(0x32, 0x5C);
-
-	/* 5C */ struct Anim *anim;
-	/* 60 */ struct Anim *anim2;
-
-	/* 64 */ ProcPtr seproc;
-};
-
-struct ProcEfxEclipseBG
-{
-	PROC_HEADER;
-
-	/* 29 */ u8 unk29;
-
-	STRUCT_PAD(0x2A, 0x2C);
-
-	/* 2C */ i16 timer;
-	/* 2E */ i16 terminator;
-	/* 30 */ i16 unk30;
-
-	STRUCT_PAD(0x32, 0x44);
-
-	/* 44 */ u32 frame;
-	/* 48 */ const i16 *frame_config;
-	/* 4C */ u16 **tsal;
-	/* 50 */ u16 **tsar;
-	/* 54 */ u16 **img;
-	/* 58 */ u16 *pal;
-	/* 5C */ struct Anim *anim;
-};
-
+void StartSpellAnimation(struct Anim *anim);
+void NewDummyRST(struct Anim *anim, int duration);
+void NewEfxRestWIN(struct Anim *anim, int duration, void *frame_conf, void *bufs);
+void NewEfxCircleWIN(struct Anim *anim, int duration, u16 *radii, u16 offset, u16 centre);
+ProcPtr NewEfxRestRST(struct Anim *anim, int duration, int step, int frame, int speed);
+void NewEfxRestWINH_(struct Anim *anim, int duration, void (*hblank)(void));
+void EfxRestWINH_DefaultHblank(void);
+void NewEfxALPHA(struct Anim *anim, int delay, int duration2, int lo, int hi, int type);
 void NewEfxDummyMagic(struct Anim *anim);
-void EfxDummyMagic_Loop(struct ProcEfxMagic *proc);
 void NewEfxTeono(struct Anim *anim);
-void EfxTeono_Loop(struct ProcEfxMagic *proc);
-void NewEfxTeonoOBJ(struct Anim *anim);
-void EfxTeonoObj_Loop(struct ProcEfxMagicOBJ *proc);
-void EfxTeonoObj_End(struct ProcEfxMagicOBJ *proc);
-void NewEfxTeonoOBJ2(struct Anim *anim);
-void EfxTeonoOBJ2_Loop(struct ProcEfxMagicOBJ *proc);
-ProcPtr NewEfxTeonoSE(struct Anim *anim, struct Anim *anim2);
-void EfxTeonoSE_End(struct ProcEfxMagicOBJ *proc);
-void EfxTeonoSE_Loop(struct ProcEfxMagicOBJ *proc);
 void NewEfxArrow(struct Anim *anim);
-void EfxArrow_Loop(struct ProcEfx *proc);
-void NewEfxArrowOBJ(struct Anim *anim);
-void EfxArrowObj_Loop(struct ProcEfxMagicOBJ *proc);
 void StartSpellAnimJavelin(struct Anim *anim);
 void StartSpellAnimJavelinCavalier(struct Anim *anim);
 void StartSpellAnimJavelinSoldier(struct Anim *anim);
 void StartSpellAnimJavelinPaladin(struct Anim *anim);
-void StartSpellAnimJavelinPrgasusKnight(struct Anim *anim);
+void StartSpellAnimJavelinPegasusKnight(struct Anim *anim);
 void StartSpellAnimJavelinFalcon(struct Anim *anim);
 void StartSpellAnimJavelinWyvernRider(struct Anim *anim);
 void StartSpellAnimJavelinWyvernLord(struct Anim *anim);
-void StartSpellAnimJavelinGenerial(struct Anim *anim);
-void EfxTeyari_Loop(struct ProcEfx *proc);
-void NewEfxTeyariOBJ(struct Anim *anim, int type);
-void EfxTeyariObj_Loop(struct ProcEfxMagicOBJ *proc);
+void StartSpellAnimJavelinGeneral(struct Anim *anim);
 void StartSpellAnimSong(struct Anim *anim);
-void EfxSong_Loop(struct ProcEfx *proc);
-void NewEfxSongBG(struct Anim *anim);
-void EfxSongBG_Loop(struct ProcEfxBG *proc);
-void NewEfxSongBGCOL(struct Anim *anim);
-void EfxSongBGCOL_Loop(struct ProcEfxBGCOL *proc);
 void StartSpellAnimDance(struct Anim *anim);
-void EfxDance_Loop(struct ProcEfx *proc);
 void StartSpellAnimBallista(struct Anim *anim);
-void EfxShooter_Loop(struct ProcEfx *proc);
-void NewEfxShooterOBJ(struct Anim *anim);
-void EfxShooterOBJ_Loop(struct ProcEfxOBJ *proc);
 void StartSpellAnimEckesachs(struct Anim *anim);
-void EfxEckesachs_Loop(struct ProcEfx *proc);
-void NewEfxEckesachsBG(struct Anim *anim, int duration);
-void EfxEckesachsBG_Loop(struct ProcEfxBG *proc);
-void Pal_EfxEckesachsBGCtrl(struct Anim *anim, int duration);
-void EfxEckesachsBGCtrl_Loop(struct ProcEfxBG *proc);
-void NewEfxEckesachsBGCOL(struct Anim *anim);
-void EfxEckesachsBGCOL_Loop(struct ProcEfxBGCOL *proc);
 void StartSpellAnimBindingBlade(struct Anim *anim);
-void EfxHurtmut_Loop(struct ProcEfx *proc);
-void NewEfxHurtmutOBJ(struct Anim *anim);
-void EfxHurtmutOBJ_Loop(struct ProcEfxOBJ *proc);
 void StartSpellAnimFireBreath(struct Anim *anim);
-void EfxFirebreath_Loop(struct ProcEfx *proc);
-void NewEfxFirebreathOBJ(struct Anim *anim);
-void EfxFirebreathOBJ_Loop(struct ProcEfxOBJ *proc);
-void NewEfxFirebreathBG(struct Anim *anim);
-void EfxFirebreathBG_Loop(struct ProcEfxBG *proc);
-void NewEfxFirebreathBGCOL(struct Anim *anim);
-void EfxFirebreathBGCOL_Loop(struct ProcEfxBGCOL *proc);
 void StartSpellAnimIceBreath(struct Anim *anim);
-void EfxIcebreath_Loop(struct ProcEfx *proc);
-void NewEfxIcebreathOBJ(struct Anim *anim);
-void EfxIcebreathOBJ_OnEnd(struct ProcEfxOBJ *proc);
 void StartSpellAnimDarkBreath(struct Anim *anim);
-void EfxDarkbreath_Loop(struct ProcEfx *proc);
-void NewEfxDarkbreathBG(struct Anim *anim);
-void EfxDarkbreathBG_Loop(struct ProcEfxBG *proc);
-void NewEfxDarkbreathBGCOL(struct Anim *anim);
-void EfxDarkbreathBGCOL_Loop(struct ProcEfxBGCOL *proc);
-void NewEfxDarkbreathOBJ(struct Anim *anim);
-void EfxDarkbreathOBJ_Loop(struct ProcEfxOBJ *proc);
 void StartSpellAnimThunder(struct Anim *anim);
-void EfxThunder_Loop(struct ProcEfx *proc);
-void NewEfxThunderBG(struct Anim *anim);
-void EfxThunderBG_Loop(struct ProcEfxBG *proc);
-void NewEfxThunderBGCOL(struct Anim *anim);
-void EfxThunderBGCOL_Loop(struct ProcEfxBGCOL *proc);
-void NewEfxThunderOBJ(struct Anim *anim);
-void EfxThunderOBJ_Loop(struct ProcEfxOBJ *proc);
 void StartSpellAnimFire(struct Anim *anim);
 void StartSpellAnimElfire(struct Anim *anim);
-void EfxFire_Loop(struct ProcEfx *proc);
-void NewEfxFireBG(struct Anim *anim);
-void EfxFireBG_Loop(struct ProcEfxBG *proc);
-void NewEfxFireOBJ(struct Anim *anim);
-void EfxFireOBJ_Loop(struct ProcEfxOBJ *proc);
-void NewEfxFireHITBG(struct Anim *anim);
-void EfxFireHITBG_Loop(struct ProcEfxBG *proc);
-void NewEfxElfireBG(struct Anim *anim);
-void EfxElfireBG_Loop(struct ProcEfxBG *proc);
-void NewEfxElfireBGCOL(struct Anim *anim);
-void EfxElfireBGCOL_Loop(struct ProcEfxBGCOL *proc);
-void NewEfxElfireOBJ(struct Anim *anim);
-void EfxElfireOBJ_Loop(struct ProcEfxOBJ *proc);
 void StartSpellAnimFimbulvetr(struct Anim *anim);
-void EfxFimbulvetr_Loop(struct ProcEfx *proc);
-void NewEfxFimbulvetrBGTR(struct Anim *anim);
-void EfxFimbulvetrBGTR_Loop(struct ProcEfxBG *proc);
-void NewEfxFimbulvetrBG(struct Anim *anim);
-void EfxFimbulvetrBG_Loop(struct ProcEfxBG *proc);
-void NewEfxFimbulvetrOBJ(struct Anim *anim);
-void EfxFimbulvetrOBJ_Loop(struct ProcEfxOBJ *proc);
-void NewEfxFimbulvetrOBJ2(struct Anim *anim);
-void EfxFimbulvetrOBJ2_Loop(struct ProcEfxOBJ *proc);
-void NewEfxFimbulvetrOBJ2Fall(struct Anim *anim, int kind);
-void EfxFimbulvetrOBJ2Fall_Loop(struct ProcEfxOBJ *proc);
 void StartSpellAnimBolting(struct Anim *anim);
-void EfxThunderstorm_Loop(struct ProcEfx *proc);
-void NewEfxThunderstormBG(struct Anim *anim);
-void EfxThunderstormBG_Loop(struct ProcEfxBG *proc);
-void NewEfxThunderstormOBJ(struct Anim *anim);
-void EfxThunderstormOBJ_Loop(struct ProcEfxOBJ *proc);
-void EfxThunderstormOBJ_End(struct ProcEfxOBJ *proc);
-void NewEfxThunderstormCOLOR(struct Anim *anim);
-void EfxThunderstormCOLOR_LoopA(struct ProcEfxBGCOL *proc);
-void EfxThunderstormCOLOR_LoopB(struct ProcEfxBGCOL *proc);
-void EfxThunderstormCOLOR_LoopC(struct ProcEfxBGCOL *proc);
-void NewEfxThunderstormDARK(struct Anim *anim, int timer, int terminator);
-void EfxThunderstormDARK_LoopA(struct ProcEfxBGCOL *proc);
-void EfxThunderstormDARK_LoopB(struct ProcEfxBGCOL *proc);
-void StartSpellAnimAircalibur(struct Anim *anim);
-void EfxAlacalibur_Loop(struct ProcEfx *proc);
-void NewEfxAlacaliburBG(struct Anim *anim);
-void NewEfxAlacaliburBG(struct Anim *anim);
-void EfxAlacaliburBG_Loop(struct ProcEfxBG *proc);
-void NewEfxAlacaliburBGCOL(struct Anim *anim);
-void EfxAlacaliburBGCOL_Loop(struct ProcEfxBGCOL *proc);
-void NewEfxAlacaliburOBJ(struct Anim *anim);
-void EfxAlacaliburOBJ_Loop(struct ProcEfxOBJ *proc);
+void StartSpellAnimAlacalibur(struct Anim *anim);
 void StartSpellAnimFlux(struct Anim *anim);
-void EfxMistyrain_Loop(struct ProcEfx *proc);
-void NewEfxMistyrainBG1(struct Anim *anim);
-void NewEfxMistyrainBG2(struct Anim *anim);
-void NewEfxMistyrainBG_Loop(struct ProcEfxBG *proc);
-void NewEfxMistyrainOBJ(struct Anim *anim);
-struct ProcEfxOBJ *NewEfxMistyrainOBJ2(struct Anim *anim);
-void EfxMistyrainOBJ_OnEnd(struct ProcEfxOBJ *proc);
-void EfxMistyrainOBJ1_Loop1(struct ProcEfxOBJ *proc);
-void EfxMistyrainOBJ1_Loop2(struct ProcEfxOBJ *proc);
-void EfxMistyrainOBJ1_Loop3(struct ProcEfxOBJ *proc);
-void EfxMistyrainOBJ2_Loop1(struct ProcEfxOBJ *proc);
-void EfxMistyrainOBJ2_Loop2(struct ProcEfxOBJ *proc);
 void StartSpellAnimNosferatu(struct Anim *anim);
-void EfxResire_Loop(struct ProcEfx *proc);
-void NewEfxResireBG(struct Anim *anim, int type);
-void NewEfxResireBG2(struct Anim *anim);
-void EfxResireBG_Loop1(struct ProcEfxBG *proc);
-void EfxResireBG_Loop2(struct ProcEfxBG *proc);
-void EfxResireBG_Loop3(struct ProcEfxBG *proc);
-void EfxResireBG_Loop4(struct ProcEfxBG *proc);
-void EfxResireBG2_Loop(struct ProcEfxBG *proc);
-void NewEfxResireRST(struct Anim *anim, ProcPtr proc_rst, int duration);
-void EfxResireRST_Loop(struct ProcEfxRST *proc);
 void StartSpellAnimLightning(struct Anim *anim);
-void EfxLightning_Loop(struct ProcEfx *proc);
-void NewEfxLightningBG(struct Anim *anim);
-void EfxLightningBG_Loop(struct ProcEfxBG *proc);
 void StartSpellAnimPurge(struct Anim *anim);
-// EfxPurge_PlaySFX
-void EfxPurge_Loop(struct ProcEfx *proc);
-void NewEfxPurgeBG(struct Anim *anim);
-void EfxPurgeBG_Loop(struct ProcEfxBG *proc);
-void NewEfxPurgeOBJRND(struct Anim *anim);
-void EfxPurgeOBJRND_Loop(struct ProcEfxOBJ *proc);
-void NewEfxPurgeOBJ(struct Anim *anim, int x, int y);
-void EfxPurgeOBJ_OnEnd(struct ProcEfxOBJ *proc);
 void StartSpellAnimForblaze(struct Anim *anim);
-void EfxForblaze_Loop(struct ProcEfx *proc);
-void NewEfxForblazeBG1(struct Anim *anim);
-void EfxForblazeBG1_Loop(struct ProcEfxBG *proc);
-void NewEfxForblazeBGCOL1(struct Anim *anim, int duration);
-void EfxForblazeBGCOL1_Loop(struct ProcEfxBGCOL *proc);
-void NewEfxForblazeBGCtrl1(void);
-void EfxForblazeBGCtrl1_Loop1(ProcPtr proc);
-void EfxForblazeBGCtrl1_Loop2(ProcPtr proc);
-void EfxForblazeBGCtrl1_Loop3(ProcPtr proc);
-void NewEfxForblazeObjHandle(struct Anim *anim, int duration);
-void EfxForblazeObjHandle_Loop(struct ProcEfx *proc);
-void NewEfxForblazeOBJ(struct Anim *anim, int x, int y);
-void EfxForblazeOBJ_Loop(struct ProcEfxMagicOBJ *proc);
-void NewEfxForblazeBG2(struct Anim *anim, int duration);
-void EfxForblazeBG2_Loop(struct ProcEfxBG *proc);
-void NewEfxForblazeOBJCtrl(struct Anim *anim);
-void EfxForblazeOBJCtrl_Loop(struct ProcEfxMagic *proc);
-void NewEfxForblazeOBJFall(struct Anim *anim, int duration, int unused);
-void EfxForblazeOBJFall_Loop(struct ProcEfxOBJ *proc);
-void HBlank_EfxForblaze(void);
-void NewEfxForblazeRST(int duration);
-void EfxForblazeRST_Loop(struct ProcEfxMagic *proc);
 void StartSpellAnimDivine(struct Anim *anim);
-void EfxDivine_Loop(struct ProcEfx *proc);
-void NewEfxDivineBG(struct Anim *anim);
-void NewEfxDivineBG2(struct Anim *anim);
-void NewEfxDivineBG3(struct Anim *anim);
-void EfxDivineBG_Loop(struct ProcEfxBG *proc);
-void NewEfxDivineOBJ(struct Anim *anim);
-void EfxDivineOBJ_Loop(struct ProcEfxOBJ *proc);
 void StartSpellAnimAureola(struct Anim *anim);
-void EfxAureola_Loop(struct ProcEfx *proc);
-void NewEfxAureolaBG(struct Anim *anim);
-void EfxAureolaBG_Loop(struct ProcEfxBG *proc);
-void NewEfxAureolaBG2(struct Anim *anim, int duration);
-void EfxAureolaBG2_Loop(struct ProcEfxBG *proc);
-void NewEfxAureolaBG2COL(struct Anim *anim, int);
-void EfxAureolaBG2COL_Loop(struct ProcEfxBGCOL *proc);
-void NewEfxAureolaOBJ(struct Anim *anim, int);
-void EfxAureolaOBJ_Loop(struct ProcEfxMagic *proc);
-
-struct ProcEfxAureolaOBJ
-{
-	PROC_HEADER;
-
-	/* 2B */ STRUCT_PAD(0x29, 0x2C);
-	/* 2C */ i16 timer;
-	/* 2E */ i16 step;
-	/* 30 */ i16 unk30;
-	/* 32 */ i16 unk32;
-	/* 34 */ i16 unk34;
-	/* 36 */ i16 unk36;
-	/* 38 */ i16 unk38;
-	/* 3A */ i16 unk3A;
-	/* 3C */ i16 unk3C;
-	/* 3E */ STRUCT_PAD(0x3E, 0x44);
-	/* 44 */ u32 unk44;
-	/* 48 */ u32 unk48;
-	/* 4C */ u32 frame;
-	/* 50 */ u32 speed;
-	/* 54 */ i16 *unk54;
-	/* 58 */ i16 **unk58;
-	/* 5C */ struct Anim *anim;
-	/* 60 */ struct Anim *anim2;
-	/* 64 */ struct Anim *anim3;
-};
-
-void NewEfxAureolaOBJCtrl(struct Anim *anim, int);
-void EfxAureolaOBJCtrl_Loop(struct ProcEfxAureolaOBJ *proc);
-void NewEfxAureolaOBJ2(struct Anim *anim, int);
-void EfxAureolaOBJ2_Loop(struct ProcEfxAureolaOBJ *proc);
-void NewEfxAureolaOBJ3(struct Anim *anim);
-void EfxAureolaOBJ3_Loop(struct ProcEfxAureolaOBJ *proc);
-void NewEfxAureolaOBJ3Ctrl(struct Anim *anim, int);
-void EfxAureolaOBJ3Ctrl_Loop(struct ProcEfxAureolaOBJ *proc);
 void StartSpellAnimApocalypse(struct Anim *anim);
-void EfxApocalypse_Loop(struct ProcEfx *proc);
-void NewEfxApocalypseBG(struct Anim *anim, int);
-void EfxApocalypseBG_Loop(struct ProcEfxBG *proc);
-void NewEfxApocalypseBGCtrl(struct Anim *anim);
-void EfxApocalypseBGCtrl_Loop(struct ProcEfxBG *proc);
-void NewEfxApocalypseBGCOL(struct Anim *anim);
-void EfxApocalypseBGCOL_Loop(struct ProcEfxBGCOL *proc);
-void NewEfxApocalypseOBJ(struct Anim *anim);
-void EfxApocalypseOBJ_Loop2(struct ProcEfxOBJ *proc);
-void EfxApocalypseOBJ_Loop3(struct ProcEfxOBJ *proc);
-void EfxApocalypseOBJ_Loop4(struct ProcEfxOBJ *proc);
-void EfxApocalypseOBJ_Loop1(struct ProcEfxOBJ *proc);
-void NewEfxApocalypseBGCOL2(struct Anim *anim, int);
-void EfxApocalypseBGCOL2_Loop(struct ProcEfxBGCOL *proc);
-void NewEfxApocalypseDummy(struct Anim *anim, ProcPtr, int);
-void EfxApocalypseDummy_Loop(struct ProcEfxApocalypseDummy *proc);
-void NewEfxApocalypseBgFlash1(struct Anim *anim, int, int);
-void EfxApocalypseBgFlash1_Loop(struct ProcEfxFlashing *proc);
-void NewEfxApocalypseBgFlash2(struct Anim *anim, int, int);
-void EfxApocalypseBgFlash2_Loop1(struct ProcEfxFlashing *proc);
-void EfxApocalypseBgFlash2_Loop2(struct ProcEfxFlashing *proc);
-void NewEfxApocalypseBG2(struct Anim *anim, int);
-void EfxApocalypseBG2_Loop(struct ProcEfxBG *proc);
-
-struct ProcEfxApocalypseOBJ2
-{
-	PROC_HEADER;
-
-	STRUCT_PAD(0x29, 0x2C);
-	/* 2C */ i16 timer;
-	/* 2E */ i16 phase1_duration;
-	/* 30 */ i16 phase2_duration;
-	STRUCT_PAD(0x32, 0x5C);
-	/* 5C */ struct Anim *anim;
-	/* 60 */ struct Anim *anim2;
-};
-
-void NewEfxApocalypseOBJ2(struct Anim *anim, int, int);
-void EfxApocalypseOBJ2_Loop1(struct ProcEfxApocalypseOBJ2 *proc);
-void EfxApocalypseOBJ2_Loop2(struct ProcEfxApocalypseOBJ2 *proc);
-
-struct ProcEfxApocalypseOBJ3
-{
-	PROC_HEADER;
-
-	STRUCT_PAD(0x29, 0x2C);
-	/* 2C */ i16 timer;
-	/* 2E */ i16 duration;
-	/* 30 */ i16 phase_counter;
-	STRUCT_PAD(0x32, 0x44);
-	/* 44 */ int spawn_threshold;
-	/* 48 */ int unk48;
-	/* 4C */ int rnd_index;
-	STRUCT_PAD(0x50, 0x5C);
-	/* 5C */ struct Anim *anim;
-};
-
-struct ProcEfxApocalypseOBJ3RND
-{
-	PROC_HEADER;
-
-	STRUCT_PAD(0x29, 0x2C);
-	/* 2C */ i16 timer;
-	/* 2E */ i16 duration;
-	STRUCT_PAD(0x30, 0x32);
-	/* 32 */ i16 x_center;
-	STRUCT_PAD(0x34, 0x3A);
-	/* 3A */ i16 y_center;
-	STRUCT_PAD(0x3C, 0x44);
-	/* 44 */ int lo;
-	/* 48 */ int angle;
-	STRUCT_PAD(0x4C, 0x5C);
-	/* 5C */ struct Anim *anim;
-	/* 60 */ struct Anim *anim2;
-};
-
-void NewEfxApocalypseOBJ3(struct Anim *anim, int);
-void EfxApocalypseOBJ3_Loop(struct ProcEfxApocalypseOBJ3 *proc);
-void NewEfxApocalypseOBJ3RND(struct Anim *anim, int duration, int lo, u32 state);
-void EfxApocalypseOBJ3RND_Loop(struct ProcEfxApocalypseOBJ3RND *proc);
-// StartSpellAnimEclipse
-void EfxHazymoon_Loop(struct ProcEfx *proc);
-void NewEfxHazymoonBG1(struct Anim *anim);
-void NewEfxHazymoonBG2(struct Anim *anim);
-void NewEfxHazymoonBG3(struct Anim *anim);
-void EfxHazymoonBG_Loop(struct ProcEfxEclipseBG *proc);
-void NewEfxHazymoonOBJ2(struct Anim *anim);
-void EfxHazymoonOBJ2_OnEnd(struct ProcEfxMagicOBJ *proc);
-void EfxHazymoonOBJ2_Loop1(struct ProcEfxMagicOBJ *proc);
-void EfxHazymoonOBJ2_Loop2(struct ProcEfxMagicOBJ *proc);
-void EfxHazymoonOBJ2_Loop3(struct ProcEfxMagicOBJ *proc);
-void NewEfxHazymoonOBJ3(struct Anim *anim);
-void EfxHazymoonOBJ3_Loop(struct ProcEfxMagicOBJ *proc);
-void NewEfxHazymoonOBJ3RND(struct Anim *anim, int x, int y);
-void EfxHazymoonOBJ3RND_Loop(struct ProcEfxMagicOBJ *proc);
+void StartSpellAnimEclipse(struct Anim *anim);
 void StartSpellAnimFenrir(struct Anim *anim);
-void EfxFenrir_Loop(struct ProcEfx *proc);
-void NewEfxFenrirBG(struct Anim *anim, int duration);
-void EfxFenrirBG_OnEnd(void);
-void EfxFenrirBG_Loop(struct ProcEfxBG *proc);
-void NewEfxFenrirBGCOL(struct Anim *anim, int duration);
-void EfxFenrirBGCOL_OnEnd(void);
-void EfxFenrirBGCOL_Loop(struct ProcEfxBGCOL *proc);
-void NewEfxFenrirOBJ(struct Anim *anim, int duration);
-void EfxFenrirOBJ_Loop(struct ProcEfxOBJ *proc);
-void NewEfxFenrirBG2_A(struct Anim *anim);
-void NewEfxFenrirBG2_B(struct Anim *anim);
-void EfxFenrirBG2_Loop(struct ProcEfxBG *proc);
-void NewEfxFenrirOBJ2(struct Anim *anim);
-void EfxFenrirOBJ2_Loop(struct ProcEfxOBJ *proc);
-void NewEfxFenrirOBJ2Chiri(struct Anim *anim, int idx);
-void EfxFenrirOBJ2Chiri_Loop(struct ProcEfxOBJ *proc);
 void StartSpellAnimHeal(struct Anim *anim);
-void EfxLive_Loop(struct ProcEfx *proc);
-// StartSpellAnimMend
 void StartSpellAnimMend(struct Anim *anim);
-void EfxRelive_Loop(struct ProcEfx *proc);
-// StartSpellAnimRecover
 void StartSpellAnimRecover(struct Anim *anim);
-void EfxRecover_Loop(struct ProcEfx *proc);
-// StartSpellAnimPhysic
 void StartSpellAnimPhysic(struct Anim *anim);
-void EfxReblow_Loop(struct ProcEfx *proc);
-void NewEfxLiveBG_A(struct Anim *anim, u32 type);
-void NewEfxLiveBG_B(struct Anim *anim, u32 type);
-void EfxLiveBG_Loop(struct ProcEfxBG *proc);
-void NewEfxLiveBGCOL_A(struct Anim *anim, u32 type);
-void NewEfxLiveBGCOL_B(struct Anim *anim, u32 type);
-void EfxLiveBGCOL_Loop(struct ProcEfxBGCOL *proc);
-void NewEfxLiveALPHA(struct Anim *anim, int timer, int duration, int type);
-void EfxLiveALPHA_Delay(struct ProcEfxALPHA *proc);
-void EfxLiveALPHA_Loop(struct ProcEfxALPHA *proc);
-void NewEfxLiveOBJ(struct Anim *anim);
-void NewEfxReserveOBJ(struct Anim *anim);
-void EfxLiveOBJ_Loop(struct ProcEfxOBJ *proc);
-void EfxReserveOBJ_Loop1(struct ProcEfxOBJ *proc);
-void EfxReserveOBJ_Loop2(struct ProcEfxOBJ *proc);
-void NewEfxReblowOBJ(struct Anim *anim, u32 kind);
-void EfxReblowOBJ_Loop1(struct ProcEfxOBJ *proc);
-void EfxReblowOBJ_Loop2(struct ProcEfxOBJ *proc);
 void StartSpellAnimFortify(struct Anim *anim);
 void StartSpellAnimLatona(struct Anim *anim);
-void EfxReserve_Loop(struct ProcEfx *proc);
-void NewEfxReserveBG(struct Anim *anim);
-void EfxReserveBG_Loop(struct ProcEfxBG *proc);
-void NewEfxReserveBGCOL(struct Anim *anim, u32 kind);
-void EfxReserveBGCOL_Loop(struct ProcEfxBGCOL *proc);
-void NewEfxReserveBG2(struct Anim *anim);
-void EfxReserveBG2_Loop(struct ProcEfxBG *proc);
-void NewEfxReserveBGCOL2(struct Anim *anim, u32 kind);
-void EfxReserveBGCOL2_Loop(struct ProcEfxBGCOL *proc);
 void StartSpellAnimRestore(struct Anim *anim);
-void EfxRest_Loop(struct ProcEfx *proc);
-void NewEfxRestBG(struct Anim *anim);
-void EfxRestBG_Loop(struct ProcEfxBG *proc);
-void NewEfxRestOBJ(struct Anim *anim);
-void EfxRestOBJ_Loop(void);
 void StartSpellAnimSilence(struct Anim *anim);
-void EfxSilence_Loop(struct ProcEfx *proc);
-void NewEfxSilenceBG(struct Anim *anim);
-void EfxSilenceBG_Loop(struct ProcEfxBG *proc);
-void NewEfxSilenceOBJ(struct Anim *anim);
-void EfxSilenceOBJ_OnEnd(struct ProcEfxOBJ *proc);
 void StartSpellAnimSleep(struct Anim *anim);
-void EfxSleep_Loop(struct ProcEfx *proc);
-void NewEfxSleepBG(struct Anim *anim);
-void EfxSleepBG_Loop(struct ProcEfxBG *proc);
-void NewEfxSleepOBJ(struct Anim *anim);
-void NewEfxSleepOBJ2(struct Anim *anim);
-void EfxSleepOBJ_OnEnd(void);
-void NewEfxSleepSE(struct Anim *anim);
-void EfxSleepSE_PlaySE(struct ProcEfx *proc);
-void EfxSleepSE_OnEnd(void);
 void StartSpellAnimHammerne(struct Anim *anim);
-void EfxHammarne_Loop(struct ProcEfx *proc);
-void NewEfxHammarneBG(struct Anim *anim);
-void EfxHammarneBG_Loop(struct ProcEfxBG *proc);
-void NewEfxHammarneOBJ(struct Anim *anim);
-void EfxHammarneOBJ_OnEnd(void);
 void StartSpellAnimBerserk(struct Anim *anim);
-void EfxBerserk_Loop(struct ProcEfx *proc);
-void NewEfxBerserkBG(struct Anim *anim, int duration);
-void EfxBerserkBG_Loop(struct ProcEfxBG *proc);
-void NewEfxBerserkCLONE(struct Anim *anim, int duration);
-void EfxBerserkCLONE_Loop(struct ProcEfxBG *proc);
-void EfxBerserkCLONE_OnEnd(void);
-void NewEfxBerserkOBJ(struct Anim *anim);
-void EfxBerserkOBJ_OnEnd(struct ProcEfxOBJ *proc);
-void EfxBerserkOBJ_Loop1(struct ProcEfxOBJ *proc);
-void EfxBerserkOBJ_Loop3(struct ProcEfxOBJ *proc);
-void EfxBerserkOBJ_Loop5(struct ProcEfxOBJ *proc);
-void EfxBerserkOBJ_Loop7(struct ProcEfxOBJ *proc);
-void EfxBerserkOBJ_Loop9(struct ProcEfxOBJ *proc);
-void EfxBerserkOBJ_Loop2(struct ProcEfxOBJ *proc);
-void EfxBerserkOBJ_Loop4(struct ProcEfxOBJ *proc);
-void EfxBerserkOBJ_Loop6(struct ProcEfxOBJ *proc);
-void EfxBerserkOBJ_Loop8(struct ProcEfxOBJ *proc);
-void EfxBerserkOBJ_Loop10(struct ProcEfxOBJ *proc);
 void StartSpellAnimBarrier(struct Anim *anim);
-void EfxMshield_Loop(struct ProcEfx *proc);
-void NewEfxMshieldBG(struct Anim *anim);
-void EfxMshieldBG_Loop(struct ProcEfxBG *proc);
-void NewEfxMshieldOBJ(struct Anim *anim);
-void NewEfxMshieldOBJ2(struct Anim *anim);
-void EfxMshieldOBJ_OnEnd(struct ProcEfxOBJ *proc);
 
 struct ProcEfxDamageMojiEffectOBJ
 {
@@ -1917,8 +1345,6 @@ void NewEfxopLiveBGCOL(struct Anim *anim, struct ProcEfx *proc);
 void EfxopLiveBGCOL_Loop(struct ProcEfxBGCOL *proc);
 void NewEfxopLiveALPHA(struct Anim *anim,
 	int timer, int delay, int type, struct ProcEfx *unused);
-void EfxopLiveALPHA_Loop1(struct ProcEfxALPHA *proc);
-void EfxopLiveALPHA_Loop2(struct ProcEfxALPHA *proc);
 void NewEfxopLiveOBJ(struct Anim *anim, struct ProcEfx *proc);
 void EfxopLiveOBJ_Loop(struct ProcEfxOBJ *proc);
 
@@ -1933,7 +1359,7 @@ void EfxTmCpyBgHFlip(const u16 *tsa, u16 *tm, u16 width, u16 height, int pal, in
 void EfxTmCpyExt(const u16 *src, i16 src_width, u16 *dst, i16 dst_width, u16 width, u16 hight, int pal, int chr);
 void EfxTmCpyExtHFlip(const u16 *src, i16 src_width, u16 *dst, i16 dst_width, u16 width, u16 hight, int pal, int chr);
 void EkrModifyBarfx(u16 *tm, int);
-// func_fe6_0805B4D8
+bool func_fe6_0805B4D8(u16 *pal_start, u16 *pal_end, u16 *dst, u16 amount, u16 start, u16 end);
 void EfxPalBlackInOut(u16 *pal_buf, int line, int length, int ref);
 void EfxPalWhiteInOut(u16 *pal_buf, int line, int length, int ref);
 void EfxPalFlashingInOut(u16 *pal_buf, int line, int length, int r0, int g0, int b0);
@@ -2273,10 +1699,10 @@ extern int gEkrPopupDone;
 
 bool CheckEkrPopupDone(void);
 void EndEkrPopup(void);
-// EfxPlaySound5AVol100
-// EfxPlaySound5CVol100
-// MakeBattlePopupTileMap
-// DrawBattlePopup
+void EfxPlaySound5AVol100(void);
+void EfxPlaySound5CVol100(void);
+void MakeBattlePopupTileMap(u16 *tm, u16 width);
+void DrawBattlePopup(struct ProcEkrPopup *proc, int type, u32 item);
 void NewEkrPopup(void);
 void EkrPopup_BeginningPause(struct ProcEkrPopup *proc);
 void EkrPopup_DrawRankUp1(struct ProcEkrPopup *proc);
@@ -2321,7 +1747,7 @@ extern CONST_DATA struct ProcScr ProcScr_EfxDeadAlpha[];
 extern CONST_DATA struct ProcScr ProcScr_EfxDeadDragonAlpha[];
 extern CONST_DATA struct ProcScr ProcScr_EfxFarAttack[];
 extern CONST_DATA struct ProcScr ProcScr_EfxQuakePure[];
-// ??? EfxQuakePureVecs
+extern const void *EfxQuakePureVecs[];
 extern CONST_DATA struct ProcScr ProcScr_EfxHitQuakePure[];
 extern CONST_DATA struct ProcScr ProcScr_EfxQuake[];
 extern CONST_DATA struct ProcScr ProcScr_EfxHitQuake[];
@@ -2335,8 +1761,8 @@ extern CONST_DATA struct ProcScr ProcScr_EfxSpellCast[];
 extern CONST_DATA struct ProcScr ProcScr_EkrBattleStarting[];
 extern CONST_DATA struct ProcScr ProcScr_Ekrbattleending[];
 extern CONST_DATA struct ProcScr ProcScr_EkrBaseKaiten[];
-// ??? Imgs_EkrBaseKaiten1
-// ??? Imgs_EkrBaseKaiten2
+extern const u8 *Imgs_EkrBaseKaiten1[];
+extern const u8 *Imgs_EkrBaseKaiten2[];
 extern CONST_DATA AnimScr *AnimScrs_EkrBaseKaiten1[];
 extern CONST_DATA AnimScr *AnimScrs_EkrBaseKaiten2[];
 extern CONST_DATA AnimScr *AnimScrs_EkrBaseKaiten3[];
@@ -2358,7 +1784,7 @@ extern CONST_DATA struct ProcScr ProcScr_EkrUnitMainMini[];
 extern CONST_DATA struct ProcScr ProcScr_EkrTogiInitPROC[];
 extern CONST_DATA struct ProcScr ProcScr_EkrTogiEndPROC[];
 extern CONST_DATA struct ProcScr ProcScr_EkrTogiColor[];
-// ??? Pals_ArenaBattleBg[];
+extern const u16 *Pals_ArenaBattleBg[];
 extern CONST_DATA AnimScr AnimScr_EkrlvupfxUnk_085CCC40[];
 extern CONST_DATA AnimScr AnimScr_EkrTerrainfx_R_Far[];
 extern CONST_DATA AnimScr AnimScr_EkrTerrainfx_L_Far[];
@@ -2395,225 +1821,11 @@ typedef void (*SpellAnimFunc)(struct Anim *anim);
 extern CONST_DATA SpellAnimFunc gEkrSpellAnimLut[];
 
 extern u32 AnimScr_Common[];
-extern CONST_DATA struct ProcScr ProcScr_EfxRestRST[];
-extern CONST_DATA struct ProcScr ProcScr_EfxDummyRST[];
-extern CONST_DATA struct ProcScr ProcScr_EfxRestWIN[];
-extern CONST_DATA struct ProcScr ProcScr_EfxRestWINH[];
-extern CONST_DATA struct ProcScr ProcScr_EfxALPHA[];
-extern CONST_DATA struct ProcScr ProcScr_EfxCircleWIN[];
-extern CONST_DATA struct ProcScr ProcScr_EfxMagicQUAKE[];
 extern CONST_DATA struct ProcScr ProcScr_EfxDummyMagic[];
-extern CONST_DATA struct ProcScr ProcScr_EfxTeono[];
-extern CONST_DATA struct ProcScr ProcScr_EfxTeonoOBJ[];
-extern CONST_DATA struct ProcScr ProcScr_EfxTeonoOBJ2[];
-extern CONST_DATA struct ProcScr ProcScr_EfxTeonoSE[];
-extern CONST_DATA struct ProcScr ProcScr_EfxArrow[];
-extern CONST_DATA struct ProcScr ProcScr_EfxArrowOBJ[];
-extern CONST_DATA struct ProcScr ProcScr_EfxTeyari[];
-extern CONST_DATA struct ProcScr ProcScr_EfxTeyariOBJ[];
-extern CONST_DATA struct ProcScr ProcScr_EfxSong[];
-extern CONST_DATA struct ProcScr ProcScr_EfxSongBG[];
-extern CONST_DATA struct ProcScr ProcScr_EfxSongBGCOL[];
-extern CONST_DATA struct ProcScr ProcScr_EfxDance[];
-extern CONST_DATA struct ProcScr ProcScr_EfxShooter[];
-extern CONST_DATA struct ProcScr ProcScr_EfxShooterOBJ[];
-extern CONST_DATA struct ProcScr ProcScr_EfxEckesachs[];
-extern CONST_DATA struct ProcScr ProcScr_EfxEckesachsBG[];
-extern CONST_DATA struct ProcScr ProcScr_EfxEckesachsBGCtrl[];
-extern CONST_DATA struct ProcScr ProcScr_EfxEckesachsBGCOL[];
-extern CONST_DATA struct ProcScr ProcScr_EfxHurtmut[];
-extern CONST_DATA struct ProcScr ProcScr_EfxHurtmutOBJ[];
-extern CONST_DATA struct ProcScr ProcScr_EfxFirebreath[];
-extern CONST_DATA struct ProcScr ProcScr_EfxFirebreathOBJ[];
-extern CONST_DATA struct ProcScr ProcScr_EfxFirebreathBG[];
-extern CONST_DATA struct ProcScr ProcScr_EfxFirebreathBGCOL[];
-extern CONST_DATA struct ProcScr ProcScr_EfxIcebreath[];
-extern CONST_DATA struct ProcScr ProcScr_EfxIcebreathOBJ[];
-extern CONST_DATA struct ProcScr ProcScr_EfxDarkbreath[];
-extern CONST_DATA struct ProcScr ProcScr_EfxDarkbreathBG[];
-extern CONST_DATA u16 *Tsa_EfxDarkbreathBG[];
-extern CONST_DATA struct ProcScr ProcScr_EfxDarkbreathBGCOL[];
-extern CONST_DATA struct ProcScr ProcScr_EfxDarkbreathOBJ[];
-extern CONST_DATA struct ProcScr ProcScr_EfxThunder[];
-extern CONST_DATA struct ProcScr ProcScr_EfxThunderBG[];
 extern CONST_DATA u16 *TsaArray_EfxThunderBG_L[];
 extern CONST_DATA u16 *TsaArray_EfxThunderBG_R[];
-extern CONST_DATA struct ProcScr ProcScr_EfxThunderBGCOL[];
-extern CONST_DATA struct ProcScr ProcScr_EfxThunderOBJ[];
-extern CONST_DATA struct ProcScr ProcScr_EfxFire[];
-extern CONST_DATA struct ProcScr ProcScr_EfxFireBG[];
 extern CONST_DATA u16 *TsaArray_EfxFireBG_L[];
 extern CONST_DATA u16 *TsaArray_EfxFireBG_R[];
-extern CONST_DATA struct ProcScr ProcScr_EfxFireOBJ[];
-extern CONST_DATA struct ProcScr ProcScr_EfxFireHITBG[];
-extern CONST_DATA u16 *ImgArray_EfxFireHITBG[];
-extern CONST_DATA u16 *TsaArray_EfxFireHITBG[];
-extern CONST_DATA struct ProcScr ProcScr_EfxElfireBG[];
-extern CONST_DATA struct ProcScr ProcScr_EfxElfireBGCOL[];
-extern CONST_DATA struct ProcScr ProcScr_EfxElfireOBJ[];
-extern CONST_DATA struct ProcScr ProcScr_EfxFimbulvetr[];
-extern CONST_DATA struct ProcScr ProcScr_EfxFimbulvetrBGTR[];
-extern CONST_DATA u16 *TsaArray_EfxFimbulvetrBGTR[];
-extern CONST_DATA u16 *ImgArray_EfxFimbulvetrBGTR[];
-extern CONST_DATA struct ProcScr ProcScr_EfxFimbulvetrBG[];
-extern CONST_DATA u16 *TsaArray_EfxFimbulvetrBG[];
-extern CONST_DATA u16 *ImgArray_EfxFimbulvetrBG[];
-extern CONST_DATA struct ProcScr ProcScr_EfxFimbulvetrOBJ[];
-extern CONST_DATA struct ProcScr ProcScr_EfxFimbulvetrOBJ2[];
-extern CONST_DATA struct ProcScr ProcScr_EfxFimbulvetrOBJ2Fall[];
-extern CONST_DATA struct ProcScr ProcScr_EfxThunderstorm[];
-extern CONST_DATA struct ProcScr ProcScr_EfxThunderstormBG[];
-extern CONST_DATA u16 *ImgArray_EfxThunderstormBG[];
-extern CONST_DATA u16 *TsaArray_EfxThunderstormBG[];
-extern CONST_DATA struct ProcScr ProcScr_EfxThunderstormOBJ[];
-extern CONST_DATA struct ProcScr ProcScr_EfxThunderstormCOLOR[];
-extern CONST_DATA struct ProcScr ProcScr_EfxThunderstormDARK[];
-extern CONST_DATA struct ProcScr ProcScr_EfxAlacalibur[];
-extern CONST_DATA struct ProcScr ProcScr_EfxAlacaliburBG[];
-extern CONST_DATA u16 *TsaArray_EfxAlacaliburBG[];
-extern CONST_DATA struct ProcScr ProcScr_EfxAlacaliburBGCOL[];
-extern CONST_DATA struct ProcScr ProcScr_EfxAlacaliburOBJ[];
-extern CONST_DATA struct ProcScr ProcScr_EfxMistyrain[];
-extern CONST_DATA struct ProcScr ProcScr_EfxMistyrainBG[];
-extern CONST_DATA u16 *TsaArray_EfxMistyrainBG[];
-extern CONST_DATA u16 *ImgArray_EfxMistyrainBG[];
-extern CONST_DATA struct ProcScr ProcScr_EfxMistyrainOBJ[];
-extern CONST_DATA struct ProcScr ProcScr_EfxMistyrainOBJ2[];
-extern CONST_DATA struct ProcScr ProcScr_EfxResire[];
-extern CONST_DATA struct ProcScr ProcScr_EfxResireBG[];
-extern CONST_DATA struct ProcScr ProcScr_EfxResireBG2[];
-extern CONST_DATA u16 *ImgArray_EfxResireBG[];
-extern CONST_DATA u16 *TsaArray_EfxResireBG[];
-extern CONST_DATA struct ProcScr ProcScr_EfxResireRST[];
-extern CONST_DATA struct ProcScr ProcScr_EfxLightning[];
-extern CONST_DATA struct ProcScr ProcScr_EfxLightningBG[];
-extern CONST_DATA u16 *ImgArray_EfxLightningBG[];
-extern CONST_DATA u16 *PalArray_EfxLightningBG[];
-extern CONST_DATA u16 *TsaArray_EfxLightningBG[];
-extern CONST_DATA struct ProcScr ProcScr_EfxPurge[];
-extern CONST_DATA struct ProcScr ProcScr_EfxPurgeBG[];
-extern CONST_DATA u16 *ImgArray_EfxPurgeBG[];
-extern CONST_DATA u16 *PalArray_EfxPurgeBG[];
-extern CONST_DATA u16 *TsaArray_EfxPurgeBG[];
-extern CONST_DATA struct ProcScr ProcScr_EfxPurgeOBJRND[];
-extern CONST_DATA int Vecs_EfxPurgeOBJRND[];
-extern CONST_DATA struct ProcScr ProcScr_EfxPurgeOBJ[];
-extern CONST_DATA struct ProcScr ProcScr_EfxForblaze[];
-extern CONST_DATA struct ProcScr ProcScr_EfxForblazeBG1[];
-extern CONST_DATA u16 *TsaArray_EfxForblazeBG1[];
-extern CONST_DATA u16 *ImgArray_EfxForblazeBG1[];
-extern CONST_DATA struct ProcScr ProcScr_EfxForblazeBGCOL1[];
-extern CONST_DATA struct ProcScr ProcScr_EfxForblazeBGCtrl1[];
-extern CONST_DATA struct ProcScr ProcScr_EfxForblazeObjHandle[];
-extern CONST_DATA int XposArray_EfxForblazeOBJ[];
-extern CONST_DATA struct ProcScr ProcScr_EfxForblazeOBJ[];
-extern CONST_DATA struct ProcScr ProcScr_EfxForblazeBG2[];
-extern CONST_DATA struct ProcScr ProcScr_EfxForblazeOBJCtrl[];
-extern CONST_DATA struct ProcScr ProcScr_EfxForblazeOBJFall[];
-extern CONST_DATA struct ProcScr ProcScr_EfxForblazeRST[];
-extern CONST_DATA struct ProcScr ProcScr_EfxDivine[];
-extern CONST_DATA struct ProcScr ProcScr_EfxDivineBG[];
-extern CONST_DATA u16 *ImgArray_EfxDivineBG[];
-extern CONST_DATA u16 *TsaArray_EfxDivineBG[];
-extern CONST_DATA u16 *ImgArray_EfxDivineBG2[];
-extern CONST_DATA u16 *TsaArray_EfxDivineBG2[];
-extern CONST_DATA u16 *ImgArray_EfxDivineBG3[];
-extern CONST_DATA u16 *TsaArray_EfxDivineBG3[];
-extern CONST_DATA struct ProcScr ProcScr_EfxDivineOBJ[];
-extern CONST_DATA struct ProcScr ProcScr_EfxAureola[];
-extern CONST_DATA struct ProcScr ProcScr_EfxAureolaBG[];
-extern CONST_DATA u16 *ImgArray_EfxAureolaBG[];
-extern CONST_DATA u16 *TsaArray_EfxAureolaBG[];
-extern CONST_DATA struct ProcScr ProcScr_EfxAureolaBG2[];
-extern CONST_DATA struct ProcScr ProcScr_EfxAureolaBG2COL[];
-extern CONST_DATA struct ProcScr ProcScr_EfxAureolaOBJ[];
-extern CONST_DATA struct ProcScr ProcScr_EfxAureolaOBJCtrl[];
-extern CONST_DATA struct ProcScr ProcScr_EfxAureolaOBJ2[];
-extern CONST_DATA struct ProcScr ProcScr_EfxAureolaOBJ3[];
-extern CONST_DATA struct ProcScr ProcScr_EfxAureolaOBJ3Ctrl[];
-extern CONST_DATA struct ProcScr ProcScr_EfxApocalypse[];
-extern CONST_DATA struct ProcScr ProcScr_EfxApocalypseBG[];
-extern CONST_DATA struct ProcScr ProcScr_EfxApocalypseBGCtrl[];
-extern CONST_DATA struct ProcScr ProcScr_EfxApocalypseBGCOL[];
-extern CONST_DATA struct ProcScr ProcScr_EfxApocalypseOBJ[];
-extern CONST_DATA u32 *AnimArray_EfxApocalypseOBJ[];
-extern CONST_DATA struct ProcScr ProcScr_EfxApocalypseBGCOL2[];
-extern CONST_DATA struct ProcScr ProcScr_EfxApocalypseDummy[];
-extern CONST_DATA struct ProcScr ProcScr_EfxApocalypseBgFlash1[];
-extern CONST_DATA struct ProcScr ProcScr_EfxApocalypseBgFlash2[];
-extern CONST_DATA struct ProcScr ProcScr_EfxApocalypseBG2[];
-extern CONST_DATA u16 *ImgArray_EfxApocalypseBG2[];
-extern CONST_DATA u16 *TsaArray_EfxApocalypseBG2[];
-extern CONST_DATA struct ProcScr ProcScr_EfxApocalypseOBJ2[];
-extern CONST_DATA struct ProcScr ProcScr_EfxApocalypseOBJ3[];
-extern int DuraArray_EfxApocalypseOBJ3RND[];
-// ??? LoArray_EfxApocalypseOBJ3RND[];
-// ??? StateArray_EfxApocalypseOBJ3RND[];
-extern CONST_DATA struct ProcScr ProcScr_EfxApocalypseOBJ3RND[];
-extern CONST_DATA struct ProcScr ProcScr_EfxHazymoon[];
-extern CONST_DATA struct ProcScr ProcScr_EfxHazymoonBG[];
-extern CONST_DATA u16 *TsaArray_EfxHazymoonBG[];
-extern CONST_DATA u16 *ImgArray_EfxHazymoonBG[];
-extern CONST_DATA struct ProcScr ProcScr_EfxHazymoonOBJ2[];
-extern CONST_DATA struct ProcScr ProcScr_EfxHazymoonOBJ3[];
-// ??? gEclipseAnimSpriteCoordinates[];
-extern CONST_DATA struct ProcScr ProcScr_EfxHazymoonOBJ3RND[];
-extern CONST_DATA struct ProcScr ProcScr_EfxFenrir[];
-extern CONST_DATA struct ProcScr ProcScr_EfxFenrirBG[];
-extern CONST_DATA struct ProcScr ProcScr_EfxFenrirBGCOL[];
-extern CONST_DATA struct ProcScr ProcScr_EfxFenrirOBJ[];
-extern CONST_DATA struct ProcScr ProcScr_EfxFenrirBG2[];
-extern CONST_DATA u16 *ImgArray_EfxFenrirBG2_A[];
-extern CONST_DATA u16 *TsaArray_EfxFenrirBG2_A[];
-extern CONST_DATA struct ProcScr ProcScr_EfxFenrirOBJ2[];
-extern CONST_DATA struct ProcScr ProcScr_EfxFenrirOBJ2Chiri[];
-// ??? gFenrirSpriteAngles[];
-extern CONST_DATA struct ProcScr ProcScr_EfxLive[];
-extern CONST_DATA struct ProcScr ProcScr_EfxRelive[];
-extern CONST_DATA struct ProcScr ProcScr_EfxRecover[];
-extern CONST_DATA struct ProcScr ProcScr_EfxReblow[];
-extern CONST_DATA struct ProcScr ProcScr_EfxLiveBG[];
-extern CONST_DATA struct ProcScr ProcScr_EfxLiveBGCOL[];
-extern CONST_DATA struct ProcScr ProcScr_EfxLiveALPHA[];
-extern CONST_DATA struct ProcScr ProcScr_EfxLiveOBJ[];
-extern CONST_DATA struct ProcScr ProcScr_EfxReserveOBJ[];
-extern CONST_DATA struct ProcScr ProcScr_EfxReblowOBJ[];
-extern CONST_DATA struct ProcScr ProcScr_EfxReserve[];
-extern CONST_DATA struct ProcScr ProcScr_EfxReserveBG[];
-extern CONST_DATA u16 *TsaArray_EfxReserveBG[];
-extern CONST_DATA struct ProcScr ProcScr_EfxReserveBGCOL[];
-extern CONST_DATA struct ProcScr ProcScr_EfxReserveBG2[];
-extern CONST_DATA u16 *TsaArray_EfxReserveBG2[];
-extern CONST_DATA struct ProcScr ProcScr_EfxReserveBGCOL2[];
-extern CONST_DATA struct ProcScr ProcScr_EfxRest[];
-extern CONST_DATA struct ProcScr ProcScr_EfxRestBG[];
-extern CONST_DATA u16 *TsaArray_EfxRestBG[];
-extern CONST_DATA u16 *ImgArray_EfxRestBG[];
-extern CONST_DATA struct ProcScr ProcScr_EfxRestOBJ[];
-extern CONST_DATA struct ProcScr ProcScr_EfxSilence[];
-extern CONST_DATA struct ProcScr ProcScr_EfxSilenceBG[];
-extern CONST_DATA u16 *TsaArray_EfxSilenceBG[];
-extern CONST_DATA struct ProcScr ProcScr_EfxSilenceOBJ[];
-extern CONST_DATA struct ProcScr ProcScr_EfxSleep[];
-extern CONST_DATA struct ProcScr ProcScr_EfxSleepBG[];
-extern CONST_DATA u16 *TsaArray_EfxSleepBG[];
-extern CONST_DATA struct ProcScr ProcScr_EfxSleepOBJ[];
-extern CONST_DATA struct ProcScr ProcScr_EfxSleepOBJ2[];
-extern CONST_DATA struct ProcScr ProcScr_EfxSleepSE[];
-extern CONST_DATA struct ProcScr ProcScr_EfxHammarne[];
-extern CONST_DATA struct ProcScr ProcScr_EfxHammarneBG[];
-extern CONST_DATA u16 *TsaArray_EfxHammarneBG[];
-extern CONST_DATA u16 *ImgArray_EfxHammarneBG[];
-extern CONST_DATA struct ProcScr ProcScr_EfxHammarneOBJ[];
-extern CONST_DATA struct ProcScr ProcScr_EfxBerserk[];
-extern CONST_DATA struct ProcScr ProcScr_EfxBerserkBG[];
-extern CONST_DATA struct ProcScr ProcScr_EfxBerserkCLONE[];
-extern CONST_DATA struct ProcScr ProcScr_EfxBerserkOBJ[];
-extern CONST_DATA struct ProcScr ProcScr_EfxMshield[];
-extern CONST_DATA struct ProcScr ProcScr_EfxMshieldBG[];
-extern CONST_DATA u16 *TsaArray_EfxMshieldBG[];
-extern CONST_DATA struct ProcScr ProcScr_EfxMshieldOBJ[];
-extern CONST_DATA struct ProcScr ProcScr_EfxMshieldOBJ2[];
 extern CONST_DATA struct ProcScr ProcScr_EfxDamageMojiEffect[];
 extern CONST_DATA struct ProcScr ProcScr_EfxDamageMojiEffectOBJ[];
 extern CONST_DATA struct ProcScr ProcScr_EfxCriricalEffect[];
@@ -2632,11 +1844,11 @@ extern CONST_DATA u16 *TsaArray_EfxopThunderBG[];
 extern CONST_DATA struct ProcScr ProcScr_EfxopThunderBGCOL[];
 extern CONST_DATA struct ProcScr ProcScr_EfxopThunderOBJ[];
 extern CONST_DATA struct ProcScr ProcScr_EfxopLive[];
-// ??? ProcScr_EfxopLiveBG
-// ??? TsaArray_EfxopLiveBG
-// ??? ProcScr_EfxopLiveBGCOL
-// ??? ProcScr_EfxopLiveALPHA
-// ??? ProcScr_EfxopLiveOBJ
+extern CONST_DATA struct ProcScr ProcScr_EfxopLiveBG[];
+extern CONST_DATA u16 *TsaArray_EfxopLiveBG[];
+extern CONST_DATA struct ProcScr ProcScr_EfxopLiveBGCOL[];
+extern CONST_DATA struct ProcScr ProcScr_EfxopLiveALPHA[];
+extern CONST_DATA struct ProcScr ProcScr_EfxopLiveOBJ[];
 extern u32 AnimScr_TeonoObjCloseRight[];
 extern u32 AnimScr_TeonoObjFarRight[];
 extern u32 AnimScr_TeonoObj2Right[];
@@ -2796,7 +2008,7 @@ extern AnimScr AnimScr_ManaketeExit1[];
 extern CONST_DATA AnimScr AnimScr_EkrIdunnDeamon1[];
 extern CONST_DATA AnimScr AnimScr_EkrIdunnDeamon2[];
 extern i16 PosArray_EfxApocalypseBGCtrl[];
-// ??? gEfxTmyPalRefs
+extern CONST_DATA u16 gEfxTmyPalRefs[];
 extern CONST_DATA struct ProcScr ProcScr_EkrSubAnimeEmulator[];
 extern CONST_DATA struct ProcScr ProcScr_EfxSoundSE[];
 
@@ -2837,16 +2049,16 @@ extern i16 const gEfxQuakePureVec10[];
 extern i16 const gEfxQuakePureVec11[];
 extern i16 const gEfxQuakeVec_08111F30[];
 extern i16 const gEfxQuakeVec_08111FC6[];
-// extern ??? RoundTypes_NormalPhy
-// extern ??? RoundTypes_MissedPhy
-// extern ??? RoundTypes_CriticalPhy
-// extern ??? RoundTypes_TargetMiss
-// extern ??? RoundTypes_TargetHitted
-// extern ??? RoundTypes_NormalMag
-// extern ??? RoundTypes_CriticalMag
-// extern ??? RoundTypes_Dragon1
-// extern ??? RoundTypes_Dragon2
-// extern ??? RoundTypes_Dragon3
+extern const u16 RoundTypes_NormalPhy[EKR_DISTANCE_MAX];
+extern const u16 RoundTypes_MissedPhy[EKR_DISTANCE_MAX];
+extern const u16 RoundTypes_CriticalPhy[EKR_DISTANCE_MAX];
+extern const u16 RoundTypes_TargetMiss[EKR_DISTANCE_MAX];
+extern const u16 RoundTypes_TargetHitted[EKR_DISTANCE_MAX];
+extern const u16 RoundTypes_NormalMag[EKR_DISTANCE_MAX];
+extern const u16 RoundTypes_CriticalMag[EKR_DISTANCE_MAX];
+extern const u16 RoundTypes_Dragon1[EKR_DISTANCE_MAX];
+extern const u16 RoundTypes_Dragon2[EKR_DISTANCE_MAX];
+extern const u16 RoundTypes_Dragon3[EKR_DISTANCE_MAX];
 extern const u8 BanimDefaultModeConfig[ANIM_ROUND_MAX * 4];
 extern const u8 BanimDefaultStandingTypes[5];
 extern const u8 BanimTypesPosLeft[5];
@@ -2919,7 +2131,6 @@ extern u16 const FrameConf_EfxDarkbreathBGCOL[];
 extern u16 const FrameConf_EfxThunderBG[];
 extern u16 const FrameConf_EfxThunderBGCOL[];
 extern u16 const FrameConf_EfxFireBG[];
-extern i16 const FrameConf_EfxFireHITBG[];
 extern u16 const FrameConf_EfxElfireBGCOL[];
 extern u16 const FrameConf_EfxFimbulvetrBGTR[];
 extern u16 const FrameConf_EfxFimbulvetrBG[];
@@ -2929,17 +2140,12 @@ extern u16 const FrameConf_EfxAlacaliburBGCOL[];
 extern u16 const FrameConf_EfxMistyrainBG1[];
 extern u16 const FrameConf_EfxMistyrainBG2[];
 extern u16 const FrameConf_EfxResireBG[];
-extern i16 const FrameConf_EfxResireBG3[];
-extern i16 const FrameConf_EfxResireBG2[];
 extern u16 const FrameConf_EfxLightningBG[];
 extern u16 const FrameConf_EfxForblazeBG1[];
-// extern ??? gUnk_0811A520
 extern u16 const SfxArray_EfxReserveBG[];
 extern u16 const SfxLocArray_EfxReserveBG[];
 extern const u16 Frames_EfxCriricalEffectBGCOL[];
 extern const u16 FrameConf_EfxNormalEffectBG[];
-// extern ??? frames
-// extern ??? frames_EfxopLiveBGCOL
 extern const u8 Img_TeonoOBJ[];
 extern const u16 Pal_TeonoOBJ[];
 extern const u8 Img_EfxArrowOBJ[];
