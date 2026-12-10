@@ -1830,8 +1830,8 @@ void EfxNormalEffectBG_Loop(struct ProcEfxBG *proc);
 /**
  * efxmisc
  *
- * Only these spawners leave banim_efxmisc.c; the proc scripts, their callbacks
- * and the sub-proc spawners are file local there.
+ * Only these spawners leave src/Common/banim/efxmisc/; the proc scripts,
+ * their callbacks and the sub-proc spawners are file local there.
  */
 extern i16 gEfxSpecialEffectExist[2];
 
