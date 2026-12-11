@@ -18,7 +18,7 @@
 | 项 | 状态 | 位置 |
 |---|---|---|
 | SKILL1 → 子屏 | ✅ | `PrepScreenMenu_OnSkillSlot()`（`prepmenuitem.c`） |
-| SKILL2 占位 | ✅ 只响 SE，不进子屏 | `PrepScreenMenu_OnSkillSlot2()` |
+| SKILL2 占位 | ✅ 只响 SE，不进子屏；**预留以后做别的功能** | `PrepScreenMenu_OnSkillSlot2()` |
 | `PREP_SUB_ACTION_SKILL` + 起/收 | ✅ | `include/prepscreen.h`、`AtMenu_StartSubmenu()` / `AtMenu_OnSubmenuEnd()`（`prepmenu.c`） |
 | 子屏 proc + 静态布局 | ✅ | `src/Common/prepscreen/prep_skillscreen.c` |
 | 右侧技能列表 | ✅ 学过的技能（`UnitGetLearnedSkillList`），7 行窗口 + 滚动；图标和名字同在 BG2；已装备项绿字 | `PrepSkillScreen_DrawSkillList()` / `PutListRow()` |
@@ -26,7 +26,7 @@
 | 左右两栏滚动条 | ✅ 分别跟随 `scroll_y` / `left_first_row` | `PrepSkillScreen_PutScrollBar()` / `PrepSkillScreen_PutLeftScrollBar()` |
 | 右栏光标 / 上下移动 / 滚动触发 | ✅ 0..6 行光标（1/5 处滚动）+ 4px/帧滚动 | `PrepSkillScreen_HandleInput()`、`ProcScr_PrepSkillScroll` |
 | 左栏光标 / 滚动触发 | ✅ 2D 光标 + 整行吸附（4 行窗口） | `PrepSkillScreen_HandleLeftInput()`、`PrepSkillScreen_SnapLeftScroll()` |
-| A 装备 / 卸下 | ❌ | — |
+| A 装备 / 卸下 | ✅ 右栏装进第一个空槽、左栏卸下，满槽/固定技能拒绝 | `PrepSkillScreen_EquipCurrent()` / `UnequipCurrent()`、`EquipSkill.c` |
 | R 帮助框（技能描述） | ✅ 跟随光标，B/R 关闭 | `PrepSkillScreen_HandleHelp()` |
 | 「残り n」 | ✅ 右上角，= 12 个装备槽里还空着的数量 | `PrepSkillScreen_PutRemain()` |
 | 标题条 `SKILL EDIT` | ❌ | — |
@@ -246,12 +246,13 @@ void StartPrepSkillScreen(struct PrepMenuProc *parent)
 
 ## 6. 待办 / 风险
 
-1. **学习池数据源**（未做）：已学技能存在 `PidStats::learned_skills`（每 pid 8 字节 /
-   64 位位图），数据模型、对应表与置位时机见
-   `docs/develop-notes/learned-skills-design.md`；这里只剩 UI 接线没做，当前子屏
-   只列 `GetSkillList()`。
-2. **动态槽 4 个**（未做）：设计文档说「进场带 4~6 个」，现在只能 4 个，扩到 6 要动
-   `Unit.skills[]`，影响所有存档。
+1. **学习池数据源**（UI 已接）：右栏直接读 `UnitGetLearnedSkillList()`；位图与对应表
+   在 `SkillDynStat.learned_skills_*` + `gameinfo/skillsys/skill-learn-table.c`，详见
+   `docs/develop-notes/learned-skills-design.md`。数据内容本身还等技能分配表定稿
+   （common 表目前为空，只有 Roy 有个人表）。
+2. **动态槽 12 个**（已按 `learned-skills-design.md` §2.3 落）：`Unit::skills[4]` +
+   `SkillDynStat::skills[8]`，语义等效、都可装可卸；`Unit.skills[]` 仍是 4 个，扩它
+   要动单位打包格式和旧档，暂时不动。
 3. **帮助框的 VRAM 冲突（已解决，2026-12-11）**：默认帮助框在
    `OBCHR_HELPBOX_180`，但 `LoadHelpBoxGfx()` 会给三个 sprite text 字体区各留
    `0x40` tile，字形实际排到 `0x180..0x23F` —— 正好压住左栏图标的
@@ -261,21 +262,36 @@ void StartPrepSkillScreen(struct PrepMenuProc *parent)
    退出时 prep 菜单的 `LoadHelpBoxGfx(NULL, BGPAL_PREPMENU_E)` 会把它装回 `0x180`。
    `PREP_MENU_PAGE_SKILL` 的预览网格仍用 `0x180`，菜单里开关帮助框还是要
    `PrepSkill_DrawLeftPanel()` 恢复。
-4. **手光标**（未做）：子屏还没有光标。`ProcPrepUpperDisp` 每帧只 PutSprite 一个手，
-   子屏要自己管，别和 prep 菜单的混。
+4. **手光标**（已做）：子屏自己 `PutUiHand()`，按 `cursor_col` 在左网格/右列表之间切换，
+   不复用 `ProcPrepUpperDisp` 的手。
 5. **`PrepMenu_InitScreenExt()` 会重置 `gPrepMenuItemCnt`**：已按物品屏的路径处理 ——
    `AtMenu_OnSubmenuEnd` 的 SKILL 分支调 `PrepMenu_InitScreenExt()`，里面会
    `ResetPrepMenuItem()` + `InitPrepScreenMainMenu(proc)`，页面（`page_cursor`）不变。
-6. **还没做的交互**：A 键装备/卸下（子屏目前只编辑第一个槽）。SKILL2 按需求保持
-   占位，用的是另一个回调 `PrepScreenMenu_OnSkillSlot2()`：只 `PlaySe()` 后返回
-   `PREP_MENU_ACTION_DONE`，不进子屏；要真正区分槽号，得把选中的槽 index 带过
-   `PREP_SUB_ACTION_SKILL` 交给 `StartPrepSkillScreen()`。标题条 `SKILL EDIT`
-   已按需求取消。
+6. **A 键装备/卸下已落地**（§8 的 P1/P2）：右栏按 A 装进 12 个通用槽的第一个空槽，
+   左栏按 A 卸下，满槽拒绝。SKILL2 按需求保持占位（`PrepScreenMenu_OnSkillSlot2()`
+   只响 SE），**预留以后做别的功能**，不与技能槽绑定——所以没有「槽号传递」这回事；
+   12 个槽语义等效，子屏编辑的就是全部槽。标题条 `SKILL EDIT` 已按需求取消。
 7. **`DecodeMsg()` 共享一个 buffer**（`sMsgString`，带 `sActiveMsg` 缓存）：
    帮助框的打字机 proc 在 `HelpBoxPrint_StartText()` 里保存返回的**指针**，一直用到
    打印结束。任何每帧调用 `DecodeMsg()` 的代码都会把那个指针的内容冲掉——「残り」标签
    曾经每帧重解码，导致所有技能帮助框都显示「残り」。现在标签只在 init 解码一次，
    每帧只 `PutNumber()` 更新数字。以后在技能屏加动态 MSG 文本时注意同样的坑。
+
+### 6.1 剩余工作（2026-12-11 现状）
+
+子屏本身已经完整：布局、双栏滚动、光标、R 帮助框、「残り n」、A 装备/卸下、光标
+clamp 都在。下面这些还挂着，按性质分开：
+
+| 项 | 性质 | 说明 |
+|---|---|---|
+| testmenu 自检 case | 测试，跑之前要授权（`AGENTS.md` §4） | 装备/卸下往返、满槽拒绝、固定技能拒绝、「残り n」；断言写进 `gTestMenuProbe`，写法见 `tools/emu/SKILL.md` §2.4 |
+| 技能分配数据 | 设计层，不是代码 | `gPidLearnCommonSkillList` 仍为空，只有 Roy 有个人表；等 `docs/game-design/技能分配.md` 定稿后再填，填完右栏内容才会变多 |
+| 习得调用点 | 另一个系统 | `learned-skills-design.md` §5：升级、武器等级、道具、对话/事件里调 `UnitLearnSkill()`；目前只有 `TestChapter_GiveRoySkills()` 会调 |
+| SKILL2 功能 | 以后 | 预留做别的功能，不与技能槽绑定 |
+| 标题条 `SKILL EDIT` | 已取消 | 按需求不做 |
+
+装备/卸下这条线（§8 的 P0–P4）已经收尾，P5 定稿为「满槽拒绝」、P6 取消（没有固定
+槽位可传）。
 
 ---
 
@@ -578,10 +594,10 @@ cskillsys 内核，有一版成熟的「技能装备子屏」。它**不是**左
 | **P0 准备** ✅ | 槽读写与判定收进 `src/Core/SkillSys/EquipSkill.c`（`skill-equip.h`）：`UnitEquipSkill`、`UnitUnequipSkill`、`CanUnitEquipSkill`、`CanUnitUnequipSkill`、`CountEquippedSkills`、`CountFreeSkillSlots`、`IsUnitSkillFixed`。prep 不再直接操作两个槽数组。 | `make all`；画面/行为零变化 |
 | **P1 右栏装备（满槽拒绝）** ✅ | 右栏按 A 走 `PrepSkillScreen_EquipCurrent()` → `UnitEquipSkill()`；失败（满槽 / 已在槽里 / 非固定表技能）→ `PlaySe(SONG_6C)`；成功 → `SONG_6A` + `PrepSkillScreen_RefreshAfterSlotChange()`（两个 reset、左栏图标重载、右栏重画）。装备只增不减，光标不需要 clamp（留给 P4 的卸下路径）。 | 右栏对应项变绿、`残り` 减一、左栏多一个图标 |
 | **P2 左栏卸下（只处理槽）** ✅ | 左栏按 A 走 `PrepSkillScreen_UnequipCurrent()` → `UnitUnequipSkill()`；固定 P/J 技能不在槽里，函数直接拒绝 → `SONG_6C`；成功 → `SONG_6A` + 同样的刷新，另加 `PrepSkillScreen_ClampLeftCursor()`（条目变少后压光标、收回 4 行窗口）。 | 左栏少一个图标、`残り` 加一、右栏变白 |
-| **P3 固定技能标记 + 拒绝** ✅ 标记 / 🚧 拒绝 | 左栏图标按 `IsFixedSkill()` 换 `SKILLSCREEN_FIXED_PAL`（调暗的 OBJ 调色板，图标没有文字，所以用「暗色」代替「灰字」）。A 键拒绝要等 P1/P2 的输入分支。 | 固定技能图标变暗；A 键拒绝随 P1/P2 验证 |
+| **P3 固定技能标记 + 拒绝** ✅ | 左栏图标按 `IsUnitSkillFixed()` 换 `SKILLSCREEN_FIXED_PAL`（调暗的 OBJ 调色板，图标没有文字，所以用「暗色」代替「灰字」）。A 键拒绝已在 P2 生效（`UnitUnequipSkill()` 内部返回 false）。 | 固定技能图标变暗、按 A 只响 |
 | **P4 光标/滚动 clamp** ✅ | 左栏：`PrepSkillScreen_ClampLeftCursor()`（P2 已落，卸下后压光标、收回 4 行窗口）。右栏：`PrepSkillScreen_ClampRightScroll()`（防御性，学习池变小/为 0 时压 `scroll_y` 和 `cursor_row`；装/卸不改学习池，现在通常 no-op）。 | 在最后一格反复装/卸不越界；学习池为空时进屏不越界 |
 | **P5 满槽拒绝（已定稿）** | 12 个槽全满时右栏 A 只响 `SONG_6C`、不写入、不覆盖；玩家必须先到左栏卸下一个才能继续装。**不做覆盖逻辑**。 | 满槽时右栏按 A 无变化，卸下一个后能装进去 |
-| **P6 SKILL1/SKILL2 槽号** | 把选中的槽 index 带过 `PREP_SUB_ACTION_SKILL`（`ProcPrepSkillProc` 加字段），`EquipSkill()` 改成写指定槽，`SKILL2` 也从占位变成真入口。 | 两个入口各改各的槽 |
+| **P6 取消** | **不把 SKILL1/SKILL2 绑定到固定槽位**：SKILL1 进子屏编辑全部 12 个通用槽（第一个空槽），SKILL2 保持占位、预留以后做别的功能。12 个槽语义等效（`learned-skills-design.md` §2.3），没有槽号要传，所以这一步不需要。 | — |
 
 每批都是"加一个分支 + 一次刷新"，不重写现有循环；P0 纯加函数，可以用
 `git diff` 确认没有调用点。
