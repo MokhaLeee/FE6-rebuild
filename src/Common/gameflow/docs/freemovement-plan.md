@@ -1,0 +1,760 @@
+# FreeMovement 分步开发计划
+
+> 配套设计稿：[freemovement.md](freemovement.md)。设计稿回答「怎么做」；这份计划回答
+> 「先做哪一小块、怎么肉眼确认、怎么回退」。
+>
+> 总原则：**每一步只做一件小事，单独一个 commit，单独一次 `make all`，单独一次肉眼
+> 检查与功能验证。** 任何一步出问题，只回退那一个 commit。
+
+---
+
+## 0. 十条施工规则
+
+1. **一步一提交。** 不把「接分支」和「能走路」混在一个 commit 里。
+2. **一步一构建。** 每步结束 `make all` 必须通过；失败就地修，不把坏状态留给下一步。
+3. **flag 关闭时行为必须不变。** 前 5 步（A 阶段）在普通章节里应当零行为差异；
+   `PLAY_FLAG_FREEMOVE` 只在测试 case 里打开。
+4. **只碰计划内的文件。** 每步开头写明文件清单；临时想改别的，先拆成下一步。
+5. **逻辑与数据分开。** 加交互类型时，先加 C 侧判定（空实现），下一个 commit 再加
+   `EvtList*` 数据；反之亦然。
+6. **不改既有阶段。** 不碰 `ProcScr_PlayerPhase` 的标签号、不碰 prep phase 共用号、
+   不改 `ACTION_*`、不新增 `SUSPEND_POINT_*`。
+7. **不引入自动存档。** 只走菜单「中断」。
+8. **不用 `held` 判动作键。** 动作键一律 `pressed`；方向才用 `held`。
+9. **每步留证据。** commit 正文写：改了什么、`make all` 结果、普通章节回归结论、
+   测试章观察到的 3–5 条现象。
+10. **测试要授权。** 模拟器/GDB 测试必须先得到用户明确指令；本计划里的「功能验证」
+    默认指**用户手动试玩**或已获授权的测试。
+
+---
+
+## 1. 验证基线
+
+### 1.1 三条验证线
+
+| 验证线 | 怎么跑 | 看什么 |
+|---|---|---|
+| 普通章节回归 | 不开 flag，正常进第 1/2 章 | 光标、移动、范围、动作菜单、回合结束、状态画面全部和改动前一致 |
+| 测试章功能 | testmenu → `FreeMove` case → `CHAPTER_TEST` | 本步新增的那一个功能 |
+| 存档 | 菜单「中断」→ 重启 → 继续 | flag、位置、UI |
+
+### 1.2 每步固定动作
+
+```sh
+git status --short                  # 只应有本步文件
+git diff --stat                     # 对照「diff 预算」
+make all                            # 必须通过
+git diff                            # 逐 hunk 看，确认没有顺手改
+```
+
+### 1.3 肉眼确认的四个问题
+
+1. diff 是否只落在本步声明的文件与符号上？
+2. 有没有碰到 `ProcScr_PlayerPhase` / `prepphase.c` / `action.h` / 存档 chunk？
+3. 新增的全局/字段是否有初始值？有没有未初始化路径？
+4. flag 关闭时，普通章节的代码路径是否完全没变？
+
+### 1.4 无行为步骤的 ROM 比对（可选）
+
+A 阶段的多数步骤应当「flag 关闭时二进制行为不变」。需要更硬的证据时：
+
+1. 在改动前 `make all`，保存 `fe6re.gba` 的副本；
+2. 改动后再 `make all`；
+3. 用现有 `bindiff.sh` / 手工 `cmp` 比较，屏蔽 `build_time`（`crt0` 里的
+   `__DATE__`/`__TIME__` 字符串）后应逐字节相同；
+4. 有差异就停下来，看是不是 linker 布局变化（新增未引用代码也会改布局，这种
+   差异是预期的；行为差异才是问题）。
+
+> A4 之后 ROM 布局会因为新增 proc/字符串而变化，所以「逐字节相同」只对 A1–A4 有意义；
+> A5 起改用「普通章节行为回归」而不是字节比对。
+
+---
+
+## 2. 阶段总览
+
+| 阶段 | 目标 | 步数 | 门禁 |
+|---|---|---|---|
+| A 脚手架 | 开关、头文件、空 proc、接分支、测试入口 | 5 | 普通章节零行为差异；测试 case 能进能出 |
+| B 进入/退出/显示 | 选人、相机、Mu、地图 UI、状态画面、菜单、中断 | 5 | 不走路也能稳定停留与退出 |
+| C 移动 | 转向、单步、连续、视野、陷阱、换人 | 6 | 能自由走，不穿墙/不叠人/不卡死 |
+| D 交互 | 提示、访问、宝箱、门、商店、对话、失败处理 | 7 | 所有交互类型可用，一次性语义正确 |
+| E 打磨 | 菜单、雾性能、地面道具、手感、存档全链路 | 5 | 手感/性能/存档通过 |
+| F 验收 | 全矩阵回归、文档与清理 | 2 | 可交付 |
+
+### 步数一览
+
+| 步 | 目标 | 主要文件 | diff 预算 |
+|---|---|---|---|
+| A1 | `PLAY_FLAG_7` 改名 | `include/bm.h` | ≤ 5 行 |
+| A2 | 头文件骨架 | `include/freemove.h`（新） | ≤ 150 行 |
+| A3 | 空 proc + API 桩 | `src/Common/gameflow/freemove.c`（新） | ≤ 80 行 |
+| A4 | 接 `BmMain_StartPhase` + 章节清 flag | `bm.c`、`chapter.c` | ≤ 20 行 |
+| A5 | 测试 case + 最小进/出 | `test-chapter.c`、`test_cases.h`、`freemove.c` | ≤ 120 行 |
+| B1 | `Init`：选人/光标/相机/`gAction` | `freemove.c` | ≤ 80 行 |
+| B2 | 常驻 Mu + 地图 UI | `freemove.c` | ≤ 60 行 |
+| B3 | 状态画面 R + 返回复原 | `freemove.c` | ≤ 80 行 |
+| B4 | 菜单 L + 小地图 START | `freemove.c` | ≤ 120 行 |
+| B5 | 菜单「中断」+ 读档回自由移动 | 测试/无代码或 ≤ 40 行 | ≤ 40 行 |
+| C1 | 转向（不移动） | `freemove.c` | ≤ 50 行 |
+| C2 | 按一次走一格 | `freemove.c` | ≤ 120 行 |
+| C3 | 按住连续走 | `freemove.c` | ≤ 40 行 |
+| C4 | 雾/视野逐格刷新 | `freemove.c` | ≤ 60 行 |
+| C5 | 踩踏陷阱 + 落地事件 | `freemove.c` | ≤ 60 行 |
+| C6 | SELECT 换人 | `freemove.c` | ≤ 100 行 |
+| D0 | 可交互格的 A 提示 | `freemove.c` | ≤ 60 行 |
+| D1 | 脚下 `VISIT` | `freemove.c` + 测试数据 | ≤ 100 行 |
+| D2 | 宝箱 + 钥匙 | `freemove.c` | ≤ 100 行 |
+| D3 | 门/吊桥 | `freemove.c` | ≤ 80 行 |
+| D4 | 商店 + UI 恢复 | `freemove.c` | ≤ 40 行 |
+| D5 | 对话 | `freemove.c` | ≤ 100 行 |
+| D6 | 失败 SE、一次性核对 | `freemove.c` + 数据 | ≤ 40 行 |
+| E1 | 完整菜单（离开确认/中断） | `freemove.c` | ≤ 100 行 |
+| E2 | 雾刷新优化 | `freemove.c` | ≤ 60 行 |
+| E3 | `TILE_COMMAND_INTERACT` + 地面道具 | `eventinfo.*` + `freemove.c` | ≤ 80 行 |
+| E4 | 撞墙 BUMP / 跑步动画 / 速度 | `freemove.c` | ≤ 100 行 |
+| E5 | 存档全链路 + 跨章泄漏 | 测试/无代码 | ≤ 40 行 |
+| F1 | 全矩阵回归 | 无代码 | 0 |
+| F2 | 文档回填、清理死代码 | docs / 小清理 | ≤ 100 行 |
+
+---
+
+## 3. 逐步规格
+
+### A 阶段：脚手架（不改变普通章节行为）
+
+#### A1 把 `PLAY_FLAG_7` 改名为 `PLAY_FLAG_FREEMOVE`
+
+- **目标**：先有一个语义明确的开关位，不接任何逻辑。
+- **改动**：`include/bm.h` 的 enum 里一个标识符。
+- **文件**：`include/bm.h`。
+- **构建/静态**：
+  ```sh
+  grep -rn "PLAY_FLAG_7" src include    # 必须为空
+  make all
+  ```
+- **肉眼**：diff 只有一行；值是 `(1 << 7)` 没变。
+- **功能**：普通章节进入，光标/移动/动作/回合结束正常（应与改动前完全一致）。
+- **回滚**：`git revert <A1>`。
+
+#### A2 新增 `include/freemove.h` 骨架
+
+- **目标**：把标签、结构、API 签名先定下来，不产生任何引用。
+- **改动**：按设计稿附录 J 的头文件（标签 `L_FREEMOVE_*`、`FREEMOVE_FLAG_*`、
+  `struct FreeMoveProc`、函数原型、`MenuInfo_FreeMove` 的 extern）。
+- **文件**：`include/freemove.h`（新）。
+- **构建**：文件还没被任何 .c include，`make all` 应通过（可用一个空 .c 临时
+  `#include` 验证头文件语法；不想加临时文件就等 A3）。
+- **肉眼**：只有声明，没有函数体；标签从 `0x40` 起；结构体偏移注释正确。
+- **功能**：无行为变化。
+- **回滚**：删除文件即可。
+
+#### A3 新增 `freemove.c`：空 proc + API 桩
+
+- **目标**：让 `ProcScr_FreeMove` 可被链接，但没人调用；所有 API 先返回空/默认值。
+- **改动**：
+  - `#include "freemove.h"`；
+  - `ProcScr_FreeMove = { PROC_19, PROC_MARK(PROC_MARK_2), PROC_ONEND(FreeMove_OnEnd), PROC_YIELD, PROC_END }`；
+  - `FreeMove_OnEnd` 空实现；
+  - `FreeMove_Enable/Disable/IsEnabled/RequestExit` 实现（只改 `gPlaySt.flags` / 找 proc）；
+  - 其余函数先 `return FALSE/NULL` 或空。
+- **文件**：`src/Common/gameflow/freemove.c`（新）。
+- **构建**：`make all`；`arm-none-eabi-nm fe6re.elf | grep FreeMove` 能看到符号。
+- **肉眼**：没有 `SpawnProc`、没有 `StartMapUi`、没有 `gMapUnit` 写入；proc 立即
+  `PROC_END`。
+- **功能**：无行为变化（还没接分支）。
+
+#### A4 接分支：`BmMain_StartPhase` + `StartChapter` 清 flag
+
+- **目标**：让 flag 有作用点，但**没有任何地方置位**，所以普通章节仍走 player phase。
+- **改动**：
+  - `bm.c` 的 `FACTION_BLUE` 分支加 `if (gPlaySt.flags & PLAY_FLAG_FREEMOVE)`；
+  - `chapter.c` 的 `StartChapter` 加防御性清零；
+  - `#include "freemove.h"`。
+- **文件**：`src/Common/map/bm.c`、`src/Common/chapter/chapter.c`。
+- **构建**：`make all`。
+- **肉眼**：diff 只有 `if/else` 和三行 include/清零；没有动 `ProcScr_BmMain`。
+- **功能**：普通章节完整走一遍（进章、移动、攻击、结束回合、下回合）；行为应与
+  改动前一致。
+- **回滚**：revert A4；A1–A3 可保留（无用代码）。
+
+#### A5 测试入口：testmenu case + 最小「进/出」
+
+- **目标**：能在一个受控场景里让 flag 打开、进入空 proc、按 B 退出；普通章节不受影响。
+- **改动**：
+  - `include/hacks/test_cases.h`：加 `TEST_CATEGORY_FREE_MOVE`、`TEST_CASE_FREE_MOVE`；
+  - `src/Test/cases/...`：加一个菜单项，`test_probe_set_case(...)` +
+    `test_scene_start_chapter(CHAPTER_TEST)`；
+  - `src/Test/fixtures/test-chapter.c`：开场事件加
+    `EvtFunc(TestFreeMove_Setup)`，里面按 `gTestMenuProbe.case_id` 调 `FreeMove_Enable()`；
+  - `freemove.c`：最小 `FreeMove_Init`（`fm->unit = gActiveUnit`、cursor、相机）+
+    `FreeMove_IdleLoop`（只处理 B → `Goto(EXIT)`）+ `FreeMove_Exit`（清 flag）。
+- **文件**：4 个（2 个测试、1 个头、1 个 freemove）。
+- **构建**：`make all`。
+- **肉眼**：普通章节路径没有新分支（flag 仍为 0）；测试 case 只多了一个菜单项。
+- **功能**：
+  1. testmenu → `FreeMove` → 进入 `CHAPTER_TEST`；
+  2. 画面停在地图（没有 player phase 光标），按 B；
+  3. 进入敌方阶段（或章节流程继续）；
+  4. 不进测试 case 时，普通章节行为不变。
+- **回滚**：revert A5；flag 永远为 0，回到 A4 状态。
+
+---
+
+### B 阶段：进入、退出、显示（不走路）
+
+#### B1 `Init` 做对：选人 / 光标 / 相机 / `gAction`
+
+- **目标**：进入后稳定地「站在 Roy 身上」，相机居中，存档锚点正确。
+- **改动**：`FreeMove_UnitIsControllable`、`FreeMove_SelectDefaultUnit`、
+  `FreeMove_Init` 的完整版本（`gActiveUnit`/`gActiveUnitId`/`gAction.instigator`/
+  cursor/`x_cursor`/camera）。
+- **文件**：`freemove.c`。
+- **构建**：`make all`。
+- **肉眼**：没有 `StartMu`、没有 `StartMapUi`、没有 `RefreshUnitSprites` 以外的刷新；
+  `gMapUnit` 只被 `RefreshEntityMaps` 写。
+- **功能**：
+  1. 进入探索：相机居中在 Roy；
+  2. 按 B 退出：回到敌方阶段；
+  3. 进入前把 Roy 换到地图另一侧（测试事件 `EvtMoveUnit`），进入后相机/光标应跟着他。
+- **回滚**：revert B1。
+
+#### B2 常驻 Mu + 地图 UI
+
+- **目标**：用 Mu 顶替地图精灵、开地图面板；视觉上「探索模式」成立。
+- **改动**：脚本加 `RefreshUnitSprites` → `FreeMove_HideSprite` →
+  `FreeMove_EnsureMuAuto` → `StartMapUi`；`FreeMove_EnsureMu`/`HideUnitSprite` 实现。
+- **文件**：`freemove.c`。
+- **构建**：`make all`。
+- **肉眼**：`RefreshUnitSprites` 之后一定紧跟 `HideUnitSprite`；Mu 只 `StartMu` 一次。
+- **功能**：
+  1. 进入后单位显示为 Mu（站立），地图面板显示 Roy；
+  2. 面板跟随（先不动，只确认显示对）；
+  3. 按 B 退出后，地图精灵恢复、没有残留 Mu、面板关闭。
+- **回滚**：revert B2。
+
+#### B3 状态画面：R 进入 / 返回复原
+
+- **目标**：R 能看状态，关掉后地图/精灵/UI 正常。
+- **改动**：`L_FREEMOVE_STATUS` + `FreeMove_OpenStatus` / `FreeMove_AfterStatus`
+  （`InitBmDisplay` + `SetBlendNone` + `SyncFromWorld`）。
+- **文件**：`freemove.c`。
+- **构建**：`make all`。
+- **肉眼**：`AfterStatus` 里先 `InitBmDisplay` 再同步；没有重复 `StartModernStatScreen`。
+- **功能**：
+  1. R 开状态画面；翻页/关闭；
+  2. 关闭后地图重画、Mu 回来、面板回来；
+  3. 再按 B 仍能退出。
+- **回滚**：revert B3（状态画面入口消失，其余不受影响）。
+
+#### B4 菜单 L + 小地图 START
+
+- **目标**：L 能开一个最小菜单，START 能开小地图；两者关闭后恢复。
+- **改动**：`MenuInfo_FreeMove`（先只放 Status / Options / Leave）、
+  `FreeMove_OpenMenu`、`FreeMove_OpenMinimap`、`L_FREEMOVE_MENU/MINIMAP` 标签。
+- **文件**：`freemove.c`。
+- **构建**：`make all`。
+- **肉眼**：菜单项的顺序/文本/宽高；`StartAdjustedMenu` 参数正确；没有用
+  `MenuInfo_Map`（它的「終了」会杀 player phase）。
+- **功能**：
+  1. L 开菜单；B 关；Status 进状态画面；
+  2. START 开小地图；关闭后地图/面板正常；
+  3. 所有路径都能回到 idle，再按 B 退出。
+- **回滚**：revert B4。
+
+#### B5 菜单「中断」+ 读档回自由移动
+
+- **目标**：尽早验证「flag 随存档落盘 + 读档重新选中 FreeMove」。
+- **改动**：菜单加 Suspend（复用 `MapMenu_Suspend_Available/Select`）；
+  如果读档异常，先只修 `StartChapter`/flag 的问题，不加新 suspend point。
+- **文件**：`freemove.c`（菜单项）；必要时 `chapter.c` 一行。
+- **构建**：`make all`。
+- **肉眼**：没有新增 `SUSPEND_POINT_*`；没有改 `suspend_ui.c`。
+- **功能**：
+  1. 进入探索 → L → 中断 → 重启 → 继续中断存档；
+  2. 读档后仍在探索模式（Mu/面板/相机），单位位置正确；
+  3. 按 B 能退出；
+  4. 普通章节中断/读档不受影响。
+- **回滚**：revert B5。
+
+> **门禁 B**：普通章节完整回归；测试章能进、能开菜单/状态/小地图、能中断读档、能退出。
+> 此时**还不能走**，这是预期。
+
+---
+
+### C 阶段：移动（一次只加一种行为）
+
+#### C1 转向（不移动）
+
+- **目标**：按方向只改变朝向，验证输入与 Mu 朝向。
+- **改动**：`FreeMove_GetHeldDirection`（用 `pressed` 或 `held` 都可，但只发 `FACE`
+  命令）；`UpdateFacing` 用 `SetMuMoveScript({FACE_x, HALT})`。
+- **文件**：`freemove.c`。
+- **构建**：`make all`。
+- **肉眼**：脚本里只有 `MOVE_CMD_FACE_*`，没有 `MOVE_CMD_MOVE_*`；不写坐标/`gMapUnit`。
+- **功能**：按方向 → 单位转向；按反方向 → 转身；坐标不变。
+- **回滚**：revert C1（回到 B 阶段，无输入）。
+
+#### C2 按一次走一格
+
+- **目标**：把「一格」的完整链路（判定 → Mu → 提交）跑通，但**不做连续移动**。
+- **改动**：`CanStep`、`StartStep`、`BeginStep`、`WaitStep`、`CommitStep`；
+  方向用 `pressed` 边沿，走完一格后必须松手再按才走下一格（加
+  `fm->wait_release` 或比较 `gKeySt->previous`）。
+- **文件**：`freemove.c`。
+- **构建**：`make all`。
+- **肉眼**：`CommitStep` 里坐标与 `gMapUnit` 成对更新；没有 `func_fe6_08017EDC`；
+  没有 `TURN_ENDED/HAD_ACTION`；没有 `RefreshUnitSprites`（除非雾章，下一步再加）。
+- **功能**：
+  1. 按右 → 走一格并停住；
+  2. 按住右不放 → 仍只走一格；
+  3. 松手再按 → 再走一格；
+  4. 撞墙/地图边缘 → 不动，无卡死；
+  5. 走上已占领格/雾中敌人格 → 不动。
+- **回滚**：revert C2（回到「只能转向」）。
+
+#### C3 按住连续走
+
+- **目标**：把「按一次一格」改成「按住连续」，只改输入判定，不改移动链路。
+- **改动**：方向从 `pressed` 改 `held`，去掉 `wait_release`；其余不动。
+- **文件**：`freemove.c`。
+- **构建**：`make all`。
+- **肉眼**：diff 只动输入分支；`CanStep/StartStep/CommitStep` 没变。
+- **功能**：
+  1. 按住方向连续走；松手停在格上；
+  2. 走一步的中途换方向 → 走完当前格再响应；
+  3. 连续走 10+ 格不卡、不跳格、相机跟随。
+- **回滚**：revert C3。
+
+#### C4 雾/视野逐格刷新
+
+- **目标**：雾章每走一格正确揭示/遮挡，且不出现「人不见了」。
+- **改动**：`CommitStep` 里 `gPlaySt.vision != 0` 分支：`RefreshEntityMaps` +
+  `RenderMap` + `RefreshUnitSprites` + `HideUnitSprite`。
+- **文件**：`freemove.c`。
+- **构建**：`make all`。
+- **肉眼**：`RefreshUnitSprites` 后紧跟 `HideUnitSprite`；无雾章节不进这个分支。
+- **功能**：
+  1. 雾章走一格：新格视野出现、离开的格重新变暗；
+  2. 地图面板/单位精灵不闪丢；
+  3. 无雾章节行为不变（不进刷新）。
+- **回滚**：revert C4（雾章回到旧视野，但无雾章正常）。
+
+#### C5 踩踏陷阱 + 落地事件
+
+- **目标**：火/桩触发；`event_list_move` 在落地时触发一次。
+- **改动**：`CommitStep` 末尾 `DoHandleStepTraps(proc)`；脚本 `STEP_EVENT` 调
+  `StartAvailableMoveEvents`。
+- **文件**：`freemove.c`；测试数据可加一条 move 事件。
+- **构建**：`make all`。
+- **肉眼**：调用前 `gAction.instigator == mover id`；`PROC_CALL_2` 而不是 `PROC_CALL`。
+- **功能**：
+  1. 踩火/桩：掉血/演出，之后仍能走；
+  2. 走到指定格触发 move 事件（台词/增援），只触发一次；
+  3. 无事件时不影响移动。
+- **回滚**：revert C5。
+
+#### C6 SELECT 换人
+
+- **目标**：在多个蓝方单位之间切换操控，相机与 Mu 跟随。
+- **改动**：`FreeMove_UnitIsControllable`、`FreeMove_SelectDefaultUnit`、
+  `FreeMove_SwitchUnit`（`EndAllMus` + 重设 `gActiveUnit/gAction.instigator` +
+  camera + `EnsureMu`）。
+- **文件**：`freemove.c`。
+- **构建**：`make all`。
+- **肉眼**：只遍历 `1 .. UNIT_AMOUNT_BLUE`；跳过死亡/未部署/被救/睡眠/狂暴/HIDDEN；
+  只有一个可控单位时播失败音。
+- **功能**：
+  1. SELECT 依次切换；相机跳过去；
+  2. 切换后能走、能交互；
+  3. 切到只剩一人时 SE，不崩。
+- **回滚**：revert C6。
+
+> **门禁 C**：能自由走；撞墙/边缘/雾/陷阱/落地事件/换人都正常；普通章节不受影响。
+
+---
+
+### D 阶段：交互（一次只加一种）
+
+#### D0 可交互格的 A 提示
+
+- **目标**：站在/面对可交互格时画 A 按钮，给后续交互一个可见反馈。
+- **改动**：`FreeMove_PutInteractHint` + `FindInteractTarget` 的**只读**版本；
+  只处理「脚下 tile 事件」。
+- **文件**：`freemove.c`。
+- **构建**：`make all`。
+- **肉眼**：每帧只画不写；`OnMain` 会 `ClearSprites`，不需要手动擦；没有开 proc。
+- **功能**：站到村庄/宝箱格 → 出现 A；走开 → 消失；无交互格不画。
+- **回滚**：revert D0。
+
+#### D1 脚下 `VISIT`（村庄/房屋）
+
+- **目标**：按 A 触发脚下 `TILE_COMMAND_VISIT` 事件。
+- **改动**：`Interact`/`TryTileEvent`（只允许 `VISIT`）；`AfterEvent` 同步。
+  测试章加一条 `EvtListTileMapChange`。
+- **文件**：`freemove.c` + `test-chapter.c`。
+- **构建**：`make all`。
+- **肉眼**：交互前 `EndMapUi`；事件起完直接 return；`AfterEvent` 在锁释放后跑。
+- **功能**：
+  1. 站村庄按 A：台词 + 道具 + 地图变化；
+  2. 再按 A：不重复（旗标）；
+  3. 事件后地图 UI 回来，能继续走。
+- **回滚**：revert D1。
+
+#### D2 宝箱 + 钥匙
+
+- **目标**：脚下 `TILE_COMMAND_CHEST`，检查/消耗钥匙，给道具/钱。
+- **改动**：`CheckTilePrecondition` 加 `CHEST`；`CheckKey`/`ConsumeTileKey`；
+  测试章加 `EvtListChest`。
+- **文件**：`freemove.c` + `test-chapter.c`。
+- **构建**：`make all`。
+- **肉眼**：先判定后消耗；`GetUnitKeyItemSlotForTerrain` 的 terrain 来自目标格；
+  没有钥匙时不消耗。
+- **功能**：
+  1. 无钥匙按 A：失败音，箱子不開、钥匙不变；
+  2. 事件给 `IID_CHESTKEY` 后按 A：开箱、钥匙次数 -1、道具入包；
+  3. 再按不重复。
+- **回滚**：revert D2。
+
+#### D3 门 / 吊桥
+
+- **目标**：面朝格 → 四邻兜底，开 `TILE_COMMAND_DOOR/BRIDGE`。
+- **改动**：`FindInteractTarget` 加面朝格、四邻；`CheckTilePrecondition` 加
+  `DOOR/BRIDGE`；测试章加 `EvtListDoor`。
+- **文件**：`freemove.c` + `test-chapter.c`。
+- **构建**：`make all`。
+- **肉眼**：只对 `DOOR/BRIDGE` 做四邻兜底，不对宝箱做（宝箱仍只认脚下）；钥匙
+  消耗只在成功时发生。
+- **功能**：
+  1. 面朝门按 A：门开、钥匙 -1；
+  2. 背对门但相邻：四邻兜底也能开（按设计确认）；
+  3. 无钥匙失败；吊桥同理。
+- **回滚**：revert D3。
+
+#### D4 商店 + UI 恢复
+
+- **目标**：`ARMORY/VENDOR/SECRET` 能开，关店后地图 UI 回来。
+- **改动**：`CheckTilePrecondition` 加商店；`SECRET` 查会员卡；`RestoreMapUi`
+  在 `AfterEvent` 里生效（B2 已写，这里验证）。
+- **文件**：`freemove.c` + 测试章 `EvtListShop`。
+- **构建**：`make all`。
+- **肉眼**：没有在 C 侧写买卖逻辑；关店后的恢复只走 `RestoreMapUi`。
+- **功能**：
+  1. 站武器店/道具店按 A：商店开；
+  2. 关店后地图 UI、Mu、精灵都回来；
+  3. 秘店无会员卡不触发；有卡能开；
+  4. 商店里钱/买卖正常，回来能继续走。
+- **回滚**：revert D4（商店入口消失，其余交互不受影响）。
+
+#### D5 对话
+
+- **目标**：相邻 NPC 按 A 触发 `event_list_talk`。
+- **改动**：`FindInteractTarget` 加相邻单位；两种 pid 顺序都查；
+  `RunInteractTarget` 按命中顺序 `StartAvailableTalkEvent`。
+- **文件**：`freemove.c` + 测试章 `EvtListTalk`。
+- **构建**：`make all`。
+- **肉眼**：只查相邻 4 格；跳过死亡/HIDDEN；不查自己。
+- **功能**：
+  1. 站 NPC 旁按 A：对话；
+  2. 数据只写一个方向时，两个方向都能触发；
+  3. 对话完能继续走。
+- **回滚**：revert D5。
+
+#### D6 失败 SE、一次性核对
+
+- **目标**：把「没交互」「没钥匙」「没会员卡」「只有一人」等失败路径统一成可感知反馈。
+- **改动**：`Interact` 失败播 `SONG_6C`；检查所有 `CheckTilePrecondition` 失败分支
+  不消耗、不置旗标；测试章加一条旗标 0 的可重复告示牌。
+- **文件**：`freemove.c` + 测试数据。
+- **构建**：`make all`。
+- **肉眼**：失败路径没有 `StartEvent`、没有 `UnitUpdateUsedItem`。
+- **功能**：
+  1. 空格按 A：失败音，不弹事件；
+  2. 无钥匙/无卡：失败音，物品/旗标不变；
+  3. 可重复告示牌每次都能看；一次性事件只触发一次。
+- **回滚**：revert D6。
+
+> **门禁 D**：所有交互类型可用；失败路径不消耗；一次性语义正确；每位交互后 UI 恢复。
+
+---
+
+### E 阶段：打磨与存档
+
+#### E1 完整菜单：离开确认、Suspend
+
+- **目标**：菜单最终形态；「探索終了」带确认；「中断」可用。
+- **改动**：`MenuInfo_FreeMove` 四项；`FreeMoveMenu_Leave_Select` 置
+  `PENDING_END`（或起确认事件）；`FreeMove_RequestExit`。
+- **文件**：`freemove.c`。
+- **构建**：`make all`。
+- **肉眼**：没有直接用 `MenuInfo_Map`；没有 `Proc_End` 自由移动 proc 的菜单 handler。
+- **功能**：
+  1. 离开 → 确认 → 回敌方阶段；取消 → 继续走；
+  2. 中断 → 读档 → 回探索；
+  3. Options/Status 正常。
+- **回滚**：revert E1。
+
+#### E2 雾刷新优化（可选）
+
+- **目标**：如果 C4 掉帧，改成「雾变化才刷」；否则跳过本步。
+- **改动**：`CommitStep` 里记录上次刷新坐标/比较 `gMapFog`；`RefreshEntityMaps`
+  只在必要时调。
+- **文件**：`freemove.c`。
+- **构建**：`make all`。
+- **肉眼**：逻辑分支清晰；无雾章仍不刷新。
+- **功能**：雾章连续走 20+ 格，帧率/视野正常；无明显卡顿。
+- **回滚**：revert E2（回到逐格刷新）。
+
+#### E3 `TILE_COMMAND_INTERACT` + 地面道具
+
+- **目标**：新增交互命令，支持「地上的东西/告示牌」，不消耗钥匙。
+- **改动**：`eventinfo.h` 加枚举、`StartAvailableTileEvent` 加 case；
+  `CheckTilePrecondition` 返回 TRUE；测试章加 `EvtListTile(..., TILE_COMMAND_INTERACT)`。
+- **文件**：`include/eventinfo.h`、`src/Common/event/eventinfo.c`、`freemove.c`、
+  测试数据。
+- **构建**：`make all`。
+- **肉眼**：数值 `0x1E`；只影响新数据；普通章节 tile 事件不受影响。
+- **功能**：站到地面道具格按 A：台词/给道具；不消耗钥匙；一次性正确。
+- **回滚**：revert E3。
+
+#### E4 手感：撞墙 BUMP / 跑步动画 / 速度
+
+- **目标**：撞墙有反馈；连续走动画顺；速度可调。
+- **改动**：`CanStep` 失败时可选发 `MOVE_CMD_BUMP` 脚本；`FREEMOVE_STEP_SPEED`
+  调参；如需跑步动画，连续走时改用不带 HALT 的脚本（独立分支）。
+- **文件**：`freemove.c`。
+- **构建**：`make all`。
+- **肉眼**：BUMP 路径不提交坐标；速度只影响 `move_config`，不改 `config_walk_speed`。
+- **功能**：撞墙有撞墙动画；连续走脚步/动画连贯；不同速度档位可切换。
+- **回滚**：revert E4。
+
+#### E5 存档全链路 + 跨章泄漏
+
+- **目标**：确认「中断/普通存档/章节切换」都不会丢/漏 flag。
+- **改动**：预期无代码；如果发现泄漏，只在 `StartChapter` / `FreeMove_Exit` 修。
+- **文件**：无（或 1 行）。
+- **构建**：`make all`。
+- **肉眼**：没有新增存档字段；没有改 chunk。
+- **功能**：
+  1. 中断 → 重启 → 读档：探索模式、位置正确；
+  2. 普通存档 → 读档 → 重开章节：开场事件重新决定是否探索；
+  3. 探索章结束 → 下一章：flag 已清，下一章正常 player phase；
+  4. 中途 `EvtSetMap`：按事件显式决定。
+- **回滚**：无代码则无。
+
+> **门禁 E**：手感可接受；雾章不卡；地面道具可用；三种存档路径正确。
+
+---
+
+### F 阶段：验收
+
+#### F1 全矩阵回归
+
+- **目标**：一次完整的手动验收。
+- **内容**：
+  1. 普通章节（flag 关）：第 1、2 章各跑 3 回合，光标/移动/攻击/杖/商店/状态/
+     回合结束/中断；
+  2. 测试章（flag 开）：进入/走路/撞墙/雾/陷阱/访问/宝箱/门/商店/对话/换人/
+     状态/菜单/小地图/离开/中断读档；
+  3. 边界：地图四角、只有一人、无钥匙、无会员卡、事件切章。
+- **产物**：在 commit 正文或 `docs/reports` 里记录结论（是否写报告按 AGENTS）。
+- **回滚**：不需要；有问题回到对应阶段修。
+
+#### F2 文档回填与清理
+
+- **目标**：把实现中偏离设计稿的地方回填到 `freemovement.md` /
+  `phase-internals.md`；删掉临时调试代码/未用函数。
+- **改动**：文档 + 小清理。
+- **构建**：`make all`。
+- **肉眼**：`git diff` 只有文档/删除；没有行为变化。
+- **功能**：无行为变化。
+- **回滚**：revert F2。
+
+---
+
+## 4. 每步提交模板
+
+```
+freemove: <step id> <一句话>
+
+- 本步只做：...
+- 关键符号：...
+
+Verified:
+- make all
+- 普通章节（flag off）：...
+- 测试章（flag on）：...
+
+Co-Authored-By: DeepSeek-V4.1-Flash <noreply@deepseek.com>
+```
+
+规则：
+
+- 标题以 `freemove:` 开头，方便 `git log --grep` 找整条线；
+- 正文写「本步只做」；如果发现顺手改了别的，拆出去；
+- `Verified` 只写真的做过的（手动试玩/已授权测试）；
+- 不写「应该可以」这种没验证的结论。
+
+---
+
+## 5. 阶段门禁（Gate）
+
+每阶段结束，逐条打勾才进下一阶段：
+
+### Gate A
+
+- [ ] `grep -rn "PLAY_FLAG_7"` 为空；
+- [ ] 普通章节完整回归（与改动前一致）；
+- [ ] 测试 case 能进入/退出，flag 打开时走 `ProcScr_FreeMove`；
+- [ ] `make all` 通过。
+
+### Gate B
+
+- [ ] 进入后相机/光标/单位正确；
+- [ ] Mu 站立、地图面板显示；
+- [ ] R/L/START/中断均可用且能恢复；
+- [ ] 按 B 退出后无残留（Mu/UI/flag）。
+
+### Gate C
+
+- [ ] 连续走、撞墙、边缘、雾、陷阱、落地事件、换人；
+- [ ] 不穿墙、不叠人、不卡死、不丢人；
+- [ ] 普通章节不受影响。
+
+### Gate D
+
+- [ ] 访问/宝箱/门/商店/对话/地面道具；
+- [ ] 无钥匙/无卡不消耗；
+- [ ] 一次性旗标正确；
+- [ ] 每类交互后 UI 恢复。
+
+### Gate E
+
+- [ ] 离开确认；
+- [ ] 雾性能可接受；
+- [ ] 三种存档路径正确；
+- [ ] 跨章不泄漏 flag。
+
+### Gate F
+
+- [ ] 全矩阵回归；
+- [ ] 文档回填；
+- [ ] 无死代码/调试残留。
+
+---
+
+## 6. 进度跟踪表
+
+> 每完成一步，把 commit 短 hash 填进来；不要改设计稿的结论，只在备注里写偏差。
+
+| 步 | 状态 | commit | 备注 |
+|---|---|---|---|
+| A1 | [ ] | | |
+| A2 | [ ] | | |
+| A3 | [ ] | | |
+| A4 | [ ] | | |
+| A5 | [ ] | | |
+| B1 | [ ] | | |
+| B2 | [ ] | | |
+| B3 | [ ] | | |
+| B4 | [ ] | | |
+| B5 | [ ] | | |
+| C1 | [ ] | | |
+| C2 | [ ] | | |
+| C3 | [ ] | | |
+| C4 | [ ] | | |
+| C5 | [ ] | | |
+| C6 | [ ] | | |
+| D0 | [ ] | | |
+| D1 | [ ] | | |
+| D2 | [ ] | | |
+| D3 | [ ] | | |
+| D4 | [ ] | | |
+| D5 | [ ] | | |
+| D6 | [ ] | | |
+| E1 | [ ] | | |
+| E2 | [ ] | | |
+| E3 | [ ] | | |
+| E4 | [ ] | | |
+| E5 | [ ] | | |
+| F1 | [ ] | | |
+| F2 | [ ] | | |
+
+---
+
+## 7. 依赖、风险与回退
+
+### 7.1 依赖关系
+
+- A1–A4 是线性依赖；A5 依赖 A4。
+- B1–B5 依赖 A5；B3 依赖 B2（Mu/UI），B4 依赖 B2，B5 依赖 B4。
+- C1 依赖 B2；C2 依赖 C1；C3 依赖 C2；C4/C5/C6 依赖 C2。
+- D0 依赖 B2；D1 依赖 D0；D2/D3 依赖 D1；D4 依赖 D1（商店也走 `AfterEvent`）；
+  D5 依赖 D1（复用 `AfterEvent`）；D6 依赖 D1–D5。
+- E1 依赖 B5/D1；E3 依赖 D1；E4 依赖 C3；E5 依赖 B5/E1。
+
+### 7.2 主要风险
+
+| 风险 | 触发步 | 表现 | 处置 |
+|---|---|---|---|
+| Mu 与地图精灵叠影 | B2/C2 | 两个人 | 每次 `RefreshUnitSprites` 后 `HideUnitSprite` |
+| 事件后不能走 | D1 | 卡在 idle | `AfterEvent` 的 `SyncFromWorld` |
+| 商店后 UI 没了 | D4 | 面板消失 | `RestoreMapUi` |
+| 读档回普通阶段 | B5/E5 | 玩家阶段 | 查 flag 是否落盘 |
+| 雾章掉帧 | C4 | 卡顿 | E2 优化 |
+| 交互重复 | D1/D2 | 反复触发 | 用 `pressed` + 旗标 |
+| 撞墙卡死 | C2 | 无法继续 | `WaitStep` 必须能在 Mu 无效时 `Break` |
+| 换人后旧 Mu 残留 | C6 | 两个单位 | `EndAllMus` + `EnsureMu` |
+| 事件队列溢出 | D1 | 内存异常 | 一次只起一个事件；独立修上界 |
+
+### 7.3 回退策略
+
+- 每一步一个 commit；回退只 revert 该步。
+- 如果后面的步骤依赖它，按「从后往前」revert 到目标步。
+- A 阶段的代码可以长期保留（flag 关闭时是死代码）；不需要为了回退删头文件。
+- 如果某步改动超过预算，说明拆得不够细：**先 revert，再拆成两步**，不要硬塞。
+
+---
+
+## 8. 一页纸总结
+
+```
+A1 flag 改名
+A2 头文件
+A3 空 proc
+A4 接分支（flag 仍关）
+A5 测试 case（进/出）
+--------------------------------  Gate A：普通章节零差异
+B1 Init（人/相机/锚点）
+B2 Mu + 地图 UI
+B3 状态画面
+B4 菜单 + 小地图
+B5 中断读档
+--------------------------------  Gate B：能停、能退、能读档
+C1 转向
+C2 一次一格
+C3 按住连续
+C4 雾/视野
+C5 陷阱 + 落地事件
+C6 换人
+--------------------------------  Gate C：能走
+D0 A 提示
+D1 访问
+D2 宝箱
+D3 门/吊桥
+D4 商店
+D5 对话
+D6 失败/一次性
+--------------------------------  Gate D：能交互
+E1 菜单定稿
+E2 雾性能
+E3 地面道具
+E4 手感
+E5 存档全链路
+--------------------------------  Gate E：可打磨完
+F1 全矩阵回归
+F2 文档/清理
+--------------------------------  Gate F：可交付
+```
+
+每一步都小到可以**十分钟内看完 diff、五分钟内试出来**；任何一步不对劲，revert
+那一个 commit 就回到上一步。

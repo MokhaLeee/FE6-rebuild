@@ -1139,6 +1139,9 @@ EvtFunc(FreeMove_EnableEvent)
 建议每个阶段单独提交，P1/P2 之间不要混重构。P0/P1 只需要动 `bm.c`、`bm.h`、
 `chapter.c`、新增 `freemove.c/h`；P2/P3 才碰 `eventinfo.c/h` 和菜单。
 
+> 更细的施工计划（30 个小步，每步的 diff 预算、肉眼确认、功能验证、回退与阶段门禁）
+> 见 [freemovement-plan.md](freemovement-plan.md)。
+
 ---
 
 ## 11. 验证清单
