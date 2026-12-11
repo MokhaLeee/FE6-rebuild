@@ -159,6 +159,7 @@ void Proc_End(ProcPtr proc);
 void Proc_Run(ProcPtr proc);
 void Proc_Break(ProcPtr proc);
 ProcPtr FindProc(struct ProcScr const * script);
+ProcPtr FindProcAfter(struct ProcScr const * script, ProcPtr after);
 ProcPtr FindActiveProc(struct ProcScr const * script);
 ProcPtr FindMarkedProc(int mark);
 void Proc_Goto(ProcPtr proc, int label);

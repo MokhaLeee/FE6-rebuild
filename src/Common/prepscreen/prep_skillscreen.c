@@ -840,6 +840,30 @@ static void PrepSkillScreen_PutLeftScrollBar(struct ProcPrepSkillProc *proc)
 		rows, SKILLSCREEN_LEFT_ROWS);
 }
 
+/* one frame of the screen: the left grid and the hand are sprites of our own,
+ * the counter is BG text, and the two scroll bars are procs that draw
+ * themselves but read their geometry from here */
+static void PrepSkillScreen_PutSprites(struct ProcPrepSkillProc *proc)
+{
+	PrepSkillScreen_PutLeftIconSprites(proc);
+	PrepSkillScreen_PutScrollBar(proc);
+	PrepSkillScreen_PutLeftScrollBar(proc);
+	PrepSkillScreen_PutHand(proc);
+	PrepSkillScreen_PutRemain(proc);
+}
+
+/*
+ * Sprites are submitted every frame, but the screen's own proc is parked while
+ * StartWindowIris() runs (twenty frames): the opening wipe would slide the
+ * frames, the portrait and the right list in and only pop the left icons, the
+ * hand and the counter at the end.  StartInfinityLoop() keeps a child drawing
+ * through the wipe; the child dies with the screen.
+ */
+static void PrepSkillScreen_PutSpritesLoop(ProcPtr parent)
+{
+	PrepSkillScreen_PutSprites(parent);
+}
+
 static void PrepSkillScreen_Init(struct ProcPrepSkillProc *proc)
 {
 	int i;
@@ -898,6 +922,9 @@ static void PrepSkillScreen_Init(struct ProcPrepSkillProc *proc)
 	PrepSkillScreen_DrawRemainLabel();
 	PrepSkillScreen_InitScrollBar(proc);
 
+	/* the wipe locks this proc; the child keeps the sprites coming */
+	StartInfinityLoop(PrepSkillScreen_PutSpritesLoop, 0, proc);
+
 	EnableBgSync(BG0_SYNC_BIT | BG1_SYNC_BIT | BG2_SYNC_BIT);
 
 	/* the prep menu closed the circle on the way in; open it again on the
@@ -917,12 +944,6 @@ static void PrepSkillScreen_InitClip(struct ProcPrepSkillProc *proc)
 
 static void PrepSkillScreen_Loop(struct ProcPrepSkillProc *proc)
 {
-	PrepSkillScreen_PutLeftIconSprites(proc);
-	PrepSkillScreen_PutScrollBar(proc);
-	PrepSkillScreen_PutLeftScrollBar(proc);
-	PrepSkillScreen_PutHand(proc);
-	PrepSkillScreen_PutRemain(proc);
-
 	if (PrepSkillScreen_HandleHelp(proc))
 		return;
 

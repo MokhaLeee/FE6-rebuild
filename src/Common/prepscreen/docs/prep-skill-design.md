@@ -203,8 +203,10 @@ struct ProcPrepSkillProc {
 static struct ProcScr CONST_DATA ProcScr_PrepSkillScreen[] = {
 	PROC_19,
 	PROC_YIELD,
-	PROC_CALL(PrepSkillScreen_Init),
-	PROC_REPEAT(PrepSkillScreen_Loop),
+	PROC_CALL(PrepSkillScreen_Init),     /* draws the BG layers, opens the iris */
+	PROC_YIELD,
+	PROC_CALL(PrepSkillScreen_InitClip), /* runs once the iris is done */
+	PROC_REPEAT(PrepSkillScreen_Loop),   /* input only; a child submits sprites */
 	PROC_CALL(PrepSkillScreen_OnEnd),
 	PROC_END,
 };
@@ -226,10 +228,20 @@ void StartPrepSkillScreen(struct PrepMenuProc *parent)
 
 - `PrepSkillScreen_Init()`：BG 优先级、清 BG0/1/2、`UnpackUiWindowFrameGraphics()`、
   画左/右框、`ResetText()` 后注册 7 个 12-tile 句柄、`Copy2dChr()` 载入前 7 个图标、
-  写技能名，最后 `StartWindowIris(proc, 1)`。
-- `PrepSkillScreen_Loop()`：每帧 `PutSprite()` 提交 7 个图标；`B` → `StartWindowIris(proc, -1)`
-  + `Proc_Break()`。
+  写技能名、起滚动条 proc 和提交精灵的子 proc，最后 `StartWindowIris(proc, 1)`。
+- `PrepSkillScreen_Loop()`：只处理输入（`PrepSkillScreen_HandleInput()` / 帮助框）和
+  `B` → `StartWindowIris(proc, -1)` + `Proc_Break()`。
 - `PrepSkillScreen_OnEnd()`：`EndFaceById(0)` + 清三层 tilemap。
+
+**精灵刷新子 proc**（2026-12-11 补）：`StartWindowIris()` 用 `SpawnProcLocking()`，
+iris 的 20 帧里 `PrepSkillScreen_Loop()` 不会执行；而 sprite（左栏图标、手、「残り」
+数字）必须每帧 `PutSprite()`。所以 init 时用
+`StartInfinityLoop(PrepSkillScreen_PutSpritesLoop, 0, proc)`（`sys-util/parallel.c` 的
+通用 API；第 2 个参数是首次调用前要跳过的帧数，同文件里还有照 FE8U `StartParallelWorker`
+做的按回调去重版）起一个**不锁父进程**的子 proc，它每帧
+调 `PrepSkillScreen_PutSpritesLoop()` → `PrepSkillScreen_PutSprites()`：左栏图标、两栏
+滚动条的几何信息、手、计数。否则进入转场时只看到 BG 层的框/右栏列表和头像，左栏图标要等
+wipe 结束才突然冒出来。子 proc 随技能屏 proc 结束一起回收（`Proc_End` 递归释放子进程）。
 
 **VRAM 分配**（本文件自己的 enum，不再引用 `prepscreen.h` 的图标块）：
 

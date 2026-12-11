@@ -34,6 +34,13 @@ void CallDelayedArg(void (*func)(int), int arg, int delay);
 void StartPartialGameLock(ProcPtr proc);
 int Screen2Pan(int x);
 
+/* parallel.c -- a callback that runs once a frame, see the file comment;
+ * `delay` is the number of frames skipped before the first call */
+ProcPtr StartInfinityLoop(ProcFunc func, int delay, ProcPtr parent);
+ProcPtr StartParallelWorker(ProcFunc func, int delay, ProcPtr parent);
+ProcPtr GetParallelWorker(ProcFunc func);
+void EndAllParallelWorkers(void);
+
 /* chr.c */
 void Register2dChrMove(u8 const *img, u8 *vram, int width, int height);
 void Copy2dChr(void const *src, u8 *dst, int width, int height);

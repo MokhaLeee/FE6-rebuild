@@ -259,6 +259,28 @@ ProcPtr FindProc(struct ProcScr const * script)
     return NULL;
 }
 
+/* FE8U's Proc_FindAfter: walk the proc table from just past `after` (NULL starts
+ * at the top), so a caller can list every instance without search state */
+ProcPtr FindProcAfter(struct ProcScr const * script, ProcPtr after)
+{
+    struct ProcDummy * proc = after;
+
+    if (proc == NULL)
+        proc = sProcArray;
+    else
+        proc++;
+
+    while (proc < sProcArray + PROC_COUNT)
+    {
+        if (proc->proc_script == script)
+            return proc;
+
+        proc++;
+    }
+
+    return NULL;
+}
+
 ProcPtr FindActiveProc(struct ProcScr const * script)
 {
     struct ProcDummy * proc = sProcArray;
