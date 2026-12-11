@@ -98,6 +98,7 @@ void StartChapter(struct Proc * parent)
     ApplySystemGraphics();
     ApplyUnitSpritePalettes();
     ResetChapterFlags();
+    gPlaySt.flags &= ~PLAY_FLAG_FREEMOVE;
     ResetUnitSprites();
     InitTraps();
 

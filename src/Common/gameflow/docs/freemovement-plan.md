@@ -86,7 +86,7 @@ A 阶段的多数步骤应当「flag 关闭时二进制行为不变」。需要�
 | 步 | 目标 | 主要文件 | diff 预算 |
 |---|---|---|---|
 | A1 | `PLAY_FLAG_7` 改名 | `include/bm.h` | ≤ 5 行 |
-| A2 | 头文件骨架 | `include/freemove.h`（新） | ≤ 150 行 |
+| A2 | 最小头文件（ProcScr + 开关） | `include/freemove.h`（新） | ≤ 40 行 |
 | A3 | 空 proc + API 桩 | `src/Common/gameflow/freemove.c`（新） | ≤ 80 行 |
 | A4 | 接 `BmMain_StartPhase` + 章节清 flag | `bm.c`、`chapter.c` | ≤ 20 行 |
 | A5 | 测试 case + 最小进/出 | `test-chapter.c`、`test_cases.h`、`freemove.c` | ≤ 120 行 |
@@ -136,17 +136,26 @@ A 阶段的多数步骤应当「flag 关闭时二进制行为不变」。需要�
 - **功能**：普通章节进入，光标/移动/动作/回合结束正常（应与改动前完全一致）。
 - **回滚**：`git revert <A1>`。
 
-#### A2 新增 `include/freemove.h` 骨架
+#### A2 新增 `include/freemove.h`：只暴露跨 TU 契约
 
-- **目标**：把标签、结构、API 签名先定下来，不产生任何引用。
-- **改动**：按设计稿附录 J 的头文件（标签 `L_FREEMOVE_*`、`FREEMOVE_FLAG_*`、
-  `struct FreeMoveProc`、函数原型、`MenuInfo_FreeMove` 的 extern）。
+- **目标**：只把别的编译单元真正需要的两个东西放出去：`ProcScr_FreeMove`
+  和开关 API；其余内部符号先留在 A3 的 `freemove.c` 里。
+- **改动**：
+  - `extern struct ProcScr CONST_DATA ProcScr_FreeMove[];`
+  - `void FreeMove_Enable(void);`（A5 的测试章直接调；其余开关函数先 static）
 - **文件**：`include/freemove.h`（新）。
-- **构建**：文件还没被任何 .c include，`make all` 应通过（可用一个空 .c 临时
-  `#include` 验证头文件语法；不想加临时文件就等 A3）。
-- **肉眼**：只有声明，没有函数体；标签从 `0x40` 起；结构体偏移注释正确。
+- **构建**：
+  ```sh
+  arm-none-eabi-gcc ... -fsyntax-only .check_freemove.c   # 临时 TU，验证后删
+  make all
+  ```
+- **肉眼**：头文件里没有 `struct FreeMoveProc`、没有 `L_FREEMOVE_*`、没有菜单表；
+  这些都在 A3 的 .c 里，落地时一律 `static`。
 - **功能**：无行为变化。
 - **回滚**：删除文件即可。
+
+> 头文件是契约，不是代码地图。把内部状态机暴露出去，只会让「改内部」变成「改公共
+> 接口」；`static` 还能让编译器对未使用函数报错、允许内联。
 
 #### A3 新增 `freemove.c`：空 proc + API 桩
 

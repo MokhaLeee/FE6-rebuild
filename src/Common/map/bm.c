@@ -15,6 +15,7 @@
 #include "unit.h"
 #include "map.h"
 #include "playerphase.h"
+#include "freemove.h"
 #include "bmfx.h"
 #include "faction.h"
 #include "unitsprite.h"
@@ -410,7 +411,10 @@ void BmMain_StartPhase(ProcPtr proc)
 {
 	switch (gPlaySt.faction) {
 	case FACTION_BLUE:
-		SpawnProcLocking(ProcScr_PlayerPhase, proc);
+		if (gPlaySt.flags & PLAY_FLAG_FREEMOVE)
+			SpawnProcLocking(ProcScr_FreeMove, proc);
+		else
+			SpawnProcLocking(ProcScr_PlayerPhase, proc);
 		break;
 
 	case FACTION_RED:

@@ -1066,6 +1066,9 @@ void FreeMove_DisableEvent(ProcPtr proc);
 void FreeMove_ExitEvent(ProcPtr proc);
 ```
 
+> 头文件最终只留 `ProcScr_FreeMove` 与 `FreeMove_Enable`；`IsEnabled/Disable/Exit`
+> 先作为 `freemove.c` 的 static 内部函数，等真实脚本需要时再加 wrapper。
+
 语义：
 
 - `FreeMove_Enable` 只改 flag；真正起 proc 的是 `BmMain_StartPhase`。这样事件里调用
@@ -2545,119 +2548,36 @@ testmenu 里直接断言；地图/事件行为放 `CHAPTER_TEST` 的 turn-1 事�
 > 示例代码用 4 空格缩进便于阅读；落地时按仓库 kernel style 转成 Tab
 > （`tools/style/convert.py`）。
 
+> **只暴露跨 TU 契约。** `bm.c` 只需要 `ProcScr_FreeMove`；A5 的测试章只需要
+> `FreeMove_Enable`。标签、`struct FreeMoveProc`、`FreeMoveInteractTarget`、菜单表、
+> proc 回调、纯判定、`Disable/IsEnabled/RequestExit` 和 Mu/UI 辅助函数全部是
+> `freemove.c` 的内部实现，落地时加 `static`——否则改状态机就会牵动头文件和别的 TU。
+> 等真实章节脚本要开关时，再在头文件加一个 `FreeMove_EnableEvent` wrapper。
+
 ```c
 /* include/freemove.h */
 #pragma once
 
 #include "prelude.h"
 #include "proc.h"
-#include "unit.h"
 
-struct MuProc;
-struct MenuInfo;
-
-/* FreeMoveProc.flags */
-enum
-{
-    FREEMOVE_FLAG_PENDING_END = (1 << 0),
-};
-
-/* ProcScr_FreeMove 的标签（从 0x40 起，避开 player phase / prep phase 的 0..0x32） */
-enum
-{
-    L_FREEMOVE_INIT = 0x40,
-    L_FREEMOVE_IDLE,
-    L_FREEMOVE_WALK,
-    L_FREEMOVE_STEP_EVENT,
-    L_FREEMOVE_INTERACT,
-    L_FREEMOVE_STATUS,
-    L_FREEMOVE_MENU,
-    L_FREEMOVE_MINIMAP,
-    L_FREEMOVE_EXIT,
-};
-
-/* 交互目标的类别 */
-enum
-{
-    FM_INTERACT_NONE,
-    FM_INTERACT_TILE,
-    FM_INTERACT_TALK,
-};
-
-struct FreeMoveInteractTarget
-{
-    u8 kind;
-    u8 x, y;
-    u8 uid;
-    int cmd;                 /* TILE_COMMAND_*；talk 时无意义 */
-};
-
-struct FreeMoveProc
-{
-    /* 00 */ PROC_HEADER;
-
-    /* 2C */ struct Unit *unit;      /* 当前操控单位，通常等于 gActiveUnit */
-    /* 30 */ struct MuProc *mu;      /* 常驻 Mu；可能被 EndAllMus 收掉，用前要重取 */
-    /* 34 */ i8 x_from, y_from;      /* 本步起点 */
-    /* 36 */ i8 x_to, y_to;          /* 本步终点 */
-    /* 38 */ u8 facing;              /* FACING_* */
-    /* 39 */ u8 pending_dir;         /* IdleLoop 选中、WALK 消费；0xFF = 无 */
-    /* 3A */ u8 flags;               /* FREEMOVE_FLAG_* */
-    /* 3B */ u8 unk_3B;
-};
+/*
+ * FreeMovement: a map mode where the player walks the controlled unit
+ * tile by tile and interacts with map objects through the event layer.
+ *
+ * Only the cross-file contract lives here.  Everything else (script
+ * labels, struct FreeMoveProc, the menu table, the proc callbacks, the
+ * pure checks and the Mu/UI helpers) is static inside freemove.c.
+ */
 
 extern struct ProcScr CONST_DATA ProcScr_FreeMove[];
-extern struct MenuInfo CONST_DATA MenuInfo_FreeMove;
 
-/* 开关：只改 gPlaySt.flags，真正起 proc 的是 BmMain_StartPhase */
-bool FreeMove_IsEnabled(void);
+/*
+ * The test chapter enables the mode directly.  Real chapter scripts get
+ * a FreeMove_EnableEvent wrapper once one needs it; until then the
+ * disable/pending-exit helpers stay static inside freemove.c.
+ */
 void FreeMove_Enable(void);
-void FreeMove_Disable(void);
-
-/* 请求当前 proc 走 L_FREEMOVE_EXIT；没有 proc 时是空操作 */
-void FreeMove_RequestExit(void);
-
-/* EvtFunc 包装：签名必须是 void (*)(ProcPtr) */
-void FreeMove_EnableEvent(ProcPtr unused);
-void FreeMove_DisableEvent(ProcPtr unused);
-void FreeMove_ExitEvent(ProcPtr unused);
-
-/* proc 脚本用到的回调（也在 PROC_CALL / PROC_REPEAT 里用，签名统一 ProcPtr） */
-void FreeMove_Init(ProcPtr proc);
-void FreeMove_IdleLoop(ProcPtr proc);
-void FreeMove_BeginStep(ProcPtr proc);
-void FreeMove_WaitStep(ProcPtr proc);
-void FreeMove_CommitStep(ProcPtr proc);
-bool FreeMove_RunStepEvents(ProcPtr proc);
-void FreeMove_Interact(ProcPtr proc);
-void FreeMove_AfterEvent(ProcPtr proc);
-void FreeMove_OpenStatus(ProcPtr proc);
-void FreeMove_AfterStatus(ProcPtr proc);
-void FreeMove_OpenMenu(ProcPtr proc);
-void FreeMove_OpenMinimap(ProcPtr proc);
-void FreeMove_Exit(ProcPtr proc);
-void FreeMove_OnEnd(ProcPtr proc);
-
-/* 内部/测试可见的纯函数 */
-bool FreeMove_UnitIsControllable(struct Unit *unit);
-struct Unit *FreeMove_SelectDefaultUnit(void);
-u8 FreeMove_GetHeldDirection(void);
-bool FreeMove_CanStep(struct Unit *unit, u8 dir);
-bool FreeMove_CheckTilePrecondition(struct Unit *unit, int x, int y, int cmd);
-bool FreeMove_CheckKey(struct Unit *unit, int x, int y);
-void FreeMove_ConsumeTileKey(struct Unit *unit, int x, int y, int cmd);
-void FreeMove_GetFacingTile(struct Unit *unit, int *x, int *y);
-bool FreeMove_FindInteractTarget(struct Unit *unit,
-                                 struct FreeMoveInteractTarget *out);
-bool FreeMove_TryTileEvent(struct Unit *unit, int x, int y);
-bool FreeMove_RunInteractTarget(struct Unit *unit,
-                                struct FreeMoveInteractTarget const *target);
-void FreeMove_EnsureMu(struct FreeMoveProc *fm);
-bool FreeMove_SyncFromWorld(struct FreeMoveProc *fm);
-void FreeMove_RestoreMapUi(void);
-void FreeMove_HideUnitSprite(void);
-void FreeMove_SwitchUnit(struct FreeMoveProc *fm);
-void FreeMove_PutInteractHint(struct Unit *unit);
 ```
 
 ---
@@ -2667,6 +2587,10 @@ void FreeMove_PutInteractHint(struct Unit *unit);
 > 下面是**按最终状态机写全的实现草案**。它不是从仓库里摘出来的（仓库还没有这个
 > 文件），但每个被调用的符号都存在。落地时先过一遍 `make all`，再按附录 L 的
 > 小步 diff 分开提交。
+>
+> **函数体里省略了 `static`，只为阅读。** 除 `ProcScr_FreeMove` 和
+> `FreeMove_Enable` 外，本附录里的所有函数、结构体、标签和菜单表都应在
+> `freemove.c` 内加 `static`；`freemove.h` 不应出现它们。
 
 ### K.1 include 与静态表
 
