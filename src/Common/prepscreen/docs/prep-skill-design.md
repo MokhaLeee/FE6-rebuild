@@ -17,7 +17,8 @@
 
 | 项 | 状态 | 位置 |
 |---|---|---|
-| SKILL1/SKILL2 → 子屏 | ✅ | `PrepScreenMenu_OnSkillSlot()`（`prepmenuitem.c`） |
+| SKILL1 → 子屏 | ✅ | `PrepScreenMenu_OnSkillSlot()`（`prepmenuitem.c`） |
+| SKILL2 占位 | ✅ 只响 SE，不进子屏 | `PrepScreenMenu_OnSkillSlot2()` |
 | `PREP_SUB_ACTION_SKILL` + 起/收 | ✅ | `include/prepscreen.h`、`AtMenu_StartSubmenu()` / `AtMenu_OnSubmenuEnd()`（`prepmenu.c`） |
 | 子屏 proc + 静态布局 | ✅ | `src/Common/prepscreen/prep_skillscreen.c` |
 | 右侧技能列表 | ✅ 前 7 项，不滚动；**图标和名字同在 BG2** | `PrepSkillScreen_DrawSkillList()` |
@@ -264,8 +265,11 @@ void StartPrepSkillScreen(struct PrepMenuProc *parent)
 5. **`PrepMenu_InitScreenExt()` 会重置 `gPrepMenuItemCnt`**：已按物品屏的路径处理 ——
    `AtMenu_OnSubmenuEnd` 的 SKILL 分支调 `PrepMenu_InitScreenExt()`，里面会
    `ResetPrepMenuItem()` + `InitPrepScreenMainMenu(proc)`，页面（`page_cursor`）不变。
-6. **还没做的交互**：A 键装备/卸下、SKILL1/SKILL2 区分（现在两个槽共用
-   `PrepScreenMenu_OnSkillSlot()`，没区分按的是哪个）、标题条 `SKILL EDIT` sprite。
+6. **还没做的交互**：A 键装备/卸下（子屏目前只编辑第一个槽）。SKILL2 按需求保持
+   占位，用的是另一个回调 `PrepScreenMenu_OnSkillSlot2()`：只 `PlaySe()` 后返回
+   `PREP_MENU_ACTION_DONE`，不进子屏；要真正区分槽号，得把选中的槽 index 带过
+   `PREP_SUB_ACTION_SKILL` 交给 `StartPrepSkillScreen()`。标题条 `SKILL EDIT`
+   已按需求取消。
 7. **`DecodeMsg()` 共享一个 buffer**（`sMsgString`，带 `sActiveMsg` 缓存）：
    帮助框的打字机 proc 在 `HelpBoxPrint_StartText()` 里保存返回的**指针**，一直用到
    打印结束。任何每帧调用 `DecodeMsg()` 的代码都会把那个指针的内容冲掉——「残り」标签

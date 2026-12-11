@@ -481,6 +481,7 @@ enum prep_menu_action PrepScreenMenu_OnSave(struct PrepMenuProc *proc);
 enum prep_menu_action PrepScreenMenu_OnCheckMap(struct PrepMenuProc *proc);
 enum prep_menu_action PrepScreenMenu_OnSkill(struct PrepMenuProc *proc);
 enum prep_menu_action PrepScreenMenu_OnSkillSlot(struct PrepMenuProc *proc);
+enum prep_menu_action PrepScreenMenu_OnSkillSlot2(struct PrepMenuProc *proc);
 void ResetPrepMenuItem(void);
 void SetPrepScreenMenuItem(enum prep_menu_action (*func)(struct PrepMenuProc *proc),
 	u8 page, int name, u8 color, int desc, u8 index);

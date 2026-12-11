@@ -267,6 +267,19 @@ enum prep_menu_action PrepScreenMenu_OnSkillSlot(struct PrepMenuProc *proc)
 	return PREP_MENU_ACTION_SUBMENU_START;
 }
 
+/* SKILL2 has no slot behind it yet: acknowledge the press and stay put.  The
+ * sub screen only edits the first slot until the selected one is carried
+ * through PREP_SUB_ACTION_SKILL. */
+enum prep_menu_action PrepScreenMenu_OnSkillSlot2(struct PrepMenuProc *proc)
+{
+	if (proc->screen != PREP_SCREEN_MENU)
+		return PREP_MENU_ACTION_DONE;
+
+	PlaySe(SONG_6A);
+
+	return PREP_MENU_ACTION_DONE;
+}
+
 /* visible menu items of a page, in display order */
 static struct PrepMenuItem *PrepMenu_FindVisibleItem(u8 page, u8 cursor)
 {

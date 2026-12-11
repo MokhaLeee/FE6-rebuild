@@ -209,7 +209,7 @@ static void InitPrepScreenMainMenu(struct PrepMenuProc *proc)
 
 	/* placeholder skill page: two slots until the real skill list lands */
 	SetPrepScreenMenuItem(PrepScreenMenu_OnSkillSlot, PREP_MENU_PAGE_SKILL, MSG_PREP_MENU_SKILL1, 0, MSG_PREP_MENU_SKILL1_DESC, PREPMENUITEM_SKILL1);
-	SetPrepScreenMenuItem(PrepScreenMenu_OnSkillSlot, PREP_MENU_PAGE_SKILL, MSG_PREP_MENU_SKILL2, 0, MSG_PREP_MENU_SKILL2_DESC, PREPMENUITEM_SKILL2);
+	SetPrepScreenMenuItem(PrepScreenMenu_OnSkillSlot2, PREP_MENU_PAGE_SKILL, MSG_PREP_MENU_SKILL2, 0, MSG_PREP_MENU_SKILL2_DESC, PREPMENUITEM_SKILL2);
 }
 
 static void PrepUnit_DrawLeftUnitInfo(struct Unit *unit, u16 *tm)
