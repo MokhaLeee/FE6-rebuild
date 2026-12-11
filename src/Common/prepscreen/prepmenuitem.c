@@ -370,10 +370,10 @@ void PrepMenuHelpbox(struct PrepMenuProc *proc)
 
 	y = prep_menu_get_cursor(proc) * 0x10 + page->help_y;
 
-	/* The help box decompresses its graphics to OBCHR 0x180, the same block
-	 * the skill icons live in: reload the box while it is open, and
-	 * PrepMenu_MenuScreenInput() restores the icons when it closes. */
-	if (PrepSkill_ShowsLeftPanel(proc))
+	/* Skill preview icons share the help box's OBJ VRAM and can leave it
+	 * overwritten even after the preview is no longer visible.  Restore the
+	 * box on open; the menu restores any visible preview on close. */
+	if (proc->help_open == FALSE)
 		LoadHelpBoxGfx(NULL, BGPAL_PREPMENU_E);
 
 	StartHelpBox(page->help_x, y, item->desc);

@@ -305,8 +305,10 @@ static void PrepSkillScreen_PutListRow(struct ProcPrepSkillProc *proc, int row)
 	/* TmFillRect takes last column / last row indexes: 15 columns, 2 tile rows */
 	TmFillRect(gBg2Tm + TM_OFFSET(15, y), 0xE, 1, 0);
 
-	if (row >= list->amt)
+	if (row >= list->amt) {
+		EnableBgSync(BG2_SYNC_BIT);
 		return;
+	}
 
 	PutIcon(gBg2Tm + TM_OFFSET(SKILLSCREEN_ICON_COL, y),
 		SKILL_ICON(list->sid[row]), OAM2_PAL(BGPAL_PREPMENU_ICON));
@@ -315,6 +317,7 @@ static void PrepSkillScreen_PutListRow(struct ProcPrepSkillProc *proc, int row)
 	PrepPutText(&sSkillTexts[row & 0x7],
 		gBg2Tm + TM_OFFSET(SKILLSCREEN_NAME_COL, y),
 		TEXT_COLOR_SYSTEM_WHITE, 0, GetSkillNameStr(list->sid[row]));
+	EnableBgSync(BG2_SYNC_BIT);
 }
 
 static void PrepSkillScreen_DrawSkillList(struct ProcPrepSkillProc *proc)
@@ -333,7 +336,8 @@ static void PrepSkillScreen_DrawSkillList(struct ProcPrepSkillProc *proc)
 		return;
 	}
 
-	for (i = 0; i < SKILLSCREEN_LIST_SLOT_COUNT; i++)
+	/* WIN0 cannot clip the buffer row while the opening iris owns WIN1. */
+	for (i = 0; i < SKILLSCREEN_ROW_COUNT; i++)
 		PrepSkillScreen_PutListRow(proc, proc->scroll_y / 16 + i);
 
 	EnableBgSync(BG2_SYNC_BIT);
@@ -551,6 +555,10 @@ static bool PrepSkillScreen_HandleHelp(struct ProcPrepSkillProc *proc)
 		return true;
 	}
 
+	/* The selected row changes while the scroll animation runs. */
+	if (proc->scroll_state != SKILLSCREEN_SCROLL_IDLE)
+		return false;
+
 	if ((gKeySt->pressed & KEY_BUTTON_R) != 0
 	 && PrepSkillScreen_HasSkill(proc)) {
 		PrepSkillScreen_OpenHelp(proc);
@@ -704,13 +712,6 @@ static void PrepSkillScreen_Init(struct ProcPrepSkillProc *proc)
 	SetBgOffset(BG_1, 0, 0);
 	SetBgOffset(BG_2, 0, (0 - 0x28) & 0xFF);
 
-	/* the right list is clipped to its frame: BG2 outside the box is hidden,
-	 * the sprites (portrait, hand, scroll bars) stay on */
-	SetWinEnable(1, 0, 0);
-	SetWin0Box(128, 40, 232, 152);
-	SetWin0Layers(1, 1, 1, 1, 1);
-	SetWOutLayers(1, 1, 0, 1, 1);
-
 	for (i = 0; i < PREP_ICON_SLOT_COUNT; i++)
 		sSkillListIcons[i] = PREP_ICON_SLOT_EMPTY;
 
@@ -744,6 +745,16 @@ static void PrepSkillScreen_Init(struct ProcPrepSkillProc *proc)
 	/* the prep menu closed the circle on the way in; open it again on the
 	 * frames we just drew (the wipe turns the display on itself) */
 	StartWindowIris(proc, 1);
+}
+
+/* WindowIris owns WIN1 and disables WIN0 until its opening animation ends. */
+static void PrepSkillScreen_InitClip(struct ProcPrepSkillProc *proc)
+{
+	SetWinEnable(1, 0, 0);
+	SetWin0Box(128, 40, 232, 152);
+	SetWin0Layers(1, 1, 1, 1, 1);
+	SetWOutLayers(1, 1, 0, 1, 1);
+	PrepSkillScreen_PutListRow(proc, proc->scroll_y / 16 + SKILLSCREEN_ROW_COUNT);
 }
 
 static void PrepSkillScreen_Loop(struct ProcPrepSkillProc *proc)
@@ -785,6 +796,8 @@ static struct ProcScr CONST_DATA ProcScr_PrepSkillScreen[] = {
 	PROC_19,
 	PROC_YIELD,
 	PROC_CALL(PrepSkillScreen_Init),
+	PROC_YIELD,
+	PROC_CALL(PrepSkillScreen_InitClip),
 	PROC_REPEAT(PrepSkillScreen_Loop),
 	PROC_CALL(PrepSkillScreen_OnEnd),
 	PROC_END,
