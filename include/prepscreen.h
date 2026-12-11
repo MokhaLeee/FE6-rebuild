@@ -689,8 +689,11 @@ struct ProcPrepSkillProc {
 	/* 30 */ ProcPtr proc_menuscroll;  /* right list's scroll bar */
 	/* 34 */ u16 scroll_y;             /* right list pixel offset (16 per row) */
 	/* 38 */ ProcPtr proc_menuscroll_left; /* left icon grid's scroll bar */
-	/* 3C */ u8 cursor_row;            /* right list cursor, 0..5 */
+	/* 3C */ u8 cursor_row;            /* right list cursor, 0..6 */
 	/* 3D */ u8 scroll_state;          /* idle / waiting for the scroll proc */
+	/* 3E */ u8 cursor_col;            /* 0 = left grid, 1 = right list */
+	/* 3F */ u8 left_cursor;           /* absolute index into the left grid */
+	/* 40 */ u8 left_first_row;        /* first left grid row on screen */
 };
 
 void StartPrepSkillScreen(struct PrepMenuProc *parent);

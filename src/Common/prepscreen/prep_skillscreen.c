@@ -161,19 +161,44 @@ static void PrepSkillScreen_InitTexts(void)
 		InitText(&sSkillTexts[i], 12);
 }
 
+/*
+ * Load the 4 x 5 window of the left grid into its OBJ slots.  Slots are
+ * window-relative (row * 5 + col), so a whole-row snap only has to copy the
+ * icons the new row brings in.
+ */
 static void PrepSkillScreen_LoadLeftIcons(struct ProcPrepSkillProc *proc)
 {
 	struct SkillList *list = GetSkillList(proc->unit);
-	int count = list->amt;
-	int i;
+	int row, col;
 
-	if (count > SKILLSCREEN_LEFT_COLS * SKILLSCREEN_LEFT_ROWS)
-		count = SKILLSCREEN_LEFT_COLS * SKILLSCREEN_LEFT_ROWS;
+	for (row = 0; row < SKILLSCREEN_LEFT_ROWS; row++) {
+		for (col = 0; col < SKILLSCREEN_LEFT_COLS; col++) {
+			int idx = (proc->left_first_row + row) * SKILLSCREEN_LEFT_COLS + col;
+			int slot = row * SKILLSCREEN_LEFT_COLS + col;
 
-	for (i = 0; i < count; i++)
-		Copy2dChr(GetIconGfx(SKILL_ICON(list->sid[i])),
-			PrepSkillScreen_IconDst(SKILLSCREEN_LEFT_SLOT_BASE + i),
-			2, 2);
+			if (idx >= list->amt)
+				continue;
+
+			Copy2dChr(GetIconGfx(SKILL_ICON(list->sid[idx])),
+				PrepSkillScreen_IconDst(SKILLSCREEN_LEFT_SLOT_BASE + slot),
+				2, 2);
+		}
+	}
+}
+
+/* keep the cursor row inside the 4-row window: one whole-row snap */
+static void PrepSkillScreen_SnapLeftScroll(struct ProcPrepSkillProc *proc)
+{
+	int row = k_udiv(proc->left_cursor, SKILLSCREEN_LEFT_COLS);
+	int old = proc->left_first_row;
+
+	if (row < proc->left_first_row)
+		proc->left_first_row = row;
+	else if (row >= proc->left_first_row + SKILLSCREEN_LEFT_ROWS)
+		proc->left_first_row = row - SKILLSCREEN_LEFT_ROWS + 1;
+
+	if (proc->left_first_row != old)
+		PrepSkillScreen_LoadLeftIcons(proc);
 }
 
 static void PrepSkillScreen_DrawUnit(struct ProcPrepSkillProc *proc)
@@ -328,14 +353,77 @@ static void PrepSkillScreen_StartScroll(struct ProcPrepSkillProc *proc, int step
 	proc->scroll_state = SKILLSCREEN_SCROLL_FX;
 }
 
+static void PrepSkillScreen_HandleLeftInput(struct ProcPrepSkillProc *proc)
+{
+	struct SkillList *list = GetSkillList(proc->unit);
+	int total = list->amt;
+	int col = k_umod(proc->left_cursor, SKILLSCREEN_LEFT_COLS);
+
+	if (total == 0)
+		return;
+
+	if (gKeySt->repeated & KEY_DPAD_UP) {
+		if (proc->left_cursor < SKILLSCREEN_LEFT_COLS)
+			return;
+
+		PlaySe(SONG_66);
+		proc->left_cursor -= SKILLSCREEN_LEFT_COLS;
+		PrepSkillScreen_SnapLeftScroll(proc);
+		return;
+	}
+
+	if (gKeySt->repeated & KEY_DPAD_DOWN) {
+		if (proc->left_cursor + SKILLSCREEN_LEFT_COLS >= total)
+			return;
+
+		PlaySe(SONG_66);
+		proc->left_cursor += SKILLSCREEN_LEFT_COLS;
+		PrepSkillScreen_SnapLeftScroll(proc);
+		return;
+	}
+
+	if (gKeySt->repeated & KEY_DPAD_LEFT) {
+		if (col != 0) {
+			PlaySe(SONG_66);
+			proc->left_cursor--;
+		} else {
+			PlaySe(SONG_67);
+			proc->cursor_col = 1;
+		}
+		return;
+	}
+
+	if (gKeySt->repeated & KEY_DPAD_RIGHT) {
+		if (col + 1 < SKILLSCREEN_LEFT_COLS
+		 && proc->left_cursor + 1 < total) {
+			PlaySe(SONG_66);
+			proc->left_cursor++;
+		} else {
+			PlaySe(SONG_67);
+			proc->cursor_col = 1;
+		}
+	}
+}
+
 static void PrepSkillScreen_HandleInput(struct ProcPrepSkillProc *proc)
 {
 	struct SkillList *list = GetSkillList(proc->unit);
 	int total = list->amt;
 	int base = proc->scroll_y / 16;
 
+	if (proc->cursor_col == 0) {
+		PrepSkillScreen_HandleLeftInput(proc);
+		return;
+	}
+
 	if (total == 0)
 		return;
+
+	if (gKeySt->repeated & KEY_DPAD_LEFT) {
+		PlaySe(SONG_67);
+		proc->cursor_col = 0;
+		return;
+	}
 
 	if (gKeySt->repeated & KEY_DPAD_UP) {
 		if (proc->cursor_row == 1 && proc->scroll_y != 0) {
@@ -374,32 +462,45 @@ static void PrepSkillScreen_HandleInput(struct ProcPrepSkillProc *proc)
 
 static void PrepSkillScreen_PutHand(struct ProcPrepSkillProc *proc)
 {
-	if (GetSkillList(proc->unit)->amt == 0)
+	struct SkillList *list = GetSkillList(proc->unit);
+
+	if (list->amt == 0)
 		return;
 
-	PutUiHand(0x74, 0x28 + proc->cursor_row * 16);
+	if (proc->cursor_col == 0) {
+		int row = k_udiv(proc->left_cursor, SKILLSCREEN_LEFT_COLS)
+			- proc->left_first_row;
+		int col = k_umod(proc->left_cursor, SKILLSCREEN_LEFT_COLS);
+
+		PutUiHand(SKILLSCREEN_LEFT_ICON_X + col * SKILLSCREEN_LEFT_ICON_STEP,
+			SKILLSCREEN_LEFT_ICON_Y + row * SKILLSCREEN_LEFT_ICON_STEP);
+	} else {
+		PutUiHand(0x74, 0x28 + proc->cursor_row * 16);
+	}
 }
 
-/* left grid: the unit's equipped skills, five by four; nothing moves it yet */
+/* left grid: the visible 4 x 5 window of the unit's equipped skills */
 static void PrepSkillScreen_PutLeftIconSprites(struct ProcPrepSkillProc *proc)
 {
 	struct SkillList *list = GetSkillList(proc->unit);
-	int count = list->amt;
-	int i;
+	int row, col;
 
-	if (count > SKILLSCREEN_LEFT_COLS * SKILLSCREEN_LEFT_ROWS)
-		count = SKILLSCREEN_LEFT_COLS * SKILLSCREEN_LEFT_ROWS;
+	for (row = 0; row < SKILLSCREEN_LEFT_ROWS; row++) {
+		for (col = 0; col < SKILLSCREEN_LEFT_COLS; col++) {
+			int idx = (proc->left_first_row + row) * SKILLSCREEN_LEFT_COLS + col;
+			int slot = row * SKILLSCREEN_LEFT_COLS + col;
 
-	for (i = 0; i < count; i++) {
-		int x = SKILLSCREEN_LEFT_ICON_X
-			+ k_umod(i, SKILLSCREEN_LEFT_COLS) * SKILLSCREEN_LEFT_ICON_STEP;
-		int y = SKILLSCREEN_LEFT_ICON_Y
-			+ k_udiv(i, SKILLSCREEN_LEFT_COLS) * SKILLSCREEN_LEFT_ICON_STEP;
+			if (idx >= list->amt)
+				continue;
 
-		PutSprite(0xD, x, y, Sprite_SkillIcon,
-			OAM2_CHR(PrepSkillScreen_IconChr(SKILLSCREEN_LEFT_SLOT_BASE + i)) +
-			OAM2_PAL(SKILLSCREEN_OBJ_PAL) +
-			OAM2_LAYER(1));
+			PutSprite(0xD,
+				SKILLSCREEN_LEFT_ICON_X + col * SKILLSCREEN_LEFT_ICON_STEP,
+				SKILLSCREEN_LEFT_ICON_Y + row * SKILLSCREEN_LEFT_ICON_STEP,
+				Sprite_SkillIcon,
+				OAM2_CHR(PrepSkillScreen_IconChr(SKILLSCREEN_LEFT_SLOT_BASE + slot)) +
+				OAM2_PAL(SKILLSCREEN_OBJ_PAL) +
+				OAM2_LAYER(1));
+		}
 	}
 }
 
@@ -445,7 +546,7 @@ static void PrepSkillScreen_PutLeftScrollBar(struct ProcPrepSkillProc *proc)
 	/* the bar hides itself while the whole grid fits (total <= visible) */
 	SetPrepMenuScrollBarBaseInfo(proc->proc_menuscroll_left,
 		SKILLSCREEN_LEFT_SCROLL_X, SKILLSCREEN_LEFT_SCROLL_Y,
-		SKILLSCREEN_LEFT_SCROLL_SEGMENTS, 0,
+		SKILLSCREEN_LEFT_SCROLL_SEGMENTS, proc->left_first_row * 16,
 		rows, SKILLSCREEN_LEFT_ROWS);
 }
 
@@ -492,6 +593,9 @@ static void PrepSkillScreen_Init(struct ProcPrepSkillProc *proc)
 	proc->scroll_y = 0;
 	proc->cursor_row = 0;
 	proc->scroll_state = SKILLSCREEN_SCROLL_IDLE;
+	proc->cursor_col = 1;
+	proc->left_cursor = 0;
+	proc->left_first_row = 0;
 
 	PrepSkillScreen_InitTexts();
 	PrepSkillScreen_LoadLeftIcons(proc);

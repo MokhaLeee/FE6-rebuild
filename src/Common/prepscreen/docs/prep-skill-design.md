@@ -24,7 +24,7 @@
 | 左侧技能图标网格 | ✅ 5x4 共 20 个，不滚动 | `PrepSkillScreen_PutLeftIconSprites()` |
 | 左右两栏滚动条 | ✅ 只显示，位置固定 | `PrepSkillScreen_PutScrollBar()` / `PrepSkillScreen_PutLeftScrollBar()` |
 | 右栏光标 / 上下移动 / 滚动触发 | ✅ 0..6 行光标（1/5 处滚动）+ 4px/帧滚动 | `PrepSkillScreen_HandleInput()`、`ProcScr_PrepSkillScroll` |
-| 左栏光标 / 滚动触发 | 🚧 方案见 §7.3，未实现 | — |
+| 左栏光标 / 滚动触发 | ✅ 2D 光标 + 整行吸附（4 行窗口） | `PrepSkillScreen_HandleLeftInput()`、`PrepSkillScreen_SnapLeftScroll()` |
 | A 装备 / 卸下 | ❌ | — |
 | 帮助框、标题条 `SKILL EDIT`、「残り n」 | ❌ | — |
 
@@ -401,34 +401,32 @@ x=24                            x=104
 
 ### 7.4 两栏的状态
 
+实际字段（2026-12-11 落地）：
+
 ```c
 struct ProcPrepSkillProc {
 	/* 00 */ PROC_HEADER_EXT(struct PrepMenuProc);
 	/* 2C */ struct Unit *unit;
-	/* 30 */ ProcPtr proc_menuscroll;   /* 右栏滚动条（已有） */
-	/* 34 */ u16 scroll_y;        /* 右栏：列表像素偏移，16/行（已有） */
-
-	/* 36 */ u8 cursor_row;       /* 右栏行光标 */
-	/* 37 */ u8 cursor_col;       /* 0 = 左网格，1 = 右列表 */
-	/* 38 */ u8 left_first_row;   /* 左网格首行 */
-	/* 39 */ u8 left_cursor_row;  /* 左网格光标行 */
-	/* 3A */ u8 left_cursor_col;  /* 左网格光标列 */
-	/* 3B */ u8 scroll_speed;     /* L 按住时 2 */
-	/* 3C */ u8 scroll_state;     /* 空闲 / 等滚动动画 / 退出 */
+	/* 30 */ ProcPtr proc_menuscroll;       /* 右栏滚动条 */
+	/* 34 */ u16 scroll_y;                  /* 右栏像素偏移，16/行 */
+	/* 38 */ ProcPtr proc_menuscroll_left;   /* 左栏滚动条 */
+	/* 3C */ u8 cursor_row;                 /* 右栏行光标 0..6 */
+	/* 3D */ u8 scroll_state;               /* 空闲 / 等滚动子 proc */
+	/* 3E */ u8 cursor_col;                 /* 0 = 左网格，1 = 右列表 */
+	/* 3F */ u8 left_cursor;                /* 左网格绝对序号 */
+	/* 40 */ u8 left_first_row;             /* 左网格首行 */
 };
 ```
 
-（0x36 起是新增字段，偏移按当前 0x00..0x35 的布局顺延；落地时用
-`STATIC_ASSERT(sizeof(struct ProcPrepSkillProc))` 钉住。）
-
-- 左右切列时两边的光标/滚动位置**各自保留**（左回 `left_cursor_*`，右回
-  `cursor_row + scroll_y/16`）。
-- 左栏光标到 `row == 1` / `row == 2`（4 行窗口的边缘行）时滚一行；滚一整行后
-  光标行不变，指向下一格——和右栏的边界规则同构，只是行高是 20 而不是 16。
-- 左栏条目 ≤ 20 时 `left_first_row` 永远是 0，滑窗代码不触发；这一栏现在的
-  实际内容是 §4 的「已装备技能」，最多 4~6 个。如果最后决定左栏改放全部已学
-  技能的图标（数据源换成 §3 的 `GetPrepEquipSkillList()`），只是 `amt` 变大，
-  滑窗逻辑不用改。
+- 左栏光标存**绝对序号** `left_cursor`，显示位置由 `left_cursor / 5` 与
+  `left_cursor % 5` 推出；这样最后一行不齐（`amt` 不是 5 的倍数）也不用特判。
+- 左右切列时两边的光标/滚动位置各自保留（右栏回 `cursor_row + scroll_y/16`）。
+- 左栏没有像素补间：光标行移出 4 行窗口时 `left_first_row` 直接 ±1，
+  `PrepSkillScreen_SnapLeftScroll()` 顺带把新的 4 x 5 窗口重拷进 OBJ slot
+  （slot 是窗口相对位置，不是绝对序号）。
+- 左栏条目 ≤ 20 时 `left_first_row` 永远是 0，滑窗不触发；现在实际内容是
+  §4 的「已装备技能」，最多 4~6 个。以后换成 `GetPrepEquipSkillList()` 只是
+  `amt` 变大，逻辑不变。
 
 ### 7.5 与物品屏的复用
 
