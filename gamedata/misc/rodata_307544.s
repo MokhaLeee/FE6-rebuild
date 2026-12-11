@@ -83,12 +83,12 @@ Pal_ChapterIntroMotif: @ 0830A770
 .align 2,0
 .global Img_ChapterIntroFog
 Img_ChapterIntroFog: @ 0830A790
-	.incbin "fe6-base.gba", 0x30A790, (0x30C414 - 0x30A790) @ length: 1C84
+	.incbin "gamedata/chapter/assets/Img_ChapterIntroFog.4bpp.lz"
 
 .align 2,0
 .global Pal_ChapterIntroFog
 Pal_ChapterIntroFog: @ 0830C414
-	.incbin "fe6-base.gba", 0x30C414, (0x30C804 - 0x30C414) @ length: 03F0
+	.incbin "gamedata/chapter/assets/Img_ChapterIntroFog.gbapal", 0, 0x20
 
 .align 2,0
 .global Img_GameOverText
