@@ -359,6 +359,41 @@ static void PrepSkillScreen_ClampLeftCursor(struct ProcPrepSkillProc *proc)
 }
 
 /*
+ * Defensive clamp for the right list: learning and forgetting can shrink it
+ * later, and the cursor must stay on a real row.  Equipping does not change
+ * the learned pool, so this is usually a no-op today.
+ */
+static void PrepSkillScreen_ClampRightScroll(struct ProcPrepSkillProc *proc)
+{
+	struct LearnedSkillList *list = UnitGetLearnedSkillList(proc->unit);
+	int total = list->amt;
+	int base;
+
+	if (total == 0) {
+		proc->scroll_y = 0;
+		proc->cursor_row = 0;
+		return;
+	}
+
+	if (total <= SKILLSCREEN_ROW_COUNT) {
+		proc->scroll_y = 0;
+
+		if (proc->cursor_row >= total)
+			proc->cursor_row = total - 1;
+
+		return;
+	}
+
+	if (proc->scroll_y / 16 > total - SKILLSCREEN_ROW_COUNT)
+		proc->scroll_y = (total - SKILLSCREEN_ROW_COUNT) * 16;
+
+	base = proc->scroll_y / 16;
+
+	if (base + proc->cursor_row >= total)
+		proc->cursor_row = total - base - 1;
+}
+
+/*
  * Reprogram the two caches after an equip / unequip and repaint what depends
  * on them: the left grid is the union of the P/J tables and the slots, and the
  * right list's green tint reads LearnedSkillList::equipped_mapping.
@@ -369,6 +404,7 @@ static void PrepSkillScreen_RefreshAfterSlotChange(struct ProcPrepSkillProc *pro
 	ResetLearnedSkillList();
 
 	PrepSkillScreen_ClampLeftCursor(proc);
+	PrepSkillScreen_ClampRightScroll(proc);
 	PrepSkillScreen_LoadLeftIcons(proc);
 	PrepSkillScreen_RedrawList(proc);
 }
