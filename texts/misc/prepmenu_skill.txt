@@ -24,3 +24,6 @@
 
 ## MSG_PREP_MENU_NO_SKILL
 特技なし[X]
+
+## MSG_PREP_SKILL_REMAIN
+残り[X]

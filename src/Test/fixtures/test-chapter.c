@@ -675,41 +675,42 @@ static void TestCombatArtBattle(struct EventProc *proc)
  * Give Roy a full dynamic skill loadout for the prep test chapter.  The P table
  * only has two slots and both are taken (MpHunter / ManaBurn), and the J table
  * adds two more (RangeBonusBow1 / HealingFocus), so the prep skill page would
- * show four icons.  Unit.skills[] adds the four RAM slots the design doc
- * reserves for the loadout, and SkillDynStat.skills[] the eight extra equipped
- * slots; filling both tops the page out at sixteen entries -- a full grid at
- * five icons per row, and exactly the most the OBJ VRAM block can hold.
+ * show four icons without this.
  *
- * The eight extra slots use the status bonuses on purpose: nothing reads
+ * Everything here goes through UnitLearnSkill(), the same path the game uses:
+ * it flips the learned bit and then equips into the first free slot
+ * (Unit.skills[] first, then SkillDynStat.skills[]).  Twelve entries fill the
+ * four RAM slots plus the eight extra ones, which tops the page out at sixteen
+ * -- a full grid at five icons per row, and exactly the most the OBJ VRAM block
+ * can hold -- and leaves the seventh..twelfth entries visible in the right
+ * (learned) list.
+ *
+ * The extra eight are status-bonus skills: nothing reads
  * SID_SklBonus .. SID_MovBonus yet, so the count is a pure display test and no
  * battle number moves.  Only the prep scenario calls this; the battle cases set
  * their own loadouts in the turn-1 event.
  */
 void TestChapter_GiveRoySkills(void)
 {
-	static u16 const unit_skills[UNIT_DYNAMIC_SKILLS_COUNT] = {
+	static u16 const learned[] = {
 		SID_HpDrain, SID_Lifetaker, SID_Vantage, SID_MpSiphon,
-	};
-	static u16 const dyn_skills[8] = {
 		SID_SklBonus, SID_SpdBonus, SID_LckBonus, SID_DefBonus,
 		SID_ResBonus, SID_MovBonus, SID_BlowKilling, SID_BlowUncanny,
 	};
-	struct SkillDynStat *dyn;
 	struct Unit *roy = GetUnitByPid(PID_ROY);
 	int i;
 
 	if (roy == NULL)
 		return;
 
-	for (i = 0; i < UNIT_DYNAMIC_SKILLS_COUNT; i++)
-		roy->skills[i] = unit_skills[i];
-
-	dyn = GetDynSkillStats(PID_ROY);
-	if (dyn == NULL)
-		return;
-
-	for (i = 0; i < (int)ARRAY_COUNT(dyn->skills); i++)
-		dyn->skills[i] = dyn_skills[i];
+	/*
+	 * Learn them through the normal path: UnitLearnSkill() flips the learned
+	 * bit and equips into the first free slot (Unit.skills[] first, then
+	 * SkillDynStat.skills[]), so every dynamic skill Roy ends up with is also
+	 * a learned one.
+	 */
+	for (i = 0; i < (int)ARRAY_COUNT(learned); i++)
+		UnitLearnSkill(roy, learned[i]);
 }
 
 struct UnitInfo const UnitInfo_TestPrep_Blue[] = {

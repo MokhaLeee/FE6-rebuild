@@ -27,7 +27,8 @@
 | 左栏光标 / 滚动触发 | ✅ 2D 光标 + 整行吸附（4 行窗口） | `PrepSkillScreen_HandleLeftInput()`、`PrepSkillScreen_SnapLeftScroll()` |
 | A 装备 / 卸下 | ❌ | — |
 | R 帮助框（技能描述） | ✅ 跟随光标，B/R 关闭 | `PrepSkillScreen_HandleHelp()` |
-| 标题条 `SKILL EDIT`、「残り n」 | ❌ | — |
+| 「残り n」 | ✅ 右上角，= 剩余动态技能槽 | `PrepSkillScreen_PutRemain()` |
+| 标题条 `SKILL EDIT` | ❌ | — |
 
 提交：`230727f3`（入口）、`e0837052`（修 `WindowIris`）、`28613619`（子屏走 iris）、
 `fbe0b79b`（iris 提速到 20 帧）、`1046a337`（supply 式布局）、`120a1b8f`（去掉角色名）。
@@ -48,8 +49,8 @@
 3. **左栏是 supply 式的头像 + 5x4 技能图标网格**（2026-12-11 补上图标与滚动条），
    不是最初草案的「EQUIPPED 5x4 + 标题 + 计数」。**角色名已删除**（2026-12-10），
    §2 的四框草图不再适用。
-4. **数据源只有 `GetSkillList()`**：§3 的学习池 `PrepEquipSkillList` 还没接，
-   `learned_skills` 也只做到数据层。
+4. **数据源已分开**：左栏 `GetSkillList()`（进场生效的技能），右栏
+   `UnitGetLearnedSkillList()`（学过的全部技能，含已装备）。
 5. **图标不再借用 `OBCHR_PREPMENU_SKILL`（0x180）**：右栏图形改走 BG2 tilemap
    （`PutIcon()`，BG 图标池从 `BGCHR_ICON_END` 往下分），左栏 sprite 用自己的
    OBJ chr `0x1C0` + OBJ pal `0x0A`，理由见 §5。
@@ -61,7 +62,7 @@
 
 ```
  0
- 1                         PORTRAIT
+ 1                         PORTRAIT          REMAIN 3
  2                         96x80
  3
  4                                 +----------------------------+
@@ -160,9 +161,9 @@ struct PrepEquipSkillList *GetPrepEquipSkillList(struct Unit *unit);  /* 新增 
 
 - **左列表**直接复用 `GetSkillList()`，和战斗里判定用同一份快照，不会出现
   「画面显示有、实际不生效」。
-- **右列表**是新数据：FE6 目前没有「学习池」，先按 `unit->id` 建一张全局表
-  （`EWRAM_OVERLAY(0)`，和 prep 其它状态同段），测试阶段用
-  `src/Test/fixtures/test-chapter.c` 的 `TestChapter_GiveRoySkills()` 填。
+- **右列表**直接用 `UnitGetLearnedSkillList()`（`struct LearnedSkillList`）：
+  按 `learned_mapping` 列出学过的全部技能（含已装备），右栏读它的
+  `amt` / `sid[]`，不做差集过滤。
 - 装备 = 把技能写进 `unit->skills[]` 的第一个空槽；卸下 = 该槽清 0。
   动态槽只有 **4** 个（`UNIT_DYNAMIC_SKILLS_COUNT`），要扩到 6 得同时改
   `Unit.skills[]` 和存档打包（`EmsFuncs.c`），**不在这次范围内**。
@@ -263,9 +264,13 @@ void StartPrepSkillScreen(struct PrepMenuProc *parent)
 5. **`PrepMenu_InitScreenExt()` 会重置 `gPrepMenuItemCnt`**：已按物品屏的路径处理 ——
    `AtMenu_OnSubmenuEnd` 的 SKILL 分支调 `PrepMenu_InitScreenExt()`，里面会
    `ResetPrepMenuItem()` + `InitPrepScreenMainMenu(proc)`，页面（`page_cursor`）不变。
-6. **还没做的交互**：上下移动、列表滚动 + 滚动条（方案见 §7）、A 键装备/卸下、
-   SKILL1/SKILL2 区分（现在两个槽共用 `PrepScreenMenu_OnSkillSlot()`，没区分按的是
-   哪个）、标题条 `SKILL EDIT` sprite 与「残り n」。
+6. **还没做的交互**：A 键装备/卸下、SKILL1/SKILL2 区分（现在两个槽共用
+   `PrepScreenMenu_OnSkillSlot()`，没区分按的是哪个）、标题条 `SKILL EDIT` sprite。
+7. **`DecodeMsg()` 共享一个 buffer**（`sMsgString`，带 `sActiveMsg` 缓存）：
+   帮助框的打字机 proc 在 `HelpBoxPrint_StartText()` 里保存返回的**指针**，一直用到
+   打印结束。任何每帧调用 `DecodeMsg()` 的代码都会把那个指针的内容冲掉——「残り」标签
+   曾经每帧重解码，导致所有技能帮助框都显示「残り」。现在标签只在 init 解码一次，
+   每帧只 `PutNumber()` 更新数字。以后在技能屏加动态 MSG 文本时注意同样的坑。
 
 ---
 

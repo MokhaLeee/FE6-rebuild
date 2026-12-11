@@ -7,6 +7,7 @@
 #include "msg.h"
 #include "oam.h"
 #include "proc.h"
+#include "skill-learn.h"
 #include "skill-sys.h"
 #include "sound.h"
 #include "sprite.h"
@@ -154,6 +155,9 @@ static EWRAM_OVERLAY(0) struct Text sSkillTexts[SKILLSCREEN_LIST_SLOT_COUNT];
 /* BG icon slots this screen has handed out, so old rows can be released */
 static EWRAM_OVERLAY(0) int sSkillListIcons[PREP_ICON_SLOT_COUNT];
 
+/* the "残り n" label, outside the list's eight ring handles */
+static EWRAM_OVERLAY(0) struct Text sSkillTopText;
+
 static void PrepSkillScreen_InitTexts(void)
 {
 	int i;
@@ -164,6 +168,8 @@ static void PrepSkillScreen_InitTexts(void)
 
 	for (i = 0; i < SKILLSCREEN_LIST_SLOT_COUNT; i++)
 		InitText(&sSkillTexts[i], 12);
+
+	InitText(&sSkillTopText, 3);
 }
 
 /*
@@ -215,6 +221,18 @@ static void PrepSkillScreen_DrawUnit(struct ProcPrepSkillProc *proc)
 		SKILLSCREEN_FACE_Y, FACE_DISP_KIND(FACE_96x80_FLIPPED));
 }
 
+/* free dynamic skill slots, i.e. what "残り n" reports */
+static int PrepSkillScreen_GetSkillSlotsLeft(struct Unit *unit)
+{
+	int i, used = 0;
+
+	for (i = 0; i < UNIT_DYNAMIC_SKILLS_COUNT; i++)
+		if (unit->skills[i] != 0)
+			used++;
+
+	return UNIT_DYNAMIC_SKILLS_COUNT - used;
+}
+
 static void PrepSkillScreen_InsertIcon(int icon)
 {
 	int i;
@@ -234,7 +252,7 @@ static void PrepSkillScreen_InsertIcon(int icon)
 /* release the BG icon slots that no longer sit in the 8-row ring */
 static void PrepSkillScreen_ClearUnusedIcons(struct ProcPrepSkillProc *proc)
 {
-	struct SkillList *list = GetSkillList(proc->unit);
+	struct LearnedSkillList *list = UnitGetLearnedSkillList(proc->unit);
 	int from = proc->scroll_y / 16 - 1;
 	int i, j;
 
@@ -268,7 +286,7 @@ static void PrepSkillScreen_ClearUnusedIcons(struct ProcPrepSkillProc *proc)
 /* one ring-buffer row: icon and name together, both on BG2 */
 static void PrepSkillScreen_PutListRow(struct ProcPrepSkillProc *proc, int row)
 {
-	struct SkillList *list = GetSkillList(proc->unit);
+	struct LearnedSkillList *list = UnitGetLearnedSkillList(proc->unit);
 	int y = (row & 0xF) * SKILLSCREEN_ROW_STEP;
 
 	/* TmFillRect takes last column / last row indexes: 15 columns, 2 tile rows */
@@ -288,7 +306,7 @@ static void PrepSkillScreen_PutListRow(struct ProcPrepSkillProc *proc, int row)
 
 static void PrepSkillScreen_DrawSkillList(struct ProcPrepSkillProc *proc)
 {
-	struct SkillList *list = GetSkillList(proc->unit);
+	struct LearnedSkillList *list = UnitGetLearnedSkillList(proc->unit);
 	int i;
 
 	PutUiWindowFrame(SKILLSCREEN_RIGHT_X, SKILLSCREEN_RIGHT_Y,
@@ -412,7 +430,7 @@ static void PrepSkillScreen_HandleLeftInput(struct ProcPrepSkillProc *proc)
 
 static void PrepSkillScreen_HandleInput(struct ProcPrepSkillProc *proc)
 {
-	struct SkillList *list = GetSkillList(proc->unit);
+	struct LearnedSkillList *list = UnitGetLearnedSkillList(proc->unit);
 	int total = list->amt;
 	int base = proc->scroll_y / 16;
 
@@ -465,29 +483,43 @@ static void PrepSkillScreen_HandleInput(struct ProcPrepSkillProc *proc)
 	}
 }
 
+static bool PrepSkillScreen_HasSkill(struct ProcPrepSkillProc *proc)
+{
+	if (proc->cursor_col == 0)
+		return GetSkillList(proc->unit)->amt != 0;
+
+	return UnitGetLearnedSkillList(proc->unit)->amt != 0;
+}
+
 static void PrepSkillScreen_OpenHelp(struct ProcPrepSkillProc *proc)
 {
-	struct SkillList *list = GetSkillList(proc->unit);
-	int idx, x, y;
+	int idx, amt, sid, x, y;
 
 	if (proc->cursor_col == 0) {
+		struct SkillList *list = GetSkillList(proc->unit);
 		int row = k_udiv(proc->left_cursor, SKILLSCREEN_LEFT_COLS)
 			- proc->left_first_row;
 
 		idx = proc->left_cursor;
+		amt = list->amt;
+		sid = list->sid[idx];
 		x = SKILLSCREEN_LEFT_ICON_X
 			+ k_umod(proc->left_cursor, SKILLSCREEN_LEFT_COLS) * SKILLSCREEN_LEFT_ICON_STEP;
 		y = SKILLSCREEN_LEFT_ICON_Y + row * SKILLSCREEN_LEFT_ICON_STEP;
 	} else {
+		struct LearnedSkillList *list = UnitGetLearnedSkillList(proc->unit);
+
 		idx = proc->scroll_y / 16 + proc->cursor_row;
+		amt = list->amt;
+		sid = list->sid[idx];
 		x = 0x74;
 		y = 0x28 + proc->cursor_row * 16;
 	}
 
-	if (idx >= list->amt)
+	if (idx >= amt)
 		return;
 
-	StartHelpBox(x, y, GetSkillDescMsg(list->sid[idx]));
+	StartHelpBox(x, y, GetSkillDescMsg(sid));
 	proc->help = PREP_HELP_ITEM;
 }
 
@@ -507,7 +539,7 @@ static bool PrepSkillScreen_HandleHelp(struct ProcPrepSkillProc *proc)
 	}
 
 	if ((gKeySt->pressed & KEY_BUTTON_R) != 0
-	 && GetSkillList(proc->unit)->amt != 0) {
+	 && PrepSkillScreen_HasSkill(proc)) {
 		PrepSkillScreen_OpenHelp(proc);
 		return true;
 	}
@@ -517,21 +549,46 @@ static bool PrepSkillScreen_HandleHelp(struct ProcPrepSkillProc *proc)
 
 static void PrepSkillScreen_PutHand(struct ProcPrepSkillProc *proc)
 {
-	struct SkillList *list = GetSkillList(proc->unit);
-
-	if (list->amt == 0)
-		return;
-
 	if (proc->cursor_col == 0) {
-		int row = k_udiv(proc->left_cursor, SKILLSCREEN_LEFT_COLS)
+		int row, col;
+
+		if (GetSkillList(proc->unit)->amt == 0)
+			return;
+
+		row = k_udiv(proc->left_cursor, SKILLSCREEN_LEFT_COLS)
 			- proc->left_first_row;
-		int col = k_umod(proc->left_cursor, SKILLSCREEN_LEFT_COLS);
+		col = k_umod(proc->left_cursor, SKILLSCREEN_LEFT_COLS);
 
 		PutUiHand(SKILLSCREEN_LEFT_ICON_X + col * SKILLSCREEN_LEFT_ICON_STEP,
 			SKILLSCREEN_LEFT_ICON_Y + row * SKILLSCREEN_LEFT_ICON_STEP);
 	} else {
+		if (UnitGetLearnedSkillList(proc->unit)->amt == 0)
+			return;
+
 		PutUiHand(0x74, 0x28 + proc->cursor_row * 16);
 	}
+}
+
+/*
+ * "残り n": free dynamic skill slots, top right of the screen.  The label is
+ * decoded once at init -- DecodeMsg() hands out one shared buffer, and calling
+ * it every frame would clobber the text the help box's typewriter proc grabbed
+ * (it keeps the returned pointer for the whole print).
+ */
+static void PrepSkillScreen_DrawRemainLabel(void)
+{
+	PrepPutText(&sSkillTopText, gBg0Tm + TM_OFFSET(18, 1),
+		TEXT_COLOR_SYSTEM_WHITE, 0, DecodeMsg(MSG_PREP_SKILL_REMAIN));
+
+	EnableBgSync(BG0_SYNC_BIT);
+}
+
+static void PrepSkillScreen_PutRemain(struct ProcPrepSkillProc *proc)
+{
+	PutNumber(gBg0Tm + TM_OFFSET(20, 1), TEXT_COLOR_SYSTEM_BLUE,
+		PrepSkillScreen_GetSkillSlotsLeft(proc->unit));
+
+	EnableBgSync(BG0_SYNC_BIT);
 }
 
 /* left grid: the visible 4 x 5 window of the unit's equipped skills */
@@ -583,7 +640,7 @@ static void PrepSkillScreen_InitScrollBar(struct ProcPrepSkillProc *proc)
 
 static void PrepSkillScreen_PutScrollBar(struct ProcPrepSkillProc *proc)
 {
-	struct SkillList *list = GetSkillList(proc->unit);
+	struct LearnedSkillList *list = UnitGetLearnedSkillList(proc->unit);
 
 	/* total is the whole list, the visible window is the seven rows; until
 	 * the list scrolls, scroll_y keeps the thumb at the top */
@@ -666,6 +723,7 @@ static void PrepSkillScreen_Init(struct ProcPrepSkillProc *proc)
 	PrepSkillScreen_LoadLeftIcons(proc);
 	PrepSkillScreen_DrawUnit(proc);
 	PrepSkillScreen_DrawSkillList(proc);
+	PrepSkillScreen_DrawRemainLabel();
 	PrepSkillScreen_InitScrollBar(proc);
 
 	EnableBgSync(BG0_SYNC_BIT | BG1_SYNC_BIT | BG2_SYNC_BIT);
@@ -681,6 +739,7 @@ static void PrepSkillScreen_Loop(struct ProcPrepSkillProc *proc)
 	PrepSkillScreen_PutScrollBar(proc);
 	PrepSkillScreen_PutLeftScrollBar(proc);
 	PrepSkillScreen_PutHand(proc);
+	PrepSkillScreen_PutRemain(proc);
 
 	if (PrepSkillScreen_HandleHelp(proc))
 		return;

@@ -32,6 +32,22 @@ GAMEINFO_DATA static u16 const sLearnSkill_Roy[] = {
 	SID_Vantage,
 	SID_Lifetaker,
 	SID_MpSiphon,
+
+	/*
+	 * Status-bonus skills.  The prep test chapter hands Roy a full twelve-slot
+	 * loadout through UnitLearnSkill(), so everything it equips has to be
+	 * learnable; nothing reads these bonuses yet, which keeps the count a pure
+	 * display test.  Trim this block once the real assignment lands.
+	 */
+	SID_SklBonus,
+	SID_SpdBonus,
+	SID_LckBonus,
+	SID_DefBonus,
+	SID_ResBonus,
+	SID_MovBonus,
+	SID_BlowKilling,
+	SID_BlowUncanny,
+
 	SID_NONE,
 };
 
