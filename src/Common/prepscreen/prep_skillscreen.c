@@ -7,6 +7,7 @@
 #include "msg.h"
 #include "oam.h"
 #include "proc.h"
+#include "skill-equip.h"
 #include "skill-learn.h"
 #include "skill-sys.h"
 #include "sound.h"
@@ -62,6 +63,7 @@
 enum {
 	SKILLSCREEN_OBJ_CHR = 0x1C0, /* 0x1C0..0x23F under 2D mapping */
 	SKILLSCREEN_OBJ_PAL = 0x0A,
+	SKILLSCREEN_FIXED_PAL = 0x0B, /* dimmed copy, for the P/J skills */
 	SKILLSCREEN_FACE_SLOT = 0,
 
 	/* the help box and its three sprite text fonts need 0xC0 tiles; keep them
@@ -222,28 +224,25 @@ static void PrepSkillScreen_DrawUnit(struct ProcPrepSkillProc *proc)
 }
 
 /*
- * Free skill slots, i.e. what "残り n" reports.  There are two equally valid
- * places to equip a skill (learned-skills-design.md §2.3): Unit::skills[] with
- * four slots and SkillDynStat::skills[] with eight.  Both feed the same battle
- * snapshot and both can be equipped / unequipped from prep, so the count has to
- * walk the two of them.
+ * Dimmed copy of the icon palette (OBJ 11) so the left grid can show which
+ * entries are fixed P/J skills and cannot be unequipped.  Halves each 5-bit
+ * channel instead of shifting the packed word, which would bleed between
+ * channels.
  */
-static int PrepSkillScreen_GetSkillSlotsLeft(struct Unit *unit)
+static void PrepSkillScreen_InitFixedPal(void)
 {
-	struct SkillDynStat *dyn = GetDynSkillStats(UNIT_PID(unit));
-	int i, used = 0;
+	int i;
 
-	for (i = 0; i < UNIT_DYNAMIC_SKILLS_COUNT; i++)
-		if (unit->skills[i] != 0)
-			used++;
+	for (i = 0; i < 16; i++) {
+		u16 c = gpPal_Icons[i];
+		u16 r = (c & 0x1F) >> 1;
+		u16 g = ((c >> 5) & 0x1F) >> 1;
+		u16 b = ((c >> 10) & 0x1F) >> 1;
 
-	if (dyn != NULL) {
-		for (i = 0; i < (int)ARRAY_COUNT(dyn->skills); i++)
-			if (dyn->skills[i] != 0)
-				used++;
+		gPal[0x100 + SKILLSCREEN_FIXED_PAL * 0x10 + i] = r | (g << 5) | (b << 10);
 	}
 
-	return UNIT_DYNAMIC_SKILLS_COUNT + (int)ARRAY_COUNT(dyn->skills) - used;
+	EnablePalSync();
 }
 
 static void PrepSkillScreen_InsertIcon(int icon)
@@ -611,7 +610,7 @@ static void PrepSkillScreen_DrawRemainLabel(void)
 static void PrepSkillScreen_PutRemain(struct ProcPrepSkillProc *proc)
 {
 	PutNumber(gBg0Tm + TM_OFFSET(20, 1), TEXT_COLOR_SYSTEM_BLUE,
-		PrepSkillScreen_GetSkillSlotsLeft(proc->unit));
+		CountFreeSkillSlots(proc->unit));
 
 	EnableBgSync(BG0_SYNC_BIT);
 }
@@ -635,7 +634,8 @@ static void PrepSkillScreen_PutLeftIconSprites(struct ProcPrepSkillProc *proc)
 				SKILLSCREEN_LEFT_ICON_Y + row * SKILLSCREEN_LEFT_ICON_STEP,
 				Sprite_SkillIcon,
 				OAM2_CHR(PrepSkillScreen_IconChr(SKILLSCREEN_LEFT_SLOT_BASE + slot)) +
-				OAM2_PAL(SKILLSCREEN_OBJ_PAL) +
+				OAM2_PAL(IsUnitSkillFixed(proc->unit, list->sid[idx])
+					? SKILLSCREEN_FIXED_PAL : SKILLSCREEN_OBJ_PAL) +
 				OAM2_LAYER(1));
 		}
 	}
@@ -707,6 +707,7 @@ static void PrepSkillScreen_Init(struct ProcPrepSkillProc *proc)
 	/* the left grid still uses sprites; the right list draws on BG2 and takes
 	 * its icons from the BG icon pool (BGCHR_ICON_END downward) */
 	ApplyObPalette(gpPal_Icons, SKILLSCREEN_OBJ_PAL);
+	PrepSkillScreen_InitFixedPal();
 	ApplyIconPalettes(BGPAL_PREPMENU_ICON);
 	InitIcons();
 
