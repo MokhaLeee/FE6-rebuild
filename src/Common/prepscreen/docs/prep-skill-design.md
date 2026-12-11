@@ -177,7 +177,7 @@ struct PrepEquipSkillList *GetPrepEquipSkillList(struct Unit *unit);  /* 新增 
 |---|---|---|
 | 方向键 | 移动光标（5x4 网格） | 移动光标（7x3 网格，越界滚页） |
 | 左右 | 切到右列表（保持行号） | 切到左列表（保持行号） |
-| A | 卸下该技能（固定技能拒绝，SE 6C） | 装备到第一个空槽；满槽则覆盖「已选中」的槽 |
+| A | 卸下该技能（固定技能拒绝，SE 6C） | 装备到第一个空槽；12 槽已满则拒绝（SE 6C），需要玩家先手动卸下 |
 | B | 退出子屏回人物列表（`PREP_MENU_ACTION_DONE`） | 同左 |
 | R | 帮助框：技能描述 | 同左 |
 | START | 开始战斗（和现有技能页一致） | 同左 |
@@ -536,3 +536,67 @@ cskillsys 内核，有一版成熟的「技能装备子屏」。它**不是**左
 
 **结论**：本方案保持「右栏 BG2 + 左栏 OBJ」，不照搬 kernel 的「左 BG / 右 OBJ」——
 那是被「右栏没有文字 + 右栏要滚」逼出来的另一种取舍，需求一变结论就反过来。
+
+---
+
+## 8. A 键装备 / 卸下的分阶段计划（2026-12-11）
+
+控制流程比"加一个按键分支"复杂：左栏 `GetSkillList()` 是 P/J 固定技能和 12 个装备槽的
+**并集**（`setup_skill_list()` 里 P→J→`Unit::skills[]`→`SkillDynStat::skills[]` 的顺序去重），
+右栏是 `UnitGetLearnedSkillList()` 的学习池，装/卸一次要同时改两个缓存、两栏内容和
+「残り n」。所以拆成下面几个批次，每批单独编译、单独提交，行为只前进一小步，出问题
+能直接定位到哪一批。
+
+### 8.1 先看清数据通路
+
+| 操作 | 改什么 | 之后必须做什么 |
+|---|---|---|
+| 装备 | 往 12 个槽里第一个空位写 sid：先 `Unit::skills[4]`，再 `SkillDynStat::skills[8]` | `ResetSkillList()`（`SkillList` 签名不含装备状态）+ `ResetLearnedSkillList()`（`equipped_mapping` 滞后） |
+| 卸下 | 按 sid 扫 12 个槽，清掉命中的那项 | 同上 |
+| 两者都**不要** | 调 `UnitForgetSkill()`——那会清学习位，把技能从学习池里也删掉 | — |
+
+装/卸之后要重画的东西：左栏图标（`PrepSkillScreen_LoadLeftIcons()` + 每帧 `PutLeftIconSprites()`）、
+左栏滚动/光标 clamp、右栏绿字（`PutListRow()` 重画）、「残り n」（`PutRemain()` 每帧自动）。
+「已装备」判定统一走 `LearnedSkillList.equipped_mapping`，它由 `build_equipped_skill_mapping()`
+从两个槽数组重建。
+
+固定技能（P/J 表）不在槽里，所以「左栏按 A 卸下」要先判断这个 sid 是不是 P/J 给的：
+查 `gpSkillPTable[pid].sid[0/1]` 和 `gpSkillJTable[jid].sid[0/1]`（`struct SkillTable` 每项
+两个 sid）。
+
+### 8.2 批次表
+
+| 批次 | 内容 | 单独可验证的点 |
+|---|---|---|
+| **P0 准备** | 加三个 static helper：`EquipSkill(unit, sid)`（写第一个空槽，返回 bool）、`UnequipSkill(unit, sid)`（扫 12 槽清掉，返回 bool）、`IsFixedSkill(unit, sid)`（查 P/J 表）。不接按键。 | `make all`；画面/行为零变化 |
+| **P1 右栏装备（满槽拒绝）** | 右栏按 A：`EquipSkill()`；12 槽满或 sid 已在槽里 → `PlaySe(SONG_6C)`；成功 → `SONG_6A` + `ResetSkillList()` + `ResetLearnedSkillList()` + 左栏重载 + 右栏重画 + clamp 左栏。 | 右栏对应项变绿、`残り` 减一、左栏多一个图标 |
+| **P2 左栏卸下（只处理槽）** | 左栏按 A：`UnequipSkill()`；不在 12 槽（= 固定技能）→ 暂时也响 `SONG_6C`；成功 → `SONG_6A` + 同样的刷新 + 左栏光标 clamp。 | 左栏少一个图标、`残り` 加一、右栏变白 |
+| **P3 固定技能灰字 + 拒绝** | `IsFixedSkill()` 接进左栏绘制（灰字）和 A 键（`SONG_6C`，不卸载）。 | 固定技能灰字、按 A 只响 |
+| **P4 光标/滚动 clamp** | 卸下后 `left_cursor >= amt` 时压回最后一个；`left_first_row` 超出时跟着回退；右栏 `scroll_y` 在 `amt` 变小时压回 `(amt - 7) * 16`。 | 在最后一格反复装/卸不越界 |
+| **P5 满槽拒绝（已定稿）** | 12 个槽全满时右栏 A 只响 `SONG_6C`、不写入、不覆盖；玩家必须先到左栏卸下一个才能继续装。**不做覆盖逻辑**。 | 满槽时右栏按 A 无变化，卸下一个后能装进去 |
+| **P6 SKILL1/SKILL2 槽号** | 把选中的槽 index 带过 `PREP_SUB_ACTION_SKILL`（`ProcPrepSkillProc` 加字段），`EquipSkill()` 改成写指定槽，`SKILL2` 也从占位变成真入口。 | 两个入口各改各的槽 |
+
+每批都是"加一个分支 + 一次刷新"，不重写现有循环；P0 纯加函数，可以用
+`git diff` 确认没有调用点。
+
+### 8.3 每批的收尾
+
+1. `make all`，`arm-none-eabi-nm fe6re.elf | grep '__aeabi_.*div'` 必须为空。
+2. 行为验证需要模拟器 / 实机，按 `AGENTS.md` §4 **先问过用户**再跑；能写成 testmenu
+   同步自检的（装/卸后 12 槽内容、`残り`、`GetSkillList()` 顺序）优先写成 case。
+3. 一批一个 commit，提交信息写清楚"这批只做了什么、没做什么"。
+
+### 8.4 坑
+
+1. **两个 reset 都要调**：`ResetSkillList()` 管战斗快照（签名不含装备状态），
+   `ResetLearnedSkillList()` 管 `equipped_mapping`（绿字和「已装」判断都读它）。
+   漏一个就是"颜色/残り对不上"。
+2. **不要走 `UnitForgetSkill()`**：装备/卸下是配置，学习/忘记是知识；混用会把技能
+   从学习池里删掉。
+3. **`setup_skill_list()` 用的是 `gBuf`** 当去重 buf（`MAX_SKILL_NUM` 字节）。prep 里
+   调 `GetSkillList()` 前后别把 `gBuf` 当草稿用。
+4. **左栏条目数会变**：`GetSkillList()` 是并集，卸下后 `amt` 减一、装备后加一；
+   `left_cursor` / `left_first_row` / 左栏滚动条都要跟着 clamp，否则光标会指到空行。
+5. **右栏不受条目数影响**（学习池不变），但绿字会变，所以 `PutListRow()` 要重画。
+6. **装备顺序固定**：先 `Unit::skills[]` 再 `SkillDynStat::skills[]`，和
+   `try_equip_learned_skill()` 一致，不然同一种操作会出现两种槽位分配。
