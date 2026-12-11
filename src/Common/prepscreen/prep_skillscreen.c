@@ -323,6 +323,48 @@ static void PrepSkillScreen_PutListRow(struct ProcPrepSkillProc *proc, int row)
 	EnableBgSync(BG2_SYNC_BIT);
 }
 
+/* repaint the visible rows plus the pre-painted buffer row */
+static void PrepSkillScreen_RedrawList(struct ProcPrepSkillProc *proc)
+{
+	int i;
+
+	for (i = 0; i < SKILLSCREEN_ROW_COUNT + 1; i++)
+		PrepSkillScreen_PutListRow(proc, proc->scroll_y / 16 + i);
+
+	EnableBgSync(BG2_SYNC_BIT);
+}
+
+/*
+ * Reprogram the two caches after an equip / unequip and repaint what depends
+ * on them: the left grid is the union of the P/J tables and the slots, and the
+ * right list's green tint reads LearnedSkillList::equipped_mapping.
+ */
+static void PrepSkillScreen_RefreshAfterSlotChange(struct ProcPrepSkillProc *proc)
+{
+	ResetSkillList();
+	ResetLearnedSkillList();
+
+	PrepSkillScreen_LoadLeftIcons(proc);
+	PrepSkillScreen_RedrawList(proc);
+}
+
+static void PrepSkillScreen_EquipCurrent(struct ProcPrepSkillProc *proc)
+{
+	struct LearnedSkillList *list = UnitGetLearnedSkillList(proc->unit);
+	int idx = proc->scroll_y / 16 + proc->cursor_row;
+
+	if (idx >= list->amt)
+		return;
+
+	if (!UnitEquipSkill(proc->unit, list->sid[idx])) {
+		PlaySe(SONG_6C);
+		return;
+	}
+
+	PlaySe(SONG_6A);
+	PrepSkillScreen_RefreshAfterSlotChange(proc);
+}
+
 static void PrepSkillScreen_DrawSkillList(struct ProcPrepSkillProc *proc)
 {
 	struct LearnedSkillList *list = UnitGetLearnedSkillList(proc->unit);
@@ -461,6 +503,11 @@ static void PrepSkillScreen_HandleInput(struct ProcPrepSkillProc *proc)
 
 	if (total == 0)
 		return;
+
+	if (gKeySt->pressed & KEY_BUTTON_A) {
+		PrepSkillScreen_EquipCurrent(proc);
+		return;
+	}
 
 	if (gKeySt->repeated & KEY_DPAD_LEFT) {
 		PlaySe(SONG_67);
