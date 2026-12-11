@@ -95,6 +95,11 @@ enum {
 	SKILLSCREEN_ROW_STEP = 2,   /* tiles per row */
 	SKILLSCREEN_ROW_COUNT = 7,
 
+	/* the hand anchors on the icon column's left edge -- the sprite is drawn
+	 * from x - 14, so the finger lands on the icon's left pixels, the same
+	 * relation the left grid and the supply list use */
+	SKILLSCREEN_RIGHT_HAND_X = SKILLSCREEN_ICON_COL * 8,
+
 	/* the scroll bar keeps the supply list's geometry; its sprites live in
 	 * the item screen's 0x390 block, and 7 rows are visible at a time */
 	SKILLSCREEN_SCROLL_X = 0xE0,
@@ -737,7 +742,7 @@ static void PrepSkillScreen_PutHand(struct ProcPrepSkillProc *proc)
 		if (UnitGetLearnedSkillList(proc->unit)->amt == 0)
 			return;
 
-		PutUiHand(0x74, 0x28 + proc->cursor_row * 16);
+		PutUiHand(SKILLSCREEN_RIGHT_HAND_X, 0x28 + proc->cursor_row * 16);
 	}
 }
 
