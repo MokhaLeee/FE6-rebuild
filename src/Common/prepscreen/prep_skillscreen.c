@@ -427,15 +427,32 @@ static void PrepSkillScreen_UnequipCurrent(struct ProcPrepSkillProc *proc)
 	PrepSkillScreen_RefreshAfterSlotChange(proc);
 }
 
-static void PrepSkillScreen_EquipCurrent(struct ProcPrepSkillProc *proc)
+/*
+ * A toggles the highlighted learned skill: one that already sits in a slot
+ * goes back out, anything else is equipped into the first free slot.  Fixed
+ * P/J skills never occupy a slot, so the unequip half refuses them; a full set
+ * of slots and the fixed skills are the two "invalid" cases, both SONG_6C.
+ */
+static void PrepSkillScreen_ToggleCurrent(struct ProcPrepSkillProc *proc)
 {
 	struct LearnedSkillList *list = UnitGetLearnedSkillList(proc->unit);
 	int idx = proc->scroll_y / 16 + proc->cursor_row;
+	bool ok;
+	u16 sid;
 
 	if (idx >= list->amt)
 		return;
 
-	if (!UnitEquipSkill(proc->unit, list->sid[idx])) {
+	sid = list->sid[idx];
+
+	/* equipped_mapping covers the twelve slots only -- the same bit that
+	 * tints the row green -- so it is exactly "can be taken back out" */
+	if (check_bit(list->equipped_mapping, sid))
+		ok = UnitUnequipSkill(proc->unit, sid);
+	else
+		ok = UnitEquipSkill(proc->unit, sid);
+
+	if (!ok) {
 		PlaySe(SONG_6C);
 		return;
 	}
@@ -589,7 +606,7 @@ static void PrepSkillScreen_HandleInput(struct ProcPrepSkillProc *proc)
 		return;
 
 	if (gKeySt->pressed & KEY_BUTTON_A) {
-		PrepSkillScreen_EquipCurrent(proc);
+		PrepSkillScreen_ToggleCurrent(proc);
 		return;
 	}
 
