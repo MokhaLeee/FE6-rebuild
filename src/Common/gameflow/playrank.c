@@ -213,26 +213,22 @@ CONST_DATA struct HelpBoxInfo HelpInfo_StatusScreenExtraMapInfoTurn = {
 
 CONST_DATA struct PlayRankSt *gpPlayRankSt = (void *)gBuf;
 
-u16 CONST_DATA Sprite_PlayRankGrade[] =
-{
+u16 CONST_DATA Sprite_PlayRankGrade[] = {
 	1,
 	OAM0_SHAPE_16x16, OAM1_SIZE_16x16, 0,
 };
 
-u16 CONST_DATA Sprite_PlayRankGradeWide[] =
-{
+u16 CONST_DATA Sprite_PlayRankGradeWide[] = {
 	1,
 	OAM0_SHAPE_32x16, OAM1_SIZE_32x16 + OAM1_X(504), 0,
 };
 
-u16 CONST_DATA Sprite_PlayRankMissionGlyph[] =
-{
+u16 CONST_DATA Sprite_PlayRankMissionGlyph[] = {
 	1,
 	OAM0_SHAPE_16x32, OAM1_SIZE_16x32, 0,
 };
 
-u16 CONST_DATA Sprite_PlayRankMissionGlyphWide[] =
-{
+u16 CONST_DATA Sprite_PlayRankMissionGlyphWide[] = {
 	1,
 	OAM0_SHAPE_32x32, OAM1_SIZE_32x32, 0,
 };
@@ -616,8 +612,7 @@ void PlayRankGradeDisp_PutSprites(void)
 			oam1,
 			oam0,
 			gpPlayRankSt->objs[i],
-			OAM2_PAL(i + OBPAL_PLAYRANK_4) | oam2
-		);
+			OAM2_PAL(i + OBPAL_PLAYRANK_4) | oam2);
 	}
 }
 
@@ -685,7 +680,7 @@ void PlayRankMissionObj_Loop(struct ProcPlayRankMissionObj *proc)
 
 	val = 0;
 
-	y= 0x100 - gPlayRankBg1Offset;
+	y = 0x100 - gPlayRankBg1Offset;
 	if (gPlayRankMissonObjSelect == 0) {
 		y = OAM1_X(y + 0x80);
 
@@ -706,14 +701,12 @@ void PlayRankMissionObj_Loop(struct ProcPlayRankMissionObj *proc)
 		int oam1 = gPlayRankMissonObjInfo[gPlayRankMissonObjSelect].x + val + (i << 9);
 		int oam0 = gPlayRankMissonObjInfo[gPlayRankMissonObjSelect].y + 0x108;
 
-
 		PutSpriteExt(
 			4,
 			oam1,
 			oam0,
 			ref[i].size != 0 ? Sprite_PlayRankMissionGlyphWide : Sprite_PlayRankMissionGlyph,
-			OAM2_PAL(OBPAL_PLAYRANK_MISSION) + OBCHR_PLAYRANK_MISSION + ref[i].chr * 2
-		);
+			OAM2_PAL(OBPAL_PLAYRANK_MISSION) + OBCHR_PLAYRANK_MISSION + ref[i].chr * 2);
 
 		val = ref[i].len + val;
 	}
@@ -727,7 +720,7 @@ struct ProcScr CONST_DATA ProcScr_PlayRankTrialOBJ_Time[] = {
 
 void PlayRankTrialOBJ_Time_Loop(void)
 {
-	PutOamHi(0x58, 0x3E, Sprite_PlayRankTrial_Time,  OAM2_CHR(OBCHR_PLAYRANK_84) + OAM2_PAL(BGPAL_PLAYRANK_TIME));
+	PutOamHi(0x58, 0x3E, Sprite_PlayRankTrial_Time, OAM2_CHR(OBCHR_PLAYRANK_84) + OAM2_PAL(BGPAL_PLAYRANK_TIME));
 }
 
 void NewPlayRankTrialOBJ_Time(void)
@@ -790,12 +783,12 @@ CONST_DATA u16 Msgs_PlayRankNum[10] = {
 int PlayRank_ChapterTurns_DrawBase(struct Text *text, int chapter_gaiden, u8 centered)
 {
 	int is_gaiden;
-    int ret;
-    int x;
+	int ret;
+	int x;
 	int hi, lo;
-    int lens[4];
+	int lens[4];
 
-    x = 0;
+	x = 0;
 
 	if (chapter_gaiden == (CHAPTER_FINAL << 1)) {
 		ret = GetStringTextLen(DecodeMsg(MSG_PLAYRANK_FINAL));
@@ -865,27 +858,23 @@ bool PlayRank_ChapterTurns_DrawTurn(int line)
 		PlayRank_ChapterTurns_DrawBase(
 			&gpPlayRankSt->texts[index],
 			chapter_id,
-			true
-		);
+			true);
 
 		x = (0x46 - GetStringTextLen(DecodeMsg(GetChapterInfo(chapter_stat->chapter_id)->msg_chapter_title))) / 2;
 		Text_InsertDrawString(
 			&gpPlayRankSt->texts[index],
 			x + 0x28,
 			TEXT_COLOR_SYSTEM_WHITE,
-			DecodeMsg(GetChapterInfo(chapter_stat->chapter_id)->msg_chapter_title)
-		);
+			DecodeMsg(GetChapterInfo(chapter_stat->chapter_id)->msg_chapter_title));
 
 		PutText(
 			&gpPlayRankSt->texts[index],
-			gBg0Tm + TM_OFFSET(1, line)
-		);
+			gBg0Tm + TM_OFFSET(1, line));
 
 		PutNumber(
 			gBg0Tm + TM_OFFSET(0x10, line),
 			TEXT_COLOR_SYSTEM_BLUE,
-			chapter_stat->chapter_turn
-		);
+			chapter_stat->chapter_turn);
 
 		PutDrawText(
 			&gpPlayRankSt->texts[PLAYRANK_TEXT_8],
@@ -898,8 +887,7 @@ bool PlayRank_ChapterTurns_DrawTurn(int line)
 			gBg0Tm + TM_OFFSET(0x14, line),
 			TEXT_COLOR_SYSTEM_BLUE,
 			chapter_stat->chapter_time * 180,
-			true
-		);
+			true);
 
 		gPlayRankCurChapter++;
 		EnableBgSync(BG0_SYNC_BIT);
@@ -935,9 +923,9 @@ void PutPlayRankTexts(int line)
 			&gpPlayRankSt->texts_rank_name[i],
 			gBg0Tm + TM_OFFSET(gpPlayRankSt->xs[i], (gpPlayRankSt->ys[i] + (_line = line - 6)) & 0x1F),
 			gTotalPlayRankConf1[i].color,
-			0, 6,
-			DecodeMsg(gTotalPlayRankConf1[i].msg)
-		);
+			0,
+			6,
+			DecodeMsg(gTotalPlayRankConf1[i].msg));
 	}
 }
 
@@ -978,8 +966,8 @@ void PlayRank_PutTotalPlayTime(int line)
 	PutTime(
 		gBg0Tm + TM_OFFSET(0x14, (line + 3) & 0x1F),
 		TEXT_COLOR_SYSTEM_BLUE,
-		time, true
-	);
+		time,
+		true);
 	EnableBgSync(BG0_SYNC_BIT);
 }
 
@@ -1002,7 +990,7 @@ void ClearPlayRankBg0Rows(int x)
 NAKEDFUNC
 void FillPlayRankFogsToBG(u16 *tm, int a, int b)
 {
-asm("\
+	asm("\
 	.syntax unified\n\
 	push {r4, r5, r6, r7, lr}\n\
 	mov r7, sl\n\
@@ -1207,7 +1195,6 @@ void PlayRank_InitDisplay(void)
 
 void PlayRank_InitScroll(struct ProcPlayRank *proc)
 {
-
 	proc->scroll_delay = 4;
 	proc->redraw_pending = 0;
 	gPlayRankBg0Offset = gPlayRankBg0MoveStep = 0x7A;
@@ -1386,7 +1373,7 @@ CONST_DATA u8 gPlayRank_CombatRef[REFRANK_MAX] = { 15, 25, 35, 40 };
 u16 PlayRank_GetWinningRate(void)
 {
 	int denominator = PidStatsCountTotalBattles();
-	int numerator   = PidStatsCountTotalWins() * 100;
+	int numerator = PidStatsCountTotalWins() * 100;
 
 	return k_udiv(numerator, denominator);
 }
@@ -1409,7 +1396,7 @@ u8 PlayRankGetter_Combat(void)
 u8 PlayRankGetter_XmapCombat(void)
 {
 	int denominator = PidStatsCountTotalBattles();
-	int numerator   = PidStatsCountTotalWins() * 100;
+	int numerator = PidStatsCountTotalWins() * 100;
 	int winning_rate = k_udiv(numerator, denominator);
 	int i;
 
@@ -1594,9 +1581,8 @@ int GameRank_GetTotalRankA(void)
 	int i;
 	u16 ref = 0;
 
-	for (i = 0; i < PLAYRANK_TOTAL; i++) {
+	for (i = 0; i < PLAYRANK_TOTAL; i++)
 		ref += TotalRankA_Ref1[i][gPlayRanks[i]];
-	}
 
 	i = 0;
 	for (;;) {
@@ -1627,9 +1613,8 @@ int GameRank_GetTotalRankB(void)
 	int i;
 	u16 ref = 0;
 
-	for (i = 0; i < PLAYRANK_XMAP_TOTAL; i++) {
+	for (i = 0; i < PLAYRANK_XMAP_TOTAL; i++)
 		ref += TotalRankB_Ref1[gPlayRanks[i]];
-	}
 
 	i = 0;
 	for (;;) {
@@ -1688,8 +1673,7 @@ void PlayRankTrailGradeSeq_CheckLastRow(ProcPtr proc)
 		Proc_Goto(proc, 2);
 }
 
-struct ProcScr CONST_DATA ProcScr_PlayRankMissionFlash[] =
-{
+struct ProcScr CONST_DATA ProcScr_PlayRankMissionFlash[] = {
 	PROC_19,
 	PROC_CALL(PlayRankMissionFlash_Init),
 	PROC_REPEAT(PlayRankMissionFlash_Loop),
@@ -1703,8 +1687,7 @@ void PlayRankMissionFlashPal(int method, int lo, int hi, int x, int end, int pal
 	CpuFastCopy(
 		(gPlayRankMissionCompleted) ? Pal_PlayRankMissionCompletesOBJ : (Pal_PlayRankMissionCompletesOBJ + 0x10),
 		PAL_BG(pal_bank),
-		0x20
-	);
+		0x20);
 
 	if (gPlayRankMissionCompleted)
 		AuguryPaletteModify2(PAL_BG(BGPAL_PLAYRANK_0), pal_bank, 1, 7, ret);
@@ -1824,4 +1807,3 @@ PROC_LABEL(1),
 void NewPlayRankTrail(ProcPtr proc)
 {
 }
-

@@ -3,7 +3,8 @@
 #include "prelude.h"
 #include "proc.h"
 
-enum videoalloc_opanim {
+enum videoalloc_opanim
+{
 	OBPAL_OPANIM_0F = 0xF,
 };
 
@@ -21,7 +22,8 @@ void OpAnim6_ResetBG(void);
 void OpAnim_SetWin0Layers(int arg_0, int arg_1, int arg_2, int arg_3, int arg_4);
 void OpAnim_StartBGM(void);
 
-struct ProcOpAnimTimer {
+struct ProcOpAnimTimer
+{
 	PROC_HEADER;
 
 	STRUCT_PAD(0x29, 0x54);
@@ -43,7 +45,8 @@ void PutOpAnimSubtitle7(void);
 void OpAnim_SetupGlyph(int pal_id);
 void OpAnim_PutSubtitle(int idx);
 
-struct ProcOpAnimSubtitleDisp {
+struct ProcOpAnimSubtitleDisp
+{
 	PROC_HEADER;
 
 	STRUCT_PAD(0x29, 0x2C);
@@ -172,7 +175,8 @@ void PutImg_OpAnimGlyphs(void);
 // func_fe6_0809A8B4
 // func_fe6_0809A900
 
-struct ProcOpAnim6 {
+struct ProcOpAnim6
+{
 	PROC_HEADER;
 
 	STRUCT_PAD(0x29, 0x44);
@@ -226,7 +230,8 @@ extern CONST_DATA struct ProcScr ProcScr_OpAnimTimer[];
 // ??? gUnk_086916E5
 extern CONST_DATA int Msgs_OpAnim_08691738[];
 
-struct OpAnimSubtitleConf {
+struct OpAnimSubtitleConf
+{
 	u16 unk_00;
 	u16 unk_02;
 
@@ -265,7 +270,8 @@ extern CONST_DATA struct ProcScr ProcScr_Unk_08691DB8[];
 extern CONST_DATA struct ProcScr ProcScr_OpAnim_08691DE8[];
 extern u16 CONST_DATA BgConf_OpAnim_08691DF8[];
 
-struct OpAnim_08691E10 {
+struct OpAnim_08691E10
+{
 	u8 unk_00;
 	u8 tileref;
 	i8 unk_02;
@@ -273,7 +279,8 @@ struct OpAnim_08691E10 {
 };
 extern CONST_DATA struct OpAnim_08691E10 OpAnim_08691E10[];
 
-struct OpAnim_08691E30 {
+struct OpAnim_08691E30
+{
 	u8 unk_00;
 	u8 tileref;
 	u16 unk_02;

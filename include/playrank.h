@@ -7,7 +7,8 @@
 #include "banim_sprite.h"
 #include "helpbox.h"
 
-enum videoalloc_playrank {
+enum videoalloc_playrank
+{
 	BGPAL_PLAYRANK_0 = 0,
 	BGPAL_PLAYRANK_1 = 1,
 	BGPAL_PLAYRANK_WM = 4,
@@ -30,7 +31,8 @@ enum videoalloc_playrank {
 	OBCHR_PLAYRANK_MISSION = 0x180,
 };
 
-enum play_rank_grades {
+enum play_rank_grades
+{
 	PLAYRANK_GRADE_E,
 	PLAYRANK_GRADE_D,
 	PLAYRANK_GRADE_C,
@@ -42,7 +44,8 @@ enum play_rank_grades {
 	PLAYRANK_GRADE_MAX
 };
 
-enum PlayRankSt_texts_idx {
+enum PlayRankSt_texts_idx
+{
 	PLAYRANK_TEXT_0,
 	PLAYRANK_TEXT_1,
 	PLAYRANK_TEXT_2,
@@ -56,7 +59,8 @@ enum PlayRankSt_texts_idx {
 	PLAYRANK_TEXT_MAX
 };
 
-enum PlayRankSt_trail_texts_idx {
+enum PlayRankSt_trail_texts_idx
+{
 	PLAYRANK_TRAIL_TEXT_TACTICS,
 	PLAYRANK_TRAIL_TEXT_SURVIVAL,
 	PLAYRANK_TRAIL_TEXT_COMBAT,
@@ -65,7 +69,8 @@ enum PlayRankSt_trail_texts_idx {
 	PLAYRANK_TRAIL_TEXT_MAX
 };
 
-enum PlayRankSt_ranks {
+enum PlayRankSt_ranks
+{
 	PLAYRANK_TACTICS = 0,
 	PLAYRANK_COMBAT,
 	PLAYRANK_SURVIVAL,
@@ -77,7 +82,8 @@ enum PlayRankSt_ranks {
 	PLAYRANK_MAX
 };
 
-enum PlayRankSt_Xmap_ranks {
+enum PlayRankSt_Xmap_ranks
+{
 	PLAYRANK_XMAP_TACTICS = 0,
 	PLAYRANK_XMAP_SURVIVAL,
 	PLAYRANK_XMAP_COMBAT,
@@ -86,7 +92,8 @@ enum PlayRankSt_Xmap_ranks {
 	PLAYRANK_XMAP_MAX
 };
 
-struct PlayRankSt {
+struct PlayRankSt
+{
 	STRUCT_PAD(0x00, 0x38);
 
 	/* 38 */ int x, y;
@@ -107,7 +114,8 @@ void SetupPlayRanks(void);
 void SetupXmapPlayRanks(void);
 void PlayRankSparkleFlashPal(int lo, int hi, int x, int pal_bank);
 
-struct ProcPlayRankSparkle {
+struct ProcPlayRankSparkle
+{
 	PROC_HEADER;
 
 	/* 2A */ i16 timer1;
@@ -128,7 +136,8 @@ void PlayRankGradeFlip_Init(struct ProcPlayRankSparkle *proc);
 void PlayRankGradeFlip_Expand(struct ProcPlayRankSparkle *proc);
 void PlayRankGradeFlip_Shrink(struct ProcPlayRankSparkle *proc);
 
-struct ProcPlayRankGradeSeq {
+struct ProcPlayRankGradeSeq
+{
 	PROC_HEADER;
 };
 
@@ -142,7 +151,8 @@ void PlayRankGradeSeq_Idle(struct ProcPlayRankGradeSeq *proc);
 void PlayRankGradeDisp_Init(void);
 void PlayRankGradeDisp_PutSprites(void);
 
-struct ProcPlayRankObjUnfold {
+struct ProcPlayRankObjUnfold
+{
 	PROC_HEADER;
 
 	i16 timer;
@@ -152,7 +162,8 @@ struct ProcPlayRankObjUnfold {
 void PlayRankObjUnfold_Init(struct ProcPlayRankObjUnfold *proc);
 void PlayRankObjUnfold_Loop(struct ProcPlayRankObjUnfold *proc);
 
-struct ProcPlayRankMissionObj {
+struct ProcPlayRankMissionObj
+{
 	PROC_HEADER;
 
 	u16 unk_2A;
@@ -169,7 +180,8 @@ void NewPlayRankTrialOBJ_Time(void);
 void PlayRankFogHandler_Init(void);
 void PlayRankFogHandler_Loop(void);
 
-struct ProcPlayRank {
+struct ProcPlayRank
+{
 	PROC_HEADER;
 
 	STRUCT_PAD(0x29, 0x2E);
@@ -215,7 +227,8 @@ void PlayRank_InitBgConf(void);
 void PlayRankTrailGradeSeq_CheckLastRow(ProcPtr proc);
 void PlayRankTrailGradeSeq_CheckDone(ProcPtr proc);
 
-struct ProcPlayRankMissionFlash {
+struct ProcPlayRankMissionFlash
+{
 	PROC_HEADER;
 
 	i16 timer;
@@ -257,7 +270,8 @@ extern CONST_DATA struct PlayRankSt *gpPlayRankSt;
 extern u16 CONST_DATA Sprite_PlayRankMissionGlyph[];
 extern u16 CONST_DATA Sprite_PlayRankMissionGlyphWide[];
 
-struct TotalPlayRankConf {
+struct TotalPlayRankConf
+{
 	/* 00 */ u16 msg;
 	/* 04 */ int color;
 	/* 08 */ u8 (*func)(void);
@@ -268,21 +282,24 @@ struct TotalPlayRankConf {
 extern CONST_DATA struct TotalPlayRankConf gTotalPlayRankConf1[];
 extern CONST_DATA struct TotalPlayRankConf gTotalPlayRankConf2[];
 
-struct PlayRankGradeObj {
+struct PlayRankGradeObj
+{
 	/* 00 */ u16 *obj;
 	/* 04 */ u8 unk_04;
 };
 
 extern CONST_DATA struct PlayRankGradeObj PlayRankGradeObjs[];
 
-struct PlayRankMissionGlyph {
+struct PlayRankMissionGlyph
+{
 	i8 chr;
 	u8 len, size;
 	u8 _pad_;
 };
 extern CONST_DATA struct PlayRankMissionGlyph PlayRankMissionGlyphs_PlayRank[];
 
-struct PlayRankMissionObjInfo {
+struct PlayRankMissionObjInfo
+{
 	struct PlayRankMissionGlyph *glyphs;
 	u8 x, y, _pad_[2];
 };

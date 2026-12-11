@@ -7,45 +7,45 @@
 
 enum
 {
-    L_PLAYERPHASE_BEGIN,
-    L_PLAYERPHASE_MOVE,
-    L_PLAYERPHASE_ACTION_SELECT,
-    L_PLAYERPHASE_END,
-    L_PLAYERPHASE_MAPFADE_MOVE,
-    L_PLAYERPHASE_5,
-    L_PLAYERPHASE_6,
-    L_PLAYERPHASE_ACTION,
-    L_PLAYERPHASE_8,
-    L_PLAYERPHASE_IDLE,
-    L_PLAYERPHASE_10,
-    L_PLAYERPHASE_SEE_RANGE,
+	L_PLAYERPHASE_BEGIN,
+	L_PLAYERPHASE_MOVE,
+	L_PLAYERPHASE_ACTION_SELECT,
+	L_PLAYERPHASE_END,
+	L_PLAYERPHASE_MAPFADE_MOVE,
+	L_PLAYERPHASE_5,
+	L_PLAYERPHASE_6,
+	L_PLAYERPHASE_ACTION,
+	L_PLAYERPHASE_8,
+	L_PLAYERPHASE_IDLE,
+	L_PLAYERPHASE_10,
+	L_PLAYERPHASE_SEE_RANGE,
 };
 
 enum
 {
-    PLAYER_SELECT_NOUNIT,
-    PLAYER_SELECT_TURNENDED,
-    PLAYER_SELECT_CONTROL,
-    PLAYER_SELECT_NOCONTROL,
-    PLAYER_SELECT_4,
+	PLAYER_SELECT_NOUNIT,
+	PLAYER_SELECT_TURNENDED,
+	PLAYER_SELECT_CONTROL,
+	PLAYER_SELECT_NOCONTROL,
+	PLAYER_SELECT_4,
 };
 
 enum
 {
-    LIMITVIEW_MMAP_BLUE = (1 << 0),  // MMAP
-    LIMITVIEW_RMAP_RED = (1 << 1),   // RMAP
-    LIMITVIEW_RMAP_GREEN = (1 << 2), // RMAP
+	LIMITVIEW_MMAP_BLUE = (1 << 0), // MMAP
+	LIMITVIEW_RMAP_RED = (1 << 1), // RMAP
+	LIMITVIEW_RMAP_GREEN = (1 << 2), // RMAP
 
-    /* CHAX */
-    LIMITVIEW_RMAP_BLUE = 1 << 4,
-    LIMITVIEW_MMAP_RED = 1 << 5,
-    LIMITVIEW_MMAP_GREEN = 1 << 6,
+	/* CHAX */
+	LIMITVIEW_RMAP_BLUE = 1 << 4,
+	LIMITVIEW_MMAP_RED = 1 << 5,
+	LIMITVIEW_MMAP_GREEN = 1 << 6,
 };
 
 void PlayerPhase_Suspend(ProcPtr proc);
 void HandlePlayerMapCursor(void);
 void PlayerPhase_IdleLoop(ProcPtr proc);
-void DisplayUnitActionRange(struct Unit * unit);
+void DisplayUnitActionRange(struct Unit *unit);
 void PlayerPhase_BeginMoveSelect(ProcPtr proc);
 void PlayerPhase_MoveSelectLoop(ProcPtr proc);
 void PlayerPhase_BeginSeeActionRange(ProcPtr proc);
@@ -58,17 +58,17 @@ bool PlayerPhase_WatchActiveUnit(ProcPtr proc);
 void PlayerPhase_FinishAction(ProcPtr proc);
 void func_fe6_0801BAB4(ProcPtr proc);
 void PlayerPhase_BeginActionSelect(ProcPtr proc);
-int GetPlayerSelectKind(struct Unit * unit);
+int GetPlayerSelectKind(struct Unit *unit);
 bool CanSelectMoveTo(int x, int y);
 void PlayerPhase_BeginMove(ProcPtr proc);
 void PlayerPhase_WaitForMove(ProcPtr proc);
 void PlayerPhase_0801BC84(ProcPtr proc);
 void PlayerPhase_0801BD08(ProcPtr proc);
-void OpenLimitView_Init(struct Proc * proc);
-void OpenLimitView_Loop(struct Proc * proc);
-void LimitView_Init(struct Proc * proc);
-void LimitView_Loop(struct Proc * proc);
-void LimitView_Deinit(struct Proc * proc);
+void OpenLimitView_Init(struct Proc *proc);
+void OpenLimitView_Loop(struct Proc *proc);
+void LimitView_Init(struct Proc *proc);
+void LimitView_Loop(struct Proc *proc);
+void LimitView_Deinit(struct Proc *proc);
 void StartLimitView(int flags);
 void EndLimitView(void);
 bool TrySetCursorOn(int uid);
@@ -76,6 +76,6 @@ void TrySwitchViewedUnit(int x, int y);
 void PlayerPhase_HandleAutoEnd(ProcPtr proc);
 
 extern struct ProcScr CONST_DATA ProcScr_PlayerPhase[];
-extern u8 const * CONST_DATA gOpenLimitViewImgLut[];
+extern u8 const *CONST_DATA gOpenLimitViewImgLut[];
 extern struct ProcScr CONST_DATA ProcScr_OpenLimitView[];
 extern struct ProcScr CONST_DATA ProcScr_LimitView[];

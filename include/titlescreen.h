@@ -3,71 +3,76 @@
 #include "prelude.h"
 #include "proc.h"
 
-enum {
-    BGPAL_TITLE_BG = 0,
-    BGPAL_TITLE_BG_COUNT = 8,
-    BGPAL_TITLE_BG3 = 15,
+enum
+{
+	BGPAL_TITLE_BG = 0,
+	BGPAL_TITLE_BG_COUNT = 8,
+	BGPAL_TITLE_BG3 = 15,
 
-    OBPAL_TITLE_SPRITES = 0,
-    OBPAL_TITLE_SPRITES_COUNT = 5,
-    OBPAL_TITLE_PRESS_START = OBPAL_TITLE_SPRITES + 1,
-    OBPAL_TITLE_LENSFLARE = 0,
+	OBPAL_TITLE_SPRITES = 0,
+	OBPAL_TITLE_SPRITES_COUNT = 5,
+	OBPAL_TITLE_PRESS_START = OBPAL_TITLE_SPRITES + 1,
+	OBPAL_TITLE_LENSFLARE = 0,
 
-    OBCHR_TITLE_LENSFLARE = 0x200,
+	OBCHR_TITLE_LENSFLARE = 0x200,
 };
 
-enum {
-    TITLE_SPRITEANIM_SUBTITLE,
-    TITLE_SPRITEANIM_PRESS_START,
-    TITLE_SPRITEANIM_COPYRIGHT,
-    TITLE_SPRITEANIM_ENGLISH_LOGO,
+enum
+{
+	TITLE_SPRITEANIM_SUBTITLE,
+	TITLE_SPRITEANIM_PRESS_START,
+	TITLE_SPRITEANIM_COPYRIGHT,
+	TITLE_SPRITEANIM_ENGLISH_LOGO,
 };
 
-enum {
-    TITLE_BG3_TILE_COUNT = 0x280,
-    TITLE_PRESS_START_GLOW_COLOR = 8,
-    TITLE_PRESS_START_GLOW_LENGTH = 0x10,
-    TITLE_LENSFLARE_FADE_FRAMES = 0x18,
+enum
+{
+	TITLE_BG3_TILE_COUNT = 0x280,
+	TITLE_PRESS_START_GLOW_COLOR = 8,
+	TITLE_PRESS_START_GLOW_LENGTH = 0x10,
+	TITLE_LENSFLARE_FADE_FRAMES = 0x18,
 };
 
-struct ProcTitle {
-    PROC_HEADER;
+struct ProcTitle
+{
+	PROC_HEADER;
 
-    STRUCT_PAD(0x29, 0x64);
+	STRUCT_PAD(0x29, 0x64);
 
-    /* 64 */ i16 timer;
+	/* 64 */ i16 timer;
 };
 
-struct ProcTitleDisp {
-    PROC_HEADER;
+struct ProcTitleDisp
+{
+	PROC_HEADER;
 
-    STRUCT_PAD(0x29, 0x64);
+	STRUCT_PAD(0x29, 0x64);
 
-    /* 64 */ i16 timer1, timer2;
+	/* 64 */ i16 timer1, timer2;
 };
 
-void Title_ReinitTimer(struct ProcTitle * proc);
-void Title_Idle(struct ProcTitle * proc);
-void Title_End(struct ProcTitle * proc);
+void Title_ReinitTimer(struct ProcTitle *proc);
+void Title_Idle(struct ProcTitle *proc);
+void Title_End(struct ProcTitle *proc);
 void Title_EndIfOpAnimSkipped(ProcPtr proc);
-void Title_Init(struct ProcTitle * proc);
-void Title_InitDisp(struct ProcTitle * proc);
-void TitlePressStartGlow_Init(struct ProcTitleDisp * proc);
-void TitlePressStartGlow_Loop(struct ProcTitleDisp * proc);
-void Title_StartLogoFadeIn(struct ProcTitleDisp * proc);
-void Title_LogoFadeIn(struct ProcTitleDisp * proc);
-void TitleSwordDelay_Init(struct ProcTitleDisp * proc);
-void TitleSwordDelay_Loop(struct ProcTitleDisp * proc);
-void TitleSwordSlideIn_Init(struct ProcTitleDisp * proc);
-void TitleSwordSlideIn_Loop(struct ProcTitleDisp * proc);
-void TitleLogoShadow_Init(struct ProcTitleDisp * proc);
-void TitleLogoShadow_Loop(struct ProcTitleDisp * proc);
-void TitleLensFlareFadeIn_Init(struct ProcTitleDisp * proc);
-void TitleLensFlareFadeIn_Loop(struct ProcTitleDisp * proc);
-void TitleLensFlare_Init(struct ProcTitleDisp * proc);
-void TitleLensFlare_Loop(struct ProcTitleDisp * proc);
-void TitleLensFlare_Put(struct ProcTitleDisp * proc);
-void Title_StartBgm(struct ProcTitle * proc);
+void Title_Init(struct ProcTitle *proc);
+void Title_InitDisp(struct ProcTitle *proc);
+void TitlePressStartGlow_Init(struct ProcTitleDisp *proc);
+void TitlePressStartGlow_Loop(struct ProcTitleDisp *proc);
+void Title_StartLogoFadeIn(struct ProcTitleDisp *proc);
+void Title_LogoFadeIn(struct ProcTitleDisp *proc);
+void TitleSwordDelay_Init(struct ProcTitleDisp *proc);
+void TitleSwordDelay_Loop(struct ProcTitleDisp *proc);
+void TitleSwordSlideIn_Init(struct ProcTitleDisp *proc);
+void TitleSwordSlideIn_Loop(struct ProcTitleDisp *proc);
+void TitleLogoShadow_Init(struct ProcTitleDisp *proc);
+void TitleLogoShadow_Loop(struct ProcTitleDisp *proc);
+void TitleLensFlareFadeIn_Init(struct ProcTitleDisp *proc);
+void TitleLensFlareFadeIn_Loop(struct ProcTitleDisp *proc);
+void TitleLensFlare_Init(struct ProcTitleDisp *proc);
+void TitleLensFlare_Loop(struct ProcTitleDisp *proc);
+void TitleLensFlare_Put(struct ProcTitleDisp *proc);
+void Title_StartBgm(struct ProcTitle *proc);
 void Title_PlayRevealSe(void);
 
 extern struct ProcScr CONST_DATA ProcScr_TitleScreen[];
