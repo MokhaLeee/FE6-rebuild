@@ -15,6 +15,8 @@
 #include "util.h"
 #include "prepscreen.h"
 
+#include "klib.h"
+
 #include "constants/msg.h"
 #include "constants/songs.h"
 #include "constants/videoalloc_global.h"
@@ -56,7 +58,7 @@
  * ---------------------------------------------------------------------------
  */
 enum {
-	SKILLSCREEN_OBJ_CHR = 0x1C0, /* 0x1C0..0x22F under 2D mapping */
+	SKILLSCREEN_OBJ_CHR = 0x1C0, /* 0x1C0..0x23F under 2D mapping */
 	SKILLSCREEN_OBJ_PAL = 0x0A,
 	SKILLSCREEN_FACE_SLOT = 0,
 };
@@ -93,21 +95,23 @@ enum {
 	SKILLSCREEN_SCROLL_Y = 0x30,
 	SKILLSCREEN_SCROLL_SEGMENTS = 0xC,
 
-	/* left grid: 4 x 4 icons inside the left frame (x 16..112, y 72..152) */
-	SKILLSCREEN_LEFT_COLS = 4,
-	SKILLSCREEN_LEFT_ROWS = 4,
-	SKILLSCREEN_LEFT_ICON_X = 16,
-	SKILLSCREEN_LEFT_ICON_Y = 74,
-	SKILLSCREEN_LEFT_ICON_STEP = 20,
+	/* left grid: 5 x 4 icons centred in the left frame (x 16..112, y 72..152).
+	 * The icons are 80 x 64 px, so the top-left corner is (24, 80); the scroll
+	 * bar takes the 8 px strip right of them (x 104..111). */
+	SKILLSCREEN_LEFT_COLS = PREP_SKILL_ICON_COLS,
+	SKILLSCREEN_LEFT_ROWS = PREP_SKILL_ICON_ROWS,
+	SKILLSCREEN_LEFT_ICON_X = 24,
+	SKILLSCREEN_LEFT_ICON_Y = 80,
+	SKILLSCREEN_LEFT_ICON_STEP = PREP_SKILL_ICON_STEP,
 
-	/* left scroll bar, on the left frame's inner right edge; 10 segments of
-	 * 8 px cover the same 80 px the 4 icon rows do */
-	SKILLSCREEN_LEFT_SCROLL_X = 100,
-	SKILLSCREEN_LEFT_SCROLL_Y = 0x48,
-	SKILLSCREEN_LEFT_SCROLL_SEGMENTS = 0xA,
+	/* left scroll bar, on the left frame's inner right edge; 8 segments of
+	 * 8 px match the four 16 px icon rows */
+	SKILLSCREEN_LEFT_SCROLL_X = 104,
+	SKILLSCREEN_LEFT_SCROLL_Y = 80,
+	SKILLSCREEN_LEFT_SCROLL_SEGMENTS = 0x8,
 
-	/* OBJ icon slots: the right list owns 0..6, the left grid 8..23.  Sixteen
-	 * icons fill one 2D row pair (0x1C0/0x1E0), the next sixteen the second
+	/* OBJ icon slots: the right list owns 0..6, the left grid 8..27 (20 icons).
+	 * Sixteen icons fill one 2D row pair (0x1C0/0x1E0), the rest the second
 	 * (0x200/0x220). */
 	SKILLSCREEN_LEFT_SLOT_BASE = 8,
 };
@@ -237,7 +241,7 @@ static void PrepSkillScreen_PutIconSprites(struct ProcPrepSkillProc *proc)
 	}
 }
 
-/* left grid: the unit's equipped skills, four by four; nothing moves it yet */
+/* left grid: the unit's equipped skills, five by four; nothing moves it yet */
 static void PrepSkillScreen_PutLeftIconSprites(struct ProcPrepSkillProc *proc)
 {
 	struct SkillList *list = GetSkillList(proc->unit);
@@ -249,9 +253,9 @@ static void PrepSkillScreen_PutLeftIconSprites(struct ProcPrepSkillProc *proc)
 
 	for (i = 0; i < count; i++) {
 		int x = SKILLSCREEN_LEFT_ICON_X
-			+ (i % SKILLSCREEN_LEFT_COLS) * SKILLSCREEN_LEFT_ICON_STEP;
+			+ k_umod(i, SKILLSCREEN_LEFT_COLS) * SKILLSCREEN_LEFT_ICON_STEP;
 		int y = SKILLSCREEN_LEFT_ICON_Y
-			+ (i / SKILLSCREEN_LEFT_COLS) * SKILLSCREEN_LEFT_ICON_STEP;
+			+ k_udiv(i, SKILLSCREEN_LEFT_COLS) * SKILLSCREEN_LEFT_ICON_STEP;
 
 		PutSprite(0xD, x, y, Sprite_SkillIcon,
 			OAM2_CHR(PrepSkillScreen_IconChr(SKILLSCREEN_LEFT_SLOT_BASE + i)) +
@@ -297,7 +301,7 @@ static void PrepSkillScreen_PutScrollBar(struct ProcPrepSkillProc *proc)
 static void PrepSkillScreen_PutLeftScrollBar(struct ProcPrepSkillProc *proc)
 {
 	struct SkillList *list = GetSkillList(proc->unit);
-	int rows = (list->amt + SKILLSCREEN_LEFT_COLS - 1) / SKILLSCREEN_LEFT_COLS;
+	int rows = k_udiv(list->amt + SKILLSCREEN_LEFT_COLS - 1, SKILLSCREEN_LEFT_COLS);
 
 	/* the bar hides itself while the whole grid fits (total <= visible) */
 	SetPrepMenuScrollBarBaseInfo(proc->proc_menuscroll_left,
