@@ -577,7 +577,7 @@ cskillsys 内核，有一版成熟的「技能装备子屏」。它**不是**左
 |---|---|---|
 | **P0 准备** ✅ | 槽读写与判定收进 `src/Core/SkillSys/EquipSkill.c`（`skill-equip.h`）：`UnitEquipSkill`、`UnitUnequipSkill`、`CanUnitEquipSkill`、`CanUnitUnequipSkill`、`CountEquippedSkills`、`CountFreeSkillSlots`、`IsUnitSkillFixed`。prep 不再直接操作两个槽数组。 | `make all`；画面/行为零变化 |
 | **P1 右栏装备（满槽拒绝）** ✅ | 右栏按 A 走 `PrepSkillScreen_EquipCurrent()` → `UnitEquipSkill()`；失败（满槽 / 已在槽里 / 非固定表技能）→ `PlaySe(SONG_6C)`；成功 → `SONG_6A` + `PrepSkillScreen_RefreshAfterSlotChange()`（两个 reset、左栏图标重载、右栏重画）。装备只增不减，光标不需要 clamp（留给 P4 的卸下路径）。 | 右栏对应项变绿、`残り` 减一、左栏多一个图标 |
-| **P2 左栏卸下（只处理槽）** | 左栏按 A：`UnequipSkill()`；不在 12 槽（= 固定技能）→ 暂时也响 `SONG_6C`；成功 → `SONG_6A` + 同样的刷新 + 左栏光标 clamp。 | 左栏少一个图标、`残り` 加一、右栏变白 |
+| **P2 左栏卸下（只处理槽）** ✅ | 左栏按 A 走 `PrepSkillScreen_UnequipCurrent()` → `UnitUnequipSkill()`；固定 P/J 技能不在槽里，函数直接拒绝 → `SONG_6C`；成功 → `SONG_6A` + 同样的刷新，另加 `PrepSkillScreen_ClampLeftCursor()`（条目变少后压光标、收回 4 行窗口）。 | 左栏少一个图标、`残り` 加一、右栏变白 |
 | **P3 固定技能标记 + 拒绝** ✅ 标记 / 🚧 拒绝 | 左栏图标按 `IsFixedSkill()` 换 `SKILLSCREEN_FIXED_PAL`（调暗的 OBJ 调色板，图标没有文字，所以用「暗色」代替「灰字」）。A 键拒绝要等 P1/P2 的输入分支。 | 固定技能图标变暗；A 键拒绝随 P1/P2 验证 |
 | **P4 光标/滚动 clamp** | 卸下后 `left_cursor >= amt` 时压回最后一个；`left_first_row` 超出时跟着回退；右栏 `scroll_y` 在 `amt` 变小时压回 `(amt - 7) * 16`。 | 在最后一格反复装/卸不越界 |
 | **P5 满槽拒绝（已定稿）** | 12 个槽全满时右栏 A 只响 `SONG_6C`、不写入、不覆盖；玩家必须先到左栏卸下一个才能继续装。**不做覆盖逻辑**。 | 满槽时右栏按 A 无变化，卸下一个后能装进去 |
@@ -586,9 +586,10 @@ cskillsys 内核，有一版成熟的「技能装备子屏」。它**不是**左
 每批都是"加一个分支 + 一次刷新"，不重写现有循环；P0 纯加函数，可以用
 `git diff` 确认没有调用点。
 
-进度（2026-12-11）：P0 ✅（API 在 `EquipSkill.c`）、P1 ✅、P3 的标记部分 ✅
+进度（2026-12-11）：P0 ✅（API 在 `EquipSkill.c`）、P1 ✅、P2 ✅、P3 的标记部分 ✅
 （`PrepSkillScreen_InitFixedPal()` 在 init 时把 `gpPal_Icons` 每通道减半写进 OBJ 11），
-A 键拒绝等 P1/P2 接上输入后再补——届时直接调 `CanUnitUnequipSkill()` 判断。
+A 键拒绝已经随 P2 生效（`UnitUnequipSkill()` 内部调 `IsUnitSkillFixed()` 拒绝），
+按 A 只响 `SONG_6C`。
 
 ### 8.3 每批的收尾
 

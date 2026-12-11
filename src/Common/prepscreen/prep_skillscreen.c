@@ -334,6 +334,30 @@ static void PrepSkillScreen_RedrawList(struct ProcPrepSkillProc *proc)
 	EnableBgSync(BG2_SYNC_BIT);
 }
 
+/* the left grid lost an entry: keep the cursor and the 4-row window valid */
+static void PrepSkillScreen_ClampLeftCursor(struct ProcPrepSkillProc *proc)
+{
+	struct SkillList *list = GetSkillList(proc->unit);
+	int total = list->amt;
+	int row;
+
+	if (total == 0) {
+		proc->left_cursor = 0;
+		proc->left_first_row = 0;
+		return;
+	}
+
+	if (proc->left_cursor >= total)
+		proc->left_cursor = total - 1;
+
+	row = k_udiv(proc->left_cursor, SKILLSCREEN_LEFT_COLS);
+
+	if (row < proc->left_first_row)
+		proc->left_first_row = row;
+	else if (row >= proc->left_first_row + SKILLSCREEN_LEFT_ROWS)
+		proc->left_first_row = row - SKILLSCREEN_LEFT_ROWS + 1;
+}
+
 /*
  * Reprogram the two caches after an equip / unequip and repaint what depends
  * on them: the left grid is the union of the P/J tables and the slots, and the
@@ -344,8 +368,27 @@ static void PrepSkillScreen_RefreshAfterSlotChange(struct ProcPrepSkillProc *pro
 	ResetSkillList();
 	ResetLearnedSkillList();
 
+	PrepSkillScreen_ClampLeftCursor(proc);
 	PrepSkillScreen_LoadLeftIcons(proc);
 	PrepSkillScreen_RedrawList(proc);
+}
+
+static void PrepSkillScreen_UnequipCurrent(struct ProcPrepSkillProc *proc)
+{
+	struct SkillList *list = GetSkillList(proc->unit);
+	int idx = proc->left_cursor;
+
+	if (idx >= list->amt)
+		return;
+
+	/* fixed P/J skills live in no slot, so UnitUnequipSkill() refuses them */
+	if (!UnitUnequipSkill(proc->unit, list->sid[idx])) {
+		PlaySe(SONG_6C);
+		return;
+	}
+
+	PlaySe(SONG_6A);
+	PrepSkillScreen_RefreshAfterSlotChange(proc);
 }
 
 static void PrepSkillScreen_EquipCurrent(struct ProcPrepSkillProc *proc)
@@ -446,6 +489,11 @@ static void PrepSkillScreen_HandleLeftInput(struct ProcPrepSkillProc *proc)
 
 	if (total == 0)
 		return;
+
+	if (gKeySt->pressed & KEY_BUTTON_A) {
+		PrepSkillScreen_UnequipCurrent(proc);
+		return;
+	}
 
 	if (gKeySt->repeated & KEY_DPAD_UP) {
 		if (proc->left_cursor < SKILLSCREEN_LEFT_COLS)
