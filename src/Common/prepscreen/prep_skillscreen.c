@@ -79,15 +79,13 @@ enum {
 	SKILLSCREEN_RIGHT_W = 15,
 	SKILLSCREEN_RIGHT_H = 16,
 
-	/* the icons are 16x16, so they cover tiles 16-17; the names start on 18 */
+	/* right list on BG2: icons cover tiles 16-17, the names start on 18.
+	 * BG2's vertical offset is -0x28 (the frame's top), so map row 0 lands on
+	 * screen y = 40 and a row is two tile rows (16 px). */
+	SKILLSCREEN_ICON_COL = 16,  /* icon column, tiles */
 	SKILLSCREEN_NAME_COL = 18,  /* text column, tiles */
-	SKILLSCREEN_ROW_Y = 5,      /* first row, tiles (y = 40) */
 	SKILLSCREEN_ROW_STEP = 2,   /* tiles per row */
 	SKILLSCREEN_ROW_COUNT = 7,
-
-	SKILLSCREEN_ICON_PX = 128,  /* icon column, pixels */
-	SKILLSCREEN_ICON_Y = 40,    /* first row, pixels */
-	SKILLSCREEN_ICON_STEP = 16,
 
 	/* the scroll bar keeps the supply list's geometry; its sprites live in
 	 * the item screen's 0x390 block, and 7 rows are visible at a time */
@@ -110,10 +108,9 @@ enum {
 	SKILLSCREEN_LEFT_SCROLL_Y = 80,
 	SKILLSCREEN_LEFT_SCROLL_SEGMENTS = 0x8,
 
-	/* OBJ icon slots: the right list owns 0..6, the left grid 8..27 (20 icons).
-	 * Sixteen icons fill one 2D row pair (0x1C0/0x1E0), the rest the second
-	 * (0x200/0x220). */
-	SKILLSCREEN_LEFT_SLOT_BASE = 8,
+	/* OBJ icon slots for the left grid: 20 icons, 0..19.  Sixteen fill one 2D
+	 * row pair (0x1C0/0x1E0), the rest the second (0x200/0x220). */
+	SKILLSCREEN_LEFT_SLOT_BASE = 0,
 };
 
 /* one 16x16 4bpp sprite; the tile comes from the oam2 argument */
@@ -149,25 +146,6 @@ static void PrepSkillScreen_InitTexts(void)
 
 	for (i = 0; i < SKILLSCREEN_ROW_COUNT; i++)
 		InitText(&sSkillTexts[i], 12);
-}
-
-/*
- * Copy the visible skill sheets into this screen's OBJ VRAM block.  Icons are
- * packed one per 2x2 tile block: the right list owns slots 0..6, the left grid
- * slots 8..23 (see SKILLSCREEN_LEFT_SLOT_BASE).
- */
-static void PrepSkillScreen_LoadIcons(struct ProcPrepSkillProc *proc)
-{
-	struct SkillList *list = GetSkillList(proc->unit);
-	int count = list->amt;
-	int i;
-
-	if (count > SKILLSCREEN_ROW_COUNT)
-		count = SKILLSCREEN_ROW_COUNT;
-
-	for (i = 0; i < count; i++)
-		Copy2dChr(GetIconGfx(SKILL_ICON(list->sid[i])),
-			PrepSkillScreen_IconDst(i), 2, 2);
 }
 
 static void PrepSkillScreen_LoadLeftIcons(struct ProcPrepSkillProc *proc)
@@ -208,37 +186,23 @@ static void PrepSkillScreen_DrawSkillList(struct ProcPrepSkillProc *proc)
 
 	if (count == 0) {
 		PrepPutText(&sSkillTexts[0],
-			gBg0Tm + TM_OFFSET(SKILLSCREEN_NAME_COL, SKILLSCREEN_ROW_Y),
+			gBg2Tm + TM_OFFSET(SKILLSCREEN_NAME_COL, 0),
 			TEXT_COLOR_SYSTEM_GRAY, 0, DecodeMsg(MSG_PREP_MENU_NO_SKILL));
+		EnableBgSync(BG2_SYNC_BIT);
 		return;
 	}
 
+	/* icons and names share BG2 so one SetBgOffset() slides the whole list */
 	for (i = 0; i < count; i++) {
+		PutIcon(gBg2Tm + TM_OFFSET(SKILLSCREEN_ICON_COL, i * SKILLSCREEN_ROW_STEP),
+			SKILL_ICON(list->sid[i]), OAM2_PAL(BGPAL_PREPMENU_ICON));
+
 		PrepPutText(&sSkillTexts[i],
-			gBg0Tm + TM_OFFSET(SKILLSCREEN_NAME_COL,
-				SKILLSCREEN_ROW_Y + i * SKILLSCREEN_ROW_STEP),
+			gBg2Tm + TM_OFFSET(SKILLSCREEN_NAME_COL, i * SKILLSCREEN_ROW_STEP),
 			TEXT_COLOR_SYSTEM_WHITE, 0, GetSkillNameStr(list->sid[i]));
 	}
-}
 
-static void PrepSkillScreen_PutIconSprites(struct ProcPrepSkillProc *proc)
-{
-	struct SkillList *list = GetSkillList(proc->unit);
-	int count = list->amt;
-	int i;
-
-	if (count > SKILLSCREEN_ROW_COUNT)
-		count = SKILLSCREEN_ROW_COUNT;
-
-	for (i = 0; i < count; i++) {
-		PutSprite(0xD,
-			SKILLSCREEN_ICON_PX,
-			SKILLSCREEN_ICON_Y + i * SKILLSCREEN_ICON_STEP,
-			Sprite_SkillIcon,
-			OAM2_CHR(PrepSkillScreen_IconChr(i)) +
-			OAM2_PAL(SKILLSCREEN_OBJ_PAL) +
-			OAM2_LAYER(1));
-	}
+	EnableBgSync(BG2_SYNC_BIT);
 }
 
 /* left grid: the unit's equipped skills, five by four; nothing moves it yet */
@@ -325,16 +289,19 @@ static void PrepSkillScreen_Init(struct ProcPrepSkillProc *proc)
 
 	UnpackUiWindowFrameGraphics();
 
-	/* the skill sheets share the icon palette bank the prep menu loaded */
+	/* the left grid still uses sprites; the right list draws on BG2 and takes
+	 * its icons from the BG icon pool (BGCHR_ICON_END downward) */
 	ApplyObPalette(gpPal_Icons, SKILLSCREEN_OBJ_PAL);
+	ApplyIconPalettes(BGPAL_PREPMENU_ICON);
+	InitIcons();
 
-	/* the unit list left BG1/BG2 scrolled; this screen draws from tile 0 */
+	/* the unit list left BG1/BG2 scrolled; this screen draws from tile 0 and
+	 * BG2's frame top is y = 40, so the list starts at VOFS = -0x28 */
 	SetBgOffset(BG_0, 0, 0);
 	SetBgOffset(BG_1, 0, 0);
-	SetBgOffset(BG_2, 0, 0);
+	SetBgOffset(BG_2, 0, (0 - 0x28) & 0xFF);
 
 	PrepSkillScreen_InitTexts();
-	PrepSkillScreen_LoadIcons(proc);
 	PrepSkillScreen_LoadLeftIcons(proc);
 	PrepSkillScreen_DrawUnit(proc);
 	PrepSkillScreen_DrawSkillList(proc);
@@ -351,7 +318,6 @@ static void PrepSkillScreen_Init(struct ProcPrepSkillProc *proc)
 
 static void PrepSkillScreen_Loop(struct ProcPrepSkillProc *proc)
 {
-	PrepSkillScreen_PutIconSprites(proc);
 	PrepSkillScreen_PutLeftIconSprites(proc);
 	PrepSkillScreen_PutScrollBar(proc);
 	PrepSkillScreen_PutLeftScrollBar(proc);
@@ -369,6 +335,7 @@ static void PrepSkillScreen_Loop(struct ProcPrepSkillProc *proc)
 static void PrepSkillScreen_OnEnd(struct ProcPrepSkillProc *proc)
 {
 	EndFaceById(SKILLSCREEN_FACE_SLOT);
+	ClearIcons();
 
 	TmFill(gBg0Tm, 0);
 	TmFill(gBg1Tm, 0);

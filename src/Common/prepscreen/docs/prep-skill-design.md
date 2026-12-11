@@ -20,7 +20,7 @@
 | SKILL1/SKILL2 → 子屏 | ✅ | `PrepScreenMenu_OnSkillSlot()`（`prepmenuitem.c`） |
 | `PREP_SUB_ACTION_SKILL` + 起/收 | ✅ | `include/prepscreen.h`、`AtMenu_StartSubmenu()` / `AtMenu_OnSubmenuEnd()`（`prepmenu.c`） |
 | 子屏 proc + 静态布局 | ✅ | `src/Common/prepscreen/prep_skillscreen.c` |
-| 右侧技能列表 | ✅ 前 7 项，不滚动 | `GetSkillList(unit)` + `GetSkillNameStr()` |
+| 右侧技能列表 | ✅ 前 7 项，不滚动；**图标和名字同在 BG2** | `PrepSkillScreen_DrawSkillList()` |
 | 左侧技能图标网格 | ✅ 5x4 共 20 个，不滚动 | `PrepSkillScreen_PutLeftIconSprites()` |
 | 左右两栏滚动条 | ✅ 只显示，位置固定 | `PrepSkillScreen_PutScrollBar()` / `PrepSkillScreen_PutLeftScrollBar()` |
 | 光标 / 上下移动 / 滚动触发 | 🚧 方案见 §7，未实现 | — |
@@ -48,8 +48,9 @@
    §2 的四框草图不再适用。
 4. **数据源只有 `GetSkillList()`**：§3 的学习池 `PrepEquipSkillList` 还没接，
    `learned_skills` 也只做到数据层。
-5. **图标不再借用 `OBCHR_PREPMENU_SKILL`（0x180）**：子屏用自己的 OBJ chr
-   `0x1C0` + OBJ pal `0x0A`，理由见 §5。
+5. **图标不再借用 `OBCHR_PREPMENU_SKILL`（0x180）**：右栏图形改走 BG2 tilemap
+   （`PutIcon()`，BG 图标池从 `BGCHR_ICON_END` 往下分），左栏 sprite 用自己的
+   OBJ chr `0x1C0` + OBJ pal `0x0A`，理由见 §5。
 
 ### 0.2 当前实际布局
 
@@ -89,7 +90,7 @@ y 4..19）里是 7 行「图标 + 技能名」。两栏各自的滑窗方案见 
 | 左栏图标 | 5 列 x 4 行，笔直居中于左框内区：起点 (24, 80)，步进 16px（80x64 px），OBJ slot 8..27；滚动条 x=104、y=80、8 段 |
 | 头像 | `StartFace(0, fid, 0x40, -4, FACE_DISP_KIND(FACE_96x80_FLIPPED))`，x 16..112、y -4..76 |
 | 右框 | `PutUiWindowFrame(15, 4, 15, 16)`，x 120..240、y 32..160 |
-| 列表行 | 首行 `y = 40`（tile 5）、步进 16px、7 行；图标 tile 16..17（x 128），文字 tile 18（x 144） |
+| 列表行 | 图标与名字同在 **BG2**：BG2 VOFS = -0x28，map 行 0 → 屏幕 `y = 40`；步进 2 tile（16px）、7 行；图标列 16（x 128），文字列 18（x 144） |
 | 空池 | 第 0 行画灰色 `MSG_PREP_MENU_NO_SKILL`（特技なし） |
 
 ---
@@ -229,7 +230,7 @@ void StartPrepSkillScreen(struct PrepMenuProc *parent)
 
 | 资源 | 地址 | 说明 |
 |---|---|---|
-| OBJ chr | `0x1C0`（`OBCHR_MANIM_EFFECT`） | prep 不跑 banim/manim，无人加载；`savemenu.c` 也借这块 |
+| OBJ chr | `0x1C0`（`OBCHR_MANIM_EFFECT`） | 只给左栏图标网格；prep 不跑 banim/manim，无人加载；`savemenu.c` 也借这块 |
 | OBJ pal | `0x0A` | prep 期间未使用（地图上归天气，天气和 prep 不同屏） |
 
 > 2D OBJ 映射下行宽 0x20 tile，所以图标 n 落在 `0x1C0+2n` 和 `0x1E0+2n`；`0x1E0`
@@ -298,6 +299,10 @@ void StartPrepSkillScreen(struct PrepMenuProc *parent)
 
 几何沿用现在的右框（`PutUiWindowFrame(15, 4, 15, 16)`）：x 120..239、y 32..159，
 框内可视区 x 128..231、y 40..151，**7 行**，行高 16px。
+
+> 2026-12-11：图标已从 OBJ 改成 BG tile（`PrepSkillScreen_DrawSkillList()` 里
+> `PutIcon()` 写 `gBg2Tm`），名字也在 BG2；`SetBgOffset(BG_2, 0, -0x28)` 已经设好，
+> 剩下的是 win0 裁剪和滚动触发。
 
 ```
 tile 15  16 17  18 ........................ 29
@@ -384,7 +389,7 @@ x=24                            x=104
    落在下一 2D 行的同一列（`+0x400` 字节）。所以 **16 个图标正好占两行**
    （0x1C0 / 0x1E0），第 17 个要跳到 `0x1C0 + 0x40`（0x200 / 0x220）。块内序号
    `i` 的 tile 是 `0x1C0 + (i / 16) * 0x40 + (i % 16) * 2`，和网格的行列无关；
-   20 个图标占 `0x1C0..0x237`（slot 8..27）。其中 0x200..0x23F 是
+   20 个图标占 `0x1C0..0x22F`（slot 0..19）。其中 0x200..0x23F 是
    `OBCHR_MANIM_LEVELUP_STATGAIN`（prep 不跑 banim，子屏期间没人加载），
    0x1E0 是 `OBCHR_FACE_DEFAULT2`（prep 只用 face slot 0 = 0x2F0）。这两处
    借用要在文件头注释里写明。
@@ -459,8 +464,9 @@ struct ProcPrepSkillProc {
    会调用空指针），sheet 16 以上才返回 NULL，所以数据层必须保证 `sid` 落在
    `MAX_SKILL_NUM` 以内。
 2. **图标池是全局的**：`GetIconChr()` 的 32 槽从 `BGCHR_ICON_END` 往下分，
-   物品屏和技能屏共用。技能屏退出时 `ClearIcons()`，否则回到 prep 菜单后
-   图标槽还是被子屏占着，菜单再画图标会分配失败（`GetIconNewSlot()` 返回 0）。
+   prep 菜单、物品屏和技能屏右栏共用。技能屏退出时 `ClearIcons()`（已经加在
+   `PrepSkillScreen_OnEnd()`），否则回到 prep 菜单后图标槽还是被子屏占着，
+   菜单再画图标会分配失败（`GetIconNewSlot()` 返回 0）。
 3. **BG2 与 win0 的相互作用**：win0 一旦打开，窗外 BG2 就不可见；退出子屏要
    `SetWinEnable(0, 0, 0)` 恢复，否则 prep 菜单的 BG2 也被裁掉（菜单用 win0 裁
    列表时才需要，不能留）。
