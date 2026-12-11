@@ -23,7 +23,8 @@
 | 右侧技能列表 | ✅ 前 7 项，不滚动；**图标和名字同在 BG2** | `PrepSkillScreen_DrawSkillList()` |
 | 左侧技能图标网格 | ✅ 5x4 共 20 个，不滚动 | `PrepSkillScreen_PutLeftIconSprites()` |
 | 左右两栏滚动条 | ✅ 只显示，位置固定 | `PrepSkillScreen_PutScrollBar()` / `PrepSkillScreen_PutLeftScrollBar()` |
-| 光标 / 上下移动 / 滚动触发 | 🚧 方案见 §7，未实现 | — |
+| 右栏光标 / 上下移动 / 滚动触发 | ✅ 0..6 行光标（1/5 处滚动）+ 4px/帧滚动 | `PrepSkillScreen_HandleInput()`、`ProcScr_PrepSkillScroll` |
+| 左栏光标 / 滚动触发 | 🚧 方案见 §7.3，未实现 | — |
 | A 装备 / 卸下 | ❌ | — |
 | 帮助框、标题条 `SKILL EDIT`、「残り n」 | ❌ | — |
 
@@ -90,7 +91,7 @@ y 4..19）里是 7 行「图标 + 技能名」。两栏各自的滑窗方案见 
 | 左栏图标 | 5 列 x 4 行，笔直居中于左框内区：起点 (24, 80)，步进 16px（80x64 px），OBJ slot 8..27；滚动条 x=104、y=80、8 段 |
 | 头像 | `StartFace(0, fid, 0x40, -4, FACE_DISP_KIND(FACE_96x80_FLIPPED))`，x 16..112、y -4..76 |
 | 右框 | `PutUiWindowFrame(15, 4, 15, 16)`，x 120..240、y 32..160 |
-| 列表行 | 图标与名字同在 **BG2**：BG2 VOFS = -0x28，map 行 0 → 屏幕 `y = 40`；步进 2 tile（16px）、7 行；图标列 16（x 128），文字列 18（x 144） |
+| 列表行 | 图标与名字同在 **BG2**：VOFS = `(scroll_y - 0x28)`，map 行 0 → 屏幕 `y = 40`；16 行环形（`row & 0xF`）、可见 7 行 + 1 缓冲；图标列 16（x 128），文字列 18（x 144）；win0 裁到 x 128..231、y 40..151 |
 | 空池 | 第 0 行画灰色 `MSG_PREP_MENU_NO_SKILL`（特技なし） |
 
 ---
@@ -300,9 +301,10 @@ void StartPrepSkillScreen(struct PrepMenuProc *parent)
 几何沿用现在的右框（`PutUiWindowFrame(15, 4, 15, 16)`）：x 120..239、y 32..159，
 框内可视区 x 128..231、y 40..151，**7 行**，行高 16px。
 
-> 2026-12-11：图标已从 OBJ 改成 BG tile（`PrepSkillScreen_DrawSkillList()` 里
-> `PutIcon()` 写 `gBg2Tm`），名字也在 BG2；`SetBgOffset(BG_2, 0, -0x28)` 已经设好，
-> 剩下的是 win0 裁剪和滚动触发。
+> 2026-12-11：已全部实现。图标和名字同在 BG2（`PutIcon()` 写 `gBg2Tm`），
+> VOFS = `(scroll_y - 0x28)`，16 行环形 tilemap（`PutListRow()` 用 `row & 0xF`），
+> 可见 7 行 + 1 行缓冲；`SetWin0Box(128, 40, 232, 152)` 把 BG2 裁在右框里；
+> 光标 0..5，到边界时 `ProcScr_PrepSkillScroll` 以 4px/帧滚一格。
 
 ```
 tile 15  16 17  18 ........................ 29

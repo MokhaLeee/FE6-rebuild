@@ -108,9 +108,19 @@ enum {
 	SKILLSCREEN_LEFT_SCROLL_Y = 80,
 	SKILLSCREEN_LEFT_SCROLL_SEGMENTS = 0x8,
 
+	/* right list scroll: 7 rows visible, 8 rows live in the ring buffer, and
+	 * the child proc moves 4 px a frame (16 px = one row, 4 frames a row) */
+	SKILLSCREEN_LIST_SLOT_COUNT = SKILLSCREEN_ROW_COUNT + 1,
+	SKILLSCREEN_SCROLL_STEP = 4,
+
 	/* OBJ icon slots for the left grid: 20 icons, 0..19.  Sixteen fill one 2D
 	 * row pair (0x1C0/0x1E0), the rest the second (0x200/0x220). */
 	SKILLSCREEN_LEFT_SLOT_BASE = 0,
+};
+
+enum {
+	SKILLSCREEN_SCROLL_IDLE = 0,
+	SKILLSCREEN_SCROLL_FX,  /* a ProcScr_PrepSkillScroll child is running */
 };
 
 /* one 16x16 4bpp sprite; the tile comes from the oam2 argument */
@@ -134,7 +144,10 @@ static u8 *PrepSkillScreen_IconDst(int slot)
 	return OBJ_VRAM0 + PrepSkillScreen_IconChr(slot) * CHR_SIZE;
 }
 
-static EWRAM_OVERLAY(0) struct Text sSkillTexts[SKILLSCREEN_ROW_COUNT];
+static EWRAM_OVERLAY(0) struct Text sSkillTexts[SKILLSCREEN_LIST_SLOT_COUNT];
+
+/* BG icon slots this screen has handed out, so old rows can be released */
+static EWRAM_OVERLAY(0) int sSkillListIcons[PREP_ICON_SLOT_COUNT];
 
 static void PrepSkillScreen_InitTexts(void)
 {
@@ -144,7 +157,7 @@ static void PrepSkillScreen_InitTexts(void)
 	 * only the handles it draws, so nothing stacks on the menu's glyphs */
 	ResetText();
 
-	for (i = 0; i < SKILLSCREEN_ROW_COUNT; i++)
+	for (i = 0; i < SKILLSCREEN_LIST_SLOT_COUNT; i++)
 		InitText(&sSkillTexts[i], 12);
 }
 
@@ -172,19 +185,86 @@ static void PrepSkillScreen_DrawUnit(struct ProcPrepSkillProc *proc)
 		SKILLSCREEN_FACE_Y, FACE_DISP_KIND(FACE_96x80_FLIPPED));
 }
 
+static void PrepSkillScreen_InsertIcon(int icon)
+{
+	int i;
+
+	for (i = 0; i < PREP_ICON_SLOT_COUNT; i++)
+		if (sSkillListIcons[i] == icon)
+			return;
+
+	for (i = 0; i < PREP_ICON_SLOT_COUNT; i++) {
+		if (sSkillListIcons[i] == PREP_ICON_SLOT_EMPTY) {
+			sSkillListIcons[i] = icon;
+			return;
+		}
+	}
+}
+
+/* release the BG icon slots that no longer sit in the 8-row ring */
+static void PrepSkillScreen_ClearUnusedIcons(struct ProcPrepSkillProc *proc)
+{
+	struct SkillList *list = GetSkillList(proc->unit);
+	int from = proc->scroll_y / 16 - 1;
+	int i, j;
+
+	/* the kept rows are the 8 in the ring plus the row just drawn above it
+	 * (the UP scroll pre-paints scroll_y/16 - 1) */
+	if (from < 0)
+		from = 0;
+
+	for (i = 0; i < PREP_ICON_SLOT_COUNT; i++) {
+		int used = false;
+
+		if (sSkillListIcons[i] == PREP_ICON_SLOT_EMPTY)
+			continue;
+
+		for (j = 0; j < SKILLSCREEN_LIST_SLOT_COUNT + 1; j++) {
+			int row = from + j;
+
+			if (row < list->amt && sSkillListIcons[i] == SKILL_ICON(list->sid[row])) {
+				used = true;
+				break;
+			}
+		}
+
+		if (!used) {
+			ClearIcon(sSkillListIcons[i]);
+			sSkillListIcons[i] = PREP_ICON_SLOT_EMPTY;
+		}
+	}
+}
+
+/* one ring-buffer row: icon and name together, both on BG2 */
+static void PrepSkillScreen_PutListRow(struct ProcPrepSkillProc *proc, int row)
+{
+	struct SkillList *list = GetSkillList(proc->unit);
+	int y = (row & 0xF) * SKILLSCREEN_ROW_STEP;
+
+	/* TmFillRect takes last column / last row indexes: 15 columns, 2 tile rows */
+	TmFillRect(gBg2Tm + TM_OFFSET(15, y), 0xE, 1, 0);
+
+	if (row >= list->amt)
+		return;
+
+	PutIcon(gBg2Tm + TM_OFFSET(SKILLSCREEN_ICON_COL, y),
+		SKILL_ICON(list->sid[row]), OAM2_PAL(BGPAL_PREPMENU_ICON));
+	PrepSkillScreen_InsertIcon(SKILL_ICON(list->sid[row]));
+
+	PrepPutText(&sSkillTexts[row & 0x7],
+		gBg2Tm + TM_OFFSET(SKILLSCREEN_NAME_COL, y),
+		TEXT_COLOR_SYSTEM_WHITE, 0, GetSkillNameStr(list->sid[row]));
+}
+
 static void PrepSkillScreen_DrawSkillList(struct ProcPrepSkillProc *proc)
 {
 	struct SkillList *list = GetSkillList(proc->unit);
-	int count = list->amt;
 	int i;
 
 	PutUiWindowFrame(SKILLSCREEN_RIGHT_X, SKILLSCREEN_RIGHT_Y,
 		SKILLSCREEN_RIGHT_W, SKILLSCREEN_RIGHT_H, UI_WINDOW_REGULAR);
 
-	if (count > SKILLSCREEN_ROW_COUNT)
-		count = SKILLSCREEN_ROW_COUNT;
-
-	if (count == 0) {
+	if (list->amt == 0) {
 		PrepPutText(&sSkillTexts[0],
 			gBg2Tm + TM_OFFSET(SKILLSCREEN_NAME_COL, 0),
 			TEXT_COLOR_SYSTEM_GRAY, 0, DecodeMsg(MSG_PREP_MENU_NO_SKILL));
@@ -192,17 +272,112 @@ static void PrepSkillScreen_DrawSkillList(struct ProcPrepSkillProc *proc)
 		return;
 	}
 
-	/* icons and names share BG2 so one SetBgOffset() slides the whole list */
-	for (i = 0; i < count; i++) {
-		PutIcon(gBg2Tm + TM_OFFSET(SKILLSCREEN_ICON_COL, i * SKILLSCREEN_ROW_STEP),
-			SKILL_ICON(list->sid[i]), OAM2_PAL(BGPAL_PREPMENU_ICON));
-
-		PrepPutText(&sSkillTexts[i],
-			gBg2Tm + TM_OFFSET(SKILLSCREEN_NAME_COL, i * SKILLSCREEN_ROW_STEP),
-			TEXT_COLOR_SYSTEM_WHITE, 0, GetSkillNameStr(list->sid[i]));
-	}
+	for (i = 0; i < SKILLSCREEN_LIST_SLOT_COUNT; i++)
+		PrepSkillScreen_PutListRow(proc, proc->scroll_y / 16 + i);
 
 	EnableBgSync(BG2_SYNC_BIT);
+}
+
+struct ProcPrepSkillScroll
+{
+	PROC_HEADER;
+	/* 29 */ i8 step;  /* scroll_y delta per frame */
+	/* 2A */ u8 pad_2A;
+	/* 2C */ struct ProcPrepSkillProc *main;
+};
+
+/*
+ * Row scroll, same shape as the item lists' ProcScr_PrepListScroll: move the
+ * BG2 offset 4 px a frame and, once a whole row is done, erase the row that
+ * left the window.
+ */
+static void PrepSkillScroll_Loop(struct ProcPrepSkillScroll *proc)
+{
+	struct ProcPrepSkillProc *main = proc->main;
+
+	main->scroll_y += proc->step;
+
+	SetBgOffset(BG_2, 0, (main->scroll_y - 0x28) & 0xFF);
+
+	if (main->scroll_y % 16 != 0)
+		return;
+
+	if (proc->step > 0)
+		TmFillRect(gBg2Tm + TM_OFFSET(15, ((main->scroll_y / 16 - 1) * 2) & 0x1F), 0xE, 1, 0);
+	else
+		TmFillRect(gBg2Tm + TM_OFFSET(15, ((main->scroll_y / 16 + 7) * 2) & 0x1F), 0xE, 1, 0);
+
+	EnableBgSync(BG2_SYNC_BIT);
+
+	main->scroll_state = SKILLSCREEN_SCROLL_IDLE;
+	Proc_Break(proc);
+}
+
+static struct ProcScr CONST_DATA ProcScr_PrepSkillScroll[] = {
+	PROC_YIELD,
+	PROC_REPEAT(PrepSkillScroll_Loop),
+	PROC_END,
+};
+
+static void PrepSkillScreen_StartScroll(struct ProcPrepSkillProc *proc, int step)
+{
+	struct ProcPrepSkillScroll *sub = SpawnProc(ProcScr_PrepSkillScroll, proc);
+
+	sub->step = step;
+	sub->main = proc;
+	proc->scroll_state = SKILLSCREEN_SCROLL_FX;
+}
+
+static void PrepSkillScreen_HandleInput(struct ProcPrepSkillProc *proc)
+{
+	struct SkillList *list = GetSkillList(proc->unit);
+	int total = list->amt;
+	int base = proc->scroll_y / 16;
+
+	if (total == 0)
+		return;
+
+	if (gKeySt->repeated & KEY_DPAD_UP) {
+		if (proc->cursor_row == 1 && proc->scroll_y != 0) {
+			PlaySe(SONG_66);
+			PrepSkillScreen_PutListRow(proc, base - 1);
+			PrepSkillScreen_ClearUnusedIcons(proc);
+			PrepSkillScreen_StartScroll(proc, -SKILLSCREEN_SCROLL_STEP);
+			return;
+		}
+
+		if (proc->cursor_row == 0)
+			return;
+
+		PlaySe(SONG_66);
+		proc->cursor_row--;
+		return;
+	}
+
+	if (gKeySt->repeated & KEY_DPAD_DOWN) {
+		if (proc->cursor_row == SKILLSCREEN_ROW_COUNT - 2
+		 && base + SKILLSCREEN_ROW_COUNT < total) {
+			PlaySe(SONG_66);
+			PrepSkillScreen_PutListRow(proc, base + SKILLSCREEN_ROW_COUNT);
+			PrepSkillScreen_ClearUnusedIcons(proc);
+			PrepSkillScreen_StartScroll(proc, SKILLSCREEN_SCROLL_STEP);
+			return;
+		}
+
+		if (base + proc->cursor_row + 1 >= total)
+			return;
+
+		PlaySe(SONG_66);
+		proc->cursor_row++;
+	}
+}
+
+static void PrepSkillScreen_PutHand(struct ProcPrepSkillProc *proc)
+{
+	if (GetSkillList(proc->unit)->amt == 0)
+		return;
+
+	PutUiHand(0x74, 0x28 + proc->cursor_row * 16);
 }
 
 /* left grid: the unit's equipped skills, five by four; nothing moves it yet */
@@ -276,8 +451,10 @@ static void PrepSkillScreen_PutLeftScrollBar(struct ProcPrepSkillProc *proc)
 
 static void PrepSkillScreen_Init(struct ProcPrepSkillProc *proc)
 {
+	int i;
+
 	/* the window frames live on BG0 (middle tiles) and BG1 (border tiles); the
-	 * name and the skill names are BG0 text, the icons are sprites */
+	 * right list is BG2, the left grid is sprites */
 	gDispIo.bg0_ct.priority = 0;
 	gDispIo.bg1_ct.priority = 1;
 	gDispIo.bg2_ct.priority = 0;
@@ -301,12 +478,25 @@ static void PrepSkillScreen_Init(struct ProcPrepSkillProc *proc)
 	SetBgOffset(BG_1, 0, 0);
 	SetBgOffset(BG_2, 0, (0 - 0x28) & 0xFF);
 
+	/* the right list is clipped to its frame: BG2 outside the box is hidden,
+	 * the sprites (portrait, hand, scroll bars) stay on */
+	SetWinEnable(1, 0, 0);
+	SetWin0Box(128, 40, 232, 152);
+	SetWin0Layers(1, 1, 1, 1, 1);
+	SetWOutLayers(1, 1, 0, 1, 1);
+
+	for (i = 0; i < PREP_ICON_SLOT_COUNT; i++)
+		sSkillListIcons[i] = PREP_ICON_SLOT_EMPTY;
+
+	/* before the first draw: the list reads scroll_y to pick its rows */
+	proc->scroll_y = 0;
+	proc->cursor_row = 0;
+	proc->scroll_state = SKILLSCREEN_SCROLL_IDLE;
+
 	PrepSkillScreen_InitTexts();
 	PrepSkillScreen_LoadLeftIcons(proc);
 	PrepSkillScreen_DrawUnit(proc);
 	PrepSkillScreen_DrawSkillList(proc);
-
-	proc->scroll_y = 0;
 	PrepSkillScreen_InitScrollBar(proc);
 
 	EnableBgSync(BG0_SYNC_BIT | BG1_SYNC_BIT | BG2_SYNC_BIT);
@@ -321,10 +511,11 @@ static void PrepSkillScreen_Loop(struct ProcPrepSkillProc *proc)
 	PrepSkillScreen_PutLeftIconSprites(proc);
 	PrepSkillScreen_PutScrollBar(proc);
 	PrepSkillScreen_PutLeftScrollBar(proc);
+	PrepSkillScreen_PutHand(proc);
 
-	/* nothing but the way out yet: close the circle before tearing down, so
-	 * going back to the prep menu uses the same wipe the entry used
-	 * (AtMenu_OnSubmenuEnd opens it again on the rebuilt menu) */
+	if (proc->scroll_state == SKILLSCREEN_SCROLL_IDLE)
+		PrepSkillScreen_HandleInput(proc);
+
 	if (gKeySt->pressed & KEY_BUTTON_B) {
 		PlaySe(SONG_6B);
 		StartWindowIris(proc, -1);
@@ -336,6 +527,7 @@ static void PrepSkillScreen_OnEnd(struct ProcPrepSkillProc *proc)
 {
 	EndFaceById(SKILLSCREEN_FACE_SLOT);
 	ClearIcons();
+	SetWinEnable(0, 0, 0);
 
 	TmFill(gBg0Tm, 0);
 	TmFill(gBg1Tm, 0);
