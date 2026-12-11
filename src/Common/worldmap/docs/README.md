@@ -1,84 +1,121 @@
 # 世界地图文档
 
-`src/Common/worldmap/` 是章节开场那段**世界地图演出**的实现：一张全景位图 + 四个象限的
-放大图，用 GBA 的 bitmap 模式（mode 4）+ 背景仿射变换做「旋转入画 → 缩放 → 对话 → 拉回」。
+`src/Common/worldmap/` 是章节开场那段**世界地图演出**：一张 mode 4 位图 + 背景仿射矩阵，
+配一层 OAM 精灵（箭头/旗标/点缀/地名/高亮/头像/对话框）。整段演出由事件脚本驱动。
 
-| 文档 | 覆盖 |
-|---|---|
-| [worldmap.md](worldmap.md) | 显示原理、proc 生命周期、转场、精灵层（箭头/旗标/点缀/地名/高亮）、事件命令映射 |
-| 本文件 | 文件职责、进入点、与事件系统的关系、数据/常量索引 |
+| 文档 | 覆盖 | 什么时候看 |
+|---|---|---|
+| [worldmap.md](worldmap.md) | 显示原理（仿射/双页/四象限拼图）、proc 一览、转场、精灵层、`EvtWm*` 映射、脚本结构、扩展与排错 | 要改世界地图演出/精灵/镜头，或排查黑屏、精灵残留 |
+| 本文件 | 文件职责、进入点、常量索引、术语、FAQ | 第一次接触 |
 
-外部相关：事件引擎见 [../../event/docs/README.md](../../event/docs/README.md)，
-主状态机在章节前起 `ProcScr_WorldMapIntroEvent` 的地方见
-[../../gameflow/docs/gamecontroller.md](../../gameflow/docs/gamecontroller.md) §5.5。
+外部：事件引擎见 [../../event/docs/README.md](../../event/docs/README.md)；
+章节前的调度见 [../../gameflow/docs/gamecontroller.md](../../gameflow/docs/gamecontroller.md) §5.5。
 
-> 约定：本文档用**函数 / 结构 / 宏的名字**定位，不写「文件:行号」——代码一改行号就漂，
-> 找符号比找行可靠。文件名只用来指目录归属。
+> 约定：本文档用**函数 / 结构 / 宏的名字**定位，不写「文件:行号」——代码一改行号就漂。
 
 ---
 
-## 1. 文件职责
+## 1. 三句话
+
+1. **世界地图不是地图**：一张 256 色位图 + BG2 仿射参数；「放大」是把四张预生成的
+   象限图拼到第 1 页再 2x 显示。
+2. **内容全是精灵**：箭头、旗标、点缀、地名、高亮、头像都是独立 proc + OAM，
+   由 `ProcWmSprite` 的槽位表统一管理（旗标 4、点缀 2、高亮 2、地名 2、箭头 3）。
+3. **进出都靠事件**：进 → `EvtWmStart`（→ `StartWorldMap` + 精灵层 + 入场缩放 + BGM）；
+   出 → `EvtWmEnd` 淡黑 + 脚本末尾 `EvtFunc(EndWmSprite)` 砍掉整层 proc。
+
+---
+
+## 2. 文件职责
 
 | 文件 | 职责 |
 |---|---|
-| `include/worldmap.h` | 全部结构（`ProcWorldMap` / `ProcWmSprite` / `WmArrowSt` / `ProcWmZoom` / `ProcWmMapText` / `ProcWmHighLight` …）与 API |
-| `include/constants/worldmap.h` | `WM_MAPTEXT_LOC_*`（地名位置 0x00–0x22）、`WM_HIGHLIGHT_NATION_*`（国家 0–6） |
-| `src/Common/worldmap/worldmap.c` | **视图层**：bitmap 背景、仿射矩阵（`WmZoomCore`）、缩放 proc、箭头（点链动画）、`ProcScr_WorldMap` 主 proc |
-| `src/Common/worldmap/worldmapfx.c` | **精灵层**：`ProcWmSprite` 槽位表、箭头/点缀/旗标/地名/高亮的 proc、入画转场（旋转/缩放）、对话框、调试入口 |
-| `src/Common/worldmap/worldmap_eventscr.c` | **数据**：40 个 `EventScr_Wm_ChN`（每章一段开场演出脚本） |
+| `include/worldmap.h` | 全部结构（`ProcWorldMap` / `ProcWmSprite` / `WmArrowSt` / `ProcWmZoom` / `ProcWmMapText` / `ProcWmHighLight` / `ProcWmDebug`）与 API |
+| `include/constants/worldmap.h` | `WM_MAPTEXT_LOC_*`（地名位置 0..0x22）、`WM_HIGHLIGHT_NATION_*`（国家 0..6） |
+| `src/Common/worldmap/worldmap.c` | **视图层**：bitmap/仿射（`WmZoomCore`）、缩放 proc、箭头点链、`ProcScr_WorldMap` |
+| `src/Common/worldmap/worldmapfx.c` | **精灵层**：`ProcWmSprite` 槽位、箭头/点缀/旗标/地名/高亮/对话框 proc、入场转场、调试入口 |
+| `src/Common/worldmap/worldmap_eventscr.c` | **数据**：40 段 `EventScr_Wm_ChN`（每章开场） |
 
-## 2. 进入点
+相关但不在本目录：`Src/Common/sys/scanline.c`（圆形窗口的 HBlank 效果）、
+`src/Common/talk/talk.c`（精灵文字）、`gamedata/scenes/opanim6.s`（标题/序章，不是世界地图，
+但同属「开场演出」链路）。
 
-世界地图**只能由事件脚本拉起**，没有独立菜单入口：
+---
+
+## 3. 进入点
 
 ```
 GameController（章节前）
-  PROC_START_CHILD_LOCKING(ProcScr_WorldMapIntroEvent)          gamecontroller.c 的 ProcScr_GameController
+  PROC_START_CHILD_LOCKING(ProcScr_WorldMapIntroEvent)
       PROC_SLEEP(1)
-      PROC_CALL(StartWmEvent)                                    worldmapfx.c 的 StartWmEvent()
+      PROC_CALL(StartWmEvent)
           StartEvent(gpChapterAssets[chapterinfo->asset_event_info_wm])
       PROC_WHILE(IsEventRunning)
 ```
 
-`StartWmEvent()`（`worldmapfx.c`）取的脚本就是 `EventScr_Wm_ChN`
-（`chapterinfo_assets.c` 里的 `[PLIST_CHn_EVENTWM]`），脚本第一条几乎都是 `EvtWmStart`，
-它才真正 `StartWorldMap()`。
+- `StartWmEvent()` 取该章的 `asset_event_info_wm`；为 0 就直接返回（跳过世界地图）。
+- 脚本第一条几乎都是 `EvtWmStart`：`StartWorldMap()` + `SetFaceConfig` + `StartWmSprite()`
+  + `StartWmZoomIntro(proc)`（加锁）+ `PlayWmIntroBGM()`。
+- 调试入口：`StartWmDebug()`（方向键选章、A 播放、SELECT 退出）。
+- 直接 `StartWorldMap()` 只起视图层（无精灵/转场/BGM），一般只用于调试。
 
-宿主事件 proc 用 `StartEvent()`（不是 `StartEventLocking`），所以章节脚本不会被世界地图锁死；
-真正的同步靠 `ProcScr_WorldMapIntroEvent` 的 `PROC_WHILE(IsEventRunning)`。
+---
 
-## 3. 常量与数据结构索引
+## 4. 常量与结构索引
 
-| 名字 | 位置 | 含义 |
-|---|---|---|
-| `WM_VIEW_FULL` / `_ZOOM_NW/NE/SW/SE` | `include/worldmap.h` | 五套地图图：全景 + 四个象限放大图 |
-| `WM_GFX_IMG` / `WM_GFX_PAL` | `include/worldmap.h` | 取图 / 取调色板 |
-| `WM_ZOOM_FRAMES = 0x20` / `WM_ZOOM_FLICKER_FRAMES = 8` | `include/worldmap.h` | 缩放 32 帧、换图闪烁 8 帧 |
-| `BG_WM_BITMAP_FRAME1` | `include/worldmap.h` | `BG_VRAM + 0xA000`，拼图目标缓冲 |
-| `WorldMapGfxTable[10]` | `worldmap.c` | `{img, pal}` 成对的五套资源 |
-| `gWmImgBuf[]` | `worldmap.c` | EWRAM overlay 的整屏解压缓冲 |
-| `Config_WmHighlight[7]` | `worldmapfx.c` | 国家高亮：图 + 精灵 + 屏幕坐标 |
-| `Config_WmMapText[0x23]` | `worldmapfx.c` | 地名贴图：每个位置两张图（小字/大字） |
-| `gWmArrowSt[3]` | `include/worldmap.h` | 箭头槽位（最多 3 条同时跑） |
-| `gWmArrowConf[]` / `gUnk_WmArrow_Buf*` | `include/worldmap.h` /  | 箭头折线配置 |
-
-## 4. 与事件命令的边界
-
-事件侧只做「翻译」：`EvtWm*` 命令（`event.c`）解析参数后调用本模块的 API，
-并把需要等待的动作用 `on_idle` 挂住。对应关系见 [worldmap.md](worldmap.md) §5。
-
-注意两条会影响体验的规则：
-
-- **跳过（START）时几乎所有 `EvtWm*` 直接 `CONTINUE`**，所以跳过世界地图 = 什么都不放；
-- **收尾靠脚本里显式的 `EvtFunc(EndWmSprite)`**（40 个脚本里每个都有），它
-  `Proc_EndEachMarked(PROC_MARK_WMSTUFF)` 把世界地图 proc、箭头/缩放/等待/精灵 proc 一起砍掉。
-
-## 5. 相关文件之外的东西
-
-| 资源 / 工具 | 说明 |
+| 名字 | 含义 |
 |---|---|
-| `Img_WorldMap` / `Pal_WorldMap` / `Img_WorldMapZoom*` | 全景与四象限图（`WorldMapGfxTable`） |
-| `Img_WmSprites` / `Pal_WmSprites` / `Img_WmDialogueBox` | 精灵层与对话框 |
-| `ApInfo_WmDot` / `ApInfo_WmMapTextDisp` / `ApInfo_WmHighlight_Nation*` | 精灵动画表 |
-| `gWmArrowConf` + `gUnk_WmArrow_Buf1..7` | 箭头折线（按地形路径预先描好的点） |
-| `StartWmDebug()`（`worldmapfx.c`） | 调试用章节选择器：方向键选章、A 起 `ProcScr_WorldMapIntroEvent` |
+| `WM_VIEW_FULL` / `_ZOOM_NW/NE/SW/SE` | 五套地图图：全景 + 四象限放大 |
+| `WM_GFX_IMG` / `WM_GFX_PAL` | 取图 / 取调色板 |
+| `WM_ZOOM_FRAMES = 0x20` / `WM_ZOOM_FLICKER_FRAMES = 8` | 缩放 32 帧 / 双页闪烁 8 帧 |
+| `BG_WM_BITMAP_FRAME1` | `BG_VRAM + 0xA000`：第 1 页（拼图目标） |
+| `WorldMapGfxTable[10]` | `{img, pal}` 成对的五套资源 |
+| `gWmImgBuf[]` | EWRAM overlay 的整屏解压缓冲 |
+| `Config_WmHighlight[7]` | 国家高亮：图 + 精灵 + 屏幕坐标 |
+| `Config_WmMapText[0x23]` | 地名贴图：每个位置两张图（第二张可为 `Img_DefaultMapText`） |
+| `gWmArrowSt[3]` / `gWmArrowConf[]` | 箭头槽位 / 折线配置 |
+| `SpriteConf_WmMapTextDisp[]` | 地名 8x8 拼板方向（0..3） |
+| `ProcWmSprite` | 精灵层容器：`x_off/y_off`、`scaling_down`、四类槽位数组 |
+
+---
+
+## 5. 与事件命令的边界
+
+事件侧只做「翻译」：`EvtWm*` 命令解析参数后调本模块 API，需要等待的挂 `on_idle`。
+两条会影响体验的规则：
+
+1. **跳过（START）时几乎所有 `EvtWm*` 直接 `CONTINUE`**——跳过世界地图 = 什么都不放；
+2. **收尾靠脚本里显式的 `EvtFunc(EndWmSprite)`**——它
+   `Proc_EndEachMarked(PROC_MARK_WMSTUFF)` 把世界地图 proc、箭头/缩放/等待/精灵 proc
+   一起砍掉；漏了它，世界地图会留在场上。
+
+映射全表见 [worldmap.md](worldmap.md) §7。
+
+---
+
+## 6. 术语表
+
+| 术语 | 含义 |
+|---|---|
+| 全景 / 第 0 页 | `WM_VIEW_FULL`，解压到 `BG_VRAM`；`bitmap_frame = 0` 时显示 |
+| 放大页 / 第 1 页 | 四象限拼图，`BG_VRAM + 0xA000`；`bitmap_frame = true` 时显示 |
+| 仿射 | `bg2pa..bg2pd` + `bg2x/bg2y`，由 `WmZoomCore` 写入 |
+| pivot | 旋转/缩放中心（Q8.8） |
+| 转场 | 揭幕（圆形窗口）/ 入场缩放 / 放大·回退（含双页闪烁） |
+| `WM_MAPTEXT_LOC_*` | 地名资源编号（不是坐标） |
+| `WM_HIGHLIGHT_NATION_*` | 国家高亮配置编号 |
+| 精灵层槽位 | `ProcWmSprite` 里四类 `ProcPtr` 数组，固定上限 |
+
+---
+
+## 7. 常见问题（按症状找文档）
+
+| 问题 | 去看 |
+|---|---|
+| 世界地图不出现 / 黑屏 | `worldmap.md` §2（进入点）、§10（排错） |
+| 放大后精灵位置偏 | `worldmap.md` §3.4（坐标折算） |
+| 精灵残留 / 不消失 | `worldmap.md` §4.1（`EndWmSprite`）、§10 |
+| 想加地图元素/地名/高亮 | `worldmap.md` §9（扩展指南） |
+| 想改镜头/转场 | `worldmap.md` §3.2、§5 |
+| 事件脚本里怎么用这些命令 | `worldmap.md` §7、§8 |
+| 地图层锁一直不释放 | `worldmap.md` §4.1（尾部不可达 + `lock_display`） |
