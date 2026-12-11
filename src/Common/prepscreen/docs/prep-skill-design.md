@@ -5,6 +5,8 @@
 >
 > 2026-12-10：基础子屏已落地（静态 UI + B 退出），见 §0；§2 的四框布局草图已被
 > §0.2 的 supply 式左右栏取代。
+> 2026-12-11：左右两栏的滑窗方案见 §7（右栏 BG2 行窗口、左栏 OBJ 图标网格），
+> 尚未实现。
 
 ---
 
@@ -18,7 +20,7 @@
 | `PREP_SUB_ACTION_SKILL` + 起/收 | ✅ | `include/prepscreen.h`、`AtMenu_StartSubmenu()` / `AtMenu_OnSubmenuEnd()`（`prepmenu.c`） |
 | 子屏 proc + 静态布局 | ✅ | `src/Common/prepscreen/prep_skillscreen.c` |
 | 右侧技能列表 | ✅ 前 7 项，不滚动 | `GetSkillList(unit)` + `GetSkillNameStr()` |
-| 光标 / 上下移动 / 滚动条 | ❌ | — |
+| 光标 / 上下移动 / 滚动条 | 🚧 方案见 §7，未实现 | — |
 | A 装备 / 卸下 | ❌ | — |
 | 帮助框、标题条 `SKILL EDIT`、「残り n」 | ❌ | — |
 
@@ -75,6 +77,7 @@
 
 `PORTRAIT` 是 96x80 的 OBJ，压在左框顶边上（y -4..76）；左框（tile 1..14, y 8..19）
 现在空着，留给已装备技能；右框（tile 15..29, y 4..19）里是 7 行「图标 + 技能名」。
+两栏各自的滑窗方案见 §7。
 
 | 元素 | 实现 |
 |---|---|
@@ -246,7 +249,260 @@ void StartPrepSkillScreen(struct PrepMenuProc *parent)
 5. **`PrepMenu_InitScreenExt()` 会重置 `gPrepMenuItemCnt`**：已按物品屏的路径处理 ——
    `AtMenu_OnSubmenuEnd` 的 SKILL 分支调 `PrepMenu_InitScreenExt()`，里面会
    `ResetPrepMenuItem()` + `InitPrepScreenMainMenu(proc)`，页面（`page_cursor`）不变。
-6. **还没做的交互**：上下移动、7 行窗口滚动 + 滚动条（`StartMenuScrollBar` +
-   `SetPrepMenuScrollBarBaseInfo`）、A 键装备/卸下、SKILL1/SKILL2 区分
-   （现在两个槽共用 `PrepScreenMenu_OnSkillSlot()`，没区分按的是哪个）、
-   标题条 `SKILL EDIT` sprite 与「残り n」。
+6. **还没做的交互**：上下移动、列表滚动 + 滚动条（方案见 §7）、A 键装备/卸下、
+   SKILL1/SKILL2 区分（现在两个槽共用 `PrepScreenMenu_OnSkillSlot()`，没区分按的是
+   哪个）、标题条 `SKILL EDIT` sprite 与「残り n」。
+
+---
+
+## 7. 滑窗方案（2026-12-11）
+
+左栏放技能图标网格、右栏放「图标 + 名字」的行列表，两栏都要能上下滚。下面是
+按当前代码和硬件限制定下来的方案。
+
+### 7.1 先看约束：只有 BG2 一层是空的
+
+| 层 | 技能子屏期间的状态 |
+|---|---|
+| BG0 | 文字：技能名、标题、底部描述；`PutUiWindowFrame()` 还会把框内位置的 BG0 tile 清 0 |
+| BG1 | 窗口框边框（左右两个框都在这一层） |
+| BG2 | 空（`TmFill(gBg2Tm, 0)`），整个屏幕没人用 |
+| BG3 | **被 prep 的独白背景占着**，见下 |
+
+`AtMenu_StartSubmenu()` 的 `PREP_SUB_ACTION_SKILL` 分支**没有**
+`Proc_End(proc->procbg)`——和 `ARMORY` / `SAVEMENU` / `STATSCREEN` 那几条不一样，
+`ProcScr_PrepBgScrolling` 在子屏期间仍然活着，每 3 帧改一次 `REG_BG3VOFS`，
+每滚 8 像素重铺一行 `gBg3Tm`。所以：
+
+- 子屏**不能**拿 BG3 当第二个滚动层，除非在 SKILL 分支补 `Proc_End(procbg)`，
+  并且让 `PrepMenu_InitScreenExt()` 退出时重启它（现在只有 `PrepMenu_InitScreen()`
+  会 `StartPrepBgScrolling()`，走 SKILL 返回路径会永久停掉独白背景）。
+- 也就是说，可自由支配的**像素级可平移层只有 BG2**。
+
+一个 BG 只有一个 offset，左右两栏滚动量不同，共用 BG2 做不到。于是分工是：
+
+| 栏 | 层 | 滚动方式 |
+|---|---|---|
+| 右：图标 + 名字 | **BG2** tilemap | 像素级（4px/帧），和物品屏同一套 |
+| 左：图标网格 | **OBJ** | 整行吸附（一次 20px），不做补间 |
+
+> FE8U cskillsys 的 `PrepSkill2` 用的是相反的分工（左 BG / 右 OBJ），原因和
+> 本次取舍的对照见 §7.7。
+
+### 7.2 右栏：BG2 行窗口
+
+几何沿用现在的右框（`PutUiWindowFrame(15, 4, 15, 16)`）：x 120..239、y 32..159，
+框内可视区 x 128..231、y 40..151，**7 行**，行高 16px。
+
+```
+tile 15  16 17  18 ........................ 29
+     +--------------------------------------+
+ 4   |                                      |
+ 5   | [  ] SKILL NAME                      |  <- first row, y = 40 (0x28)
+ 6   |                                      |
+ 7   | [  ] SKILL NAME                      |
+ ... |                                      |
+19   +--------------------------------------+
+```
+
+要点：
+
+1. **图标从 OBJ 改成 BG tile**。`PutIcon(gBg2Tm + TM_OFFSET(16, (row*2) & 0x1F),
+   SKILL_ICON(sid), OAM2_PAL(BGPAL_PREPMENU_ICON))`，写法和物品屏的
+   `PrepAllItems_PutList()` 完全一样（技能图标本来就通过 `GetIconGfx()` 取，
+   `icon.c` 的 `ICON_SHEET_SKILL0..3` 已经支持）。
+2. **名字用同一层的 `Text` 句柄**，`PutText(&texts[row & 7], gBg2Tm +
+   TM_OFFSET(18, (row*2) & 0x1F))`。句柄从 7 个加到 8 个（`row & 7` 折回）。
+3. **16 行环形 tilemap**，行号 `& 0xF` / `& 0x1F` 折回，和物品屏一致；窗口画 8 行
+   （7 可见 + 1 缓冲）。
+4. **offset** `SetBgOffset(BG_2, 0, (scroll_y - 0x28) & 0xFF)`——右框顶是
+   `y = 40 = 0x28`，和物品屏的窗口顶一致，可以直接照抄。
+5. **win0 裁到右框**：
+   ```c
+   SetWinEnable(1, 0, 0);
+   SetWin0Box(128, 40, 232, 152);
+   SetWin0Layers(1, 1, 1, 1, 1);
+   SetWOutLayers(1, 1, 0, 1, 1);   /* 窗外关 BG2，OBJ 保持 */
+   ```
+   这样图标/名字滚到框外的部分被裁掉，头像、手、滚动条这些 OBJ 不受影响。
+   **win1 不要碰**——它归 `StartWindowIris()`。
+6. **滚动触发**和物品屏一样：光标到 `row == 1` 才向上滚、`row == 5` 才向下滚，
+   滚动前先 `PutListRow(row ± 7)` 预画新行，再回收不用的图标（§7.5）。
+7. **滚动条**：现有 `StartMenuScrollBar()` + `SetPrepMenuScrollBarBaseInfo(proc,
+   0xE0, 0x30, 0xC, scroll_y, list->amt, 7)` 原样保留，`total` 用
+   `list->amt`（最多 31，`struct SkillList.sid[31]`）。
+
+### 7.3 左栏：OBJ 图标网格 + 整行吸附
+
+左框 `PutUiWindowFrame(1, 8, 14, 12)`：x 8..119、y 64..159，框内可视区
+x 16..111、y 72..151（96 x 80 像素）。
+
+默认 **5 列 x 4 行 = 20 格**：格 16x16，列距 4（`5*16 + 4*4 = 96`），行距 4
+（`4*16 + 3*4 = 76`，上下各留 2px）。
+
+```
+x=16                              x=112
+ +----------------------------------------+
+ | [ ] [ ] [ ] [ ] [ ]                    |  y=74
+ | [ ] [ ] [ ] [ ] [ ]                    |  y=94
+ | [ ] [ ] [ ] [ ] [ ]                    |  y=114
+ | [ ] [ ] [ ] [ ] [ ]                    |  y=134
+ +----------------------------------------+
+```
+
+为什么左侧不跟右栏一样用 BG：
+
+- 左框里只有图标、没有文字，**不需要**「图标和文字同层同步」这个理由；
+- 图标用 OBJ 时滚动就是改 `PutSprite()` 的 y，不需要 tilemap 环形缓冲；
+- 但 **OBJ 无法被窗口裁剪**。用 win0 裁左框会把窗外所有 OBJ 一起关掉，头像
+  （y -4..76，大部分在左框上方）和滚动条（x 224）都会被裁掉；所以左侧只能在
+  软件里裁剪，而软件裁剪只能整格——半截图标会压在框线上。
+
+因此左栏的滚动做成**整行吸附**：一次滚动就是 `first_row += 1` / `-= 1`，位移
+20px，没有中间帧。图标表本身是离散的格子，整格跳的观感是可接受的（原版 FE 的
+图标网格翻页也是整格）。如果以后一定要求像素级，唯一干净的做法是先在 SKILL
+分支腾出 BG3（见 §7.1），让左栏也变成一个 BG 行窗口，那时两栏就是同一套代码。
+
+绘制要点：
+
+1. 每帧按 `(row - first_row)` 计算 y，只提交落在 `[72, 152)` 里的格子：
+   ```c
+   y = 74 + (row - first_row) * 20;
+   if (y >= 72 && y + 16 <= 152)
+       PutSprite(0xD, 16 + col * 20, y, Sprite_SkillIcon, oam2);
+   ```
+   整格滚动时这个条件恒成立；留 `y >= 72` 的下界判断是为了防止以后补间时
+   溢到框上。
+2. **OBJ chr 分配**：20 个图标 x 4 tile = 80 tile。沿用 `SKILLSCREEN_OBJ_CHR`
+   （0x1C0）。2D 映射下每个 16x16 图标占 2x2 tile：上半在 `base + 2k`，下半自动
+   落在下一 2D 行的同一列（`+0x400` 字节）。所以 **16 个图标正好占两行**
+   （0x1C0 / 0x1E0），第 17 个要跳到 `0x1C0 + 0x40`（0x200 / 0x220）。块内序号
+   `i` 的 tile 是 `0x1C0 + (i / 16) * 0x40 + (i % 16) * 2`，和网格的行列无关；
+   20 个图标占 `0x1C0..0x23F`。其中 0x200..0x23F 是
+   `OBCHR_MANIM_LEVELUP_STATGAIN`（prep 不跑 banim，子屏期间没人加载），
+   0x1E0 是 `OBCHR_FACE_DEFAULT2`（prep 只用 face slot 0 = 0x2F0）。这两处
+   借用要在文件头注释里写明。
+3. 图标 VRAM **只重拷变了的行**：`Copy2dChr(GetIconGfx(SKILL_ICON(sid)), dst,
+   2, 2)` 是 `RegisterDataMove()` 队列，整块重拷 20 个会增加 VBlank 负担；
+   滚一行就只拷新进入的那一行（5 个图标）。
+
+### 7.4 两栏的状态
+
+```c
+struct ProcPrepSkillProc {
+	/* 00 */ PROC_HEADER_EXT(struct PrepMenuProc);
+	/* 2C */ struct Unit *unit;
+	/* 30 */ ProcPtr proc_menuscroll;   /* 右栏滚动条（已有） */
+	/* 34 */ u16 scroll_y;        /* 右栏：列表像素偏移，16/行（已有） */
+
+	/* 36 */ u8 cursor_row;       /* 右栏行光标 */
+	/* 37 */ u8 cursor_col;       /* 0 = 左网格，1 = 右列表 */
+	/* 38 */ u8 left_first_row;   /* 左网格首行 */
+	/* 39 */ u8 left_cursor_row;  /* 左网格光标行 */
+	/* 3A */ u8 left_cursor_col;  /* 左网格光标列 */
+	/* 3B */ u8 scroll_speed;     /* L 按住时 2 */
+	/* 3C */ u8 scroll_state;     /* 空闲 / 等滚动动画 / 退出 */
+};
+```
+
+（0x36 起是新增字段，偏移按当前 0x00..0x35 的布局顺延；落地时用
+`STATIC_ASSERT(sizeof(struct ProcPrepSkillProc))` 钉住。）
+
+- 左右切列时两边的光标/滚动位置**各自保留**（左回 `left_cursor_*`，右回
+  `cursor_row + scroll_y/16`）。
+- 左栏光标到 `row == 1` / `row == 2`（4 行窗口的边缘行）时滚一行；滚一整行后
+  光标行不变，指向下一格——和右栏的边界规则同构，只是行高是 20 而不是 16。
+- 左栏条目 ≤ 20 时 `left_first_row` 永远是 0，滑窗代码不触发；这一栏现在的
+  实际内容是 §4 的「已装备技能」，最多 4~6 个。如果最后决定左栏改放全部已学
+  技能的图标（数据源换成 §3 的 `GetPrepEquipSkillList()`），只是 `amt` 变大，
+  滑窗逻辑不用改。
+
+### 7.5 与物品屏的复用
+
+右栏的滚动和物品屏是同一套，但 `ProcScr_PrepListScroll` 直接绑定
+`struct PrepSubItemProc`（`main->scroll_y`），技能屏的 proc 布局不同，不能直接
+`SpawnProc`。两条路：
+
+1. **先各写一份**（推荐）：技能屏自己写 `ProcScr_PrepSkillScroll`，结构照抄
+   `prep_scroll.c` 的 30 行——`scroll_y += step`、写 offset、`% 16 == 0` 时清行、
+   `Proc_Break`。第二处出现同样需求时再抽公共组件。
+2. **抽通用组件**：把 `prep_scroll.c` 的滚动 proc 参数化成
+   `PrepListScroll_Start(parent, u16 *scroll_y, int bg, u8 top, u8 rows,
+   void (*erase_row)(int))`。会动到物品屏的现有代码，收益在第二个使用者出现
+   之后才成立。
+
+图标回收必须一起搬过来，否则右栏滚几屏后 `icon.c` 的 32 个图标槽会耗尽：
+
+- 预画新行时 `PrepSubItem_InsertIcon()` 登记；
+- 用「单位侧 0 + 当前选中项 + `scroll_y/16 - 1 .. +7`」重建保留集，多余的
+  `ClearIcon()`；
+- 物品屏的 `PrepSubItem_ClearUnusedIcons()` 是按 `PrepSubItemProc` 写的，技能
+  屏要一个只认 `(scroll_y, amt, sid[])` 的版本，或者把保留集算法抽出来共用。
+- `gPrepSubMenuIcons[]` 这个全局数组可以共用（物品屏离开时 `PrepSubItem_ResetIcon()`
+  清空），技能屏 Init 里调 `ClearIcons()` + 全部置 `PREP_ICON_SLOT_EMPTY`。
+
+### 7.6 实现时容易踩的点
+
+1. **`SKILL_ICON(sid)` 只覆盖 `sid < 0x100`**。宏是
+   `(ICON_SHEET_SKILL0 << 8) + sid`，`ICON_SHEET(icon)` 取高 8 位，所以
+   `sid >= 0x100` 会落回 sheet 0 的 `gpSkillInfo[sid & 0xFF]`，取到别的图标。
+   `MAX_SKILL_NUM` 是 `0x400`，正确写法是
+   `#define SKILL_ICON(sid) (((ICON_SHEET_SKILL0 + ((sid) >> 8)) << 8) + ((sid) & 0xFF))`。
+   现有 `PrepSkillScreen_LoadIcons()` 已经用这个宏；测试期如果要造 `sid > 0xFF`
+   的数据，先把这个宏改对，否则取到的是 `gpSkillInfo[sid & 0xFF]` 的图标。
+2. **图标池是全局的**：`GetIconChr()` 的 32 槽从 `BGCHR_ICON_END` 往下分，
+   物品屏和技能屏共用。技能屏退出时 `ClearIcons()`，否则回到 prep 菜单后
+   图标槽还是被子屏占着，菜单再画图标会分配失败（`GetIconNewSlot()` 返回 0）。
+3. **BG2 与 win0 的相互作用**：win0 一旦打开，窗外 BG2 就不可见；退出子屏要
+   `SetWinEnable(0, 0, 0)` 恢复，否则 prep 菜单的 BG2 也被裁掉（菜单用 win0 裁
+   列表时才需要，不能留）。
+4. **`scroll_y` 是 u16、行号是 `scroll_y / 16`**：滚动动画期间主循环停在
+   `PROC_WHILE_EXISTS(ProcScr_PrepSkillScroll)` 上，别在动画中读行号（和物品屏
+   同一个坑）。
+5. **技能名长度**：`InitText(..., 12)` 只够 12 tile，长技能名会被截断；右框
+   tile 18..28 有 11 tile 可用，名字超过 11 tile 时要决定是加宽还是留空。
+6. **`sSkillTexts` 的句柄数**：环形窗口要 8 个（`row & 7`），现在只有 7 个
+   （`SKILLSCREEN_ROW_COUNT`），加 1 个就够，不要按 16 行开 16 个。
+7. **左栏 OBJ 与帮助框**：帮助框在 OBJ 14（主菜单）或 OBJ 5（物品屏），技能屏
+   后续要开帮助框时，图标 OBJ chr 块（0x1C0）与 `OBCHR_HELPBOX_180` 不冲突，
+   但 OBJ 数量要算上 20 个图标 + 1 张脸 + 手 + 滚条 + 帮助框，仍远低于 128。
+
+### 7.7 参考实现：fe8u-cskillsys-kernel 的 `PrepSkill2`
+
+`~/fe8u-cskillsys-kernel/Kernel/Wizardry/Core/SkillSys/PrepSkill/` 是 FE8U 的
+cskillsys 内核，有一版成熟的「技能装备子屏」。它**不是**左右都拿 OBJ 做平滑
+滑动，真实分工是：
+
+| | kernel 的做法 | 滚动 |
+|---|---|---|
+| 左栏（已装备） | **BG2 tilemap**：`PrepSkill2_DrawLeftSkillIcon()` 用 `DrawIcon(TILEMAP_LOCATED(gBG2TilemapBuffer, 2 + x*2, 6 + y*2), ...)`，5 列 x 3 行 | **不滚**：`hand_y` 只在自己 3 行内走，`left_line` 恒 0 |
+| 右栏（可装备池） | **OBJ sprite**：`ReloadPrepSkill2IconGfx()` 把可见格子 `Copy2dChr` 到 `VOBJ_SKILL_ICONS`，`PutPrepSkill2IconSprits()` 每帧 `PutSprite`，7 列 x 4 行 | **整行跳**：`right_line++` + `RegisterPrepSkillObjReload()` 重载 28 个图标，没有像素补间 |
+| 右栏文字 | 没有技能名，只有 `PutPrepSkill2Suffix()` 的 8x16「可移除 / 固定」标记 | — |
+
+它这么分的原因，正好是 §7.1 的两条约束：
+
+1. **一个 BG 只有一个 offset**。左栏在 BG2 上，右栏若也用 BG2，右栏一滚左栏
+   就跟着动。把会滚的那一栏挪到 OBJ，两栏才互不干扰。
+2. **右栏没有文字**，图标不必和名字同步，也就不需要 `win0` 裁剪——整行跳、
+   格子固定，永远不会出现半截图标越界。
+
+和我们的需求正好相反：
+
+- 我们的右栏是「图标 + 名字」，名字必须在 BG 上，图标也只有同层才能共享
+  `SetBgOffset()`；再加上要 4px/帧的连续滑动和 `win0` 裁剪，**右栏只能走 BG2**。
+- 我们的左栏是纯图标网格、条目少（`GetSkillList()` 实际 4~6 个），BG2 的
+  offset 又被右栏占了、BG3 被独白背景占着，所以**左栏只能走 OBJ**（整行跳）。
+
+值得借的两点：
+
+1. **整行重载**：kernel 滚动时只重拷可见格子（28 个 `Copy2dChr` 进 data move
+   队列），而不是每帧重拷。左栏整行跳时照做，只拷新进入的那一行。
+2. **2D 映射接行**：`ReloadPrepSkill2IconGfx()` 用
+   `off < 0x10 ? base + 0x40 * off : base + 0x40 * (off + 0x10)` 把图标排成
+   「每 16 个一组」：每个 16x16 图标占 2x2 tile，上半在 `base + 2k`、下半自动
+   落到下一 2D 行，所以 16 个图标正好占满两行；第二组整体往后挪 0x400 字节
+   （一个 2D 行），把第一组图标的下半行让出来。我们的 0x1C0 块用同一套公式
+   （见 §7.3 第 2 条）。
+
+**结论**：本方案保持「右栏 BG2 + 左栏 OBJ」，不照搬 kernel 的「左 BG / 右 OBJ」——
+那是被「右栏没有文字 + 右栏要滚」逼出来的另一种取舍，需求一变结论就反过来。
