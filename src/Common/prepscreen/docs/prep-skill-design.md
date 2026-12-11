@@ -12,8 +12,8 @@
 
 ## 0. 实现进展（2026-12-11）
 
-基础子屏已经落地：**静态 UI + B 退出**（左栏图标网格和两条滚动条只做显示），
-还没有光标、滚动触发和装备逻辑。
+子屏的可导航骨架已经落地：左右两栏各自的图标/列表、光标与滚动、R 帮助框、
+「残り n」都能用；还差 A 键装备 / 卸下。
 
 | 项 | 状态 | 位置 |
 |---|---|---|
@@ -21,9 +21,9 @@
 | SKILL2 占位 | ✅ 只响 SE，不进子屏 | `PrepScreenMenu_OnSkillSlot2()` |
 | `PREP_SUB_ACTION_SKILL` + 起/收 | ✅ | `include/prepscreen.h`、`AtMenu_StartSubmenu()` / `AtMenu_OnSubmenuEnd()`（`prepmenu.c`） |
 | 子屏 proc + 静态布局 | ✅ | `src/Common/prepscreen/prep_skillscreen.c` |
-| 右侧技能列表 | ✅ 前 7 项，不滚动；**图标和名字同在 BG2** | `PrepSkillScreen_DrawSkillList()` |
-| 左侧技能图标网格 | ✅ 5x4 共 20 个，不滚动 | `PrepSkillScreen_PutLeftIconSprites()` |
-| 左右两栏滚动条 | ✅ 只显示，位置固定 | `PrepSkillScreen_PutScrollBar()` / `PrepSkillScreen_PutLeftScrollBar()` |
+| 右侧技能列表 | ✅ 学过的技能（`UnitGetLearnedSkillList`），7 行窗口 + 滚动；图标和名字同在 BG2；已装备项绿字 | `PrepSkillScreen_DrawSkillList()` / `PutListRow()` |
+| 左侧技能图标网格 | ✅ 已装备（`GetSkillList`），5x4 窗口按整行吸附滚动 | `PrepSkillScreen_PutLeftIconSprites()` |
+| 左右两栏滚动条 | ✅ 分别跟随 `scroll_y` / `left_first_row` | `PrepSkillScreen_PutScrollBar()` / `PrepSkillScreen_PutLeftScrollBar()` |
 | 右栏光标 / 上下移动 / 滚动触发 | ✅ 0..6 行光标（1/5 处滚动）+ 4px/帧滚动 | `PrepSkillScreen_HandleInput()`、`ProcScr_PrepSkillScroll` |
 | 左栏光标 / 滚动触发 | ✅ 2D 光标 + 整行吸附（4 行窗口） | `PrepSkillScreen_HandleLeftInput()`、`PrepSkillScreen_SnapLeftScroll()` |
 | A 装备 / 卸下 | ❌ | — |

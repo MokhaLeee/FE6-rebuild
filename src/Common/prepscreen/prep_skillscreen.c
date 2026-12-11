@@ -314,9 +314,13 @@ static void PrepSkillScreen_PutListRow(struct ProcPrepSkillProc *proc, int row)
 		SKILL_ICON(list->sid[row]), OAM2_PAL(BGPAL_PREPMENU_ICON));
 	PrepSkillScreen_InsertIcon(SKILL_ICON(list->sid[row]));
 
+	/* already-equipped entries read green; equipped_mapping is refreshed by
+	 * ResetLearnedSkillList(), which equipping and unequipping have to call */
 	PrepPutText(&sSkillTexts[row & 0x7],
 		gBg2Tm + TM_OFFSET(SKILLSCREEN_NAME_COL, y),
-		TEXT_COLOR_SYSTEM_WHITE, 0, GetSkillNameStr(list->sid[row]));
+		check_bit(list->equipped_mapping, list->sid[row])
+			? TEXT_COLOR_SYSTEM_GREEN : TEXT_COLOR_SYSTEM_WHITE,
+		0, GetSkillNameStr(list->sid[row]));
 	EnableBgSync(BG2_SYNC_BIT);
 }
 
