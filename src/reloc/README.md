@@ -181,6 +181,8 @@ arm-none-eabi-nm fe6re.elf | grep ' FooTable$'
 | `0x84` | `gpFaceInfo` | `gFaceInfo` | user |
 | `0x88` | `gpPidLearnCommonSkillList` | `gPidLearnCommonSkillList` | user |
 | `0x8C` | `gpPidLearnPersonalSkillList` | `gPidLearnPersonalSkillList` | user |
+| `0x90` | `gpChapterTitleData` | `gChapterTitleData` | user |
+| `0x94` | `gpChapterTitleAssets` | `gChapterTitleAssets` | user |
 
 `0x48` / `0x4C` 的目标落在 kdata，因为定义处漏了 `GAMEINFO_DATA`；
 评估文档的 P0 清单里有这两项。
@@ -193,7 +195,7 @@ arm-none-eabi-nm fe6re.elf | grep ' FooTable$'
 # 单元格地址
 arm-none-eabi-nm -n fe6re.elf | grep -E '^0810'
 
-# reloc 区内容（当前只有前 0x8C 字节）
+# reloc 区内容（当前只有前 0x98 字节）
 arm-none-eabi-objdump -s -j .reloc fe6re.elf
 
 # 用户区边界

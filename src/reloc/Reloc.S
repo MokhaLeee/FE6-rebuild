@@ -109,3 +109,9 @@ gpPidLearnCommonSkillList: .word gPidLearnCommonSkillList
 
 .global gpPidLearnPersonalSkillList
 gpPidLearnPersonalSkillList: .word gPidLearnPersonalSkillList
+
+.global gpChapterTitleData
+gpChapterTitleData: .word gChapterTitleData
+
+.global gpChapterTitleAssets
+gpChapterTitleAssets: .word gChapterTitleAssets

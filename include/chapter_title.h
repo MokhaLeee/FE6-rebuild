@@ -7,6 +7,21 @@ struct ChapterTitleFxSt {
 	u16 chr_text;
 };
 
+/*
+ * The chapter title screen's shared assets: the two backgrounds, the default
+ * foreground TSA and the three palettes.  They live in
+ * gamedata/chapter/chapter-title-img.S; the kernel reads this group through
+ * gpChapterTitleAssets instead of taking the symbols' addresses directly.
+ */
+struct ChapterTitleAssets {
+	u16 const * pal_bg1;
+	u16 const * pal_text;
+	u16 const * pal_bg2;
+	u8 const * img_bg1;
+	u8 const * img_bg2;
+	u8 const * tsa_fx_default;
+};
+
 extern struct ChapterTitleFxSt EWRAM_DATA gChapterTitleFxSt;
 
 enum chapter_title_indx {
@@ -78,56 +93,5 @@ void PutChapterTitleBgTSA(u16 * tm, int pal);
 void PutChapterTitleBgDefaultTSA(u16 * tm, int pal);
 int GetChapterTitleExtra(struct PlaySt const * play_st);
 
-extern u8 const * CONST_DATA gChapterTitleData[];
-
-extern u16 const Pal_ChapterTitleBG1[];
-extern u16 const Pal_ChapterTitleText[];
-extern u8 const Img_ChapterTitleBG1[];
-extern u8 const Img_ChapterTitleBG2[];
-extern u8 const Tsa_ChapterTitleFxDefaultBG[];
-extern u16 const Pal_ChapterTitleBG2[];
-
-extern u8 const Img_ChapterTitle_Ch1[];
-extern u8 const Img_ChapterTitle_Ch2[];
-extern u8 const Img_ChapterTitle_Ch3[];
-extern u8 const Img_ChapterTitle_Ch4[];
-extern u8 const Img_ChapterTitle_Ch5[];
-extern u8 const Img_ChapterTitle_Ch6[];
-extern u8 const Img_ChapterTitle_Ch7[];
-extern u8 const Img_ChapterTitle_Ch8[];
-extern u8 const Img_ChapterTitle_Ch8X[];
-extern u8 const Img_ChapterTitle_Ch9[];
-extern u8 const Img_ChapterTitle_Ch10A[];
-extern u8 const Img_ChapterTitle_Ch11A[];
-extern u8 const Img_ChapterTitle_Ch10B[];
-extern u8 const Img_ChapterTitle_Ch11B[];
-extern u8 const Img_ChapterTitle_Ch12[];
-extern u8 const Img_ChapterTitle_Ch12X[];
-extern u8 const Img_ChapterTitle_Ch13[];
-extern u8 const Img_ChapterTitle_Ch14[];
-extern u8 const Img_ChapterTitle_Ch14X[];
-extern u8 const Img_ChapterTitle_Ch15[];
-extern u8 const Img_ChapterTitle_Ch16[];
-extern u8 const Img_ChapterTitle_Ch16X[];
-extern u8 const Img_ChapterTitle_Ch17I[];
-extern u8 const Img_ChapterTitle_Ch18I[];
-extern u8 const Img_ChapterTitle_Ch19I[];
-extern u8 const Img_ChapterTitle_Ch20I[];
-extern u8 const Img_ChapterTitle_Ch20XI[];
-extern u8 const Img_ChapterTitle_Ch17S[];
-extern u8 const Img_ChapterTitle_Ch18S[];
-extern u8 const Img_ChapterTitle_Ch19S[];
-extern u8 const Img_ChapterTitle_Ch20S[];
-extern u8 const Img_ChapterTitle_Ch20XS[];
-extern u8 const Img_ChapterTitle_Ch21[];
-extern u8 const Img_ChapterTitle_Ch21X[];
-extern u8 const Img_ChapterTitle_Ch22[];
-extern u8 const Img_ChapterTitle_Ch23[];
-extern u8 const Img_ChapterTitle_Ch24[];
-extern u8 const Img_ChapterTitle_Final[];
-extern u8 const Img_ChapterTitle_NoData[];
-extern u8 const Img_ChapterTitle_Tutorial[];
-extern u8 const Img_ChapterTitle_Epilogue[];
-extern u8 const Img_ChapterTitle_EpilogueStar[];
-extern u8 const Img_ChapterTitle_EpilogueTwoStars[];
-extern u8 const Img_ChapterTitle_TrialMap[];
+extern u8 const *const *const gpChapterTitleData;
+extern struct ChapterTitleAssets const *const gpChapterTitleAssets;
