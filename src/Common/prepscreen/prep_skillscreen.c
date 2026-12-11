@@ -2,6 +2,7 @@
 
 #include "face.h"
 #include "hardware.h"
+#include "helpbox.h"
 #include "icon.h"
 #include "msg.h"
 #include "oam.h"
@@ -61,6 +62,10 @@ enum {
 	SKILLSCREEN_OBJ_CHR = 0x1C0, /* 0x1C0..0x23F under 2D mapping */
 	SKILLSCREEN_OBJ_PAL = 0x0A,
 	SKILLSCREEN_FACE_SLOT = 0,
+
+	/* the help box and its three sprite text fonts need 0xC0 tiles; keep them
+	 * off the icon block (the default 0x180 would run to 0x23F) */
+	SKILLSCREEN_HELPBOX_CHR = 0x100,
 };
 
 enum {
@@ -460,6 +465,56 @@ static void PrepSkillScreen_HandleInput(struct ProcPrepSkillProc *proc)
 	}
 }
 
+static void PrepSkillScreen_OpenHelp(struct ProcPrepSkillProc *proc)
+{
+	struct SkillList *list = GetSkillList(proc->unit);
+	int idx, x, y;
+
+	if (proc->cursor_col == 0) {
+		int row = k_udiv(proc->left_cursor, SKILLSCREEN_LEFT_COLS)
+			- proc->left_first_row;
+
+		idx = proc->left_cursor;
+		x = SKILLSCREEN_LEFT_ICON_X
+			+ k_umod(proc->left_cursor, SKILLSCREEN_LEFT_COLS) * SKILLSCREEN_LEFT_ICON_STEP;
+		y = SKILLSCREEN_LEFT_ICON_Y + row * SKILLSCREEN_LEFT_ICON_STEP;
+	} else {
+		idx = proc->scroll_y / 16 + proc->cursor_row;
+		x = 0x74;
+		y = 0x28 + proc->cursor_row * 16;
+	}
+
+	if (idx >= list->amt)
+		return;
+
+	StartHelpBox(x, y, GetSkillDescMsg(list->sid[idx]));
+	proc->help = PREP_HELP_ITEM;
+}
+
+/*
+ * R opens the current skill's description; while the box is up it owns the
+ * input (B/R closes, everything else is ignored).  True means "handled".
+ */
+static bool PrepSkillScreen_HandleHelp(struct ProcPrepSkillProc *proc)
+{
+	if (proc->help != PREP_HELP_NONE) {
+		if ((gKeySt->pressed & (KEY_BUTTON_B | KEY_BUTTON_R)) != 0) {
+			CloseHelpBox();
+			proc->help = PREP_HELP_NONE;
+		}
+
+		return true;
+	}
+
+	if ((gKeySt->pressed & KEY_BUTTON_R) != 0
+	 && GetSkillList(proc->unit)->amt != 0) {
+		PrepSkillScreen_OpenHelp(proc);
+		return true;
+	}
+
+	return false;
+}
+
 static void PrepSkillScreen_PutHand(struct ProcPrepSkillProc *proc)
 {
 	struct SkillList *list = GetSkillList(proc->unit);
@@ -596,6 +651,16 @@ static void PrepSkillScreen_Init(struct ProcPrepSkillProc *proc)
 	proc->cursor_col = 1;
 	proc->left_cursor = 0;
 	proc->left_first_row = 0;
+	proc->help = PREP_HELP_NONE;
+
+	/*
+	 * The help box normally lives at OBCHR_HELPBOX_180, but its three sprite
+	 * text fonts run from 0x180 up to 0x23F -- straight over the left grid's
+	 * icons at 0x1C0..0x22F.  Give this screen's box a block of its own
+	 * (0x100..0x17F, the map sprite area, which prep never draws); the prep
+	 * menu reloads its own box at 0x180 when this screen ends.
+	 */
+	LoadHelpBoxGfx(OBJ_VRAM0 + SKILLSCREEN_HELPBOX_CHR * CHR_SIZE, -1);
 
 	PrepSkillScreen_InitTexts();
 	PrepSkillScreen_LoadLeftIcons(proc);
@@ -617,6 +682,9 @@ static void PrepSkillScreen_Loop(struct ProcPrepSkillProc *proc)
 	PrepSkillScreen_PutLeftScrollBar(proc);
 	PrepSkillScreen_PutHand(proc);
 
+	if (PrepSkillScreen_HandleHelp(proc))
+		return;
+
 	if (proc->scroll_state == SKILLSCREEN_SCROLL_IDLE)
 		PrepSkillScreen_HandleInput(proc);
 
@@ -630,6 +698,7 @@ static void PrepSkillScreen_Loop(struct ProcPrepSkillProc *proc)
 static void PrepSkillScreen_OnEnd(struct ProcPrepSkillProc *proc)
 {
 	EndFaceById(SKILLSCREEN_FACE_SLOT);
+	CloseHelpBox();
 	ClearIcons();
 	SetWinEnable(0, 0, 0);
 

@@ -694,6 +694,7 @@ struct ProcPrepSkillProc {
 	/* 3E */ u8 cursor_col;            /* 0 = left grid, 1 = right list */
 	/* 3F */ u8 left_cursor;           /* absolute index into the left grid */
 	/* 40 */ u8 left_first_row;        /* first left grid row on screen */
+	/* 41 */ u8 help;                  /* enum prep_help_state: R box is up */
 };
 
 void StartPrepSkillScreen(struct PrepMenuProc *parent);

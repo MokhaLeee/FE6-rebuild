@@ -26,7 +26,8 @@
 | 右栏光标 / 上下移动 / 滚动触发 | ✅ 0..6 行光标（1/5 处滚动）+ 4px/帧滚动 | `PrepSkillScreen_HandleInput()`、`ProcScr_PrepSkillScroll` |
 | 左栏光标 / 滚动触发 | ✅ 2D 光标 + 整行吸附（4 行窗口） | `PrepSkillScreen_HandleLeftInput()`、`PrepSkillScreen_SnapLeftScroll()` |
 | A 装备 / 卸下 | ❌ | — |
-| 帮助框、标题条 `SKILL EDIT`、「残り n」 | ❌ | — |
+| R 帮助框（技能描述） | ✅ 跟随光标，B/R 关闭 | `PrepSkillScreen_HandleHelp()` |
+| 标题条 `SKILL EDIT`、「残り n」 | ❌ | — |
 
 提交：`230727f3`（入口）、`e0837052`（修 `WindowIris`）、`28613619`（子屏走 iris）、
 `fbe0b79b`（iris 提速到 20 帧）、`1046a337`（supply 式布局）、`120a1b8f`（去掉角色名）。
@@ -248,9 +249,15 @@ void StartPrepSkillScreen(struct PrepMenuProc *parent)
    只列 `GetSkillList()`。
 2. **动态槽 4 个**（未做）：设计文档说「进场带 4~6 个」，现在只能 4 个，扩到 6 要动
    `Unit.skills[]`，影响所有存档。
-3. **帮助框的 VRAM 冲突已经解决一半**：子屏图标改用 `0x1C0` 后不再和帮助框
-   （`OBCHR_HELPBOX_180`）共用，子屏以后开帮助框不用重载图标；但 `PREP_MENU_PAGE_SKILL`
-   的预览网格仍用 `0x180`，菜单里开关帮助框还是要 `PrepSkill_DrawLeftPanel()` 恢复。
+3. **帮助框的 VRAM 冲突（已解决，2026-12-11）**：默认帮助框在
+   `OBCHR_HELPBOX_180`，但 `LoadHelpBoxGfx()` 会给三个 sprite text 字体区各留
+   `0x40` tile，字形实际排到 `0x180..0x23F` —— 正好压住左栏图标的
+   `0x1C0..0x22F`。所以子屏改用 `LoadHelpBoxGfx(OBJ_VRAM0 + 0x100 * CHR_SIZE, -1)`，
+   把帮助框挪到 `0x100..0x1BF`（`SKILLSCREEN_HELPBOX_CHR`，地图 sprite 区，prep 期间不画），
+   左栏图标就不再被覆盖；
+   退出时 prep 菜单的 `LoadHelpBoxGfx(NULL, BGPAL_PREPMENU_E)` 会把它装回 `0x180`。
+   `PREP_MENU_PAGE_SKILL` 的预览网格仍用 `0x180`，菜单里开关帮助框还是要
+   `PrepSkill_DrawLeftPanel()` 恢复。
 4. **手光标**（未做）：子屏还没有光标。`ProcPrepUpperDisp` 每帧只 PutSprite 一个手，
    子屏要自己管，别和 prep 菜单的混。
 5. **`PrepMenu_InitScreenExt()` 会重置 `gPrepMenuItemCnt`**：已按物品屏的路径处理 ——
