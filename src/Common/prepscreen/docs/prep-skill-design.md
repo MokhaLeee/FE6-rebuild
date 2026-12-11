@@ -443,13 +443,15 @@ struct ProcPrepSkillProc {
 
 ### 7.6 实现时容易踩的点
 
-1. **`SKILL_ICON(sid)` 只覆盖 `sid < 0x100`**。宏是
-   `(ICON_SHEET_SKILL0 << 8) + sid`，`ICON_SHEET(icon)` 取高 8 位，所以
-   `sid >= 0x100` 会落回 sheet 0 的 `gpSkillInfo[sid & 0xFF]`，取到别的图标。
-   `MAX_SKILL_NUM` 是 `0x400`，正确写法是
-   `#define SKILL_ICON(sid) (((ICON_SHEET_SKILL0 + ((sid) >> 8)) << 8) + ((sid) & 0xFF))`。
-   现有 `PrepSkillScreen_LoadIcons()` 已经用这个宏；测试期如果要造 `sid > 0xFF`
-   的数据，先把这个宏改对，否则取到的是 `gpSkillInfo[sid & 0xFF]` 的图标。
+1. **`SKILL_ICON(sid)` 靠加法进位覆盖整个 `0x000..0x3FF`**，不是只支持低 8 位。
+   宏是 `(ICON_SHEET_SKILL0 << 8) + sid`：把 `sid = 0x100 * h + l` 代进去得到
+   `0x100 * (5 + h) + l`，低字节的进位会把 sheet 推到 `SKILL0 + h`，
+   `ICON_INDEX()` 取到的低字节正好是 sheet 内索引。所以 `0x100` 是 sheet 6
+   index 0、`0x3FF` 是 sheet 8 index 0xFF，和 `gpSkillInfo[0x000..0x3FF]` 一一对应。
+   读这段代码时不要按「`+` 只在低 8 位有效」去理解它，会误判成 bug。
+   注意 `sid >= 0x400` 没有定义：sheet 9..15 的 getter 是 NULL（`GetIconGfx()`
+   会调用空指针），sheet 16 以上才返回 NULL，所以数据层必须保证 `sid` 落在
+   `MAX_SKILL_NUM` 以内。
 2. **图标池是全局的**：`GetIconChr()` 的 32 槽从 `BGCHR_ICON_END` 往下分，
    物品屏和技能屏共用。技能屏退出时 `ClearIcons()`，否则回到 prep 菜单后
    图标槽还是被子屏占着，菜单再画图标会分配失败（`GetIconNewSlot()` 返回 0）。
