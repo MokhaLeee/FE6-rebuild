@@ -3,20 +3,23 @@
 
 #include "prelude.h"
 
-struct TsImgAnim {
+struct TsImgAnim
+{
 	/* 00 */ u16 time;
 	/* 02 */ u16 size;
-	/* 04 */ void const * data;
+	/* 04 */ void const *data;
 };
 
-struct TsPalAnim {
-	/* 00 */ void const * data;
+struct TsPalAnim
+{
+	/* 00 */ void const *data;
 	/* 04 */ u8 time;
 	/* 05 */ u8 colorCount;
 	/* 06 */ u8 colorStart;
 };
 
-struct WeatherParticle {
+struct WeatherParticle
+{
 	/* 00 */ short x;
 	/* 02 */ short y;
 
@@ -27,7 +30,8 @@ struct WeatherParticle {
 	/* 09 */ u8 kind;
 };
 
-union WeatherEffect {
+union WeatherEffect
+{
 	/**
 	 * Array of weather particles
 	 */
@@ -41,7 +45,8 @@ union WeatherEffect {
 
 extern EWRAM_OVERLAY(0) union WeatherEffect gWeatherEffect;
 
-union WeatherGradient {
+union WeatherGradient
+{
 	/**
 	 * Buffer holding colors for vertical gradient.
 	 */
@@ -56,17 +61,18 @@ union WeatherGradient {
 
 extern EWRAM_OVERLAY(0) union WeatherGradient gWeatherGradient;
 
-struct BmVSyncProc {
+struct BmVSyncProc
+{
 	PROC_HEADER;
 
-	/* 2C */ struct TsImgAnim const * imgAnimStart;
-	/* 30 */ struct TsImgAnim const * imgAnimCurrent;
+	/* 2C */ struct TsImgAnim const *imgAnimStart;
+	/* 30 */ struct TsImgAnim const *imgAnimCurrent;
 
 	/* 34 */ short imgAnimClock;
 	/* 36 */ short palAnimClock;
 
-	/* 38 */ struct TsPalAnim const * palAnimStart;
-	/* 3C */ struct TsPalAnim const * palAnimCurrent;
+	/* 38 */ struct TsPalAnim const *palAnimStart;
+	/* 3C */ struct TsPalAnim const *palAnimCurrent;
 };
 
 void StartBmVSync(void);
