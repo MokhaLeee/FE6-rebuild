@@ -685,9 +685,10 @@ void StartPrepSubItemScreen(struct PrepMenuProc *parent, const struct PrepItemSc
  */
 struct ProcPrepSkillProc {
 	/* 00 */ PROC_HEADER_EXT(struct PrepMenuProc);
-	/* 2C */ struct Unit *unit;   /* whose skills the screen lists */
-	/* 30 */ ProcPtr proc_menuscroll; /* right list's scroll bar */
-	/* 34 */ u16 scroll_y;        /* list pixel scroll offset (16 per row) */
+	/* 2C */ struct Unit *unit;        /* whose skills the screen lists */
+	/* 30 */ ProcPtr proc_menuscroll;  /* right list's scroll bar */
+	/* 34 */ u16 scroll_y;             /* right list pixel offset (16 per row) */
+	/* 38 */ ProcPtr proc_menuscroll_left; /* left icon grid's scroll bar */
 };
 
 void StartPrepSkillScreen(struct PrepMenuProc *parent);

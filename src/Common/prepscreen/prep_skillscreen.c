@@ -48,13 +48,15 @@
  *    loads there while the screen is up (savemenu.c borrows the same block for
  *    the same reason).  Under 2D OBJ mapping the icons also use the row at
  *    0x1E0, which is where face slot 2 starts; prep only ever uses face slot 0
- *    (OBCHR_FACE_DEFAULT0, 0x2F0), which neither row touches.
+ *    (OBCHR_FACE_DEFAULT0, 0x2F0), which neither row touches.  The left grid
+ *    adds the second row pair (0x200/0x220), which is
+ *    OBCHR_MANIM_LEVELUP_STATGAIN -- also unloaded during prep.
  *  - palette: OBJ 10, unused during prep -- the map gives it to the weather,
  *    and weather never coexists with the prep screen.
  * ---------------------------------------------------------------------------
  */
 enum {
-	SKILLSCREEN_OBJ_CHR = 0x1C0, /* 0x1C0..0x1FF under 2D mapping */
+	SKILLSCREEN_OBJ_CHR = 0x1C0, /* 0x1C0..0x22F under 2D mapping */
 	SKILLSCREEN_OBJ_PAL = 0x0A,
 	SKILLSCREEN_FACE_SLOT = 0,
 };
@@ -90,6 +92,24 @@ enum {
 	SKILLSCREEN_SCROLL_X = 0xE0,
 	SKILLSCREEN_SCROLL_Y = 0x30,
 	SKILLSCREEN_SCROLL_SEGMENTS = 0xC,
+
+	/* left grid: 4 x 4 icons inside the left frame (x 16..112, y 72..152) */
+	SKILLSCREEN_LEFT_COLS = 4,
+	SKILLSCREEN_LEFT_ROWS = 4,
+	SKILLSCREEN_LEFT_ICON_X = 16,
+	SKILLSCREEN_LEFT_ICON_Y = 74,
+	SKILLSCREEN_LEFT_ICON_STEP = 20,
+
+	/* left scroll bar, on the left frame's inner right edge; 10 segments of
+	 * 8 px cover the same 80 px the 4 icon rows do */
+	SKILLSCREEN_LEFT_SCROLL_X = 100,
+	SKILLSCREEN_LEFT_SCROLL_Y = 0x48,
+	SKILLSCREEN_LEFT_SCROLL_SEGMENTS = 0xA,
+
+	/* OBJ icon slots: the right list owns 0..6, the left grid 8..23.  Sixteen
+	 * icons fill one 2D row pair (0x1C0/0x1E0), the next sixteen the second
+	 * (0x200/0x220). */
+	SKILLSCREEN_LEFT_SLOT_BASE = 8,
 };
 
 /* one 16x16 4bpp sprite; the tile comes from the oam2 argument */
@@ -97,6 +117,21 @@ static u16 CONST_DATA Sprite_SkillIcon[] = {
 	1,
 	OAM0_SHAPE_16x16, OAM1_SIZE_16x16, 0,
 };
+
+/*
+ * Tile number of an icon slot.  Under 2D OBJ mapping an icon occupies the pair
+ * (base + 2k, base + 2k + 1) and its lower half lands one 2D row lower, so a
+ * slot crosses to the next row pair every sixteen entries.
+ */
+static u32 PrepSkillScreen_IconChr(int slot)
+{
+	return SKILLSCREEN_OBJ_CHR + (slot / 16) * 0x40 + (slot % 16) * 2;
+}
+
+static u8 *PrepSkillScreen_IconDst(int slot)
+{
+	return OBJ_VRAM0 + PrepSkillScreen_IconChr(slot) * CHR_SIZE;
+}
 
 static EWRAM_OVERLAY(0) struct Text sSkillTexts[SKILLSCREEN_ROW_COUNT];
 
@@ -114,13 +149,12 @@ static void PrepSkillScreen_InitTexts(void)
 
 /*
  * Copy the visible skill sheets into this screen's OBJ VRAM block.  Icons are
- * packed one per 2x2 tile block, two tiles per row: under 2D OBJ mapping icon n
- * lands on 0x1C0+2n / 0x1C1+2n (upper row) and 0x1E0+2n / 0x1E1+2n (lower row).
+ * packed one per 2x2 tile block: the right list owns slots 0..6, the left grid
+ * slots 8..23 (see SKILLSCREEN_LEFT_SLOT_BASE).
  */
 static void PrepSkillScreen_LoadIcons(struct ProcPrepSkillProc *proc)
 {
 	struct SkillList *list = GetSkillList(proc->unit);
-	u8 *vram = OBJ_VRAM0 + SKILLSCREEN_OBJ_CHR * CHR_SIZE;
 	int count = list->amt;
 	int i;
 
@@ -128,7 +162,23 @@ static void PrepSkillScreen_LoadIcons(struct ProcPrepSkillProc *proc)
 		count = SKILLSCREEN_ROW_COUNT;
 
 	for (i = 0; i < count; i++)
-		Copy2dChr(GetIconGfx(SKILL_ICON(list->sid[i])), vram + 0x40 * i, 2, 2);
+		Copy2dChr(GetIconGfx(SKILL_ICON(list->sid[i])),
+			PrepSkillScreen_IconDst(i), 2, 2);
+}
+
+static void PrepSkillScreen_LoadLeftIcons(struct ProcPrepSkillProc *proc)
+{
+	struct SkillList *list = GetSkillList(proc->unit);
+	int count = list->amt;
+	int i;
+
+	if (count > SKILLSCREEN_LEFT_COLS * SKILLSCREEN_LEFT_ROWS)
+		count = SKILLSCREEN_LEFT_COLS * SKILLSCREEN_LEFT_ROWS;
+
+	for (i = 0; i < count; i++)
+		Copy2dChr(GetIconGfx(SKILL_ICON(list->sid[i])),
+			PrepSkillScreen_IconDst(SKILLSCREEN_LEFT_SLOT_BASE + i),
+			2, 2);
 }
 
 static void PrepSkillScreen_DrawUnit(struct ProcPrepSkillProc *proc)
@@ -181,7 +231,30 @@ static void PrepSkillScreen_PutIconSprites(struct ProcPrepSkillProc *proc)
 			SKILLSCREEN_ICON_PX,
 			SKILLSCREEN_ICON_Y + i * SKILLSCREEN_ICON_STEP,
 			Sprite_SkillIcon,
-			OAM2_CHR(SKILLSCREEN_OBJ_CHR + i * 2) +
+			OAM2_CHR(PrepSkillScreen_IconChr(i)) +
+			OAM2_PAL(SKILLSCREEN_OBJ_PAL) +
+			OAM2_LAYER(1));
+	}
+}
+
+/* left grid: the unit's equipped skills, four by four; nothing moves it yet */
+static void PrepSkillScreen_PutLeftIconSprites(struct ProcPrepSkillProc *proc)
+{
+	struct SkillList *list = GetSkillList(proc->unit);
+	int count = list->amt;
+	int i;
+
+	if (count > SKILLSCREEN_LEFT_COLS * SKILLSCREEN_LEFT_ROWS)
+		count = SKILLSCREEN_LEFT_COLS * SKILLSCREEN_LEFT_ROWS;
+
+	for (i = 0; i < count; i++) {
+		int x = SKILLSCREEN_LEFT_ICON_X
+			+ (i % SKILLSCREEN_LEFT_COLS) * SKILLSCREEN_LEFT_ICON_STEP;
+		int y = SKILLSCREEN_LEFT_ICON_Y
+			+ (i / SKILLSCREEN_LEFT_COLS) * SKILLSCREEN_LEFT_ICON_STEP;
+
+		PutSprite(0xD, x, y, Sprite_SkillIcon,
+			OAM2_CHR(PrepSkillScreen_IconChr(SKILLSCREEN_LEFT_SLOT_BASE + i)) +
 			OAM2_PAL(SKILLSCREEN_OBJ_PAL) +
 			OAM2_LAYER(1));
 	}
@@ -202,6 +275,11 @@ static void PrepSkillScreen_InitScrollBar(struct ProcPrepSkillProc *proc)
 	proc->proc_menuscroll = StartMenuScrollBar(proc);
 	SetPrepMenuScrollBarOam2Info(proc->proc_menuscroll,
 		OBCHR_PREPMENU_390 * CHR_SIZE, OBPAL_PREPMENU_2);
+
+	/* second bar for the left grid; it shares the sprites loaded above */
+	proc->proc_menuscroll_left = StartMenuScrollBar(proc);
+	SetPrepMenuScrollBarOam2Info(proc->proc_menuscroll_left,
+		OBCHR_PREPMENU_390 * CHR_SIZE, OBPAL_PREPMENU_2);
 }
 
 static void PrepSkillScreen_PutScrollBar(struct ProcPrepSkillProc *proc)
@@ -214,6 +292,18 @@ static void PrepSkillScreen_PutScrollBar(struct ProcPrepSkillProc *proc)
 		SKILLSCREEN_SCROLL_X, SKILLSCREEN_SCROLL_Y,
 		SKILLSCREEN_SCROLL_SEGMENTS, proc->scroll_y,
 		list->amt, SKILLSCREEN_ROW_COUNT);
+}
+
+static void PrepSkillScreen_PutLeftScrollBar(struct ProcPrepSkillProc *proc)
+{
+	struct SkillList *list = GetSkillList(proc->unit);
+	int rows = (list->amt + SKILLSCREEN_LEFT_COLS - 1) / SKILLSCREEN_LEFT_COLS;
+
+	/* the bar hides itself while the whole grid fits (total <= visible) */
+	SetPrepMenuScrollBarBaseInfo(proc->proc_menuscroll_left,
+		SKILLSCREEN_LEFT_SCROLL_X, SKILLSCREEN_LEFT_SCROLL_Y,
+		SKILLSCREEN_LEFT_SCROLL_SEGMENTS, 0,
+		rows, SKILLSCREEN_LEFT_ROWS);
 }
 
 static void PrepSkillScreen_Init(struct ProcPrepSkillProc *proc)
@@ -241,6 +331,7 @@ static void PrepSkillScreen_Init(struct ProcPrepSkillProc *proc)
 
 	PrepSkillScreen_InitTexts();
 	PrepSkillScreen_LoadIcons(proc);
+	PrepSkillScreen_LoadLeftIcons(proc);
 	PrepSkillScreen_DrawUnit(proc);
 	PrepSkillScreen_DrawSkillList(proc);
 
@@ -257,7 +348,9 @@ static void PrepSkillScreen_Init(struct ProcPrepSkillProc *proc)
 static void PrepSkillScreen_Loop(struct ProcPrepSkillProc *proc)
 {
 	PrepSkillScreen_PutIconSprites(proc);
+	PrepSkillScreen_PutLeftIconSprites(proc);
 	PrepSkillScreen_PutScrollBar(proc);
+	PrepSkillScreen_PutLeftScrollBar(proc);
 
 	/* nothing but the way out yet: close the circle before tearing down, so
 	 * going back to the prep menu uses the same wipe the entry used
