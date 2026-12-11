@@ -314,7 +314,10 @@ struct Unit {
 
 	/* 33 */ u8 mp;
 
-	/* CHAX */
+	/**
+	 * two part of dynamic skills for allies:
+	 * Unit::skills and SkillDynStat::skills
+	 */
 	/* 34 */ u16 skills[UNIT_DYNAMIC_SKILLS_COUNT];
 
 	/* 3C */ struct UnitSprite *map_sprite;

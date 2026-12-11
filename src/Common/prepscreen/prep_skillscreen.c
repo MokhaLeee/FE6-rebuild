@@ -221,16 +221,29 @@ static void PrepSkillScreen_DrawUnit(struct ProcPrepSkillProc *proc)
 		SKILLSCREEN_FACE_Y, FACE_DISP_KIND(FACE_96x80_FLIPPED));
 }
 
-/* free dynamic skill slots, i.e. what "残り n" reports */
+/*
+ * Free skill slots, i.e. what "残り n" reports.  There are two equally valid
+ * places to equip a skill (learned-skills-design.md §2.3): Unit::skills[] with
+ * four slots and SkillDynStat::skills[] with eight.  Both feed the same battle
+ * snapshot and both can be equipped / unequipped from prep, so the count has to
+ * walk the two of them.
+ */
 static int PrepSkillScreen_GetSkillSlotsLeft(struct Unit *unit)
 {
+	struct SkillDynStat *dyn = GetDynSkillStats(UNIT_PID(unit));
 	int i, used = 0;
 
 	for (i = 0; i < UNIT_DYNAMIC_SKILLS_COUNT; i++)
 		if (unit->skills[i] != 0)
 			used++;
 
-	return UNIT_DYNAMIC_SKILLS_COUNT - used;
+	if (dyn != NULL) {
+		for (i = 0; i < (int)ARRAY_COUNT(dyn->skills); i++)
+			if (dyn->skills[i] != 0)
+				used++;
+	}
+
+	return UNIT_DYNAMIC_SKILLS_COUNT + (int)ARRAY_COUNT(dyn->skills) - used;
 }
 
 static void PrepSkillScreen_InsertIcon(int icon)

@@ -37,6 +37,11 @@ extern u16 const *const *const gpPidLearnPersonalSkillList;
 struct SkillDynStat {
 	/* 0x00 */ u8 learned_skills_common[0x40 / 8];
 	/* 0x08 */ u8 learned_skills_personal[0x20 / 8];
+
+	/**
+	 * two part of dynamic skills for allies:
+	 * Unit::skills and SkillDynStat::skills
+	 */
 	/* 0x0C */ u16 skills[8];
 	/* 0x1C */
 };

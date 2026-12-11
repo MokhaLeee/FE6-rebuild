@@ -27,7 +27,7 @@
 | 左栏光标 / 滚动触发 | ✅ 2D 光标 + 整行吸附（4 行窗口） | `PrepSkillScreen_HandleLeftInput()`、`PrepSkillScreen_SnapLeftScroll()` |
 | A 装备 / 卸下 | ❌ | — |
 | R 帮助框（技能描述） | ✅ 跟随光标，B/R 关闭 | `PrepSkillScreen_HandleHelp()` |
-| 「残り n」 | ✅ 右上角，= 剩余动态技能槽 | `PrepSkillScreen_PutRemain()` |
+| 「残り n」 | ✅ 右上角，= 12 个装备槽里还空着的数量 | `PrepSkillScreen_PutRemain()` |
 | 标题条 `SKILL EDIT` | ❌ | — |
 
 提交：`230727f3`（入口）、`e0837052`（修 `WindowIris`）、`28613619`（子屏走 iris）、
@@ -164,9 +164,9 @@ struct PrepEquipSkillList *GetPrepEquipSkillList(struct Unit *unit);  /* 新增 
 - **右列表**直接用 `UnitGetLearnedSkillList()`（`struct LearnedSkillList`）：
   按 `learned_mapping` 列出学过的全部技能（含已装备），右栏读它的
   `amt` / `sid[]`，不做差集过滤。
-- 装备 = 把技能写进 `unit->skills[]` 的第一个空槽；卸下 = 该槽清 0。
-  动态槽只有 **4** 个（`UNIT_DYNAMIC_SKILLS_COUNT`），要扩到 6 得同时改
-  `Unit.skills[]` 和存档打包（`EmsFuncs.c`），**不在这次范围内**。
+- 装备槽有两个来源、语义完全等效（`docs/develop-notes/learned-skills-design.md`
+  §2.3）：`Unit::skills[]` 4 个 + `SkillDynStat::skills[]` 8 个，合计 **12** 个。
+  装/卸按 sid 找到它在哪个来源、清掉对应项；「残り n」数的是这 12 个里还空着几个。
 
 ---
 
