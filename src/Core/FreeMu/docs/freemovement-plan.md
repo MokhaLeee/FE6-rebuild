@@ -359,15 +359,16 @@ A 阶段的多数步骤应当「flag 关闭时二进制行为不变」。需要�
 - **目标**：雾章每走一格正确揭示/遮挡，且不出现「人不见了」。
 - **现状**：`CommitStep` 的 `gPlaySt.vision != 0` 分支（`RefreshEntityMaps` +
   `RenderMap`）在 C2 就已落地，C3 又补了「刷新后按 `WALKING` 决定是否重隐藏精灵」。
-  本步**只验证**，不预期新增代码。
-- **文件**：无（`freemove-move.c`）。
+  本步**只加测试入口、不加移动代码**：testmenu 的 `Free Move → Fog Walk`
+  （`TEST_CASE_FREE_MOVE_FOG`）在 turn-1 事件里把 `gPlaySt.vision = 4`，不改章节数据。
+- **文件**：`test_cases.h`、`cases/freemove/freemove_cases.c`、`test-chapter.c`。
 - **构建**：`make all`。
 - **肉眼**：雾章刷新只发生在 `vision != 0`；无雾章节不进这个分支；连续走时 Mu
   不断档。
 - **功能**：
-  1. 雾章走一格：新格视野出现、离开的格重新变暗；
-  2. 地图面板/单位精灵不闪丢；
-  3. 无雾章节行为不变（不进刷新）。
+  1. `Test → Free Move → Fog Walk` 进入后地图是雾的（视野半径 4）；
+  2. 走一格：新格视野出现、离开的格重新变暗；面板/精灵不闪丢；
+  3. `Walk Test`（无雾）行为不变（不进刷新）。
 - **回滚**：无代码；有问题回 C2/C3 修，或转 E2 优化。
 
 #### C5 踩踏陷阱 + 落地事件

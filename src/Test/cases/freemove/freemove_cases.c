@@ -17,14 +17,15 @@
 /*
  * Free-movement cases.
  *
- * A5 only opens the test chapter with PLAY_FLAG_FREEMOVE set from its turn-1
- * event: the map should come up without the player-phase cursor and B should
- * end the phase.  Later steps extend the same scene instead of adding a case
- * per feature.
+ * Both cases open CHAPTER_TEST with PLAY_FLAG_FREEMOVE set from its turn-1
+ * event.  The fog case also turns on gPlaySt.vision there, so the per-tile
+ * fog refresh can be exercised without touching the chapter data.  Later
+ * steps extend the same scene instead of adding a case per feature.
  */
 
 static fu8 freemove_on_init(struct MenuProc *menu);
 static fu8 freemove_on_select_walk(struct MenuProc *menu, struct MenuEntProc *ent);
+static fu8 freemove_on_select_fog(struct MenuProc *menu, struct MenuEntProc *ent);
 static fu8 freemove_on_select_back(struct MenuProc *menu, struct MenuEntProc *ent);
 
 static struct MenuEntInfo CONST_DATA freemove_entries[] = {
@@ -32,6 +33,11 @@ static struct MenuEntInfo CONST_DATA freemove_entries[] = {
 		.label = " Walk Test",
 		.available = MenuEntryEnabled,
 		.on_select = freemove_on_select_walk,
+	},
+	{
+		.label = " Fog Walk",
+		.available = MenuEntryEnabled,
+		.on_select = freemove_on_select_fog,
 	},
 	{
 		.label = " Back",
@@ -60,6 +66,15 @@ static fu8 freemove_on_select_walk(struct MenuProc *menu,
 				   struct MenuEntProc *ent)
 {
 	test_probe_set_case(TEST_CATEGORY_FREE_MOVE, TEST_CASE_FREE_MOVE);
+	test_scene_start_chapter(CHAPTER_TEST);
+
+	return MENU_ACTION_NOCURSOR | MENU_ACTION_END | MENU_ACTION_SE_6A;
+}
+
+static fu8 freemove_on_select_fog(struct MenuProc *menu,
+				  struct MenuEntProc *ent)
+{
+	test_probe_set_case(TEST_CATEGORY_FREE_MOVE, TEST_CASE_FREE_MOVE_FOG);
 	test_scene_start_chapter(CHAPTER_TEST);
 
 	return MENU_ACTION_NOCURSOR | MENU_ACTION_END | MENU_ACTION_SE_6A;

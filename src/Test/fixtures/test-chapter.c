@@ -101,12 +101,22 @@ static void TestBmSupply_Setup(struct EventProc *proc)
 /*
  * Free movement case: the chapter's turn-1 event runs before
  * BmMain_StartPhase, so the flag is already set when the blue phase picks its
- * body.
+ * body.  The fog variant only turns on the vision range here, so the per-tile
+ * fog refresh can be exercised without a dedicated chapter.
  */
 static void TestFreeMove_Setup(struct EventProc *proc)
 {
-	if (gTestMenuProbe.case_id != TEST_CASE_FREE_MOVE)
+	switch (gTestMenuProbe.case_id) {
+	case TEST_CASE_FREE_MOVE_FOG:
+		gPlaySt.vision = 4;
+		break;
+
+	case TEST_CASE_FREE_MOVE:
+		break;
+
+	default:
 		return;
+	}
 
 	FreeMove_Enable();
 }

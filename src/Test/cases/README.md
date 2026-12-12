@@ -39,12 +39,13 @@
 ## 当前状态
 
 - 顶层：`Start Game` / `Test`
-- `Test` 第二层：`Game` / `Save` / `Test Chapter` / `Combat` / `System` / `Back`
+- `Test` 第二层：`Game` / `Save` / `Test Chapter` / `Combat` / `System` / `Free Move` / `Back`
 - `Game` 第二层：`Chapter 1` / `Chapter 2` / `Ending` / `Back`
 - `Save` 第二层：`Write + Load` / `Write` / `Load` / `Corrupt Check` / `Suspend` / `Back`
 - `Test Chapter` 第二层：`Prep` / `Prep 16` / `BM Supply` / `Back`（统一测试章节 `CHAPTER_TEST`）
 - `Combat` 第二层：`Combat Art` / `Solo Anim` / `Back`
 - `Combat Art` 第三层：`Self Test`（同步自检）/ `Battle Test`（turn-1 事件跑真实战斗）/ `Back`
 - `System` 第二层：`Level Cap` / `Back`
+- `Free Move` 第二层：`Walk Test` / `Fog Walk` / `Back`（`CHAPTER_TEST` + turn-1 事件打开 `PLAY_FLAG_FREEMOVE`；雾 case 只额外置 `gPlaySt.vision`）
 - `cases/prep/`、`cases/battle/` 是旧领域，不在当前测试树里
 - 其它领域待定
