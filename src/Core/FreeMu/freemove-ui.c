@@ -56,6 +56,12 @@ static struct MenuEntInfo CONST_DATA MenuEntInfo_FreeMove[] = {
 		.on_select = MapMenu_Options_Select,
 	},
 	{
+		.label = TEXT("　中断", " Suspend"),
+		.msg_help = MSG_657,
+		.available = MapMenu_Suspend_Available,
+		.on_select = MapMenu_Suspend_Select,
+	},
+	{
 		.label = TEXT("　探索終了", " Leave"),
 		.msg_help = MSG_658,
 		.available = MenuEntryEnabled,
