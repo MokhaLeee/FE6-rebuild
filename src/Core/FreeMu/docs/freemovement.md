@@ -1,6 +1,6 @@
 # FreeMovement：地图自由移动（设计稿）
 
-> **状态：A、B、C、D 阶段全部落地（含 D6 失败音与一次性核对）；E1 起继续。**
+> **状态：A、B、C、D 阶段全部落地；E1（菜单确认）已实现，E2 起继续。**
 > 实现按模块拆在 `src/Core/FreeMu/`：`freemove.c`（proc 脚本与生命周期）、
 > `freemove-unit.c`（操控单位 / 相机 / 隐藏 Mu）、`freemove-move.c`（逐格移动）、
 > `freemove-interact.c`（交互层）、`freemove-ui.c`（菜单 / 状态画面 / 小地图）、
@@ -1073,6 +1073,11 @@ static void FreeMove_AfterEvent(struct FreeMoveProc *proc)
   `MapMenu_Suspend_Select`，见 §9.5）、`Leave`（`FreeMove_Exit`）。
 - 菜单用 `StartAdjustedMenu(&MenuInfo_FreeMove, ...)`；`StartAdjustedMenu` 会
   `LockGame()`，tree 2 冻结，菜单关闭后 `UnlockGame()`，和 player phase 一致。
+- **「探索終了」确认**：菜单项只置 `FREEMOVE_FLAG_LEAVE_CONFIRM` 并关菜单；
+  `AfterMenu` 看到它后 `StartMenu(&MenuInfo_FreeMoveConfirm)`（はい/いいえ，
+  独立 LockGame 菜单，避免主菜单 DOOM 把子菜单一起结束）。`IdleLoop` 在
+  `FREEMOVE_FLAG_CONFIRMING` 时等 `ProcScr_Menu` 消失：はい已置
+  `PENDING_END` 走 EXIT；いいえ则 `RestoreMapUi()` 继续探索。
 - `MenuInfo_Map` 的「中断」是 `MapMenu_Suspend_Select` → `StartSuspendEvent()`，
   里面 `WriteSuspandPlaterIdle` 写死 `SUSPEND_POINT_PLAYER_PHASE`。见 §9.5 的两种做法。
 

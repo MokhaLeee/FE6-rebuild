@@ -36,6 +36,8 @@ enum {
 	FREEMOVE_FLAG_PENDING_END = (1 << 0),
 	FREEMOVE_FLAG_WALKING = (1 << 1),	/* Mu 正显示，走完这一段再切回精灵 */
 	FREEMOVE_FLAG_NEEDS_SYNC = (1 << 2),	/* 事件/陷阱后回 IDLE 先 SyncFromWorld */
+	FREEMOVE_FLAG_LEAVE_CONFIRM = (1 << 3),	/* 菜单选了探索終了，等 AfterMenu 弹确认 */
+	FREEMOVE_FLAG_CONFIRMING = (1 << 4),	/* 确认菜单开着，IDLE 先等它关掉 */
 };
 
 struct FreeMoveProc {

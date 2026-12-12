@@ -166,6 +166,17 @@ static void FreeMove_IdleLoop(ProcPtr proc)
 		return;
 	}
 
+	/* 「探索終了」的确认菜单：等它关掉（Yes 会先置 PENDING_END 走上面的分支），
+	 * No 则恢复地图面板后继续探索 */
+	if (fm->flags & FREEMOVE_FLAG_CONFIRMING) {
+		if (FindProc(ProcScr_Menu) != NULL)
+			return;
+
+		fm->flags &= ~FREEMOVE_FLAG_CONFIRMING;
+		FreeMove_RestoreMapUi();
+		return;
+	}
+
 	/* 事件/陷阱结束后：先结束走路显示，再重认人、刷实体/精灵、恢复地图 UI */
 	if (fm->flags & FREEMOVE_FLAG_NEEDS_SYNC) {
 		fm->flags &= ~FREEMOVE_FLAG_NEEDS_SYNC;

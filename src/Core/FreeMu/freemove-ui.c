@@ -47,12 +47,52 @@ static fu8 FreeMoveMenu_Leave_Select(struct MenuProc *menu,
 {
 	struct FreeMoveProc *fm = (void *)FindProc(ProcScr_FreeMove);
 
+	/* 先关菜单；AfterMenu 看到这个旗标再弹「はい/いいえ」确认 */
+	if (fm != NULL)
+		fm->flags |= FREEMOVE_FLAG_LEAVE_CONFIRM;
+
+	return MENU_ACTION_NOCURSOR | MENU_ACTION_END | MENU_ACTION_SE_6A |
+	       MENU_ACTION_CLEAR;
+}
+
+static fu8 FreeMoveConfirm_Yes_Select(struct MenuProc *menu,
+				      struct MenuEntProc *ent)
+{
+	struct FreeMoveProc *fm = (void *)FindProc(ProcScr_FreeMove);
+
 	if (fm != NULL)
 		fm->flags |= FREEMOVE_FLAG_PENDING_END;
 
 	return MENU_ACTION_NOCURSOR | MENU_ACTION_END | MENU_ACTION_SE_6A |
 	       MENU_ACTION_CLEAR;
 }
+
+static fu8 FreeMoveConfirm_No_Select(struct MenuProc *menu,
+				     struct MenuEntProc *ent)
+{
+	return MENU_ACTION_NOCURSOR | MENU_ACTION_END | MENU_ACTION_SE_6B |
+	       MENU_ACTION_CLEAR;
+}
+
+static struct MenuEntInfo CONST_DATA MenuEntInfo_FreeMoveConfirm[] = {
+	{
+		.label = JTEXT("はい"),
+		.available = MenuEntryEnabled,
+		.on_select = FreeMoveConfirm_Yes_Select,
+	},
+	{
+		.label = JTEXT("いいえ"),
+		.available = MenuEntryEnabled,
+		.on_select = FreeMoveConfirm_No_Select,
+	},
+	{ 0 }, /* end */
+};
+
+static struct MenuInfo CONST_DATA MenuInfo_FreeMoveConfirm = {
+	.rect = { 10, 9, 5, 0 },
+	.entries = MenuEntInfo_FreeMoveConfirm,
+	.on_b_press = MenuActionClose,
+};
 
 static struct MenuEntInfo CONST_DATA MenuEntInfo_FreeMove[] = {
 	{
@@ -102,9 +142,18 @@ void FreeMove_AfterMenu(ProcPtr proc)
 {
 	struct FreeMoveProc *fm = (void *)proc;
 
-	/* 「探索終了」已经请求退出：不恢复面板，直接走 EXIT */
+	/* 「探索終了」已经确认：不恢复面板，直接走 EXIT */
 	if (fm->flags & FREEMOVE_FLAG_PENDING_END) {
 		Proc_Goto(proc, L_FREEMOVE_EXIT);
+		return;
+	}
+
+	/* 「探索終了」先弹确认；面板等确认关掉后再恢复 */
+	if (fm->flags & FREEMOVE_FLAG_LEAVE_CONFIRM) {
+		fm->flags &= ~FREEMOVE_FLAG_LEAVE_CONFIRM;
+		fm->flags |= FREEMOVE_FLAG_CONFIRMING;
+
+		StartMenu(&MenuInfo_FreeMoveConfirm);
 		return;
 	}
 

@@ -578,13 +578,18 @@ A 阶段的多数步骤应当「flag 关闭时二进制行为不变」。需要�
 #### E1 完整菜单：离开确认、Suspend
 
 - **目标**：菜单最终形态；「探索終了」带确认；「中断」可用。
-- **改动**：`MenuInfo_FreeMove` 四项；`FreeMoveMenu_Leave_Select` 置
-  `PENDING_END`（或起确认事件）；`FreeMove_RequestExit`。
-- **文件**：`freemove.c`。
+- **改动**：`MenuInfo_FreeMove` 四项（已有）；「探索終了」不再直接置
+  `PENDING_END`，而是置 `FREEMOVE_FLAG_LEAVE_CONFIRM` 并关菜单：
+  - `FreeMove_AfterMenu` 看到后置 `FREEMOVE_FLAG_CONFIRMING`，用
+    `StartMenu(&MenuInfo_FreeMoveConfirm)` 弹「はい/いいえ」（`JTEXT`，LockGame 型）；
+  - `IdleLoop` 在 `CONFIRMING` 时等 `ProcScr_Menu` 消失：`はい` 已置
+    `PENDING_END` 走 EXIT，`いいえ` 则 `RestoreMapUi` 继续探索。
+- **文件**：`freemove-ui.c`、`freemove.c`、`freemove-internal.h`。
 - **构建**：`make all`。
-- **肉眼**：没有直接用 `MenuInfo_Map`；没有 `Proc_End` 自由移动 proc 的菜单 handler。
+- **肉眼**：没有直接用 `MenuInfo_Map`；没有 `Proc_End` 自由移动 proc 的菜单 handler；
+  确认菜单是独立的 LockGame 菜单，不复用主菜单的 DOOM 子菜单路径。
 - **功能**：
-  1. 离开 → 确认 → 回敌方阶段；取消 → 继续走；
+  1. 探索終了 → 确认 → はい回敌方阶段；いいえ回到探索、面板恢复；
   2. 中断 → 读档 → 回探索；
   3. Options/Status 正常。
 - **回滚**：revert E1。
