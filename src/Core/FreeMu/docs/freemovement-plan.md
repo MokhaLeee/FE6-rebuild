@@ -687,6 +687,9 @@ A 阶段的多数步骤应当「flag 关闭时二进制行为不变」。需要�
 
 ### F 阶段：验收
 
+> 延伸阅读：战斗场景往返（可操作战斗 + 返回原状态）与存档扩展的讨论记录见
+> [freemovement-scene-return.md](freemovement-scene-return.md)。
+
 #### F1 全矩阵回归
 
 - **目标**：一次完整的手动验收。

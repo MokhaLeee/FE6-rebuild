@@ -7,7 +7,9 @@
 > `freemove-internal.h`（模块内私有契约）。进度见 [freemovement-plan.md](freemovement-plan.md)；下文早期草案里出现的
 > `src/Common/gameflow/freemove.c` 均指这个模块目录。
 >
-> 本文只给方案、边界与改动点，不含代码改动。
+> 本文只给方案、边界与改动点，不含代码改动。战斗场景往返（自由移动中触发一场
+> 可操作战斗、打完回原图）与存档扩展的讨论记录见
+> [freemovement-scene-return.md](freemovement-scene-return.md)。
 > 参考实现：[MokhaLeee/FreeMovement](https://github.com/MokhaLeee/FreeMovement)
 > （FE8U 的 `cFreeMU` 补丁，作者 Mokha，原型来自 Sme）。本文 §13 对它做批判性对照。
 > 代码调研过程、跨模块隐性契约与「改这几块代码前先看什么」见
