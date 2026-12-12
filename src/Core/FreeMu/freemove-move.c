@@ -2,10 +2,11 @@
 
 #include "action.h"
 #include "bm.h"
+#include "eventinfo.h"
 #include "hardware.h"
 #include "map.h"
+#include "mapui.h"
 #include "mu.h"
-#include "playerphase.h"
 #include "trap.h"
 #include "unit.h"
 #include "unitsprite.h"
@@ -48,6 +49,24 @@ static struct MuProc *FreeMove_CurrentMu(struct FreeMoveProc *fm)
 	fm->mu = mu;
 
 	return mu;
+}
+
+static bool FreeMove_HasStepTrap(struct Unit *unit)
+{
+	struct Trap *trap;
+
+	if (unit == NULL)
+		return FALSE;
+
+	for (trap = GetTrap(0); trap->kind != TRAP_NONE; ++trap) {
+		if (trap->x != unit->x || trap->y != unit->y)
+			continue;
+
+		if (trap->kind == TRAP_STEP_FIRE || trap->kind == TRAP_STEP_PIKE)
+			return TRUE;
+	}
+
+	return FALSE;
 }
 
 static bool FreeMove_CanStep(struct Unit *unit, u8 dir)
@@ -208,18 +227,34 @@ bool FreeMove_CommitStep(ProcPtr proc)
 	if (fm->flags & FREEMOVE_FLAG_WALKING)
 		HideUnitSprite(unit);
 
-	/* 火/桩：内部可能 SpawnProcLocking，演出期间本 proc 被锁是正常的；
+	/* 火/桩：演出会占用 BG0/BG1 与 map UI 共享的 VRAM，先关面板；
 	 * 陷阱演出用 gActiveUnit + gAction.instigator 找「被踩的人」 */
 	gActiveUnit = unit;
 	gAction.instigator = unit->id;
+
+	if (!(UNIT_ATTRIBUTES(unit) & UNIT_ATTR_STEAL) && FreeMove_HasStepTrap(unit)) {
+		fm->flags |= FREEMOVE_FLAG_NEEDS_SYNC;
+		EndMapUi();
+	}
 
 	return DoHandleStepTraps(proc);
 }
 
 bool FreeMove_RunStepEvents(ProcPtr proc)
 {
-	/* 落地事件（event_list_move）：命中会起事件并返回 FALSE */
-	return StartAvailableMoveEvents(proc);
+	struct FreeMoveProc *fm = (void *)proc;
+
+	/* 落地事件（event_list_move）：命中时事件/弹窗要独占 BG0/BG1 的 VRAM，
+	 * 所以先关掉地图面板，事件结束后回 IDLE 再同步+恢复 UI */
+	if (!CheckAvailableMoveEvent())
+		return TRUE;
+
+	fm->flags |= FREEMOVE_FLAG_NEEDS_SYNC;
+
+	EndMapUi();
+	StartAvailableMoveEvent();
+
+	return FALSE;
 }
 
 void FreeMove_EndWalk(struct FreeMoveProc *fm)

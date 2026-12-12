@@ -159,6 +159,17 @@ static void FreeMove_IdleLoop(ProcPtr proc)
 		return;
 	}
 
+	/* 事件/陷阱结束后：先结束走路显示，再重认人、刷实体/精灵、恢复地图 UI */
+	if (fm->flags & FREEMOVE_FLAG_NEEDS_SYNC) {
+		fm->flags &= ~FREEMOVE_FLAG_NEEDS_SYNC;
+		FreeMove_EndWalk(fm);
+
+		if (!FreeMove_SyncFromWorld(fm)) {
+			Proc_Goto(proc, L_FREEMOVE_EXIT);
+			return;
+		}
+	}
+
 	/* 动作键之前先把走路中的 Mu 换回地图精灵 */
 	if (pressed & (KEY_BUTTON_B | KEY_BUTTON_L | KEY_BUTTON_R | KEY_BUTTON_START))
 		FreeMove_EndWalk(fm);

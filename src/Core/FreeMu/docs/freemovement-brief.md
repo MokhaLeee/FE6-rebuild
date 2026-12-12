@@ -111,6 +111,9 @@ BmMain_StartPhase（蓝方）
    → 读档重跑章节标题卡。
 8. 事件队列 `gEventScriptQueue[8]` 入队没有上界检查，一次别连起多个事件。
 9. 停步后不 `EndWalk` → 一直显示 Mu，不回普通精灵（或反过来精灵/ Mu 叠影）。
+10. 事件/陷阱前不 `EndMapUi` → 地图面板边框（`BGCHR_MAPUI_100`）和道具弹窗文字
+    （`BGCHR_0_TEXT_POPUP`）都在 0x06002000，互相覆盖成乱码；事件后用
+    `SyncFromWorld` 恢复地图 UI。
 
 ## 验证
 

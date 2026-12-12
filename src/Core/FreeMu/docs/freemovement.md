@@ -2464,6 +2464,13 @@ EvtListFunc(FLAG_CH2_AMBUSH, EventScr_Ch2_Ambush, Chapter2_CheckAmbush)
 进事件 / 商店 / 状态画面 / 小地图 / 菜单前先 `EndMapUi()`；返回后统一
 `RestoreMapUi()`。
 
+- **VRAM 别名（2026-12-12 修过）**：`DoStartMapUi` 把 `Img_MapUiElements` 解压到
+  `BGCHR_MAPUI_100`，即 **0x06002000**；获得道具等弹窗的文字字形用
+  `BGCHR_0_TEXT_POPUP`，也是 0x2000。所以事件/陷阱演出前必须先 `EndMapUi()`，
+  结束后再 `RestoreMapUi()`（`StartMapUi` 会重新解压 `Img_MapUiElements`）。
+  落地事件走 `FREEMOVE_FLAG_NEEDS_SYNC`：`RunStepEvents` 起事件前 `EndMapUi`，
+  回 IDLE 时 `SyncFromWorld` 统一恢复 UI；踩到火/桩时 `CommitStep` 也先 `EndMapUi`。
+
 ### E.2 状态画面
 
 ```c

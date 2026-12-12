@@ -385,10 +385,13 @@ A 阶段的多数步骤应当「flag 关闭时二进制行为不变」。需要�
 - **文件**：`freemove.c`、`freemove-move.c`、`freemove-internal.h`、`test-chapter.c`。
 - **构建**：`make all`。
 - **肉眼**：调用前 `gAction.instigator == mover id`；`PROC_CALL_2` 而不是 `PROC_CALL`；
-  陷阱演出期间 proc 被锁是预期的。
+  陷阱演出期间 proc 被锁是预期的。事件/陷阱前必须 `EndMapUi()`——地图面板的
+  `Img_MapUiElements`（`BGCHR_MAPUI_100` = 0x2000）和道具弹窗字形
+  （`BGCHR_0_TEXT_POPUP` = 0x2000）共用同一段 VRAM，结束由 `NEEDS_SYNC` 的
+  `SyncFromWorld` 恢复 UI。
 - **功能**：
   1. 往上走一格踩火：掉 10 HP / 演出，之后仍能继续走（Mu 会重建）；
-  2. 往左走到 (6,6)：触发 move 事件给伤药，`FLAG_101` 只触发一次；
+  2. 往左走到 (6,6)：触发 move 事件给伤药，章节旗标 `0x50` 只触发一次；
   3. 无事件/无陷阱的格子不影响移动。
 - **回滚**：revert C5。
 
@@ -705,10 +708,10 @@ Co-Authored-By: DeepSeek-V4.1-Flash <noreply@deepseek.com>
 | B5 | [x] | 52b87fe2 | |
 | C1 | [x] | — | 并入 C2，不单独提交 |
 | C2 | [x] | 1d8ba120 | 新增 `freemove-move.c` |
-| C3 | [ ] | | 已实现（`WALKING` + `EndWalk`），待提交 |
-| C4 | [ ] | | 验证步（代码在 C2/C3 已落地） |
-| C5 | [ ] | | |
-| C6 | [ ] | | |
+| C3 | [x] | 96f16281 | `WALKING` + `EndWalk`，连续走不闪精灵 |
+| C4 | [x] | db5770e0 | 验证步：新增 Fog Walk case |
+| C5 | [x] | d29fd9aa | 火陷阱 (7,5) + move 事件 (6,6) |
+| C6 | [x] | e0c0263b | 换人后 RenderMap |
 | D0 | [ ] | | |
 | D1 | [ ] | | |
 | D2 | [ ] | | |
