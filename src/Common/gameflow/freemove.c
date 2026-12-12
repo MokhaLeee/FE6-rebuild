@@ -11,10 +11,10 @@
 #include "constants/pids.h"
 
 /*
- * A5: the smallest phase body that can be entered and left.  It picks a
- * controllable blue unit, puts the cursor and the camera on it, and ends the
- * phase on B.  Walking (WALK), the interaction layer and the Mu/map UI come
- * in later steps, so only the labels needed so far exist.
+ * The minimal free-movement phase body (A5/B1).  INIT picks a controllable
+ * blue unit and anchors gAction/cursor/camera on it; the script then rebuilds
+ * the entity map and renders.  IDLE only ends the phase on B.  Walking
+ * (WALK), the interaction layer and the Mu/map UI come in later steps.
  */
 
 enum {
@@ -30,6 +30,7 @@ struct FreeMoveProc {
 };
 
 static void FreeMove_Init(ProcPtr proc);
+static void FreeMove_ResetActionStatus(struct Unit *unit);
 static void FreeMove_IdleLoop(ProcPtr proc);
 static void FreeMove_Exit(ProcPtr proc);
 static void FreeMove_OnEnd(ProcPtr proc);
@@ -62,12 +63,19 @@ PROC_LABEL(L_FREEMOVE_EXIT),
 static void FreeMove_Init(ProcPtr proc)
 {
 	struct FreeMoveProc *fm = (void *)proc;
-	struct Unit *unit = gActiveUnit;
+	struct Unit *unit = NULL;
 
 	/* SpawnProc 不清 0x2C 之后的字段；先置空，失败跳 EXIT 时才是 NULL */
 	fm->unit = NULL;
 
-	/* 开场事件可能改过 gActiveUnit；按规则重新选一次 */
+	/* 中断读档：gActiveUnit 不存档，先按随 Action 落盘的 instigator 认人 */
+	if (gBmSt.just_resumed)
+		unit = GetUnit(gAction.instigator);
+
+	if (!FreeMove_UnitIsControllable(unit))
+		unit = gActiveUnit;
+
+	/* 读档锚点与 gActiveUnit 都不可用时，按默认规则选人 */
 	if (!FreeMove_UnitIsControllable(unit))
 		unit = FreeMove_SelectDefaultUnit();
 
@@ -81,8 +89,7 @@ static void FreeMove_Init(ProcPtr proc)
 	gActiveUnit = unit;
 	gActiveUnitId = unit->id;
 
-	gAction.id = ACTION_NONE;
-	gAction.instigator = unit->id;
+	FreeMove_ResetActionStatus(unit);
 
 	gBmSt.cursor.x = unit->x;
 	gBmSt.cursor.y = unit->y;
@@ -93,6 +100,16 @@ static void FreeMove_Init(ProcPtr proc)
 	/* 直接定位相机；RenderMap 在脚本里紧跟这一步 */
 	gBmSt.camera.x = GetCameraCenteredX(unit->x * 16);
 	gBmSt.camera.y = GetCameraCenteredY(unit->y * 16);
+}
+
+static void FreeMove_ResetActionStatus(struct Unit *unit)
+{
+	/* 只清与本模式相关的字段，action_rand_st 要留给战斗 */
+	gAction.id = ACTION_NONE;
+	gAction.instigator = unit->id;
+	gAction.move_count = 0;
+	gAction.skill_sid = 0;
+	gBmSt.partial_actions_taken = 0;
 }
 
 static void FreeMove_IdleLoop(ProcPtr proc)
@@ -146,6 +163,10 @@ static bool FreeMove_UnitIsControllable(struct Unit *unit)
 		return FALSE;
 
 	if (unit->status == UNIT_STATUS_SLEEP || unit->status == UNIT_STATUS_BERSERK)
+		return FALSE;
+
+	/* 未部署/救出中的单位坐标可能是 -1 */
+	if (unit->x < 0 || unit->y < 0)
 		return FALSE;
 
 	return TRUE;
