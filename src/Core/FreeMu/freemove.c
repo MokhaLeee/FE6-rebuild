@@ -207,9 +207,6 @@ static void FreeMove_IdleLoop(ProcPtr proc)
 		PlaySe(SONG_6C);
 	}
 
-	/* 可交互格上的 A 提示（每帧重画） */
-	FreeMove_PutInteractHint(fm->unit);
-
 	if (pressed & KEY_BUTTON_B) {
 		Proc_Goto(proc, L_FREEMOVE_EXIT);
 		return;
@@ -243,6 +240,10 @@ static void FreeMove_IdleLoop(ProcPtr proc)
 	}
 
 	FreeMove_EndWalk(fm);
+
+	/* 只在真正停下（没有迈出下一步）时画 A 提示：连续走时格子之间只有
+	 * 1 帧 IDLE，如果这里每帧画，按住方向经过可交互格就会闪一下。 */
+	FreeMove_PutInteractHint(fm->unit);
 }
 
 static void FreeMove_Exit(ProcPtr proc)

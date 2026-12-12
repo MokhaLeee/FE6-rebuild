@@ -67,8 +67,8 @@ static bool FreeMove_IsFootCommandInteractable(struct Unit *unit, int cmd)
 	}
 }
 
-static bool FreeMove_FindInteractTarget(struct Unit *unit,
-					struct FreeMoveInteractTarget *target)
+static bool FreeMove_FindInteractTargetFrom(struct Unit *unit, int x, int y,
+					    struct FreeMoveInteractTarget *target)
 {
 	int cmd;
 	int i;
@@ -76,27 +76,27 @@ static bool FreeMove_FindInteractTarget(struct Unit *unit,
 	if (unit == NULL)
 		return FALSE;
 
-	cmd = GetAvailableTileEventCommand(unit->x, unit->y);
+	cmd = GetAvailableTileEventCommand(x, y);
 
 	if (FreeMove_IsFootCommandInteractable(unit, cmd)) {
-		target->x = unit->x;
-		target->y = unit->y;
+		target->x = x;
+		target->y = y;
 		target->kind = cmd;
 		return TRUE;
 	}
 
 	for (i = 0; i < 4; ++i) {
-		int x = unit->x + sNeighborDx[i];
-		int y = unit->y + sNeighborDy[i];
+		int nx = x + sNeighborDx[i];
+		int ny = y + sNeighborDy[i];
 
-		if (x < 0 || y < 0 || x >= gMapSize.x || y >= gMapSize.y)
+		if (nx < 0 || ny < 0 || nx >= gMapSize.x || ny >= gMapSize.y)
 			continue;
 
-		cmd = GetAvailableTileEventCommand(x, y);
+		cmd = GetAvailableTileEventCommand(nx, ny);
 
 		if (cmd == TILE_COMMAND_DOOR || cmd == TILE_COMMAND_BRIDGE) {
-			target->x = x;
-			target->y = y;
+			target->x = nx;
+			target->y = ny;
 			target->kind = cmd;
 			return TRUE;
 		}
@@ -104,17 +104,17 @@ static bool FreeMove_FindInteractTarget(struct Unit *unit,
 
 	/* 最后才是对话：四邻里找有 event_list_talk 的单位，两种 pid 顺序都查 */
 	for (i = 0; i < 4; ++i) {
-		int x = unit->x + sNeighborDx[i];
-		int y = unit->y + sNeighborDy[i];
+		int nx = x + sNeighborDx[i];
+		int ny = y + sNeighborDy[i];
 		struct Unit *other;
 
-		if (x < 0 || y < 0 || x >= gMapSize.x || y >= gMapSize.y)
+		if (nx < 0 || ny < 0 || nx >= gMapSize.x || ny >= gMapSize.y)
 			continue;
 
-		if (gMapUnit[y][x] == 0)
+		if (gMapUnit[ny][nx] == 0)
 			continue;
 
-		other = GetUnit(gMapUnit[y][x]);
+		other = GetUnit(gMapUnit[ny][nx]);
 
 		if (other == NULL || other == unit || other->pinfo == NULL)
 			continue;
@@ -127,8 +127,8 @@ static bool FreeMove_FindInteractTarget(struct Unit *unit,
 		    && !CheckAvailableTalkEvent(other->pinfo->id, unit->pinfo->id))
 			continue;
 
-		target->x = x;
-		target->y = y;
+		target->x = nx;
+		target->y = ny;
 		target->kind = FREEMOVE_TARGET_TALK;
 		target->partner = other;
 		return TRUE;
@@ -139,6 +139,14 @@ static bool FreeMove_FindInteractTarget(struct Unit *unit,
 
 void FreeMove_PutInteractHint(struct Unit *unit)
 {
+	if (unit == NULL)
+		return;
+
+	FreeMove_PutInteractHintAt(unit, unit->x, unit->y);
+}
+
+void FreeMove_PutInteractHintAt(struct Unit *unit, int x, int y)
+{
 	struct FreeMoveInteractTarget target;
 
 	if (unit == NULL)
@@ -147,7 +155,7 @@ void FreeMove_PutInteractHint(struct Unit *unit)
 	if (IsMapFadeActive())
 		return;
 
-	if (!FreeMove_FindInteractTarget(unit, &target))
+	if (!FreeMove_FindInteractTargetFrom(unit, x, y, &target))
 		return;
 
 	/* OnMain 每帧 ClearSprites()，这里每帧重画即可；palette 也跟着重设，
@@ -163,7 +171,11 @@ bool FreeMove_TryInteract(struct FreeMoveProc *fm)
 {
 	struct FreeMoveInteractTarget target;
 
-	return FreeMove_FindInteractTarget(fm->unit, &target);
+	if (fm->unit == NULL)
+		return FALSE;
+
+	return FreeMove_FindInteractTargetFrom(fm->unit, fm->unit->x, fm->unit->y,
+					       &target);
 }
 
 bool FreeMove_StartInteract(ProcPtr proc)
@@ -179,7 +191,7 @@ bool FreeMove_StartInteract(ProcPtr proc)
 		return TRUE;
 	}
 
-	if (!FreeMove_FindInteractTarget(unit, &target))
+	if (!FreeMove_FindInteractTargetFrom(unit, unit->x, unit->y, &target))
 		return FALSE;
 
 	if (target.kind == FREEMOVE_TARGET_TALK) {

@@ -71,6 +71,7 @@ void FreeMove_EndWalk(struct FreeMoveProc *fm);
 
 /* freemove-interact.c */
 void FreeMove_PutInteractHint(struct Unit *unit);
+void FreeMove_PutInteractHintAt(struct Unit *unit, int x, int y);
 bool FreeMove_TryInteract(struct FreeMoveProc *fm);
 bool FreeMove_StartInteract(ProcPtr proc);
 

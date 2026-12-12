@@ -243,6 +243,10 @@ void FreeMove_WaitStep(ProcPtr proc)
 	struct FreeMoveProc *fm = (void *)proc;
 	struct MuProc *mu = FreeMove_CurrentMu(fm);
 
+	/* 走路过程中按「这一步的目标格」画提示：一整步都可见，路过可交互格
+	 * 不会只闪 1 帧。 */
+	FreeMove_PutInteractHintAt(fm->unit, fm->x_to, fm->y_to);
+
 	if (mu == NULL || !IsMuActive(mu))
 		Proc_Break(proc);
 }

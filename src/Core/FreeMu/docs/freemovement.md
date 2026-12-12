@@ -2547,8 +2547,12 @@ void FreeMove_PutInteractHint(struct Unit *unit)
   `Pal_PlayRankTimeOBJ`（`config.c` 也是 `ApplyPalette(Pal_PlayRankTimeOBJ, 0x12)`
   后 `PutSysAButton(..., 0x12)`）。自由移动里把它加载到空闲的
   `OBPAL_MOVEPATH`（3），每帧画提示时重设（状态画面/事件会冲掉 OBJ 调色板）。
-- `OnMain` 每帧开头 `ClearSprites()`，所以不用手动擦除；只在 idle 画。
+- `OnMain` 每帧开头 `ClearSprites()`，所以不用手动擦除。**idle 时按脚下格画，
+  走路时（`FreeMove_WaitStep`）按「本步目标格」每帧画**：一整步约 8 帧都可见，
+  路过可交互格不会只闪 1 帧；停下后自然切回脚下格。
 - 每帧扫 `event_list_tile` 可以接受；嫌重就只在位置变化时算一次并缓存。
+  走路帧扫描用的是目标格 `(fm->x_to, fm->y_to)`（`FreeMove_PutInteractHintAt`），
+  所以提示会提前一步出现在要踏上的格子上。
 - D1 起按 A 会 `EndMapUi` + `StartAvailableTileEvent(x,y)` 起脚下事件，回 IDLE 后
   由 `NEEDS_SYNC` 的 `SyncFromWorld` 恢复。
 
