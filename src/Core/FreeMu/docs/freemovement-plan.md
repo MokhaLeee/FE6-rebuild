@@ -652,6 +652,21 @@ A 阶段的多数步骤应当「flag 关闭时二进制行为不变」。需要�
 - **文件**：无（或 1 行）。
 - **构建**：`make all`。
 - **肉眼**：没有新增存档字段；没有改 chunk。
+- **2026-12-12 静态核对结论（无代码改动）**：
+  - 普通存档：`struct GameSaveBlock` 直接内嵌 `struct PlaySt`，bit7 随档保存；
+    读普通档走 `GC` 的 `StartChapter`，而 `StartChapter` 里有
+    `gPlaySt.flags &= ~PLAY_FLAG_FREEMOVE`，所以下一章从「清掉」开始，由开场/
+    回合事件重新决定。
+  - 中断：`struct SuspendSaveBlock` 内嵌 `struct PlaySt` + `struct Action`
+    （`gAction.instigator` 也在），读档走 `ResumeChapterFromSuspend`（不清 bit7）
+    → `ResumeMapMainDuringPhase` → `BmMain_StartPhase` 看到 bit7 →
+    `ProcScr_FreeMove`，并在 `Init` 里按 `gAction.instigator` 认人。
+  - 章节结束/切章：`StartChapter` 清 bit7；`FreeMove_Exit` / `FreeMove_OnEnd`
+    也会清（含外部 `Proc_End` 的兜底）。
+  - 中途 `EvtSetMap`：`JumpToChapterDirectly` 不清 bit7；事件结束后 free move
+    的 `SyncFromWorld` 会发现操控单位已不可控 → 选默认单位，失败则 `EXIT`，
+    `OnEnd` 清 flag。属于「由事件显式决定」的边界，不加代码。
+  - `PLAY_FLAG_FREEMOVE` 是 bit7，查过其他模块没有占用。
 - **功能**：
   1. 中断 → 重启 → 读档：探索模式、位置正确；
   2. 普通存档 → 读档 → 重开章节：开场事件重新决定是否探索；
