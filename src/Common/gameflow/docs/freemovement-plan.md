@@ -268,13 +268,15 @@ A 阶段的多数步骤应当「flag 关闭时二进制行为不变」。需要�
 - **目标**：L 能开一个最小菜单，START 能开小地图；两者关闭后恢复。
 - **改动**：`MenuInfo_FreeMove`（先只放 Status / Options / Leave）、
   `FreeMove_OpenMenu`、`FreeMove_OpenMinimap`、`L_FREEMOVE_MENU/MINIMAP` 标签。
+  两处 `Open*` 之后都要 `PROC_YIELD` 一帧：菜单和小地图都自己 `LockGame`，锁只从
+  下一帧开始挡住本 proc（同 B3）。
 - **文件**：`freemove.c`。
 - **构建**：`make all`。
-- **肉眼**：菜单项的顺序/文本/宽高；`StartAdjustedMenu` 参数正确；没有用
-  `MenuInfo_Map`（它的「終了」会杀 player phase）。
+- **肉眼**：菜单项的顺序/文本/宽高；`StartAdjustedMenu` 的参数（按单位屏幕位置
+  决定放左/放右）；没有用 `MenuInfo_Map`（它的「終了」会杀 player phase）。
 - **功能**：
-  1. L 开菜单；B 关；Status 进状态画面；
-  2. START 开小地图；关闭后地图/面板正常；
+  1. L 开菜单；B 关；Status 进状态画面；Options 进设置；Leave 结束探索；
+  2. START 开小地图；关闭后地图/面板正常，相机和光标回到操控单位；
   3. 所有路径都能回到 idle，再按 B 退出。
 - **回滚**：revert B4。
 

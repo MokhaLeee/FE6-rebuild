@@ -980,9 +980,11 @@ static void FreeMove_AfterEvent(struct FreeMoveProc *proc)
 - **光标**：不画 `PutMapCursor`。`gBmSt.cursor` 仍然要维护（UI、存档、事件都读它），
   但 `cursor_sprite` 不参与绘制。这样不会出现「一个光标 + 一个人」的视觉噪音。
 - **状态画面**：`StartModernStatScreen(unit, proc)` 是加锁子 proc；从自由移动里调用后
-  直接 `Proc_Goto(IDLE)`，等锁释放即可。注意它结束时会 `InitBmDisplay()`，
-  `RefreshUnitSprites` 之后要重新 `FreeMove_HideUnitSprite()`。
-- **小地图**：`StartMinimap()` 是独立 proc；返回后同样要恢复地图 UI。
+  直接 `Proc_Goto(IDLE)`，等锁释放即可。它结束时会 `EndAllMus()` + `InitBmDisplay()`，
+  返回后 `SyncFromWorld` 会重建隐藏 Mu 并恢复地图 UI。
+- **小地图**：`StartMinimap()` 是独立 proc（自己 `LockGame`）；返回后
+  `RestoreMapUi()`，并把小地图留下的相机/光标拉回操控单位
+  （`GetCameraCenteredX` + `SetMapCursorPosition` + `RenderMap`）。
 - **单位面板显示「灰色」**：`GetUnitDisplayedSpritePalette` 对
   `UNIT_FLAG_TURN_ENDED` 返回灰色。自由移动若发生在回合中途（扩展用法），记得
   这会让地图精灵变灰；第一版在蓝方阶段起始进入，通常没有这个问题。
@@ -2699,12 +2701,16 @@ PROC_LABEL(L_FREEMOVE_STATUS),
 
 PROC_LABEL(L_FREEMOVE_MENU),
     PROC_CALL(FreeMove_OpenMenu),
-    PROC_CALL(FreeMove_AfterEvent),
+    /* 菜单自己 LockGame；让出一帧，锁生效后再跑恢复 */
+    PROC_YIELD,
+    PROC_CALL(FreeMove_AfterMenu),
     PROC_GOTO(L_FREEMOVE_IDLE),
 
 PROC_LABEL(L_FREEMOVE_MINIMAP),
     PROC_CALL(FreeMove_OpenMinimap),
-    PROC_CALL(FreeMove_AfterEvent),
+    /* 小地图自己 LockGame；同样让出一帧 */
+    PROC_YIELD,
+    PROC_CALL(FreeMove_AfterMinimap),
     PROC_GOTO(L_FREEMOVE_IDLE),
 
 PROC_LABEL(L_FREEMOVE_EXIT),

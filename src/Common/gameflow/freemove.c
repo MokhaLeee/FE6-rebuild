@@ -7,21 +7,26 @@
 #include "faction.h"
 #include "hardware.h"
 #include "map.h"
+#include "mapmenu.h"
 #include "mapui.h"
+#include "menu.h"
+#include "minimap.h"
 #include "mu.h"
 #include "statscreen.h"
 #include "unit.h"
 #include "unitsprite.h"
 
+#include "constants/msg.h"
 #include "constants/pids.h"
 
 /*
- * The free-movement phase body (A5/B1/B2/B3).  INIT picks a controllable
+ * The free-movement phase body (A5/B1/B2/B3/B4).  INIT picks a controllable
  * blue unit and anchors gAction/cursor/camera on it, keeps a hidden Mu ready
  * for walking and opens the map UI; while idle the normal unit sprite is the
- * visible unit.  IDLE ends the phase on B and can open the stat screen on R;
- * the stat screen is a locking child, so its return work runs only after it
- * ends.  Walking (WALK) and the interaction layer come in later steps.
+ * visible unit.  IDLE ends the phase on B, opens the stat screen on R, the
+ * map menu on L and the minimap on START.  The stat screen, the menu and the
+ * minimap bring their own game lock, so the return work runs only after they
+ * end.  Walking (WALK) and the interaction layer come in later steps.
  */
 
 enum {
@@ -36,24 +41,36 @@ enum {
 	L_FREEMOVE_EXIT,
 };
 
+enum {
+	FREEMOVE_FLAG_PENDING_END = (1 << 0),
+};
+
 struct FreeMoveProc {
 	/* 00 */ PROC_HEADER;
 
 	/* 2C */ struct Unit *unit;	/* 当前操控单位，通常等于 gActiveUnit */
 	/* 30 */ struct MuProc *mu;	/* 常驻但隐藏的 Mu；只 StartMu 一次，走路时 ShowMu */
+	/* 34 */ u8 flags;		/* FREEMOVE_FLAG_* */
 };
 
 static void FreeMove_Init(ProcPtr proc);
 static void FreeMove_ResetActionStatus(struct Unit *unit);
+static void FreeMove_CenterCamera(struct Unit *unit);
 static void FreeMove_IdleLoop(ProcPtr proc);
 static void FreeMove_OpenStatus(ProcPtr proc);
 static void FreeMove_AfterStatus(ProcPtr proc);
+static void FreeMove_OpenMenu(ProcPtr proc);
+static void FreeMove_AfterMenu(ProcPtr proc);
+static void FreeMove_OpenMinimap(ProcPtr proc);
+static void FreeMove_AfterMinimap(ProcPtr proc);
 static void FreeMove_Exit(ProcPtr proc);
 static void FreeMove_OnEnd(ProcPtr proc);
 
 static void FreeMove_EnsureMu(struct FreeMoveProc *fm);
 static void FreeMove_RestoreMapUi(void);
 static bool FreeMove_SyncFromWorld(struct FreeMoveProc *fm);
+
+static fu8 FreeMoveMenu_Leave_Select(struct MenuProc *menu, struct MenuEntProc *ent);
 
 static bool FreeMove_UnitIsControllable(struct Unit *unit);
 static struct Unit *FreeMove_SelectDefaultUnit(void);
@@ -87,6 +104,20 @@ PROC_LABEL(L_FREEMOVE_STATUS),
 	PROC_CALL(FreeMove_AfterStatus),
 	PROC_GOTO(L_FREEMOVE_IDLE),
 
+PROC_LABEL(L_FREEMOVE_MENU),
+	PROC_CALL(FreeMove_OpenMenu),
+	/* 菜单自己 LockGame，同样要让出一帧再跑恢复逻辑 */
+	PROC_YIELD,
+	PROC_CALL(FreeMove_AfterMenu),
+	PROC_GOTO(L_FREEMOVE_IDLE),
+
+PROC_LABEL(L_FREEMOVE_MINIMAP),
+	PROC_CALL(FreeMove_OpenMinimap),
+	/* 小地图自己 LockGame，同样要让出一帧再跑恢复逻辑 */
+	PROC_YIELD,
+	PROC_CALL(FreeMove_AfterMinimap),
+	PROC_GOTO(L_FREEMOVE_IDLE),
+
 PROC_LABEL(L_FREEMOVE_EXIT),
 	PROC_CALL(FreeMove_Exit),
 	PROC_END,
@@ -100,6 +131,7 @@ static void FreeMove_Init(ProcPtr proc)
 	/* SpawnProc 不清 0x2C 之后的字段；先置空，失败跳 EXIT 时才是 NULL */
 	fm->unit = NULL;
 	fm->mu = NULL;
+	fm->flags = 0;
 
 	/* 中断读档：gActiveUnit 不存档，先按随 Action 落盘的 instigator 认人 */
 	if (gBmSt.just_resumed)
@@ -131,8 +163,7 @@ static void FreeMove_Init(ProcPtr proc)
 	gPlaySt.y_cursor = unit->y;
 
 	/* 直接定位相机；RenderMap 在脚本里紧跟这一步 */
-	gBmSt.camera.x = GetCameraCenteredX(unit->x * 16);
-	gBmSt.camera.y = GetCameraCenteredY(unit->y * 16);
+	FreeMove_CenterCamera(unit);
 
 	FreeMove_EnsureMu(fm);
 }
@@ -145,6 +176,15 @@ static void FreeMove_ResetActionStatus(struct Unit *unit)
 	gAction.move_count = 0;
 	gAction.skill_sid = 0;
 	gBmSt.partial_actions_taken = 0;
+}
+
+static void FreeMove_CenterCamera(struct Unit *unit)
+{
+	if (unit == NULL)
+		return;
+
+	gBmSt.camera.x = GetCameraCenteredX(unit->x * 16);
+	gBmSt.camera.y = GetCameraCenteredY(unit->y * 16);
 }
 
 static void FreeMove_EnsureMu(struct FreeMoveProc *fm)
@@ -216,11 +256,24 @@ static bool FreeMove_SyncFromWorld(struct FreeMoveProc *fm)
 
 static void FreeMove_IdleLoop(ProcPtr proc)
 {
+	struct FreeMoveProc *fm = (void *)proc;
+
 	if (IsMapFadeActive())
 		return;
 
+	if (fm->flags & FREEMOVE_FLAG_PENDING_END) {
+		fm->flags &= ~FREEMOVE_FLAG_PENDING_END;
+		Proc_Goto(proc, L_FREEMOVE_EXIT);
+		return;
+	}
+
 	if (gKeySt->pressed & KEY_BUTTON_B) {
 		Proc_Goto(proc, L_FREEMOVE_EXIT);
+		return;
+	}
+
+	if (gKeySt->pressed & KEY_BUTTON_L) {
+		Proc_Goto(proc, L_FREEMOVE_MENU);
 		return;
 	}
 
@@ -228,6 +281,91 @@ static void FreeMove_IdleLoop(ProcPtr proc)
 		Proc_Goto(proc, L_FREEMOVE_STATUS);
 		return;
 	}
+
+	if (gKeySt->pressed & KEY_BUTTON_START) {
+		Proc_Goto(proc, L_FREEMOVE_MINIMAP);
+		return;
+	}
+}
+
+static fu8 FreeMoveMenu_Leave_Select(struct MenuProc *menu,
+				     struct MenuEntProc *ent)
+{
+	struct FreeMoveProc *fm = (void *)FindProc(ProcScr_FreeMove);
+
+	if (fm != NULL)
+		fm->flags |= FREEMOVE_FLAG_PENDING_END;
+
+	return MENU_ACTION_NOCURSOR | MENU_ACTION_END | MENU_ACTION_SE_6A |
+	       MENU_ACTION_CLEAR;
+}
+
+static struct MenuEntInfo CONST_DATA MenuEntInfo_FreeMove[] = {
+	{
+		.label = TEXT("　状況", " Status"),
+		.msg_help = MSG_655,
+		.available = MenuEntryEnabled,
+		.on_select = MapMenu_Status_Select,
+	},
+	{
+		.label = TEXT("　設定", " Options"),
+		.msg_help = MSG_656,
+		.available = MenuEntryEnabled,
+		.on_select = MapMenu_Options_Select,
+	},
+	{
+		.label = TEXT("　探索終了", " Leave"),
+		.msg_help = MSG_658,
+		.available = MenuEntryEnabled,
+		.on_select = FreeMoveMenu_Leave_Select,
+	},
+	{ 0 }, /* end */
+};
+
+static struct MenuInfo CONST_DATA MenuInfo_FreeMove = {
+	.rect = { 1, 2, 6, 0 },
+	.entries = MenuEntInfo_FreeMove,
+	.on_b_press = MenuActionClose,
+	.on_r_press = MenuActionHelpBox,
+	.on_help_box = MenuHelpBoxRegular,
+};
+
+static void FreeMove_OpenMenu(ProcPtr proc)
+{
+	EndMapUi();
+	/* 和 player phase 一样按单位在屏幕上的位置决定菜单放左还是放右 */
+	StartAdjustedMenu(&MenuInfo_FreeMove,
+			  gBmSt.cursor_sprite_target.x - gBmSt.camera.x, 1, 23);
+}
+
+static void FreeMove_AfterMenu(ProcPtr proc)
+{
+	struct FreeMoveProc *fm = (void *)proc;
+
+	/* 「探索終了」已经请求退出：不恢复面板，直接走 EXIT */
+	if (fm->flags & FREEMOVE_FLAG_PENDING_END) {
+		Proc_Goto(proc, L_FREEMOVE_EXIT);
+		return;
+	}
+
+	FreeMove_RestoreMapUi();
+}
+
+static void FreeMove_OpenMinimap(ProcPtr proc)
+{
+	EndMapUi();
+	StartMinimap();
+}
+
+static void FreeMove_AfterMinimap(ProcPtr proc)
+{
+	struct FreeMoveProc *fm = (void *)proc;
+
+	/* 小地图把相机/光标留在了浏览位置，回到操控单位 */
+	FreeMove_CenterCamera(fm->unit);
+
+	if (!FreeMove_SyncFromWorld(fm))
+		Proc_Goto(proc, L_FREEMOVE_EXIT);
 }
 
 static void FreeMove_OpenStatus(ProcPtr proc)
