@@ -631,12 +631,18 @@ A 阶段的多数步骤应当「flag 关闭时二进制行为不变」。需要�
 > Mu，收益低、还会和走/停切换打架；撞墙就是「不动」。
 
 - **目标**：连续走动画顺；速度可调。
-- **改动**：`FREEMOVE_STEP_SPEED` 调参；如需跑步动画，连续走时改用不带 HALT 的
-  脚本（独立分支，C3 的 `WALKING` 生命周期不变）。
-- **文件**：`freemove-move.c`。
+- **改动**：去掉 `FREEMOVE_STEP_SPEED` 常量，改用 `include/configs/configs.h` 的
+  `CONFIG_FREEMOVE_WALK_SPEED_Q4`（默认 `0x20` = 2 px/帧 = 8 帧/格，和普通步兵
+  步行一致；旧值 `0x18` 约 11 帧/格）。动画仍是「每格 `SET_SPEED/FACE/MOVE/HALT`」，
+  连续走复用同一个隐藏 Mu；不带 HALT 的跑步脚本先不做（需要自己数 `move_clock_q4`）。
+  **关键修复**：`FreeMove_ShowWalkMu` 只在 Mu 丢失时重建，不再每格调
+  `FreeMove_EnsureMu`——`EnsureMu → SetMuDefaultFacing → SetMuFacing →
+  SetSpriteAnimId → AnimRunFirstFrame` 会把走路动画重置回第一帧，导致看起来
+  永远停在第一帧。
+- **文件**：`freemove-move.c`、`include/configs/configs.h`。
 - **构建**：`make all`。
 - **肉眼**：速度只影响 `move_config`，不改 `config_walk_speed`；没有 `MOVE_CMD_BUMP`。
-- **功能**：连续走脚步/动画连贯；不同速度档位可切换。
+- **功能**：连续走脚步/动画连贯；改宏即可调速度档位。
 - **回滚**：revert E4。
 
 #### E5 存档全链路 + 跨章泄漏

@@ -34,6 +34,11 @@
 /* banim command misc fix */
 #define CONFIG_BANIM_ENTRY_FIX 1
 
+/* free movement per-tile walk speed, Q4 (0x20 = 2 px/frame, the normal
+ * infantry walk; 0x18 = 1.5 px/frame was the first value). This becomes
+ * mu->move_config; it does NOT touch gPlaySt.config_walk_speed. */
+#define CONFIG_FREEMOVE_WALK_SPEED_Q4 0x20
+
 /* free movement fog refresh:
  * 1 = redraw only the old/new vision-diamond union (borrows gMapOther as
  *     scratch, no extra RAM)

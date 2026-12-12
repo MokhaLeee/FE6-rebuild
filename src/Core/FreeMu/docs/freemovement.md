@@ -565,7 +565,7 @@ static void FreeMove_StartStep(struct FreeMoveProc *proc, int dir)
 	int n = 0;
 
 	scr[n++] = MOVE_CMD_SET_SPEED;
-	scr[n++] = 0x18;                       /* Q4 速度：0x18 = 24，约 11 帧/格 */
+	scr[n++] = CONFIG_FREEMOVE_WALK_SPEED_Q4;  /* Q4；0x20 = 2 px/帧，8 帧/格 */
 	scr[n++] = MOVE_CMD_FACE_BASE + dir;   /* 先转向，再迈步 */
 	scr[n++] = MOVE_CMD_MOVE_BASE + dir;
 	scr[n++] = MOVE_CMD_HALT;
@@ -586,7 +586,8 @@ static void FreeMove_StartStep(struct FreeMoveProc *proc, int dir)
 - `MOVE_CMD_SET_SPEED` 写的是 `mu->move_config`（Q4），`GetMuQ4MovementSpeed` 优先
   返回它。速度换算：每格需要累计 `16 << 4 = 256`，所以「每格帧数 ≈ 256 / speed」。
   `0x10` = 16 帧/格，`0x18` = 约 11 帧，`0x20` = 8 帧。**这就是参考实现
-  `FreeMU_MovingSpeed` 的 FE6 等价物，不需要打补丁。**
+  `FreeMU_MovingSpeed` 的 FE6 等价物，不需要打补丁。** E4 起用
+  `CONFIG_FREEMOVE_WALK_SPEED_Q4`（`include/configs/configs.h`，默认 `0x20`）。
 - `SetMuMoveScript` 固定拷贝 `0x40` 字节。不要传 6 字节的栈数组（读越界），用
   `u8 scr[MOVE_SCRIPT_MAX_LENGTH]` 并把尾部填 `MOVE_CMD_END`（`0xFF`）——注意
   `0x00` 是 `MOVE_CMD_MOVE_LEFT`，尾部不清零一旦越过 `HALT` 就会继续走。
@@ -735,10 +736,14 @@ WALK 等 `IsMuActive(mu)` 变假（一格走完），提交、回跑 IDLE，再�
 
 ### 6.7 速度、动画、相机
 
-- **速度**：`MOVE_CMD_SET_SPEED`，见 §6.3。建议值 0x18–0x20；不要直接改
+- **速度**：`MOVE_CMD_SET_SPEED`，见 §6.3。用 `CONFIG_FREEMOVE_WALK_SPEED_Q4`
+  （默认 `0x20` = 2 px/帧，与普通步兵步行一致）；不要直接改
   `gPlaySt.config_walk_speed`（那会影响普通阶段和事件）。
 - **动画**：`Mu` 的地图精灵按 `sMuWalkSpeedLut` / `mu->move_config` 播放；`MOVE_CMD_HALT`
-  会把 state 打成 `INACTIVE`，`Mu_OnLoop` 不再推进。想要「跑步动画」连贯，可以在
+  会把 state 打成 `INACTIVE`，`Mu_OnLoop` 不再推进。注意 `SetMuFacing` →
+  `SetSpriteAnimId` → `AnimRunFirstFrame` 会**重置动画到第一帧**，所以不能每格
+  调 `SetMuDefaultFacing`/`EnsureMu`；只在 Mu 刚创建或丢失时做一次，连续走时让
+  `sprite_anim` 的时钟自己跑。想要「跑步动画」连贯，可以在
   连续走时把每格的脚本改成 `{MOVE_CMD_SET_SPEED, s, MOVE_CMD_MOVE_*, }`（不带 HALT），
   但那样 `IsMuActive` 一直是 TRUE，需要自己数 `mu->move_clock_q4` 或另设状态。
   第一版建议就用 HALT + 每格一次，先保证正确。
@@ -2785,10 +2790,7 @@ void FreeMove_Enable(void);
 #include "constants/songs.h"
 #include "constants/videoalloc_global.h"
 
-enum
-{
-    FREEMOVE_STEP_SPEED = 0x18,   /* Q4；约 11 帧/格 */
-};
+/* 速度由 CONFIG_FREEMOVE_WALK_SPEED_Q4 决定（默认 0x20 = 2 px/帧） */
 
 /* 下标就是 FACING_LEFT/RIGHT/DOWN/UP */
 static i8 CONST_DATA sDirectionDx[4] = { -1, +1,  0,  0 };
@@ -3076,7 +3078,7 @@ static void FreeMove_StartStep(struct FreeMoveProc *fm, u8 dir)
     u8 n = 0;
 
     scr[n++] = MOVE_CMD_SET_SPEED;
-    scr[n++] = FREEMOVE_STEP_SPEED;
+    scr[n++] = CONFIG_FREEMOVE_WALK_SPEED_Q4;
     scr[n++] = MOVE_CMD_FACE_BASE + dir;
     scr[n++] = MOVE_CMD_MOVE_BASE + dir;
     scr[n++] = MOVE_CMD_HALT;
@@ -4539,7 +4541,7 @@ static void TestFreeMove_CanStep(struct EventProc *proc)
    或记录上一次刷新格，走 4 格才刷一次）。
 3. **再省提示**：`PutInteractHint` 只在 idle 且「位置/朝向变化」时重算，结果缓存在
    `fm->flags`/字段里；不要每帧扫 `event_list_tile`。
-4. **最后调速度**：`FREEMOVE_STEP_SPEED` 从 0x18 调；不要在 `CommitStep` 里 sleep。
+4. **最后调速度**：调 `CONFIG_FREEMOVE_WALK_SPEED_Q4`；不要在 `CommitStep` 里 sleep。
 
 ### T.3 不要做的优化
 

@@ -19,10 +19,6 @@
  * only switches back to the map sprite when the walk ends.
  */
 
-enum {
-	FREEMOVE_STEP_SPEED = 0x18,	/* Q4；约 11 帧/格 */
-};
-
 /* 下标就是 FACING_LEFT/RIGHT/DOWN/UP */
 static i8 CONST_DATA sDirectionDx[4] = { -1, +1, 0, 0 };
 static i8 CONST_DATA sDirectionDy[4] = { 0, 0, +1, -1 };
@@ -174,7 +170,14 @@ static bool FreeMove_ShowWalkMu(struct FreeMoveProc *fm)
 {
 	struct Unit *unit = fm->unit;
 
-	FreeMove_EnsureMu(fm);
+	/* 只在 Mu 丢了的时候重建。EnsureMu 会 SetMuDefaultFacing，而
+	 * SetMuFacing → SetSpriteAnimId → AnimRunFirstFrame 会把走路动画重置
+	 * 回第一帧；每格都调的话，一格 8 帧、动画间隔 10 帧，看起来就永远
+	 * 停在第一帧。 */
+	FreeMove_CurrentMu(fm);
+
+	if (fm->mu == NULL)
+		FreeMove_EnsureMu(fm);
 
 	if (fm->mu == NULL)
 		return FALSE;	/* 4 个 Mu 槽全占：没有动画，CommitStep 直接落地 */
@@ -206,7 +209,7 @@ static void FreeMove_StartStep(struct FreeMoveProc *fm, u8 dir)
 	memset(scr, MOVE_CMD_END, sizeof(scr));
 
 	scr[0] = MOVE_CMD_SET_SPEED;
-	scr[1] = FREEMOVE_STEP_SPEED;
+	scr[1] = CONFIG_FREEMOVE_WALK_SPEED_Q4;
 	scr[2] = MOVE_CMD_FACE_BASE + dir;
 	scr[3] = MOVE_CMD_MOVE_BASE + dir;
 	scr[4] = MOVE_CMD_HALT;
