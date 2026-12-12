@@ -13,17 +13,19 @@
 #include "unitsprite.h"
 
 /*
- * The free-movement phase body (A5..B4).  INIT picks a controllable blue
+ * The free-movement phase body (A5..C2).  INIT picks a controllable blue
  * unit and anchors gAction/cursor/camera on it, keeps a hidden Mu ready for
  * walking and opens the map UI; while idle the normal unit sprite is the
  * visible unit.  IDLE ends the phase on B, opens the stat screen on R, the
- * map menu on L and the minimap on START.  Those screens bring their own
- * game lock, so their return work runs only after they end.  Walking (WALK)
- * and the interaction layer come in later steps.
+ * map menu on L and the minimap on START, and breaks into WALK when a
+ * direction key asks for one step.  Those screens bring their own game lock,
+ * so their return work runs only after they end.  The interaction layer
+ * comes in later steps.
  *
  * The module is split by concern: this file owns the proc script and the
  * phase lifecycle, freemove-unit.c the controlled unit / camera / hidden Mu,
- * and freemove-ui.c the menu, stat screen and minimap entry points.
+ * freemove-move.c the per-tile walking, and freemove-ui.c the menu, stat
+ * screen and minimap entry points.
  */
 
 static void FreeMove_Init(ProcPtr proc);
@@ -49,6 +51,14 @@ PROC_LABEL(L_FREEMOVE_INIT),
 
 PROC_LABEL(L_FREEMOVE_IDLE),
 	PROC_REPEAT(FreeMove_IdleLoop),
+
+	/* fallthrough：IdleLoop 用 Proc_Break 进 WALK */
+
+PROC_LABEL(L_FREEMOVE_WALK),
+	PROC_CALL(FreeMove_BeginStep),
+	PROC_REPEAT(FreeMove_WaitStep),
+	PROC_CALL(FreeMove_CommitStep),
+	PROC_GOTO(L_FREEMOVE_IDLE),
 
 PROC_LABEL(L_FREEMOVE_STATUS),
 	PROC_CALL(FreeMove_OpenStatus),
@@ -87,6 +97,12 @@ static void FreeMove_Init(ProcPtr proc)
 	/* SpawnProc 不清 0x2C 之后的字段；先置空，失败跳 EXIT 时才是 NULL */
 	fm->unit = NULL;
 	fm->mu = NULL;
+	fm->x_from = 0;
+	fm->y_from = 0;
+	fm->x_to = 0;
+	fm->y_to = 0;
+	fm->facing = FACING_DOWN;
+	fm->pending_dir = 0xFF;
 	fm->flags = 0;
 
 	/* 中断读档：gActiveUnit 不存档，先按随 Action 落盘的 instigator 认人 */
@@ -156,6 +172,9 @@ static void FreeMove_IdleLoop(ProcPtr proc)
 		Proc_Goto(proc, L_FREEMOVE_MINIMAP);
 		return;
 	}
+
+	if (FreeMove_TryStep(fm))
+		Proc_Break(proc);
 }
 
 static void FreeMove_Exit(ProcPtr proc)

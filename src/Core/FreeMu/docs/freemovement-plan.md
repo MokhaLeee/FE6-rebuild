@@ -101,8 +101,8 @@ A 阶段的多数步骤应当「flag 关闭时二进制行为不变」。需要�
 | B3 | 状态画面 R + 返回复原 | `freemove.c` | ≤ 80 行 |
 | B4 | 菜单 L + 小地图 START | `freemove.c` | ≤ 120 行 |
 | B5 | 菜单「中断」+ 读档回自由移动 | 测试/无代码或 ≤ 40 行 | ≤ 40 行 |
-| C1 | 转向（不移动） | `freemove.c` | ≤ 50 行 |
-| C2 | 按一次走一格 | `freemove.c` | ≤ 120 行 |
+| C1 | ~~转向~~ 并入 C2 | — | — |
+| C2 | 按一次走一格 | `freemove-move.c`（新）、`freemove.c` | ≤ 120 行 |
 | C3 | 按住连续走 | `freemove.c` | ≤ 40 行 |
 | C4 | 雾/视野逐格刷新 | `freemove.c` | ≤ 60 行 |
 | C5 | 踩踏陷阱 + 落地事件 | `freemove.c` | ≤ 60 行 |
@@ -308,34 +308,31 @@ A 阶段的多数步骤应当「flag 关闭时二进制行为不变」。需要�
 
 ### C 阶段：移动（一次只加一种行为）
 
-#### C1 转向（不移动）
+#### C1 转向（不移动）——已并入 C2，跳过
 
-- **目标**：按方向只改变朝向，验证输入与 Mu 朝向。
-- **改动**：`FreeMove_GetHeldDirection`（用 `pressed` 或 `held` 都可，但只发 `FACE`
-  命令）；`UpdateFacing` 用 `SetMuMoveScript({FACE_x, HALT})`。
-- **文件**：`freemove.c`。
-- **构建**：`make all`。
-- **肉眼**：脚本里只有 `MOVE_CMD_FACE_*`，没有 `MOVE_CMD_MOVE_*`；不写坐标/`gMapUnit`。
-- **功能**：按方向 → 单位转向；按反方向 → 转身；坐标不变。
-- **回滚**：revert C1（回到 B 阶段，无输入）。
+> 2026-12-12 决定：待机显示普通 unit sprite 后，地图精灵没有 4 向朝向，
+> 「只转身」没有可验证的视觉。`facing` 改为内部状态（最后一次移动方向），
+> 撞墙的转向/反馈留到 E4 的 BUMP。因此 C1 不单独落 commit，直接做 C2。
 
 #### C2 按一次走一格
 
 - **目标**：把「一格」的完整链路（判定 → Mu → 提交）跑通，但**不做连续移动**。
-- **改动**：`CanStep`、`StartStep`、`BeginStep`、`WaitStep`、`CommitStep`；
-  方向用 `pressed` 边沿，走完一格后必须松手再按才走下一格（加
-  `fm->wait_release` 或比较 `gKeySt->previous`）。
-- **文件**：`freemove.c`。
+- **改动**：新增 `freemove-move.c`（`CanStep`/`GetPressedDirection`/`TryStep`/
+  `StartStep`/`BeginStep`/`WaitStep`/`CommitStep`）；`freemove.c` 的 IDLE 末尾调
+  `FreeMove_TryStep` + `Proc_Break`，脚本加 `L_FREEMOVE_WALK`；内部头加移动字段与
+  原型。方向用 `pressed` 边沿，天然满足「按住只走一格」，不需要 `wait_release`。
+- **文件**：`freemove-move.c`（新）、`freemove.c`、`freemove-internal.h`。
 - **构建**：`make all`。
 - **肉眼**：`CommitStep` 里坐标与 `gMapUnit` 成对更新；没有 `func_fe6_08017EDC`；
-  没有 `TURN_ENDED/HAD_ACTION`；没有 `RefreshUnitSprites`（除非雾章，下一步再加）。
+  没有 `TURN_ENDED/HAD_ACTION`；`BeginStep` 才 `ShowMu` + `HideUnitSprite`，
+  `CommitStep` 末尾 `RefreshUnitSprites` 后 `HideMu`（待机精灵策略要求每步恢复）。
 - **功能**：
-  1. 按右 → 走一格并停住；
+  1. 按右 → 走一格并停住（Mu 走路，落地变回地图精灵）；
   2. 按住右不放 → 仍只走一格；
   3. 松手再按 → 再走一格；
   4. 撞墙/地图边缘 → 不动，无卡死；
   5. 走上已占领格/雾中敌人格 → 不动。
-- **回滚**：revert C2（回到「只能转向」）。
+- **回滚**：revert C2（回到 B 阶段，无移动输入）。
 
 #### C3 按住连续走
 
@@ -712,7 +709,7 @@ Co-Authored-By: DeepSeek-V4.1-Flash <noreply@deepseek.com>
 
 - A1–A4 是线性依赖；A5 依赖 A4。
 - B1–B5 依赖 A5；B3 依赖 B2（Mu/UI），B4 依赖 B2，B5 依赖 B4。
-- C1 依赖 B2；C2 依赖 C1；C3 依赖 C2；C4/C5/C6 依赖 C2。
+- C2 依赖 B2；C3 依赖 C2；C4/C5/C6 依赖 C2（C1 已并入 C2）。
 - D0 依赖 B2；D1 依赖 D0；D2/D3 依赖 D1；D4 依赖 D1（商店也走 `AfterEvent`）；
   D5 依赖 D1（复用 `AfterEvent`）；D6 依赖 D1–D5。
 - E1 依赖 B5/D1；E3 依赖 D1；E4 依赖 C3；E5 依赖 B5/E1。
@@ -755,7 +752,7 @@ B3 状态画面
 B4 菜单 + 小地图
 B5 中断读档
 --------------------------------  Gate B：能停、能退、能读档
-C1 转向
+C1 转向（并入 C2）
 C2 一次一格
 C3 按住连续
 C4 雾/视野

@@ -567,7 +567,9 @@ static void FreeMove_StartStep(struct FreeMoveProc *proc, int dir)
   返回它。速度换算：每格需要累计 `16 << 4 = 256`，所以「每格帧数 ≈ 256 / speed」。
   `0x10` = 16 帧/格，`0x18` = 约 11 帧，`0x20` = 8 帧。**这就是参考实现
   `FreeMU_MovingSpeed` 的 FE6 等价物，不需要打补丁。**
-- `SetMuMoveScript` 只拷贝 `0x40` 字节，脚本要短、要以 `HALT` 或 `END` 结尾。
+- `SetMuMoveScript` 固定拷贝 `0x40` 字节。不要传 6 字节的栈数组（读越界），用
+  `u8 scr[MOVE_SCRIPT_MAX_LENGTH]` 并把尾部填 `MOVE_CMD_END`（`0xFF`）——注意
+  `0x00` 是 `MOVE_CMD_MOVE_LEFT`，尾部不清零一旦越过 `HALT` 就会继续走。
 - `MOVE_CMD_FACE_*` 是「不移动只转向」，后面还能跟移动命令；如果不需要，可以省略。
 - 不要用 `MovePath` / `InitMovePath` / `UpdateMovePath` / `GenMoveScriptFromMovePath`：
   那套是「光标选终点 + 移动力预算 + 路径图形」，和逐格自由移动是两种东西。
@@ -605,6 +607,12 @@ static void FreeMove_CommitStep(struct FreeMoveProc *proc)
 	DoHandleStepTraps(proc);
 }
 ```
+
+> **待机/走路的精灵切换（2026-12-12 修订）**：待机显示普通地图精灵，只有走路时
+> 显示 Mu。所以 `BeginStep` 里 `ShowMu(mu)` + `HideUnitSprite(unit)`；`CommitStep`
+> 末尾必须 `RefreshUnitSprites()` 让地图精灵落到新格（重建会覆盖 `0x80` 隐藏位，
+> 正好恢复可见），再 `HideMu(mu)`。非雾章不需要 `RefreshEntityMaps` / `RenderMap`
+> ——那两步只有 `gPlaySt.vision != 0` 时才做。
 
 > 屋顶/室内的好消息：全部 16 张移动表里 `TERRAIN_ROOF` 都是 `-1`，
 > `CanUnitCrossTerrain` 一律返回假，所以**自由移动根本走不上屋顶格**，

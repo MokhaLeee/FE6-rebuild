@@ -41,7 +41,11 @@ struct FreeMoveProc {
 
 	/* 2C */ struct Unit *unit;	/* 当前操控单位，通常等于 gActiveUnit */
 	/* 30 */ struct MuProc *mu;	/* 常驻但隐藏的 Mu；只 StartMu 一次，走路时 ShowMu */
-	/* 34 */ u8 flags;		/* FREEMOVE_FLAG_* */
+	/* 34 */ i8 x_from, y_from;	/* 本步起点 */
+	/* 36 */ i8 x_to, y_to;	/* 本步终点 */
+	/* 38 */ u8 facing;		/* FACING_*，最后一次移动方向 */
+	/* 39 */ u8 pending_dir;	/* IdleLoop 选中、WALK 消费的方向（0xFF = 无） */
+	/* 3A */ u8 flags;		/* FREEMOVE_FLAG_* */
 };
 
 /* freemove-unit.c */
@@ -51,6 +55,12 @@ void FreeMove_ResetActionStatus(struct Unit *unit);
 void FreeMove_CenterCamera(struct Unit *unit);
 void FreeMove_EnsureMu(struct FreeMoveProc *fm);
 bool FreeMove_SyncFromWorld(struct FreeMoveProc *fm);
+
+/* freemove-move.c */
+bool FreeMove_TryStep(struct FreeMoveProc *fm);
+void FreeMove_BeginStep(ProcPtr proc);
+void FreeMove_WaitStep(ProcPtr proc);
+void FreeMove_CommitStep(ProcPtr proc);
 
 /* freemove-ui.c */
 void FreeMove_RestoreMapUi(void);

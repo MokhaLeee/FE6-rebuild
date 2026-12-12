@@ -46,12 +46,16 @@ BmMain_StartPhase（蓝方）
 
 - `CanStep`：目标格在界内、`gMapUnit == 0`、`gMapHidden == 0`、
   `CanUnitCrossTerrain` 为真。**不看移动力、不看 `gMapMovement`。**
-- 走一格：`SetMuMoveScript({SET_SPEED,0x18, FACE_dir, MOVE_dir, HALT, END})`，
+- **待机用普通地图精灵，只有走路时显示 Mu**；`BeginStep` 才 `ShowMu` +
+  `HideUnitSprite`，一格的 `SetMuMoveScript({SET_SPEED,0x18, FACE_dir, MOVE_dir,
+  HALT, …})`（尾部填 `MOVE_CMD_END`，`SetMuMoveScript` 固定拷 0x40 字节），
   等 `IsMuActive` 变假。
 - 提交：`unit->x/y`、`gMapUnit`（旧格清 0、新格写 id）、`gBmSt.cursor`、
-  `gPlaySt.x_cursor`；雾章再 `RefreshEntityMaps + RenderMap + RefreshUnitSprites`。
-- **不碰 `UNIT_FLAG_HIDDEN`**；只 `HideUnitSprite`，让 Mu 当可见单位。
-- `RefreshUnitSprites` 会重建 `map_sprite->config`，把隐藏位冲掉——**每次刷新后重隐藏**。
+  `gPlaySt.x_cursor`；然后 `RefreshUnitSprites()` 让地图精灵落到新格、`HideMu`。
+  雾章再额外 `RefreshEntityMaps + RenderMap`。
+- **不碰 `UNIT_FLAG_HIDDEN`**；只 `HideUnitSprite` / `ShowUnitSprite` 切换。
+- `RefreshUnitSprites` 会重建 `map_sprite->config`，把隐藏位冲掉——走路中刷新要
+  重新隐藏，落地时正好利用这一点恢复精灵。
 
 ## 交互
 
@@ -81,7 +85,7 @@ BmMain_StartPhase（蓝方）
 | 4 | Init：选人/相机/光标/`gAction` | 相机对准 Roy |
 | 5 | 隐藏 Mu + 地图 UI | 待机是普通精灵、面板显示 Roy |
 | 6 | 状态画面 / 菜单 / 小地图 | 进得去、回得来 |
-| 7 | 只转向 | 按方向转身、不走 |
+| 7 | ~~只转向~~ 并入 C2 | — |
 | 8 | 按一次走一格 | 走一格停住，松手再按 |
 | 9 | 按住连续走 | 连续走，松手停 |
 | 10 | 雾/陷阱/落地事件/换人 | 雾章、火桩、move 事件、SELECT |
