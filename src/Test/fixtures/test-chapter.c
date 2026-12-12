@@ -231,14 +231,23 @@ static EventListScr const EventListScr_TestBattle_Move[] = {
 	EvtListEnd
 };
 
+/* D4：测试用军具店列表（0 结尾） */
+static u16 const ShopItems_Test[] = {
+	IID_IRONSWORD,
+	IID_VULNERARY,
+	0
+};
+
 /* D0/D1：站在 (6,6) 画 A 提示，按 A 触发 VISIT；旗标让它只触发一次
  * D2：(5,5) 放一个宝箱，按 A 开箱（4000G + 地图变化，一次性）
- * D3：(3,5) 门、(1,5) 吊桥，站在四邻按 A 打开（固定上/下/左/右扫描） */
+ * D3：(3,5) 门、(1,5) 吊桥，站在四邻按 A 打开（固定上/下/左/右扫描）
+ * D4：(4,4) 军具店，站在格上按 A（可重复进） */
 static EventListScr const EventListScr_TestBattle_Tile[] = {
 	EvtListTile(TEST_FLAG_FREE_MOVE_VISIT, EventScr_TestTileVisit, 6, 6, TILE_COMMAND_VISIT)
 	EvtListChest(TEST_FLAG_FREE_MOVE_CHEST, IID_GOLD, 4000, 5, 5, TILE_COMMAND_CHEST)
 	EvtListDoor(TEST_FLAG_FREE_MOVE_DOOR, EVENT_NOSCRIPT, 3, 5, TILE_COMMAND_DOOR)
 	EvtListDrawbridge(TEST_FLAG_FREE_MOVE_BRIDGE, EVENT_NOSCRIPT, 1, 5, TILE_COMMAND_BRIDGE)
+	EvtListShop(0, ShopItems_Test, 4, 4, TILE_COMMAND_ARMORY)
 	EvtListEnd
 };
 

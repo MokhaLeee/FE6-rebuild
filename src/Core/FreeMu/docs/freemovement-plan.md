@@ -514,16 +514,23 @@ A 阶段的多数步骤应当「flag 关闭时二进制行为不变」。需要�
 #### D4 商店 + UI 恢复
 
 - **目标**：`ARMORY/VENDOR/SECRET` 能开，关店后地图 UI 回来。
-- **改动**：`CheckTilePrecondition` 加商店；`SECRET` 查会员卡；`RestoreMapUi`
-  在 `AfterEvent` 里生效（B2 已写，这里验证）。
-- **文件**：`freemove.c` + 测试章 `EvtListShop`。
+- **改动**：`FreeMove_IsFootCommandInteractable` 加 `ARMORY/VENDOR`；`SECRET`
+  用 `FindUnitItemSlot(unit, IID_MEMBERCARD)` 判定（和 `CheckAvailableShopTileEvent`
+  一致）。A 仍走原版 `StartAvailableTileEvent`：商店的
+  `ARMORY/VENDOR/SECRET` 分支会 `Start*ScreenOrphaned`，内部 `EndMapUi` +
+  `ProcScr_Shop`；关店时 `InitBmDisplay` + `UnlockGame`，之后自由移动的
+  `NEEDS_SYNC → SyncFromWorld` 把地图 UI/Mu/精灵恢复回来。没有在 C 侧写买卖逻辑。
+- **测试数据**：`(4,4)` 放一个可重复的军具店（`EvtListShop(0, ShopItems_Test,
+  4, 4, TILE_COMMAND_ARMORY)`，商品铁剑/伤药）。
+- **文件**：`freemove-interact.c`、`test-chapter.c`。
 - **构建**：`make all`。
-- **肉眼**：没有在 C 侧写买卖逻辑；关店后的恢复只走 `RestoreMapUi`。
+- **肉眼**：没有在 C 侧写买卖逻辑；关店后的恢复只走 `RestoreMapUi`；`SECRET`
+  无会员卡时连 A 提示都不出现。
 - **功能**：
-  1. 站武器店/道具店按 A：商店开；
-  2. 关店后地图 UI、Mu、精灵都回来；
-  3. 秘店无会员卡不触发；有卡能开；
-  4. 商店里钱/买卖正常，回来能继续走。
+  1. 站到 (4,4) 按 A：军具店打开；
+  2. 关店后地图面板、Mu、精灵都回来，能继续走；
+  3. 再按 A 能重新进店（商店是可重复事件）；
+  4. 商店里钱/买卖正常。
 - **回滚**：revert D4（商店入口消失，其余交互不受影响）。
 
 #### D5 对话

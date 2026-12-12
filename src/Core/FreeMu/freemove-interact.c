@@ -5,12 +5,14 @@
 #include "bmfx.h"
 #include "eventinfo.h"
 #include "hardware.h"
+#include "item.h"
 #include "itemaction.h"
 #include "map.h"
 #include "mapui.h"
 #include "sound.h"
 #include "unit.h"
 
+#include "constants/iids.h"
 #include "constants/songs.h"
 #include "constants/terrains.h"
 #include "constants/videoalloc_global.h"
@@ -40,6 +42,24 @@ struct FreeMoveInteractTarget {
 static const i8 sNeighborDx[4] = { 0, 0, -1, +1 };
 static const i8 sNeighborDy[4] = { -1, +1, 0, 0 };
 
+static bool FreeMove_IsFootCommandInteractable(struct Unit *unit, int cmd)
+{
+	switch (cmd) {
+	case TILE_COMMAND_VISIT:
+	case TILE_COMMAND_CHEST:
+	case TILE_COMMAND_ARMORY:
+	case TILE_COMMAND_VENDOR:
+		return TRUE;
+
+	case TILE_COMMAND_SECRET:
+		/* 秘密店要会员卡，和 CheckAvailableShopTileEvent 一致 */
+		return FindUnitItemSlot(unit, IID_MEMBERCARD) >= 0;
+
+	default:
+		return FALSE;
+	}
+}
+
 static bool FreeMove_FindInteractTarget(struct Unit *unit,
 					struct FreeMoveInteractTarget *target)
 {
@@ -51,7 +71,7 @@ static bool FreeMove_FindInteractTarget(struct Unit *unit,
 
 	cmd = GetAvailableTileEventCommand(unit->x, unit->y);
 
-	if (cmd == TILE_COMMAND_VISIT || cmd == TILE_COMMAND_CHEST) {
+	if (FreeMove_IsFootCommandInteractable(unit, cmd)) {
 		target->x = unit->x;
 		target->y = unit->y;
 		return TRUE;
@@ -189,7 +209,11 @@ bool FreeMove_StartInteract(ProcPtr proc)
 		return FALSE;
 	}
 
-	/* VISIT 等：脚下/邻格事件都走原版入口（等价 DoVisitAction） */
+	/* VISIT / 商店等：都走原版入口（StartAvailableTileEvent 内部对
+	 * ARMORY/VENDOR/SECRET 会起商店 proc，并自己 EndMapUi/InitBmDisplay） */
+	gActiveUnit = unit;
+	gActiveUnitId = unit->id;
+
 	fm->flags |= FREEMOVE_FLAG_NEEDS_SYNC;
 	FreeMove_EndMapUi();
 	StartAvailableTileEvent(target.x, target.y);
