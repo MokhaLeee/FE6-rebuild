@@ -147,6 +147,24 @@ static EventScr const EventScr_TestBattle_Victory[] = {
 enum {
 	TEST_FLAG_FREE_MOVE_MOVE_EVENT = 0x50,
 	TEST_FLAG_FREE_MOVE_VISIT = 0x51,
+	TEST_FLAG_FREE_MOVE_CHEST = 0x52,
+};
+
+static const u16 Tiles_MapChange_Test_0[] = {
+	0x4,	/* metatile 1 = CHEST_OPENED */
+};
+
+/* 测试章自己的地图变化：宝箱 (5,5) 打开后换成「已开」图块 */
+const struct MapChangeInfo MapChange_Test[] = {
+	{
+		.id = 0,
+		.x = 5,
+		.y = 5,
+		.width = 1,
+		.height = 1,
+		.metatiles = Tiles_MapChange_Test_0,
+	},
+	{ .id = -1 }
 };
 
 /* 自由移动的落地事件：走到 (5,6) 给一瓶伤药，只触发一次 */
@@ -156,9 +174,9 @@ static EventScr const EventScr_TestMoveEvent[] = {
 	EvtEnd
 };
 
-/* 脚下 tile 事件：在 (6,6) 按 A 触发（D1 的 VISIT） */
+/* 脚下 tile 事件：在 (6,6) 按 A 触发（D1 的 VISIT），给一把宝箱钥匙 */
 static EventScr const EventScr_TestTileVisit[] = {
-	EvtGiveItem(IID_VULNERARY)
+	EvtGiveItem(IID_CHESTKEY)
 	EvtClearSkip
 	EvtEnd
 };
@@ -177,9 +195,11 @@ static EventListScr const EventListScr_TestBattle_Move[] = {
 	EvtListEnd
 };
 
-/* D0/D1：站在 (6,6) 画 A 提示，按 A 触发 VISIT；旗标让它只触发一次 */
+/* D0/D1：站在 (6,6) 画 A 提示，按 A 触发 VISIT；旗标让它只触发一次
+ * D2：(5,5) 放一个宝箱，按 A 开箱（道具 + 地图变化，一次性） */
 static EventListScr const EventListScr_TestBattle_Tile[] = {
 	EvtListTile(TEST_FLAG_FREE_MOVE_VISIT, EventScr_TestTileVisit, 6, 6, TILE_COMMAND_VISIT)
+	EvtListChest(TEST_FLAG_FREE_MOVE_CHEST, IID_VULNERARY, 0, 5, 5, TILE_COMMAND_CHEST)
 	EvtListEnd
 };
 

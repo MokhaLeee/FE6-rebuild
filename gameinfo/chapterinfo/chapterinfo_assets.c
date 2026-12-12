@@ -308,5 +308,6 @@ GAMEINFO_DATA void const *const ChapterAssets[] = {
 	[PLIST_XMAP5_EVENT] = &ChapterEventInfo_Xmap5,
 #if CONFIG_TEST_MENU
 	[PLIST_TEST_EVENT] = &ChapterEventInfo_Test,
+	[PLIST_TEST_MAPCHG] = MapChange_Test,
 #endif
 };

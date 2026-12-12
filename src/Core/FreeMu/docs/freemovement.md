@@ -1,6 +1,6 @@
 # FreeMovement：地图自由移动（设计稿）
 
-> **状态：A、B、C 阶段全部落地；D0/D1（A 提示 + VISIT 交互）已实现，D2 起继续。**
+> **状态：A、B、C 阶段全部落地；D0/D1/D2（A 提示 + VISIT + 宝箱）已实现，D3 起继续。**
 > 实现按模块拆在 `src/Core/FreeMu/`：`freemove.c`（proc 脚本与生命周期）、
 > `freemove-unit.c`（操控单位 / 相机 / 隐藏 Mu）、`freemove-move.c`（逐格移动）、
 > `freemove-interact.c`（交互层）、`freemove-ui.c`（菜单 / 状态画面 / 小地图）、
@@ -2358,7 +2358,12 @@ EvtListChest(FLAG_CH3_GOLDCHEST, IID_GOLD, 3000, 22, 12, TILE_COMMAND_CHEST)
 - 第二个参数是 `iid`；`IID_GOLD` 时第三个参数是金额。
 - `StartAvailableTileEvent` 走 `StartChestItemEvent` / `StartChestMoneyEvent`
   （都是 `StartEvent`，会 `LockGame`）。
-- 钥匙由调用方检查/消耗。
+- 钥匙由调用方检查/消耗：原版链路是 `UnitActionMenu_Chest_Select`
+  （设 `gAction.id = ACTION_CHEST`、`item_slot`）→ `DoAction` →
+  `DoItemAction` → `DoItemKeyAction()`（`UnitUpdateUsedItem` +
+  `StartAvailableChestTileEvent` + 邻接门 + SE）。自由移动在
+  `FreeMove_StartInteract` 里直接设好 `gAction` 后调用 `DoItemKeyAction()`，
+  不再自己重复消耗逻辑；没钥匙时只有失败音（原版是菜单项隐藏）。
 
 ### D.4 门 / 吊桥
 

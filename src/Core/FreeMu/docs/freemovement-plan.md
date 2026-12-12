@@ -461,15 +461,25 @@ A 阶段的多数步骤应当「flag 关闭时二进制行为不变」。需要�
 #### D2 宝箱 + 钥匙
 
 - **目标**：脚下 `TILE_COMMAND_CHEST`，检查/消耗钥匙，给道具/钱。
-- **改动**：`CheckTilePrecondition` 加 `CHEST`；`CheckKey`/`ConsumeTileKey`；
-  测试章加 `EvtListChest`。
-- **文件**：`freemove.c` + `test-chapter.c`。
+- **改动**：`FreeMove_IsFootTileInteractable` 加 `TILE_COMMAND_CHEST`；
+  `FreeMove_StartInteract` 先 `GetUnitKeyItemSlotForTerrain(unit, TERRAIN_CHEST)`
+  （盗贼自动走 `IID_LOCKPICK`），没有就 `PlaySe(SONG_6C)` 返回；有则设
+  `gAction.id = ACTION_CHEST` / `item_slot` 后**直接复用原版 `DoItemKeyAction()`**
+  （消耗钥匙 + `StartAvailableChestTileEvent` + 邻接门 + `SONG_B1`）。VISIT
+  本来就等价于原版 `DoVisitAction`（`StartAvailableTileEvent`），没有手搓逻辑。
+- **测试数据**：测试章改用自己的地图变化资产（`PLIST_TEST_MAPCHG` →
+  `MapChange_Test`）：`(5,5)` 开箱后换成 `CHEST_OPENED` 图块；
+  `EvtListChest(TEST_FLAG_FREE_MOVE_CHEST, IID_VULNERARY, 0, 5, 5,
+  TILE_COMMAND_CHEST)`；`(6,6)` 的 VISIT 改成给 `IID_CHESTKEY`。
+- **文件**：`freemove-interact.c`、`test-chapter.c`、`include/hacks/test_chapter.h`、
+  `include/constants/chapterassets.h`、`gameinfo/chapterinfo/chapterinfo_{assets,data}.c`。
 - **构建**：`make all`。
-- **肉眼**：先判定后消耗；`GetUnitKeyItemSlotForTerrain` 的 terrain 来自目标格；
-  没有钥匙时不消耗。
+- **肉眼**：先判定「脚下有宝箱事件」再消耗；没有钥匙时不消耗；宝箱打开后旗标置位，
+  A 提示消失。
 - **功能**：
-  1. 无钥匙按 A：失败音，箱子不開、钥匙不变；
-  2. 事件给 `IID_CHESTKEY` 后按 A：开箱、钥匙次数 -1、道具入包；
+  1. 没钥匙按 A（先在 (5,5) 试）：失败音，箱子不开、钥匙不变；
+  2. 到 (6,6) 按 A 拿到宝箱钥匙，再回 (5,5) 按 A：开箱、地图变化、钥匙消耗、
+     道具入包；
   3. 再按不重复。
 - **回滚**：revert D2。
 
