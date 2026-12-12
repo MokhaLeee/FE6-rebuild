@@ -32,7 +32,7 @@ BmMain_StartPhase（蓝方）
        IDLE   方向→WALK；A→INTERACT；R→STATUS；L→MENU；START→MINIMAP；B→EXIT
        WALK   一格：CanStep → Mu 一步脚本 → 等走完 → 提交坐标/gMapUnit
        STEP_EVENT  落地事件（event_list_move）
-       INTERACT    查脚下/面朝/四邻 → StartAvailableTileEvent / StartEvent
+       INTERACT    查脚下/四邻 → StartAvailableTileEvent / StartEvent
        STATUS      状态画面 → 返回后 InitBmDisplay + 重建 Mu
        MENU        MenuInfo_FreeMove（状态/设置/中断/探索终了）
        MINIMAP     小地图
@@ -51,8 +51,10 @@ BmMain_StartPhase（蓝方）
   HALT, …})`（尾部填 `MOVE_CMD_END`，`SetMuMoveScript` 固定拷 0x40 字节），
   等 `IsMuActive` 变假。
 - 提交：`unit->x/y`、`gMapUnit`（旧格清 0、新格写 id）、`gBmSt.cursor`、
-  `gPlaySt.x_cursor`；然后 `RefreshUnitSprites()` 让地图精灵落到新格、`HideMu`。
-  雾章再额外 `RefreshEntityMaps + RenderMap`。
+  `gPlaySt.x_cursor`；然后 `RefreshUnitSprites()` 让地图精灵落到新格。连续走时
+  （`FREEMOVE_FLAG_WALKING`）再 `HideUnitSprite` 保持 Mu；停步/松手时
+  `FreeMove_EndWalk` 才 `HideMu` + `ShowUnitSprite`。雾章再额外
+  `RefreshEntityMaps + RenderMap`。
 - **不碰 `UNIT_FLAG_HIDDEN`**；只 `HideUnitSprite` / `ShowUnitSprite` 切换。
 - `RefreshUnitSprites` 会重建 `map_sprite->config`，把隐藏位冲掉——走路中刷新要
   重新隐藏，落地时正好利用这一点恢复精灵。
@@ -64,15 +66,14 @@ BmMain_StartPhase（蓝方）
 | 顺序 | 位置 | 内容 | 前置 |
 |---|---|---|---|
 | 1 | 脚下 | 访问/制压/宝箱/商店 | 制压要领主；宝箱/门要钥匙；秘店要会员卡 |
-| 2 | 面朝格 | 门/吊桥 | 钥匙 |
-| 3 | 四邻 | 门/吊桥（兜底） | 钥匙 |
-| 4 | 相邻单位 | 对话 | `event_list_talk`（两种 pid 顺序都试） |
-| 5 | 落地格 | 移动事件 | 每步自动扫 `event_list_move` |
+| 2 | 四邻 | 门/吊桥（不看朝向，固定上/下/左/右顺序） | 钥匙 |
+| 3 | 相邻单位 | 对话 | `event_list_talk`（两种 pid 顺序都试） |
+| 4 | 落地格 | 移动事件 | 每步自动扫 `event_list_move` |
 
 - 一次性靠 `EventListScr` 高位旗标；旗标 0 = 可重复。
 - 新地面道具用 `TILE_COMMAND_INTERACT`（`0x1E`），不消耗钥匙。
 - 商店是菜单 proc：自己 `EndMapUi + LockGame`，返回后要 `RestoreMapUi`。
-- 状态画面会 `EndAllMus + ShowUnitSprite`，返回后要 `InitBmDisplay + SetBlendNone + 重建 Mu`。
+- 状态画面会 `EndAllMus + ShowUnitSprite`，返回后要 `InitBmDisplay + SetBlendNone + 重建隐藏 Mu、显示精灵`。
 - 钥匙：`GetUnitKeyItemSlotForTerrain` 判定，`UnitUpdateUsedItem` 消耗；先判定后消耗。
 
 ## 压缩版步骤（每步一个 commit）
@@ -100,13 +101,16 @@ BmMain_StartPhase（蓝方）
 
 1. 用 `held` 判 A/B/L → 一帧触发一次；动作键一律 `pressed`。
 2. 交互起完事件不 `return`、去轮询 → tree 2 已冻结，死等。
-3. 走路期间调 `RefreshUnitSprites` 没重隐藏 → Mu 与地图精灵叠影。
-4. `StartModernStatScreen` 会 `EndAllMus`，返回不重建 Mu → 人不见了。
+3. 走路中调 `RefreshUnitSprites` 没重隐藏 → Mu 与地图精灵叠影；落地刷新是故意的，
+   停步要 `EndWalk` 收 Mu。
+4. `StartModernStatScreen` 会 `EndAllMus` + `ShowUnitSprite`，返回不重建隐藏 Mu
+   → 之后走不了（Mu 槽位/状态不对）。
 5. 商店关掉不 `RestoreMapUi` → 地图面板消失。
 6. 菜单「終了」用 `MenuInfo_Map` → 杀的是 `ProcScr_PlayerPhase`，不是自由移动。
 7. 新增 `SUSPEND_POINT_*` 忘了改 `WriteSuspandPlaterIdle` / `ResumeChapterFromSuspend`
    → 读档重跑章节标题卡。
 8. 事件队列 `gEventScriptQueue[8]` 入队没有上界检查，一次别连起多个事件。
+9. 停步后不 `EndWalk` → 一直显示 Mu，不回普通精灵（或反过来精灵/ Mu 叠影）。
 
 ## 验证
 

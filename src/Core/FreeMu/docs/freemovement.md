@@ -1,10 +1,10 @@
 # FreeMovement：地图自由移动（设计稿）
 
-> **状态：A 阶段与 B1–B4 已落地，B5 起继续。** 实现按模块拆在
-> `src/Core/FreeMu/`：`freemove.c`（proc 脚本与生命周期）、
-> `freemove-unit.c`（操控单位 / 相机 / 隐藏 Mu）、`freemove-ui.c`（菜单 /
-> 状态画面 / 小地图）、`freemove-internal.h`（模块内私有契约）。
-> 进度见 [freemovement-plan.md](freemovement-plan.md)；下文早期草案里出现的
+> **状态：A、B 阶段全部落地；C2（单格走）/ C3（按住连续走）已实现，C4 待验证。**
+> 实现按模块拆在 `src/Core/FreeMu/`：`freemove.c`（proc 脚本与生命周期）、
+> `freemove-unit.c`（操控单位 / 相机 / 隐藏 Mu）、`freemove-move.c`（逐格移动）、
+> `freemove-ui.c`（菜单 / 状态画面 / 小地图）、`freemove-internal.h`（模块内私有
+> 契约）。进度见 [freemovement-plan.md](freemovement-plan.md)；下文早期草案里出现的
 > `src/Common/gameflow/freemove.c` 均指这个模块目录。
 >
 > 本文只给方案、边界与改动点，不含代码改动。
@@ -51,9 +51,10 @@
    `ProcScr_FreeMove`。代价是「读档从当前格重新进入 idle」，这正好是想要的语义（见 §9.5）。
 7. **不自动存档。** 参考实现每停几步就 `ClearActionAndSave`，是它操作卡顿的主因之一；
    本仓库的「中断」走 `suspend_ui.c` 的菜单，保留这条路径即可（见 §13.3）。
-8. **不置 `UNIT_FLAG_HIDDEN`，只 `HideUnitSprite`。** 走路期间让 `Mu` 当可见单位，
-   `gMapUnit` 仍指向本人，这样地图 UI、事件、AI 的查询都一致。注意
-   `RefreshUnitSprites` 会重建 `map_sprite->config`，把 `HideUnitSprite` 的隐藏位冲掉
+8. **不置 `UNIT_FLAG_HIDDEN`。** 待机时可见的是普通地图精灵，**只有走路期间**才
+   `ShowMu` + `HideUnitSprite`，停步由 `FreeMove_EndWalk` 切回精灵；`gMapUnit` 始终
+   指向本人，这样地图 UI、事件、AI 的查询都一致。注意 `RefreshUnitSprites` 会重建
+   `map_sprite->config`：走路中刷新要重新隐藏精灵，落地刷新则正好让精灵可见
    （见 §6.4 与 §14）。
 
 一句话：**自由移动 = 蓝方回合的另一种 phase body + 事件驱动的交互层。**
@@ -69,10 +70,11 @@
 1. **交互用 `pressed`，移动用 `held`。** 用 `held` 判 A/B/L/START 会一帧触发一次。
 2. **事件自己会 `LockGame`，起完事件直接 `return`**，不要在 tree 2 里轮询
    `IsEventRunning()`。
-3. **`RefreshUnitSprites` 之后必须重新 `HideUnitSprite`**，否则地图精灵和 `Mu` 叠影。
+3. **`RefreshUnitSprites` 会覆盖精灵的隐藏位。** 走路中刷新要重新 `HideUnitSprite`，
+   否则地图精灵和 `Mu` 叠影；**落地时的刷新是故意的**，让精灵回到新格可见。
 4. **不要碰 `UNIT_FLAG_HIDDEN`**；每格提交时手动维护 `gMapUnit`。
 5. **`StartModernStatScreen` 会 `EndAllMus` 并 `ShowUnitSprite`**；从状态画面回来
-   必须重建 Mu、重新隐藏精灵、恢复地图 UI（见 §8.2 与附录 E）。
+   必须重建隐藏 Mu、显示地图精灵、恢复地图 UI（见 §8.2 与附录 E）。
 
 ---
 
@@ -362,13 +364,19 @@ void BmMain_StartPhase(ProcPtr proc)
 
 | 标签 | 值 | 进入 | 内容 | 退出 |
 |---|---|---|---|---|
-| `L_FREEMOVE_INIT` | 0x40 | proc 启动 / 读档恢复 | 初始化 gAction、选单位、刷地图、开地图 UI、定位相机 | fallthrough IDLE |
-| `L_FREEMOVE_IDLE` | 0x41 | INIT、走完一格、交互返回、菜单返回 | `REPEAT(FreeMove_IdleLoop)`：方向→走；A→交互；L→菜单；B→退出；SELECT→换人 | `Proc_Break` / `Goto` |
-| `L_FREEMOVE_WALK` | 0x42 | IDLE 里确认方向 | `FreeMove_BeginStep` → `REPEAT(FreeMove_WaitStep)` → `FreeMove_CommitStep` | fallthrough STEP_EVENT |
+| `L_FREEMOVE_INIT` | 0x40 | proc 启动 / 读档恢复 | 初始化 gAction、选单位、刷地图、`EnsureMu`（建好即隐藏）、开地图 UI、定位相机 | fallthrough IDLE |
+| `L_FREEMOVE_IDLE` | 0x41 | INIT、走完一格、交互返回、菜单返回 | `REPEAT(FreeMove_IdleLoop)`：方向→走；A→交互；L→菜单；R→状态；START→小地图；B→退出；SELECT→换人 | `Proc_Break` 进 WALK / `Goto` |
+| `L_FREEMOVE_WALK` | 0x42 | IDLE 里确认方向 | `FreeMove_BeginStep` → `REPEAT(FreeMove_WaitStep)` → `FreeMove_CommitStep` | Goto IDLE（C5 后接 STEP_EVENT） |
 | `L_FREEMOVE_STEP_EVENT` | 0x43 | 走完一格 | `FreeMove_RunStepEvents`（落地事件 / 自动交互） | Goto IDLE |
 | `L_FREEMOVE_INTERACT` | 0x44 | IDLE 按 A | `FreeMove_Interact`（扫描 → 启动事件） | Goto IDLE |
-| `L_FREEMOVE_MENU` | 0x45 | IDLE 按 L | `FreeMove_OpenMenu` | Goto IDLE |
-| `L_FREEMOVE_EXIT` | 0x46 | B / 菜单 / 事件请求 | `FreeMove_Exit` | `PROC_END` |
+| `L_FREEMOVE_STATUS` | 0x45 | IDLE 按 R | `FreeMove_OpenStatus` → `YIELD` → `FreeMove_AfterStatus` | Goto IDLE |
+| `L_FREEMOVE_MENU` | 0x46 | IDLE 按 L | `FreeMove_OpenMenu` → `YIELD` → `FreeMove_AfterMenu` | Goto IDLE |
+| `L_FREEMOVE_MINIMAP` | 0x47 | IDLE 按 START | `FreeMove_OpenMinimap` → `YIELD` → `FreeMove_AfterMinimap` | Goto IDLE |
+| `L_FREEMOVE_EXIT` | 0x48 | B / 菜单 / 事件请求 | `FreeMove_Exit` | `PROC_END` |
+
+> STATUS / MENU / MINIMAP 的 `Open*` 都会起一个自己 `LockGame` 的 proc；`SpawnProc`
+> / `LockGame` 的锁从下一帧才挡住本 proc，所以脚本里 `Open*` 之后必须 `PROC_YIELD`
+> 一帧，再把返回后的恢复逻辑放在 `After*`。
 
 ### 5.2 脚本骨架
 
@@ -376,15 +384,14 @@ void BmMain_StartPhase(ProcPtr proc)
 struct ProcScr CONST_DATA ProcScr_FreeMove[] = {
 	PROC_19,
 	PROC_MARK(PROC_MARK_2),
+	PROC_ONEND(FreeMove_OnEnd),
 	PROC_YIELD,
 
 PROC_LABEL(L_FREEMOVE_INIT),
-	PROC_CALL(FreeMove_Init),
+	PROC_CALL(FreeMove_Init),		/* 内建隐藏 Mu、显示地图精灵 */
 	PROC_CALL(RefreshEntityMaps),
 	PROC_CALL(RenderMap),
-	PROC_CALL(StartMapSongBgm),
 	PROC_CALL(RefreshUnitSprites),
-	PROC_CALL(FreeMove_HideUnitSprite),   /* RefreshUnitSprites 之后必须重新隐藏 */
 	PROC_CALL(StartMapUi),
 	PROC_YIELD,
 
@@ -393,25 +400,30 @@ PROC_LABEL(L_FREEMOVE_INIT),
 PROC_LABEL(L_FREEMOVE_IDLE),
 	PROC_REPEAT(FreeMove_IdleLoop),
 
-	/* fallthrough：IdleLoop 用 Proc_Break 进走路 */
+	/* fallthrough：IdleLoop 用 Proc_Break 进 WALK */
 
 PROC_LABEL(L_FREEMOVE_WALK),
 	PROC_CALL(FreeMove_BeginStep),
 	PROC_REPEAT(FreeMove_WaitStep),
 	PROC_CALL(FreeMove_CommitStep),
-
-	/* fallthrough */
-
-PROC_LABEL(L_FREEMOVE_STEP_EVENT),
-	PROC_CALL_2(FreeMove_RunStepEvents),
 	PROC_GOTO(L_FREEMOVE_IDLE),
 
-PROC_LABEL(L_FREEMOVE_INTERACT),
-	PROC_CALL(FreeMove_Interact),
+PROC_LABEL(L_FREEMOVE_STATUS),
+	PROC_CALL(FreeMove_OpenStatus),
+	PROC_YIELD,				/* 锁从下一帧才挡住本 proc */
+	PROC_CALL(FreeMove_AfterStatus),
 	PROC_GOTO(L_FREEMOVE_IDLE),
 
 PROC_LABEL(L_FREEMOVE_MENU),
 	PROC_CALL(FreeMove_OpenMenu),
+	PROC_YIELD,
+	PROC_CALL(FreeMove_AfterMenu),
+	PROC_GOTO(L_FREEMOVE_IDLE),
+
+PROC_LABEL(L_FREEMOVE_MINIMAP),
+	PROC_CALL(FreeMove_OpenMinimap),
+	PROC_YIELD,
+	PROC_CALL(FreeMove_AfterMinimap),
 	PROC_GOTO(L_FREEMOVE_IDLE),
 
 PROC_LABEL(L_FREEMOVE_EXIT),
@@ -422,15 +434,16 @@ PROC_LABEL(L_FREEMOVE_EXIT),
 
 说明：
 
-- 标签顺序不能乱：`IDLE` 必须 fallthrough 到 `WALK`，`WALK` 必须 fallthrough 到
-  `STEP_EVENT`。这样 `Proc_Break` 的语义就是「离开当前状态」，和 player phase 的
-  `L_PLAYERPHASE_IDLE → MOVE` 是同一个写法。
+- 标签顺序不能乱：`IDLE` 必须 fallthrough 到 `WALK`。这样 `Proc_Break` 的语义就是
+  「离开当前状态」，和 player phase 的 `L_PLAYERPHASE_IDLE → MOVE` 是同一个写法。
+  C5 加落地事件时，`WALK` 再 fallthrough 到 `STEP_EVENT`。
 - `L_FREEMOVE_STEP_EVENT` 用 `PROC_CALL_2(FreeMove_RunStepEvents)`：如果这一格触发了
   事件，返回 `FALSE` 让本帧到此为止（pc 已前进），下一帧（事件解锁后）继续
   `GOTO(IDLE)`；如果没有事件，返回 `TRUE` 继续。
 - `PROC_MARK(PROC_MARK_2)` 与 player phase 一致。`EndMapMain` 只杀 `PROC_MARK_1`
   的「地图层」，而 `Proc_End(BmMain)` 会递归结束它的 `proc_prev` 链与 `proc_child`（`ClearProc`），
   所以自由移动 proc 不需要额外的 mark。
+- `StartMapSongBgm` 在这里是多余的：进入蓝方阶段时 BmMain 已经起过章节 BGM。
 
 ### 5.3 状态转移表
 
@@ -441,9 +454,11 @@ PROC_LABEL(L_FREEMOVE_EXIT),
 | IDLE | 按 A 且交互命中 | INTERACT →（事件锁定 → 解锁）→ IDLE |
 | IDLE | 按 A 但无交互 | IDLE（SE） |
 | IDLE | 按 L | MENU → IDLE |
+| IDLE | 按 R | STATUS →（锁释放）→ IDLE |
+| IDLE | 按 START | MINIMAP →（锁释放）→ IDLE |
 | IDLE | 按 SELECT 且还有可切换单位 | IDLE（换人、相机跳过去） |
 | IDLE | 按 B（且允许结束） | EXIT |
-| WALK | `IsMuActive(mu)` 变假 | 提交 → STEP_EVENT |
+| WALK | `IsMuActive(mu)` 变假 | 提交 → IDLE（C5 后接 STEP_EVENT） |
 | STEP_EVENT | 有落地事件 | 事件（锁定）→ IDLE |
 | STEP_EVENT | 无事件 | IDLE |
 | 任意 | 事件里 `EvtNextChapter` / `EvtGameEnd` | 章节结束，proc 被连带结束 |
@@ -582,37 +597,54 @@ static void FreeMove_StartStep(struct FreeMoveProc *proc, int dir)
 ```c
 static void FreeMove_CommitStep(struct FreeMoveProc *proc)
 {
-	struct Unit *unit = gActiveUnit;
+	struct FreeMoveProc *fm = proc;
+	struct Unit *unit = fm->unit;
+	int x = fm->x_to;
+	int y = fm->y_to;
 
-	gMapUnit[proc->y_from][proc->x_from] = 0;
+	/* 目标格可能在这几帧里被占：不再合法就放弃提交 */
+	if (unit->x == fm->x_from && unit->y == fm->y_from
+	    && x >= 0 && y >= 0 && x < gMapSize.x && y < gMapSize.y
+	    && gMapUnit[y][x] == 0 && gMapHidden[y][x] == 0
+	    && CanUnitCrossTerrain(unit, gMapTerrain[y][x])) {
+		gMapUnit[fm->y_from][fm->x_from] = 0;
 
-	unit->x = proc->x_to;
-	unit->y = proc->y_to;
-	UnitSyncMovement(unit);
+		unit->x = x;
+		unit->y = y;
+		UnitSyncMovement(unit);
 
-	gMapUnit[unit->y][unit->x] = unit->id;
+		gMapUnit[y][x] = unit->id;
 
-	gBmSt.cursor.x = unit->x;
-	gBmSt.cursor.y = unit->y;
-	SetMapCursorPosition(unit->x, unit->y);
+		gBmSt.cursor.x = x;
+		gBmSt.cursor.y = y;
+		SetMapCursorPosition(x, y);
+		gPlaySt.x_cursor = x;
+		gPlaySt.y_cursor = y;
+	}
 
 	if (gPlaySt.vision != 0) {
 		RefreshEntityMaps();
 		RenderMap();
-		RefreshUnitSprites();
-		FreeMove_HideUnitSprite();   /* 刷新会重建 map_sprite，必须重新隐藏 */
 	}
 
-	/* 火/桩：内部可能 SpawnProcLocking，演出期间本 proc 被锁是正常的 */
+	/* 地图精灵落到新格；还在连续走就藏回去，让 Mu 接着走 */
+	RefreshUnitSprites();
+
+	if (fm->flags & FREEMOVE_FLAG_WALKING)
+		HideUnitSprite(unit);
+
+	/* 火/桩：内部可能 SpawnProcLocking，演出期间本 proc 被锁是正常的（C5） */
 	DoHandleStepTraps(proc);
 }
 ```
 
 > **待机/走路的精灵切换（2026-12-12 修订）**：待机显示普通地图精灵，只有走路时
-> 显示 Mu。所以 `BeginStep` 里 `ShowMu(mu)` + `HideUnitSprite(unit)`；`CommitStep`
-> 末尾必须 `RefreshUnitSprites()` 让地图精灵落到新格（重建会覆盖 `0x80` 隐藏位，
-> 正好恢复可见），再 `HideMu(mu)`。非雾章不需要 `RefreshEntityMaps` / `RenderMap`
-> ——那两步只有 `gPlaySt.vision != 0` 时才做。
+> 显示 Mu。`BeginStep` 里 `ShowMu(mu)` + `HideUnitSprite(unit)` 并置
+> `FREEMOVE_FLAG_WALKING`；`CommitStep` 末尾必须 `RefreshUnitSprites()` 让地图精灵
+> 落到新格（重建会覆盖 `0x80` 隐藏位），若还在连续走就再 `HideUnitSprite` 把精灵藏
+> 回去、继续露出 Mu；停步时由 `FreeMove_EndWalk` 统一 `HideMu` + `ShowUnitSprite`。
+> 非雾章不需要 `RefreshEntityMaps` / `RenderMap`——那两步只有 `gPlaySt.vision != 0`
+> 时才做。
 
 > 屋顶/室内的好消息：全部 16 张移动表里 `TERRAIN_ROOF` 都是 `-1`，
 > `CanUnitCrossTerrain` 一律返回假，所以**自由移动根本走不上屋顶格**，
@@ -630,12 +662,19 @@ static void FreeMove_CommitStep(struct FreeMoveProc *proc)
 3. 地图 UI 用 `gMapUnit[cursor]` 找单位（`UnitMapUi_Loop`）；HIDDEN + `gMapUnit = 0`
    会让面板空掉。
 
-为什么**必须**在 `RefreshUnitSprites` 之后重新 `HideUnitSprite`：
+为什么 `RefreshUnitSprites` 和隐藏位要配合好：
 
 `RefreshUnitSprites` 会 `unit->map_sprite = NULL` 然后重建，并把
-`map_sprite->config = GetUnitSpriteInfo(...).size`——`HideUnitSprite` 写的 `0x80`
-位被覆盖。所以「刷新精灵」和「隐藏地图精灵」必须成对出现，否则地图精灵会和 `Mu`
-同时出现（叠影）。
+`map_sprite->config = GetUnitSpriteInfo(...).size`——之前 `HideUnitSprite` 写的
+`0x80` 位被覆盖。于是：
+
+- **走路中**（`FREEMOVE_FLAG_WALKING`）刷新后要重新 `HideUnitSprite`，否则地图精灵
+  会和 `Mu` 同时出现（叠影）；
+- **落地停步**时刷新正好让地图精灵回到新格可见，由 `FreeMove_EndWalk` 收掉 Mu；如果
+  刷新后马上又走下一格，就再藏回去。
+
+`FreeMove_EndWalk` 是走/停切换的唯一收尾点：清 `WALKING`、`GetUnitMu`（防失效指针）
+后 `HideMu`，最后 `ShowUnitSprite`。
 
 `DoHandleStepTraps` 的前提（读 `trap.c` 确认）：
 
@@ -650,19 +689,28 @@ static void FreeMove_CommitStep(struct FreeMoveProc *proc)
 ### 6.5 连续走
 
 IDLE 每帧检查 `held`；只要方向仍按着且目标格可走，就 `Proc_Break` 进 WALK。
-WALK 等 `IsMuActive(mu)` 变假（一格走完），提交、跑落地事件、回 IDLE，再判一次。
+WALK 等 `IsMuActive(mu)` 变假（一格走完），提交、回跑 IDLE，再判一次。
 于是「按住方向」= 一格接一格地走。
+
+**连续走期间的精灵**：待机策略要求普通地图精灵可见，所以走路期间用
+`FREEMOVE_FLAG_WALKING` 表示「当前正在走」。`BeginStep` 置位并显示 Mu；`CommitStep`
+落地后如果这个位还在，就 `RefreshUnitSprites` + `HideUnitSprite`（把精灵重建到新格
+但先藏回去），让 Mu 不断档；只有 IDLE 里 `TryStep` 失败（松手/撞墙）或按动作键时
+才调 `FreeMove_EndWalk`：清位、`HideMu`、`ShowUnitSprite`。这样连续走不闪精灵，
+停步瞬间自然回到普通精灵。
 
 节奏与手感：
 
-- 每格之间有 1 帧 IDLE（提交后 `GOTO(IDLE)`），`Mu` 会短暂处于 `INACTIVE`，
-  地图精灵（被隐藏）和 `Mu` 都是静止的——这一帧就是脚步动画的「落地帧」。
+- 每格之间会经过 1 帧左右（提交后 `GOTO(IDLE)`），`Mu` 短暂处于 `INACTIVE`——
+  这一帧就是脚步动画的「落地帧」。连续走时地图精灵保持隐藏，画面不会闪。
   如果觉得顿，可以改成在 `STEP_EVENT` 里直接判下一个方向并 `Goto(WALK)`，
   省掉这一帧。
 - 长按方向时不要用 `repeated` 去「跳格」，否则会跳帧/瞬移。
 - 换方向：`Mu` 正在走一格时忽略新方向（`IsMuActive` 为真），走完再转向。
   参考实现为了「急转」去打了 6C 补丁（§13）；本仓库逐格脚本天然不需要。
 - 斜向：`Mu` 只有四方向，不要支持八方向。
+- 方向优先级固定（右 > 左 > 上 > 下）；按住两个方向时只看高优先级那个，它被挡住也
+  不会自动换低优先级的方向。
 
 ### 6.6 与 player phase 移动的差异
 
@@ -708,22 +756,23 @@ WALK 等 `IsMuActive(mu)` 变假（一格走完），提交、跑落地事件、
 | 顺序 | 源 | 查询函数 | 覆盖 |
 |---|---|---|---|
 | 1 | 自己脚下 | `GetAvailableTileEventCommand(x, y)` | 村庄、制压、宝箱、武器店/道具店/秘密店（原版全部按「脚下」） |
-| 2 | 面朝格（可选四邻兜底） | 同上 | 门、吊桥（原版 `DoItemKeyAction` 查四邻） |
+| 2 | 相邻四格（门/吊桥） | 同上 | 门、吊桥（原版 `DoItemKeyAction` 查四邻） |
 | 3 | 相邻单位 | `CheckAvailableTalkEvent(pid_a, pid_b)` | 对话、说得 |
 | 4 | 自定义交互列表（新，可选） | `GetAvailableInteract...` | 地面道具、告示牌、机关 |
 | 5 | 陷阱（可选） | `GetTrapAt(x, y)` | 参考实现用 trap id + ASMC 表 |
 
-「脚下」vs「面朝格」的细节：
+「脚下」vs「四邻」的细节：
 
 - 原版里访问、宝箱、商店、制压都是**站在格上**触发（`DoVisitAction` 用
   `gActiveUnit->x/y` 调 `StartAvailableTileEvent`；商店的
   `UnitActionMenu_Armory_Available` 也查 `gActiveUnit` 脚下）；只有门/吊桥是
   `DoItemKeyAction` 查**四邻**。
-- 自由移动建议：先查脚下（村庄/宝箱/商店/制压），再查面朝格（门/吊桥），
-  然后扫四邻兜底（门/吊桥），最后查对话。不要一上来查四邻，否则站在两个门中间会
-  不知道开哪个。
-- 朝向：`proc->facing` 记录最近一次移动方向；没走过时用 `Mu` 的 `mu->facing`
-  或默认向下。
+- 自由移动：先查脚下（村庄/宝箱/商店/制压），再扫四邻找门/吊桥，最后查对话。
+  不要一上来查四邻，否则站在两个门中间会不知道开哪个；四邻扫描按
+  上、下、左、右的固定顺序。
+- **不看朝向**（2026-12-12 用户决定）：待机显示普通 unit sprite 后没有可见朝向，
+  也没有「原地转身」操作，门/吊桥一律按四邻判定。`fm->facing` 只作为内部状态
+  （最近一次成功移动方向）保留，供 Bump 之类的可选演出使用。
 
 ### 7.2 执行模型：事件引擎自带锁
 
@@ -933,7 +982,10 @@ static void FreeMove_AfterEvent(struct FreeMoveProc *proc)
 	RefreshEntityMaps();
 	RenderMap();
 	RefreshUnitSprites();
-	FreeMove_HideUnitSprite();
+
+	/* 回到 idle：确保 Mu 存在但隐藏，地图精灵可见 */
+	FreeMove_EndWalk((void *)proc);
+	FreeMove_EnsureMu((void *)proc);
 
 	gBmSt.cursor.x = unit->x;
 	gBmSt.cursor.y = unit->y;
@@ -1031,10 +1083,9 @@ struct FreeMoveProc
 	/* 30 */ struct MuProc *mu;     /* 常驻但隐藏的 Mu；走路时才 ShowMu */
 	/* 34 */ i8 x_from, y_from;     /* 本步起点 */
 	/* 36 */ i8 x_to, y_to;         /* 本步终点 */
-	/* 38 */ u8 facing;             /* FACING_*，用于「面朝格」交互 */
+	/* 38 */ u8 facing;             /* FACING_*：最后一次成功移动方向（仅内部） */
 	/* 39 */ u8 pending_dir;        /* IdleLoop 选中、WALK 消费的方向（0xFF = 无） */
 	/* 3A */ u8 flags;              /* FREEMOVE_FLAG_* */
-	/* 3B */ u8 unk_3B;
 };
 ```
 
@@ -1180,7 +1231,8 @@ EvtFunc(FreeMove_EnableEvent)
    - `grep -rn "PLAY_FLAG_7"` 确认没有遗留引用；
    - 自由移动 proc 的 `PROC_MARK` 是 `PROC_MARK_2`；
    - `StartMapUi` / `EndMapUi` 成对；`StartMu` / `EndMu` 成对；
-   - `RefreshUnitSprites` 之后有 `FreeMove_HideUnitSprite`；
+   - 走路中 `RefreshUnitSprites` 之后有 `HideUnitSprite`；停步走 `FreeMove_EndWalk`
+     把 `HideMu` + `ShowUnitSprite` 收尾；
 5. 如果用户要求跑测试，优先按 AGENTS.md §4 的「同步自检 case」写进 testmenu，
    而不是按键脚本：`FreeMove_CanStep` 是纯逻辑，适合直接断言。
 
@@ -1192,8 +1244,9 @@ EvtFunc(FreeMove_EnableEvent)
 |---|---|
 | 按方向不动 | `proc->mu` 是否为空；`IsMuActive` 是否卡在 TRUE（上一格没走完）；`CanFreeMoveStep` 被什么挡住（`gMapUnit` / `gMapHidden` / 地形） |
 | 走一步后站着不动，方向键失效 | `FreeMove_WaitStep` 是否在 `IsMuActive` 变假后 `Proc_Break`；`Mu` 是否被 `EndAllMus` 提前收了 |
-| 人叠成两个 | 走路期间调了 `RefreshUnitSprites` 但没有重新 `HideUnitSprite`；或者忘了 `HideUnitSprite` |
-| 人不见了 | 设了 `UNIT_FLAG_HIDDEN`；或者 `gMapUnit` 被清成 0 但没恢复；或者 `Mu` 被结束、地图精灵仍隐藏 |
+| 人叠成两个 | `BeginStep` 没 `HideUnitSprite`；或走路中刷了 `RefreshUnitSprites` 没重新隐藏 |
+| 人不见了 | 设了 `UNIT_FLAG_HIDDEN`；或者 `gMapUnit` 被清成 0 但没恢复；或者 `EndWalk` 没把精灵 `ShowUnitSprite` 回来 |
+| 停步后还是 Mu（不回到精灵） | `FREEMOVE_FLAG_WALKING` 没清；`EndWalk` 没在松手/撞墙/动作键前调用 |
 | 地图面板不跟人 | `gBmSt.cursor` 没在提交时同步；`UnitMapUi` proc 被 `EndMapUi` 关掉后没 `StartMapUi` |
 | 按 A 没反应 | 用成了 `held`；`GetAvailableTileEventCommand` 返回 NONE（坐标/命令写错）；事件队列满（8） |
 | 按 A 反复触发 | 用了 `held`；列表项旗标写了 0（可重复）；事件里又调了一次交互 |
@@ -1307,8 +1360,8 @@ SELECT：ChangeControlledUnit（下一个蓝方单位）
 
 1. **`gMapUnit` / `UNIT_FLAG_HIDDEN` 成对契约**（playerphase.md §12）：我们选择
    不碰 HIDDEN，就要自己维护 `gMapUnit`（§6.4）。
-2. **`RefreshUnitSprites` 冲掉 `HideUnitSprite`**（§6.4）：这是 FE6 特有的行为，
-   FE8U 的精灵系统不同。
+2. **`RefreshUnitSprites` 重建精灵并覆盖隐藏位**（§6.4）：走路中刷新要重新
+   `HideUnitSprite`；落地刷新则是为了让地图精灵回到可见。FE8U 的精灵系统不同。
 3. **地图 UI 跟随 `gBmSt.cursor`**：参考实现用的是 FE8U 的菜单系统，没有 FE6 这种
    跟随光标的地图面板，所以没有「面板跟不跟人」的问题。
 4. **`MenuInfo_Map` 的「終了」杀的是 `ProcScr_PlayerPhase`**：必须换菜单（§8.3）。
@@ -1329,11 +1382,11 @@ SELECT：ChangeControlledUnit（下一个蓝方单位）
 | 踩踏陷阱 | `DoHandleStepTraps` 依赖 `gAction.instigator` / `gAction.extra`，还会起加锁 proc | 提交前设置 `gAction.instigator`；演出期间 proc 被锁是正常的 |
 | 死亡 | 自由移动里被陷阱/事件打死，没有 `PlayerPhase_HandleAutoEnd` 兜底 | `FreeMove_AfterEvent` / 提交后检查 `HP == 0`，按章节规则决定游戏结束或退出 |
 | 事件队列 | 事件未结束时再 `StartEvent` 只会入队（容量 8），且 `SetFlag` 已发生 | 交互一次只起一个事件；不要在同一帧连起多个 |
-| 商店/状态画面后的 UI | 它们会 `EndMapUi` / `InitBmDisplay` | `FreeMove_RestoreMapUi` + 重新 `HideUnitSprite` |
+| 商店/状态画面后的 UI | 它们会 `EndMapUi` / `InitBmDisplay` | `FreeMove_RestoreMapUi` + 恢复地图精灵（`EndWalk` / `EnsureMu`） |
 | 存档 flag 泄漏 | 普通存档也带 `PLAY_FLAG_FREEMOVE` | `StartChapter` 清零；`EvtSetMap` 场景按需显式清 |
 | 未初始化 `EventInfo` | `GetAvailableTileEventCommand` / `StartAvailableTileEvent` 的局部 `info` 只被部分初始化 | 新增分支不要读未初始化字段；顺手改成 `= { 0 }` 是独立清理，别混进功能提交 |
 | `MOVE_CMD_SET_SPEED` 的 Q4 语义 | 速度值直接决定帧数，写错会瞬移/极慢 | 用 §6.3 的换算；P1 实测调 |
-| Mu 槽位 | `MU_COUNT = 4`，事件/战斗也会用 | 探索期常驻一个；退出时 `EndMu`；不要每格 `StartMu` |
+| Mu 槽位 | `MU_COUNT = 4`，事件/战斗也会用 | 探索期常驻一个但 `HideMu`；退出时 `EndAllMus`；不要每格 `StartMu` |
 | proc 被外部结束 | `FreeMove_Exit` 不执行，flag/UI/Mu 残留 | `PROC_ONEND` 兜底清理；正常路径只走 `L_FREEMOVE_EXIT` |
 
 ---
@@ -1344,7 +1397,7 @@ SELECT：ChangeControlledUnit（下一个蓝方单位）
 |---|---|
 | phase body | 一个阵营回合里真正执行的那个 proc（`ProcScr_PlayerPhase` / `ProcScr_AiPhase` / 本文的 `ProcScr_FreeMove`） |
 | 自由移动 / FreeMove | 玩家用方向键逐格操控一个单位，不受移动力与行动次数限制 |
-| 交互（interact） | 按 A 查询当前/面朝/相邻格，命中就启动对应事件或菜单 |
+| 交互（interact） | 按 A 查询当前/相邻格，命中就启动对应事件或菜单 |
 | 地形事件 | `event_list_tile` 里的条目（`TILE_COMMAND_*`），按坐标查询、按脚本执行 |
 | 一次性 | `EventListScr` word0 高 16 位的旗标非 0；`SearchAvailableEvent` 会跳过已置位的条目 |
 | 锁定 | `LockGame()`（`gBmSt.lock`，冻结 tree 2）与 proc 引用计数（`proc_lock_cnt`） |
@@ -1368,14 +1421,14 @@ SELECT：ChangeControlledUnit（下一个蓝方单位）
 | `FreeMove_WaitStep` | `void (ProcPtr)` | 等这一格走完 | `Mu` 可能被外部 `EndAllMus` |
 | `FreeMove_CommitStep` | `void (ProcPtr)` | 落地：坐标/`gMapUnit`/光标/视野/陷阱 | 提交前再校验一次目标格 |
 | `FreeMove_RunStepEvents` | `bool (ProcPtr)` | 落地事件（`event_list_move`） | 返回 `FALSE` 表示已起事件 |
-| `FreeMove_Interact` | `void (ProcPtr)` | `EndMapUi` → 找目标 → 执行 | 执行后置 `NEEDS_SYNC` |
+| `FreeMove_Interact` | `void (ProcPtr)` | `EndMapUi` → 找目标 → 执行 | 起事件后由 `INTERACT` 标签的 `AfterEvent` 收尾 |
 | `FreeMove_OpenMenu` | `void (ProcPtr)` | 开地图菜单 | 菜单自己 `LockGame` |
 | `FreeMove_Exit` | `void (ProcPtr)` | 清 flag、收 UI/Mu、显示精灵 | 正常退出唯一入口 |
 | `FreeMove_OnEnd` | `void (ProcPtr)` | 幂等兜底清理 | `PROC_ONEND` |
 | `FreeMove_GetHeldDirection` | `u8 (void)` | 四方向取一个 | 返回 `0xFF` 表示没有 |
 | `FreeMove_CanStep` | `bool (struct Unit *, u8)` | 单格可走判定 | 不查移动力 |
 | `FreeMove_StartStep` | `void (struct FreeMoveProc *, u8)` | 写 move script | `mu` 必须有效 |
-| `FreeMove_GetFacingTile` | `void (struct Unit *, int *, int *)` | 算面朝格 | 出界返回原坐标 |
+| `FreeMove_GetFacingTile` | `void (struct Unit *, int *, int *)` | 算面朝格（可选；门/吊桥已改为四邻） | 出界返回原坐标 |
 | `FreeMove_FindInteractTarget` | `bool (struct Unit *, struct FreeMoveInteractTarget *)` | 按优先级找交互目标 | 只读 |
 | `FreeMove_TryTileEvent` | `bool (struct Unit *, int, int)` | 地形事件 | 含钥匙/会员卡检查 |
 | `FreeMove_RunInteractTarget` | `bool (struct Unit *, ...)` | 执行找到的目标 | 失败要恢复 UI |
@@ -1391,6 +1444,9 @@ SELECT：ChangeControlledUnit（下一个蓝方单位）
 | `FreeMove_Enable/Disable/IsEnabled` | `void` / `bool` | 开关 flag | 只改 `gPlaySt.flags` |
 
 ### A.2 生命周期
+
+> 本小节里的 `NEEDS_SYNC` 标志是早期方案，已被附录 J/M 的独立标签 + `PROC_CALL`
+> 取代；读时序时以附录 M 与实际 `src/Core/FreeMu/` 为准。
 
 ```c
 void FreeMove_Init(ProcPtr proc)
@@ -1588,15 +1644,22 @@ bool FreeMove_CanStep(struct Unit *unit, u8 dir)
 void FreeMove_BeginStep(ProcPtr proc)
 {
     struct FreeMoveProc *fm = (void *) proc;
+    u8 dir = fm->pending_dir;
 
-    FreeMove_StartStep(fm, fm->pending_dir);
     fm->pending_dir = 0xFF;
+
+    if (fm->unit == NULL || dir == 0xFF || !FreeMove_CanStep(fm->unit, dir)) {
+        Proc_Goto(proc, L_FREEMOVE_IDLE);
+        return;
+    }
+
+    FreeMove_StartStep(fm, dir);   /* 见 §6.3；内部 ShowMu + HideUnitSprite */
 }
 
 void FreeMove_WaitStep(ProcPtr proc)
 {
     struct FreeMoveProc *fm = (void *) proc;
-    struct MuProc *mu = (gActiveUnit != NULL) ? GetUnitMu(gActiveUnit) : NULL;
+    struct MuProc *mu = (fm->unit != NULL) ? GetUnitMu(fm->unit) : NULL;
 
     fm->mu = mu;
 
@@ -1607,51 +1670,62 @@ void FreeMove_WaitStep(ProcPtr proc)
 void FreeMove_CommitStep(ProcPtr proc)
 {
     struct FreeMoveProc *fm = (void *) proc;
-    struct Unit *unit = gActiveUnit;
+    struct Unit *unit = fm->unit;
     int x = fm->x_to;
     int y = fm->y_to;
 
-    if (unit == NULL)
-        return;
-
-    /* 动画期间单位被事件/状态画面动过：放弃这一步，回 IDLE 重新同步 */
-    if (unit->x != fm->x_from || unit->y != fm->y_from) {
-        fm->flags |= FREEMOVE_FLAG_NEEDS_SYNC;
+    if (unit == NULL) {
+        Proc_Goto(proc, L_FREEMOVE_EXIT);
         return;
     }
 
-    /* 目标格可能在这几帧里被占（增援、事件移动） */
-    if (x < 0 || y < 0 || x >= gMapSize.x || y >= gMapSize.y)
-        return;
-    if (gMapUnit[y][x] != 0 || gMapHidden[y][x] != 0)
-        return;
-    if (!CanUnitCrossTerrain(unit, gMapTerrain[y][x]))
-        return;
+    /* 动画期间单位被外部动过、或目标格被占：放弃这一步，但精灵仍要放回去 */
+    if (unit->x == fm->x_from && unit->y == fm->y_from
+        && x >= 0 && y >= 0 && x < gMapSize.x && y < gMapSize.y
+        && gMapUnit[y][x] == 0 && gMapHidden[y][x] == 0
+        && CanUnitCrossTerrain(unit, gMapTerrain[y][x])) {
+        gMapUnit[fm->y_from][fm->x_from] = 0;
 
-    gMapUnit[fm->y_from][fm->x_from] = 0;
+        unit->x = x;
+        unit->y = y;
+        UnitSyncMovement(unit);
 
-    unit->x = x;
-    unit->y = y;
-    UnitSyncMovement(unit);
+        gMapUnit[y][x] = unit->id;
 
-    gMapUnit[y][x] = unit->id;
+        gBmSt.cursor.x = x;
+        gBmSt.cursor.y = y;
+        SetMapCursorPosition(x, y);
+        gPlaySt.x_cursor = x;
+        gPlaySt.y_cursor = y;
 
-    gBmSt.cursor.x = x;
-    gBmSt.cursor.y = y;
-    SetMapCursorPosition(x, y);
-    gPlaySt.x_cursor = x;
-    gPlaySt.y_cursor = y;
-
-    if (gPlaySt.vision != 0) {
-        RefreshEntityMaps();
-        RenderMap();
-        RefreshUnitSprites();
-        FreeMove_HideUnitSprite();          /* 刷新会清掉隐藏位 */
+        if (gPlaySt.vision != 0) {
+            RefreshEntityMaps();
+            RenderMap();
+        }
     }
 
-    FreeMove_EnsureMu(fm);                  /* Mu 可能被 EndAllMus 收掉 */
-    DoHandleStepTraps(proc);                /* 火/桩；可能起加锁子 proc */
+    RefreshUnitSprites();
+
+    if (fm->flags & FREEMOVE_FLAG_WALKING)
+        HideUnitSprite(unit);       /* 连续走：保持 Mu，精灵先藏好 */
+
+    DoHandleStepTraps(proc);        /* C5 */
 }
+
+void FreeMove_EndWalk(struct FreeMoveProc *fm)
+{
+    if (!(fm->flags & FREEMOVE_FLAG_WALKING))
+        return;
+
+    fm->flags &= ~FREEMOVE_FLAG_WALKING;
+
+    if (fm->mu != NULL)
+        HideMu(fm->mu);
+
+    if (fm->unit != NULL)
+        ShowUnitSprite(fm->unit);
+}
+```
 
 bool FreeMove_RunStepEvents(ProcPtr proc)
 {
@@ -1716,7 +1790,7 @@ bool FreeMove_FindInteractTarget(struct Unit *unit,
         return TRUE;
     }
 
-    /* 2. 面朝格：门/吊桥 */
+    /* 2. 四邻：门/吊桥（不看朝向） */
     FreeMove_GetFacingTile(unit, &x, &y);
     out->cmd = GetAvailableTileEventCommand(x, y);
     if (out->cmd == TILE_COMMAND_DOOR || out->cmd == TILE_COMMAND_BRIDGE) {
@@ -1900,19 +1974,20 @@ void FreeMove_EnsureMu(struct FreeMoveProc *fm)
     if (unit == NULL)
         return;
 
+    /* StartMu 在 4 个槽全占时会解引用 NULL，所以先问 CanStartMu */
     mu = GetUnitMu(unit);
-    if (mu == NULL)
+    if (mu == NULL && CanStartMu())
         mu = StartMu(unit);
 
     fm->mu = mu;
 
     if (mu != NULL) {
-        SetAutoMuDefaultFacing();
-        HideUnitSprite(unit);
-    } else {
-        /* 4 个 Mu 槽都被占：退回「显示地图精灵」，至少不会看不见人 */
-        ShowUnitSprite(unit);
+        /* 待机用地图精灵可见；Mu 只 HideMu 留好，走路时再 ShowMu */
+        SetMuDefaultFacing(mu);
+        HideMu(mu);
     }
+
+    ShowUnitSprite(unit);
 }
 
 bool FreeMove_SyncFromWorld(struct FreeMoveProc *fm)
@@ -2133,27 +2208,28 @@ struct MenuInfo CONST_DATA MenuInfo_FreeMove = {
 | 帧 | tree 2（地图/阶段） | tree 3（事件/UI/菜单） | tree 5（Mu） | lock |
 |---|---|---|---|---|
 | 0 | BmMain 在 `DURINGPHASE`，`SpawnProcLocking(ProcScr_FreeMove)`；FreeMove 到 `PROC_YIELD` | — | — | 0 |
-| 1 | FreeMove `Init`：选人/清 gAction/刷实体/相机/EnsureMu | 无 | Mu 已建、`INACTIVE` | 0 |
-| 2 | `Init` 末尾 `PROC_YIELD`；脚本进 `IDLE` | — | — | 0 |
+| 1 | FreeMove `Init`：选人/清 gAction/刷实体/相机/`EnsureMu`（建好即隐藏） | 无 | Mu 已建、`INACTIVE`、隐藏 | 0 |
+| 2 | `Init` 末尾 `PROC_YIELD`；脚本进 `IDLE`；地图精灵可见 | — | — | 0 |
 | 3 | `IdleLoop`：`held` 有右 → `CanStep` 通过 → `pending_dir` → `Proc_Break` | 地图 UI 跟随 cursor | — | 0 |
-| 4 | `BeginStep`：`SetMuMoveScript`（SET_SPEED/FACE/MOVE/HALT/END） | — | state=`MOVEMENT`，逐帧推进 | 0 |
+| 4 | `BeginStep`：`ShowMu` + `HideUnitSprite`，`WALKING=1`，`SetMuMoveScript`（SET_SPEED/FACE/MOVE/HALT/…） | — | state=`MOVEMENT`，逐帧推进 | 0 |
 | 5–14 | `WaitStep`：`IsMuActive` 为真 | — | 精灵逐像素移动；`cam_b` 写相机 | 0 |
 | 15 | `WaitStep`：到格 → `HALT` → `INACTIVE` → `Proc_Break` | — | `INACTIVE` | 0 |
-| 16 | `CommitStep`：坐标/`gMapUnit`/cursor/视野/陷阱；落到 `STEP_EVENT` | — | — | 0 |
-| 17 | `STEP_EVENT`：`StartAvailableMoveEvents` 返回 TRUE → `GOTO(IDLE)` | — | — | 0 |
-| 18 | `IDLE`：仍按住右 → 下一格（回帧 4） | — | — | 0 |
-| 19 | `IDLE`：A → `EndMapUi` → 命中宝箱 → `StartAvailableTileEvent` | 事件 proc 在 `SpawnProc` 里 `LockGame()` | — | 1 |
-| 20+ | **tree 2 不跑** | 事件解释器逐条执行 | `INACTIVE` | 1 |
+| 16 | `CommitStep`：坐标/`gMapUnit`/cursor/视野；`RefreshUnitSprites`；仍 `WALKING` → `HideUnitSprite` | — | 仍在终点、可见 | 0 |
+| 17 | `GOTO(IDLE)`：同一帧 `IdleLoop` 仍按住右 → 下一格（回帧 4）；松手则 `EndWalk` | — | `HideMu`，地图精灵显示 | 0 |
+| 18 | `IDLE`：A → `Goto(INTERACT)` → `EndMapUi` → 命中宝箱 → `StartAvailableTileEvent` | 事件 proc 在 `SpawnProc` 里 `LockGame()` | — | 1 |
+| 19+ | **tree 2 不跑** | 事件解释器逐条执行 | `INACTIVE` | 1 |
 | N | — | `EvtEnd` → `Event_OnEnd` → `UnlockGame` | — | 0 |
-| N+1 | FreeMove 在 `GOTO(IDLE)` 后；`IdleLoop` 看到 `NEEDS_SYNC` → `SyncFromWorld` | 地图 UI 重开 | — | 0 |
+| N+1 | FreeMove 的 `AfterEvent` → `SyncFromWorld`（重认人、刷实体/精灵、`EnsureMu`、`RestoreMapUi`） | 地图 UI 重开 | 隐藏 Mu 重建 | 0 |
 
 关键点：
 
 - `LockGame` 发生在**事件 proc 的第一次执行**里（`SpawnProc` 的 `StepProcScr`），
-  也就是帧 19 的 tree 2 还没退出时；tree 2 这一帧剩下的代码照跑，下一帧才冻。
+  也就是帧 18 的 tree 2 还没退出时；tree 2 这一帧剩下的代码照跑，下一帧才冻。
 - `UnlockGame` 发生在 tree 3 的事件结束帧；tree 2 这一帧**已经跑过了**，
   所以自由移动要到下一帧才继续。
-- 因此 `NEEDS_SYNC` 必须在起事件**之前**置位；否则回 IDLE 的那一帧用的是旧状态。
+- 返回后的恢复逻辑放在脚本的 `FreeMove_AfterEvent`（`INTERACT` 标签里
+  `PROC_CALL` 之后执行），而不是靠 tree 2 每帧轮询 `IsEventRunning()`。
+- C5 之后帧 16/17 之间会插入 `STEP_EVENT`（落地事件），本次示意尚未包含。
 
 ---
 
@@ -2274,7 +2350,7 @@ EvtListDrawbridge(FLAG_CH12_BRIDGE, EVENT_NOSCRIPT, 9, 7, TILE_COMMAND_BRIDGE)
 ```
 
 `EVENT_NOSCRIPT` 时 `StartAvailableTileEvent` 直接做地图变更 + 置旗标。原版按四邻查；
-自由移动先查面朝格、再四邻兜底。
+自由移动先查脚下，再扫四邻（门/吊桥不看朝向）。
 
 ### D.5 商店
 
@@ -2425,7 +2501,7 @@ void FreeMove_PutInteractHint(struct Unit *unit)
 ### E.5 光标
 
 不画 `PutMapCursor`；`gBmSt.cursor` 仍要维护（地图 UI/存档/事件都读）。
-`SetMapCursorPosition(x,y)` 只影响光标精灵，没有副作用。要做「面朝格提示」用
+`SetMapCursorPosition(x,y)` 只影响光标精灵，没有副作用。要做「相邻格提示」用
 `PutSysArrow` / `PutSysAButton`，不要用 `LimitView`。
 
 ---
@@ -2437,18 +2513,20 @@ void FreeMove_PutInteractHint(struct Unit *unit)
 | `gMapUnit[old] = 0; gMapUnit[new] = id` | O(1) | 是 | — |
 | `SetMapCursorPosition` | O(1) | 是 | — |
 | `RefreshEntityMaps` | O(地图格 + 单位) | 仅 `vision != 0` | 只在 `gMapFog` 变化时 |
-| `RenderMap` | O(屏幕格 15×10) | 仅 `vision != 0` / 地图变化 | 只在雾变化时 |
-| `RefreshUnitSprites` | O(单位 + 陷阱) | 刷新后才需要 | 走路期间不要刷 |
+| `RenderMap` | O(屏幕格 15×10) | 仅 `vision != 0` / 地图变化 | 雾变化时才刷 |
+| `RefreshUnitSprites` | O(单位 + 陷阱) | **每格提交一次**（把精灵放到新格） | 可改为只挪 `map_sprite->x/y`（E2） |
 | `GetAvailableTileEventCommand` | O(列表条数) | 仅 idle | 缓存 |
 | `DoHandleStepTraps` | O(陷阱数 32) | 是 | — |
-| `StartMu` / `EndAllMus` | 解压/抢槽 | **不是**每格 | 整个探索期一个 Mu |
+| `StartMu` / `EndAllMus` | 解压/抢槽 | **不是**每格 | 整个探索期一个（隐藏）Mu |
 
 第一版策略：
 
-1. 室外章（`vision == 0`）：每格只更新 `gMapUnit` + cursor + 陷阱。
-2. 雾章：每格 `RefreshEntityMaps` + `RenderMap` + 重新隐藏精灵；掉帧再改成
+1. 室外章（`vision == 0`）：每格更新 `gMapUnit` + cursor + 陷阱；提交时
+   `RefreshUnitSprites` 一次把地图精灵放到新格（连续走时再 `HideUnitSprite`）。
+2. 雾章：每格额外 `RefreshEntityMaps` + `RenderMap`；掉帧再改成
    「视野半径内 `gMapFog` 变化才刷」。
-3. 走路期间不要 `RefreshUnitSprites`；非调不可时调完立刻 `HideUnitSprite`。
+3. 走路动画期间不要刷精灵；提交时的这次刷新是必须的。要省，可以只更新
+   `unit->map_sprite->x/y`，但要确认精灵按 y 排序的规则（见 E2）。
 
 ---
 
@@ -2461,9 +2539,9 @@ void FreeMove_PutInteractHint(struct Unit *unit)
 | 地图边缘 | 相机 clamp；`CanStep` 挡住 | `GetCameraCenteredX/Y` |
 | 雾里的敌人 | 挡住（原版是 BUMP + `ACTION_TRAPPED`） | `CanStep` 查 `gMapHidden` |
 | 目标格被增援占了 | 放弃这一步 | `CommitStep` 二次校验 |
-| 动画中途人被事件挪走 | 放弃提交，`NEEDS_SYNC` | `CommitStep` |
+| 动画中途人被事件挪走 | 放弃提交，刷新精灵即可（当前实现不置 `NEEDS_SYNC`） | `CommitStep` |
 | Mu 被 `EndAllMus` 收掉 | 视为一格结束；重建 Mu | `WaitStep` / `EnsureMu` |
-| 4 个 Mu 槽全占 | 显示地图精灵，暂不能走 | `EnsureMu` |
+| 4 个 Mu 槽全占 | 没有 Mu 动画，`CommitStep` 直接落地；地图精灵始终可见 | `EnsureMu` |
 | 陷阱打死自己 | 退出探索 / 游戏结束规则 | `CommitStep` 后查 HP |
 | 事件把自己移走/删掉 | 退出探索 | `SyncFromWorld` 返回 `FALSE` |
 | 事件改阵营 | 重新判 `UnitIsControllable` | `SyncFromWorld` |
@@ -2527,7 +2605,7 @@ grep -rn "PLAY_FLAG_7" src include                    # 应无残留
 | `PROC_MARK(PROC_MARK_2)` | 与 player phase 一致 |
 | `StartMapUi` / `EndMapUi` 成对 | 交互/菜单/状态画面前关，返回后开 |
 | `StartMu` / `EndMu` 成对 | 退出时 `EndAllMus`；每格不要重开 |
-| `RefreshUnitSprites` 后 `HideUnitSprite` | 否则叠影 |
+| 走路中 `RefreshUnitSprites` 后 `HideUnitSprite` | 否则叠影；落地刷新是故意的 |
 | `gMapUnit` 与坐标一致 | 每次提交成对更新 |
 | 事件起完后 `return` | 不要在 tree 2 轮询 |
 | `pressed` 只用于动作，`held` 只用于方向 | 否则重复触发 |
@@ -2601,15 +2679,28 @@ void FreeMove_Enable(void);
 
 ---
 
-## 附录 K：完整实现草案（`src/Common/gameflow/freemove.c`）
+## 附录 K：完整实现草案（`src/Core/FreeMu/`）
+
+> ⚠️ **2026-12-12：本附录是早期草案，已落后于实际实现，不要照抄。** 当前代码按职责
+> 拆在 `src/Core/FreeMu/`：
+> - `freemove.c`：`ProcScr_FreeMove`、`Init/IdleLoop/Exit/OnEnd`、`FreeMove_Enable`；
+> - `freemove-unit.c`：选人、可操控判定、`gAction` 锚点、相机、隐藏 Mu、`SyncFromWorld`；
+> - `freemove-move.c`：单格判定 / Mu 动画 / 落地提交 / `EndWalk`（C2–C3 已落地）；
+> - `freemove-ui.c`：地图 UI、L 菜单、R 状态画面、START 小地图；
+> - `freemove-internal.h`：模块内私有契约。
+>
+> 精灵策略以 §6.4 / §9.1 的「待机显示普通 unit sprite，只有走路时显示 Mu」修订为
+> 准；下文脚本里 INIT 的 `FreeMove_HideSprite`、`EnsureMu` 里的 `HideUnitSprite`、
+> `CommitStep` 里的 `HideUnitSprite` 都已过时。下面的代码仍可用来看思路，但字段、
+> 函数名和锁/让帧细节以实际源码为准。
 
 > 下面是**按最终状态机写全的实现草案**。它不是从仓库里摘出来的（仓库还没有这个
 > 文件），但每个被调用的符号都存在。落地时先过一遍 `make all`，再按附录 L 的
 > 小步 diff 分开提交。
 >
 > **函数体里省略了 `static`，只为阅读。** 除 `ProcScr_FreeMove` 和
-> `FreeMove_Enable` 外，本附录里的所有函数、结构体、标签和菜单表都应在
-> `freemove.c` 内加 `static`；`freemove.h` 不应出现它们。
+> `FreeMove_Enable` 外，本附录里的所有函数、结构体、标签和菜单表都应私有到模块内；
+> `freemove.h` 不应出现它们。
 
 ### K.1 include 与静态表
 
@@ -3542,7 +3633,7 @@ struct MenuInfo CONST_DATA MenuInfo_FreeMove = {
 | 八方向移动 | `Mu` 只有四方向；斜向会让 facing/动画/朝向表都变复杂 | 不做 |
 | 自动存档 | 卡顿；仓库只有菜单中断 | 不做 |
 | 每格 `RefreshUnitSprites` | 会丢隐藏位、变慢 | 只在视野/事件后刷 |
-| 逐格 `StartMu` | 解压图形/抢槽 | 常驻一个 Mu |
+| 逐格 `StartMu` | 解压图形/抢槽 | 常驻一个并 `HideMu`，走路才 `ShowMu` |
 | 新 `SUSPEND_POINT_*` | 会把 `suspend_ui` 与 `ResumeChapterFromSuspend` 都拖进来 | 需要时按 §9.5 两处一起改 |
 | 新阵营/新回合 | 见 §2 | 不做 |
 | `gBmSt.cursor` 驱动输入 | 光标不是自由移动的模型 | 不做 |
@@ -3748,32 +3839,36 @@ Makefile 用 `find-src` 自动收集 `src/**/*.c`，不需要改 Makefile。
 
 | 标签 | 进入条件 | 脚本内容 | 退出 |
 |---|---|---|---|
-| `L_FREEMOVE_INIT` | `BmMain_StartPhase` spawn | `Init` → 刷实体/地图/精灵 → 隐藏精灵 → `EnsureMu` → BGM → `StartMapUi` → `YIELD` | fallthrough `IDLE` |
-| `L_FREEMOVE_IDLE` | INIT、各动作返回 | `PROC_REPEAT(IdleLoop)` | `Proc_Break` → `WALK`；`Goto` → `INTERACT/STATUS/MENU/MINIMAP/EXIT` |
-| `L_FREEMOVE_WALK` | IDLE 确认方向 | `BeginStep` → `REPEAT(WaitStep)` → `CommitStep` | fallthrough `STEP_EVENT` |
+| `L_FREEMOVE_INIT` | `BmMain_StartPhase` spawn | `Init`（选人/锚点/相机/`EnsureMu` 建好即隐藏）→ 刷实体/地图/精灵 → `StartMapUi` → `YIELD` | fallthrough `IDLE` |
+| `L_FREEMOVE_IDLE` | INIT、各动作返回 | `PROC_REPEAT(IdleLoop)` | `Proc_Break` → `WALK`；`Goto` → `STATUS/MENU/MINIMAP/EXIT` |
+| `L_FREEMOVE_WALK` | IDLE 确认方向 | `BeginStep` → `REPEAT(WaitStep)` → `CommitStep` | `Goto(IDLE)`（C5 后接 `STEP_EVENT`） |
 | `L_FREEMOVE_STEP_EVENT` | 提交后 | `CALL_2(RunStepEvents)` | 有事件：本帧停（锁）；无事件：`Goto(IDLE)` |
 | `L_FREEMOVE_INTERACT` | A | `Interact` → `AfterEvent` | `Goto(IDLE)`；`AfterEvent` 失败则 `Goto(EXIT)` |
-| `L_FREEMOVE_STATUS` | R | `OpenStatus` → `AfterStatus` | `Goto(IDLE)`；失败 `Goto(EXIT)` |
-| `L_FREEMOVE_MENU` | L | `OpenMenu` → `AfterEvent` | `Goto(IDLE)` |
-| `L_FREEMOVE_MINIMAP` | START | `OpenMinimap` → `AfterEvent` | `Goto(IDLE)` |
+| `L_FREEMOVE_STATUS` | R | `OpenStatus` → `YIELD` → `AfterStatus` | `Goto(IDLE)`；失败 `Goto(EXIT)` |
+| `L_FREEMOVE_MENU` | L | `OpenMenu` → `YIELD` → `AfterMenu` | `Goto(IDLE)`；「探索終了」走 `EXIT` |
+| `L_FREEMOVE_MINIMAP` | START | `OpenMinimap` → `YIELD` → `AfterMinimap` | `Goto(IDLE)` |
 | `L_FREEMOVE_EXIT` | B / 菜单离开 / 失败 | `Exit` | `PROC_END` |
 
 ### M.2 每个回调的「可以做 / 不可以做」
 
 | 回调 | 调用时机 | 可以做 | 不可以做 | 退出时应满足 |
 |---|---|---|---|---|
-| `FreeMove_Init` | spawn 后第一帧 | 选人、写 `gActiveUnit`/`gAction`、cursor、相机 | 起事件、开菜单、`StartMu`（放到脚本后面） | `fm->unit` 有效或已 `Goto(EXIT)` |
-| `FreeMove_IdleLoop` | 每帧 | 读键、画提示、`Goto`、`Break` | 起事件后继续读写世界（事件会锁） | 返回时 proc 仍在 IDLE 或已 `Goto/Break` |
-| `FreeMove_BeginStep` | 进 WALK | `EnsureMu`、`SetMuMoveScript` | 改坐标/`gMapUnit` | `fm->mu` 有效且脚本已设，或已 `Goto(IDLE)` |
+| `FreeMove_Init` | spawn 后第一帧 | 选人、写 `gActiveUnit`/`gAction`、cursor、相机、`EnsureMu`（建好立刻隐藏） | 起事件、开菜单 | `fm->unit` 有效或已 `Goto(EXIT)` |
+| `FreeMove_IdleLoop` | 每帧 | 读键、`EndWalk`、`Goto`、`Break` | 起事件后继续读写世界（事件会锁） | 返回时 proc 仍在 IDLE 或已 `Goto/Break` |
+| `FreeMove_TryStep` | IDLE 里 | 读 `held`、`CanStep`、写 `pending_dir` | 改坐标/`gMapUnit` | 返回 TRUE 才 `Proc_Break` |
+| `FreeMove_BeginStep` | 进 WALK | `ShowMu` + `HideUnitSprite`、`SetMuMoveScript` | 改坐标/`gMapUnit` | `fm->mu` 有效且脚本已设，或已 `Goto(IDLE)` |
 | `FreeMove_WaitStep` | 每帧 | 读 `GetUnitMu` / `IsMuActive` | 提交坐标、刷精灵 | `mu` 无效或 `!IsMuActive` 时 `Break` |
-| `FreeMove_CommitStep` | 走完一格 | 更新坐标/`gMapUnit`/cursor/视野、`EnsureMu`、踩陷阱 | 置 `TURN_ENDED`/`HAD_ACTION`、`PidStatsAddMove` | 坐标与 `gMapUnit` 一致；目标格合法 |
+| `FreeMove_CommitStep` | 走完一格 | 更新坐标/`gMapUnit`/cursor/视野、`RefreshUnitSprites`、连续走时 `HideUnitSprite` | 置 `TURN_ENDED`/`HAD_ACTION`、`PidStatsAddMove` | 坐标与 `gMapUnit` 一致；目标格合法 |
+| `FreeMove_EndWalk` | 松手/撞墙/动作键前 | 清 `WALKING`、`HideMu`、`ShowUnitSprite` | 改坐标 | 幂等；没在走时立刻返回 |
 | `FreeMove_RunStepEvents` | 提交后 | `StartAvailableMoveEvents` | 直接改坐标 | 返回 TRUE/FALSE 与「是否起事件」一致 |
 | `FreeMove_Interact` | 按 A | `EndMapUi`、扫描、起事件/商店、SE | 在事件已起后继续改世界 | 事件/商店已起，或播了失败音 |
 | `FreeMove_AfterEvent` | 事件/商店解锁后 | `SyncFromWorld`（重认人、刷实体/精灵、恢复 UI） | 起新事件 | mover 无效时 `Goto(EXIT)` |
 | `FreeMove_OpenStatus` | 按 R | `EndMapUi`、`StartModernStatScreen(proc)` | 自己 `InitBmDisplay`（返回时做） | 状态画面 proc 已起且锁住本 proc |
 | `FreeMove_AfterStatus` | 状态画面结束 | `InitBmDisplay` + `SetBlendNone` + `SyncFromWorld` | 重复 `StartModernStatScreen` | 地图/精灵/UI 恢复 |
 | `FreeMove_OpenMenu` | 按 L | `EndMapUi`、`StartAdjustedMenu` | 起事件 | 菜单已开且 `LockGame` |
+| `FreeMove_AfterMenu` | 菜单关闭后 | `RestoreMapUi`；`PENDING_END` 时 `Goto(EXIT)` | 重复开菜单 | 面板恢复或已退出 |
 | `FreeMove_OpenMinimap` | 按 START | `EndMapUi`、`StartMinimap` | 起事件 | 小地图 proc 已起 |
+| `FreeMove_AfterMinimap` | 小地图关闭后 | 相机拉回操控单位 + `SyncFromWorld` | 重复开小地图 | 地图/面板/相机回到单位 |
 | `FreeMove_Exit` | 退出 | 清 flag、收 UI/Mu、显示精灵、刷实体 | 起事件、写存档 | flag 已清、精灵可见 |
 | `FreeMove_OnEnd` | proc 结束 | 幂等清 flag/Mu/精灵 | 改流程、写存档 | 与 `Exit` 重复调用也安全 |
 
@@ -3781,21 +3876,25 @@ Makefile 用 `find-src` 自动收集 `src/**/*.c`，不需要改 Makefile。
 
 #### M.3.1 按住右走两格
 
-1. 帧 N：`IdleLoop` 读到 `held & KEY_DPAD_RIGHT`，`CanStep` 通过 → `pending_dir = FACING_RIGHT`，
-   `Proc_Break`。
-2. 帧 N+1：`BeginStep` → `EnsureMu`（已有）→ `StartStep` 写 `{SET_SPEED,0x18,FACE_RIGHT,
-   MOVE_RIGHT,HALT,END}` → `REPEAT(WaitStep)`。
-3. 帧 N+2..N+12：`WaitStep` 每帧读 `GetUnitMu`/`IsMuActive`；`Mu` 推进 + `cam_b` 写相机。
+1. 帧 N：`IdleLoop` 读到 `held & KEY_DPAD_RIGHT`，`CanStep` 通过 → `pending_dir =
+   FACING_RIGHT`，`Proc_Break`。
+2. 帧 N+1：`BeginStep` → `StartStep`：先 `EnsureMu`（已有隐藏 Mu）→
+   `SetMuScreenPosition` → `ShowMu` + `HideUnitSprite` → `WALKING = 1` → 写
+   `{SET_SPEED,0x18,FACE_RIGHT,MOVE_RIGHT,HALT,…}` → `REPEAT(WaitStep)`。
+3. 帧 N+2..N+12：`WaitStep` 每帧读 `GetUnitMu`/`IsMuActive`；`Mu` 推进，`cam_b` 写相机。
 4. 帧 N+13：`Mu` 到 `HALT` → `INACTIVE` → `WaitStep` `Proc_Break`。
-5. 帧 N+14：`CommitStep` 更新坐标/`gMapUnit`/cursor；`vision==0` 不刷；`EnsureMu`；踩陷阱。
-6. 帧 N+15：`STEP_EVENT` → 无落地事件 → `Goto(IDLE)`。
-7. 帧 N+16：`IdleLoop` 仍按住右 → 第二格（重复 2–6）。
-8. 松手：`IdleLoop` 不再 `Break`，停在原地。
+5. 帧 N+14：`CommitStep` 更新坐标/`gMapUnit`/cursor；`vision==0` 不刷额外内容；
+   `RefreshUnitSprites` 后因为 `WALKING` 还在，再 `HideUnitSprite`（Mu 继续）。
+6. 同一帧脚本 `Goto(IDLE)` → `IdleLoop` 仍按住右 → `TryStep` 成功 → `Proc_Break`；
+   下一帧 `BeginStep` 走第二格（重复 2–5）。
+7. 松手：`IdleLoop` 的 `TryStep` 失败 → `EndWalk`：清 `WALKING`、`HideMu`、
+   `ShowUnitSprite`，停在新格上。
+8. C5 之后第 5、6 步之间会多一个 `STEP_EVENT`（`PROC_CALL_2(RunStepEvents)`）。
 
 #### M.3.2 按 A 开宝箱（有钥匙）
 
 1. `IdleLoop` 见 `pressed & A` → `Goto(INTERACT)`。
-2. `FreeMove_Interact`：`EndMapUi`；`FindInteractTarget` 命中脚下/面朝格
+2. `FreeMove_Interact`：`EndMapUi`；`FindInteractTarget` 命中脚下
    `TILE_COMMAND_CHEST`；`CheckTilePrecondition` 找到钥匙槽；
    `ConsumeTileKey` 扣一次；`StartAvailableTileEvent`。
 3. `StartAvailableTileEvent` → `SearchAvailableEvent` → `StartChestItemEvent`（或 money）
@@ -3871,14 +3970,14 @@ Makefile 用 `find-src` 自动收集 `src/**/*.c`，不需要改 Makefile。
 | `VISIT` | 脚下 | 无（`EvtListTileMapChange` 时事件后补地图变更） | 无 | 事件 | `LockGame` | `AfterEvent` | 列表项旗标 |
 | `SEIZE` | 脚下 | `UNIT_ATTR_LORD` | 无 | 事件 / `EVENT_NOSCRIPT` 只置旗标 | `LockGame` | `AfterEvent` | 列表项旗标（通常是 `FLAG_3`） |
 | `CHEST` | 脚下 | 钥匙/盗贼锁镐（`GetUnitKeyItemSlotForTerrain`） | 钥匙 1 次（`UnitUpdateUsedItem`） | `StartChestItemEvent`/`StartChestMoneyEvent`（事件） | `LockGame` | `AfterEvent` | 列表项旗标 |
-| `DOOR` | 面朝格 → 四邻 | 钥匙 | 钥匙 1 次 | `EVENT_NOSCRIPT` → 地图变更；否则事件 | `LockGame` | `AfterEvent` | 列表项旗标 + 地形变化 |
-| `BRIDGE` | 面朝格 → 四邻 | 钥匙（吊桥钥匙） | 钥匙 1 次 | 同上 | `LockGame` | `AfterEvent` | 同上 |
+| `DOOR` | 四邻（不看朝向） | 钥匙 | 钥匙 1 次 | `EVENT_NOSCRIPT` → 地图变更；否则事件 | `LockGame` | `AfterEvent` | 列表项旗标 + 地形变化 |
+| `BRIDGE` | 四邻（不看朝向） | 钥匙（吊桥钥匙） | 钥匙 1 次 | 同上 | `LockGame` | `AfterEvent` | 同上 |
 | `ARMORY` | 脚下 | 无 | 无 | `StartArmoryScreenOrphaned`（菜单 proc） | 商店自己 `LockGame` | `AfterEvent` | 货单不改旗标；可反复进 |
 | `VENDOR` | 脚下 | 无 | 无 | `StartVendorScreenOrphaned` | 同上 | `AfterEvent` | 可反复进 |
 | `SECRET` | 脚下 | `IID_MEMBERCARD` | 无 | `StartSecretShopScreenOrphaned` | 同上 | `AfterEvent` | 可反复进 |
 | `SHOP_UNK` | — | — | — | `asm("nop")` | — | — | 原版残留，别用 |
 | `PILLAGE` | 脚下 | 无 | 无 | `StartMapChangeEvent` + 关跳过 | 事件 | `AfterEvent` | 列表项旗标 |
-| `INTERACT`（新） | 脚下/面朝格 | 由数据/脚本决定 | 不消耗 | `StartEventFromInfo` | `LockGame` | `AfterEvent` | 列表项旗标 |
+| `INTERACT`（新） | 脚下/四邻 | 由数据/脚本决定 | 不消耗 | `StartEventFromInfo` | `LockGame` | `AfterEvent` | 列表项旗标 |
 | `NONE` | — | — | — | — | — | — | — |
 
 补充：
@@ -4582,7 +4681,7 @@ A：光标是「选格子」的模型；自由移动是「选人 + 方向」。�
 地图 UI/存档/事件，不参与输入。
 
 **Q：为什么每格不 `StartMu`/`EndMu`？**
-A：`StartMu` 会解压图形、抢 4 个槽；每格重建会慢、会抖、会抢不到槽。常驻一个，
+A：`StartMu` 会解压图形、抢 4 个槽；每格重建会慢、会抖、会抢不到槽。常驻一个（隐藏），
 每格只换 move script。
 
 **Q：为什么不用 `GenMoveScriptFromMovePath`？**

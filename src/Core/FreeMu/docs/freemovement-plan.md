@@ -97,27 +97,27 @@ A 阶段的多数步骤应当「flag 关闭时二进制行为不变」。需要�
 | A4 | 接 `BmMain_StartPhase` + 章节清 flag | `bm.c`、`chapter.c` | ≤ 20 行 |
 | A5 | 测试 case + 最小进/出 | `test-chapter.c`、`test_cases.h`、`freemove.c` | ≤ 120 行 |
 | B1 | `Init`：选人/光标/相机/`gAction` | `freemove.c` | ≤ 80 行 |
-| B2 | 常驻 Mu + 地图 UI | `freemove.c` | ≤ 60 行 |
+| B2 | 隐藏 Mu + 地图 UI | `freemove.c` | ≤ 60 行 |
 | B3 | 状态画面 R + 返回复原 | `freemove.c` | ≤ 80 行 |
 | B4 | 菜单 L + 小地图 START | `freemove.c` | ≤ 120 行 |
 | B5 | 菜单「中断」+ 读档回自由移动 | 测试/无代码或 ≤ 40 行 | ≤ 40 行 |
 | C1 | ~~转向~~ 并入 C2 | — | — |
 | C2 | 按一次走一格 | `freemove-move.c`（新）、`freemove.c` | ≤ 120 行 |
-| C3 | 按住连续走 | `freemove.c` | ≤ 40 行 |
-| C4 | 雾/视野逐格刷新 | `freemove.c` | ≤ 60 行 |
+| C3 | 按住连续走（保持 Mu 不断档） | `freemove.c`、`freemove-move.c`、`freemove-internal.h` | ≤ 70 行 |
+| C4 | 雾/视野逐格刷新（验证） | 无代码 | 0 |
 | C5 | 踩踏陷阱 + 落地事件 | `freemove.c` | ≤ 60 行 |
-| C6 | SELECT 换人 | `freemove.c` | ≤ 100 行 |
+| C6 | SELECT 换人 | `freemove.c`、`freemove-unit.c` | ≤ 100 行 |
 | D0 | 可交互格的 A 提示 | `freemove.c` | ≤ 60 行 |
 | D1 | 脚下 `VISIT` | `freemove.c` + 测试数据 | ≤ 100 行 |
 | D2 | 宝箱 + 钥匙 | `freemove.c` | ≤ 100 行 |
-| D3 | 门/吊桥 | `freemove.c` | ≤ 80 行 |
+| D3 | 门/吊桥（四邻，不看朝向） | `freemove-unit.c` / `freemove-ui.c` | ≤ 80 行 |
 | D4 | 商店 + UI 恢复 | `freemove.c` | ≤ 40 行 |
 | D5 | 对话 | `freemove.c` | ≤ 100 行 |
 | D6 | 失败 SE、一次性核对 | `freemove.c` + 数据 | ≤ 40 行 |
 | E1 | 完整菜单（离开确认/中断） | `freemove.c` | ≤ 100 行 |
 | E2 | 雾刷新优化 | `freemove.c` | ≤ 60 行 |
 | E3 | `TILE_COMMAND_INTERACT` + 地面道具 | `eventinfo.*` + `freemove.c` | ≤ 80 行 |
-| E4 | 撞墙 BUMP / 跑步动画 / 速度 | `freemove.c` | ≤ 100 行 |
+| E4 | 跑步动画 / 速度（不做 BUMP） | `freemove-move.c` | ≤ 100 行 |
 | E5 | 存档全链路 + 跨章泄漏 | 测试/无代码 | ≤ 40 行 |
 | F1 | 全矩阵回归 | 无代码 | 0 |
 | F2 | 文档回填、清理死代码 | docs / 小清理 | ≤ 100 行 |
@@ -312,7 +312,8 @@ A 阶段的多数步骤应当「flag 关闭时二进制行为不变」。需要�
 
 > 2026-12-12 决定：待机显示普通 unit sprite 后，地图精灵没有 4 向朝向，
 > 「只转身」没有可验证的视觉。`facing` 改为内部状态（最后一次移动方向），
-> 撞墙的转向/反馈留到 E4 的 BUMP。因此 C1 不单独落 commit，直接做 C2。
+> 撞墙的转向/反馈不做：2026-12-12 决定 E4 也不做 BUMP。因此 C1 不单独落 commit，
+> 直接做 C2。
 
 #### C2 按一次走一格
 
@@ -336,30 +337,38 @@ A 阶段的多数步骤应当「flag 关闭时二进制行为不变」。需要�
 
 #### C3 按住连续走
 
-- **目标**：把「按一次一格」改成「按住连续」，只改输入判定，不改移动链路。
-- **改动**：方向从 `pressed` 改 `held`，去掉 `wait_release`；其余不动。
-- **文件**：`freemove.c`。
+- **目标**：把「按一次一格」改成「按住连续走」；连续走期间保持 Mu 可见，停步才切回
+  普通地图精灵（避免每格闪一帧精灵）。
+- **改动**：方向从 `pressed` 改 `held`；新增 `FREEMOVE_FLAG_WALKING` 与
+  `FreeMove_EndWalk`：`BeginStep` 置位，`CommitStep` 落地后若还在走就
+  `RefreshUnitSprites` + `HideUnitSprite` 保持 Mu，IDLE 里 `TryStep` 失败
+  （松手/撞墙）或按动作键时 `EndWalk` 收起 Mu、`ShowUnitSprite`。
+- **文件**：`freemove.c`、`freemove-move.c`、`freemove-internal.h`。
 - **构建**：`make all`。
-- **肉眼**：diff 只动输入分支；`CanStep/StartStep/CommitStep` 没变。
+- **肉眼**：输入只改 `GetHeldDirection`；`CanStep`/`StartStep` 不变；`CommitStep`
+  不再直接 `HideMu`，改由 `EndWalk` 统一收尾。
 - **功能**：
-  1. 按住方向连续走；松手停在格上；
-  2. 走一步的中途换方向 → 走完当前格再响应；
-  3. 连续走 10+ 格不卡、不跳格、相机跟随。
+  1. 按住方向连续走；松手停在格上，走路期间不闪精灵；
+  2. 走一步的中途换方向 → 走完当前格再响应（下一次 IDLE 才读 held）；
+  3. 连续走 10+ 格不卡、不跳格、相机跟随；
+  4. 按住撞墙 → 停在墙前，精灵立即恢复，不卡死。
 - **回滚**：revert C3。
 
-#### C4 雾/视野逐格刷新
+#### C4 雾/视野（验证）逐格刷新 —— 验证步
 
 - **目标**：雾章每走一格正确揭示/遮挡，且不出现「人不见了」。
-- **改动**：`CommitStep` 里 `gPlaySt.vision != 0` 分支：`RefreshEntityMaps` +
-  `RenderMap` + `RefreshUnitSprites` + `HideUnitSprite`。
-- **文件**：`freemove.c`。
+- **现状**：`CommitStep` 的 `gPlaySt.vision != 0` 分支（`RefreshEntityMaps` +
+  `RenderMap`）在 C2 就已落地，C3 又补了「刷新后按 `WALKING` 决定是否重隐藏精灵」。
+  本步**只验证**，不预期新增代码。
+- **文件**：无（`freemove-move.c`）。
 - **构建**：`make all`。
-- **肉眼**：`RefreshUnitSprites` 后紧跟 `HideUnitSprite`；无雾章节不进这个分支。
+- **肉眼**：雾章刷新只发生在 `vision != 0`；无雾章节不进这个分支；连续走时 Mu
+  不断档。
 - **功能**：
   1. 雾章走一格：新格视野出现、离开的格重新变暗；
   2. 地图面板/单位精灵不闪丢；
   3. 无雾章节行为不变（不进刷新）。
-- **回滚**：revert C4（雾章回到旧视野，但无雾章正常）。
+- **回滚**：无代码；有问题回 C2/C3 修，或转 E2 优化。
 
 #### C5 踩踏陷阱 + 落地事件
 
@@ -377,16 +386,16 @@ A 阶段的多数步骤应当「flag 关闭时二进制行为不变」。需要�
 
 #### C6 SELECT 换人
 
-- **目标**：在多个蓝方单位之间切换操控，相机与 Mu 跟随。
+- **目标**：在多个蓝方单位之间切换操控，相机与精灵跟随。
 - **改动**：`FreeMove_UnitIsControllable`、`FreeMove_SelectDefaultUnit`、
-  `FreeMove_SwitchUnit`（`EndAllMus` + 重设 `gActiveUnit/gAction.instigator` +
-  camera + `EnsureMu`）。
-- **文件**：`freemove.c`。
+  `FreeMove_SwitchUnit`（先 `EndWalk` + `EndAllMus`，再重设
+  `gActiveUnit`/`gAction.instigator` + camera + `EnsureMu`，新单位的地图精灵可见）。
+- **文件**：`freemove.c`、`freemove-unit.c`。
 - **构建**：`make all`。
 - **肉眼**：只遍历 `1 .. UNIT_AMOUNT_BLUE`；跳过死亡/未部署/被救/睡眠/狂暴/HIDDEN；
   只有一个可控单位时播失败音。
 - **功能**：
-  1. SELECT 依次切换；相机跳过去；
+  1. SELECT 依次切换；相机跳过去，待机显示新单位的地图精灵；
   2. 切换后能走、能交互；
   3. 切到只剩一人时 SE，不崩。
 - **回滚**：revert C6。
@@ -399,7 +408,7 @@ A 阶段的多数步骤应当「flag 关闭时二进制行为不变」。需要�
 
 #### D0 可交互格的 A 提示
 
-- **目标**：站在/面对可交互格时画 A 按钮，给后续交互一个可见反馈。
+- **目标**：站在可交互格（脚下）时画 A 按钮，给后续交互一个可见反馈。
 - **改动**：`FreeMove_PutInteractHint` + `FindInteractTarget` 的**只读**版本；
   只处理「脚下 tile 事件」。
 - **文件**：`freemove.c`。
@@ -439,18 +448,21 @@ A 阶段的多数步骤应当「flag 关闭时二进制行为不变」。需要�
 
 #### D3 门 / 吊桥
 
-- **目标**：面朝格 → 四邻兜底，开 `TILE_COMMAND_DOOR/BRIDGE`。
-- **改动**：`FindInteractTarget` 加面朝格、四邻；`CheckTilePrecondition` 加
-  `DOOR/BRIDGE`；测试章加 `EvtListDoor`。
-- **文件**：`freemove.c` + `test-chapter.c`。
+- **目标**：相邻四格 → 开 `TILE_COMMAND_DOOR/BRIDGE`。
+- **改动**：`FindInteractTarget` 对 `DOOR/BRIDGE` 扫四邻（上、下、左、右固定顺序，
+  **不看朝向**）；`CheckTilePrecondition` 加 `DOOR/BRIDGE`；测试章加 `EvtListDoor`。
+- **文件**：`freemove-unit.c` / `freemove-ui.c` 视落点、`test-chapter.c`。
 - **构建**：`make all`。
-- **肉眼**：只对 `DOOR/BRIDGE` 做四邻兜底，不对宝箱做（宝箱仍只认脚下）；钥匙
-  消耗只在成功时发生。
+- **肉眼**：只对 `DOOR/BRIDGE` 做四邻扫描，不对宝箱做（宝箱仍只认脚下）；钥匙
+  消耗只在成功时发生；代码里不读 `fm->facing`。
 - **功能**：
-  1. 面朝门按 A：门开、钥匙 -1；
-  2. 背对门但相邻：四邻兜底也能开（按设计确认）；
+  1. 站在门旁边按 A：门开、钥匙 -1（四个方向都行）；
+  2. 站在两个门中间：按固定顺序开第一个；
   3. 无钥匙失败；吊桥同理。
 - **回滚**：revert D3。
+
+> 2026-12-12 决定：待机显示普通 sprite 后没有可见朝向，也没有「原地转身」操作，
+> 所以门/吊桥不按 facing 判定（四邻优先）。`fm->facing` 只作为内部状态保留。
 
 #### D4 商店 + UI 恢复
 
@@ -538,15 +550,18 @@ A 阶段的多数步骤应当「flag 关闭时二进制行为不变」。需要�
 - **功能**：站到地面道具格按 A：台词/给道具；不消耗钥匙；一次性正确。
 - **回滚**：revert E3。
 
-#### E4 手感：撞墙 BUMP / 跑步动画 / 速度
+#### E4 手感（无 BUMP）：跑步动画 / 速度（不做 BUMP）
 
-- **目标**：撞墙有反馈；连续走动画顺；速度可调。
-- **改动**：`CanStep` 失败时可选发 `MOVE_CMD_BUMP` 脚本；`FREEMOVE_STEP_SPEED`
-  调参；如需跑步动画，连续走时改用不带 HALT 的脚本（独立分支）。
-- **文件**：`freemove.c`。
+> 2026-12-12 决定：**不做撞墙 BUMP**。待机显示普通精灵的策略下，BUMP 需要临时显示
+> Mu，收益低、还会和走/停切换打架；撞墙就是「不动」。
+
+- **目标**：连续走动画顺；速度可调。
+- **改动**：`FREEMOVE_STEP_SPEED` 调参；如需跑步动画，连续走时改用不带 HALT 的
+  脚本（独立分支，C3 的 `WALKING` 生命周期不变）。
+- **文件**：`freemove-move.c`。
 - **构建**：`make all`。
-- **肉眼**：BUMP 路径不提交坐标；速度只影响 `move_config`，不改 `config_walk_speed`。
-- **功能**：撞墙有撞墙动画；连续走脚步/动画连贯；不同速度档位可切换。
+- **肉眼**：速度只影响 `move_config`，不改 `config_walk_speed`；没有 `MOVE_CMD_BUMP`。
+- **功能**：连续走脚步/动画连贯；不同速度档位可切换。
 - **回滚**：revert E4。
 
 #### E5 存档全链路 + 跨章泄漏
@@ -670,20 +685,20 @@ Co-Authored-By: DeepSeek-V4.1-Flash <noreply@deepseek.com>
 
 | 步 | 状态 | commit | 备注 |
 |---|---|---|---|
-| A1 | [ ] | | |
-| A2 | [ ] | | |
-| A3 | [ ] | | |
-| A4 | [ ] | | |
-| A5 | [ ] | | |
-| B1 | [ ] | | |
-| B2 | [ ] | | |
-| B3 | [ ] | | |
-| B4 | [ ] | | |
-| B5 | [ ] | | |
-| C1 | [ ] | | |
-| C2 | [ ] | | |
-| C3 | [ ] | | |
-| C4 | [ ] | | |
+| A1 | [x] | b0e8dd7f | |
+| A2 | [x] | 8f8062a1 | 与 A3/A4 同一个 commit |
+| A3 | [x] | 8f8062a1 | |
+| A4 | [x] | 8f8062a1 | |
+| A5 | [x] | 8f7ca73b | |
+| B1 | [x] | e89cc7f1 | |
+| B2 | [x] | c1c1890f | 改为「待机显示地图精灵、隐藏 Mu」 |
+| B3 | [x] | 4905b5cc | |
+| B4 | [x] | c1e7c8a6 | |
+| B5 | [x] | 52b87fe2 | |
+| C1 | [x] | — | 并入 C2，不单独提交 |
+| C2 | [x] | 1d8ba120 | 新增 `freemove-move.c` |
+| C3 | [ ] | | 已实现（`WALKING` + `EndWalk`），待提交 |
+| C4 | [ ] | | 验证步（代码在 C2/C3 已落地） |
 | C5 | [ ] | | |
 | C6 | [ ] | | |
 | D0 | [ ] | | |
@@ -718,7 +733,7 @@ Co-Authored-By: DeepSeek-V4.1-Flash <noreply@deepseek.com>
 
 | 风险 | 触发步 | 表现 | 处置 |
 |---|---|---|---|
-| Mu 与地图精灵叠影 | B2/C2 | 两个人 | 每次 `RefreshUnitSprites` 后 `HideUnitSprite` |
+| Mu 与地图精灵叠影 | B2/C2/C3 | 两个人 | 走路中刷新后重新 `HideUnitSprite`；停步 `EndWalk` 收 Mu |
 | 事件后不能走 | D1 | 卡在 idle | `AfterEvent` 的 `SyncFromWorld` |
 | 商店后 UI 没了 | D4 | 面板消失 | `RestoreMapUi` |
 | 读档回普通阶段 | B5/E5 | 玩家阶段 | 查 flag 是否落盘 |
@@ -747,7 +762,7 @@ A4 接分支（flag 仍关）
 A5 测试 case（进/出）
 --------------------------------  Gate A：普通章节零差异
 B1 Init（人/相机/锚点）
-B2 Mu + 地图 UI
+B2 隐藏 Mu + 地图 UI
 B3 状态画面
 B4 菜单 + 小地图
 B5 中断读档
@@ -755,14 +770,14 @@ B5 中断读档
 C1 转向（并入 C2）
 C2 一次一格
 C3 按住连续
-C4 雾/视野
+C4 雾/视野（验证）
 C5 陷阱 + 落地事件
 C6 换人
 --------------------------------  Gate C：能走
 D0 A 提示
 D1 访问
 D2 宝箱
-D3 门/吊桥
+D3 门/吊桥（四邻）
 D4 商店
 D5 对话
 D6 失败/一次性
@@ -770,7 +785,7 @@ D6 失败/一次性
 E1 菜单定稿
 E2 雾性能
 E3 地面道具
-E4 手感
+E4 手感（无 BUMP）
 E5 存档全链路
 --------------------------------  Gate E：可打磨完
 F1 全矩阵回归
