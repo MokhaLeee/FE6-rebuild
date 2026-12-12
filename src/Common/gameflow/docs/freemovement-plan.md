@@ -251,13 +251,15 @@ A 阶段的多数步骤应当「flag 关闭时二进制行为不变」。需要�
 
 - **目标**：R 能看状态，关掉后地图/精灵/UI 正常。
 - **改动**：`L_FREEMOVE_STATUS` + `FreeMove_OpenStatus` / `FreeMove_AfterStatus`
-  （`InitBmDisplay` + `SetBlendNone` + `SyncFromWorld`）。
+  （`InitBmDisplay` + `SetBlendNone` + `SyncFromWorld`）；`OpenStatus` 之后必须先
+  `PROC_YIELD` 一帧——`SpawnProcLocking` 的锁从下一帧才挡住 proc，否则
+  `AfterStatus` 会赶在状态画面初始化前跑。
 - **文件**：`freemove.c`。
 - **构建**：`make all`。
 - **肉眼**：`AfterStatus` 里先 `InitBmDisplay` 再同步；没有重复 `StartModernStatScreen`。
 - **功能**：
   1. R 开状态画面；翻页/关闭；
-  2. 关闭后地图重画、Mu 回来、面板回来；
+  2. 关闭后地图重画、地图精灵/面板回来（隐藏 Mu 重建）；
   3. 再按 B 仍能退出。
 - **回滚**：revert B3（状态画面入口消失，其余不受影响）。
 

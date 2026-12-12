@@ -2692,6 +2692,8 @@ PROC_LABEL(L_FREEMOVE_INTERACT),
 
 PROC_LABEL(L_FREEMOVE_STATUS),
     PROC_CALL(FreeMove_OpenStatus),
+    /* SpawnProcLocking 的锁只从下一帧开始挡住 proc；这里让出一帧再恢复 */
+    PROC_YIELD,
     PROC_CALL(FreeMove_AfterStatus),
     PROC_GOTO(L_FREEMOVE_IDLE),
 

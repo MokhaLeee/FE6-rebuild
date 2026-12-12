@@ -3,27 +3,36 @@
 #include "action.h"
 #include "bm.h"
 #include "bmfx.h"
+#include "chapter.h"
 #include "faction.h"
 #include "hardware.h"
 #include "map.h"
 #include "mapui.h"
 #include "mu.h"
+#include "statscreen.h"
 #include "unit.h"
 #include "unitsprite.h"
 
 #include "constants/pids.h"
 
 /*
- * The minimal free-movement phase body (A5/B1/B2).  INIT picks a
- * controllable blue unit and anchors gAction/cursor/camera on it, keeps a
- * hidden Mu ready for walking and opens the map UI; while idle the normal
- * unit sprite is the visible unit.  IDLE only ends the phase on B.  Walking
- * (WALK) and the interaction layer come in later steps.
+ * The free-movement phase body (A5/B1/B2/B3).  INIT picks a controllable
+ * blue unit and anchors gAction/cursor/camera on it, keeps a hidden Mu ready
+ * for walking and opens the map UI; while idle the normal unit sprite is the
+ * visible unit.  IDLE ends the phase on B and can open the stat screen on R;
+ * the stat screen is a locking child, so its return work runs only after it
+ * ends.  Walking (WALK) and the interaction layer come in later steps.
  */
 
 enum {
 	L_FREEMOVE_INIT = 0x40,
 	L_FREEMOVE_IDLE,
+	L_FREEMOVE_WALK,
+	L_FREEMOVE_STEP_EVENT,
+	L_FREEMOVE_INTERACT,
+	L_FREEMOVE_STATUS,
+	L_FREEMOVE_MENU,
+	L_FREEMOVE_MINIMAP,
 	L_FREEMOVE_EXIT,
 };
 
@@ -37,10 +46,14 @@ struct FreeMoveProc {
 static void FreeMove_Init(ProcPtr proc);
 static void FreeMove_ResetActionStatus(struct Unit *unit);
 static void FreeMove_IdleLoop(ProcPtr proc);
+static void FreeMove_OpenStatus(ProcPtr proc);
+static void FreeMove_AfterStatus(ProcPtr proc);
 static void FreeMove_Exit(ProcPtr proc);
 static void FreeMove_OnEnd(ProcPtr proc);
 
 static void FreeMove_EnsureMu(struct FreeMoveProc *fm);
+static void FreeMove_RestoreMapUi(void);
+static bool FreeMove_SyncFromWorld(struct FreeMoveProc *fm);
 
 static bool FreeMove_UnitIsControllable(struct Unit *unit);
 static struct Unit *FreeMove_SelectDefaultUnit(void);
@@ -63,6 +76,16 @@ PROC_LABEL(L_FREEMOVE_INIT),
 
 PROC_LABEL(L_FREEMOVE_IDLE),
 	PROC_REPEAT(FreeMove_IdleLoop),
+
+PROC_LABEL(L_FREEMOVE_STATUS),
+	PROC_CALL(FreeMove_OpenStatus),
+	/*
+	 * SpawnProcLocking 的锁要等本帧的 StepProcScr 跑完才生效，所以
+	 * 这里必须先让出一帧，否则 AfterStatus 会赶在状态画面初始化之前跑。
+	 */
+	PROC_YIELD,
+	PROC_CALL(FreeMove_AfterStatus),
+	PROC_GOTO(L_FREEMOVE_IDLE),
 
 PROC_LABEL(L_FREEMOVE_EXIT),
 	PROC_CALL(FreeMove_Exit),
@@ -148,6 +171,49 @@ static void FreeMove_EnsureMu(struct FreeMoveProc *fm)
 	ShowUnitSprite(unit);
 }
 
+static void FreeMove_RestoreMapUi(void)
+{
+	if (FindProc(ProcScr_UnitMapUi) != NULL)
+		return;
+	if (FindProc(ProcScr_UnitBurstMapUi) != NULL)
+		return;
+	if (FindProc(ProcScr_TerrainMapUi) != NULL)
+		return;
+
+	StartMapUi();
+}
+
+static bool FreeMove_SyncFromWorld(struct FreeMoveProc *fm)
+{
+	struct Unit *unit = GetUnit(gAction.instigator);
+
+	if (!FreeMove_UnitIsControllable(unit)) {
+		unit = FreeMove_SelectDefaultUnit();
+		if (unit == NULL)
+			return FALSE;
+	}
+
+	fm->unit = unit;
+	gActiveUnit = unit;
+	gActiveUnitId = unit->id;
+	gAction.instigator = unit->id;
+
+	RefreshEntityMaps();
+	RenderMap();
+	RefreshUnitSprites();
+
+	gBmSt.cursor.x = unit->x;
+	gBmSt.cursor.y = unit->y;
+	SetMapCursorPosition(unit->x, unit->y);
+	gPlaySt.x_cursor = unit->x;
+	gPlaySt.y_cursor = unit->y;
+
+	FreeMove_EnsureMu(fm);
+	FreeMove_RestoreMapUi();
+
+	return TRUE;
+}
+
 static void FreeMove_IdleLoop(ProcPtr proc)
 {
 	if (IsMapFadeActive())
@@ -157,6 +223,31 @@ static void FreeMove_IdleLoop(ProcPtr proc)
 		Proc_Goto(proc, L_FREEMOVE_EXIT);
 		return;
 	}
+
+	if (gKeySt->pressed & KEY_BUTTON_R) {
+		Proc_Goto(proc, L_FREEMOVE_STATUS);
+		return;
+	}
+}
+
+static void FreeMove_OpenStatus(ProcPtr proc)
+{
+	struct FreeMoveProc *fm = (void *)proc;
+
+	EndMapUi();
+	StartModernStatScreen(fm->unit, proc);	/* SpawnProcLocking，锁住本 proc */
+}
+
+static void FreeMove_AfterStatus(ProcPtr proc)
+{
+	struct FreeMoveProc *fm = (void *)proc;
+
+	/* 状态画面会 EndAllMus / 重画 BG，返回后要整屏重建 */
+	InitBmDisplay();
+	SetBlendNone();
+
+	if (!FreeMove_SyncFromWorld(fm))
+		Proc_Goto(proc, L_FREEMOVE_EXIT);
 }
 
 static void FreeMove_Exit(ProcPtr proc)
