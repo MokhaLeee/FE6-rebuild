@@ -1,6 +1,6 @@
 # FreeMovement：地图自由移动（设计稿）
 
-> **状态：A、B、C 阶段全部落地；D0–D5（A 提示 + VISIT + 宝箱 + 门/吊桥 + 商店 + 对话）已实现，D6 起继续。**
+> **状态：A、B、C、D 阶段全部落地（含 D6 失败音与一次性核对）；E1 起继续。**
 > 实现按模块拆在 `src/Core/FreeMu/`：`freemove.c`（proc 脚本与生命周期）、
 > `freemove-unit.c`（操控单位 / 相机 / 隐藏 Mu）、`freemove-move.c`（逐格移动）、
 > `freemove-interact.c`（交互层）、`freemove-ui.c`（菜单 / 状态画面 / 小地图）、

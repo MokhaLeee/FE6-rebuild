@@ -9,8 +9,11 @@
 #include "map.h"
 #include "mapui.h"
 #include "mu.h"
+#include "sound.h"
 #include "unit.h"
 #include "unitsprite.h"
+
+#include "constants/songs.h"
 
 /*
  * The free-movement phase body (A5..C2).  INIT picks a controllable blue
@@ -183,14 +186,14 @@ static void FreeMove_IdleLoop(ProcPtr proc)
 		       | KEY_BUTTON_START))
 		FreeMove_EndWalk(fm);
 
-	/* A：触发脚下可交互格的 tile 事件（目前只有 VISIT） */
+	/* A：有交互目标就走交互；没有目标时播失败音 */
 	if (pressed & KEY_BUTTON_A) {
 		if (FreeMove_TryInteract(fm)) {
 			Proc_Goto(proc, L_FREEMOVE_INTERACT);
 			return;
 		}
 
-		/* D6 再补失败音 */
+		PlaySe(SONG_6C);
 	}
 
 	/* 可交互格上的 A 提示（每帧重画） */
