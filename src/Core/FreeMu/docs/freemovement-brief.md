@@ -114,6 +114,12 @@ BmMain_StartPhase（蓝方）
 10. 事件/陷阱前不 `EndMapUi` → 地图面板边框（`BGCHR_MAPUI_100`）和道具弹窗文字
     （`BGCHR_0_TEXT_POPUP`）都在 0x06002000，互相覆盖成乱码；事件后用
     `SyncFromWorld` 恢复地图 UI。
+11. A 提示的调色板：图形来自 `Img_SystemObjects`，但颜色要用 `Pal_PlayRankTimeOBJ`
+    （`config.c` 的做法），别直接用 `OBPAL_SYSTEM_OBJECTS`。
+12. 交互/落地事件入口用 `PROC_CALL_2`，别用 `PROC_CALL` + `GOTO`：`RunCore` 会在
+    本帧继续跑新状态的 repeat，导致 `NEEDS_SYNC` 在事件开始前恢复地图 UI，面板又
+    铺回 0x2000。另外 `EndMapUi` 不会取消 pending 的 `ProcScr_StartMapUi`，要用
+    `FreeMove_EndMapUi`。
 
 ## 验证
 

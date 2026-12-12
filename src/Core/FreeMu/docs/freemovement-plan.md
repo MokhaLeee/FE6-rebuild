@@ -419,16 +419,31 @@ A 阶段的多数步骤应当「flag 关闭时二进制行为不变」。需要�
 
 #### D0 可交互格的 A 提示
 
-- **目标**：站在可交互格（脚下）时画 A 按钮，给后续交互一个可见反馈。
-- **改动**：`FreeMove_PutInteractHint` + `FindInteractTarget` 的**只读**版本；
-  只处理「脚下 tile 事件」。
-- **文件**：`freemove.c`。
+- **目标**：站在可交互格（脚下）时画 A 按钮，并且按 A 能触发事件。
+- **改动**：新增 `freemove-interact.c`：`FreeMove_PutInteractHint`（只读脚下判定）+
+  `FreeMove_TryInteract` + `FreeMove_StartInteract`（`EndMapUi` →
+  `StartAvailableTileEvent` → `NEEDS_SYNC` 同步恢复）。`IdleLoop` 每帧画提示；按 A
+  时切 `L_FREEMOVE_INTERACT`。**本步同时落了 D1 的最小版：只认 `TILE_COMMAND_VISIT`。**
+- **调色板**：A 按钮图形用 `Pal_PlayRankTimeOBJ`（和 `config.c` 一致），加载到空闲的
+  `OBPAL_MOVEPATH` 后 `PutSysAButton(..., FREEMOVE_A_PAL)`；每帧画提示时重设。
+- **脚本**：`L_FREEMOVE_INTERACT` 必须用 `PROC_CALL_2`（`StartInteract` 返回
+  FALSE）。用普通 `PROC_CALL` 时同帧的 IDLE repeat 会先跑 `NEEDS_SYNC` 的
+  `RestoreMapUi`，在事件开始前把面板重新铺到 0x2000。`EndMapUi` 也要用
+  `FreeMove_EndMapUi`，连 pending 的 `ProcScr_StartMapUi` 一起结束。
+- **测试数据**：(6,6) 放 `TILE_COMMAND_VISIT` 的 tile 事件（按 A 给伤药）；自动落地
+  move 事件挪到 (5,6)，避免「自动触发完再显示 A」的混淆。
+- **文件**：`freemove-interact.c`（新）、`freemove.c`、`freemove-internal.h`、
+  `test-chapter.c`。
 - **构建**：`make all`。
 - **肉眼**：每帧只画不写；`OnMain` 会 `ClearSprites`，不需要手动擦；没有开 proc。
-- **功能**：站到村庄/宝箱格 → 出现 A；走开 → 消失；无交互格不画。
+- **功能**：站到 (6,6) → 出现 A；按 A → 触发 VISIT（给伤药）、弹窗正常、面板恢复；
+  走开 → A 消失。
 - **回滚**：revert D0。
 
 #### D1 脚下 `VISIT`（村庄/房屋）
+
+> 2026-12-12：A 触发 VISIT 的核心已随 D0 落地；本步剩余的是 VISIT 的完整数据形态
+> （`EvtListTileMapChange`、一次性旗标、对话/地图变化），不再单独新增 C 侧入口。
 
 - **目标**：按 A 触发脚下 `TILE_COMMAND_VISIT` 事件。
 - **改动**：`Interact`/`TryTileEvent`（只允许 `VISIT`）；`AfterEvent` 同步。

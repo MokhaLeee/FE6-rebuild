@@ -234,7 +234,7 @@ bool FreeMove_CommitStep(ProcPtr proc)
 
 	if (!(UNIT_ATTRIBUTES(unit) & UNIT_ATTR_STEAL) && FreeMove_HasStepTrap(unit)) {
 		fm->flags |= FREEMOVE_FLAG_NEEDS_SYNC;
-		EndMapUi();
+		FreeMove_EndMapUi();
 	}
 
 	return DoHandleStepTraps(proc);
@@ -251,7 +251,7 @@ bool FreeMove_RunStepEvents(ProcPtr proc)
 
 	fm->flags |= FREEMOVE_FLAG_NEEDS_SYNC;
 
-	EndMapUi();
+	FreeMove_EndMapUi();
 	StartAvailableMoveEvent();
 
 	return FALSE;

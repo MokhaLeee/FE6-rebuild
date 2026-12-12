@@ -18,8 +18,20 @@
  * the proc scripts wait one frame before running the matching After* helper.
  */
 
+void FreeMove_EndMapUi(void)
+{
+	/* EndMapUi 只结束三个地图 UI 循环；RestoreMapUi 刚 spawn 的
+	 * ProcScr_StartMapUi 还挂在树上。如果事件紧接着开始，它会在事件里
+	 * 执行 DoStartMapUi，把 Img_MapUiElements 重新铺到 0x06002000，
+	 * 和道具弹窗字形冲突，所以这里连 pending 的启动 proc 一起清掉。 */
+	Proc_EndEach(ProcScr_StartMapUi);
+	EndMapUi();
+}
+
 void FreeMove_RestoreMapUi(void)
 {
+	if (FindProc(ProcScr_StartMapUi) != NULL)
+		return;
 	if (FindProc(ProcScr_UnitMapUi) != NULL)
 		return;
 	if (FindProc(ProcScr_UnitBurstMapUi) != NULL)
@@ -80,7 +92,7 @@ static struct MenuInfo CONST_DATA MenuInfo_FreeMove = {
 
 void FreeMove_OpenMenu(ProcPtr proc)
 {
-	EndMapUi();
+	FreeMove_EndMapUi();
 	/* 和 player phase 一样按单位在屏幕上的位置决定菜单放左还是放右 */
 	StartAdjustedMenu(&MenuInfo_FreeMove,
 			  gBmSt.cursor_sprite_target.x - gBmSt.camera.x, 1, 23);
@@ -101,7 +113,7 @@ void FreeMove_AfterMenu(ProcPtr proc)
 
 void FreeMove_OpenMinimap(ProcPtr proc)
 {
-	EndMapUi();
+	FreeMove_EndMapUi();
 	StartMinimap();
 }
 
@@ -120,7 +132,7 @@ void FreeMove_OpenStatus(ProcPtr proc)
 {
 	struct FreeMoveProc *fm = (void *)proc;
 
-	EndMapUi();
+	FreeMove_EndMapUi();
 	StartModernStatScreen(fm->unit, proc);	/* SpawnProcLocking，锁住本 proc */
 }
 

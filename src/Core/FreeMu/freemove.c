@@ -24,8 +24,8 @@
  *
  * The module is split by concern: this file owns the proc script and the
  * phase lifecycle, freemove-unit.c the controlled unit / camera / hidden Mu,
- * freemove-move.c the per-tile walking, and freemove-ui.c the menu, stat
- * screen and minimap entry points.
+ * freemove-move.c the per-tile walking, freemove-interact.c the interaction
+ * layer, and freemove-ui.c the menu, stat screen and minimap entry points.
  */
 
 static void FreeMove_Init(ProcPtr proc);
@@ -63,6 +63,10 @@ PROC_LABEL(L_FREEMOVE_WALK),
 
 PROC_LABEL(L_FREEMOVE_STEP_EVENT),
 	PROC_CALL_2(FreeMove_RunStepEvents),
+	PROC_GOTO(L_FREEMOVE_IDLE),
+
+PROC_LABEL(L_FREEMOVE_INTERACT),
+	PROC_CALL_2(FreeMove_StartInteract),
 	PROC_GOTO(L_FREEMOVE_IDLE),
 
 PROC_LABEL(L_FREEMOVE_STATUS),
@@ -168,11 +172,29 @@ static void FreeMove_IdleLoop(ProcPtr proc)
 			Proc_Goto(proc, L_FREEMOVE_EXIT);
 			return;
 		}
+
+		/* 本帧刚恢复 UI，别再处理按键：否则事件后同帧按 A 会立刻重进
+		 * 交互，和刚 spawn 的 StartMapUi 抢 0x06002000 */
+		return;
 	}
 
 	/* 动作键之前先把走路中的 Mu 换回地图精灵 */
-	if (pressed & (KEY_BUTTON_B | KEY_BUTTON_L | KEY_BUTTON_R | KEY_BUTTON_START))
+	if (pressed & (KEY_BUTTON_A | KEY_BUTTON_B | KEY_BUTTON_L | KEY_BUTTON_R
+		       | KEY_BUTTON_START))
 		FreeMove_EndWalk(fm);
+
+	/* A：触发脚下可交互格的 tile 事件（目前只有 VISIT） */
+	if (pressed & KEY_BUTTON_A) {
+		if (FreeMove_TryInteract(fm)) {
+			Proc_Goto(proc, L_FREEMOVE_INTERACT);
+			return;
+		}
+
+		/* D6 再补失败音 */
+	}
+
+	/* 可交互格上的 A 提示（每帧重画） */
+	FreeMove_PutInteractHint(fm->unit);
 
 	if (pressed & KEY_BUTTON_B) {
 		Proc_Goto(proc, L_FREEMOVE_EXIT);
@@ -216,7 +238,7 @@ static void FreeMove_Exit(ProcPtr proc)
 
 	gPlaySt.flags &= ~PLAY_FLAG_FREEMOVE;
 
-	EndMapUi();
+	FreeMove_EndMapUi();
 	EndAllMus();
 	fm->mu = NULL;
 

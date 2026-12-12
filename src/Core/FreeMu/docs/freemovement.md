@@ -1,10 +1,10 @@
 # FreeMovement：地图自由移动（设计稿）
 
-> **状态：A、B 阶段全部落地；C2（单格走）/ C3（按住连续走）已实现，C4 待验证。**
+> **状态：A、B、C 阶段全部落地；D0/D1（A 提示 + VISIT 交互）已实现，D2 起继续。**
 > 实现按模块拆在 `src/Core/FreeMu/`：`freemove.c`（proc 脚本与生命周期）、
 > `freemove-unit.c`（操控单位 / 相机 / 隐藏 Mu）、`freemove-move.c`（逐格移动）、
-> `freemove-ui.c`（菜单 / 状态画面 / 小地图）、`freemove-internal.h`（模块内私有
-> 契约）。进度见 [freemovement-plan.md](freemovement-plan.md)；下文早期草案里出现的
+> `freemove-interact.c`（交互层）、`freemove-ui.c`（菜单 / 状态画面 / 小地图）、
+> `freemove-internal.h`（模块内私有契约）。进度见 [freemovement-plan.md](freemovement-plan.md)；下文早期草案里出现的
 > `src/Common/gameflow/freemove.c` 均指这个模块目录。
 >
 > 本文只给方案、边界与改动点，不含代码改动。
@@ -368,7 +368,7 @@ void BmMain_StartPhase(ProcPtr proc)
 | `L_FREEMOVE_IDLE` | 0x41 | INIT、走完一格、交互返回、菜单返回 | `REPEAT(FreeMove_IdleLoop)`：方向→走；A→交互；L→菜单；R→状态；START→小地图；B→退出；SELECT→换人 | `Proc_Break` 进 WALK / `Goto` |
 | `L_FREEMOVE_WALK` | 0x42 | IDLE 里确认方向 | `FreeMove_BeginStep` → `REPEAT(FreeMove_WaitStep)` → `CALL_2(FreeMove_CommitStep)` | fallthrough STEP_EVENT |
 | `L_FREEMOVE_STEP_EVENT` | 0x43 | 走完一格（陷阱演出结束后也会落到这里） | `CALL_2(FreeMove_RunStepEvents)`（`event_list_move`） | Goto IDLE |
-| `L_FREEMOVE_INTERACT` | 0x44 | IDLE 按 A | `FreeMove_Interact`（扫描 → 启动事件） | Goto IDLE |
+| `L_FREEMOVE_INTERACT` | 0x44 | IDLE 按 A | `CALL_2(FreeMove_StartInteract)`：`EndMapUi` → 起脚下事件（返回 FALSE 本帧停） | Goto IDLE |
 | `L_FREEMOVE_STATUS` | 0x45 | IDLE 按 R | `FreeMove_OpenStatus` → `YIELD` → `FreeMove_AfterStatus` | Goto IDLE |
 | `L_FREEMOVE_MENU` | 0x46 | IDLE 按 L | `FreeMove_OpenMenu` → `YIELD` → `FreeMove_AfterMenu` | Goto IDLE |
 | `L_FREEMOVE_MINIMAP` | 0x47 | IDLE 按 START | `FreeMove_OpenMinimap` → `YIELD` → `FreeMove_AfterMinimap` | Goto IDLE |
@@ -2470,6 +2470,13 @@ EvtListFunc(FLAG_CH2_AMBUSH, EventScr_Ch2_Ambush, Chapter2_CheckAmbush)
   结束后再 `RestoreMapUi()`（`StartMapUi` 会重新解压 `Img_MapUiElements`）。
   落地事件走 `FREEMOVE_FLAG_NEEDS_SYNC`：`RunStepEvents` 起事件前 `EndMapUi`，
   回 IDLE 时 `SyncFromWorld` 统一恢复 UI；踩到火/桩时 `CommitStep` 也先 `EndMapUi`。
+- **交互/事件入口要用 `PROC_CALL_2`**：`RunCore` 在 `StepProcScr` 之后会立刻跑
+  新的 repeat 函数。`L_FREEMOVE_INTERACT` 如果写成 `PROC_CALL(StartInteract)` +
+  `PROC_GOTO(IDLE)`，同一帧 IDLE 就会看到 `NEEDS_SYNC` 而 `RestoreMapUi`，
+  在事件真正开始前把面板重新铺到 0x2000。返回 FALSE 让本帧停在 `CALL_2` 上才安全。
+- **`FreeMove_EndMapUi`**：`EndMapUi` 不会结束 `RestoreMapUi` 刚 spawn 的
+  `ProcScr_StartMapUi`；自由移动要连它一起 `Proc_EndEach`，否则事件期间它仍会
+  `DoStartMapUi`。
 
 ### E.2 状态画面
 
@@ -2505,23 +2512,30 @@ Proc_Goto(proc, L_FREEMOVE_IDLE);
 ```c
 void FreeMove_PutInteractHint(struct Unit *unit)
 {
-    struct FreeMoveInteractTarget t;
-
     if (IsMapFadeActive())
         return;
 
-    if (!FreeMove_FindInteractTarget(unit, &t))
+    if (GetAvailableTileEventCommand(unit->x, unit->y) != TILE_COMMAND_VISIT)
         return;
 
-    PutSysAButton(SCREEN_TILE_IX(t.x) + 4,
-                  SCREEN_TILE_IY(t.y) - 4,
-                  OBPAL_SYSTEM_OBJECTS);
+    /* 和 config.c 一样：A 按钮图形用 Pal_PlayRankTimeOBJ */
+    ApplyPalette(Pal_PlayRankTimeOBJ, 0x10 + FREEMOVE_A_PAL);
+
+    PutSysAButton(SCREEN_TILE_IX(unit->x) + 4,
+                  SCREEN_TILE_IY(unit->y) - 4,
+                  FREEMOVE_A_PAL);
 }
 ```
 
 - `SCREEN_TILE_IX(x) = x * 16 - gBmSt.camera.x`，`SCREEN_TILE_IY` 同理。
+- **调色板**：`PutSysAButton` 的 CHR 来自 `Img_SystemObjects`，但颜色要用
+  `Pal_PlayRankTimeOBJ`（`config.c` 也是 `ApplyPalette(Pal_PlayRankTimeOBJ, 0x12)`
+  后 `PutSysAButton(..., 0x12)`）。自由移动里把它加载到空闲的
+  `OBPAL_MOVEPATH`（3），每帧画提示时重设（状态画面/事件会冲掉 OBJ 调色板）。
 - `OnMain` 每帧开头 `ClearSprites()`，所以不用手动擦除；只在 idle 画。
-- 每帧扫 `event_list_tile` 可以接受；嫌重就只在朝向/位置变化时算一次并缓存。
+- 每帧扫 `event_list_tile` 可以接受；嫌重就只在位置变化时算一次并缓存。
+- D1 起按 A 会 `EndMapUi` + `StartAvailableTileEvent(x,y)` 起脚下事件，回 IDLE 后
+  由 `NEEDS_SYNC` 的 `SyncFromWorld` 恢复。
 
 ### E.5 光标
 
@@ -2819,8 +2833,7 @@ PROC_LABEL(L_FREEMOVE_STEP_EVENT),
     PROC_GOTO(L_FREEMOVE_IDLE),
 
 PROC_LABEL(L_FREEMOVE_INTERACT),
-    PROC_CALL(FreeMove_Interact),
-    PROC_CALL(FreeMove_AfterEvent),
+    PROC_CALL_2(FreeMove_StartInteract),
     PROC_GOTO(L_FREEMOVE_IDLE),
 
 PROC_LABEL(L_FREEMOVE_STATUS),
@@ -3868,7 +3881,7 @@ Makefile 用 `find-src` 自动收集 `src/**/*.c`，不需要改 Makefile。
 | `L_FREEMOVE_IDLE` | INIT、各动作返回 | `PROC_REPEAT(IdleLoop)` | `Proc_Break` → `WALK`；`Goto` → `STATUS/MENU/MINIMAP/EXIT` |
 | `L_FREEMOVE_WALK` | IDLE 确认方向 | `BeginStep` → `REPEAT(WaitStep)` → `CALL_2(CommitStep)` | fallthrough `STEP_EVENT` |
 | `L_FREEMOVE_STEP_EVENT` | 提交后 / 陷阱结束后 | `CALL_2(RunStepEvents)` | 有事件：本帧停（锁）；无事件：`Goto(IDLE)` |
-| `L_FREEMOVE_INTERACT` | A | `Interact` → `AfterEvent` | `Goto(IDLE)`；`AfterEvent` 失败则 `Goto(EXIT)` |
+| `L_FREEMOVE_INTERACT` | A | `CALL_2(StartInteract)`：`EndMapUi` → `StartAvailableTileEvent`（返回 FALSE 本帧停） | 事件结束后 `Goto(IDLE)`；`NEEDS_SYNC` → `SyncFromWorld` |
 | `L_FREEMOVE_STATUS` | R | `OpenStatus` → `YIELD` → `AfterStatus` | `Goto(IDLE)`；失败 `Goto(EXIT)` |
 | `L_FREEMOVE_MENU` | L | `OpenMenu` → `YIELD` → `AfterMenu` | `Goto(IDLE)`；「探索終了」走 `EXIT` |
 | `L_FREEMOVE_MINIMAP` | START | `OpenMinimap` → `YIELD` → `AfterMinimap` | `Goto(IDLE)` |

@@ -67,7 +67,13 @@ bool FreeMove_CommitStep(ProcPtr proc);
 bool FreeMove_RunStepEvents(ProcPtr proc);
 void FreeMove_EndWalk(struct FreeMoveProc *fm);
 
+/* freemove-interact.c */
+void FreeMove_PutInteractHint(struct Unit *unit);
+bool FreeMove_TryInteract(struct FreeMoveProc *fm);
+bool FreeMove_StartInteract(ProcPtr proc);
+
 /* freemove-ui.c */
+void FreeMove_EndMapUi(void);
 void FreeMove_RestoreMapUi(void);
 void FreeMove_OpenStatus(ProcPtr proc);
 void FreeMove_AfterStatus(ProcPtr proc);
