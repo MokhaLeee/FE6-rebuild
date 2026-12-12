@@ -9,10 +9,9 @@
 
 /*
  * Per-tile walking.  One step is one Mu animation: show the Mu and hide the
- * map sprite, play a one-tile move script, then commit the coordinates and
- * let RefreshUnitSprites put the map sprite at the new tile.  C2 moves one
- * tile per key press; holding the direction only starts repeating once C3
- * switches the input to held.
+ * map sprite, play a one-tile move script, then commit the coordinates.  The
+ * Mu stays visible while the direction is still held (continuous walking) and
+ * only switches back to the map sprite when the walk ends.
  */
 
 enum {
@@ -23,20 +22,29 @@ enum {
 static i8 CONST_DATA sDirectionDx[4] = { -1, +1, 0, 0 };
 static i8 CONST_DATA sDirectionDy[4] = { 0, 0, +1, -1 };
 
-static u8 FreeMove_GetPressedDirection(void)
+static u8 FreeMove_GetHeldDirection(void)
 {
-	u16 pressed = gKeySt->pressed;
+	u16 held = gKeySt->held;
 
-	if (pressed & KEY_DPAD_RIGHT)
+	if (held & KEY_DPAD_RIGHT)
 		return FACING_RIGHT;
-	if (pressed & KEY_DPAD_LEFT)
+	if (held & KEY_DPAD_LEFT)
 		return FACING_LEFT;
-	if (pressed & KEY_DPAD_UP)
+	if (held & KEY_DPAD_UP)
 		return FACING_UP;
-	if (pressed & KEY_DPAD_DOWN)
+	if (held & KEY_DPAD_DOWN)
 		return FACING_DOWN;
 
 	return 0xFF;
+}
+
+static struct MuProc *FreeMove_CurrentMu(struct FreeMoveProc *fm)
+{
+	struct MuProc *mu = (fm->unit != NULL) ? GetUnitMu(fm->unit) : NULL;
+
+	fm->mu = mu;
+
+	return mu;
 }
 
 static bool FreeMove_CanStep(struct Unit *unit, u8 dir)
@@ -68,7 +76,7 @@ bool FreeMove_TryStep(struct FreeMoveProc *fm)
 	if (fm->unit == NULL)
 		return FALSE;
 
-	dir = FreeMove_GetPressedDirection();
+	dir = FreeMove_GetHeldDirection();
 	if (dir == 0xFF)
 		return FALSE;
 
@@ -110,6 +118,8 @@ static void FreeMove_StartStep(struct FreeMoveProc *fm, u8 dir)
 	if (!FreeMove_ShowWalkMu(fm))
 		return;
 
+	fm->flags |= FREEMOVE_FLAG_WALKING;
+
 	/* SetMuMoveScript 会整段拷走 0x40 字节，未用尾部填 END 兜底 */
 	memset(scr, MOVE_CMD_END, sizeof(scr));
 
@@ -146,10 +156,7 @@ void FreeMove_BeginStep(ProcPtr proc)
 void FreeMove_WaitStep(ProcPtr proc)
 {
 	struct FreeMoveProc *fm = (void *)proc;
-	struct MuProc *mu = GetUnitMu(fm->unit);
-
-	/* Mu 可能被状态画面/事件 EndAllMus 掉；GetUnitMu 不会返回失效指针 */
-	fm->mu = mu;
+	struct MuProc *mu = FreeMove_CurrentMu(fm);
 
 	if (mu == NULL || !IsMuActive(mu))
 		Proc_Break(proc);
@@ -192,9 +199,28 @@ void FreeMove_CommitStep(ProcPtr proc)
 		}
 	}
 
-	/* 地图精灵要落到单位当前格；RefreshUnitSprites 同时会解除隐藏位 */
+	/* 地图精灵要落到单位当前格；连续走时先藏回去，让 Mu 接着走 */
 	RefreshUnitSprites();
 
-	if (fm->mu != NULL)
-		HideMu(fm->mu);
+	if (fm->flags & FREEMOVE_FLAG_WALKING)
+		HideUnitSprite(unit);
+}
+
+void FreeMove_EndWalk(struct FreeMoveProc *fm)
+{
+	struct Unit *unit = fm->unit;
+	struct MuProc *mu;
+
+	if (!(fm->flags & FREEMOVE_FLAG_WALKING))
+		return;
+
+	fm->flags &= ~FREEMOVE_FLAG_WALKING;
+
+	mu = FreeMove_CurrentMu(fm);
+
+	if (mu != NULL)
+		HideMu(mu);
+
+	if (unit != NULL)
+		ShowUnitSprite(unit);
 }

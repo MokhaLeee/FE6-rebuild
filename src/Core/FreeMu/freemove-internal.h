@@ -34,6 +34,7 @@ enum {
 /* FreeMoveProc::flags */
 enum {
 	FREEMOVE_FLAG_PENDING_END = (1 << 0),
+	FREEMOVE_FLAG_WALKING = (1 << 1),	/* Mu 正显示，走完这一段再切回精灵 */
 };
 
 struct FreeMoveProc {
@@ -61,6 +62,7 @@ bool FreeMove_TryStep(struct FreeMoveProc *fm);
 void FreeMove_BeginStep(ProcPtr proc);
 void FreeMove_WaitStep(ProcPtr proc);
 void FreeMove_CommitStep(ProcPtr proc);
+void FreeMove_EndWalk(struct FreeMoveProc *fm);
 
 /* freemove-ui.c */
 void FreeMove_RestoreMapUi(void);

@@ -143,6 +143,7 @@ static void FreeMove_Init(ProcPtr proc)
 static void FreeMove_IdleLoop(ProcPtr proc)
 {
 	struct FreeMoveProc *fm = (void *)proc;
+	u16 pressed = gKeySt->pressed;
 
 	if (IsMapFadeActive())
 		return;
@@ -153,28 +154,37 @@ static void FreeMove_IdleLoop(ProcPtr proc)
 		return;
 	}
 
-	if (gKeySt->pressed & KEY_BUTTON_B) {
+	/* 动作键之前先把走路中的 Mu 换回地图精灵 */
+	if (pressed & (KEY_BUTTON_B | KEY_BUTTON_L | KEY_BUTTON_R | KEY_BUTTON_START))
+		FreeMove_EndWalk(fm);
+
+	if (pressed & KEY_BUTTON_B) {
 		Proc_Goto(proc, L_FREEMOVE_EXIT);
 		return;
 	}
 
-	if (gKeySt->pressed & KEY_BUTTON_L) {
+	if (pressed & KEY_BUTTON_L) {
 		Proc_Goto(proc, L_FREEMOVE_MENU);
 		return;
 	}
 
-	if (gKeySt->pressed & KEY_BUTTON_R) {
+	if (pressed & KEY_BUTTON_R) {
 		Proc_Goto(proc, L_FREEMOVE_STATUS);
 		return;
 	}
 
-	if (gKeySt->pressed & KEY_BUTTON_START) {
+	if (pressed & KEY_BUTTON_START) {
 		Proc_Goto(proc, L_FREEMOVE_MINIMAP);
 		return;
 	}
 
-	if (FreeMove_TryStep(fm))
+	/* 方向键按住就一格接一格地走；松开/撞墙就在下面结束这一段 */
+	if (FreeMove_TryStep(fm)) {
 		Proc_Break(proc);
+		return;
+	}
+
+	FreeMove_EndWalk(fm);
 }
 
 static void FreeMove_Exit(ProcPtr proc)
