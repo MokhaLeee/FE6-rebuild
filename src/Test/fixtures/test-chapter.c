@@ -17,6 +17,7 @@
 #include "menuinfo.h"
 
 #include "combat-art.h"
+#include "freemove.h"
 #include "prepscreen.h"
 #include "soloanim.h"
 
@@ -40,6 +41,7 @@ static void TestLevelCap_SetupBattle(struct EventProc *proc);
 static void TestHpBar_SetupDummy(struct EventProc *proc);
 static void TestCombatArtBattle(struct EventProc *proc);
 static void TestSoloAnim_Setup(struct EventProc *proc);
+static void TestFreeMove_Setup(struct EventProc *proc);
 
 /*
  * Move hook: the map select must offer the horizontal press to on_move_input
@@ -96,9 +98,23 @@ static void TestBmSupply_Setup(struct EventProc *proc)
 	StartBmSupply(unit, NULL);
 }
 
+/*
+ * Free movement case: the chapter's turn-1 event runs before
+ * BmMain_StartPhase, so the flag is already set when the blue phase picks its
+ * body.
+ */
+static void TestFreeMove_Setup(struct EventProc *proc)
+{
+	if (gTestMenuProbe.case_id != TEST_CASE_FREE_MOVE)
+		return;
+
+	FreeMove_Enable();
+}
+
 static EventScr const EventScr_TestBattle_Opening[] = {
 	EvtLoadUnits(UnitInfo_TestLevel_Blue)
 	EvtMoveWait
+	EvtFunc(TestFreeMove_Setup)
 	EvtFunc(TestBmSupply_Setup)
 	EvtFunc(TestSoloAnim_Setup)
 	EvtFunc(TestLevelCap_SetupBattle)

@@ -12,6 +12,7 @@
 #include "../cases/game/game_cases.h"
 #include "../cases/system/system_cases.h"
 #include "../cases/combatart/combatart_cases.h"
+#include "../cases/freemove/freemove_cases.h"
 
 #include "constants/chapters.h"
 
@@ -28,6 +29,8 @@ static fu8 testmenu_test_on_select_combat(struct MenuProc *menu,
 					  struct MenuEntProc *ent);
 static fu8 testmenu_test_on_select_system(struct MenuProc *menu,
 					  struct MenuEntProc *ent);
+static fu8 testmenu_test_on_select_free_move(struct MenuProc *menu,
+					     struct MenuEntProc *ent);
 static fu8 testmenu_test_on_select_back(struct MenuProc *menu,
 					struct MenuEntProc *ent);
 static fu8 testmenu_test_chapter_on_init(struct MenuProc *menu);
@@ -74,6 +77,11 @@ static struct MenuEntInfo CONST_DATA test_root_entries[] = {
 		.label = " System",
 		.available = MenuEntryEnabled,
 		.on_select = testmenu_test_on_select_system,
+	},
+	{
+		.label = " Free Move",
+		.available = MenuEntryEnabled,
+		.on_select = testmenu_test_on_select_free_move,
 	},
 	{
 		.label = " Back",
@@ -210,6 +218,15 @@ static fu8 testmenu_test_on_select_system(struct MenuProc *menu,
 {
 	ClearUi();
 	StartMenu(&MenuInfo_TestSystem);
+
+	return MENU_ACTION_NOCURSOR | MENU_ACTION_END | MENU_ACTION_SE_6A;
+}
+
+static fu8 testmenu_test_on_select_free_move(struct MenuProc *menu,
+					     struct MenuEntProc *ent)
+{
+	ClearUi();
+	StartMenu(&MenuInfo_TestFreeMove);
 
 	return MENU_ACTION_NOCURSOR | MENU_ACTION_END | MENU_ACTION_SE_6A;
 }
