@@ -3,6 +3,12 @@
 > 配套设计稿：[freemovement.md](freemovement.md)。设计稿回答「怎么做」；这份计划回答
 > 「先做哪一小块、怎么肉眼确认、怎么回退」。
 >
+> **实现位置**：`src/Core/FreeMu/`（`freemove.c` 生命周期、`freemove-unit.c`
+> 操控单位/相机/隐藏 Mu、`freemove-ui.c` 菜单/状态画面/小地图、
+> `freemove-internal.h` 模块内契约）。A/B 阶段的步骤表写的是
+> `src/Common/gameflow/freemove.c`，现在都对应这个目录；后续新增的
+> `freemove-move.c` / `freemove-interact.c` 也放这里。
+>
 > 总原则：**每一步只做一件小事，单独一个 commit，单独一次 `make all`，单独一次肉眼
 > 检查与功能验证。** 任何一步出问题，只回退那一个 commit。
 

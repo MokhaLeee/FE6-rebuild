@@ -1,10 +1,17 @@
 # FreeMovement：地图自由移动（设计稿）
 
-> **状态：设计稿，尚未实现。** 本文只给方案、边界与改动点，不含代码改动。
+> **状态：A 阶段与 B1–B4 已落地，B5 起继续。** 实现按模块拆在
+> `src/Core/FreeMu/`：`freemove.c`（proc 脚本与生命周期）、
+> `freemove-unit.c`（操控单位 / 相机 / 隐藏 Mu）、`freemove-ui.c`（菜单 /
+> 状态画面 / 小地图）、`freemove-internal.h`（模块内私有契约）。
+> 进度见 [freemovement-plan.md](freemovement-plan.md)；下文早期草案里出现的
+> `src/Common/gameflow/freemove.c` 均指这个模块目录。
+>
+> 本文只给方案、边界与改动点，不含代码改动。
 > 参考实现：[MokhaLeee/FreeMovement](https://github.com/MokhaLeee/FreeMovement)
 > （FE8U 的 `cFreeMU` 补丁，作者 Mokha，原型来自 Sme）。本文 §13 对它做批判性对照。
 > 代码调研过程、跨模块隐性契约与「改这几块代码前先看什么」见
-> [phase-internals.md](phase-internals.md)。
+> [phase-internals.md](../../../Common/gameflow/docs/phase-internals.md)。
 >
 > 约定：用函数 / 结构 / 宏的名字定位，不写「文件:行号」。
 

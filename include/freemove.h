@@ -4,10 +4,11 @@
  * FreeMovement: a map mode where the player walks the controlled unit
  * tile by tile and interacts with map objects through the event layer.
  *
- * Only the cross-file contract lives here.  Everything else (script
- * labels, struct FreeMoveProc, the menu table, the proc callbacks, the
- * pure checks and the Mu/UI helpers) is static inside freemove.c.  See
- * src/Common/gameflow/docs/freemovement.md for the design.
+ * Only the cross-file contract lives here.  Everything else (script labels,
+ * struct FreeMoveProc, the menu table, the proc callbacks, the pure checks
+ * and the Mu/UI helpers) is private to src/Core/FreeMu/ (freemove*.c and
+ * freemove-internal.h).  See src/Core/FreeMu/docs/freemovement.md for the
+ * design.
  */
 
 #include "prelude.h"

@@ -2,6 +2,8 @@
 
 > 完整设计：[freemovement.md](freemovement.md)；分步施工：[freemovement-plan.md](freemovement-plan.md)。
 > 本文只留结论、结构、关键坑与压缩版步骤，供快速决策和交接。
+> 代码：`src/Core/FreeMu/`（`freemove.c` / `freemove-unit.c` / `freemove-ui.c`
+> + `freemove-internal.h`）。
 
 ## 结论
 
