@@ -183,6 +183,12 @@ static void FreeMove_IdleLoop(ProcPtr proc)
 		return;
 	}
 
+	if (pressed & KEY_BUTTON_SELECT) {
+		FreeMove_EndWalk(fm);
+		FreeMove_SwitchUnit(fm);
+		return;
+	}
+
 	/* 方向键按住就一格接一格地走；松开/撞墙就在下面结束这一段 */
 	if (FreeMove_TryStep(fm)) {
 		Proc_Break(proc);

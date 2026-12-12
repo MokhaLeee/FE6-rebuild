@@ -5,10 +5,12 @@
 #include "faction.h"
 #include "map.h"
 #include "mu.h"
+#include "sound.h"
 #include "unit.h"
 #include "unitsprite.h"
 
 #include "constants/pids.h"
+#include "constants/songs.h"
 
 /*
  * Unit-side state of free movement: which unit is being controlled, how its
@@ -55,6 +57,55 @@ struct Unit *FreeMove_SelectDefaultUnit(void)
 	}
 
 	return NULL;
+}
+
+void FreeMove_SwitchUnit(struct FreeMoveProc *fm)
+{
+	struct Unit *current = fm->unit;
+	int start = (current != NULL) ? current->id : 0;
+	int i;
+
+	if (current == NULL)
+		return;
+
+	for (i = 1; i <= UNIT_AMOUNT_BLUE; ++i) {
+		int id = start + i;
+		struct Unit *unit;
+
+		/* 蓝方 id 是 1..UNIT_AMOUNT_BLUE，绕回 1 */
+		if (id > UNIT_AMOUNT_BLUE)
+			id -= UNIT_AMOUNT_BLUE;
+
+		unit = GetUnit(id);
+
+		if (!FreeMove_UnitIsControllable(unit))
+			continue;
+
+		EndAllMus();
+
+		fm->unit = unit;
+		fm->facing = FACING_DOWN;
+
+		gActiveUnit = unit;
+		gActiveUnitId = unit->id;
+		gAction.instigator = unit->id;
+
+		FreeMove_CenterCamera(unit);
+		RenderMap();	/* 相机跨屏跳过去，必须整屏重画 */
+
+		gBmSt.cursor.x = unit->x;
+		gBmSt.cursor.y = unit->y;
+		SetMapCursorPosition(unit->x, unit->y);
+		gPlaySt.x_cursor = unit->x;
+		gPlaySt.y_cursor = unit->y;
+
+		FreeMove_EnsureMu(fm);
+
+		return;
+	}
+
+	/* 没有别的可控单位 */
+	PlaySe(SONG_6C);
 }
 
 void FreeMove_ResetActionStatus(struct Unit *unit)

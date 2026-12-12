@@ -52,6 +52,7 @@ struct FreeMoveProc {
 /* freemove-unit.c */
 bool FreeMove_UnitIsControllable(struct Unit *unit);
 struct Unit *FreeMove_SelectDefaultUnit(void);
+void FreeMove_SwitchUnit(struct FreeMoveProc *fm);
 void FreeMove_ResetActionStatus(struct Unit *unit);
 void FreeMove_CenterCamera(struct Unit *unit);
 void FreeMove_EnsureMu(struct FreeMoveProc *fm);

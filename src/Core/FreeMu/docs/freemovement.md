@@ -2086,8 +2086,12 @@ struct Unit *FreeMove_SelectDefaultUnit(void)
 
 void FreeMove_SwitchUnit(struct FreeMoveProc *fm)
 {
-    int start = fm->unit->id;
+    struct Unit *current = fm->unit;
+    int start = (current != NULL) ? current->id : 0;
     int i;
+
+    if (current == NULL)
+        return;
 
     for (i = 1; i <= UNIT_AMOUNT_BLUE; ++i) {
         int id = start + i;
@@ -2103,17 +2107,22 @@ void FreeMove_SwitchUnit(struct FreeMoveProc *fm)
         EndAllMus();                 /* 旧 Mu 必须先收，否则槽位不够 */
 
         fm->unit = unit;
+        fm->facing = FACING_DOWN;
+
         gActiveUnit = unit;
         gActiveUnitId = unit->id;
         gAction.instigator = unit->id;
 
-        gBmSt.camera.x = GetCameraCenteredX(unit->x * 16);
-        gBmSt.camera.y = GetCameraCenteredY(unit->y * 16);
+        FreeMove_CenterCamera(unit);
+        RenderMap();                 /* 相机跨屏跳过去，必须整屏重画 */
+
         gBmSt.cursor.x = unit->x;
         gBmSt.cursor.y = unit->y;
         SetMapCursorPosition(unit->x, unit->y);
+        gPlaySt.x_cursor = unit->x;
+        gPlaySt.y_cursor = unit->y;
 
-        FreeMove_EnsureMu(fm);
+        FreeMove_EnsureMu(fm);       /* 新单位的 Mu 建好即隐藏、精灵可见 */
         return;
     }
 
@@ -3869,6 +3878,7 @@ Makefile 用 `find-src` 自动收集 `src/**/*.c`，不需要改 Makefile。
 | `FreeMove_WaitStep` | 每帧 | 读 `GetUnitMu` / `IsMuActive` | 提交坐标、刷精灵 | `mu` 无效或 `!IsMuActive` 时 `Break` |
 | `FreeMove_CommitStep` | 走完一格 | 更新坐标/`gMapUnit`/cursor/视野、`RefreshUnitSprites`、连续走时 `HideUnitSprite` | 置 `TURN_ENDED`/`HAD_ACTION`、`PidStatsAddMove` | 坐标与 `gMapUnit` 一致；目标格合法 |
 | `FreeMove_EndWalk` | 松手/撞墙/动作键前 | 清 `WALKING`、`HideMu`、`ShowUnitSprite` | 改坐标 | 幂等；没在走时立刻返回 |
+| `FreeMove_SwitchUnit` | SELECT | 找下一个可控单位、`EndAllMus`、相机 + `RenderMap`、`EnsureMu` | 改坐标/`gMapUnit` | `fm->unit` 已换、精灵可见 |
 | `FreeMove_RunStepEvents` | 提交后 | `StartAvailableMoveEvents` | 直接改坐标 | 返回 TRUE/FALSE 与「是否起事件」一致 |
 | `FreeMove_Interact` | 按 A | `EndMapUi`、扫描、起事件/商店、SE | 在事件已起后继续改世界 | 事件/商店已起，或播了失败音 |
 | `FreeMove_AfterEvent` | 事件/商店解锁后 | `SyncFromWorld`（重认人、刷实体/精灵、恢复 UI） | 起新事件 | mover 无效时 `Goto(EXIT)` |
