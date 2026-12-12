@@ -33,9 +33,15 @@ enum {
 	FREEMOVE_A_PAL = OBPAL_MOVEPATH,
 };
 
+enum {
+	FREEMOVE_TARGET_TALK = 0xFF,
+};
+
 struct FreeMoveInteractTarget {
 	u8 x;
 	u8 y;
+	u8 kind;
+	struct Unit *partner;
 };
 
 /* fixed order: up, down, left, right (never the facing) */
@@ -74,6 +80,7 @@ static bool FreeMove_FindInteractTarget(struct Unit *unit,
 	if (FreeMove_IsFootCommandInteractable(unit, cmd)) {
 		target->x = unit->x;
 		target->y = unit->y;
+		target->kind = cmd;
 		return TRUE;
 	}
 
@@ -89,8 +96,41 @@ static bool FreeMove_FindInteractTarget(struct Unit *unit,
 		if (cmd == TILE_COMMAND_DOOR || cmd == TILE_COMMAND_BRIDGE) {
 			target->x = x;
 			target->y = y;
+			target->kind = cmd;
 			return TRUE;
 		}
+	}
+
+	/* 最后才是对话：四邻里找有 event_list_talk 的单位，两种 pid 顺序都查 */
+	for (i = 0; i < 4; ++i) {
+		int x = unit->x + sNeighborDx[i];
+		int y = unit->y + sNeighborDy[i];
+		struct Unit *other;
+
+		if (x < 0 || y < 0 || x >= gMapSize.x || y >= gMapSize.y)
+			continue;
+
+		if (gMapUnit[y][x] == 0)
+			continue;
+
+		other = GetUnit(gMapUnit[y][x]);
+
+		if (other == NULL || other == unit || other->pinfo == NULL)
+			continue;
+
+		if (other->flags & (UNIT_FLAG_DEAD | UNIT_FLAG_HIDDEN
+				    | UNIT_FLAG_NOT_DEPLOYED))
+			continue;
+
+		if (!CheckAvailableTalkEvent(unit->pinfo->id, other->pinfo->id)
+		    && !CheckAvailableTalkEvent(other->pinfo->id, unit->pinfo->id))
+			continue;
+
+		target->x = x;
+		target->y = y;
+		target->kind = FREEMOVE_TARGET_TALK;
+		target->partner = other;
+		return TRUE;
 	}
 
 	return FALSE;
@@ -140,6 +180,26 @@ bool FreeMove_StartInteract(ProcPtr proc)
 
 	if (!FreeMove_FindInteractTarget(unit, &target))
 		return FALSE;
+
+	if (target.kind == FREEMOVE_TARGET_TALK) {
+		struct Unit *other = target.partner;
+
+		gActiveUnit = unit;
+		gActiveUnitId = unit->id;
+		gAction.instigator = unit->id;
+		gAction.target = other->id;
+
+		fm->flags |= FREEMOVE_FLAG_NEEDS_SYNC;
+		FreeMove_EndMapUi();
+
+		/* 数据只写了一个方向时，用命中的那个顺序起事件 */
+		if (CheckAvailableTalkEvent(unit->pinfo->id, other->pinfo->id))
+			StartAvailableTalkEvent(unit->pinfo->id, other->pinfo->id);
+		else
+			StartAvailableTalkEvent(other->pinfo->id, unit->pinfo->id);
+
+		return FALSE;
+	}
 
 	cmd = GetAvailableTileEventCommand(target.x, target.y);
 

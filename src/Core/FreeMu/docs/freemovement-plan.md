@@ -536,11 +536,17 @@ A 阶段的多数步骤应当「flag 关闭时二进制行为不变」。需要�
 #### D5 对话
 
 - **目标**：相邻 NPC 按 A 触发 `event_list_talk`。
-- **改动**：`FindInteractTarget` 加相邻单位；两种 pid 顺序都查；
-  `RunInteractTarget` 按命中顺序 `StartAvailableTalkEvent`。
-- **文件**：`freemove.c` + 测试章 `EvtListTalk`。
+- **改动**：`FreeMove_FindInteractTarget` 在「脚下 → 门/吊桥」之后加相邻单位：
+  四邻里有 `event_list_talk` 的 unit 就是目标（`CheckAvailableTalkEvent` 两种 pid
+  顺序都查），A 提示画在 NPC 格上。`FreeMove_StartInteract` 命中对话时设
+  `gAction.target`（同 `DoTalkAction`）后按命中的顺序 `StartAvailableTalkEvent`；
+  仍走 `NEEDS_SYNC → SyncFromWorld` 恢复 UI。
+- **测试数据**：`event_list_talk` 加 Roy ↔ `PID_CHAPTER1_BANDIT`（旗标 0x56，
+  一次性）；山贼在 Roy 出生点右边 (8,6)，开局就能测。台词用 `EvtTalk(MSG_655)`：
+  这个重构版的文本表里 `MSG_008` 解出来是空串，对话框会立刻关掉（不是交互失败）。
+- **文件**：`freemove-interact.c`、`test-chapter.c`。
 - **构建**：`make all`。
-- **肉眼**：只查相邻 4 格；跳过死亡/HIDDEN；不查自己。
+- **肉眼**：只查相邻 4 格；跳过死亡/HIDDEN/未部署；不查自己；门/吊桥优先于对话。
 - **功能**：
   1. 站 NPC 旁按 A：对话；
   2. 数据只写一个方向时，两个方向都能触发；

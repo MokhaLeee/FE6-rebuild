@@ -25,6 +25,7 @@
 #include "constants/combat-arts.h"
 #include "constants/iids.h"
 #include "constants/jids.h"
+#include "constants/msg.h"
 #include "constants/pids.h"
 #include "constants/skills.h"
 
@@ -160,6 +161,7 @@ enum {
 	TEST_FLAG_FREE_MOVE_CHEST = 0x52,
 	TEST_FLAG_FREE_MOVE_DOOR = 0x53,
 	TEST_FLAG_FREE_MOVE_BRIDGE = 0x54,
+	TEST_FLAG_FREE_MOVE_TALK = 0x56,
 };
 
 static const u16 Tiles_MapChange_Test_0[] = {
@@ -222,12 +224,22 @@ static EventListScr const EventListScr_TestBattle_Turn[] = {
 	EvtListEnd
 };
 
-static EventListScr const EventListScr_TestBattle_Empty[] = {
+static EventListScr const EventListScr_TestBattle_Move[] = {
+	EvtListTile(TEST_FLAG_FREE_MOVE_MOVE_EVENT, EventScr_TestMoveEvent, 5, 6, TILE_COMMAND_NONE)
 	EvtListEnd
 };
 
-static EventListScr const EventListScr_TestBattle_Move[] = {
-	EvtListTile(TEST_FLAG_FREE_MOVE_MOVE_EVENT, EventScr_TestMoveEvent, 5, 6, TILE_COMMAND_NONE)
+/* D5：和 Roy 右边那个山贼的对话（一次性）
+ * 注意：这个重构版的文本表里 MSG_008 解出来是空串（对话框会立刻关掉），
+ * 所以测试用有文字的菜单帮助文本。 */
+static EventScr const EventScr_TestTalk[] = {
+	EvtTalk(MSG_655)
+	EvtClearSkip
+	EvtEnd
+};
+
+static EventListScr const EventListScr_TestBattle_Talk[] = {
+	EvtListTalk(TEST_FLAG_FREE_MOVE_TALK, EventScr_TestTalk, PID_ROY, PID_CHAPTER1_BANDIT)
 	EvtListEnd
 };
 
@@ -253,7 +265,7 @@ static EventListScr const EventListScr_TestBattle_Tile[] = {
 
 struct ChapterEventInfo const ChapterEventInfo_Test = {
 	.event_list_turn = EventListScr_TestBattle_Turn,
-	.event_list_talk = EventListScr_TestBattle_Empty,
+	.event_list_talk = EventListScr_TestBattle_Talk,
 	.event_list_tile = EventListScr_TestBattle_Tile,
 	.event_list_move = EventListScr_TestBattle_Move,
 	.units_red = UnitInfo_Test_Red,
