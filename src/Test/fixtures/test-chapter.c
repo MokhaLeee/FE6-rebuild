@@ -122,6 +122,16 @@ static void TestFreeMove_Setup(struct EventProc *proc)
 	/* 走出 (7,6) 往上一步踩火：验证 DoHandleStepTraps 的演出与掉血 */
 	AddStepFireTrap(7, 5);
 
+	/* D3 的门/吊桥钥匙直接带着；宝箱钥匙仍由 (6,6) 的 VISIT 给 */
+	{
+		struct Unit *roy = GetUnitByPid(PID_ROY);
+
+		if (roy != NULL) {
+			UnitAddItem(roy, CreateItem(IID_DOORKEY));
+			UnitAddItem(roy, CreateItem(IID_BRIDGEKEY));
+		}
+	}
+
 	FreeMove_Enable();
 }
 
@@ -148,10 +158,20 @@ enum {
 	TEST_FLAG_FREE_MOVE_MOVE_EVENT = 0x50,
 	TEST_FLAG_FREE_MOVE_VISIT = 0x51,
 	TEST_FLAG_FREE_MOVE_CHEST = 0x52,
+	TEST_FLAG_FREE_MOVE_DOOR = 0x53,
+	TEST_FLAG_FREE_MOVE_BRIDGE = 0x54,
 };
 
 static const u16 Tiles_MapChange_Test_0[] = {
 	0x4,	/* metatile 1 = CHEST_OPENED */
+};
+
+static const u16 Tiles_MapChange_Test_1[] = {
+	0x18,	/* metatile 6 = PLAINS：门打开 */
+};
+
+static const u16 Tiles_MapChange_Test_2[] = {
+	0x8,	/* metatile 2 = BRIDGE：吊桥放下 */
 };
 
 /* 测试章自己的地图变化：宝箱 (5,5) 打开后换成「已开」图块 */
@@ -164,12 +184,28 @@ const struct MapChangeInfo MapChange_Test[] = {
 		.height = 1,
 		.metatiles = Tiles_MapChange_Test_0,
 	},
+	{
+		.id = 1,
+		.x = 3,
+		.y = 5,
+		.width = 1,
+		.height = 1,
+		.metatiles = Tiles_MapChange_Test_1,
+	},
+	{
+		.id = 2,
+		.x = 1,
+		.y = 5,
+		.width = 1,
+		.height = 1,
+		.metatiles = Tiles_MapChange_Test_2,
+	},
 	{ .id = -1 }
 };
 
-/* 自由移动的落地事件：走到 (5,6) 给一瓶伤药，只触发一次 */
+/* 自由移动的落地事件：走到 (5,6) 给 100G，只触发一次（给钱避免背包满） */
 static EventScr const EventScr_TestMoveEvent[] = {
-	EvtGiveItem(IID_VULNERARY)
+	EvtGiveMoney(100)
 	EvtClearSkip
 	EvtEnd
 };
@@ -196,10 +232,13 @@ static EventListScr const EventListScr_TestBattle_Move[] = {
 };
 
 /* D0/D1：站在 (6,6) 画 A 提示，按 A 触发 VISIT；旗标让它只触发一次
- * D2：(5,5) 放一个宝箱，按 A 开箱（道具 + 地图变化，一次性） */
+ * D2：(5,5) 放一个宝箱，按 A 开箱（4000G + 地图变化，一次性）
+ * D3：(3,5) 门、(1,5) 吊桥，站在四邻按 A 打开（固定上/下/左/右扫描） */
 static EventListScr const EventListScr_TestBattle_Tile[] = {
 	EvtListTile(TEST_FLAG_FREE_MOVE_VISIT, EventScr_TestTileVisit, 6, 6, TILE_COMMAND_VISIT)
-	EvtListChest(TEST_FLAG_FREE_MOVE_CHEST, IID_VULNERARY, 0, 5, 5, TILE_COMMAND_CHEST)
+	EvtListChest(TEST_FLAG_FREE_MOVE_CHEST, IID_GOLD, 4000, 5, 5, TILE_COMMAND_CHEST)
+	EvtListDoor(TEST_FLAG_FREE_MOVE_DOOR, EVENT_NOSCRIPT, 3, 5, TILE_COMMAND_DOOR)
+	EvtListDrawbridge(TEST_FLAG_FREE_MOVE_BRIDGE, EVENT_NOSCRIPT, 1, 5, TILE_COMMAND_BRIDGE)
 	EvtListEnd
 };
 

@@ -6,6 +6,7 @@
 #include "eventinfo.h"
 #include "hardware.h"
 #include "itemaction.h"
+#include "map.h"
 #include "mapui.h"
 #include "sound.h"
 #include "unit.h"
@@ -15,9 +16,10 @@
 #include "constants/videoalloc_global.h"
 
 /*
- * Interaction layer.  D0 draws the A-button hint for a tile event under the
- * controlled unit; D1 makes A start that tile event.  Only VISIT is enabled
- * for now; CHEST / shops / doors are added by the following D steps.
+ * Interaction layer.  The target is looked up like the original map action:
+ * first the tile under the unit (visit / chest), then the four neighbours for
+ * a door or a drawbridge.  A starts the event; D0 draws the hint on whichever
+ * tile that is.
  *
  * The A-button sprite comes from Img_SystemObjects, but config.c shows it is
  * meant to use Pal_PlayRankTimeOBJ (drawn there with palette index 0x12, i.e.
@@ -29,19 +31,46 @@ enum {
 	FREEMOVE_A_PAL = OBPAL_MOVEPATH,
 };
 
-static bool FreeMove_IsFootTileInteractable(struct Unit *unit)
+struct FreeMoveInteractTarget {
+	u8 x;
+	u8 y;
+};
+
+/* fixed order: up, down, left, right (never the facing) */
+static const i8 sNeighborDx[4] = { 0, 0, -1, +1 };
+static const i8 sNeighborDy[4] = { -1, +1, 0, 0 };
+
+static bool FreeMove_FindInteractTarget(struct Unit *unit,
+					struct FreeMoveInteractTarget *target)
 {
 	int cmd;
+	int i;
 
 	if (unit == NULL)
 		return FALSE;
 
 	cmd = GetAvailableTileEventCommand(unit->x, unit->y);
 
-	switch (cmd) {
-	case TILE_COMMAND_VISIT:
-	case TILE_COMMAND_CHEST:
+	if (cmd == TILE_COMMAND_VISIT || cmd == TILE_COMMAND_CHEST) {
+		target->x = unit->x;
+		target->y = unit->y;
 		return TRUE;
+	}
+
+	for (i = 0; i < 4; ++i) {
+		int x = unit->x + sNeighborDx[i];
+		int y = unit->y + sNeighborDy[i];
+
+		if (x < 0 || y < 0 || x >= gMapSize.x || y >= gMapSize.y)
+			continue;
+
+		cmd = GetAvailableTileEventCommand(x, y);
+
+		if (cmd == TILE_COMMAND_DOOR || cmd == TILE_COMMAND_BRIDGE) {
+			target->x = x;
+			target->y = y;
+			return TRUE;
+		}
 	}
 
 	return FALSE;
@@ -49,47 +78,53 @@ static bool FreeMove_IsFootTileInteractable(struct Unit *unit)
 
 void FreeMove_PutInteractHint(struct Unit *unit)
 {
+	struct FreeMoveInteractTarget target;
+
 	if (unit == NULL)
 		return;
 
 	if (IsMapFadeActive())
 		return;
 
-	if (!FreeMove_IsFootTileInteractable(unit))
+	if (!FreeMove_FindInteractTarget(unit, &target))
 		return;
 
 	/* OnMain 每帧 ClearSprites()，这里每帧重画即可；palette 也跟着重设，
 	 * 因为状态画面/事件会把 OBJ 调色板冲掉 */
 	ApplyPalette(Pal_PlayRankTimeOBJ, 0x10 + FREEMOVE_A_PAL);
 
-	PutSysAButton(SCREEN_TILE_IX(unit->x) + 4,
-		      SCREEN_TILE_IY(unit->y) - 4,
+	PutSysAButton(SCREEN_TILE_IX(target.x) + 4,
+		      SCREEN_TILE_IY(target.y) - 4,
 		      FREEMOVE_A_PAL);
 }
 
 bool FreeMove_TryInteract(struct FreeMoveProc *fm)
 {
-	if (!FreeMove_IsFootTileInteractable(fm->unit))
-		return FALSE;
+	struct FreeMoveInteractTarget target;
 
-	return TRUE;
+	return FreeMove_FindInteractTarget(fm->unit, &target);
 }
 
 bool FreeMove_StartInteract(ProcPtr proc)
 {
 	struct FreeMoveProc *fm = (void *)proc;
 	struct Unit *unit = fm->unit;
+	struct FreeMoveInteractTarget target;
 	int cmd;
+	int slot;
 
 	if (unit == NULL) {
 		Proc_Goto(proc, L_FREEMOVE_EXIT);
 		return TRUE;
 	}
 
-	cmd = GetAvailableTileEventCommand(unit->x, unit->y);
+	if (!FreeMove_FindInteractTarget(unit, &target))
+		return FALSE;
+
+	cmd = GetAvailableTileEventCommand(target.x, target.y);
 
 	if (cmd == TILE_COMMAND_CHEST) {
-		int slot = GetUnitKeyItemSlotForTerrain(unit, TERRAIN_CHEST);
+		slot = GetUnitKeyItemSlotForTerrain(unit, TERRAIN_CHEST);
 
 		if (slot < 0) {
 			/* 没有钥匙：失败音，箱子不开、钥匙不变 */
@@ -112,11 +147,52 @@ bool FreeMove_StartInteract(ProcPtr proc)
 		return FALSE;
 	}
 
-	/* 事件/弹窗独占 BG0/BG1 的 VRAM，先关地图面板，回 IDLE 后由
-	 * NEEDS_SYNC 的 SyncFromWorld 统一恢复 */
+	if (cmd == TILE_COMMAND_DOOR) {
+		slot = GetUnitKeyItemSlotForTerrain(unit, TERRAIN_DOOR);
+
+		if (slot < 0) {
+			PlaySe(SONG_6C);
+			return FALSE;
+		}
+
+		/* 原版开门：Actions 层同样是「消耗钥匙 + 四邻开门 + SE」 */
+		gActiveUnit = unit;
+		gActiveUnitId = unit->id;
+		gAction.id = ACTION_DOOR;
+		gAction.instigator = unit->id;
+		gAction.item_slot = slot;
+
+		fm->flags |= FREEMOVE_FLAG_NEEDS_SYNC;
+		FreeMove_EndMapUi();
+		DoItemKeyAction();
+
+		return FALSE;
+	}
+
+	if (cmd == TILE_COMMAND_BRIDGE) {
+		slot = GetUnitKeyItemSlotForTerrain(unit, TERRAIN_DRAWBRIDGE);
+
+		if (slot < 0) {
+			PlaySe(SONG_6C);
+			return FALSE;
+		}
+
+		/* FE6 没有桥的 DoItemKeyAction 支路，这里按同样步骤手写：
+		 * 消耗钥匙 → StartAvailableBridgeTileEvent（地图变化）→ SE */
+		UnitUpdateUsedItem(unit, slot);
+
+		fm->flags |= FREEMOVE_FLAG_NEEDS_SYNC;
+		FreeMove_EndMapUi();
+		StartAvailableBridgeTileEvent(target.x, target.y);
+		PlaySe(SONG_B1);
+
+		return FALSE;
+	}
+
+	/* VISIT 等：脚下/邻格事件都走原版入口（等价 DoVisitAction） */
 	fm->flags |= FREEMOVE_FLAG_NEEDS_SYNC;
 	FreeMove_EndMapUi();
-	StartAvailableTileEvent(unit->x, unit->y);
+	StartAvailableTileEvent(target.x, target.y);
 
 	/* 返回 FALSE：本帧停在 CALL_2 上，别让 IDLE 的 repeat 同帧跑
 	 * NEEDS_SYNC（那会在事件开始前把地图面板重新铺回 0x06002000） */

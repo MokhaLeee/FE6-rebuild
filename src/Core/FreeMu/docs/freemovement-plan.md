@@ -486,14 +486,24 @@ A 阶段的多数步骤应当「flag 关闭时二进制行为不变」。需要�
 #### D3 门 / 吊桥
 
 - **目标**：相邻四格 → 开 `TILE_COMMAND_DOOR/BRIDGE`。
-- **改动**：`FindInteractTarget` 对 `DOOR/BRIDGE` 扫四邻（上、下、左、右固定顺序，
-  **不看朝向**）；`CheckTilePrecondition` 加 `DOOR/BRIDGE`；测试章加 `EvtListDoor`。
-- **文件**：`freemove-unit.c` / `freemove-ui.c` 视落点、`test-chapter.c`。
+- **改动**：`FreeMove_FindInteractTarget`：脚下优先（VISIT/CHEST），否则按
+  **上、下、左、右** 固定顺序扫四邻找 `DOOR/BRIDGE`；A 提示画在目标格上。
+  `FreeMove_StartInteract`：
+  - DOOR：`GetUnitKeyItemSlotForTerrain(TERRAIN_DOOR)`，有钥匙则设
+    `gAction(ACTION_DOOR, item_slot)` 后复用 `DoItemKeyAction()`；
+  - BRIDGE：`GetUnitKeyItemSlotForTerrain(TERRAIN_DRAWBRIDGE)`，有钥匙则
+    `UnitUpdateUsedItem` + `StartAvailableBridgeTileEvent`（FE6 没有桥的
+    `DoItemKeyAction` 支路，只能按同样步骤补）+ `SONG_B1`；
+  - 无钥匙：失败音，不消耗。
+- **测试数据**：(3,5) 门（`EvtListDoor`，地图变化 id 1 → 草地）、(1,5) 吊桥
+  （`EvtListDrawbridge`，id 2 → 桥地形）；Roy 在 turn-1 事件里直接带门钥匙/吊桥钥匙；
+  宝箱改成给 4000G、落地 move 事件改成给 100G（避免背包满触发弃置菜单）。
+- **文件**：`freemove-interact.c`、`test-chapter.c`。
 - **构建**：`make all`。
 - **肉眼**：只对 `DOOR/BRIDGE` 做四邻扫描，不对宝箱做（宝箱仍只认脚下）；钥匙
   消耗只在成功时发生；代码里不读 `fm->facing`。
 - **功能**：
-  1. 站在门旁边按 A：门开、钥匙 -1（四个方向都行）；
+  1. 站在门旁边按 A：门开、门钥匙 -1（四个方向都行）；
   2. 站在两个门中间：按固定顺序开第一个；
   3. 无钥匙失败；吊桥同理。
 - **回滚**：revert D3。
