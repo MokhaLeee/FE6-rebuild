@@ -1,6 +1,6 @@
 # FreeMovement：地图自由移动（设计稿）
 
-> **状态：A、B、C、D 阶段全部落地；E1（菜单确认）已实现，E2 起继续。**
+> **状态：A–E 阶段落地（E3 `TILE_COMMAND_INTERACT` 按决定跳过），F 验收进行中。**
 > 实现按模块拆在 `src/Core/FreeMu/`：`freemove.c`（proc 脚本与生命周期）、
 > `freemove-unit.c`（操控单位 / 相机 / 隐藏 Mu）、`freemove-move.c`（逐格移动）、
 > `freemove-interact.c`（交互层）、`freemove-ui.c`（菜单 / 状态画面 / 小地图）、
