@@ -162,6 +162,7 @@ enum {
 	TEST_FLAG_FREE_MOVE_DOOR = 0x53,
 	TEST_FLAG_FREE_MOVE_BRIDGE = 0x54,
 	TEST_FLAG_FREE_MOVE_TALK = 0x56,
+	TEST_FLAG_FREE_MOVE_GROUND = 0x57,
 };
 
 static const u16 Tiles_MapChange_Test_0[] = {
@@ -229,6 +230,13 @@ static EventListScr const EventListScr_TestBattle_Move[] = {
 	EvtListEnd
 };
 
+/* E3：地面道具（不消耗钥匙，一次性），给 Alen 一瓶伤药避免背包满 */
+static EventScr const EventScr_TestGroundItem[] = {
+	EvtGiveItemTo(IID_VULNERARY, PID_ALEN)
+	EvtClearSkip
+	EvtEnd
+};
+
 /* D6：可重复的告示牌（旗标 0），站在 (5,4) 每次按 A 都能看 */
 static EventScr const EventScr_TestSign[] = {
 	EvtTalk(MSG_655)
@@ -262,7 +270,8 @@ static u16 const ShopItems_Test[] = {
  * D3：(3,5) 门、(1,5) 吊桥，站在四邻按 A 打开（固定上/下/左/右扫描）
  * D4：(4,4) 军具店，站在格上按 A（可重复进）
  * D6：(5,4) 可重复告示牌（旗标 0），验证一次性/可重复语义；
- *     (6,4) 秘密店，没会员卡时连 A 提示都不该出现 */
+ *     (6,4) 秘密店，没会员卡时连 A 提示都不该出现
+ * E3：(4,6) 地面道具（TILE_COMMAND_INTERACT，不消耗钥匙，一次性） */
 static EventListScr const EventListScr_TestBattle_Tile[] = {
 	EvtListTile(TEST_FLAG_FREE_MOVE_VISIT, EventScr_TestTileVisit, 6, 6, TILE_COMMAND_VISIT)
 	EvtListChest(TEST_FLAG_FREE_MOVE_CHEST, IID_GOLD, 4000, 5, 5, TILE_COMMAND_CHEST)
@@ -271,6 +280,7 @@ static EventListScr const EventListScr_TestBattle_Tile[] = {
 	EvtListShop(0, ShopItems_Test, 4, 4, TILE_COMMAND_ARMORY)
 	EvtListTile(0, EventScr_TestSign, 5, 4, TILE_COMMAND_VISIT)
 	EvtListShop(0, ShopItems_Test, 6, 4, TILE_COMMAND_SECRET)
+	EvtListTile(TEST_FLAG_FREE_MOVE_GROUND, EventScr_TestGroundItem, 4, 6, TILE_COMMAND_INTERACT)
 	EvtListEnd
 };
 

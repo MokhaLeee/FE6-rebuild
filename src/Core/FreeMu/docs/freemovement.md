@@ -1,6 +1,6 @@
 # FreeMovement：地图自由移动（设计稿）
 
-> **状态：A–E 阶段落地（E3 `TILE_COMMAND_INTERACT` 按决定跳过），F 验收进行中。**
+> **状态：A–E 阶段全部落地（含 E3 `TILE_COMMAND_INTERACT`），F 验收进行中。**
 > 实现按模块拆在 `src/Core/FreeMu/`：`freemove.c`（proc 脚本与生命周期）、
 > `freemove-unit.c`（操控单位 / 相机 / 隐藏 Mu）、`freemove-move.c`（逐格移动）、
 > `freemove-interact.c`（交互层）、`freemove-ui.c`（菜单 / 状态画面 / 小地图）、
@@ -2426,7 +2426,7 @@ EvtListFunc(FLAG_CH2_AMBUSH, EventScr_Ch2_Ambush, Chapter2_CheckAmbush)
 用 `gActiveUnit->x/y`），列表项类型不限。旗标为 0 的条目每次都会触发，落地事件一般
 要写旗标。
 
-### D.8 地面道具（P3）
+### D.8 地面道具
 
 1. **复用宝箱数据**：放在 `TERRAIN_CHEST` 上，`EvtListChest(flag, iid, 0, x, y, TILE_COMMAND_CHEST)`。
 2. **新增 `TILE_COMMAND_INTERACT`**：

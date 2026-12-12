@@ -616,13 +616,19 @@ A 阶段的多数步骤应当「flag 关闭时二进制行为不变」。需要�
 #### E3 `TILE_COMMAND_INTERACT` + 地面道具
 
 - **目标**：新增交互命令，支持「地上的东西/告示牌」，不消耗钥匙。
-- **改动**：`eventinfo.h` 加枚举、`StartAvailableTileEvent` 加 case；
-  `CheckTilePrecondition` 返回 TRUE；测试章加 `EvtListTile(..., TILE_COMMAND_INTERACT)`。
-- **文件**：`include/eventinfo.h`、`src/Common/event/eventinfo.c`、`freemove.c`、
-  测试数据。
+- **改动**：`TILE_COMMAND_INTERACT = 0x1E`（`include/eventinfo.h`）；
+  `StartAvailableTileEvent` 加 case：`StartEventFromInfo(&info); return;`
+  （`src/Common/event/eventinfo.c`）；`FreeMove_IsFootCommandInteractable`
+  把它算进脚下可交互（复用通用 `StartAvailableTileEvent` 分支，不走钥匙）。
+- **测试数据**：`(4,6)` 地面道具，`EvtListTile(TEST_FLAG_FREE_MOVE_GROUND(0x57),
+  ..., 4, 6, TILE_COMMAND_INTERACT)`；脚本 `EvtGiveItemTo(IID_VULNERARY,
+  PID_ALEN)`（给 Alen，避免 Roy 背包满触发弃置菜单）。
+- **文件**：`include/eventinfo.h`、`src/Common/event/eventinfo.c`、
+  `freemove-interact.c`、`test-chapter.c`。
 - **构建**：`make all`。
-- **肉眼**：数值 `0x1E`；只影响新数据；普通章节 tile 事件不受影响。
-- **功能**：站到地面道具格按 A：台词/给道具；不消耗钥匙；一次性正确。
+- **肉眼**：数值 `0x1E`（0x17–0x1C 原本空着）；只影响新数据；普通章节 tile 事件
+  不受影响；`INTERACT` 不检查/不消耗钥匙。
+- **功能**：站到 (4,6) 按 A：给 Alen 一瓶伤药（道具弹窗），一次性；再按无效。
 - **回滚**：revert E3。
 
 #### E4 手感（无 BUMP）：跑步动画 / 速度（不做 BUMP）
@@ -851,7 +857,7 @@ Co-Authored-By: DeepSeek-V4.1-Flash <noreply@deepseek.com>
 | D6 | [x] | d1b7a701 | 失败音 + 一次性/可重复测试点 |
 | E1 | [x] | d9789c2b | 探索終了确认菜单（はい/いいえ） |
 | E2 | [x] | d37bf46f | 雾章只重画旧/新视野并集；`CONFIG_FREEMOVE_FOG_FAST_REFRESH` |
-| E3 | [ ] | — | 按用户决定跳过（未做 `TILE_COMMAND_INTERACT`） |
+| E3 | [x] | —（待提交） | `TILE_COMMAND_INTERACT` + 地面道具 |
 | E4 | [x] | 00a9f144 | `CONFIG_FREEMOVE_WALK_SPEED_Q4`；修走路动画每格重置 |
 | E5 | [x] | 7452a89a | 静态核对存档/中断/切章，无代码 |
 | F1 | [ ] | | 全矩阵回归（待手测/授权模拟器） |

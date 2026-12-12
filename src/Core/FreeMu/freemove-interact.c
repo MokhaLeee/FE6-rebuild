@@ -55,6 +55,7 @@ static bool FreeMove_IsFootCommandInteractable(struct Unit *unit, int cmd)
 	case TILE_COMMAND_CHEST:
 	case TILE_COMMAND_ARMORY:
 	case TILE_COMMAND_VENDOR:
+	case TILE_COMMAND_INTERACT:
 		return TRUE;
 
 	case TILE_COMMAND_SECRET:
