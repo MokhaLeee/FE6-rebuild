@@ -22,6 +22,7 @@
 #include "prepscreen.h"
 #include "soloanim.h"
 
+#include "constants/chapters.h"
 #include "constants/combat-arts.h"
 #include "constants/iids.h"
 #include "constants/jids.h"
@@ -163,6 +164,7 @@ enum {
 	TEST_FLAG_FREE_MOVE_BRIDGE = 0x54,
 	TEST_FLAG_FREE_MOVE_TALK = 0x56,
 	TEST_FLAG_FREE_MOVE_GROUND = 0x57,
+	TEST_FLAG_FREE_MOVE_JUMP = 0x58,
 };
 
 static const u16 Tiles_MapChange_Test_0[] = {
@@ -230,6 +232,46 @@ static EventListScr const EventListScr_TestBattle_Move[] = {
 	EvtListEnd
 };
 
+/* EvtSetMap 最小示例：切到第 7 章地图并放两个单位。
+ * 只演示「直接跳图」；没有回程（回程需要先解决单位/地图状态恢复）。 */
+static struct UnitInfo const UnitInfo_TestJumpMap[] = {
+	{
+		.pid = PID_ROY,
+		.jid = JID_ROY,
+		.autolevel = false,
+		.faction_id = FACTION_ID_BLUE,
+		.level = 1,
+		.x_load = 8, .y_load = 13,
+		.x_move = 8, .y_move = 13,
+		.items = { IID_IRONSWORD },
+		.ai = { 0 },
+	},
+	{
+		.pid = PID_CHAPTER1_BANDIT,
+		.jid = JID_FIGHTER,
+		.autolevel = false,
+		.faction_id = FACTION_ID_RED,
+		.level = 1,
+		.x_load = 9, .y_load = 13,
+		.x_move = 9, .y_move = 13,
+		.items = { IID_IRONAXE },
+		.ai = { 0 },
+	},
+	{ 0 },
+};
+
+static EventScr const EventScr_TestJumpMap[] = {
+	EvtFadeToBlack(4)
+	EvtExitMap
+	EvtSetMap(CHAPTER_7, 8, 13)
+	EvtLoadUnits(UnitInfo_TestJumpMap)
+	EvtMoveWait
+	EvtFadeFromBlack(4)
+	EvtEnterMap
+	EvtClearSkip
+	EvtEnd
+};
+
 /* E3：地面道具（不消耗钥匙，一次性），给 Alen 一瓶伤药避免背包满 */
 static EventScr const EventScr_TestGroundItem[] = {
 	EvtGiveItemTo(IID_VULNERARY, PID_ALEN)
@@ -271,7 +313,8 @@ static u16 const ShopItems_Test[] = {
  * D4：(4,4) 军具店，站在格上按 A（可重复进）
  * D6：(5,4) 可重复告示牌（旗标 0），验证一次性/可重复语义；
  *     (6,4) 秘密店，没会员卡时连 A 提示都不该出现
- * E3：(4,6) 地面道具（TILE_COMMAND_INTERACT，不消耗钥匙，一次性） */
+ * E3：(4,6) 地面道具（TILE_COMMAND_INTERACT，不消耗钥匙，一次性）
+ * 跳图 demo：(4,7) 按 A 走 EvtSetMap 切到第 7 章（最小示例，不回程） */
 static EventListScr const EventListScr_TestBattle_Tile[] = {
 	EvtListTile(TEST_FLAG_FREE_MOVE_VISIT, EventScr_TestTileVisit, 6, 6, TILE_COMMAND_VISIT)
 	EvtListChest(TEST_FLAG_FREE_MOVE_CHEST, IID_GOLD, 4000, 5, 5, TILE_COMMAND_CHEST)
@@ -281,6 +324,7 @@ static EventListScr const EventListScr_TestBattle_Tile[] = {
 	EvtListTile(0, EventScr_TestSign, 5, 4, TILE_COMMAND_VISIT)
 	EvtListShop(0, ShopItems_Test, 6, 4, TILE_COMMAND_SECRET)
 	EvtListTile(TEST_FLAG_FREE_MOVE_GROUND, EventScr_TestGroundItem, 4, 6, TILE_COMMAND_INTERACT)
+	EvtListTile(TEST_FLAG_FREE_MOVE_JUMP, EventScr_TestJumpMap, 4, 7, TILE_COMMAND_INTERACT)
 	EvtListEnd
 };
 
