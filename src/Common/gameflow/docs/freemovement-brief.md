@@ -77,7 +77,7 @@ BmMain_StartPhase（蓝方）
 | 2 | 接 `BmMain_StartPhase` + `StartChapter` 清 flag | flag 仍关，行为不变 |
 | 3 | testmenu case + 最小进/出 | 测试章能进能退 |
 | 4 | Init：选人/相机/光标/`gAction` | 相机对准 Roy |
-| 5 | Mu + 地图 UI | 站立 Mu + 面板 |
+| 5 | 隐藏 Mu + 地图 UI | 待机是普通精灵、面板显示 Roy |
 | 6 | 状态画面 / 菜单 / 小地图 | 进得去、回得来 |
 | 7 | 只转向 | 按方向转身、不走 |
 | 8 | 按一次走一格 | 走一格停住，松手再按 |

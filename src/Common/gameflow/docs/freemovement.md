@@ -1011,7 +1011,7 @@ struct FreeMoveProc
 	/* 00 */ PROC_HEADER;
 
 	/* 2C */ struct Unit *unit;     /* 当前操控单位，通常等于 gActiveUnit */
-	/* 30 */ struct MuProc *mu;     /* 常驻 Mu：整个探索期只 StartMu 一次 */
+	/* 30 */ struct MuProc *mu;     /* 常驻但隐藏的 Mu；走路时才 ShowMu */
 	/* 34 */ i8 x_from, y_from;     /* 本步起点 */
 	/* 36 */ i8 x_to, y_to;         /* 本步终点 */
 	/* 38 */ u8 facing;             /* FACING_*，用于「面朝格」交互 */
@@ -1023,8 +1023,10 @@ struct FreeMoveProc
 
 字段说明：
 
-- `mu` 常驻：`StartMu` 一次，之后每步 `SetMuMoveScript`；退出时 `EndMu` / `EndAllMus`。
-  不要每格 `StartMu`/`EndMu`——会反复解压图形、抢 4 个 Mu 槽位（`MU_COUNT = 4`）。
+- `mu` 常驻但隐藏：`StartMu` 一次后立刻 `HideMu(mu)`，**待机时可见的是普通地图
+  精灵**（`ShowUnitSprite`）。只在走路期间 `ShowMu(mu)` + `HideUnitSprite(unit)`，
+  停步后反向切回。这样待机画面和普通章节一致，又不必每格 `StartMu`/`EndMu`
+  （会反复解压图形、抢 4 个 Mu 槽位，`MU_COUNT = 4`）。
 - `x_from/y_from` 是「提交时要从 `gMapUnit` 摘掉哪一格」的依据；不要用
   `unit->x/y`（那时已经改成终点了）。
 - `facing` 用 `Mu` 的朝向常量（`FACING_LEFT/RIGHT/DOWN/UP`），和 `MOVE_CMD_*` 的

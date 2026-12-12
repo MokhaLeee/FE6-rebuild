@@ -227,18 +227,24 @@ A 阶段的多数步骤应当「flag 关闭时二进制行为不变」。需要�
   3. 进入前把 Roy 换到地图另一侧（测试事件 `EvtMoveUnit`），进入后相机/光标应跟着他。
 - **回滚**：revert B1。
 
-#### B2 常驻 Mu + 地图 UI
+#### B2 隐藏 Mu + 地图 UI
 
-- **目标**：用 Mu 顶替地图精灵、开地图面板；视觉上「探索模式」成立。
-- **改动**：脚本加 `RefreshUnitSprites` → `FreeMove_HideSprite` →
-  `FreeMove_EnsureMuAuto` → `StartMapUi`；`FreeMove_EnsureMu`/`HideUnitSprite` 实现。
+> 2026-12-12 修订（用户决定）：待机时显示普通 unit sprite，**只有走路时**才显示
+> Mu。实现上 Mu 仍然只 `StartMu` 一次，但建好就 `HideMu(mu)`；走路 `ShowMu` +
+> `HideUnitSprite`，停步反向切回。B2 因此只落「隐藏 Mu + 地图 UI」，可见的站立
+> Mu 不再需要。
+
+- **目标**：待机时保持普通地图精灵，开地图面板；为 C 阶段准备好隐藏的 Mu。
+- **改动**：脚本加 `RefreshUnitSprites` → `StartMapUi`；`FreeMove_EnsureMu`
+  （`StartMu` 后 `HideMu` + `ShowUnitSprite`）。
 - **文件**：`freemove.c`。
 - **构建**：`make all`。
-- **肉眼**：`RefreshUnitSprites` 之后一定紧跟 `HideUnitSprite`；Mu 只 `StartMu` 一次。
+- **肉眼**：待机路径没有 `HideUnitSprite`/`ShowMu`；Mu 只 `StartMu` 一次且立刻
+  `HideMu`。
 - **功能**：
-  1. 进入后单位显示为 Mu（站立），地图面板显示 Roy；
+  1. 进入后单位显示为普通地图精灵，地图面板显示 Roy；
   2. 面板跟随（先不动，只确认显示对）；
-  3. 按 B 退出后，地图精灵恢复、没有残留 Mu、面板关闭。
+  3. 按 B 退出后没有残留 Mu、面板关闭。
 - **回滚**：revert B2。
 
 #### B3 状态画面：R 进入 / 返回复原

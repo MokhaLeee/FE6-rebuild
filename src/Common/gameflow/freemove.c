@@ -6,15 +6,19 @@
 #include "faction.h"
 #include "hardware.h"
 #include "map.h"
+#include "mapui.h"
+#include "mu.h"
 #include "unit.h"
+#include "unitsprite.h"
 
 #include "constants/pids.h"
 
 /*
- * The minimal free-movement phase body (A5/B1).  INIT picks a controllable
- * blue unit and anchors gAction/cursor/camera on it; the script then rebuilds
- * the entity map and renders.  IDLE only ends the phase on B.  Walking
- * (WALK), the interaction layer and the Mu/map UI come in later steps.
+ * The minimal free-movement phase body (A5/B1/B2).  INIT picks a
+ * controllable blue unit and anchors gAction/cursor/camera on it, keeps a
+ * hidden Mu ready for walking and opens the map UI; while idle the normal
+ * unit sprite is the visible unit.  IDLE only ends the phase on B.  Walking
+ * (WALK) and the interaction layer come in later steps.
  */
 
 enum {
@@ -27,6 +31,7 @@ struct FreeMoveProc {
 	/* 00 */ PROC_HEADER;
 
 	/* 2C */ struct Unit *unit;	/* 当前操控单位，通常等于 gActiveUnit */
+	/* 30 */ struct MuProc *mu;	/* 常驻但隐藏的 Mu；只 StartMu 一次，走路时 ShowMu */
 };
 
 static void FreeMove_Init(ProcPtr proc);
@@ -34,6 +39,8 @@ static void FreeMove_ResetActionStatus(struct Unit *unit);
 static void FreeMove_IdleLoop(ProcPtr proc);
 static void FreeMove_Exit(ProcPtr proc);
 static void FreeMove_OnEnd(ProcPtr proc);
+
+static void FreeMove_EnsureMu(struct FreeMoveProc *fm);
 
 static bool FreeMove_UnitIsControllable(struct Unit *unit);
 static struct Unit *FreeMove_SelectDefaultUnit(void);
@@ -48,6 +55,8 @@ PROC_LABEL(L_FREEMOVE_INIT),
 	PROC_CALL(FreeMove_Init),
 	PROC_CALL(RefreshEntityMaps),
 	PROC_CALL(RenderMap),
+	PROC_CALL(RefreshUnitSprites),
+	PROC_CALL(StartMapUi),
 	PROC_YIELD,
 
 	/* fallthrough */
@@ -67,6 +76,7 @@ static void FreeMove_Init(ProcPtr proc)
 
 	/* SpawnProc 不清 0x2C 之后的字段；先置空，失败跳 EXIT 时才是 NULL */
 	fm->unit = NULL;
+	fm->mu = NULL;
 
 	/* 中断读档：gActiveUnit 不存档，先按随 Action 落盘的 instigator 认人 */
 	if (gBmSt.just_resumed)
@@ -100,6 +110,8 @@ static void FreeMove_Init(ProcPtr proc)
 	/* 直接定位相机；RenderMap 在脚本里紧跟这一步 */
 	gBmSt.camera.x = GetCameraCenteredX(unit->x * 16);
 	gBmSt.camera.y = GetCameraCenteredY(unit->y * 16);
+
+	FreeMove_EnsureMu(fm);
 }
 
 static void FreeMove_ResetActionStatus(struct Unit *unit)
@@ -110,6 +122,30 @@ static void FreeMove_ResetActionStatus(struct Unit *unit)
 	gAction.move_count = 0;
 	gAction.skill_sid = 0;
 	gBmSt.partial_actions_taken = 0;
+}
+
+static void FreeMove_EnsureMu(struct FreeMoveProc *fm)
+{
+	struct Unit *unit = gActiveUnit;
+	struct MuProc *mu;
+
+	if (unit == NULL)
+		return;
+
+	/* StartMu 在 4 个槽全占时会解引用 NULL，所以先问 CanStartMu */
+	mu = GetUnitMu(unit);
+	if (mu == NULL && CanStartMu())
+		mu = StartMu(unit);
+
+	fm->mu = mu;
+
+	if (mu != NULL) {
+		/* 待机用地图精灵可见；Mu 只 HideMu 留好，走路时再 ShowMu */
+		SetMuDefaultFacing(mu);
+		HideMu(mu);
+	}
+
+	ShowUnitSprite(unit);
 }
 
 static void FreeMove_IdleLoop(ProcPtr proc)
@@ -130,11 +166,21 @@ static void FreeMove_Exit(ProcPtr proc)
 
 	gPlaySt.flags &= ~PLAY_FLAG_FREEMOVE;
 
+	EndMapUi();
+	EndAllMus();
+	fm->mu = NULL;
+
 	if (!FreeMove_UnitIsControllable(unit))
 		return;
 
 	gActiveUnit = unit;
 	gActiveUnitId = unit->id;
+
+	ShowUnitSprite(unit);
+
+	RefreshEntityMaps();
+	RenderMap();
+	RefreshUnitSprites();
 
 	gBmSt.cursor.x = unit->x;
 	gBmSt.cursor.y = unit->y;
@@ -145,8 +191,14 @@ static void FreeMove_Exit(ProcPtr proc)
 
 static void FreeMove_OnEnd(ProcPtr proc)
 {
-	/* 幂等兜底：外部 Proc_End 时也要把开关清掉 */
+	/* 幂等兜底：外部 Proc_End 时也要把开关、Mu 和精灵收干净 */
 	gPlaySt.flags &= ~PLAY_FLAG_FREEMOVE;
+
+	EndAllMus();
+
+	if (gActiveUnit != NULL && gActiveUnit->pinfo != NULL
+	    && gActiveUnit->map_sprite != NULL)
+		ShowUnitSprite(gActiveUnit);
 }
 
 static bool FreeMove_UnitIsControllable(struct Unit *unit)
