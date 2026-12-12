@@ -430,8 +430,9 @@ A 阶段的多数步骤应当「flag 关闭时二进制行为不变」。需要�
   FALSE）。用普通 `PROC_CALL` 时同帧的 IDLE repeat 会先跑 `NEEDS_SYNC` 的
   `RestoreMapUi`，在事件开始前把面板重新铺到 0x2000。`EndMapUi` 也要用
   `FreeMove_EndMapUi`，连 pending 的 `ProcScr_StartMapUi` 一起结束。
-- **测试数据**：(6,6) 放 `TILE_COMMAND_VISIT` 的 tile 事件（按 A 给伤药）；自动落地
-  move 事件挪到 (5,6)，避免「自动触发完再显示 A」的混淆。
+- **测试数据**：(6,6) 放 `TILE_COMMAND_VISIT` 的 tile 事件（章节旗标 `0x51`，按 A
+  给伤药、只触发一次；触发后 A 提示消失）；自动落地 move 事件挪到 (5,6)，避免
+  「自动触发完再显示 A」的混淆。
 - **文件**：`freemove-interact.c`（新）、`freemove.c`、`freemove-internal.h`、
   `test-chapter.c`。
 - **构建**：`make all`。

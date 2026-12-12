@@ -146,6 +146,7 @@ static EventScr const EventScr_TestBattle_Victory[] = {
 /* 测试章自己的章节旗标（不要用 FLAG_101：那是 Roy 阵亡的 Game Over 旗标） */
 enum {
 	TEST_FLAG_FREE_MOVE_MOVE_EVENT = 0x50,
+	TEST_FLAG_FREE_MOVE_VISIT = 0x51,
 };
 
 /* 自由移动的落地事件：走到 (5,6) 给一瓶伤药，只触发一次 */
@@ -176,9 +177,9 @@ static EventListScr const EventListScr_TestBattle_Move[] = {
 	EvtListEnd
 };
 
-/* D0/D1：站在 (6,6) 画 A 提示，按 A 触发 VISIT */
+/* D0/D1：站在 (6,6) 画 A 提示，按 A 触发 VISIT；旗标让它只触发一次 */
 static EventListScr const EventListScr_TestBattle_Tile[] = {
-	EvtListTile(0, EventScr_TestTileVisit, 6, 6, TILE_COMMAND_VISIT)
+	EvtListTile(TEST_FLAG_FREE_MOVE_VISIT, EventScr_TestTileVisit, 6, 6, TILE_COMMAND_VISIT)
 	EvtListEnd
 };
 
