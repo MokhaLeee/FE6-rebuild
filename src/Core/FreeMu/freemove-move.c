@@ -6,6 +6,7 @@
 #include "hardware.h"
 #include "map.h"
 #include "mapui.h"
+#include "mapwork.h"
 #include "mu.h"
 #include "trap.h"
 #include "unit.h"
@@ -49,6 +50,65 @@ static struct MuProc *FreeMove_CurrentMu(struct FreeMoveProc *fm)
 	fm->mu = mu;
 
 	return mu;
+}
+
+/*
+ * 雾章走一格后重算视野，但不整屏 RenderMap。只有操控中的单位在动，所以
+ * 「可见/不可见」发生变化的一定落在它旧/新位置的视野菱形并集里；把并集
+ * 借 gMapOther 临时算出来（不新增 RAM），只重画并集里且在屏幕窗口内的格子。
+ * 视野很大时并集可能比整屏还大，直接退回 RenderMap。
+ */
+static void FreeMove_RefreshFogAround(struct Unit *unit, int old_x, int old_y)
+{
+#if CONFIG_FREEMOVE_FOG_FAST_REFRESH
+	int range = GetUnitVision(unit);
+	int cam_x, cam_y, anchor_x, anchor_y;
+	int x, y;
+	bool changed = FALSE;
+
+	if (range > 5) {
+		RefreshEntityMaps();
+		RenderMap();
+		return;
+	}
+
+	MapFill(gMapOther, 0);
+	MapAddInRange(old_x, old_y, range, +1);
+	MapAddInRange(unit->x, unit->y, range, +1);
+
+	RefreshEntityMaps();
+
+	cam_x = gBmSt.camera.x >> 4;
+	cam_y = gBmSt.camera.y >> 4;
+	anchor_x = gBmSt.map_render_anchor.x;
+	anchor_y = gBmSt.map_render_anchor.y;
+
+	for (y = cam_y; y < cam_y + 10 && y < gMapSize.y; ++y) {
+		if (y < 0)
+			continue;
+
+		for (x = cam_x; x < cam_x + 15 && x < gMapSize.x; ++x) {
+			if (x < 0 || gMapOther[y][x] == 0)
+				continue;
+
+			PutMapMetatile(gBg3Tm,
+				       (u16) (x - anchor_x) & 0xF,
+				       (u16) (y - anchor_y) & 0xF,
+				       x, y);
+			changed = TRUE;
+		}
+	}
+
+	if (changed)
+		EnableBgSync(BG3_SYNC_BIT);
+#else
+	(void) unit;
+	(void) old_x;
+	(void) old_y;
+
+	RefreshEntityMaps();
+	RenderMap();
+#endif
 }
 
 static bool FreeMove_HasStepTrap(struct Unit *unit)
@@ -215,10 +275,8 @@ bool FreeMove_CommitStep(ProcPtr proc)
 		gPlaySt.x_cursor = x;
 		gPlaySt.y_cursor = y;
 
-		if (gPlaySt.vision != 0) {
-			RefreshEntityMaps();
-			RenderMap();
-		}
+		if (gPlaySt.vision != 0)
+			FreeMove_RefreshFogAround(unit, fm->x_from, fm->y_from);
 	}
 
 	/* 地图精灵要落到单位当前格；连续走时先藏回去，让 Mu 接着走 */

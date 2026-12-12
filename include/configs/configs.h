@@ -34,6 +34,12 @@
 /* banim command misc fix */
 #define CONFIG_BANIM_ENTRY_FIX 1
 
+/* free movement fog refresh:
+ * 1 = redraw only the old/new vision-diamond union (borrows gMapOther as
+ *     scratch, no extra RAM)
+ * 0 = per-tile full RefreshEntityMaps + RenderMap (previous behaviour) */
+#define CONFIG_FREEMOVE_FOG_FAST_REFRESH 1
+
 /* dprintf log level */
 #define CONFIG_DEBUG_LEVEL 2
 

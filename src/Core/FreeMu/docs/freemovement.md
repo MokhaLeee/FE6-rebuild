@@ -2561,8 +2561,8 @@ void FreeMove_PutInteractHint(struct Unit *unit)
 |---|---|---|---|
 | `gMapUnit[old] = 0; gMapUnit[new] = id` | O(1) | 是 | — |
 | `SetMapCursorPosition` | O(1) | 是 | — |
-| `RefreshEntityMaps` | O(地图格 + 单位) | 仅 `vision != 0` | 只在 `gMapFog` 变化时 |
-| `RenderMap` | O(屏幕格 15×10) | 仅 `vision != 0` / 地图变化 | 雾变化时才刷 |
+| `RefreshEntityMaps` | O(地图格 + 单位) | 仅 `vision != 0` | 必须每格（还要更新 `gMapUnit`/hidden） |
+| `RenderMap` | O(屏幕格 15×10) | 仅 `vision != 0` / 地图变化 | 雾章改成只重画 `gMapFog` 变化的格子（E2） |
 | `RefreshUnitSprites` | O(单位 + 陷阱) | **每格提交一次**（把精灵放到新格） | 可改为只挪 `map_sprite->x/y`（E2） |
 | `GetAvailableTileEventCommand` | O(列表条数) | 仅 idle | 缓存 |
 | `DoHandleStepTraps` | O(陷阱数 32) | 是 | — |
@@ -2572,8 +2572,11 @@ void FreeMove_PutInteractHint(struct Unit *unit)
 
 1. 室外章（`vision == 0`）：每格更新 `gMapUnit` + cursor + 陷阱；提交时
    `RefreshUnitSprites` 一次把地图精灵放到新格（连续走时再 `HideUnitSprite`）。
-2. 雾章：每格额外 `RefreshEntityMaps` + `RenderMap`；掉帧再改成
-   「视野半径内 `gMapFog` 变化才刷」。
+2. 雾章：每格 `RefreshEntityMaps` 后，只重画「操控单位旧/新位置视野菱形的并集」
+   里且在屏幕窗口内的格子（E2）。并集借 `gMapOther` 临时算，不新增 RAM；
+   视野大于 5 时退回整屏 `RenderMap`。相机滚动时新进屏的列/行由 map task 自己
+   补画，所以不需要整屏刷新。整段由 `CONFIG_FREEMOVE_FOG_FAST_REFRESH` 控制，
+   置 0 即回到逐格整屏刷新。
 3. 走路动画期间不要刷精灵；提交时的这次刷新是必须的。要省，可以只更新
    `unit->map_sprite->x/y`，但要确认精灵按 y 排序的规则（见 E2）。
 

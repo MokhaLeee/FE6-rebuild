@@ -596,14 +596,22 @@ A 阶段的多数步骤应当「flag 关闭时二进制行为不变」。需要�
 
 #### E2 雾刷新优化（可选）
 
-- **目标**：如果 C4 掉帧，改成「雾变化才刷」；否则跳过本步。
-- **改动**：`CommitStep` 里记录上次刷新坐标/比较 `gMapFog`；`RefreshEntityMaps`
-  只在必要时调。
-- **文件**：`freemove.c`。
+- **目标**：减少雾章逐格的整屏重绘。
+- **改动**：`CommitStep` 调 `FreeMove_RefreshFogAround`：只有操控中的单位在动，
+  视野变化一定落在他旧/新位置的视野菱形并集里——把并集借 `gMapOther` 临时算出来
+  （**不新增 RAM**，`MapFill` + 两次 `MapAddInRange`），`RefreshEntityMaps` 后只对
+  并集里且在屏幕窗口内的格子 `PutMapMetatile` + `EnableBgSync(BG3_SYNC_BIT)`。
+  视野大于 5 时并集可能比整屏大，退回 `RenderMap`。`RefreshEntityMaps` 仍每格调用
+  （还要更新 `gMapUnit`/hidden/精灵）。
+  **开关**：`include/configs/configs.h` 的 `CONFIG_FREEMOVE_FOG_FAST_REFRESH`
+  （默认 1）；置 0 时整段优化不参与编译，回到逐格 `RefreshEntityMaps + RenderMap`。
+- **文件**：`freemove-move.c`。
 - **构建**：`make all`。
-- **肉眼**：逻辑分支清晰；无雾章仍不刷新。
-- **功能**：雾章连续走 20+ 格，帧率/视野正常；无明显卡顿。
-- **回滚**：revert E2（回到逐格刷新）。
+- **肉眼**：TM 用 `(x - anchor) & 0xF` 的环形映射，和 map task 的列/行补画一致；
+  没有新增静态/EWRAM 变量（`gMapOther` 是已有的临时刻度图，AI/事件用前都会 `MapFill`）；
+  无雾章仍不刷新；地图变化（宝箱/门/桥）仍走整屏 `RenderMap`。
+- **功能**：雾章连续走 20+ 格，视野每格正确变化、无整屏闪烁/掉帧。
+- **回滚**：revert E2（回到逐格 `RefreshEntityMaps + RenderMap`）。
 
 #### E3 `TILE_COMMAND_INTERACT` + 地面道具
 
