@@ -1,9 +1,12 @@
 #include "freemove-internal.h"
 
+#include "action.h"
 #include "bm.h"
 #include "hardware.h"
 #include "map.h"
 #include "mu.h"
+#include "playerphase.h"
+#include "trap.h"
 #include "unit.h"
 #include "unitsprite.h"
 
@@ -162,7 +165,7 @@ void FreeMove_WaitStep(ProcPtr proc)
 		Proc_Break(proc);
 }
 
-void FreeMove_CommitStep(ProcPtr proc)
+bool FreeMove_CommitStep(ProcPtr proc)
 {
 	struct FreeMoveProc *fm = (void *)proc;
 	struct Unit *unit = fm->unit;
@@ -171,7 +174,7 @@ void FreeMove_CommitStep(ProcPtr proc)
 
 	if (unit == NULL) {
 		Proc_Goto(proc, L_FREEMOVE_EXIT);
-		return;
+		return TRUE;
 	}
 
 	/* 动画期间单位被外部动过、或目标格被占：放弃这一步，但要把精灵放回去 */
@@ -204,6 +207,19 @@ void FreeMove_CommitStep(ProcPtr proc)
 
 	if (fm->flags & FREEMOVE_FLAG_WALKING)
 		HideUnitSprite(unit);
+
+	/* 火/桩：内部可能 SpawnProcLocking，演出期间本 proc 被锁是正常的；
+	 * 陷阱演出用 gActiveUnit + gAction.instigator 找「被踩的人」 */
+	gActiveUnit = unit;
+	gAction.instigator = unit->id;
+
+	return DoHandleStepTraps(proc);
+}
+
+bool FreeMove_RunStepEvents(ProcPtr proc)
+{
+	/* 落地事件（event_list_move）：命中会起事件并返回 FALSE */
+	return StartAvailableMoveEvents(proc);
 }
 
 void FreeMove_EndWalk(struct FreeMoveProc *fm)

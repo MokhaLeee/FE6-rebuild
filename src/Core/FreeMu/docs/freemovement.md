@@ -366,8 +366,8 @@ void BmMain_StartPhase(ProcPtr proc)
 |---|---|---|---|---|
 | `L_FREEMOVE_INIT` | 0x40 | proc 启动 / 读档恢复 | 初始化 gAction、选单位、刷地图、`EnsureMu`（建好即隐藏）、开地图 UI、定位相机 | fallthrough IDLE |
 | `L_FREEMOVE_IDLE` | 0x41 | INIT、走完一格、交互返回、菜单返回 | `REPEAT(FreeMove_IdleLoop)`：方向→走；A→交互；L→菜单；R→状态；START→小地图；B→退出；SELECT→换人 | `Proc_Break` 进 WALK / `Goto` |
-| `L_FREEMOVE_WALK` | 0x42 | IDLE 里确认方向 | `FreeMove_BeginStep` → `REPEAT(FreeMove_WaitStep)` → `FreeMove_CommitStep` | Goto IDLE（C5 后接 STEP_EVENT） |
-| `L_FREEMOVE_STEP_EVENT` | 0x43 | 走完一格 | `FreeMove_RunStepEvents`（落地事件 / 自动交互） | Goto IDLE |
+| `L_FREEMOVE_WALK` | 0x42 | IDLE 里确认方向 | `FreeMove_BeginStep` → `REPEAT(FreeMove_WaitStep)` → `CALL_2(FreeMove_CommitStep)` | fallthrough STEP_EVENT |
+| `L_FREEMOVE_STEP_EVENT` | 0x43 | 走完一格（陷阱演出结束后也会落到这里） | `CALL_2(FreeMove_RunStepEvents)`（`event_list_move`） | Goto IDLE |
 | `L_FREEMOVE_INTERACT` | 0x44 | IDLE 按 A | `FreeMove_Interact`（扫描 → 启动事件） | Goto IDLE |
 | `L_FREEMOVE_STATUS` | 0x45 | IDLE 按 R | `FreeMove_OpenStatus` → `YIELD` → `FreeMove_AfterStatus` | Goto IDLE |
 | `L_FREEMOVE_MENU` | 0x46 | IDLE 按 L | `FreeMove_OpenMenu` → `YIELD` → `FreeMove_AfterMenu` | Goto IDLE |
@@ -405,7 +405,12 @@ PROC_LABEL(L_FREEMOVE_IDLE),
 PROC_LABEL(L_FREEMOVE_WALK),
 	PROC_CALL(FreeMove_BeginStep),
 	PROC_REPEAT(FreeMove_WaitStep),
-	PROC_CALL(FreeMove_CommitStep),
+	PROC_CALL_2(FreeMove_CommitStep),
+
+	/* fallthrough：踩到陷阱时 CommitStep 返回 FALSE，演出结束后才继续 */
+
+PROC_LABEL(L_FREEMOVE_STEP_EVENT),
+	PROC_CALL_2(FreeMove_RunStepEvents),
 	PROC_GOTO(L_FREEMOVE_IDLE),
 
 PROC_LABEL(L_FREEMOVE_STATUS),
@@ -434,9 +439,9 @@ PROC_LABEL(L_FREEMOVE_EXIT),
 
 说明：
 
-- 标签顺序不能乱：`IDLE` 必须 fallthrough 到 `WALK`。这样 `Proc_Break` 的语义就是
-  「离开当前状态」，和 player phase 的 `L_PLAYERPHASE_IDLE → MOVE` 是同一个写法。
-  C5 加落地事件时，`WALK` 再 fallthrough 到 `STEP_EVENT`。
+- 标签顺序不能乱：`IDLE` 必须 fallthrough 到 `WALK`，`WALK` 必须 fallthrough 到
+  `STEP_EVENT`。这样 `Proc_Break` 的语义就是「离开当前状态」，和 player phase 的
+  `L_PLAYERPHASE_IDLE → MOVE` 是同一个写法。
 - `L_FREEMOVE_STEP_EVENT` 用 `PROC_CALL_2(FreeMove_RunStepEvents)`：如果这一格触发了
   事件，返回 `FALSE` 让本帧到此为止（pc 已前进），下一帧（事件解锁后）继续
   `GOTO(IDLE)`；如果没有事件，返回 `TRUE` 继续。
@@ -458,7 +463,7 @@ PROC_LABEL(L_FREEMOVE_EXIT),
 | IDLE | 按 START | MINIMAP →（锁释放）→ IDLE |
 | IDLE | 按 SELECT 且还有可切换单位 | IDLE（换人、相机跳过去） |
 | IDLE | 按 B（且允许结束） | EXIT |
-| WALK | `IsMuActive(mu)` 变假 | 提交 → IDLE（C5 后接 STEP_EVENT） |
+| WALK | `IsMuActive(mu)` 变假 | 提交 → STEP_EVENT |
 | STEP_EVENT | 有落地事件 | 事件（锁定）→ IDLE |
 | STEP_EVENT | 无事件 | IDLE |
 | 任意 | 事件里 `EvtNextChapter` / `EvtGameEnd` | 章节结束，proc 被连带结束 |
@@ -595,7 +600,7 @@ static void FreeMove_StartStep(struct FreeMoveProc *proc, int dir)
 而不是 `UNIT_FLAG_HIDDEN`：
 
 ```c
-static void FreeMove_CommitStep(struct FreeMoveProc *proc)
+static bool FreeMove_CommitStep(struct FreeMoveProc *proc)
 {
 	struct FreeMoveProc *fm = proc;
 	struct Unit *unit = fm->unit;
@@ -633,8 +638,11 @@ static void FreeMove_CommitStep(struct FreeMoveProc *proc)
 	if (fm->flags & FREEMOVE_FLAG_WALKING)
 		HideUnitSprite(unit);
 
-	/* 火/桩：内部可能 SpawnProcLocking，演出期间本 proc 被锁是正常的（C5） */
-	DoHandleStepTraps(proc);
+	/* 火/桩：命中时会 SpawnProcLocking 并返回 FALSE（PROC_CALL_2 停帧等演出） */
+	gActiveUnit = unit;
+	gAction.instigator = unit->id;
+
+	return DoHandleStepTraps(proc);
 }
 ```
 
@@ -2229,7 +2237,8 @@ struct MenuInfo CONST_DATA MenuInfo_FreeMove = {
   所以自由移动要到下一帧才继续。
 - 返回后的恢复逻辑放在脚本的 `FreeMove_AfterEvent`（`INTERACT` 标签里
   `PROC_CALL` 之后执行），而不是靠 tree 2 每帧轮询 `IsEventRunning()`。
-- C5 之后帧 16/17 之间会插入 `STEP_EVENT`（落地事件），本次示意尚未包含。
+- 帧 16、17 之间还会经过 `STEP_EVENT`（`PROC_CALL_2(RunStepEvents)`）；
+  没有落地事件时同帧继续回 IDLE。
 
 ---
 
@@ -3841,8 +3850,8 @@ Makefile 用 `find-src` 自动收集 `src/**/*.c`，不需要改 Makefile。
 |---|---|---|---|
 | `L_FREEMOVE_INIT` | `BmMain_StartPhase` spawn | `Init`（选人/锚点/相机/`EnsureMu` 建好即隐藏）→ 刷实体/地图/精灵 → `StartMapUi` → `YIELD` | fallthrough `IDLE` |
 | `L_FREEMOVE_IDLE` | INIT、各动作返回 | `PROC_REPEAT(IdleLoop)` | `Proc_Break` → `WALK`；`Goto` → `STATUS/MENU/MINIMAP/EXIT` |
-| `L_FREEMOVE_WALK` | IDLE 确认方向 | `BeginStep` → `REPEAT(WaitStep)` → `CommitStep` | `Goto(IDLE)`（C5 后接 `STEP_EVENT`） |
-| `L_FREEMOVE_STEP_EVENT` | 提交后 | `CALL_2(RunStepEvents)` | 有事件：本帧停（锁）；无事件：`Goto(IDLE)` |
+| `L_FREEMOVE_WALK` | IDLE 确认方向 | `BeginStep` → `REPEAT(WaitStep)` → `CALL_2(CommitStep)` | fallthrough `STEP_EVENT` |
+| `L_FREEMOVE_STEP_EVENT` | 提交后 / 陷阱结束后 | `CALL_2(RunStepEvents)` | 有事件：本帧停（锁）；无事件：`Goto(IDLE)` |
 | `L_FREEMOVE_INTERACT` | A | `Interact` → `AfterEvent` | `Goto(IDLE)`；`AfterEvent` 失败则 `Goto(EXIT)` |
 | `L_FREEMOVE_STATUS` | R | `OpenStatus` → `YIELD` → `AfterStatus` | `Goto(IDLE)`；失败 `Goto(EXIT)` |
 | `L_FREEMOVE_MENU` | L | `OpenMenu` → `YIELD` → `AfterMenu` | `Goto(IDLE)`；「探索終了」走 `EXIT` |
@@ -3889,7 +3898,7 @@ Makefile 用 `find-src` 自动收集 `src/**/*.c`，不需要改 Makefile。
    下一帧 `BeginStep` 走第二格（重复 2–5）。
 7. 松手：`IdleLoop` 的 `TryStep` 失败 → `EndWalk`：清 `WALKING`、`HideMu`、
    `ShowUnitSprite`，停在新格上。
-8. C5 之后第 5、6 步之间会多一个 `STEP_EVENT`（`PROC_CALL_2(RunStepEvents)`）。
+8. 第 5、6 步之间还会经过 `STEP_EVENT`（`PROC_CALL_2(RunStepEvents)`）；无事件时同帧回到 IDLE。
 
 #### M.3.2 按 A 开宝箱（有钥匙）
 

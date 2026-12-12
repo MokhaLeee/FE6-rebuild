@@ -374,15 +374,22 @@ A 阶段的多数步骤应当「flag 关闭时二进制行为不变」。需要�
 #### C5 踩踏陷阱 + 落地事件
 
 - **目标**：火/桩触发；`event_list_move` 在落地时触发一次。
-- **改动**：`CommitStep` 末尾 `DoHandleStepTraps(proc)`；脚本 `STEP_EVENT` 调
-  `StartAvailableMoveEvents`。
-- **文件**：`freemove.c`；测试数据可加一条 move 事件。
+- **改动**：`FreeMove_CommitStep` 改为返回 `bool`，末尾设好 `gActiveUnit` /
+  `gAction.instigator` 后 `return DoHandleStepTraps(proc)`；脚本 `WALK` 用
+  `PROC_CALL_2` 并在后面 fallthrough 到 `STEP_EVENT`（`CALL_2(RunStepEvents)`，
+  `RunStepEvents` 直接转 `StartAvailableMoveEvents`）。
+- **测试数据**：`ChapterEventInfo_Test.event_list_move` 加 `EvtListTile(0x50,
+  ..., 6, 6, TILE_COMMAND_NONE)`（章节旗标，给一瓶伤药、一次性；**别用 `FLAG_101`**，
+  那是 Roy 阵亡的 Game Over 旗标）；自由移动 case 在 turn-1 事件里 `AddStepFireTrap(7, 5)`
+  （从 Roy 出发点往上一格踩火）。
+- **文件**：`freemove.c`、`freemove-move.c`、`freemove-internal.h`、`test-chapter.c`。
 - **构建**：`make all`。
-- **肉眼**：调用前 `gAction.instigator == mover id`；`PROC_CALL_2` 而不是 `PROC_CALL`。
+- **肉眼**：调用前 `gAction.instigator == mover id`；`PROC_CALL_2` 而不是 `PROC_CALL`；
+  陷阱演出期间 proc 被锁是预期的。
 - **功能**：
-  1. 踩火/桩：掉血/演出，之后仍能走；
-  2. 走到指定格触发 move 事件（台词/增援），只触发一次；
-  3. 无事件时不影响移动。
+  1. 往上走一格踩火：掉 10 HP / 演出，之后仍能继续走（Mu 会重建）；
+  2. 往左走到 (6,6)：触发 move 事件给伤药，`FLAG_101` 只触发一次；
+  3. 无事件/无陷阱的格子不影响移动。
 - **回滚**：revert C5。
 
 #### C6 SELECT 换人

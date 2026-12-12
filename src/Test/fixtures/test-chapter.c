@@ -15,6 +15,7 @@
 #include "hardware.h"
 #include "mapselect.h"
 #include "menuinfo.h"
+#include "trap.h"
 
 #include "combat-art.h"
 #include "freemove.h"
@@ -118,6 +119,9 @@ static void TestFreeMove_Setup(struct EventProc *proc)
 		return;
 	}
 
+	/* 走出 (7,6) 往上一步踩火：验证 DoHandleStepTraps 的演出与掉血 */
+	AddStepFireTrap(7, 5);
+
 	FreeMove_Enable();
 }
 
@@ -139,6 +143,18 @@ static EventScr const EventScr_TestBattle_Victory[] = {
 	EvtEnd
 };
 
+/* 测试章自己的章节旗标（不要用 FLAG_101：那是 Roy 阵亡的 Game Over 旗标） */
+enum {
+	TEST_FLAG_FREE_MOVE_MOVE_EVENT = 0x50,
+};
+
+/* 自由移动的落地事件：走到 (6,6) 给一瓶伤药，只触发一次 */
+static EventScr const EventScr_TestMoveEvent[] = {
+	EvtGiveItem(IID_VULNERARY)
+	EvtClearSkip
+	EvtEnd
+};
+
 static EventListScr const EventListScr_TestBattle_Turn[] = {
 	EvtListTurn(0, EventScr_TestBattle_Opening, 1, 0, FACTION_BLUE)
 	EvtListEnd
@@ -148,11 +164,16 @@ static EventListScr const EventListScr_TestBattle_Empty[] = {
 	EvtListEnd
 };
 
+static EventListScr const EventListScr_TestBattle_Move[] = {
+	EvtListTile(TEST_FLAG_FREE_MOVE_MOVE_EVENT, EventScr_TestMoveEvent, 6, 6, TILE_COMMAND_NONE)
+	EvtListEnd
+};
+
 struct ChapterEventInfo const ChapterEventInfo_Test = {
 	.event_list_turn = EventListScr_TestBattle_Turn,
 	.event_list_talk = EventListScr_TestBattle_Empty,
 	.event_list_tile = EventListScr_TestBattle_Empty,
-	.event_list_move = EventListScr_TestBattle_Empty,
+	.event_list_move = EventListScr_TestBattle_Move,
 	.units_red = UnitInfo_Test_Red,
 	.units_blue = UnitInfo_TestPrep_Blue,
 	.event_script_victory = EventScr_TestBattle_Victory,

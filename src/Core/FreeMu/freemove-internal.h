@@ -61,7 +61,8 @@ bool FreeMove_SyncFromWorld(struct FreeMoveProc *fm);
 bool FreeMove_TryStep(struct FreeMoveProc *fm);
 void FreeMove_BeginStep(ProcPtr proc);
 void FreeMove_WaitStep(ProcPtr proc);
-void FreeMove_CommitStep(ProcPtr proc);
+bool FreeMove_CommitStep(ProcPtr proc);
+bool FreeMove_RunStepEvents(ProcPtr proc);
 void FreeMove_EndWalk(struct FreeMoveProc *fm);
 
 /* freemove-ui.c */

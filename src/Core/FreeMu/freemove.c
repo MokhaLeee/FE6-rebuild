@@ -57,7 +57,12 @@ PROC_LABEL(L_FREEMOVE_IDLE),
 PROC_LABEL(L_FREEMOVE_WALK),
 	PROC_CALL(FreeMove_BeginStep),
 	PROC_REPEAT(FreeMove_WaitStep),
-	PROC_CALL(FreeMove_CommitStep),
+	PROC_CALL_2(FreeMove_CommitStep),
+
+	/* fallthrough：陷阱演出（如果踩到）结束后 pc 才走到这里 */
+
+PROC_LABEL(L_FREEMOVE_STEP_EVENT),
+	PROC_CALL_2(FreeMove_RunStepEvents),
 	PROC_GOTO(L_FREEMOVE_IDLE),
 
 PROC_LABEL(L_FREEMOVE_STATUS),
