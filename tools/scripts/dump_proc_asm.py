@@ -146,7 +146,7 @@ def main(args):
 		end_offset = offset
 
 	elf_name = "fe6.elf"
-	rom_name = "fe6-base.gba"
+	rom_name = "roms/fe6.gba"
 
 	with open(elf_name, 'rb') as f:
 		syms = { addr: name for addr, name in symbols.from_elf(f) }

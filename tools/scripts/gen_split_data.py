@@ -65,7 +65,7 @@ def write_data(fs, fh, symbol, start, end):
 
     fs.write(f'\n\t.global {symbol}\n')
     fs.write(f'{symbol}:\t@ 0x{symbol[-6:]}\n')
-    fs.write(f'\t.incbin "fe6-base.gba", 0x{start:06X}, 0x{end:06X} - 0x{start:06X}\n')
+    fs.write(f'\t.incbin "roms/fe6.gba", 0x{start:06X}, 0x{end:06X} - 0x{start:06X}\n')
 
 def main(args):
     try:

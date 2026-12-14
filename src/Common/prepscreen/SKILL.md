@@ -318,7 +318,7 @@ tile 与像素别混（§0）。改完 `prep-regress.sh check --scenario S01`（
     `item index - slot 号` 的基数：物品页是 `PREPMENUITEM_TRADE`（slot 0），技能页要落到表尾
     的新槽位，所以写成 `PREPMENUITEM_SKILL1 - PREP_MENU_DESC_SKILL1`。
 15. **技能模式的标题条**：`SKILL EDIT` 和 `ITEM EDIT` 一样是预渲染图块，只是它不在
-    `fe6-base.gba` 里：源图是 `contents/prepscreen/Img_PrepMenuObjects.png`，画在 `ITEM EDIT`
+    `roms/fe6.gba` 里：源图是 `contents/prepscreen/Img_PrepMenuObjects.png`，画在 `ITEM EDIT`
     正下方那格（`0x8E..0x97` 顶行 / `0xAE..0xB7` 底行，PNG 的 (112,32) 起 80×16 区域），由
     `prep_img.s` 的 `.incbin "contents/prepscreen/Img_PrepMenuObjects.4bpp.lz"` 进 ROM（调色板
     用同一 PNG 生成的 `.gbapal` 两个 bank）。图块在表里按一列排：`MENU SELECT` (112,0)、

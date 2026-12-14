@@ -26,7 +26,7 @@ def pointer_offsets(rom_filename, value):
     return tuple(pointer_iter(rom_filename, value))
 
 def main(args):
-    rom = "fe6-base.gba"
+    rom = "roms/fe6.gba"
     rom_addr_base = 0x08000000
 
     try:

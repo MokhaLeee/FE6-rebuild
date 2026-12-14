@@ -6,7 +6,7 @@ from collections import defaultdict
 from operator import itemgetter
 from struct import pack, unpack
 
-ROM="fe6-base.gba"
+ROM="roms/fe6.gba"
 
 def lz77_decompress(src):
     if src[0] != 0x10:

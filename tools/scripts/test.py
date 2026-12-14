@@ -2,7 +2,7 @@
 
 import fe6db
 
-with open("fe6-base.gba", 'rb') as f:
+with open("roms/fe6.gba", 'rb') as f:
     rom_data = f.read()
 
 for iid, iinfo in fe6db.all_iinfo(rom_data):

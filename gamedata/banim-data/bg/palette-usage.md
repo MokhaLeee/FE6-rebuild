@@ -1,7 +1,7 @@
 # Banim 背景调色板占用
 
 > 数据来源：`gamedata/banim-data/bg/banim_bg.c` 的背景表，加上 `banim_bg_img.s`
-> 从 `fe6-base.gba` 切出的 46 个压缩块；本文由脚本解压统计（2026-12-02）。
+> 从 `roms/fe6.gba` 切出的 46 个压缩块；本文由脚本解压统计（2026-12-02）。
 > OBJ 侧（单位/HP 条/图标）的槽位见 `docs/banim-palettes.md`，两者互不相干。
 
 ## 0. 结论

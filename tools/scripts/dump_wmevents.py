@@ -223,7 +223,7 @@ def dump_one_event(rom_data, off):
     return off
 
 def main(args):
-    rom = "fe6-base.gba"
+    rom = "roms/fe6.gba"
 
     try:
         start = eval(args[1])

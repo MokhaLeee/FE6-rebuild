@@ -27,7 +27,7 @@ def main(args):
         addr = args[2]
     
     except IndexError:
-        sys.exit(f"Usage: {args[0]} fe6-base.gba $addr")
+        sys.exit(f"Usage: {args[0]} roms/fe6.gba $addr")
     
     with open(rom, 'rb') as f:
         string = parse_jis(f, eval(addr))

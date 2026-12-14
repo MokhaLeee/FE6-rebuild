@@ -53,7 +53,7 @@ def dump_one_group(rom_data, off):
     return off
 
 def main(args):
-    rom = "fe6-base.gba"
+    rom = "roms/fe6.gba"
 
     start = eval(args[1])
     end = eval(args[2])

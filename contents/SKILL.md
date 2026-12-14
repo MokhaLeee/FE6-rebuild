@@ -1,6 +1,6 @@
 ---
 name: fe6-graphics-asset-workflow
-description: 改 FE6 的图块资源（`contents/**/*.png`，预渲染标题字、图标、UI 图块、CG 都算）并接回 ROM 的流程：从 `.s` 的 `.incbin` 反查图和调色板、从 `fe6-base.gba` dump 成 PNG、没有图像视图时用字节网格读图、按 2D OBJ mapping 算 tile 号、改完验证"只有预期 tile 变了"。当要挪/改预渲染图里的几个字、加图标、换 UI 图块，或排查"改了 PNG 画面不变 / 位置不对 / 花屏"时使用。
+description: 改 FE6 的图块资源（`contents/**/*.png`，预渲染标题字、图标、UI 图块、CG 都算）并接回 ROM 的流程：从 `.s` 的 `.incbin` 反查图和调色板、从 `roms/fe6.gba` dump 成 PNG、没有图像视图时用字节网格读图、按 2D OBJ mapping 算 tile 号、改完验证"只有预期 tile 变了"。当要挪/改预渲染图里的几个字、加图标、换 UI 图块，或排查"改了 PNG 画面不变 / 位置不对 / 花屏"时使用。
 ---
 
 # 改 ROM 里的图块资源
@@ -14,7 +14,7 @@ description: 改 FE6 的图块资源（`contents/**/*.png`，预渲染标题字�
 > 2. **tile 号不等于"图里第几块"。** OBJ 默认走 2D mapping：一个 32x16 的 OAM 取
 >    `n..n+3` 加上 `n+0x20..n+0x23`，中间跳 0x1C 块。改图之前先把 tile 网格算清楚，
 >    否则"改对了图、显示错位"。
-> 3. **验证只做三件事**：PNG→4bpp 逐 tile 与 `fe6-base.gba` 比、确认新 LZ 流进了
+> 3. **验证只做三件事**：PNG→4bpp 逐 tile 与 `roms/fe6.gba` 比、确认新 LZ 流进了
 >    `fe6re.gba`、按 OAM 重拼 sprite 掩码比对。不要顺手跑模拟器（除非用户要求）。
 
 ---
@@ -90,7 +90,7 @@ grep -rn "Img_PrepMenuObjects" src gamedata include
 @ 形态 A：图还只在 ROM 里（尚未落地成 PNG）
 .global Img_PrepMenuObjects
 Img_PrepMenuObjects: @ 0831A268
-	.incbin "fe6-base.gba", 0x31A268, (0x31AABC - 0x31A268) @ length: 0854
+	.incbin "roms/fe6.gba", 0x31A268, (0x31AABC - 0x31A268) @ length: 0854
 
 @ 形态 B：已经拆成 PNG 产物（本例）
 .global Img_PrepMenuObjects
@@ -129,7 +129,7 @@ python3 tools/scripts/dump_img.py <前缀> <img地址> <tsa地址> <pal地址> <
 ```
 
 **OBJ sheet（没有 TSA）** 用下面这段（原样可跑，`lzss_lib` 固定读仓库根的
-`fe6-base.gba`，所以要在仓库根执行）：
+`roms/fe6.gba`，所以要在仓库根执行）：
 
 ```python
 import struct, sys
@@ -175,7 +175,7 @@ dump_obj_sheet(0x31A268, pal, '/tmp/Img_PrepMenuObjects.png')
 第一次落地成 PNG 的话没有对照，就用 §6.1 反过来验——把 dump 出来的图重新做成 4bpp，
 应当与原 ROM 逐 tile 完全相同。另外 `tools/scripts/dump_sprites.py START [END] [PRENAME]`
 能把 ROM 里的 `Sprite_*` OAM 表打印成 C 定义，脚本里 ROM 名写死成 `fe6.gba`，
-先 `cp fe6-base.gba fe6.gba`。
+先 `cp roms/fe6.gba fe6.gba`。
 
 ---
 
@@ -252,7 +252,7 @@ Pal_PrepMenuObjects: @ 0831AABC
 	.incbin "contents/prepscreen/Img_PrepMenuObjects_pal2.gbapal", 0, 0x20
 ```
 
-注意调色板也要一起换（原来是一个 `.incbin "fe6-base.gba", 0x31AABC, 0x40`，拆成两个 bank 文件）。
+注意调色板也要一起换（原来是一个 `.incbin "roms/fe6.gba", 0x31AABC, 0x40`，拆成两个 bank 文件）。
 换完 `make all`，再按 §6.1 确认"只有目标 tile 变了、其余与 base ROM 逐字节相同"。
 
 ### 5.4 改 OAM
@@ -274,7 +274,7 @@ sys.path.insert(0, 'tools/scripts')
 import lzss_lib
 from PIL import Image
 
-base = bytes(lzss_lib.lz77_decomp_data(0x31A268))    # fe6-base.gba 里的原图
+base = bytes(lzss_lib.lz77_decomp_data(0x31A268))    # roms/fe6.gba 里的原图
 im = Image.open('contents/prepscreen/Img_PrepMenuObjects.png').convert('P')
 px, cols = im.load(), im.width // 8
 
@@ -375,7 +375,7 @@ arm-none-eabi-nm fe6re.elf | grep '__aeabi_.*div'   # 必须无输出
    `obj_mapping = 1`，同一个 tile base 出来的图会完全不同。
 8. **`OAM1_X` 改的是屏幕位置，不是图块内容**。挪图块内容必须同时改 `OAM2_CHR`，
    只改一个就会"字跑了、图没动"（或反之）。
-9. **PNG 提交是二进制**。commit message 写清：动了哪些 tile、其余 tile 与 `fe6-base.gba`
+9. **PNG 提交是二进制**。commit message 写清：动了哪些 tile、其余 tile 与 `roms/fe6.gba`
    逐字节相同、验证命令与结果。
 10. **`make clean` 会删掉所有产物**，之后第一次 `make all` 会先跑 `assets`
     （`incbin_assets.py` 收集所有 `.incbin` 路径再逐个构建），所以缺资源时不要去手动
@@ -404,7 +404,7 @@ arm-none-eabi-nm fe6re.elf | grep '__aeabi_.*div'   # 必须无输出
 - [ ] 图尺寸没变，落点 tile 区间没人抢（`grep OBCHR_`）
 - [ ] 主图 + 所有 `_palN` 副本都改了，索引一致
 - [ ] `OAM2_CHR` 跟着落点改，`OAM1_X` 只表示屏幕偏移
-- [ ] PNG→4bpp 逐 tile 对比：只有预期 tile 变，其余与 `fe6-base.gba` 相同
+- [ ] PNG→4bpp 逐 tile 对比：只有预期 tile 变，其余与 `roms/fe6.gba` 相同
 - [ ] `fe6re.gba` 里能搜到新 LZ 流
 - [ ] `make all` 通过、无 `__aeabi_*div`
 - [ ] commit message 写清 tile 范围与验证结论（PNG 是二进制 diff）

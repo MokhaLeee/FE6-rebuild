@@ -28,17 +28,17 @@ Img_ChapterTitleBG1: @ 0830C804
 .align 2,0
 .global Img_ChapterTitleBG2
 Img_ChapterTitleBG2: @ 0830CFE0
-	.incbin "fe6-base.gba", 0x30CFE0, (0x30D4F0 - 0x30CFE0) @ length: 0510
+	.incbin "roms/fe6.gba", 0x30CFE0, (0x30D4F0 - 0x30CFE0) @ length: 0510
 
 .align 2,0
 .global Tsa_ChapterTitleFxDefaultBG
 Tsa_ChapterTitleFxDefaultBG: @ 0830D4F0
-	.incbin "fe6-base.gba", 0x30D4F0, (0x30D5E4 - 0x30D4F0) @ length: 00F4
+	.incbin "roms/fe6.gba", 0x30D4F0, (0x30D5E4 - 0x30D4F0) @ length: 00F4
 
 .align 2,0
 .global Pal_ChapterTitleBG2
 Pal_ChapterTitleBG2: @ 0830D5E4
-	.incbin "fe6-base.gba", 0x30D5E4, (0x30D604 - 0x30D5E4) @ length: 0020
+	.incbin "roms/fe6.gba", 0x30D5E4, (0x30D604 - 0x30D5E4) @ length: 0020
 
 .align 2,0
 .global Img_ChapterTitle_Ch1

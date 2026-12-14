@@ -83,7 +83,7 @@ gPal[0x100..0x1FF]   OBJ 0..15，每组 16 色
 ### 1.2 调色板数据
 
 prep 用到的资产分三类：仓库里 `contents/prepscreen/` 生成的 gbapal、从
-`fe6-base.gba` 按地址切出来的原始数据（`prep_img.s`）、以及通用资产
+`roms/fe6.gba` 按地址切出来的原始数据（`prep_img.s`）、以及通用资产
 （`Pal_Text` / `Pal_SystemObjects` / `Pal_UnitSprites` / `gpPal_Icons`）。
 
 | 资产 | 大小 | 组数 | 内容 | 装到哪 |

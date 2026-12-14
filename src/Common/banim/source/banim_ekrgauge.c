@@ -546,7 +546,7 @@ void EkrGauge_SetWtaIconSprite(struct Anim *anim, int bonus, int frame)
 #define EKRGAUGE_BG_HEIGHT 8
 
 /*
- * BG0 frame of the gauge side panel, dumped from fe6-base.gba and then
+ * BG0 frame of the gauge side panel, dumped from roms/fe6.gba and then
  * extended by one body row on the readout columns (left: 0..5, right: 9..15)
  * so the four numeric rows HIT / DMG / CRT / MP fit inside the panel.  The
  * name strip columns keep the original seven rows.  EkrGauge_Loop() copies

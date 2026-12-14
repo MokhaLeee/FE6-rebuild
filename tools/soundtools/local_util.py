@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 # -*- coding: UTF-8 -*-
 
-rom = "fe6-base.gba"
+rom = "roms/fe6.gba"
 
 def debug_print(fmt):
 	# print(fmt)

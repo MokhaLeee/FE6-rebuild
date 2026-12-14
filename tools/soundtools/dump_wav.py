@@ -38,7 +38,7 @@ def dump_wave(wav, rom_data):
 			else:
 				print(",", end=' ')
 	else:
-		print(f"    .incbin \"fe6-base.gba\", 0x{(wav.addr + 0x10):06X}, 0x{len:X} + 0x{align_len:X}")
+		print(f"    .incbin \"roms/fe6.gba\", 0x{(wav.addr + 0x10):06X}, 0x{len:X} + 0x{align_len:X}")
 
 	print("")
 

@@ -60,7 +60,7 @@ def main(args):
             if off == off_order[0]:
                 print()
 
-            print(f'    .incbin "fe6-base.gba", 0x{last_off:06X}, (0x{off:06X} - 0x{last_off:06X}) @ length: {off - last_off:04X}')
+            print(f'    .incbin "roms/fe6.gba", 0x{last_off:06X}, (0x{off:06X} - 0x{last_off:06X}) @ length: {off - last_off:04X}')
             last_off = off
 
         name = offmap[off]
@@ -70,7 +70,7 @@ def main(args):
         print(f"{name}: @ {off + 0x08000000:08X}")
 
     if last_off != end_off:
-        print(f'    .incbin "fe6-base.gba", 0x{last_off:06X}, (0x{end_off:06X} - 0x{last_off:06X}) @ length: {end_off - last_off:04X}')
+        print(f'    .incbin "roms/fe6.gba", 0x{last_off:06X}, (0x{end_off:06X} - 0x{last_off:06X}) @ length: {end_off - last_off:04X}')
 
 if __name__ == '__main__':
     main(sys.argv)

@@ -47,7 +47,7 @@ def main(args):
 
 		print('\t.global {}'.format(name))
 		print('{}: @ {:08X}'.format(name, address))
-		print('\t.incbin "fe6-base.gba", 0x{0:X}, (0x{1:X} - 0x{0:X})'.format(
+		print('\t.incbin "roms/fe6.gba", 0x{0:X}, (0x{1:X} - 0x{0:X})'.format(
 			address & 0x1FFFFFF, addressNext & 0x1FFFFFF))
 		print('')
 
