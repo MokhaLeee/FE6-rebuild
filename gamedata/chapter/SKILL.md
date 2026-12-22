@@ -11,7 +11,7 @@ description: 改章节标题画面的图（`Img_ChapterTitle_*` 44 张标题字�
 >    gitignore 的产物，`make all` 从 PNG 重新生成，再重汇编 `chapter-title-img.S`。
 > 2. **PNG 的尺寸就是 tile 数 = 数据长度。** 大一点的图会改变 ROM 里该符号的长度，
 >    布局跟着漂；想换更大的图请按 §4 一起改表。
-> 3. **验证只看一件事**：`make all` 之后，该符号的字节与 `fe6-base.gba` 原区间一致
+> 3. **验证只看一件事**：`make all` 之后，该符号的字节与 `roms/fe6.gba` 原区间一致
 >    （只改图的场合），或与预期的新内容一致。
 
 ## 0. 文件构成
@@ -102,7 +102,7 @@ Pal_ChapterTitleText: @ 083094F4
 
 ## 5. 补 dump 一张还没 dump 的图
 
-`tools/scripts/dump_lz_img.py`（LZ77 + 4bpp、无 TSA）从 `fe6-base.gba` 直接出 PNG：
+`tools/scripts/dump_lz_img.py`（LZ77 + 4bpp、无 TSA）从 `roms/fe6.gba` 直接出 PNG：
 
 ```sh
 # 标题字（默认 32x2 tile = 256x16），调色板用 Pal_ChapterTitleText 的窗口 0
@@ -128,7 +128,7 @@ make all
 
 ```python
 from elftools.elf.elffile import ELFFile
-rom = open('fe6re.gba', 'rb').read(); base = open('fe6-base.gba', 'rb').read()
+rom = open('fe6re.gba', 'rb').read(); base = open('roms/fe6.gba', 'rb').read()
 syms = {s.name: s['st_value'] for s in ELFFile(open('fe6re.elf', 'rb')).get_section_by_name('.symtab').iter_symbols() if s.name}
 off = lambda a: a - 0x08000000
 addr, old, size = 0x30E1DC, 0x30E1DC, 0x464          # Img_ChapterTitle_Ch3

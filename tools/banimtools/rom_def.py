@@ -1,4 +1,4 @@
-ROM = "fe6-base.gba"
+ROM = "roms/fe6.gba"
 
 BANIM_MODES = {
     0: "NORMAL_ATK",

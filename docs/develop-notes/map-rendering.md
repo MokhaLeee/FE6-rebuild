@@ -417,7 +417,7 @@ MapAsset01_Img2:
     .incbin "contents/tileset/MapAsset01/Img2.4bpp.lz"
 ```
 
-其余章节的地图仍然 `.incbin "fe6-base.gba", <offset>, <len>`，
+其余章节的地图仍然 `.incbin "roms/fe6.gba", <offset>, <len>`，
 也就是只有压缩数据、没有源文件。
 
 ### 7.3 改地图布局的最小流程

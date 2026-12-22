@@ -1,6 +1,6 @@
     .section .content_data.banim_data
 
-@ Battle backgrounds, extracted from fe6-base.gba and quantized to 64 colours
+@ Battle backgrounds, extracted from roms/fe6.gba and quantized to 64 colours
 @ (4 banks of 16).  Built from the png sources in contents/banim-data/bg.
 
 .align 2,0

@@ -6,6 +6,7 @@
 #if CONFIG_TEST_MENU
 
 extern struct ChapterEventInfo const ChapterEventInfo_Test;
+extern const struct MapChangeInfo MapChange_Test[];
 extern struct UnitInfo const UnitInfo_TestPrep_Blue[];
 extern struct UnitInfo const UnitInfo_TestPrepFull_Blue[];
 

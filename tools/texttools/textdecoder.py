@@ -3,7 +3,7 @@
 import sys, os
 import textdeparser, huffman
 
-ROM = "fe6-base.gba"
+ROM = "roms/fe6.gba"
 TEXT_TABLE = 0xF635C
 TEXT_COUNT = 0xD6E
 

@@ -15,14 +15,18 @@
 #include "hardware.h"
 #include "mapselect.h"
 #include "menuinfo.h"
+#include "trap.h"
 
 #include "combat-art.h"
+#include "freemove.h"
 #include "prepscreen.h"
 #include "soloanim.h"
 
+#include "constants/chapters.h"
 #include "constants/combat-arts.h"
 #include "constants/iids.h"
 #include "constants/jids.h"
+#include "constants/msg.h"
 #include "constants/pids.h"
 #include "constants/skills.h"
 
@@ -40,6 +44,7 @@ static void TestLevelCap_SetupBattle(struct EventProc *proc);
 static void TestHpBar_SetupDummy(struct EventProc *proc);
 static void TestCombatArtBattle(struct EventProc *proc);
 static void TestSoloAnim_Setup(struct EventProc *proc);
+static void TestFreeMove_Setup(struct EventProc *proc);
 
 /*
  * Move hook: the map select must offer the horizontal press to on_move_input
@@ -96,9 +101,46 @@ static void TestBmSupply_Setup(struct EventProc *proc)
 	StartBmSupply(unit, NULL);
 }
 
+/*
+ * Free movement case: the chapter's turn-1 event runs before
+ * BmMain_StartPhase, so the flag is already set when the blue phase picks its
+ * body.  The fog variant only turns on the vision range here, so the per-tile
+ * fog refresh can be exercised without a dedicated chapter.
+ */
+static void TestFreeMove_Setup(struct EventProc *proc)
+{
+	switch (gTestMenuProbe.case_id) {
+	case TEST_CASE_FREE_MOVE_FOG:
+		gPlaySt.vision = 4;
+		break;
+
+	case TEST_CASE_FREE_MOVE:
+		break;
+
+	default:
+		return;
+	}
+
+	/* 走出 (7,6) 往上一步踩火：验证 DoHandleStepTraps 的演出与掉血 */
+	AddStepFireTrap(7, 5);
+
+	/* D3 的门/吊桥钥匙直接带着；宝箱钥匙仍由 (6,6) 的 VISIT 给 */
+	{
+		struct Unit *roy = GetUnitByPid(PID_ROY);
+
+		if (roy != NULL) {
+			UnitAddItem(roy, CreateItem(IID_DOORKEY));
+			UnitAddItem(roy, CreateItem(IID_BRIDGEKEY));
+		}
+	}
+
+	FreeMove_Enable();
+}
+
 static EventScr const EventScr_TestBattle_Opening[] = {
 	EvtLoadUnits(UnitInfo_TestLevel_Blue)
 	EvtMoveWait
+	EvtFunc(TestFreeMove_Setup)
 	EvtFunc(TestBmSupply_Setup)
 	EvtFunc(TestSoloAnim_Setup)
 	EvtFunc(TestLevelCap_SetupBattle)
@@ -113,20 +155,184 @@ static EventScr const EventScr_TestBattle_Victory[] = {
 	EvtEnd
 };
 
+/* 测试章自己的章节旗标（不要用 FLAG_101：那是 Roy 阵亡的 Game Over 旗标） */
+enum {
+	TEST_FLAG_FREE_MOVE_MOVE_EVENT = 0x50,
+	TEST_FLAG_FREE_MOVE_VISIT = 0x51,
+	TEST_FLAG_FREE_MOVE_CHEST = 0x52,
+	TEST_FLAG_FREE_MOVE_DOOR = 0x53,
+	TEST_FLAG_FREE_MOVE_BRIDGE = 0x54,
+	TEST_FLAG_FREE_MOVE_TALK = 0x56,
+	TEST_FLAG_FREE_MOVE_GROUND = 0x57,
+	TEST_FLAG_FREE_MOVE_JUMP = 0x58,
+};
+
+static const u16 Tiles_MapChange_Test_0[] = {
+	0x4,	/* metatile 1 = CHEST_OPENED */
+};
+
+static const u16 Tiles_MapChange_Test_1[] = {
+	0x18,	/* metatile 6 = PLAINS：门打开 */
+};
+
+static const u16 Tiles_MapChange_Test_2[] = {
+	0x8,	/* metatile 2 = BRIDGE：吊桥放下 */
+};
+
+/* 测试章自己的地图变化：宝箱 (5,5) 打开后换成「已开」图块 */
+const struct MapChangeInfo MapChange_Test[] = {
+	{
+		.id = 0,
+		.x = 5,
+		.y = 5,
+		.width = 1,
+		.height = 1,
+		.metatiles = Tiles_MapChange_Test_0,
+	},
+	{
+		.id = 1,
+		.x = 3,
+		.y = 5,
+		.width = 1,
+		.height = 1,
+		.metatiles = Tiles_MapChange_Test_1,
+	},
+	{
+		.id = 2,
+		.x = 1,
+		.y = 5,
+		.width = 1,
+		.height = 1,
+		.metatiles = Tiles_MapChange_Test_2,
+	},
+	{ .id = -1 }
+};
+
+/* 自由移动的落地事件：走到 (5,6) 给 100G，只触发一次（给钱避免背包满） */
+static EventScr const EventScr_TestMoveEvent[] = {
+	EvtGiveMoney(100)
+	EvtClearSkip
+	EvtEnd
+};
+
+/* 脚下 tile 事件：在 (6,6) 按 A 触发（D1 的 VISIT），给一把宝箱钥匙 */
+static EventScr const EventScr_TestTileVisit[] = {
+	EvtGiveItem(IID_CHESTKEY)
+	EvtClearSkip
+	EvtEnd
+};
+
 static EventListScr const EventListScr_TestBattle_Turn[] = {
 	EvtListTurn(0, EventScr_TestBattle_Opening, 1, 0, FACTION_BLUE)
 	EvtListEnd
 };
 
-static EventListScr const EventListScr_TestBattle_Empty[] = {
+static EventListScr const EventListScr_TestBattle_Move[] = {
+	EvtListTile(TEST_FLAG_FREE_MOVE_MOVE_EVENT, EventScr_TestMoveEvent, 5, 6, TILE_COMMAND_NONE)
+	EvtListEnd
+};
+
+/* EvtSetMap 最小示例：切到第 7 章地图并放两个单位。
+ * 只演示「直接跳图」；没有回程（回程需要先解决单位/地图状态恢复）。 */
+static struct UnitInfo const UnitInfo_TestJumpMap[] = {
+	{
+		.pid = PID_ROY,
+		.jid = JID_ROY,
+		.autolevel = false,
+		.faction_id = FACTION_ID_BLUE,
+		.level = 1,
+		.x_load = 8, .y_load = 13,
+		.x_move = 8, .y_move = 13,
+		.items = { IID_IRONSWORD },
+		.ai = { 0 },
+	},
+	{
+		.pid = PID_CHAPTER1_BANDIT,
+		.jid = JID_FIGHTER,
+		.autolevel = false,
+		.faction_id = FACTION_ID_RED,
+		.level = 1,
+		.x_load = 9, .y_load = 13,
+		.x_move = 9, .y_move = 13,
+		.items = { IID_IRONAXE },
+		.ai = { 0 },
+	},
+	{ 0 },
+};
+
+static EventScr const EventScr_TestJumpMap[] = {
+	EvtFadeToBlack(4)
+	EvtExitMap
+	EvtSetMap(CHAPTER_7, 8, 13)
+	EvtLoadUnits(UnitInfo_TestJumpMap)
+	EvtMoveWait
+	EvtFadeFromBlack(4)
+	EvtEnterMap
+	EvtClearSkip
+	EvtEnd
+};
+
+/* E3：地面道具（不消耗钥匙，一次性），给 Alen 一瓶伤药避免背包满 */
+static EventScr const EventScr_TestGroundItem[] = {
+	EvtGiveItemTo(IID_VULNERARY, PID_ALEN)
+	EvtClearSkip
+	EvtEnd
+};
+
+/* D6：可重复的告示牌（旗标 0），站在 (5,4) 每次按 A 都能看 */
+static EventScr const EventScr_TestSign[] = {
+	EvtTalk(MSG_655)
+	EvtClearSkip
+	EvtEnd
+};
+
+/* D5：和 Roy 右边那个山贼的对话（一次性）
+ * 注意：这个重构版的文本表里 MSG_008 解出来是空串（对话框会立刻关掉），
+ * 所以测试用有文字的菜单帮助文本。 */
+static EventScr const EventScr_TestTalk[] = {
+	EvtTalk(MSG_655)
+	EvtClearSkip
+	EvtEnd
+};
+
+static EventListScr const EventListScr_TestBattle_Talk[] = {
+	EvtListTalk(TEST_FLAG_FREE_MOVE_TALK, EventScr_TestTalk, PID_ROY, PID_CHAPTER1_BANDIT)
+	EvtListEnd
+};
+
+/* D4：测试用军具店列表（0 结尾） */
+static u16 const ShopItems_Test[] = {
+	IID_IRONSWORD,
+	IID_VULNERARY,
+	0
+};
+
+/* D0/D1：站在 (6,6) 画 A 提示，按 A 触发 VISIT；旗标让它只触发一次
+ * D2：(5,5) 放一个宝箱，按 A 开箱（4000G + 地图变化，一次性）
+ * D3：(3,5) 门、(1,5) 吊桥，站在四邻按 A 打开（固定上/下/左/右扫描）
+ * D4：(4,4) 军具店，站在格上按 A（可重复进）
+ * D6：(5,4) 可重复告示牌（旗标 0），验证一次性/可重复语义；
+ *     (6,4) 秘密店，没会员卡时连 A 提示都不该出现
+ * E3：(4,6) 地面道具（TILE_COMMAND_INTERACT，不消耗钥匙，一次性）
+ * 跳图 demo：(4,7) 按 A 走 EvtSetMap 切到第 7 章（最小示例，不回程） */
+static EventListScr const EventListScr_TestBattle_Tile[] = {
+	EvtListTile(TEST_FLAG_FREE_MOVE_VISIT, EventScr_TestTileVisit, 6, 6, TILE_COMMAND_VISIT)
+	EvtListChest(TEST_FLAG_FREE_MOVE_CHEST, IID_GOLD, 4000, 5, 5, TILE_COMMAND_CHEST)
+	EvtListDoor(TEST_FLAG_FREE_MOVE_DOOR, EVENT_NOSCRIPT, 3, 5, TILE_COMMAND_DOOR)
+	EvtListDrawbridge(TEST_FLAG_FREE_MOVE_BRIDGE, EVENT_NOSCRIPT, 1, 5, TILE_COMMAND_BRIDGE)
+	EvtListShop(0, ShopItems_Test, 4, 4, TILE_COMMAND_ARMORY)
+	EvtListTile(0, EventScr_TestSign, 5, 4, TILE_COMMAND_VISIT)
+	EvtListShop(0, ShopItems_Test, 6, 4, TILE_COMMAND_SECRET)
+	EvtListTile(TEST_FLAG_FREE_MOVE_GROUND, EventScr_TestGroundItem, 4, 6, TILE_COMMAND_INTERACT)
+	EvtListTile(TEST_FLAG_FREE_MOVE_JUMP, EventScr_TestJumpMap, 4, 7, TILE_COMMAND_INTERACT)
 	EvtListEnd
 };
 
 struct ChapterEventInfo const ChapterEventInfo_Test = {
 	.event_list_turn = EventListScr_TestBattle_Turn,
-	.event_list_talk = EventListScr_TestBattle_Empty,
-	.event_list_tile = EventListScr_TestBattle_Empty,
-	.event_list_move = EventListScr_TestBattle_Empty,
+	.event_list_talk = EventListScr_TestBattle_Talk,
+	.event_list_tile = EventListScr_TestBattle_Tile,
+	.event_list_move = EventListScr_TestBattle_Move,
 	.units_red = UnitInfo_Test_Red,
 	.units_blue = UnitInfo_TestPrep_Blue,
 	.event_script_victory = EventScr_TestBattle_Victory,

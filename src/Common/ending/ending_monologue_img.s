@@ -15,7 +15,7 @@ Img_EndingMonologueText_FinalChapter: @ 0834B69C
 Img_EndingMonologueText_FalseEnding: @ 0834E1D4
 	@ ??
 	@ .incbin "gamedata/scenes/monologue/Img_EndingMonologueText_c_.4bpp.lz"
-	.incbin "fe6-base.gba", 0x34E1D4, (0x352160 - 0x34E1D4) @ length: 3F8C
+	.incbin "roms/fe6.gba", 0x34E1D4, (0x352160 - 0x34E1D4) @ length: 3F8C
 
 .align 2,0
 .global Img_EndingMonologueText_FalseEnding2

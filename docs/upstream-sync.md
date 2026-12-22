@@ -72,7 +72,7 @@
 | 上游 | 内容 | 本仓库状态 |
 |---|---|---|
 | `798683b` | `gEkrBarfxBuf` 并到 `gSpellAnimBgfx` 尾部 | 等价：`e87c7a3` 修越界时已把缓冲落到 `gSpellAnimBgfx + 0x1D00`（`banim_ekrbattle.c` 的 `gEkrBarfxBuf` 宏） |
-| `82d0ce0` | manim hpbar 图 dump（`Img_ManimBar2` / `Img_ManimHpBar`） | **未跟进**：`gamedata/map-animation/manim_img2.s` 仍从 `fe6-base.gba` 切 blob |
+| `82d0ce0` | manim hpbar 图 dump（`Img_ManimBar2` / `Img_ManimHpBar`） | **未跟进**：`gamedata/map-animation/manim_img2.s` 仍从 `roms/fe6.gba` 切 blob |
 | `8f62ee0` | icon dump（163 个 PNG + `dump_icons.py`） | 等价：`273205fa`；但本地把 `dump_icons.py` 删了（PNG 成了唯一源），这个脚本不跟 |
 | `fc71226` | icon 枚举命名（`iinfo.h` / `include/constants/icons.h`） | 等价：`02f1d3fb`。核对：上游 128 个 `ICON_ITEM_*` 全在本地，本地另加 `ICON_ITEM_MPCOST` |
 | `951777f` | `Img_EkrGaugeHpBar` 图 dump、`Pal_08113224` / `gPalEfxHpBarPurple` 改名 | 等价：`4afe50e6` / `bf733fec`，本地按 `Pal_EkrGaugeHpBar1/2/3` 三档命名（`contents/banim-data/ekrgauge/`） |

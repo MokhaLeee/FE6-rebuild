@@ -1,16 +1,18 @@
 # gameflow 模块文档
 
-这个目录覆盖 `src/Common/gameflow/` 的两条主流程，外加一篇自由移动的**设计稿**
-和一篇跨模块**调研笔记**；目标是**改代码时的参考手册**，不是源码导读。
+这个目录覆盖 `src/Common/gameflow/` 的两条主流程和一篇跨模块**调研笔记**；目标是
+**改代码时的参考手册**，不是源码导读。自由移动已迁到独立模块，文档见
+`src/Core/FreeMu/docs/`。
 
 | 文档 | 覆盖对象 | 什么时候看 |
 |---|---|---|
 | [gamecontroller.md](gamecontroller.md) | 游戏主状态机：开机 → 序章 → 标题 → 主菜单 → 章节 → 结局 / 擦档 | 要改「游戏去哪」「章节前后流程」「GAME_ACTION 语义」 |
 | [playerphase.md](playerphase.md) | 玩家阶段：光标 → 移动 → 范围 → 动作 → 收尾 → 再移动 | 要改按键、移动选择、动作、范围显示、状态画面往返 |
-| [freemovement-brief.md](freemovement-brief.md) | 自由移动**简明版**：结论、结构、逐格走法、交互表、压缩版 14 步、主要坑（一页纸） | 想快速了解方案，或给别人讲清楚时 |
-| [freemovement-plan.md](freemovement-plan.md) | 分步开发计划：A–F 六阶段、30 个小步；每步的改动范围/diff 预算/肉眼确认/功能验证/回退，附阶段门禁与进度表 | 要开始实现自由移动时先看这里 |
-| [freemovement.md](freemovement.md) | 地图自由移动（**设计稿，未实现**）：方案对比、phase body、逐格移动、事件驱动交互；附完整头文件/实现草案/逐文件改动/状态机/交互矩阵/存档/测试/既有函数解剖 | 要做「操控角色自由走动 + 按 A 与地图对象交互」 |
 | [phase-internals.md](phase-internals.md) | 交叉调研笔记：BmMain 调度、PlayerPhase 输入/落地、Event 锁与队列、Chapter 开始/恢复/结束/存档，以及跨模块隐性契约 | 要改 `bm.c` / `playerphase.c` / `event.c` / `chapter.c` 之前先看 |
+
+> 自由移动的简明版 / 分步计划 / 设计稿已移出本目录：
+> `src/Core/FreeMu/docs/freemovement-brief.md`、`freemovement-plan.md`、
+> `freemovement.md`。
 
 > 约定：本文档用**函数 / 结构 / 宏的名字**定位，不写「文件:行号」——代码一改行号就漂，
 > 找符号比找行可靠。文件名只用来指目录归属。
@@ -137,8 +139,8 @@ tree 4  总是跑（OAM 高优先级层）
 | 再移动（canto）不触发 | `playerphase.md` §6.6 |
 | 状态画面回来位置/显示不对 | `playerphase.md` §9 |
 | 教程钩子在哪里接 | `playerphase.md` §4.4 |
-| 想加「地图上自由走动 + 按 A 交互」 | `freemovement.md`（设计稿） |
-| 自由移动该建新 phase 还是复用 player phase | `freemovement.md` §0、§2–§4 |
+| 想加「地图上自由走动 + 按 A 交互」 | `src/Core/FreeMu/docs/freemovement.md`（设计稿） |
+| 自由移动该建新 phase 还是复用 player phase | `src/Core/FreeMu/docs/freemovement.md` §0、§2–§4 |
 | 改 `bm.c` / `playerphase.c` / `event.c` / `chapter.c` 前想先搞清耦合 | `phase-internals.md` §0（八条不变量）、§6（隐性契约） |
 
 ---

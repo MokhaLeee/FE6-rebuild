@@ -15,7 +15,7 @@ def extract_paths(text):
         if "    .incbin " not in line:
             continue
 
-        if ".incbin \"fe6-base.gba\"" in line:
+        if ".incbin \"roms/fe6.gba\"" in line:
             pre_line = lines[i - 1]
 
             if pre_line == "    @ ?":

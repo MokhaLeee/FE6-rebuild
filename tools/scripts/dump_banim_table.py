@@ -117,7 +117,7 @@ def dump_one_part_banimdef(rom_data, off):
     return off
 
 def main(args):
-    rom = "fe6-base.gba"
+    rom = "roms/fe6.gba"
 
     start = 0x6A0008
     end   = 0x6A0F48
@@ -145,7 +145,7 @@ def main(args):
 
 
 def main_dumpdef(args):
-    rom = "fe6-base.gba"
+    rom = "roms/fe6.gba"
 
     start = 0x6A0008
     end   = 0x6A0F48

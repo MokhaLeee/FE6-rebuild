@@ -303,5 +303,6 @@ enum chapter_assets_index {
 	PLIST_XMAP5_EVENT,
 #if CONFIG_TEST_MENU
 	PLIST_TEST_EVENT,
+	PLIST_TEST_MAPCHG,
 #endif
 };

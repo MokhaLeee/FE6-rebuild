@@ -42,7 +42,7 @@ def dump_one_part(i, rom_data, off):
     return off + 12
 
 def main(args):
-    rom = "fe6-base.gba"
+    rom = "roms/fe6.gba"
 
     start = 0x68C734
     end   = 0x68C8D8

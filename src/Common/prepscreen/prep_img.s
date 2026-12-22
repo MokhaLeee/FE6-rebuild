@@ -3,12 +3,12 @@
 .align 2,0
 .global Img_PrepItemScreenObjects
 Img_PrepItemScreenObjects: @ 083198CC
-	.incbin "fe6-base.gba", 0x3198CC, (0x319E88 - 0x3198CC) @ length: 05BC
+	.incbin "roms/fe6.gba", 0x3198CC, (0x319E88 - 0x3198CC) @ length: 05BC
 
 .align 2,0
 .global Pal_SpinningArrow
 Pal_SpinningArrow: @ 08319E88
-	.incbin "fe6-base.gba", 0x319E88, (0x319EE8 - 0x319E88) @ length: 0060
+	.incbin "roms/fe6.gba", 0x319E88, (0x319EE8 - 0x319E88) @ length: 0060
 
 .align 2,0
 .global Tsa_PrepItemScreenBg0
@@ -23,7 +23,7 @@ Tsa_PrepItemScreenBg1: @ 0831A088
 .align 2,0
 .global Pal_PrepItemScreenKindBar
 Pal_PrepItemScreenKindBar: @ 0831A248
-	.incbin "fe6-base.gba", 0x31A248, (0x31A268 - 0x31A248) @ length: 0020
+	.incbin "roms/fe6.gba", 0x31A248, (0x31A268 - 0x31A248) @ length: 0020
 
 .align 2,0
 .global Img_PrepMenuObjects
@@ -39,37 +39,37 @@ Pal_PrepMenuObjects: @ 0831AABC
 .align 2,0
 .global Pal_PrepGoldPulse
 Pal_PrepGoldPulse: @ 0831AAFC
-	.incbin "fe6-base.gba", 0x31AAFC, (0x31AB1C - 0x31AAFC) @ length: 0020
+	.incbin "roms/fe6.gba", 0x31AAFC, (0x31AB1C - 0x31AAFC) @ length: 0020
 
 .align 2,0
 .global Img_PrepItemScreenTitles
 Img_PrepItemScreenTitles: @ 0831AB1C
-	.incbin "fe6-base.gba", 0x31AB1C, (0x31B068 - 0x31AB1C) @ length: 054C
+	.incbin "roms/fe6.gba", 0x31AB1C, (0x31B068 - 0x31AB1C) @ length: 054C
 
 .align 2,0
 .global Pal_PrepItemScreenKindCursorPulse
 Pal_PrepItemScreenKindCursorPulse: @ 0831B068
-	.incbin "fe6-base.gba", 0x31B068, (0x31B0A8 - 0x31B068) @ length: 0040
+	.incbin "roms/fe6.gba", 0x31B068, (0x31B0A8 - 0x31B068) @ length: 0040
 
 .align 2,0
 .global Img_MonologueBG
 Img_MonologueBG: @ 0831B0A8
-	.incbin "fe6-base.gba", 0x31B0A8, (0x320434 - 0x31B0A8) @ length: 538C
+	.incbin "roms/fe6.gba", 0x31B0A8, (0x320434 - 0x31B0A8) @ length: 538C
 
 .align 2,0
 .global Tsa_MonologueBG
 Tsa_MonologueBG: @ 08320434
-	.incbin "fe6-base.gba", 0x320434, (0x320436 - 0x320434) @ length: 0002
+	.incbin "roms/fe6.gba", 0x320434, (0x320436 - 0x320434) @ length: 0002
 
 .align 2,0
 .global Tsa_MonologueScrollingBG
 Tsa_MonologueScrollingBG: @ 08320436
-	.incbin "fe6-base.gba", 0x320436, (0x320D98 - 0x320436) @ length: 0962 (30 * 40 * 2)
+	.incbin "roms/fe6.gba", 0x320436, (0x320D98 - 0x320436) @ length: 0962 (30 * 40 * 2)
 
 .align 2,0
 .global Pal_MonologueBG
 Pal_MonologueBG: @ 08320D98
-	.incbin "fe6-base.gba", 0x320D98, (0x320E18 - 0x320D98) @ length: 0080
+	.incbin "roms/fe6.gba", 0x320D98, (0x320E18 - 0x320D98) @ length: 0080
 
 .align 2,0
 .global Img_VeriticalSpinningArrow
@@ -96,12 +96,12 @@ Img_UnitList_Title: @ 083215B8
 Pal_UnitList_Title: @ 08321EE4
 	.incbin "gamedata/ui/unit-list/Img_UnitList_Title.gbapal", 0, 0x20
 
-	.incbin "fe6-base.gba", 0x321F04, (0x321F24 - 0x321F04)
+	.incbin "roms/fe6.gba", 0x321F04, (0x321F24 - 0x321F04)
 
 .align 2,0
 .global gUiWindowThemePals
 gUiWindowThemePals: @ 08321F24
-	.incbin "fe6-base.gba", 0x321F24, (0x321FA4 - 0x321F24) @ length: 0080
+	.incbin "roms/fe6.gba", 0x321F24, (0x321FA4 - 0x321F24) @ length: 0080
 
 .align 2,0
 .global Img_PrepWorldMap
@@ -131,9 +131,9 @@ Pal_PrepGmapObjects: @ 08326E64
 .align 2,0
 .global Tsa_PrepWorldMapPanel
 Tsa_PrepWorldMapPanel: @ 08326EE6
-	.incbin "fe6-base.gba", 0x326EE6, (0x327108 - 0x326EE6) @ length: 0222
+	.incbin "roms/fe6.gba", 0x326EE6, (0x327108 - 0x326EE6) @ length: 0222
 
 .align 2,0
 .global Pal_PrepItemScreenTitles
 Pal_PrepItemScreenTitles: @ 08327108
-	.incbin "fe6-base.gba", 0x327108, (0x327148 - 0x327108) @ length: 0040
+	.incbin "roms/fe6.gba", 0x327108, (0x327148 - 0x327108) @ length: 0040

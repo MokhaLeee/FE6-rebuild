@@ -69,6 +69,7 @@ void DoStartMapUi(void);
 void StartMapUi(void);
 void EndMapUi(void);
 
+extern CONST_DATA struct ProcScr ProcScr_StartMapUi[];
 extern CONST_DATA struct ProcScr ProcScr_UnitMapUi[];
 extern CONST_DATA struct ProcScr ProcScr_TerrainMapUi[];
 extern CONST_DATA struct ProcScr ProcScr_UnitBurstMapUi[];

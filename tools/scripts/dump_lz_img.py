@@ -1,6 +1,6 @@
 #!/bin/python3
 #
-# Dump an LZ77-compressed 4bpp image (no TSA) from fe6-base.gba into the
+# Dump an LZ77-compressed 4bpp image (no TSA) from roms/fe6.gba into the
 # assets this repo expects:
 #
 #   <out>.png      256-color indexed preview; 16 colors from the chosen
@@ -37,7 +37,7 @@ import zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lzss_lib
 
-ROM_NAME = 'fe6-base.gba'
+ROM_NAME = 'roms/fe6.gba'
 
 
 def rom_root():

@@ -7,7 +7,7 @@ keeps the original content intact while new systems are built on top of it.
 
 ## Quick setup
 
-- get a copy of the original rom (still required for every build for now), put it in this folder and name it `fe6-base.gba`.
+- get a copy of the original rom (still required for every build for now), put it at `roms/fe6.gba`.
 
 ```bash
 # devkitPro toolchain (devkitARM, libgba, grit, gbafix)

@@ -27,6 +27,9 @@ enum
     TILE_COMMAND_SHOP_UNK = 0x16,
 
     TILE_COMMAND_PILLAGE  = 0x1D,
+
+    /* free movement: ground items / signs / mechanisms; no key involved */
+    TILE_COMMAND_INTERACT = 0x1E,
 };
 
 // NOTE: this uses the RNG that is usually used for aesthetic purposes

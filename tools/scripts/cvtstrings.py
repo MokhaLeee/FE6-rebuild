@@ -54,7 +54,7 @@ def main(args):
         str_txt = args[2]
 
     except IndexError:
-        sys.exit(f"Usage: {args[0]} fe6-base.gba str.txt")
+        sys.exit(f"Usage: {args[0]} roms/fe6.gba str.txt")
 
     with open(str_txt, 'r') as f:
         string_locations, string_overwrites = parse_string_locations(f)

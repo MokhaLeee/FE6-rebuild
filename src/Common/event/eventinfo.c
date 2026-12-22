@@ -640,6 +640,11 @@ void StartAvailableTileEvent(fi8 x, fi8 y)
             SetFlag(info.flag);
             return;
 
+        case TILE_COMMAND_INTERACT:
+            /* free-movement ground items/signs: plain event, no key */
+            StartEventFromInfo(&info);
+            return;
+
         case TILE_COMMAND_ARMORY:
             StartArmoryScreenOrphaned(gActiveUnit, info.script);
             return;

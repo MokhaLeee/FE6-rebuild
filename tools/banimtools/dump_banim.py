@@ -188,7 +188,7 @@ def main(args):
         #elif symbol.name[0:9] == "BANIM_SCR":
         #    print(f"    .incbin \"{out_dir}/{symbol._abbr}/{symbol.prefix}.script.bin\"")
         else:
-            print(f"    .incbin \"fe6-base.gba\", 0x{cur:06X}, 0x{end:06X} - 0x{cur:06X}")
+            print(f"    .incbin \"roms/fe6.gba\", 0x{cur:06X}, 0x{end:06X} - 0x{cur:06X}")
 
         print("")
 

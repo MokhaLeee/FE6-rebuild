@@ -5,7 +5,7 @@ import sys
 from PIL import Image
 import numpy as np
 
-ROM="fe6-base.gba"
+ROM="roms/fe6.gba"
 
 def convert_png_to_gba_4bpp(png_path):
     img = Image.open(png_path).convert('P')

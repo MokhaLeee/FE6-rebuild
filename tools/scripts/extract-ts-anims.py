@@ -102,7 +102,7 @@ def main(args):
 
 			print('\t.global {}'.format(name))
 			print('{}: @ {:08X}'.format(name, offset + 0x8000000))
-			print('\t.incbin "fe6-base.gba", 0x{0:X}, (0x{1:X} - 0x{0:X})'.format(
+			print('\t.incbin "roms/fe6.gba", 0x{0:X}, (0x{1:X} - 0x{0:X})'.format(
 				offset, offset_next))
 			print('')
 

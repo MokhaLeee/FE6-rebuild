@@ -7,4 +7,4 @@
  .ALIGN 2, 0
 .global gSinLut
 gSinLut: @ 080F9998
-	.incbin "fe6-base.gba", BEGIN, (END - BEGIN)
+	.incbin "roms/fe6.gba", BEGIN, (END - BEGIN)
