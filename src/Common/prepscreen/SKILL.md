@@ -362,8 +362,8 @@ arm-none-eabi-nm fe6re.elf | grep '__aeabi_.*div'     # 必须无输出
 - `.build/` 被 gitignore；没有 golden 时 `check` 会失败，需要先 `record`（会覆盖基线，慎用）。
 - 纯逻辑/数据改动可以只 `make all`；只改文档/脚本可以说明未跑构建。
 
-风格：kernel style，批量迁移用 `tools/style/convert.py`（**不要裸跑 clang-format**，
-坑见 `tools/style/SKILL.md`），改完 `git diff` 逐 hunk 复核。
+风格：kernel style，批量迁移用 `docs/skills/style/convert.py`（**不要裸跑 clang-format**，
+坑见 `docs/skills/style/SKILL.md`），改完 `git diff` 逐 hunk 复核。
 
 ---
 

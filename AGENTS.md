@@ -38,10 +38,10 @@
   - 字符串和代码里不要使用日文全角空格（U+3000）；需要空格时用
     ASCII 空格。
   - 范围：适用于新增代码和改动过的代码；不要求批量重排未触及的既有代码。
-  - **要做风格迁移时先看 `tools/style/`**：用 `tools/style/convert.py`
-    （配合 `tools/style/.clang-format`）批量转换，它已经处理了初始化表、
+  - **要做风格迁移时先看 `docs/skills/style/`**：用 `docs/skills/style/convert.py`
+    （配合 `docs/skills/style/.clang-format`）批量转换，它已经处理了初始化表、
     事件脚本、多行调用、属性宏和 `a < b >> c` 被当模板等 clang-format 的坑；
-    规则清单与踩坑记录见 `tools/style/SKILL.md`。**不要裸跑 clang-format**。
+    规则清单与踩坑记录见 `docs/skills/style/SKILL.md`。**不要裸跑 clang-format**。
   - **批量风格改完必须逐行确认**：clang-format / convert.py 都会误伤宏块
     （`FOR_UNITS(..., {` 被拆行）、初始化表、移位表达式、多语句宏等；
     跑完工具后要 `git diff` 逐 hunk 对照 `git show HEAD:<file>` 的原版确认，
