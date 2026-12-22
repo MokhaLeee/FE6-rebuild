@@ -2706,7 +2706,7 @@ testmenu 里直接断言；地图/事件行为放 `CHAPTER_TEST` 的 turn-1 事�
 > 因为「等事件/等菜单」本来就该由脚本位置表达，而不是运行时布尔。
 >
 > 示例代码用 4 空格缩进便于阅读；落地时按仓库 kernel style 转成 Tab
-> （`tools/style/convert.py`）。
+> （`docs/skills/style/convert.py`）。
 
 > **只暴露跨 TU 契约。** `bm.c` 只需要 `ProcScr_FreeMove`；A5 的测试章只需要
 > `FreeMove_Enable`。标签、`struct FreeMoveProc`、`FreeMoveInteractTarget`、菜单表、

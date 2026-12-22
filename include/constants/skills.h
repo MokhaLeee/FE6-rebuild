@@ -76,6 +76,15 @@ enum skills {
 
 	/* Damage-to-HP conversion: heal the attacker on every landed hit. */
 	SID_HpDrain,
+
+	/* Debuff skills: weaken a stat for a while, then fade off. */
+	SID_ChillSkl,
+	SID_ChillPow,
+	SID_ChillMag,
+	SID_ChillSpd,
+	SID_ChillLck,
+	SID_ChillDef,
+	SID_ChillRes,
 }; 
 
 #endif

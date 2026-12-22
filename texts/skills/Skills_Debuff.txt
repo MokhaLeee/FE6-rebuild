@@ -1,0 +1,34 @@
+## MSG_SKILL_ChillSkl
+ChillSkl:[NL]
+Enemy with the highest SKL gets[NL]
+SKL-7, fading by 1 each turn.[X]
+
+## MSG_SKILL_ChillPow
+ChillPow:[NL]
+Enemy with the highest STR gets[NL]
+STR-7, fading by 1 each turn.[X]
+
+## MSG_SKILL_ChillMag
+ChillMag:[NL]
+Enemy with the highest MAG gets[NL]
+MAG-7, fading by 1 each turn.[X]
+
+## MSG_SKILL_ChillSpd
+ChillSpd:[NL]
+Enemy with the highest SPD gets[NL]
+SPD-7, fading by 1 each turn.[X]
+
+## MSG_SKILL_ChillLck
+ChillLck:[NL]
+Enemy with the highest LCK gets[NL]
+LCK-7, fading by 1 each turn.[X]
+
+## MSG_SKILL_ChillDef
+ChillDef:[NL]
+Enemy with the highest DEF gets[NL]
+DEF-7, fading by 1 each turn.[X]
+
+## MSG_SKILL_ChillRes
+ChillRes:[NL]
+Enemy with the highest RES gets[NL]
+RES-7, fading by 1 each turn.[X]
