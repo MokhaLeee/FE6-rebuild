@@ -1,0 +1,4 @@
+## MSG_SKILL_ChillSkl
+ChillSkl:[NL]
+Enemy with the highest SKL gets[NL]
+SKL-7, fading by 1 each turn.[X]

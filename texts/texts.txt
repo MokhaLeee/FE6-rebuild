@@ -98,3 +98,5 @@
 #include "skills/CombatArt.txt"
 
 #include "misc/prepmenu_skill.txt"
+
+#include "skills/Skills_Debuff.txt"

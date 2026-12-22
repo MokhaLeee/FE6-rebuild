@@ -2,8 +2,11 @@
 #include "proc.h"
 #include "klib.h"
 
+#include "skill-effects.h"
+
 static const HookProcFunc_t PrePhaseFuncs[] = {
-    NULL
+	PrePhaseSkill_ChillSkl,
+	NULL
 };
 
 void BMapMain_PrePhaseHook(ProcPtr proc)

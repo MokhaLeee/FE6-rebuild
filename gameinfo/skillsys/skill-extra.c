@@ -44,4 +44,7 @@ struct SkillExtraInfo const gSkillExtraInfo[MAX_SKILL_NUM] = {
 	[SID_MpSiphon] = {{ 25, 5 }},
 	/* HpDrain: EFF0 = percent of damage dealt healed to the attacker. */
 	[SID_HpDrain] = {{ 30 }},
+	/* ChillSkl: EFF0 = SKL taken from the enemy with the highest SKL.  The
+	 * penalty is durable, so this is also the number of turns it lasts. */
+	[SID_ChillSkl] = {{ 7 }},
 };

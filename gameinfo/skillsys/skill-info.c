@@ -189,4 +189,9 @@ struct SkillInfo const gSkillInfo[0x400] = {
 		.msg_desc = MSG_SKILL_HpDrain,
 		.icon = Gfx_SkillIcon_WIP,
 	},
+
+	[SID_ChillSkl] = {
+		.msg_desc = MSG_SKILL_ChillSkl,
+		.icon = Gfx_SkillIcon_ChillSkl,
+	},
 };
