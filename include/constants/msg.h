@@ -3444,7 +3444,13 @@
 #define MSG_PREP_MENU_NO_SKILL 0x0D6E
 #define MSG_PREP_SKILL_REMAIN 0x0D6F
 #define MSG_SKILL_ChillSkl 0x0D70
+#define MSG_SKILL_ChillPow 0x0D71
+#define MSG_SKILL_ChillMag 0x0D72
+#define MSG_SKILL_ChillSpd 0x0D73
+#define MSG_SKILL_ChillLck 0x0D74
+#define MSG_SKILL_ChillDef 0x0D75
+#define MSG_SKILL_ChillRes 0x0D76
 
-#define MSG_COUNT 0x0D71
+#define MSG_COUNT 0x0D77
 
 #endif /* MSG_H */

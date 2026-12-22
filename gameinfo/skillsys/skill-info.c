@@ -194,4 +194,34 @@ struct SkillInfo const gSkillInfo[0x400] = {
 		.msg_desc = MSG_SKILL_ChillSkl,
 		.icon = Gfx_SkillIcon_ChillSkl,
 	},
+
+	[SID_ChillPow] = {
+		.msg_desc = MSG_SKILL_ChillPow,
+		.icon = Gfx_SkillIcon_ChillPow,
+	},
+
+	[SID_ChillMag] = {
+		.msg_desc = MSG_SKILL_ChillMag,
+		.icon = Gfx_SkillIcon_ChillMag,
+	},
+
+	[SID_ChillSpd] = {
+		.msg_desc = MSG_SKILL_ChillSpd,
+		.icon = Gfx_SkillIcon_ChillSpd,
+	},
+
+	[SID_ChillLck] = {
+		.msg_desc = MSG_SKILL_ChillLck,
+		.icon = Gfx_SkillIcon_ChillLck,
+	},
+
+	[SID_ChillDef] = {
+		.msg_desc = MSG_SKILL_ChillDef,
+		.icon = Gfx_SkillIcon_ChillDef,
+	},
+
+	[SID_ChillRes] = {
+		.msg_desc = MSG_SKILL_ChillRes,
+		.icon = Gfx_SkillIcon_ChillRes,
+	},
 };

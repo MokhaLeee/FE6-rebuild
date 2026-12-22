@@ -318,6 +318,10 @@ arm-none-eabi-nm fe6re.elf | grep '__aeabi_.*div'   # 必须无输出
   裸 `unit->skl`；这样被 chill 的单位会掉到别人后面，下回合技能换人。
 - 绿军算中立：只有绿军施法者会 chill 绿军（`is_chill_target()`）。
 
+其余 6 个 Chill（Pow / Mag / Spd / Lck / Def / Res）与它共用 `s_chill_defs[]`
+那张表：每个技能一个一行 wrapper，注册进 `PrePhaseFuncs[]`，效果本体只写一次，
+所以加第 8 个属性只需要表一行 + wrapper 一行 + 注册一行。
+
 ## 7. 可抄的现有实现
 
 | 想做什么 | 抄哪 |

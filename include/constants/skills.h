@@ -79,6 +79,12 @@ enum skills {
 
 	/* Debuff skills: weaken a stat for a while, then fade off. */
 	SID_ChillSkl,
+	SID_ChillPow,
+	SID_ChillMag,
+	SID_ChillSpd,
+	SID_ChillLck,
+	SID_ChillDef,
+	SID_ChillRes,
 }; 
 
 #endif

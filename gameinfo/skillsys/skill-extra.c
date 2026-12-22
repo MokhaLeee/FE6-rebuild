@@ -47,4 +47,11 @@ struct SkillExtraInfo const gSkillExtraInfo[MAX_SKILL_NUM] = {
 	/* ChillSkl: EFF0 = SKL taken from the enemy with the highest SKL.  The
 	 * penalty is durable, so this is also the number of turns it lasts. */
 	[SID_ChillSkl] = {{ 7 }},
+	/* The rest of the Chill family: same EFF0, one stat each. */
+	[SID_ChillPow] = {{ 7 }},
+	[SID_ChillMag] = {{ 7 }},
+	[SID_ChillSpd] = {{ 7 }},
+	[SID_ChillLck] = {{ 7 }},
+	[SID_ChillDef] = {{ 7 }},
+	[SID_ChillRes] = {{ 7 }},
 };

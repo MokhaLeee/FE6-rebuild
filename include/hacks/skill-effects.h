@@ -15,7 +15,13 @@ bool PostActionSkill_MpTarget(ProcPtr parent);
 void PreBattleCalc_AuraEffect(struct BattleUnit *attacker, struct BattleUnit *defender);
 
 /* Pre-phase skills */
+bool PrePhaseSkill_ChillPow(ProcPtr parent);
+bool PrePhaseSkill_ChillMag(ProcPtr parent);
 bool PrePhaseSkill_ChillSkl(ProcPtr parent);
+bool PrePhaseSkill_ChillSpd(ProcPtr parent);
+bool PrePhaseSkill_ChillLck(ProcPtr parent);
+bool PrePhaseSkill_ChillDef(ProcPtr parent);
+bool PrePhaseSkill_ChillRes(ProcPtr parent);
 
 /*
  * MP auras: the skills one unit radiates onto its neighbours.  The kind says

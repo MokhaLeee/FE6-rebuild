@@ -169,3 +169,33 @@ Gfx_SkillIcon_MpSiphon:
 .global Gfx_SkillIcon_ChillSkl
 Gfx_SkillIcon_ChillSkl:
 	.incbin "contents/skillsys/SkillIcon/ChillSkl.4bpp"
+
+.align 2, 0
+.global Gfx_SkillIcon_ChillPow
+Gfx_SkillIcon_ChillPow:
+	.incbin "contents/skillsys/SkillIcon/ChillPow.4bpp"
+
+.align 2, 0
+.global Gfx_SkillIcon_ChillMag
+Gfx_SkillIcon_ChillMag:
+	.incbin "contents/skillsys/SkillIcon/ChillMag.4bpp"
+
+.align 2, 0
+.global Gfx_SkillIcon_ChillSpd
+Gfx_SkillIcon_ChillSpd:
+	.incbin "contents/skillsys/SkillIcon/ChillSpd.4bpp"
+
+.align 2, 0
+.global Gfx_SkillIcon_ChillLck
+Gfx_SkillIcon_ChillLck:
+	.incbin "contents/skillsys/SkillIcon/ChillLck.4bpp"
+
+.align 2, 0
+.global Gfx_SkillIcon_ChillDef
+Gfx_SkillIcon_ChillDef:
+	.incbin "contents/skillsys/SkillIcon/ChillDef.4bpp"
+
+.align 2, 0
+.global Gfx_SkillIcon_ChillRes
+Gfx_SkillIcon_ChillRes:
+	.incbin "contents/skillsys/SkillIcon/ChillRes.4bpp"
