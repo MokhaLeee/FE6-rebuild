@@ -76,7 +76,7 @@ static struct Unit *find_chill_actor(u16 sid)
 		if (!UnitAvailableOnMap(unit) || UNIT_STONED(unit))
 			continue;
 
-		if (!SkillTester(unit, sid))
+		if (!SkillFastTester(unit, sid))
 			continue;
 
 		actor = unit;
