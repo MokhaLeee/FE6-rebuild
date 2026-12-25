@@ -56,14 +56,6 @@ extern struct PopupInfo CONST_DATA Popup_AiStoleItem[];
 extern struct PopupInfo CONST_DATA Popup_085C4914[];
 extern struct ProcScr CONST_DATA ProcScr_GiveItem[];
 
-static int sUnk_085C3FD8 = 0;
-static int sUnk_030000F0;
-
-void func_fe6_0800CCD4(void)
-{
-    sUnk_085C3FD8++;
-}
-
 void MoveUnitFromInfo(struct UnitInfo const * info, struct Unit * unit, ProcPtr parent);
 
 void LoadUnitWrapper(struct UnitInfo const * info, ProcPtr parent)
@@ -112,27 +104,6 @@ void MoveUnitFromInfo(struct UnitInfo const * info, struct Unit * unit, ProcPtr 
         TryMoveUnit(unit, info->x_move, info->y_move, TRUE);
         RefreshUnitSprites();
     }
-}
-
-bool func_fe6_0800CE44(void)
-{
-    if (gKeySt->held & KEY_BUTTON_R)
-        return TRUE;
-
-    return FALSE;
-}
-
-bool func_fe6_0800CE74(void)
-{
-    sUnk_030000F0 = 0;
-    return TRUE;
-}
-
-int func_fe6_0800CE90(void)
-{
-    static u8 CONST_DATA gUnk_085C3FDC[] = { 9, 27, 28, 31, 38, 1, 0 };
-
-    return gUnk_085C3FDC[sUnk_030000F0++];
 }
 
 void DisableEventSkip(void)

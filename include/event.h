@@ -100,14 +100,10 @@ struct BackgroundEnt
 extern EventScr const * gEventScriptQueue[]; // COMMON
 extern u8 gEventScriptQueueIt; // COMMON
 
-void func_fe6_0800CCD4(void);
 void MoveUnitFromInfo(struct UnitInfo const * info, struct Unit * unit, ProcPtr parent);;
 void LoadUnitWrapper(struct UnitInfo const * info, ProcPtr parent);
 void FakeLoadUnit(struct UnitInfo const * info, struct Unit * unit);
 void MoveUnitFromInfo(struct UnitInfo const * info, struct Unit * unit, ProcPtr parent);
-bool func_fe6_0800CE44(void);
-bool func_fe6_0800CE74(void);
-int func_fe6_0800CE90(void);
 
 void DisableEventSkip(void);
 void EventDisableSkip(ProcPtr proc);
