@@ -26,8 +26,8 @@
   ├─ EVT_CMD_* 指令 id               ├─ struct EventInfo                 ├─ struct EventProc
   ├─ EvtXxx() 脚本宏  ──────┐        ├─ SearchAvailableEvent()           ├─ ProcScr_Event
   └─ EvtListXxx() 列表宏     │        ├─ StartEventFromInfo()            ├─ Event_MainLoop()
-                             │        └─ StartAvailable*()             ├─ gEventCmdInfoTable[]
-  gameinfo/chapterinfo/      │             │                            └─ EvtCmd_* 实现
+                             │        └─ StartAvailable*()             ├─ EvtCmd_* 实现
+  gameinfo/chapterinfo/      │             │                            └─ gEventCmdInfoTable[]（eventcmds.c）
   events/chN.c               └─────────────┘
   ├─ UnitInfo_*（编成）
   ├─ EventListScr_*（turn/talk/tile/move 列表）──► EventInfo.list_script
@@ -46,11 +46,12 @@
 | 文件 | 职责 |
 |---|---|
 | `include/eventscript.h` | 指令 id 枚举、`EvtXxx()` 脚本宏（自动带参数）、`EvtListXxx()` 列表宏 |
-| `include/event.h` | `EventProc` / `EventCmdInfo` / `Event_*` API、`_EventCmds` 指令表、`EVENT_FLAG_*` |
+| `include/event.h` | `EventProc` / `EventCmdInfo` / `Event_*` API、`EVENT_FLAG_*` |
 | `include/eventinfo.h` | `EventInfo` / `EventListScr`、检索 API、`EVENT_NOSCRIPT` 等哨兵 |
 | `include/chapterevents.h` | 各章 `EventScr_*` / `EventListScr_*` / `UnitInfo_*` 的 extern 声明 |
 | `include/eventfunctions.h` | 脚本可 `EvtFunc()` 调的角色函数 + 教程高亮 proc |
 | `src/Common/event/event.c` | 解释器本体：`ProcScr_Event`、`Event_MainLoop`、全部 `EvtCmd_*`、结束清理 |
+| `src/Common/event/eventcmds.c` | 指令表 `gEventCmdInfoTable[]`（`EvtCmd_*` 处理函数与参数个数） |
 | `src/Common/event/eventinfo.c` | 列表检索与触发钩子（`SearchAvailableEvent`、`StartAvailable*`、宝箱/门/商店分派） |
 | `src/Common/event/eventfunctions.c` | 章节专用 `EvtFunc` 目标（开关门、增援、教程、结局……） |
 | `src/Common/event/eventinfo_data.c` | 战斗对话表（`gBattleTalkList`、`gBattleTalkExtList`、三角攻击） |

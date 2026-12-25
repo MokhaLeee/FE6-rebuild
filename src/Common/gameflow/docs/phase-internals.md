@@ -399,7 +399,7 @@ SpawnProc(ProcScr_Event, PROC_TREE_3)
 
 | 想改什么 | 先确认 |
 |---|---|
-| 加命令 | `EVT_CMD_*` / `EvtXxx()` / `_EventCmds` size / `EvtCmd_Xxx` 四处；size 含指令字 |
+| 加命令 | `EVT_CMD_*` / `EvtXxx()` / `eventcmds.c` 的 `gEventCmdInfoTable` size / `EvtCmd_Xxx` 四处；size 含指令字 |
 | 加等待 | `on_idle` + `YIELD`；完成时清 `on_idle` |
 | 加跳过 | 开头判 `EVENT_FLAG_SKIPPED`；不要留下等 proc 的路径 |
 | 改触发 | `SearchAvailableEvent` 的旗标检查；列表项 word0 高 16 位；`EvtListEnd` 之前不要有「命中但 script 为空」的条目 |

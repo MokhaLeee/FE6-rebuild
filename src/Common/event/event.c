@@ -3080,10 +3080,6 @@ struct ProcScr CONST_DATA ProcScr_DarkenThenFunc[] = {
 	PROC_END,
 };
 
-struct EventCmdInfo CONST_DATA gEventCmdInfoTable[] = {
-	_EventCmds
-};
-
 struct BackgroundEnt CONST_DATA gBackgroundTable[] = {
 	[BACKGROUND_0] = { Img_Background_082E4650, Tsa_Background_082E6EB4, Pal_Background_082E7368 },
 	[BACKGROUND_1] = { Img_Background_082E73E8, Tsa_Background_082EADF0, Pal_Background_082EB2A4 },

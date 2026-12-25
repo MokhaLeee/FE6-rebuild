@@ -1186,7 +1186,7 @@ EvtFunc(FreeMove_EnableEvent)
 
 不需要新增事件命令。如果将来想要「在事件里指定操控哪个单位」，再加
 `EvtFreeMoveStart(pid)` 这类带参数的命令（要按 `event-engine.md` §7 的四处改动走：
-`EVT_CMD_*`、`EvtXxx()` 宏、`_EventCmds`、`EvtCmd_Xxx`）。第一版用默认选择规则：
+`EVT_CMD_*`、`EvtXxx()` 宏、`eventcmds.c` 的 `gEventCmdInfoTable[]`、`EvtCmd_Xxx`）。第一版用默认选择规则：
 
 1. `PID_ROY` 在蓝方且存活、在场上 → 用它；
 2. 否则蓝方第一个满足「存活、已部署、未被救出、不在屋顶、不在雾里隐藏、

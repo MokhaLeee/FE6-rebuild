@@ -1,6 +1,6 @@
 # Event 引擎（event.c）
 
-源码：`src/Common/event/event.c`；头文件 `include/event.h`、`include/eventscript.h`
+源码：`src/Common/event/event.c`（指令表在 `eventcmds.c`）；头文件 `include/event.h`、`include/eventscript.h`
 触发层见 [eventinfo.md](eventinfo.md)，世界地图命令见
 [../../worldmap/docs/worldmap.md](../../worldmap/docs/worldmap.md)。
 
@@ -33,8 +33,9 @@
 | 文件 | 角色 |
 |---|---|
 | `include/eventscript.h` | `EVT_CMD_*` 指令 id、`EvtXxx()` 脚本宏、`EvtListXxx()` 列表宏 |
-| `include/event.h` | `EventProc`、`EventCmdInfo`、`Event_*` API、`_EventCmds` 指令表、`EVENT_FLAG_*` |
+| `include/event.h` | `EventProc`、`EventCmdInfo`、`Event_*` API、`EVENT_FLAG_*` |
 | `event.c` | 解释器 + 全部 `EvtCmd_*` + 结束清理 + 世界地图/对话等命令的胶水 |
+| `eventcmds.c` | 指令表 `gEventCmdInfoTable[]`：每条 `EVT_CMD_*` 的处理函数与参数个数 |
 | `eventfunctions.c` | 脚本可用 `EvtFunc()` 调的角色函数（增援、开关门、教程、结局……） |
 | `gameinfo/chapterinfo/events/chN.c` | 每章的 `EventScr_*` / `EventListScr_*` / `UnitInfo_*` |
 | `gameinfo/chapterinfo/event_scripts/*.c` | 各章长脚本（开场/胜利/败北） |
@@ -241,8 +242,8 @@ Proc_LockEachMarked(PROC_MARK_5);
 
 ## 6. 命令详解
 
-> 指令 id 见 `include/eventscript.h`；参数个数见 `include/event.h` 的 `_EventCmds`；
-> 表本体是 `event.c` 的 `gEventCmdInfoTable[]`。
+> 指令 id 见 `include/eventscript.h`；参数个数与处理函数见 `eventcmds.c` 的
+> `gEventCmdInfoTable[]`（`struct EventCmdInfo` 定义在 `include/event.h`）。
 
 ### 6.1 流程控制
 
@@ -343,7 +344,7 @@ Proc_LockEachMarked(PROC_MARK_5);
 |---|---|
 | `include/eventscript.h` 的 `EVT_CMD_*` | 指令 id（顺序即编号，**只能追加**） |
 | 同文件 `EvtXxx()` 宏 | 参数打包（`_EvtParams2/_4`） |
-| `include/event.h` 的 `_EventCmds` | `[EVT_CMD_X] = { 处理函数, 参数个数+1 }` |
+| `eventcmds.c` 的 `gEventCmdInfoTable[]` | `[EVT_CMD_X] = { 处理函数, 参数个数+1 }` |
 | `event.c` | `EvtCmd_Xxx` 实现，并加声明 |
 
 检查清单：
@@ -351,7 +352,7 @@ Proc_LockEachMarked(PROC_MARK_5);
 1. **size 含指令字本身**：`EvtSleep` = 2、`EvtFightScript` = 5；写错会让 VM 从参数中间
    开始解释，表现为「随机乱跳/卡死」。
 2. 不要插入到已有 id 之间（会改变所有后续命令的编号）；追加在 `EVT_CMD_WM_MAPTEXT_REMOVE`
-   之后，并同步 `_EventCmds` 的数组顺序（它用指定初始化器，顺序不强制但建议一致）。
+   之后，并同步 `eventcmds.c` 的 `gEventCmdInfoTable[]` 数组顺序（它用指定初始化器，顺序不强制但建议一致）。
 3. 需要每帧等待的命令：设 `on_idle` + `YIELD`；需要「重试本条」：`REPEAT`。
 4. 需要参数模板：在 `EvtCmd_*` 里用 `if (x == 0) x = proc->*_param;`。
 5. 跳过路径：开头判 `EVENT_FLAG_SKIPPED` 并决定 `CONTINUE` / `YIELD` / 忽略。
