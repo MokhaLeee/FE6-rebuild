@@ -14,22 +14,22 @@ enum { MAX_PERMANENT_FLAGS = 40 };
 
 enum
 {
-    TILE_COMMAND_NONE,
+	TILE_COMMAND_NONE,
 
-    TILE_COMMAND_VISIT    = 0x0E,
-    TILE_COMMAND_SEIZE    = 0x0F,
-    TILE_COMMAND_DOOR     = 0x10,
-    TILE_COMMAND_BRIDGE   = 0x11,
-    TILE_COMMAND_CHEST    = 0x12,
-    TILE_COMMAND_ARMORY   = 0x13,
-    TILE_COMMAND_VENDOR   = 0x14,
-    TILE_COMMAND_SECRET   = 0x15,
-    TILE_COMMAND_SHOP_UNK = 0x16,
+	TILE_COMMAND_VISIT = 0x0E,
+	TILE_COMMAND_SEIZE = 0x0F,
+	TILE_COMMAND_DOOR = 0x10,
+	TILE_COMMAND_BRIDGE = 0x11,
+	TILE_COMMAND_CHEST = 0x12,
+	TILE_COMMAND_ARMORY = 0x13,
+	TILE_COMMAND_VENDOR = 0x14,
+	TILE_COMMAND_SECRET = 0x15,
+	TILE_COMMAND_SHOP_UNK = 0x16,
 
-    TILE_COMMAND_PILLAGE  = 0x1D,
+	TILE_COMMAND_PILLAGE = 0x1D,
 
-    /* free movement: ground items / signs / mechanisms; no key involved */
-    TILE_COMMAND_INTERACT = 0x1E,
+	/* free movement: ground items / signs / mechanisms; no key involved */
+	TILE_COMMAND_INTERACT = 0x1E,
 };
 
 // NOTE: this uses the RNG that is usually used for aesthetic purposes
@@ -40,83 +40,83 @@ typedef uptr EventListScr;
 
 struct EventInfo
 {
-    /* 00 */ EventListScr const * list_script;
-    /* 04 */ void const * script; // could be EventScr, could be item list, could be "1"...
-    /* 08 */ u32 flag;
-    /* 0C */ u32 tile_command;
-    /* 10 */ u32 given_money;
-    /* 14 */ u32 given_iid;
-    /* 18 */ i8 x_location;
-    /* 19 */ i8 y_location;
-    /* 1A */ u8 pid_a;
-    /* 1B */ u8 pid_b;
+	/* 00 */ EventListScr const *list_script;
+	/* 04 */ void const *script; // could be EventScr, could be item list, could be "1"...
+	/* 08 */ u32 flag;
+	/* 0C */ u32 tile_command;
+	/* 10 */ u32 given_money;
+	/* 14 */ u32 given_iid;
+	/* 18 */ i8 x_location;
+	/* 19 */ i8 y_location;
+	/* 1A */ u8 pid_a;
+	/* 1B */ u8 pid_b;
 };
 
 struct SupportTalkEnt
 {
-    /* +00 */ u8 pid_a, pid_b;
-    /* +02 */ // pad
-    /* +04 */ u32 msg_talk_c;
-    /* +08 */ u32 msg_talk_b;
-    /* +0C */ u32 msg_talk_a;
+	/* +00 */ u8 pid_a, pid_b;
+	/* +02 */ // pad
+	/* +04 */ u32 msg_talk_c;
+	/* +08 */ u32 msg_talk_b;
+	/* +0C */ u32 msg_talk_a;
 };
 
 struct BattleTalkExtEnt
 {
-    /* 00 */ u8 pid_a;
-    /* 01 */ u8 pid_b;
-    /* 02 */ u8 chapter;
-    /* 03 */ // pad
-    /* 04 */ u32 msg;
-    /* 08 */ u32 flag;
+	/* 00 */ u8 pid_a;
+	/* 01 */ u8 pid_b;
+	/* 02 */ u8 chapter;
+	/* 03 */ // pad
+	/* 04 */ u32 msg;
+	/* 08 */ u32 flag;
 };
 
 struct BattleTalkEnt
 {
-    /* 00 */ u8 pid;
-    /* 01 */ u8 chapter;
-    /* 02 */ // pad
-    /* 04 */ u32 msg;
-    /* 08 */ u32 flag;
-    /* 0C */ u32 final_chapter_msg;
+	/* 00 */ u8 pid;
+	/* 01 */ u8 chapter;
+	/* 02 */ // pad
+	/* 04 */ u32 msg;
+	/* 08 */ u32 flag;
+	/* 0C */ u32 final_chapter_msg;
 };
 
 struct HardModeBonusLevelsOverrideEnt
 {
-    /* 00 */ u8 pid;
-    /* 04 */ int bonus_levels;
+	/* 00 */ u8 pid;
+	/* 04 */ int bonus_levels;
 };
 
 extern struct HardModeBonusLevelsOverrideEnt CONST_DATA gHardModeBonusLevelsOverrideList[];
 extern struct ProcScr CONST_DATA ProcScr_EndingBgmLooper[];
 
-void StartEventFromInfo(struct EventInfo const * info);
-struct EventInfo * SearchAvailableEvent(struct EventInfo * info);
-struct EventInfo * SearchNextAvailableEvent(struct EventInfo * info);
-int EvtListCmd_End(struct EventInfo * info);
-int EvtListCmd_Flag(struct EventInfo * info);
-int EvtListCmd_Turn(struct EventInfo * info);
-int EvtListCmd_TurnHard(struct EventInfo * info);
-int EvtListCmd_Talk(struct EventInfo * info);
-int EvtListCmd_Tile(struct EventInfo * info);
-int EvtListCmd_TileWithMapChange(struct EventInfo * info);
-int EvtListCmd_ItemChest(struct EventInfo * info);
-int EvtListCmd_Door(struct EventInfo * info);
-int EvtListCmd_Drawbridge(struct EventInfo * info);
-int EvtListCmd_Shop(struct EventInfo * info);
-int EvtListCmd_Area(struct EventInfo * info);
-int EvtListCmd_AreaHard(struct EventInfo * info);
-int EvtListCmd_Func(struct EventInfo * info);
-bool EventInfoCheckTalk(struct EventInfo * info, fu8 pid_a, fu8 pid_b);
+void StartEventFromInfo(struct EventInfo const *info);
+struct EventInfo *SearchAvailableEvent(struct EventInfo *info);
+struct EventInfo *SearchNextAvailableEvent(struct EventInfo *info);
+int EvtListCmd_End(struct EventInfo *info);
+int EvtListCmd_Flag(struct EventInfo *info);
+int EvtListCmd_Turn(struct EventInfo *info);
+int EvtListCmd_TurnHard(struct EventInfo *info);
+int EvtListCmd_Talk(struct EventInfo *info);
+int EvtListCmd_Tile(struct EventInfo *info);
+int EvtListCmd_TileWithMapChange(struct EventInfo *info);
+int EvtListCmd_ItemChest(struct EventInfo *info);
+int EvtListCmd_Door(struct EventInfo *info);
+int EvtListCmd_Drawbridge(struct EventInfo *info);
+int EvtListCmd_Shop(struct EventInfo *info);
+int EvtListCmd_Area(struct EventInfo *info);
+int EvtListCmd_AreaHard(struct EventInfo *info);
+int EvtListCmd_Func(struct EventInfo *info);
+bool EventInfoCheckTalk(struct EventInfo *info, fu8 pid_a, fu8 pid_b);
 int CheckActiveUnitArea(int x1, int y1, int x2, int y2);
 bool CheckAnyBlueUnitArea(int x1, int y1, int x2, int y2);
-bool Chapter6_CheckNoBlueInSouth(struct EventInfo * info);
-bool Chapter11B_CheckBlueInSouthwest(struct EventInfo * info);
-bool Chapter21_CheckBlueEntersSouth(struct EventInfo * info);
-bool Chapter21_CheckBlueInSoutheast(struct EventInfo * info);
-bool Chapter21_CheckBlueInWest(struct EventInfo * info);
-bool Chapter21_CheckBlueInSouthwest(struct EventInfo * info);
-bool Chapter21_CheckBlueInNortheast(struct EventInfo * info);
+bool Chapter6_CheckNoBlueInSouth(struct EventInfo *info);
+bool Chapter11B_CheckBlueInSouthwest(struct EventInfo *info);
+bool Chapter21_CheckBlueEntersSouth(struct EventInfo *info);
+bool Chapter21_CheckBlueInSoutheast(struct EventInfo *info);
+bool Chapter21_CheckBlueInWest(struct EventInfo *info);
+bool Chapter21_CheckBlueInSouthwest(struct EventInfo *info);
+bool Chapter21_CheckBlueInNortheast(struct EventInfo *info);
 bool CheckAnyRedUnitArea(int x1, int y1, int x2, int y2);
 bool CheckAvailableTurnEvent(void);
 void StartAvailableTurnEvents(void);
@@ -151,9 +151,9 @@ void StartAvailableMoveEvent(void);
 bool CheckChapterVictory(void);
 void StartChapterVictoryEvent(void);
 void CreateInitialRedUnits(void);
-struct UnitInfo const * GetDeployUnitInfoList(void);
-struct BattleTalkEnt const * GetAvailableBattleTalkExt(fu8 pid_a, fu8 pid_b);
-struct BattleTalkEnt const * GetAvailableBattleTalk(fu8 pid, struct BattleTalkEnt const * it);
+struct UnitInfo const *GetDeployUnitInfoList(void);
+struct BattleTalkEnt const *GetAvailableBattleTalkExt(fu8 pid_a, fu8 pid_b);
+struct BattleTalkEnt const *GetAvailableBattleTalk(fu8 pid, struct BattleTalkEnt const *it);
 bool CheckBattleTalk(fu8 pid_a, fu8 pid_b);
 void StartBattleTalk(fu8 pid_a, fu8 pid_b);
 bool CheckBattleDefeatTalk(fu8 pid);
@@ -181,9 +181,9 @@ void ResetPermanentFlags(void);
 void SetFlag(int flag);
 bool CheckFlag(int flag);
 void ClearFlag(int flag);
-u8 * GetPermanentFlagBits(void);
+u8 *GetPermanentFlagBits(void);
 int GetPermanentFlagBitsSize(void);
-u8 * GetChapterFlagBits(void);
+u8 *GetChapterFlagBits(void);
 int GetChapterFlagBitsSize(void);
 
 extern u8 gChapterFlagBits[(MAX_CHAPTER_FLAGS + CHAR_BIT - 1) / CHAR_BIT];
@@ -210,7 +210,7 @@ extern struct Text EWRAM_DATA Texts_DemoMonologue[];
 extern struct ProcScr CONST_DATA ProcScr_EndingTimeFlowMonologue[];
 extern struct ProcScr CONST_DATA ProcScr_TrueEnding_SortAllies[];
 extern u8 EWRAM_DATA gEndingSceneKind; // ending related value
-extern EventScr const * CONST_DATA EventScrs_DemoScene[];
+extern EventScr const *CONST_DATA EventScrs_DemoScene[];
 extern struct ProcScr CONST_DATA ProcScr_Epilogue_BgmFadeIn[];
 extern struct ProcScr CONST_DATA ProcScr_Epilogue_BgmFadeOut[];
 
