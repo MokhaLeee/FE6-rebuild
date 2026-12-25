@@ -385,7 +385,7 @@ void WmRotIntro_Init(struct Proc *proc)
 {
 	proc->timer1 = 0;
 	InitScanlineEffect();
-	func_fe6_08069C74();
+	StartScanlineWindowEffect();
 
 	SetBlendTargetA(1, 1, 1, 1, 1);
 	SetBlendBackdropA(1);
@@ -406,7 +406,7 @@ void WmRotIntro_Init(struct Proc *proc)
 
 void WmRotIntro_Loop(struct Proc *proc)
 {
-	func_fe6_08069DA4(0x78, 0x50, Interpolate(INTERPOLATE_RCUBIC, 1, 200, proc->timer1, 45));
+	UpdateMapAnimScanline(0x78, 0x50, Interpolate(INTERPOLATE_RCUBIC, 1, 200, proc->timer1, 45));
 	SetBlendBrighten(Interpolate(INTERPOLATE_LINEAR, 0x10, 0, proc->timer1, 40));
 
 	if (++proc->timer1 == 40)

@@ -205,9 +205,9 @@ Proc_EndEach(ProcScr_WmSprite);
 
 名字叫 Rot，实际是**从中心扩散的圆形窗口 + 亮度渐显**：
 
-- `Init`：`InitScanlineEffect()`、`func_fe6_08069C74()`（开 Win0 + HBlank 回调，
+- `Init`：`InitScanlineEffect()`、`StartScanlineWindowEffect()`（开 Win0 + HBlank 回调，
   `src/Common/sys/scanline.c`）、混合目标全开、`SetBlendBrighten(0)`；
-- `Loop`：每帧 `func_fe6_08069DA4(0x78, 0x50, Interpolate(RCUBIC, 1, 200, t, 45))`
+- `Loop`：每帧 `UpdateMapAnimScanline(0x78, 0x50, Interpolate(RCUBIC, 1, 200, t, 45))`
   重算 HBlank 窗口表（半径 1→200），`SetBlendBrighten(Interpolate(LINEAR, 0x10, 0, t, 40))`，
   40 帧后 `Break`；
 - `End`：`SetBlendNone()`、关 HBlank、关窗口。

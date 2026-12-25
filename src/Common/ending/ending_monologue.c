@@ -161,7 +161,7 @@ void EndingMonologue_Init(void)
 	OpAnim_SetWin0Layers(1, 0, 1, 0, 1);
 
 	InitScanlineEffect();
-	SetOnHBlankA(OnHBlank_08069FD8);
+	SetOnHBlankA(HBlank_ScanlineBldAlpha);
 	Scanline_SetupMonologue();
 
 	gEndingMonologueTextDone = false;

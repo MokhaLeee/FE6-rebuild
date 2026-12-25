@@ -56,7 +56,7 @@ void Monologue_Init(struct Proc * proc)
     SetBlendTargetB(0, 0, 0, 1, 0);
 
     InitScanlineEffect();
-    SetOnHBlankA(OnHBlank_08069FD8);
+    SetOnHBlankA(HBlank_ScanlineBldAlpha);
     Scanline_SetupMonologue();
 
     Decompress(Img_MonologueBG, (void *)BG_VRAM + GetBgChrOffset(BG_3));

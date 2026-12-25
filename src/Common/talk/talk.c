@@ -1801,7 +1801,7 @@ void StartPutTalkSpriteText(int x, int y, int chr, int palid, ProcPtr parent)
     proc->timer1 = palid;
 
     InitScanlineEffect();
-    func_fe6_0806A218(y + 7, y + 41, 0x44C3, 0x7247);
+    StartScanlinePalette19And1DGradient(y + 7, y + 41, 0x44C3, 0x7247);
 }
 
 void EndPutTalkSpriteText(void)

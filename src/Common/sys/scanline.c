@@ -16,7 +16,7 @@ void InitScanlineEffect(void)
 
 void OnHBlank_WinHScanlines(void);
 
-void func_fe6_08069C74(void)
+void StartScanlineWindowEffect(void)
 {
 	SetWinEnable(1, 0, 0);
 	SetWin0Box(0, 0, DISPLAY_WIDTH, DISPLAY_HEIGHT);
@@ -25,14 +25,14 @@ void func_fe6_08069C74(void)
 	SetOnHBlankA(OnHBlank_WinHScanlines);
 }
 
-void func_fe6_08069DA4(int x, int y, int arg_08)
+void UpdateMapAnimScanline(int x, int y, int arg_08)
 {
 	InitScanlineBuf(gManimScanlineBufs[1]);
-	func_fe6_0806A51C(gManimScanlineBufs[1], x, y, arg_08);
+	MapAnimScanlineCore(gManimScanlineBufs[1], x, y, arg_08);
 	SwapScanlineBufs();
 }
 
-void func_fe6_08069DD8(void)
+void ResetScanLineHBlank(void)
 {
 	SetOnHBlankA(NULL);
 }
@@ -50,7 +50,7 @@ void OnHBlank_WinHScanlines(void)
 	REG_WIN0H = gManimActiveScanlineBuf[vcount];
 }
 
-void OnHBlank_08069E50(void)
+void HBlank_ScanlineWin0AndBg2Hofs(void)
 {
 	u16 vcount = REG_VCOUNT;
 
@@ -79,7 +79,7 @@ void OnHBlank_ManimFrameGradient(void)
 	((u16 volatile *) PLTT)[0x10 * (BGPAL_MANIM_INFOFRAME + 1) + 1] = gManimActiveScanlineBuf[DISPLAY_HEIGHT + vcount];
 }
 
-void OnHBlank_08069F58(void)
+void HBlank_ScanlinePalette19And1D(void)
 {
 	u16 vcount = REG_VCOUNT;
 
@@ -94,7 +94,7 @@ void OnHBlank_08069F58(void)
 	((u16 volatile *) PLTT)[0x10 * 0x1D + 4] = gManimActiveScanlineBuf[vcount];
 }
 
-void OnHBlank_08069FD8(void)
+void HBlank_ScanlineBldAlpha(void)
 {
 	u16 vcount = REG_VCOUNT;
 
@@ -107,7 +107,7 @@ void OnHBlank_08069FD8(void)
 	REG_BLDALPHA = gManimActiveScanlineBuf[vcount];
 }
 
-void OnHBlank_0806A040(void)
+void HBlank_ScanlineBg0AndBg1Offsets(void)
 {
 	u16 vcount = REG_VCOUNT;
 
@@ -138,15 +138,15 @@ void StartManimFrameGradientScanlineEffect(fu16 y_top, fu16 y_bottom, fu16 color
 	#undef RGB_HALVED
 }
 
-void func_fe6_0806A218(fu16 y_top, fu16 y_bottom, fu16 color_a, fu16 color_b)
+void StartScanlinePalette19And1DGradient(fu16 y_top, fu16 y_bottom, fu16 color_a, fu16 color_b)
 {
 	PrepareGradientScanlineBuf(gManimScanlineBufs[1], y_top, y_bottom, color_a, color_b);
 	SwapScanlineBufs();
 
-	SetOnHBlankA(OnHBlank_08069F58);
+	SetOnHBlankA(HBlank_ScanlinePalette19And1D);
 }
 
-void func_fe6_0806A270(int x, int y, int a, int b, u8 const *unk)
+void PrepareScanlineBufWinFromLut(int x, int y, int a, int b, u8 const *unk)
 {
 	int var_10 = 0;
 
@@ -239,7 +239,7 @@ void SetScanlineBufWinR(u16 *buf, int x, int y)
 	((u8 *) (buf + y))[0] = x;
 }
 
-void func_fe6_0806A51C(u16 *buf, int x, int y, int arg_0C)
+void MapAnimScanlineCore(u16 *buf, int x, int y, int arg_0C)
 {
 	int var_10, i;
 
@@ -333,7 +333,7 @@ void Scanline_SetupMonologue(void)
 	}
 }
 
-u16 *func_fe6_0806A87C(int buf_id, int scanline)
+u16 *GetScanlineBuf(int buf_id, int scanline)
 {
 	return gManimScanlineBufs[buf_id] + scanline;
 }

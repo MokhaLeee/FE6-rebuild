@@ -1952,7 +1952,7 @@ void ManimTorchFx_Init(struct ManimTorchFxProc * proc)
     StartSpriteAnimProc(SpriteAnim_ManimTorch, proc->x + 4, proc->y, OAM2_CHR(OBCHR_MANIM_EFFECT) + OAM2_PAL(OBPAL_MANIM_EFFECT), 0, 2);
 
     InitScanlineEffect();
-    func_fe6_08069C74();
+    StartScanlineWindowEffect();
     SetDefaultManimScreenConf();
 
     SetBlendAlpha(0, 0x10);
@@ -1963,7 +1963,7 @@ void ManimTorchFx_Expand(struct ManimTorchFxProc * proc)
     int radius, ca;
 
     radius = Interpolate(INTERPOLATE_RCUBIC, 1, 160, proc->clock, 80);
-    func_fe6_08069DA4(proc->x + 8, proc->y + 8, radius);
+    UpdateMapAnimScanline(proc->x + 8, proc->y + 8, radius);
 
     proc->clock++;
 
@@ -1986,7 +1986,7 @@ void ManimTorchFx_Fade(struct ManimTorchFxProc * proc)
     int radius, ca;
 
     radius = Interpolate(INTERPOLATE_RCUBIC, 1, 160, proc->clock, 80);
-    func_fe6_08069DA4(proc->x + 8, proc->y + 8, radius);
+    UpdateMapAnimScanline(proc->x + 8, proc->y + 8, radius);
 
     proc->clock++;
 
@@ -2005,7 +2005,7 @@ void ManimTorchFx_Fade(struct ManimTorchFxProc * proc)
 
 void ManimTorchFx_ResetHBlank(struct ManimTorchFxProc * proc)
 {
-    func_fe6_08069DD8();
+    ResetScanLineHBlank();
 }
 
 struct ManimBerserkFxProc
@@ -2306,8 +2306,8 @@ void ManimWaveFx_Init(struct ManimWaveFxProc * proc)
     PlaySeSpacial(SONG_FD, proc->x);
 
     InitScanlineEffect();
-    func_fe6_08069C74();
-    SetOnHBlankA(OnHBlank_08069E50);
+    StartScanlineWindowEffect();
+    SetOnHBlankA(HBlank_ScanlineWin0AndBg2Hofs);
     SetDefaultManimScreenConf();
     SetBlendAlpha(0x10, 0x10);
 
@@ -2335,7 +2335,7 @@ void ManimWaveFx_Expand(struct ManimWaveFxProc * proc)
         Proc_Break(proc);
     }
 
-    func_fe6_0806A270(proc->x, proc->y, ++proc->radius, 12, gManimWaveLut);
+    PrepareScanlineBufWinFromLut(proc->x, proc->y, ++proc->radius, 12, gManimWaveLut);
 }
 
 void ManimWaveFx_Shrink(struct ManimWaveFxProc * proc)
@@ -2346,7 +2346,7 @@ void ManimWaveFx_Shrink(struct ManimWaveFxProc * proc)
         Proc_Break(proc);
     }
 
-    func_fe6_0806A270(proc->x, proc->y, --proc->radius, 12, gManimWaveLut);
+    PrepareScanlineBufWinFromLut(proc->x, proc->y, --proc->radius, 12, gManimWaveLut);
 }
 
 struct ManimSilenceFxProc
@@ -2566,7 +2566,7 @@ void ManimUnlockFx_Init(struct ManimUnlockFxProc * proc)
     StartPalCycle(Pal_ManimUnlockBg, 0x20 * BGPAL_MANIM_EFFECT, 0x20, 4, proc);
 
     InitScanlineEffect();
-    func_fe6_08069C74();
+    StartScanlineWindowEffect();
     SetDefaultManimScreenConf();
 
     SetBlendAlpha(0x10, 0x10);
@@ -2580,7 +2580,7 @@ void ManimUnlockFx_Open(struct ManimUnlockFxProc * proc)
 
     proc->clock++;
 
-    func_fe6_08069DA4(proc->x, proc->y, radius);
+    UpdateMapAnimScanline(proc->x, proc->y, radius);
 
     if (proc->clock >= 30)
     {
@@ -2599,7 +2599,7 @@ void ManimUnlockFx_Close(struct ManimUnlockFxProc * proc)
 
     proc->clock++;
 
-    func_fe6_08069DA4(proc->x, proc->y, radius);
+    UpdateMapAnimScanline(proc->x, proc->y, radius);
 
     if (proc->clock >= 30)
         Proc_Break(proc);
