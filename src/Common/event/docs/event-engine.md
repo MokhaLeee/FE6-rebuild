@@ -256,6 +256,8 @@ Proc_LockEachMarked(PROC_MARK_5);
 | `EvtGoto(id)` | id | `EventGotoLabel()`：从 `script_start` 线性扫到 `EVT_CMD_END`，找 `LABEL + id`；命中 `script = label + size` + `JUMPED`；**找不到 → `YIELD`（本帧停，pc 已越过该命令 → 跳转被忽略）** | 见左 |
 | `EvtJump(scr)` | 脚本地址 | `script = script_start = 新脚本` | `JUMPED` |
 | `EvtFunc(f)` | 函数地址 | 调 `f(proc)`；若 f 改了 `proc->script` → `JUMPED` | 见左 |
+| `EvtRequestPrep` / `EvtCancelPrep` | `EvtFunc` | [开章脚本](../../gameflow/docs/event-prep.md)将准备请求置 1 / 0，最后一次写入生效 | `CONTINUE` |
+| `EvtGotoIfPrepSave(id)` | `EvtGotoIfFunc` | 开章时从准备存档进入则跳至标签 id | `JUMPED` / `CONTINUE` |
 | `EvtFuncUntil(f)` | 函数地址 | 每帧调；返回 TRUE 才继续 | `CONTINUE` / `REPEAT` |
 | `EvtFuncWhile(f)` | 函数地址 | 返回 TRUE 就重试 | `REPEAT` / `CONTINUE` |
 | `EvtSleep(n)` | n | `sleep_duration = n-1`（n>0），`YIELD`；跳过时直接 `YIELD` | `YIELD` |
@@ -451,7 +453,7 @@ EvtEnd
 | 事件触发 | `StartEventFromInfo` + `StartAvailable*` | `StartEventFromInfo(info, EV_EXEC_CUTSCENE)` + `specialEventsWhenUnitSelected/WhenDestSelected/AfterUnitMoved` + `tutorialEvents` |
 | 过渡/跳过 | `EVENT_FLAG_SKIPPED` + `PROC_MARK_5` | 同样的 flag + `EventEngineExists`/`EV_EXEC_CUTSCENE` 区分 |
 | 章节切换 | `EvtNextChapter` | `EvtCmd_NextChapter`（`eventscr.c`）|
-| 数据 | `ChapterEventInfo`（turn/talk/tile/move + units + victory） | `ChapterEventGroup`（turn/character/location/misc + 3 个 special + tutorial + traps + 多套编成） |
+| 数据 | `ChapterEventInfo`（turn/talk/tile/move + units + victory + beginning/after_prep） | `ChapterEventGroup`（turn/character/location/misc + 3 个 special + tutorial + traps + 多套编成） |
 | 结束事件 | `ShouldCallEndEvent` / `MaybeCallEndEvent_` | 同名同义 |
 | 等待事件 | `StartAvailableMoveEvents`（`event_list_move`） | `CheckForWaitEvents` / `RunWaitEvents`（misc 列表 + `x/y`） |
 

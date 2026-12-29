@@ -1,6 +1,6 @@
 # gameflow 模块文档
 
-这个目录覆盖 `src/Common/gameflow/` 的两条主流程和一篇跨模块**调研笔记**；目标是
+这个目录覆盖 `src/Common/gameflow/` 的两条主流程、跨模块调研和开章流程设计；目标是
 **改代码时的参考手册**，不是源码导读。自由移动已迁到独立模块，文档见
 `src/Core/FreeMu/docs/`。
 
@@ -9,6 +9,7 @@
 | [gamecontroller.md](gamecontroller.md) | 游戏主状态机：开机 → 序章 → 标题 → 主菜单 → 章节 → 结局 / 擦档 | 要改「游戏去哪」「章节前后流程」「GAME_ACTION 语义」 |
 | [playerphase.md](playerphase.md) | 玩家阶段：光标 → 移动 → 范围 → 动作 → 收尾 → 再移动 | 要改按键、移动选择、动作、范围显示、状态画面往返 |
 | [phase-internals.md](phase-internals.md) | 交叉调研笔记：BmMain 调度、PlayerPhase 输入/落地、Event 锁与队列、Chapter 开始/恢复/结束/存档，以及跨模块隐性契约 | 要改 `bm.c` / `playerphase.c` / `event.c` / `chapter.c` 之前先看 |
+| [event-prep.md](event-prep.md) | 开章事件控制出击准备（P0–P2） | 调整开章剧情、准备入口、准备存档恢复或迁移第二章时看 |
 
 > 自由移动的简明版 / 分步计划 / 设计稿已移出本目录：
 > `src/Core/FreeMu/docs/freemovement-brief.md`、`freemovement-plan.md`、

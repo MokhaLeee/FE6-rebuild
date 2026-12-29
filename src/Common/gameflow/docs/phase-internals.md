@@ -79,7 +79,8 @@
 `ProcScr_BmMain`（tree 2，mark 2）的关键段：
 
 ```
-L_BMMAIN_INIT         ProcScr_PrepPhase（有准备阶段时）→ ProcScr_ChapterIntro（标题卡）
+L_BMMAIN_INIT         可选 beginning → 条件启动 ProcScr_PrepPhase
+                      ProcScr_ChapterIntro（标题卡）→ 可选 after_prep
 L_BMMAIN_CHANGEPHASE  PROC_CALL_2(BmMain_ChangePhase) → PROC_CALL(BmMain_SuspendBeforePhase)
 L_BMMAIN_STARTPHASE   ProcScr_InitPhaseCursor（非锁定）
                       ProcScr_PhaseIntro（锁定，阶段横幅）
@@ -97,9 +98,9 @@ L_BMMAIN_DURINGPHASE  PROC_REPEAT(BmMain_StartPhase)
 
 要点：
 
-- `L_BMMAIN_INIT` 是本仓库唯一「章节开场」落脚点：准备阶段、标题卡都在这里；
-  章节开场**事件**不在这里，它在 `event_list_turn` 的 `turn 1 / FACTION_BLUE` 条目，
-  由 `BmMain_ChangePhase` 触发。
+- `L_BMMAIN_INIT` 支持[事件控制出击准备](event-prep.md)。两段脚本各自按是否配置执行。
+  第二章在 GREEN / 0 只执行 after_prep，准备由 `has_prep` 默认开启。旧章开场剧情仍可
+  挂在 `event_list_turn` 的 `turn 1 / FACTION_BLUE` 条目，由 `BmMain_ChangePhase` 触发。
 - `STARTPHASE` 的 `ProcScr_PhaseIntro` 会显示「玩家阶段/敌方阶段」横幅；它按
   `gPlaySt.faction` 取文字。想让自由移动有自己的横幅，改这里而不是改阶段 proc。
 - `DURINGPHASE` 之后的三个动作是**阶段结束后固定要做的**：狂暴单位、陷阱更新、
@@ -430,7 +431,7 @@ StartMapMain(parent)           /* SpawnProc(BmMain, tree 2); parent->lock_cnt++ 
 压黑 + backdrop
 ```
 
-它**不**负责：章节开场事件（在 `event_list_turn`）、准备阶段（BmMain 的 INIT）、
+它**不**负责：开章事件和准备阶段（BmMain 的 INIT）、回合事件（切阵营时扫描）、
 玩家单位编成（`InitUnits` / 事件 `EvtLoadUnitsParty` 等）。
 
 ### 5.2 `StartMapMain` / `EndMapMain`

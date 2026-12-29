@@ -468,7 +468,7 @@ L_GAMECTRL_SRAMRESET
 
 | BmMain 标签/命令 | 作用 |
 |---|---|
-| `L_BMMAIN_INIT` | `START_CHILD_LOCKING(ProcScr_PrepPhase)`（有准备阶段时）、`ProcScr_ChapterIntro` |
+| `L_BMMAIN_INIT` | [可选开章事件 → 条件准备 → 标题卡 → 可选出击后事件](event-prep.md)，均在第一次切阵营之前 |
 | `L_BMMAIN_CHANGEPHASE` | `PROC_CALL_2(BmMain_ChangePhase)`：切阵营（蓝→红→绿→蓝）、回合数 +1、`DoTurnSupportExp`，并有 `CheckAvailableTurnEvent`/`StartAvailableTurnEvents` |
 | `L_BMMAIN_STARTPHASE` | 阶段光标、`ProcScr_PhaseIntro`、状态治疗/中毒/地形 heal 的展示、`BMapMain_PrePhaseHook` |
 | `L_BMMAIN_DURINGPHASE` | `PROC_REPEAT(BmMain_StartPhase)`：蓝方起 `ProcScr_PlayerPhase`，红/绿起 `ProcScr_AiPhase`（都 `Proc_StartBlocking`） |

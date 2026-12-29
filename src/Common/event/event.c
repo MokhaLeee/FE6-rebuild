@@ -1059,6 +1059,7 @@ void EventLoadUnitsAsParty(struct EventProc *proc)
 	int id;
 	struct Unit *unit;
 
+	bool use_prep = bm_prep_requested();
 	int blueCount = 0;
 
 	FOR_UNITS_FACTION(FACTION_BLUE, unit, {
@@ -1068,10 +1069,10 @@ void EventLoadUnitsAsParty(struct EventProc *proc)
 		blueCount++;
 	})
 
-	if (blueCount > 0 && GetChapterInfo(gPlaySt.chapter)->has_prep)
+	if (blueCount > 0 && use_prep)
 		return;
 
-	if (GetChapterInfo(gPlaySt.chapter)->has_prep) {
+	if (use_prep) {
 		FOR_UNITS_FACTION(FACTION_BLUE, unit, {
 			if (unit->flags & UNIT_FLAG_DEAD)
 				continue;

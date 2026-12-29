@@ -86,6 +86,8 @@ word2: 参数（≤4 字节，用 EvtList/Turn/Tile/... 宏打包）
 | `event_list_move` | 移动事件（单位落地后扫） |
 | `units_red` / `units_blue` | 初始编成（`*UnitInfo` 数组） |
 | `event_script_victory` | 胜利脚本 |
+| `event_script_beginning` | 可选开章脚本，准备读档时也执行。用 `EvtRequestPrep` / `EvtCancelPrep` 覆盖 `has_prep` 默认值 |
+| `event_script_after_prep` | 可选脚本，标题卡后、首次切阵营前执行，跳过准备也会调用，见[开章流程](../../gameflow/docs/event-prep.md) |
 
 `GetChapterEventInfo(chapter)` 取法：
 
@@ -363,7 +365,7 @@ src/Common/worldmap/worldmap_eventscr.c   世界地图开场脚本 EventScr_Wm_C
 
 | 主题 | FE6（本仓库） | FE8U |
 |---|---|---|
-| 章节事件结构 | `ChapterEventInfo`：turn/talk/tile/move + units + victory | `ChapterEventGroup`：turn/character/location/misc + 3 个 special + tutorial + traps + 多套编成 |
+| 章节事件结构 | `ChapterEventInfo`：turn/talk/tile/move + units + victory + beginning/after_prep | `ChapterEventGroup`：turn/character/location/misc + 3 个 special + tutorial + traps + 多套编成 |
 | 触发封装 | `CheckAvailable*` / `StartAvailable*` | `RunTutorialEvent(TUTORIAL_EVT_TYPE_*)` + `TryCallSelectEvents` / `StartDestSelectedEvent` / `StartAfterUnitMovedEvent` / `CheckForWaitEvents` / `RunWaitEvents` |
 | 事件执行模式 | 隐式（加锁/`no_map`） | 显式 `CallEvent(scr, EV_EXEC_CUTSCENE)` |
 | 分队/遭遇战 | 无（不涉及） | 编成三选一（`playerUnitsChoice*` / `enemyUnitsChoice*`） |

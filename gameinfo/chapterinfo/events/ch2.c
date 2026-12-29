@@ -356,7 +356,6 @@ EvtLabel(2)
  */
 static CONTENT_DATA const EventListScr EventListScr_Chapter2_Turn[] =
 {
-	EvtListTurn(0, EventScr_Chapter2_Opening, 1, 0, FACTION_BLUE)
 	EvtListTurn(0, EventScr_Chapter2_DieckComes, 2, 0, FACTION_BLUE)
 	EvtListEnd
 };
@@ -396,4 +395,5 @@ CONTENT_DATA const struct ChapterEventInfo ChapterEventInfo_Chapter2 =
 	.units_red = UnitInfo_Chapter2_RedDummy,
 	.units_blue = UnitInfo_Chapter2_Blue,
 	.event_script_victory = EventScr_Chapter2_Victory,
+	.event_script_after_prep = EventScr_Chapter2_Opening,
 };

@@ -28,6 +28,10 @@
 #include "ai_phase.h"
 #include "ui.h"
 #include "eventinfo.h"
+#include "debug.h"
+#if CONFIG_TEST_MENU
+#include "test_scene.h"
+#endif
 #include "save_game.h"
 
 #include "constants/videoalloc_global.h"
@@ -64,6 +68,18 @@ struct UnkMapCursorProc
 	/* 38 */ int duration;
 };
 
+/* StartMapMain keeps the controller in struct Proc::ptr at 0x54. */
+struct bm_main_proc {
+	PROC_HEADER;
+	bool8 prep_requested;
+};
+
+STATIC_ASSERT(sizeof(struct bm_main_proc) <= offsetof(struct Proc, ptr));
+
+static void bm_main_init_opening(struct bm_main_proc *proc);
+static bool bm_main_start_beginning(struct bm_main_proc *proc);
+static bool bm_main_start_prep(struct bm_main_proc *proc);
+static bool bm_main_after_prep(struct bm_main_proc *proc);
 static void HandleChangePhase(void);
 
 static int BmMain_ChangePhase(ProcPtr proc);
@@ -83,11 +99,14 @@ struct ProcScr CONST_DATA ProcScr_BmMain[] = {
 	PROC_19,
 	PROC_19,
 	PROC_MARK(PROC_MARK_2),
+	PROC_CALL(bm_main_init_opening),
 	PROC_YIELD,
 
 PROC_LABEL(L_BMMAIN_INIT),
-	PROC_START_CHILD_LOCKING(ProcScr_PrepPhase),
+	PROC_CALL_2(bm_main_start_beginning),
+	PROC_CALL_2(bm_main_start_prep),
 	PROC_START_CHILD_LOCKING(ProcScr_ChapterIntro),
+	PROC_CALL_2(bm_main_after_prep),
 
 	// fallthrough
 
@@ -368,6 +387,89 @@ void UnlockGame(void)
 u8 GetGameLock(void)
 {
 	return gBmSt.lock;
+}
+
+/* Initialize before the first yield, including on suspend resumes. */
+static void bm_main_init_opening(struct bm_main_proc *proc)
+{
+	proc->prep_requested = GetChapterInfo(gPlaySt.chapter)->has_prep || is_prep_save();
+}
+
+static bool bm_main_start_beginning(struct bm_main_proc *proc)
+{
+	const struct ChapterEventInfo *events = GetChapterEventInfo(gPlaySt.chapter);
+
+	if (!events->event_script_beginning)
+		return TRUE;
+
+	StartEvent(events->event_script_beginning);
+	return FALSE;
+}
+
+/* In the beginning script this bit identifies a save made during prep. */
+bool is_prep_save(void)
+{
+	return (gPlaySt.flags & PLAY_FLAG_PREP) != 0;
+}
+
+static void set_prep_request(bool requested)
+{
+	struct bm_main_proc *proc = FindProc(ProcScr_BmMain);
+
+	if (proc)
+		proc->prep_requested = requested;
+}
+
+void request_prep(struct EventProc *event)
+{
+	set_prep_request(TRUE);
+}
+
+void cancel_prep(struct EventProc *event)
+{
+	set_prep_request(FALSE);
+}
+
+bool bm_prep_requested(void)
+{
+	struct bm_main_proc *proc = FindProc(ProcScr_BmMain);
+
+	return proc && proc->prep_requested;
+}
+
+static bool bm_main_start_prep(struct bm_main_proc *proc)
+{
+#if CONFIG_TEST_MENU
+	if (gTestSkipPrep)
+		proc->prep_requested = FALSE;
+#endif
+	if (proc->prep_requested) {
+		const struct UnitInfo *units = GetDeployUnitInfoList();
+
+		if (!units || !units->pid) {
+			Errorf("Missing deployment positions for chapter %d\n", gPlaySt.chapter);
+			proc->prep_requested = FALSE;
+		}
+	}
+
+	if (proc->prep_requested)
+		SpawnProcLocking(ProcScr_PrepPhase, proc);
+	else
+		gPlaySt.flags &= ~PLAY_FLAG_PREP;
+
+	/* Preserve the original yield even on chapters without preparation. */
+	return FALSE;
+}
+
+static bool bm_main_after_prep(struct bm_main_proc *proc)
+{
+	const struct ChapterEventInfo *events = GetChapterEventInfo(gPlaySt.chapter);
+
+	if (!events->event_script_after_prep)
+		return TRUE;
+
+	StartEvent(events->event_script_after_prep);
+	return FALSE;
 }
 
 static void HandleChangePhase(void)

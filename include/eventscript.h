@@ -186,6 +186,13 @@ enum
 #define EvtFunc(func) \
 	EVT_CMD_FUNC, (EventScr)(func),
 
+/* Override the chapter default. BmMain checks the result after EvtEnd. */
+#define EvtRequestPrep \
+	EvtFunc(request_prep)
+
+#define EvtCancelPrep \
+	EvtFunc(cancel_prep)
+
 #define EvtFuncUntil(func) \
 	EVT_CMD_FUNC_UNTIL, (EventScr)(func),
 
@@ -209,6 +216,10 @@ enum
 
 #define EvtGotoIfFunc(id, func) \
 	EVT_CMD_GOTO_IFY_FUNC, (id), (EventScr)(func),
+
+/* Beginning scripts can skip one-time changes while rebuilding the map. */
+#define EvtGotoIfPrepSave(id) \
+	EvtGotoIfFunc(id, is_prep_save)
 
 #define EvtGotoIfNotFunc(id, func) \
 	EVT_CMD_GOTO_IFN_FUNC, (id), (EventScr)(func),

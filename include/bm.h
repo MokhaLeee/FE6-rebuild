@@ -197,6 +197,8 @@ void Unused_08016344(int x, int y, int duration);
 int GetActiveMapSong(void);
 void StartMapSongBgm(void);
 
+bool bm_prep_requested(void);
+
 extern struct ProcScr CONST_DATA ProcScr_BmMain[];
 extern struct ProcScr CONST_DATA ProcScr_CamMove[];
 

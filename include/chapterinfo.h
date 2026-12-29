@@ -15,6 +15,8 @@ struct ChapterEventInfo
     /* 10 */ struct UnitInfo const * units_red;
     /* 14 */ struct UnitInfo const * units_blue;
     /* 18 */ EventScr const * event_script_victory;
+	/* 1C */ EventScr const *event_script_beginning;
+	/* 20 */ EventScr const *event_script_after_prep;
 };
 
 struct ChapterInfo const * GetChapterInfo(int chapter);
