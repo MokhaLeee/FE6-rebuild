@@ -37,5 +37,6 @@ extern struct ProcScr CONST_DATA ProcScr_InitPhaseCursor[];
 extern struct ProcScr CONST_DATA ProcScr_ReturnFromStatScreen[];
 extern struct ProcScr CONST_DATA ProcScr_PhaseIntro[];
 extern struct ProcScr CONST_DATA ProcScr_ChapterIntro[];
+extern struct ProcScr CONST_DATA ProcScr_ChapterIntroFadeToMap[];
 
 #endif // BMFX_H

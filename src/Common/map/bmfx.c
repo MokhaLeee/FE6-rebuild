@@ -30,6 +30,7 @@
 #include "trap.h"
 #include "bmio.h"
 #include "supply.h"
+#include "chapter.h"
 #include "chapterinfo.h"
 #include "subtitlehelp.h"
 #include "menuinfo.h"
@@ -370,6 +371,7 @@ static void ChapterIntro_Begin_0801E220(struct Proc *proc);
 static void ChapterIntro_Loop_0801E244(struct Proc *proc);
 static void ChapterIntro_0801E2B0(struct Proc *proc);
 static void ChapterIntro_InitMapDisplay(struct Proc *proc);
+static void restore_map_after_prep(void);
 static void ChapterIntro_BeginFadeToMap(struct Proc *proc);
 static void ChapterIntro_LoopFadeToMap(struct Proc *proc);
 static void ChapterIntro_BeginCloseText(struct Proc *proc);
@@ -381,6 +383,13 @@ static void ChapterIntro_LoopFadeOut(struct Proc *proc);
 static void ChapterIntro_BeginFastFadeToMap(struct Proc *proc);
 static void ChapterIntro_LoopFastFadeToMap(struct Proc *proc);
 static void ChapterIntro_SetSkipTarget(short arg, struct Proc *proc);
+
+struct ProcScr CONST_DATA ProcScr_ChapterIntroFadeToMap[] = {
+	PROC_CALL(restore_map_after_prep),
+	PROC_CALL(ChapterIntro_BeginFastFadeToMap),
+	PROC_REPEAT(ChapterIntro_LoopFastFadeToMap),
+	PROC_END,
+};
 
 struct ProcScr CONST_DATA ProcScr_ChapterIntro[] = {
 	PROC_CALL(LockBmDisplay),
@@ -1921,10 +1930,34 @@ static void ChapterIntro_0801E2B0(struct Proc *proc)
 	gBmSt.camera.y = 40 * 16;
 }
 
-static void ChapterIntro_InitMapDisplay(struct Proc *proc)
+static void set_chapter_opening_camera(void)
 {
 	int val;
 
+	val = GetChapterInfo(gPlaySt.chapter)->coord_x;
+	val = GetCameraCenteredX(val * 16);
+	val = (val + 15) & 0x1F0;
+	gBmSt.camera.x = val;
+
+	val = GetChapterInfo(gPlaySt.chapter)->coord_y;
+	val = GetCameraCenteredY(val * 16);
+	val = (val + 15) & 0x3F0;
+	gBmSt.camera.y = val;
+}
+
+static void restore_map_after_prep(void)
+{
+	DisableTilesetPalAnim();
+	set_chapter_opening_camera();
+	RefreshEntityMaps();
+	InitBmDisplay();
+
+	/* The menu left full-screen darkening on. The fast fade uses palettes. */
+	SetBlendNone();
+}
+
+static void ChapterIntro_InitMapDisplay(struct Proc *proc)
+{
 	SetDispEnable(1, 1, 1, 1, 1);
 
 	SetBlendAlpha(0x10, 0);
@@ -1942,15 +1975,7 @@ static void ChapterIntro_InitMapDisplay(struct Proc *proc)
 	ApplyUnitSpritePalettes();
 	ApplySystemObjectsGraphics();
 
-	val = GetChapterInfo(gPlaySt.chapter)->coord_x;
-	val = GetCameraCenteredX(val * 16);
-	val = (val + 15) & 0x1F0;
-	gBmSt.camera.x = val;
-
-	val = GetChapterInfo(gPlaySt.chapter)->coord_y;
-	val = GetCameraCenteredY(val * 16);
-	val = (val + 15) & 0x3F0;
-	gBmSt.camera.y = val;
+	set_chapter_opening_camera();
 
 	RefreshEntityMaps();
 	RenderMap();

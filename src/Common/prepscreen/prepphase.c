@@ -42,6 +42,7 @@ static void PrepPhase_DownInitCamera(struct Proc *proc);
 static void PrepPhase_LeftInitCamera(struct Proc *proc);
 static void PrepPhase_UpInitCamera(struct Proc *proc);
 static void PrepPhase_InitCameraLoop(struct Proc *proc);
+static bool prep_phase_fade_out(struct Proc *proc);
 static void PrepPhase_Init(struct Proc *proc);
 static void PrepPhase_WatchRoy(struct Proc *proc);
 static void PrepPhase_MapIdle(struct Proc *proc);
@@ -55,6 +56,7 @@ static void PrepPhase_MapSwapSelectFogFadeB(struct Proc *proc);
 struct ProcScr CONST_DATA ProcScr_PrepPhase[] = {
 	PROC_19,
 
+	PROC_CALL_2(prep_phase_fade_out),
 	PROC_CALL(PrepPhase_Init),
 
 	PROC_CALL(StartMidFadeFromBlack),
@@ -219,6 +221,16 @@ static void PrepPhase_InitCameraLoop(struct Proc *proc)
 		Proc_Break(proc);
 }
 
+static bool prep_phase_fade_out(struct Proc *proc)
+{
+	/* The beginning event may already have faded or skipped to black. */
+	if (gDispIo.blend_ct.effect == BLEND_EFFECT_DARKEN && gDispIo.blend_y == 0x10)
+		return TRUE;
+
+	StartMidLockingFadeToBlack(proc);
+	return FALSE;
+}
+
 static void PrepPhase_Init(struct Proc *proc)
 {
 	if (!(gPlaySt.flags & PLAY_FLAG_PREP)) {
@@ -231,9 +243,11 @@ static void PrepPhase_Init(struct Proc *proc)
 	gBmSt.flags |= BM_FLAG_PREP;
 
 	gPlaySt.vision = GetChapterInfo(gPlaySt.chapter)->fog;
+	gBmSt.camera.x = GetCameraCenteredX(0);
+	gBmSt.camera.y = GetCameraCenteredY(0);
 
 	RefreshEntityMaps();
-	RenderMap();
+	InitBmDisplay();
 }
 
 static void PrepPhase_WatchRoy(struct Proc *proc)

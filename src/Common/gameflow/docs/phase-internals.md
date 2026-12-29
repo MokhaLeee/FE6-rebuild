@@ -79,8 +79,9 @@
 `ProcScr_BmMain`（tree 2，mark 2）的关键段：
 
 ```
-L_BMMAIN_INIT         可选 beginning → 条件启动 ProcScr_PrepPhase
-                      ProcScr_ChapterIntro（标题卡）→ 可选 after_prep
+L_BMMAIN_INIT         ProcScr_ChapterIntro（标题卡）→ 可选 beginning → bm_main_select_prep
+                      仅准备分支：ProcScr_PrepPhase → ProcScr_ChapterIntroFadeToMap
+L_BMMAIN_AFTER_PREP   可选 after_prep
 L_BMMAIN_CHANGEPHASE  PROC_CALL_2(BmMain_ChangePhase) → PROC_CALL(BmMain_SuspendBeforePhase)
 L_BMMAIN_STARTPHASE   ProcScr_InitPhaseCursor（非锁定）
                       ProcScr_PhaseIntro（锁定，阶段横幅）

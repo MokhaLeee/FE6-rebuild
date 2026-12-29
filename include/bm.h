@@ -90,6 +90,7 @@ enum
 	L_BMMAIN_6,
 	L_BMMAIN_STARTPHASE,
 	L_BMMAIN_8,
+	L_BMMAIN_AFTER_PREP,
 };
 
 struct BmSt

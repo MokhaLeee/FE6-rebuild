@@ -78,7 +78,7 @@ STATIC_ASSERT(sizeof(struct bm_main_proc) <= offsetof(struct Proc, ptr));
 
 static void bm_main_init_opening(struct bm_main_proc *proc);
 static bool bm_main_start_beginning(struct bm_main_proc *proc);
-static bool bm_main_start_prep(struct bm_main_proc *proc);
+static bool bm_main_select_prep(struct bm_main_proc *proc);
 static bool bm_main_after_prep(struct bm_main_proc *proc);
 static void HandleChangePhase(void);
 
@@ -103,9 +103,13 @@ struct ProcScr CONST_DATA ProcScr_BmMain[] = {
 	PROC_YIELD,
 
 PROC_LABEL(L_BMMAIN_INIT),
-	PROC_CALL_2(bm_main_start_beginning),
-	PROC_CALL_2(bm_main_start_prep),
 	PROC_START_CHILD_LOCKING(ProcScr_ChapterIntro),
+	PROC_CALL_2(bm_main_start_beginning),
+	PROC_CALL_2(bm_main_select_prep),
+	PROC_START_CHILD_LOCKING(ProcScr_PrepPhase),
+	PROC_START_CHILD_LOCKING(ProcScr_ChapterIntroFadeToMap),
+
+PROC_LABEL(L_BMMAIN_AFTER_PREP),
 	PROC_CALL_2(bm_main_after_prep),
 
 	// fallthrough
@@ -437,7 +441,7 @@ bool bm_prep_requested(void)
 	return proc && proc->prep_requested;
 }
 
-static bool bm_main_start_prep(struct bm_main_proc *proc)
+static bool bm_main_select_prep(struct bm_main_proc *proc)
 {
 #if CONFIG_TEST_MENU
 	if (gTestSkipPrep)
@@ -453,11 +457,11 @@ static bool bm_main_start_prep(struct bm_main_proc *proc)
 	}
 
 	if (proc->prep_requested)
-		SpawnProcLocking(ProcScr_PrepPhase, proc);
-	else
-		gPlaySt.flags &= ~PLAY_FLAG_PREP;
+		return TRUE;
 
-	/* Preserve the original yield even on chapters without preparation. */
+	/* Keep the opening event's camera and music when no menu took over. */
+	gPlaySt.flags &= ~PLAY_FLAG_PREP;
+	Proc_Goto(proc, L_BMMAIN_AFTER_PREP);
 	return FALSE;
 }
 

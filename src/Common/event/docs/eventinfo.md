@@ -86,8 +86,8 @@ word2: 参数（≤4 字节，用 EvtList/Turn/Tile/... 宏打包）
 | `event_list_move` | 移动事件（单位落地后扫） |
 | `units_red` / `units_blue` | 初始编成（`*UnitInfo` 数组） |
 | `event_script_victory` | 胜利脚本 |
-| `event_script_beginning` | 可选开章脚本，准备读档时也执行。用 `EvtRequestPrep` / `EvtCancelPrep` 覆盖 `has_prep` 默认值 |
-| `event_script_after_prep` | 可选脚本，标题卡后、首次切阵营前执行，跳过准备也会调用，见[开章流程](../../gameflow/docs/event-prep.md) |
+| `event_script_beginning` | 标题卡结束后的可选开章脚本，准备读档时也执行。用 `EvtRequestPrep` / `EvtCancelPrep` 覆盖 `has_prep` 默认值 |
+| `event_script_after_prep` | 可选脚本，出击后地图恢复完毕、首次切阵营前执行，跳过准备也会调用，见[开章流程](../../gameflow/docs/event-prep.md) |
 
 `GetChapterEventInfo(chapter)` 取法：
 
