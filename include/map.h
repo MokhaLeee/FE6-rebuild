@@ -6,6 +6,9 @@
 enum { MAP_POOL_SIZE = 0x7B8 };
 enum { TILESET_METATILES = 0x400 };
 
+/* Layouts and map changes store the offset into the four u16 tile references per metatile. */
+#define METATILE(id) ((id) * 4)
+
 void InitMapForChapter(int chapter);
 void InitMapForMinimap(int chapter);
 void MapSpawnWaterTileChanges(void);

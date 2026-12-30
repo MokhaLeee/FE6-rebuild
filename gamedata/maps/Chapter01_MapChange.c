@@ -1,28 +1,18 @@
 #include "prelude.h"
 #include "chapterinfo.h"
+#include "map.h"
 
-/* 第 1 章的地图变更：村庄关闭、建筑变废墟。 */
-
-static const u16 Tiles_MapChange_Ch1_0[] = {
-	0xE1C, 0xE20, 0xE24,
-	0xE9C, 0xEA0, 0xEA4,
-	0xF1C, 0xF20, 0xF24,
+static const u16 tiles_village_ruins[] = {
+	METATILE(903), METATILE(904), METATILE(905),
+	METATILE(935), METATILE(936), METATILE(937),
+	METATILE(967), METATILE(968), METATILE(969),
 };
 
-static const u16 Tiles_MapChange_Ch1_1[] = {
-	0xE1C, 0xE20, 0xE24,
-	0xE9C, 0xEA0, 0xEA4,
-	0xF1C, 0xF20, 0xF24
+static const u16 tiles_village_closed[] = {
+	METATILE(32),
 };
 
-static const u16 Tiles_MapChange_Ch1_2[] = {
-	0x80,
-};
-
-static const u16 Tiles_MapChange_Ch1_3[] = {
-	0x80,
-};
-
+/* GetMapChangeIdAt 取最后一个匹配项，村口关门记录须排在整村废墟之后。 */
 const struct MapChangeInfo MapChange_Ch1[] = {
 	{
 		.id = 0,
@@ -30,7 +20,7 @@ const struct MapChangeInfo MapChange_Ch1[] = {
 		.y = 17,
 		.width = 3,
 		.height = 3,
-		.metatiles = Tiles_MapChange_Ch1_0,
+		.metatiles = tiles_village_ruins,
 	},
 	{
 		.id = 1,
@@ -38,7 +28,7 @@ const struct MapChangeInfo MapChange_Ch1[] = {
 		.y = 7,
 		.width = 3,
 		.height = 3,
-		.metatiles = Tiles_MapChange_Ch1_1,
+		.metatiles = tiles_village_ruins,
 	},
 	{
 		.id = 2,
@@ -46,7 +36,7 @@ const struct MapChangeInfo MapChange_Ch1[] = {
 		.y = 19,
 		.width = 1,
 		.height = 1,
-		.metatiles = Tiles_MapChange_Ch1_2,
+		.metatiles = tiles_village_closed,
 	},
 	{
 		.id = 3,
@@ -54,7 +44,7 @@ const struct MapChangeInfo MapChange_Ch1[] = {
 		.y = 9,
 		.width = 1,
 		.height = 1,
-		.metatiles = Tiles_MapChange_Ch1_3,
+		.metatiles = tiles_village_closed,
 	},
 	{ .id = -1 }
 };

@@ -85,7 +85,7 @@ git grep -nE 'Evt(Camera|MoveUnit|LoadUnits|ListTile|ListTurn|ListChest)' -- gam
 ## 接入步骤
 
 1. **判别输入格式**。[第一章](../../../gamedata/maps/Chapter01.S) 引用编译后的 C 数据；序章使用 `gamedata/maps/assets/MapTsa_Chapter0.tsa`；[其他章节的汇编](../../../gamedata/maps/rodata_chapterinfo1.s) 中还有直接引用基础 ROM 区间的布局，例如 MapTsa_Ch2。对后者先确认偏移、压缩类型、原章尺寸和共享者。替换定义时只保留一个导出符号，不直接修改基础 ROM。
-2. **写布局**。参照 [MapTsa_Ch1.c](../../../contents/maps/Chapter01/MapTsa_Ch1.c)。先写 u8 宽高，再按行写 w×h 个小端 u16。未压缩长度为 `2+2*w*h`，18×21 时为 758 字节。编号 916 写成 `0x0E50`，低两位始终为零。MapChange 中同样编码，零表示保留。扩图时按[缓冲区约束](map-rendering.md)复核。
+2. **写布局**。参照 [MapTsa_Ch1.c](../../../contents/maps/Chapter01/MapTsa_Ch1.c)。先写 u8 宽高，再按行写 w×h 个小端 u16。未压缩长度为 `2+2*w*h`，18×21 时为 758 字节。包含 [map.h](../../../include/map.h) 后，编号 916 写成 `METATILE(916)`，编码结果为 `0x0E50`。MapChange 使用同一宏，裸 `0` 表示保留原格。参照[第一章变更表](../../../gamedata/maps/Chapter01_MapChange.c)，两座村庄共用废墟和关门数组，1×1 关门记录排在 3×3 废墟之后。扩图时按[缓冲区约束](map-rendering.md)复核。
 3. **登记资源**。已有符号只换布局时沿用索引。确需新增时，在 [chapterassets.h](../../../include/constants/chapterassets.h) 追加索引，在 [chapterinfo.h](../../../include/chapterinfo.h) 声明，再更新资源表与章节表。asset 字段是 u8，避免超过 255，检查不同配置下的编号和条件编译。只需改变日间颜色时参考 Pal_Ch1，完整提供 10 组颜色。仅更换预览 PNG 不会改变章节。
 4. **检查事件**。以 [ch1.c](../../../gameinfo/chapterinfo/events/ch1.c) 为例。先从活动事件表追到对应脚本，区分开场、首次敌方行动、增援和胜利。核对 x_load/y_load、x_move/y_move 及后续 EvtMoveUnit。兰斯从 (13,9) 到 (5,17)，再走到 (7,18)。两名第 5 回合增援从 (14,9)、(15,9) 载入，落点分别是 (15,13)、(11,18)。单看初始数组会漏掉脚本移动。
 5. **核对交互**。第一章北村从 (6,7) 起占 3×3，访问格 (7,9)，破坏事件 (7,8)。同时检查 [Chapter01_MapChange.c](../../../gamedata/maps/Chapter01_MapChange.c) 的 id、矩形、行序、覆盖范围、数组长度和末尾 id=-1。移除宝箱要同时移除地砖与 EvtListChest，检查对应物品和标志。测试章保留独立布局，避免把正式章节的设计变更带入测试夹具。
