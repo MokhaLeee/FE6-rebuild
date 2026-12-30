@@ -1,6 +1,6 @@
 ---
 name: map-design
-description: 在 fe6-rebuild 设计、绘制、评审和接入章节战术地图。用于分析 FE-Repo 的 TMX、画白模、铺 metatile、修道路和水岸、调整章节配色、核对单位部署与地图事件、排查地图显示和地形不一致。战斗动画和 UI 图标另走各自流程。
+description: 在 fe6-rebuild 设计、绘制、评审和接入章节战术地图。用于自绘章节专属 MapAsset、生成 TsaConf、分析 FE-Repo 的 TMX、画白模、铺 metatile、修道路和水岸、调整章节配色、核对单位部署与地图事件、排查地图显示和地形不一致。战斗动画和 UI 图标另走各自流程。
 ---
 
 # 绘制 FE6 章节地图
@@ -12,6 +12,8 @@ description: 在 fe6-rebuild 设计、绘制、评审和接入章节战术地图
 | 要解决的问题 | 从这里开始 |
 |---|---|
 | 哪些文件进 ROM，共享资源会影响谁 | [资源与源码接入](references/resources.md) |
+| 提取章节资源、预览动画、编译与核对地图 | [MapAsset 工具与命令](../../tools/mapasset/README.md) |
+| 自绘章节专属图集、分配动画槽、生成 TsaConf | [章节 MapAsset 设计方案与 Ch1 岸线实例](references/chapter-mapasset.md) |
 | 地形、调色板、动画、地图变更或滚屏异常 | [运行时渲染管线](references/map-rendering.md) |
 | 看别人如何处理转角、林缘和路口 | [FE-Repo 分析与可复现取样](references/fe-repo.md) |
 | 查 MapAsset01 实际拼法和地形编号 | [六页图鉴与 24 个局部样例](references/MapAsset01/README.md) |
