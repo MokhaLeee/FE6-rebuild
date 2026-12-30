@@ -1,4 +1,5 @@
 #include "prelude.h"
+#include "shield.h"
 #include "unit.h"
 #include "battle.h"
 #include "hardware.h"
@@ -21,6 +22,8 @@ static EWRAM_DATA u8 next_slist;
 
 static bool check_sign(struct SkillList *list, const struct Unit *unit)
 {
+	int i;
+
 	if (unlikely(list->sign.pinfo != unit->pinfo))
 		return false;
 
@@ -33,15 +36,24 @@ static bool check_sign(struct SkillList *list, const struct Unit *unit)
 	if (unlikely(list->sign.uid != unit->id))
 		return false;
 
+	for (i = 0; i < ITEMSLOT_INV_COUNT; i++)
+		if (list->sign.items[i] != unit->items[i])
+			return false;
+
 	return true;
 }
 
 static void write_sign(struct SkillList *list, const struct Unit *unit)
 {
+	int i;
+
 	list->sign.pinfo = unit->pinfo;
 	list->sign.jinfo = unit->jinfo;
 	list->sign.level = unit->level;
 	list->sign.uid   = unit->id;
+
+	for (i = 0; i < ITEMSLOT_INV_COUNT; i++)
+		list->sign.items[i] = unit->items[i];
 }
 
 static void setup_skill_list(struct SkillList *list, const struct Unit *unit)
@@ -63,12 +75,14 @@ static void setup_skill_list(struct SkillList *list, const struct Unit *unit)
 	int i;
 	u8 *ref_buf = (u8 *)gBuf;
 
+	write_sign(list, unit);
 	list->amt = 0;
 
 	if (UNIT_IS_VALID(unit) && unit->jinfo != NULL) {
 		int pid = UNIT_PID(unit);
 		int jid = UNIT_JID(unit);
 		struct SkillDynStat *dyn_skill = GetDynSkillStats(pid);
+		const struct ShieldInfo *shield;
 
 		memset(ref_buf, 0, MAX_SKILL_NUM);
 
@@ -89,7 +103,12 @@ static void setup_skill_list(struct SkillList *list, const struct Unit *unit)
 				ADD_LIST(dyn_skill->skills[i]);
 		}
 
-		/* maybe we could expand more proces here... */
+		/* shield */
+		shield = GetUnitShield(unit);
+		if (shield) {
+			for (i = 0; i < (int)ARRAY_COUNT(shield->skills); i++)
+				ADD_LIST(shield->skills[i]);
+		}
 	}
 }
 
@@ -97,6 +116,7 @@ static struct SkillList *spawn_list_buffer(const struct Unit *unit)
 {
 	int i;
 	struct SkillList *slist;
+
 	/*
 	 * Match by address, not by unit id: ids can repeat (the empty target
 	 * used by the stat screen, the promotion copies, ...), and an id match
@@ -125,10 +145,9 @@ static struct SkillList *spawn_list_buffer(const struct Unit *unit)
 	slist = &GenericSkillList[next_slist];
 
 check_list:
-	if (unlikely(!check_sign(slist, unit))) {
-		write_sign(slist, unit);
+	if (unlikely(!check_sign(slist, unit)))
 		setup_skill_list(slist, unit);
-	}
+
 	return slist;
 }
 
@@ -212,6 +231,9 @@ void AppendSkillListInBattle(struct BattleUnit *bu, int sid)
 		return;
 
 	list = GetSkillList(&bu->unit);
+	if (list->amt >= ARRAY_COUNT(list->sid))
+		return;
+
 	list->sid[list->amt++] = sid;
 
 	set_bit(bu->skills_bitfile, sid);

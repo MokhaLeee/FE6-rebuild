@@ -23,7 +23,7 @@ struct SkillListSign {
 	const struct PInfo *pinfo;
 	const struct JInfo *jinfo;
 	i8 level, uid;
-	u8 _pad_[2];
+	u16 items[ITEMSLOT_INV_COUNT];
 };
 
 struct SkillList {

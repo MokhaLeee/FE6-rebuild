@@ -100,3 +100,5 @@
 #include "misc/prepmenu_skill.txt"
 
 #include "skills/Skills_Debuff.txt"
+
+#include "misc/shield.txt"

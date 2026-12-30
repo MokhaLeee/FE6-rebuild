@@ -1,4 +1,5 @@
 #include "prelude.h"
+#include "shield.h"
 #include "unit.h"
 #include "battle.h"
 #include "save_stats.h"
@@ -86,11 +87,12 @@ void InitBattleUnit(struct BattleUnit * bu, struct Unit * unit)
 	 */
 	bu->combat_art = CID_NONE;
 
-	if (!unit)
-		return;
+	if (unit) {
+		InitBattleUnitVanilla(bu, unit);
+		unit_to_battle_hook(bu, unit);
+	}
 
-	InitBattleUnitVanilla(bu, unit);
-	unit_to_battle_hook(bu, unit);
+	SetupBattleUnitShield(bu, unit);
 }
 
 void InitBattleUnitWithoutBonuses(struct BattleUnit * bu, struct Unit * unit)

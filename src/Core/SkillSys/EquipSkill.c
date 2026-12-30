@@ -60,33 +60,33 @@ bool IsUnitSkillFixed(struct Unit *unit, u16 sid)
 	return false;
 }
 
-bool CanUnitEquipSkill(struct Unit *unit, u16 sid)
+/* A shield may supply a learned SID without occupying a removable slot. */
+static bool in_equipped_slots(struct Unit *unit, u16 sid)
 {
 	struct SkillDynStat *dyn;
 	int i;
 
-	if (unit == NULL || unit->pinfo == NULL || sid == 0)
-		return false;
-
-	if (IsUnitSkillFixed(unit, sid))
-		return false;
-
-	if (UnitHasLearnedSkill(unit, sid) == false)
-		return false;
-
 	for (i = 0; i < UNIT_DYNAMIC_SKILLS_COUNT; i++)
 		if (unit->skills[i] == sid)
-			return false;
+			return true;
 
 	dyn = GetDynSkillStats(UNIT_PID(unit));
-
-	if (dyn != NULL) {
+	if (dyn) {
 		for (i = 0; i < (int)ARRAY_COUNT(dyn->skills); i++)
 			if (dyn->skills[i] == sid)
-				return false;
+				return true;
 	}
 
-	return CountFreeSkillSlots(unit) > 0;
+	return false;
+}
+
+bool CanUnitEquipSkill(struct Unit *unit, u16 sid)
+{
+	if (!UNIT_IS_VALID(unit) || !sid || IsUnitSkillFixed(unit, sid))
+		return false;
+
+	return UnitHasLearnedSkill(unit, sid) && !in_equipped_slots(unit, sid) &&
+	       CountFreeSkillSlots(unit) > 0;
 }
 
 bool CanUnitUnequipSkill(struct Unit *unit, u16 sid)
@@ -97,7 +97,7 @@ bool CanUnitUnequipSkill(struct Unit *unit, u16 sid)
 	if (IsUnitSkillFixed(unit, sid))
 		return false;
 
-	return UnitHasLearnedSkill(unit, sid);
+	return UnitHasLearnedSkill(unit, sid) && in_equipped_slots(unit, sid);
 }
 
 bool UnitEquipSkill(struct Unit *unit, u16 sid)

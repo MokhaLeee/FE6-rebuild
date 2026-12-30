@@ -1,4 +1,5 @@
 #include "mapmenu.h"
+#include "shield.h"
 
 #include "hardware.h"
 #include "sound.h"
@@ -1148,6 +1149,10 @@ fu8 UnitItemActionMenu_Use_Available(struct MenuEntInfo const *info, int id)
 fu8 UnitItemActionMenu_Equip_Available(struct MenuEntInfo const *info, int id)
 {
 	int item = gActiveUnit->items[gAction.item_slot];
+
+	if (gShieldTable[ITEM_IID(item)].enabled)
+		return CanUnitEquipShield(gActiveUnit, item)
+			? MENU_ENTRY_ENABLED : MENU_ENTRY_DISABLED;
 
 	if (!(GetItemAttributes(item) & ITEM_ATTR_WEAPON))
 		return MENU_ENTRY_HIDDEN;

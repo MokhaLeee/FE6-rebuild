@@ -22,6 +22,7 @@
 /* Shared by every character: weapon masteries plus the generic high-tier
  * skills.  One bit per slot in PidStats::learned_skills_common. */
 GAMEINFO_DATA u16 const gPidLearnCommonSkillList[MAX_LEARNED_COMMON_SKILLS + 1] = {
+	SID_MagicEye,
 	SID_NONE,
 };
 

@@ -1,68 +1,68 @@
 #include "prelude.h"
+#include "shield.h"
 #include "unit.h"
 #include "battle.h"
 
 #include "lvup.h"
 
-static int GetUnitCommonGrowthBonus(int status, struct Unit *unit)
+static int shield_growth_bonus(struct Unit *unit, int stat)
 {
-	int new = status;
+	const struct ShieldInfo *shield = GetUnitShield(unit);
 
-	return new;
+	return shield ? shield->growth[stat] : 0;
 }
 
 static int GetUnitHpGrowthBonus(int status, struct Unit *unit)
 {
-	status = GetUnitCommonGrowthBonus(status, unit);
 	status = GetUnitHpGrowthJobBonus(status, unit);
 	return status;
 }
 
 static int GetUnitPowGrowthBonus(int status, struct Unit *unit)
 {
-	status = GetUnitCommonGrowthBonus(status, unit);
+	status += shield_growth_bonus(unit, UNIT_STATUS_POW);
 	status = GetUnitPowGrowthJobBonus(status, unit);
 	return status;
 }
 
 static int GetUnitMagGrowthBonus(int status, struct Unit *unit)
 {
-	status = GetUnitCommonGrowthBonus(status, unit);
+	status += shield_growth_bonus(unit, UNIT_STATUS_MAG);
 	status = GetUnitMagGrowthJobBonus(status, unit);
 	return status;
 }
 
 static int GetUnitSklGrowthBonus(int status, struct Unit *unit)
 {
-	status = GetUnitCommonGrowthBonus(status, unit);
+	status += shield_growth_bonus(unit, UNIT_STATUS_SKL);
 	status = GetUnitSklGrowthJobBonus(status, unit);
 	return status;
 }
 
 static int GetUnitSpdGrowthBonus(int status, struct Unit *unit)
 {
-	status = GetUnitCommonGrowthBonus(status, unit);
+	status += shield_growth_bonus(unit, UNIT_STATUS_SPD);
 	status = GetUnitSpdGrowthJobBonus(status, unit);
 	return status;
 }
 
 static int GetUnitLckGrowthBonus(int status, struct Unit *unit)
 {
-	status = GetUnitCommonGrowthBonus(status, unit);
+	status += shield_growth_bonus(unit, UNIT_STATUS_LCK);
 	status = GetUnitLckGrowthJobBonus(status, unit);
 	return status;
 }
 
 static int GetUnitDefGrowthBonus(int status, struct Unit *unit)
 {
-	status = GetUnitCommonGrowthBonus(status, unit);
+	status += shield_growth_bonus(unit, UNIT_STATUS_DEF);
 	status = GetUnitDefGrowthJobBonus(status, unit);
 	return status;
 }
 
 static int GetUnitResGrowthBonus(int status, struct Unit *unit)
 {
-	status = GetUnitCommonGrowthBonus(status, unit);
+	status += shield_growth_bonus(unit, UNIT_STATUS_RES);
 	status = GetUnitResGrowthJobBonus(status, unit);
 	return status;
 }
@@ -122,7 +122,7 @@ void UnitAutolevelPlayer(struct Unit * unit)
 
 static void UnitLvupCore(struct BattleUnit *bu, int bonus)
 {
-	struct Unit *unit = GetUnit(bu->unit.id);
+	struct Unit *unit = &bu->unit;
 
 	bu->change_hp  += GetStatIncrease(GetUnitHpGrowth(unit));
 	bu->change_pow += GetStatIncrease(GetUnitPowGrowth(unit));

@@ -283,6 +283,7 @@ EventScr CONST_DATA EventScr_Unk_0866D258[] =
 	EvtRaiseBgmVolume
 	EvtNoSkip
 	EvtGiveItem(IID_LONGBOW)
+	EvtGiveItem(IID_MAGICLENS)
 	EvtClearSkip
 	EvtEnd
 };

@@ -38,3 +38,5 @@ extern const unsigned char Gfx_SkillIcon_ChillSpd[];
 extern const unsigned char Gfx_SkillIcon_ChillLck[];
 extern const unsigned char Gfx_SkillIcon_ChillDef[];
 extern const unsigned char Gfx_SkillIcon_ChillRes[];
+
+extern const unsigned char Gfx_SkillIcon_MagicEye[];

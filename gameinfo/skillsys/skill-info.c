@@ -224,4 +224,8 @@ struct SkillInfo const gSkillInfo[0x400] = {
 		.msg_desc = MSG_SKILL_ChillRes,
 		.icon = Gfx_SkillIcon_ChillRes,
 	},
+	[SID_MagicEye] = {
+		.msg_desc = MSG_SKILL_MagicEye,
+		.icon = Gfx_SkillIcon_MagicEye,
+	},
 };

@@ -1,4 +1,5 @@
 #include "item.h"
+#include "shield.h"
 
 #include "hardware.h"
 #include "icon.h"
@@ -478,8 +479,7 @@ bool IsItemEffectiveAgainst(u16 item, struct Unit *unit)
 {
 	int jid = unit->jinfo->id;
 	const u8 *list = GetItemEffectiveness(item);
-	int i;
-	int attributes;
+	int shield_iid;
 
 	if (!list)
 		return FALSE;
@@ -497,15 +497,8 @@ check_delphi_shield:
 	if (GetItemEffectiveness(item) != JList_BowEffectiveness)
 		return TRUE;
 
-	attributes = 0;
-
-	for (i = 0; i < ITEMSLOT_INV_COUNT; ++i)
-		attributes |= GetItemAttributes(unit->items[i]);
-
-	if (attributes & ITEM_ATTR_DELPHI_SHIELD)
-		return FALSE;
-
-	return TRUE;
+	shield_iid = GetUnitShieldIid(unit);
+	return !shield_iid || !(GetItemAttributes(shield_iid) & ITEM_ATTR_DELPHI_SHIELD);
 }
 
 int GetWeaponLevelFromExp(int wexp)
@@ -582,6 +575,9 @@ const char *GetItemKindString(int kind)
 
 bool IsItemDisplayUsable(struct Unit *unit, int item)
 {
+	if (gShieldTable[ITEM_IID(item)].enabled)
+		return CanUnitEquipShield(unit, item);
+
 	if (GetItemAttributes(item) & ITEM_ATTR_WEAPON)
 		return CanUnitUseWeapon(unit, item);
 

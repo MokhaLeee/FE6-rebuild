@@ -129,12 +129,12 @@ struct BattleUnit {
 
 	/* FE */ u8 previous_mp;	/* MP pool before the battle, for the banim bar */
 
-	/*
-	 * Combat art in force for this battle unit, one byte so the struct keeps
-	 * its 0x100 size.  Set before SetBattleUnitWeapon() (range and magic
-	 * depend on it) and cleared by InitBattleUnit().
-	 */
+	/* Set before SetBattleUnitWeapon() and cleared by InitBattleUnit(). */
 	/* FF */ u8 combat_art;
+
+	/* Keep the opening shield even after its last use. */
+	/* 100 */ u8 shield_iid;  /* Zero means no shield. */
+	/* 101 */ u8 shield_slot; /* Zero-based inventory slot. */
 };
 
 void BattleApplyGameStateUpdates(void);

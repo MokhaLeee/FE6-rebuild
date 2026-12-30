@@ -199,3 +199,8 @@ Gfx_SkillIcon_ChillDef:
 .global Gfx_SkillIcon_ChillRes
 Gfx_SkillIcon_ChillRes:
 	.incbin "contents/skillsys/SkillIcon/ChillRes.4bpp"
+
+.align 2, 0
+.global Gfx_SkillIcon_MagicEye
+Gfx_SkillIcon_MagicEye:
+	.incbin "contents/skillsys/SkillIcon/MagicEye.4bpp"

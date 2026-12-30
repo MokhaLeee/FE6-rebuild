@@ -43,7 +43,7 @@ static struct UnitInfo const UnitInfo_Chapter1_BlueA[] =
 static struct UnitInfo const UnitInfo_Chapter1_BlueB[] =
 {
 	{ PID_ALEN, 0, PID_ROY, FALSE, FACTION_ID_BLUE, 1, 3, 20, 6, 17, { IID_IRONSWORD, IID_IRONLANCE }, { 0 } },
-	{ PID_BORS, 0, PID_ROY, FALSE, FACTION_ID_BLUE, 1, 4, 20, 6, 19, { IID_IRONLANCE, IID_VULNERARY }, { 0 } },
+	{ PID_BORS, 0, PID_ROY, FALSE, FACTION_ID_BLUE, 1, 4, 20, 6, 19, { IID_IRONLANCE, IID_VULNERARY, IID_IRONSHIELD }, { 0 } },
 	{ PID_WOLT, 0, PID_ROY, FALSE, FACTION_ID_BLUE, 1, 5, 20, 5, 16, { IID_IRONBOW, IID_VULNERARY, IID_BALLISTA }, { 0 } },
 	{ 0 }, // end
 };
@@ -164,6 +164,7 @@ static EventScr const EventScr_Chapter1_Village[] =
 	EvtRaiseBgmVolume
 	EvtNoSkip
 	EvtGiveItem(IID_REDGEM)
+	EvtGiveItem(IID_AVOIDRING)
 	EvtClearSkip
 	EvtEnd
 };

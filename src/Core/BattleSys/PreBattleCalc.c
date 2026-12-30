@@ -1,4 +1,5 @@
 #include "prelude.h"
+#include "shield.h"
 #include "unit.h"
 #include "battle.h"
 #include "item.h"
@@ -167,6 +168,7 @@ void ComputeBattleUnitStats(struct BattleUnit *attacker, struct BattleUnit *defe
 
 	/* Combat art stat corrections, before base damage and the skill loops. */
 	PreBattleCalc_CombatArt(attacker, defender);
+	PreBattleCalcShieldBonus(attacker);
 
 	/*
 	 * Base damage is initialized once for both directions, and must happen

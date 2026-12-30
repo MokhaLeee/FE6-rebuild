@@ -51,7 +51,7 @@ struct SkillList {
 		const struct PInfo *pinfo;
 		const struct JInfo *jinfo;
 		i8 level, uid;
-		u8 _pad_[2];
+		u16 items[ITEMSLOT_INV_COUNT];
 	} sign;
 
 	u8 amt;
@@ -61,9 +61,7 @@ struct SkillList {
 ```
 
 - `sid[]` 是技能列表本体，`amt` 是有效长度；
-- `sign` 是缓存签名：`pinfo` / `jinfo` / `level` / `uid` 任一变化即视为失效，
-  下次 `GetSkillList()` 自动重建。这样换职业、升级、换 loadout、复用单位槽
-  都不需要手动通知缓存。
+- `sign` 比较 `pinfo`、`jinfo`、`level`、`uid` 和五格 `items[]` 的完整值。格位、物品编号或耐久变化都会使原签名失效。只有生成列表时才调用 `GetUnitShield()`。修改自由技能槽时，需调用 `ResetSkillList()`。
 
 ### 2.2 列表槽位
 
@@ -129,8 +127,8 @@ void SetupBattleSkillList(void);
 ### 4.1 `SetupBattleUnitSkillList(bu)`
 
 1. 按指针把 `bu` 映射到 `BattleSkillListA/B`（非 A/B 直接返回）；
-2. `setup_skill_list()` 重算列表：P 表 2 项 + J 表 2 项 + `unit->skills[]` 4 项，
-   用 `gBuf` 前 `MAX_SKILL_NUM` 字节做去重；
+2. `setup_skill_list()` 依次合并 P/J 各 2 项、单位 4 格、扩展 8 格和 Shield 最多 2 项。
+   所有来源共用 `gBuf` 前 `MAX_SKILL_NUM` 字节按 SID 去重。战斗使用 `InitBattleUnit()` 锁定的 Shield。装备技能不写入学习记录，也不进入 `JudgeSkillFast()`。
 3. 清空并重新派生 `bu->skills_bitfile`。
 
 只读写自己这一侧，任何「我只有一个角色」的上下文都能安全调用。

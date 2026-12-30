@@ -1,0 +1,43 @@
+## MSG_SKILL_MagicEye
+Magic Eye:[NL]
+Ignore the hit penalty for[NL]
+attacking at long range.[X]
+
+## MSG_ITEM_DELPHI_ACTIVE
+Negates bow effectiveness[LF]while equipped.[X]
+
+## MSG_ITEM_AVOIDRING
+Dodge Ring[X]
+
+## MSG_ITEM_AVOIDRING_DESC
+Avoid +15 in combat.[X]
+
+## MSG_ITEM_AIMRING
+Aim Ring[X]
+
+## MSG_ITEM_AIMRING_DESC
+Hit +15 in combat.[X]
+
+## MSG_ITEM_IRONSHIELD
+Iron Shield[X]
+
+## MSG_ITEM_IRONSHIELD_DESC
+Defense +3 in combat.[LF]Uses 1 per hit taken.[X]
+
+## MSG_ITEM_MAGICLENS
+Magic Lens[X]
+
+## MSG_ITEM_MAGICLENS_DESC
+Grants Magic Eye.[LF]No range hit penalty.[X]
+
+## MSG_ITEM_STUDYCHARM
+Study Charm[X]
+
+## MSG_ITEM_STUDYCHARM_DESC
+Skill and Speed growth[LF]+10 points each.[X]
+
+## MSG_ITEM_SIPHONCHARM
+Siphon[X]
+
+## MSG_ITEM_SIPHONCHARM_DESC
+Grants MP Siphon.[LF]Gain MP on hit.[X]

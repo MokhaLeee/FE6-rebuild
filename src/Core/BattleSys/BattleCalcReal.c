@@ -1,4 +1,7 @@
 #include "prelude.h"
+#include "skill-sys.h"
+#include "constants/skills.h"
+#include "constants/iids.h"
 #include "unit.h"
 #include "item.h"
 #include "battle.h"
@@ -10,9 +13,33 @@
  * loop actually rolls against.
  */
 
+static int range_hit_penalty(struct BattleUnit *bu)
+{
+	if (bu != &gBattleUnitA || gBattleSt.range < 3 ||
+	    (gBattleSt.flags & (BATTLE_FLAG_BALLISTA | BATTLE_FLAG_STATSONLY)) ||
+	    (bu->weapon_attributes & ITEM_ATTR_STAFF))
+		return 0;
+
+	/* A carried ballista need not set the mounted ballista flag. */
+	switch (ITEM_IID(bu->weapon_before)) {
+	case IID_BALLISTA:
+	case IID_LONGBALLISTA:
+	case IID_KILLERBALLISTA:
+		return 0;
+	}
+
+	if (BattleSkillTester(bu, SID_MagicEye))
+		return 0;
+
+	return 20 * (gBattleSt.range / 2);
+}
+
 static void ComputeBattleUnitEffectiveHitRate(struct BattleUnit *attacker, struct BattleUnit *defender)
 {
 	attacker->battle_effective_hit = attacker->battle_hit - defender->battle_avoid;
+
+	/* Initiator only, even when Vantage changes the order of the hits. */
+	attacker->battle_effective_hit -= range_hit_penalty(attacker);
 
 	if (attacker->battle_effective_hit > 100)
 		attacker->battle_effective_hit = 100;

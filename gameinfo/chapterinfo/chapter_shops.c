@@ -5,6 +5,8 @@
 // ShopItems @ 0866A81C
 u16 CONST_DATA ShopItems_Chapter2_Vendor[] =
 {
+	IID_IRONSHIELD,
+	IID_AIMRING,
 	IID_VULNERARY,
 	0, // end
 };
@@ -22,6 +24,9 @@ u16 CONST_DATA ShopItems_Chapter2_Armory[] =
 // ShopItems @ 0866A82A
 u16 CONST_DATA ShopItems_Chapter4_Vendor[] =
 {
+	IID_IRONSHIELD,
+	IID_AVOIDRING,
+	IID_AIMRING,
 	IID_FIRE,
 	IID_HEALSTAFF,
 	IID_VULNERARY,
@@ -45,6 +50,8 @@ u16 CONST_DATA ShopItems_Chapter4_Armory[] =
 // ShopItems @ 0866A844
 u16 CONST_DATA ShopItems_Chapter5_Vendor[] =
 {
+	IID_IRONSHIELD,
+	IID_SIPHONCHARM,
 	IID_FIRE,
 	IID_HEALSTAFF,
 	IID_VULNERARY,
@@ -80,6 +87,8 @@ u16 CONST_DATA ShopItems_Unk_0866A85E[] =
 // ShopItems @ 0866A86C
 u16 CONST_DATA ShopItems_Unk_0866A86C[] =
 {
+	IID_IRONSHIELD,
+	IID_STUDYCHARM,
 	IID_FIRE,
 	IID_THUNDER,
 	IID_HEALSTAFF,

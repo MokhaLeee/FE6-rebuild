@@ -1,4 +1,5 @@
 #include "prelude.h"
+#include "shield.h"
 #include "hardware.h"
 #include "util.h"
 #include "text.h"
@@ -409,7 +410,7 @@ static void put_equip_line(int slot)
 	tm[MSS_EQUIP_LINE_WIDTH - 1] = TILEREF(BGCHR_MSS_UI + MSS_EQUIP_LINE_END, BGPAL_MSS_UI);
 }
 
-static void put_item_slot(int i, int equipped_slot)
+static void put_item_slot(int i, int equipped_slot, int shield_slot)
 {
 	struct Unit *unit = gMssSt.unit;
 	struct Text *text = &gMssSt.texts[MSS_TEXT_ITEM1 + i];
@@ -419,7 +420,7 @@ static void put_item_slot(int i, int equipped_slot)
 	if (item != 0) {
 		DrawItemStatScreenLine(text, item, IsItemDisplayUsable(unit, item), tm);
 
-		if (i == equipped_slot) {
+		if (i == equipped_slot || i == shield_slot) {
 			put_equip_line(i);
 			PutSpecialChar(tm + 15, TEXT_COLOR_SYSTEM_WHITE, TEXT_SPECIAL_E);
 		}
@@ -471,6 +472,7 @@ static void put_lpage2(void)
 	int i;
 	int count = 0;
 	int equipped_slot = GetUnitEquippedWeaponSlot(gMssSt.unit);
+	int shield_slot = GetUnitShieldSlot(gMssSt.unit);
 	bool show_info;
 	int slots;
 
@@ -488,7 +490,7 @@ static void put_lpage2(void)
 	slots = show_info ? ITEMSLOT_INV_COUNT - 1 : ITEMSLOT_INV_COUNT;
 
 	for (i = 0; i < slots; i++)
-		put_item_slot(i, equipped_slot);
+		put_item_slot(i, equipped_slot, shield_slot);
 
 	if (show_info)
 		put_item_info(2 + slots * 2);

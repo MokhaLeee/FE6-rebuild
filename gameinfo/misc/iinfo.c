@@ -1971,7 +1971,7 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 	[IID_DELPHISHIELD] = {
 		.id = IID_DELPHISHIELD,
 		.msg_name = MSG_7A4,
-		.msg_desc = MSG_628,
+		.msg_desc = MSG_ITEM_DELPHI_ACTIVE,
 		.msg_desc_use = MSG_6F2,
 		.kind = ITEM_KIND_ITEM,
 		.attributes = ITEM_ATTR_DELPHI_SHIELD,
@@ -2082,5 +2082,65 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.required_wexp = WEXP_A,
 		.icon = ICON_ITEM_FORTIFYSTAFF,
 		.item_effect = ITEM_EFFECT_2C,
+	},
+
+	[IID_AVOIDRING] = {
+		.id = IID_AVOIDRING,
+		.msg_name = MSG_ITEM_AVOIDRING,
+		.msg_desc = MSG_ITEM_AVOIDRING_DESC,
+		.kind = ITEM_KIND_ITEM,
+		.uses = 1,
+		.cost_per_use = 1500,
+		.icon = ICON_ITEM_BODYRING,
+	},
+
+	[IID_AIMRING] = {
+		.id = IID_AIMRING,
+		.msg_name = MSG_ITEM_AIMRING,
+		.msg_desc = MSG_ITEM_AIMRING_DESC,
+		.kind = ITEM_KIND_ITEM,
+		.uses = 1,
+		.cost_per_use = 1000,
+		.icon = ICON_ITEM_GUIDINGRING,
+	},
+
+	[IID_IRONSHIELD] = {
+		.id = IID_IRONSHIELD,
+		.msg_name = MSG_ITEM_IRONSHIELD,
+		.msg_desc = MSG_ITEM_IRONSHIELD_DESC,
+		.kind = ITEM_KIND_ITEM,
+		.uses = 20,
+		.cost_per_use = 25,
+		.icon = ICON_ITEM_DRACOSHIELD,
+	},
+
+	[IID_MAGICLENS] = {
+		.id = IID_MAGICLENS,
+		.msg_name = MSG_ITEM_MAGICLENS,
+		.msg_desc = MSG_ITEM_MAGICLENS_DESC,
+		.kind = ITEM_KIND_ITEM,
+		.uses = 1,
+		.cost_per_use = 2000,
+		.icon = ICON_ITEM_BLUEGEM,
+	},
+
+	[IID_STUDYCHARM] = {
+		.id = IID_STUDYCHARM,
+		.msg_name = MSG_ITEM_STUDYCHARM,
+		.msg_desc = MSG_ITEM_STUDYCHARM_DESC,
+		.kind = ITEM_KIND_ITEM,
+		.uses = 1,
+		.cost_per_use = 2500,
+		.icon = ICON_ITEM_TALISMAN,
+	},
+
+	[IID_SIPHONCHARM] = {
+		.id = IID_SIPHONCHARM,
+		.msg_name = MSG_ITEM_SIPHONCHARM,
+		.msg_desc = MSG_ITEM_SIPHONCHARM_DESC,
+		.kind = ITEM_KIND_ITEM,
+		.uses = 1,
+		.cost_per_use = 2000,
+		.icon = ICON_ITEM_REDGEM,
 	},
 };
