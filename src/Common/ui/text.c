@@ -481,7 +481,7 @@ void InitSpriteTextFont(struct Font * font, u8 * draw_dest, int palid)
     font->draw_dest = draw_dest;
     font->get_draw_dest = GetSpriteTextDrawDest;
     font->palid = (palid & 0xF) + 0x10;
-    font->tileref = ((u32) draw_dest & VRAM_OFFSET_MASK) >> 5;
+    font->tileref = hw_vram_tile_index(draw_dest);
     font->chr_counter = 0;
     font->lang = GetLang();
 

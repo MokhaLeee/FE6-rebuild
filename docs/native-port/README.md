@@ -2,7 +2,7 @@
 
 > [开发路线图与进度](roadmap.md) · [平台依赖审计](dependency-audit.md)
 >
-> M0 进行中。A01–A03 已完成，下一项为 A04。Native 尚未编译或运行。
+> M0 进行中。A00–A04 和 B01–B03 已完成，下一项为 N01 最小编译目标。Native 尚未编译或运行。
 
 ## 1. 目标与范围
 
@@ -35,12 +35,12 @@ devkitARM       │                 ├─ core    虚拟内存、BIOS、DMA、I
 
 ## 3. 从硬件接口到首次 Native 编译
 
-完成 A04 静态检查清单后，先提取输入和显存地址接口，再引入最小 Linux x64 编译目标。按编译反馈逐步解决硬件、指针和链接依赖。
+[静态检查](dependency-audit.md#5-a04-持续检查)、按键读取和显存换算已接入，接下来引入最小 Linux x64 编译目标。按编译反馈逐步解决硬件、指针和链接依赖。
 
 | 任务 | 现有入口 | 建议改动 | 保持的行为 |
 | --- | --- | --- | --- |
 | B01 | [input.c](../../src/Common/sys/input.c) | 从 `RefreshKeySt()` 提取 `u16 HwReadKeys(void)`。GBA 返回 `(~REG_KEYINPUT) & KEY_ANY`，Native 合并键盘、手柄和触摸状态 | 按下为 1，沿用 `RefreshKeyStFromKeys()` 的边沿和连按算法 |
-| B02–B03 | [defines.h](../../include/defines.h)、[prep_utils.c](../../src/Common/prepscreen/prep_utils.c) | 分离显存基址和公共偏移，先替换一处从地址低位计算 OBJ 图块编号的逻辑 | OBJ 显存偏移 0x6000 对应编号 0x300，按 32 字节为单位 |
+| B02–B03 | [defines.h](../../include/defines.h)、[prep_utils.c](../../src/Common/prepscreen/prep_utils.c) | 分离显存基址和公共偏移，按 VRAM 或 OBJ 基址换算图块编号 | OBJ 显存偏移 0x6000 对应编号 0x300，按 32 字节为单位 |
 | N01 | [Proc](../../src/Common/sys/proc.c)、[事件定义](../../include/event.h)、[资源指针表](../../src/reloc/README.md) | 建立最小 Native 编译目标，纳入代表性 Proc、事件表和一个资源根表 | 检查指针截断、对齐、链接符号和结构容量，记录尚未支持的依赖 |
 | C01–C03 | [主入口](../../src/Common/crt0/main.c)、[调度入口](../../src/Common/sys/sys.c) | 拆开平台初始化、公共初始化和一次主函数调用。先保留 GBA 等待位置 | 启动顺序、软复位组合键、可替换的主函数和中断回调 |
 

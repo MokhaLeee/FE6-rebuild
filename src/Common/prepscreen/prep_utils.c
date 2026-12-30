@@ -78,7 +78,7 @@ void PrepDescText_Init(struct ProcPrepDescText *proc, int unused_1, fu16 obpal)
 	ApplyPalette(Pal_Text + 0x10, (obpal));
 	InitSpriteText(&proc->text);
 	SetTextFont(NULL);
-	proc->oam2 = (((u32)proc->vram & 0xFFFF) >> 5) + OAM2_PAL(obpal);
+	proc->oam2 = hw_obj_tile_index(proc->vram) + OAM2_PAL(obpal);
 }
 
 /* one title description per slot of enum prep_menu_desc_slot; menu pages point

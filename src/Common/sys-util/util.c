@@ -81,7 +81,7 @@ void Decompress(void const *src, void *dst)
 
 	int is_wram;
 
-	if ((((u32)dst) - VRAM) < VRAM_SIZE)
+	if (hw_is_vram(dst))
 		is_wram = FALSE; // is vram
 	else
 		is_wram = TRUE;

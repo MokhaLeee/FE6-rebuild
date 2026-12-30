@@ -158,7 +158,7 @@ void EkrLvup_Init(struct ProcEkrlvup *proc)
 	desc->chr_r = VRAMOFF_OBJ_2800 / CHR_SIZE;
 	desc->distance = gEkrDistanceType;
 	desc->bg_index = -1;
-	desc->vram_offset = (int)OBJ_VRAM0; // bug?
+	desc->vram_offset = OBJ_VRAM0_OFFSET;
 	desc->img_buf = (u8 *)gBanimTerrainfxBufObj;
 	desc->unk_10 = (u16)gEkrSnowWeather;
 

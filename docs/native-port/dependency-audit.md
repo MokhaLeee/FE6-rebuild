@@ -111,3 +111,34 @@ for name,pat in [
  top=max(c,key=c.get) if c else max(hits,key=hits.get,default='-')
  print(f'| {name} | {len(hits)} / {sum(hits.values())} | {len(c)} / {sum(c.values())} | {top} |')
 ```
+
+## 5. A04 持续检查
+
+从仓库根目录运行[只读脚本](../../tools/scripts/native-audit.py)。默认对比 A03 提交 `b2fe5ae1` 和当前工作区，包含暂存、未暂存及未被忽略的新文件。需要本地 Git 历史中存在基线提交。
+
+```sh
+python3 tools/scripts/native-audit.py
+python3 tools/scripts/native-audit.py --all --backend
+python3 tools/scripts/native-audit.py --base HEAD --summary
+```
+
+默认列出新增候选的位置、类别和源码，随后给出计数。按文件路径、类别、去掉首尾空白的整行文本及重复次数比较，单纯移动行号不会产生新增。改写或跨文件搬迁可能重新计入。脚本不解析类型或宏，命中只供复查，不会因出现候选而返回失败。
+
+范围包括 include、src、gameinfo、gamedata、contents 和 platform 下的 C、头文件、汇编与 inc。默认排除脚本 `BACKENDS` 中列出的 HAL、底层硬件头、启动代码、GBA 平台目录和存档驱动。用 `--backend` 将这些路径也计入并标记来源。以下是默认范围的行数，和 A00 的全量扫描口径不同。
+
+| 规则 | A03 | B03 后 | 人工复核项 |
+| --- | ---: | ---: | --- |
+| address | 1228 | 1228 | 区分物理地址、资源数值和注释 |
+| cast32 | 128 | 118 | 区分地址截断与正常的整数转换 |
+| asm | 26 | 26 | 核对 ARM 指令、寄存器绑定及裸函数 |
+| header | 7 | 7 | 共享代码优先使用 HAL，核对残留的存档头依赖 |
+| layout | 489 | 489 | 检查 Proc 容量、手工填充及固定偏移 |
+| attribute | 1022 | 1022 | 区分平台段属性和通用数据布局需求 |
+| register | 565 | 564 | 检查读写副作用，尤其是 DMA 和中断 |
+
+### B01–B03 的边界
+
+- 按键由 [HwReadKeys](../../include/hal/input.h) 返回按下为 1 的位图。Native 实现需合并输入来源并限制在 KEY_ANY 范围内。连按和边沿仍交给原输入逻辑。
+- [显存接口](../../include/hal/memory.h) 为 Native 声明按 4 字节对齐的字节数组，定义由 N03 提供。显存区域判定使用指针宽度的无符号差值。
+- 图块函数要求传入相应区域内的地址。准备菜单的 OBJ_VRAM0 + 0x6000 对应 OBJ 编号 0x300、VRAM 编号 0xB00。精灵字体和小地图使用 VRAM 基址，OAM 属性使用 OBJ 基址。
+- 存档菜单三个槽的标题直接使用图块编号 0xB40、0xB80、0xBC0。地形描述符的 vram_offset 始终是从 VRAM 起算的字节偏移。datamove.h 中的掩码处理数值偏移，保留原行为。

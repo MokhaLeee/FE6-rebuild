@@ -45,7 +45,7 @@ static void RefreshKeyStFromKeys(struct KeySt *keySt, short keys)
 
 void RefreshKeySt(struct KeySt *keySt)
 {
-	RefreshKeyStFromKeys(keySt, (~REG_KEYINPUT) & KEY_ANY);
+	RefreshKeyStFromKeys(keySt, HwReadKeys());
 }
 
 void ClearKeySt(struct KeySt *keySt)

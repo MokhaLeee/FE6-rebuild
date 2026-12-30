@@ -331,7 +331,7 @@ void DrawMinimapInternal(u16 *vram, int pal_num)
 	if (vram == NULL)
 		vram = (void *)(VRAM + BGCHR_MINIMAP * 0x20);
 
-	chr = ((u32)vram << 15) >> 20;
+	chr = hw_vram_tile_index(vram);
 
 	if (pal_num < 0)
 		pal_num = BGPAL_MINIMAP_TERRAIN;

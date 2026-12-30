@@ -1,6 +1,8 @@
 #pragma once
 
 #include "configs/configs/platform.h"
+#include "hal/input.h"
+#include "defines.h"
 
 #if CONFIG_PLATFORM_GBA
 #include "gba.h"

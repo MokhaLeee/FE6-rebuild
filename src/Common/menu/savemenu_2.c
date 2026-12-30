@@ -648,21 +648,11 @@ void SaveMenuUiDraw_Init(struct SaveMenuUiDrawProc *proc)
 	PutChapterTitleBG1(OBJ_VRAM0_CHR + OBCHR_SAVEMENU_CHAPTER_TITLE_BG);
 
 	for (i = 0; i < 3; i++) {
-		if (proc->proc_parent->chapter_title_ids[i] != 0xFF) {
-			PutChapterTitleGfx(
-				((u32) (OBJ_VRAM0_CHR + OBCHR_SAVEMENU_CHAPTER_TITLE_TEXT +
-				       i * CHAPTER_TITLE_TEXT_TILES) *
-					 CHR_SIZE &
-				 VRAM_OFFSET_MASK) / CHR_SIZE,
-				proc->proc_parent->chapter_title_ids[i]);
-		} else {
-			PutChapterTitleGfx(
-				((u32) (OBJ_VRAM0_CHR + OBCHR_SAVEMENU_CHAPTER_TITLE_TEXT +
-				       i * CHAPTER_TITLE_TEXT_TILES) *
-					 CHR_SIZE &
-				 VRAM_OFFSET_MASK) / CHR_SIZE,
-				-1);
-		}
+		int title = proc->proc_parent->chapter_title_ids[i];
+		int chr = OBJ_VRAM0_CHR + OBCHR_SAVEMENU_CHAPTER_TITLE_TEXT +
+			  i * CHAPTER_TITLE_TEXT_TILES;
+
+		PutChapterTitleGfx(chr, title == 0xFF ? -1 : title);
 	}
 
 	proc->unk_30 = 0;

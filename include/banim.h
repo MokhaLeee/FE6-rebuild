@@ -1094,7 +1094,7 @@ struct EkrTerrainfxDesc
 
 	/* 14 */ struct ProcEkrSubAnimeEmulator *proc1;
 	/* 18 */ struct ProcEkrSubAnimeEmulator *proc2;
-	/* 1C */ int vram_offset;
+	/* 1C */ int vram_offset; /* Byte offset from VRAM for both BG and OBJ. */
 	/* 20 */ u8 *img_buf;
 
 	/* 24 */ int _pad_24;

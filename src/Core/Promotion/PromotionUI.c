@@ -317,7 +317,7 @@ static void promofx_put_ekrterrainfx(int terrain, int x, int y)
 	desc->chr_r = OBCHR_UIPROMO_EKRTERRAIN_R;
 	desc->distance = EKR_DISTANCE_CLOSE;
 	desc->bg_index = -1;
-	desc->vram_offset = (u32)OBJ_VRAM0;
+	desc->vram_offset = OBJ_VRAM0_OFFSET;
 	desc->img_buf = PromoEkrTerrain_ImgBuf;
 
 	NewEkrTerrainfx(desc);

@@ -624,25 +624,15 @@ void SaveMenu_ActionAnim_Init(struct SaveMenuProc *proc)
 void SaveMenu_ActionAnim_Loop(struct SaveMenuProc *proc)
 {
 	if (proc->anim_clock == 8) {
+		int title, chr;
+
 		SaveMenu_LoadSaveSlotInfo(proc->selected_id, proc);
 		SaveMenu_LoadSaveSlotInfo(4, proc);
 
-		if (proc->chapter_title_ids[proc->selected_id] != 0xFF) {
-			/* tyvm Eebit */
-			PutChapterTitleGfx(
-				((u32) (OBJ_VRAM0_CHR + OBCHR_SAVEMENU_CHAPTER_TITLE_TEXT +
-				       proc->selected_id * CHAPTER_TITLE_TEXT_TILES) *
-					 CHR_SIZE &
-				 VRAM_OFFSET_MASK) / CHR_SIZE,
-				proc->chapter_title_ids[proc->selected_id]);
-		} else {
-			PutChapterTitleGfx(
-				((u32) (OBJ_VRAM0_CHR + OBCHR_SAVEMENU_CHAPTER_TITLE_TEXT +
-				       proc->selected_id * CHAPTER_TITLE_TEXT_TILES) *
-					 CHR_SIZE &
-				 VRAM_OFFSET_MASK) / CHR_SIZE,
-				-1);
-		}
+		title = proc->chapter_title_ids[proc->selected_id];
+		chr = OBJ_VRAM0_CHR + OBCHR_SAVEMENU_CHAPTER_TITLE_TEXT +
+		      proc->selected_id * CHAPTER_TITLE_TEXT_TILES;
+		PutChapterTitleGfx(chr, title == 0xFF ? -1 : title);
 
 		SaveMenu_UpdateChapterTitlePalettes(proc->selected_id);
 	} else if (proc->anim_clock == 0x20) {
