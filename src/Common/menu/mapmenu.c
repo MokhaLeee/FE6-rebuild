@@ -997,9 +997,11 @@ u32 UnitItemMenu_Entry_Display(struct MenuProc *menu, struct MenuEntProc *ent)
 		return 0;
 	}
 
-	is_usable = CanUnitUseItem(gActiveUnit, item);
+	is_usable = gShieldTable[ITEM_IID(item)].enabled
+		? CanUnitEquipShield(gActiveUnit, item) : CanUnitUseItem(gActiveUnit, item);
 
 	DrawItemMenuLine(&ent->text, item, is_usable, gBg0Tm + TM_OFFSET(ent->x, ent->y));
+	PutShieldItemMark(gBg0Tm + TM_OFFSET(ent->x + 9, ent->y), gActiveUnit, ent->id);
 	EnableBgSync(BG0_SYNC_BIT);
 	return 0;
 }
@@ -1010,6 +1012,9 @@ fu8 UnitItemMenu_Entry_Available(struct MenuEntInfo const *info, int id)
 
 	if (item == 0)
 		return MENU_ENTRY_HIDDEN;
+
+	if (CanUnitEquipShield(gActiveUnit, item))
+		return MENU_ENTRY_ENABLED;
 
 	if (GetItemAttributes(item) & ITEM_ATTR_WEAPON)
 		UnitAttackItemMenu_Entry_Available(info, id); // BUG?

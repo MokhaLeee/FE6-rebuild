@@ -206,6 +206,7 @@ static void put_lpage1(void)
 {
 	struct Unit *unit = gMssSt.unit;
 	struct SkillList *slist = GetSkillList(unit);
+	const struct ShieldInfo *shield = GetUnitShield(unit);
 	int count = slist->amt;
 	int i;
 
@@ -236,7 +237,8 @@ static void put_lpage1(void)
 
 			PutDrawText(&gMssSt.texts[MSS_TEXT_P1_SKILL1 + i],
 				TmBuff_MssL0 + TM_OFFSET(3, y),
-				TEXT_COLOR_SYSTEM_WHITE, 0, 0, name);
+				ShieldGrantsSkill(shield, sid) ? TEXT_COLOR_SYSTEM_GREEN : TEXT_COLOR_SYSTEM_WHITE,
+				0, 0, name);
 		}
 
 		return;
@@ -420,10 +422,13 @@ static void put_item_slot(int i, int equipped_slot, int shield_slot)
 	if (item != 0) {
 		DrawItemStatScreenLine(text, item, IsItemDisplayUsable(unit, item), tm);
 
-		if (i == equipped_slot || i == shield_slot) {
+		if (i == equipped_slot || i == shield_slot)
 			put_equip_line(i);
+
+		if (i == equipped_slot)
 			PutSpecialChar(tm + 15, TEXT_COLOR_SYSTEM_WHITE, TEXT_SPECIAL_E);
-		}
+		else
+			PutShieldItemMark(tm + 15, unit, i);
 	} else {
 		ClearText(text);
 		PutDrawText(text, tm + 2, TEXT_COLOR_SYSTEM_GRAY, 0, 0, "---");

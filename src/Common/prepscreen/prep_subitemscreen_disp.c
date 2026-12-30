@@ -1,4 +1,5 @@
 #include "prelude.h"
+#include "shield.h"
 #include "proc.h"
 #include "oam.h"
 #include "sprite.h"
@@ -572,6 +573,7 @@ void PrepItem_PutUnitItems(u8 pane, struct Unit *unit)
 		Text_SetCursor(text, 0);
 		Text_DrawString(text, GetItemName(unit->items[i]));
 		PutText(text, gBg0Tm + (prep_tm_offset(4, i * 2 + 9) + pane * 14));
+		PutShieldItemMark(gBg0Tm + prep_tm_offset(11 + pane * 14, i * 2 + 9), unit, i);
 		PutNumberOrBlank(
 			gBg0Tm + (prep_tm_offset(13, i * 2 + 9) + pane * 14),
 			usable ? TEXT_COLOR_SYSTEM_BLUE : TEXT_COLOR_SYSTEM_GRAY,

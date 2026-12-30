@@ -22,8 +22,11 @@ extern const struct ShieldInfo gShieldTable[0x100];
 
 bool CanUnitEquipShield(const struct Unit *unit, int item);
 int GetUnitShieldSlot(const struct Unit *unit);
+bool ShieldGrantsSkill(const struct ShieldInfo *shield, int sid);
 int GetUnitShieldIid(const struct Unit *unit);
 const struct ShieldInfo *GetUnitShield(const struct Unit *unit);
 void SetupBattleUnitShield(struct BattleUnit *bu, const struct Unit *unit);
 void PreBattleCalcShieldBonus(struct BattleUnit *bu);
 void BattleHit_ConsumeShield(struct BattleUnit *attacker, struct BattleUnit *defender);
+
+void PutShieldItemMark(u16 *tm, const struct Unit *unit, int slot);

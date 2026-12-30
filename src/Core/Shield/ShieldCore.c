@@ -28,10 +28,25 @@ int GetUnitShieldSlot(const struct Unit *unit)
 	return -1;
 }
 
+bool ShieldGrantsSkill(const struct ShieldInfo *shield, int sid)
+{
+	int i;
+
+	if (!shield || !sid)
+		return false;
+
+	for (i = 0; i < (int)ARRAY_COUNT(shield->skills); i++)
+		if (shield->skills[i] == sid)
+			return true;
+
+	return false;
+}
+
 void SetupBattleUnitShield(struct BattleUnit *bu, const struct Unit *unit)
 {
 	int slot = GetUnitShieldSlot(unit);
 
+	bu->result.shield_broke = false;
 	bu->shield_slot = slot < 0 ? 0 : slot;
 	bu->shield_iid = slot < 0 ? 0 : ITEM_IID(unit->items[slot]);
 }
@@ -85,8 +100,12 @@ static void consume_shield(struct BattleUnit *bu, bool attacking)
 
 	/* Only the battle copy changes. UpdateUnitFromBattle compacts it later. */
 	item = bu->unit.items[slot];
-	if (item && ITEM_IID(item) == bu->shield_iid)
-		bu->unit.items[slot] = GetItemAfterUse(item);
+	if (!item || ITEM_IID(item) != bu->shield_iid)
+		return;
+
+	bu->unit.items[slot] = GetItemAfterUse(item);
+	if (!bu->unit.items[slot])
+		bu->result.shield_broke = true;
 }
 
 void BattleHit_ConsumeShield(struct BattleUnit *attacker, struct BattleUnit *defender)

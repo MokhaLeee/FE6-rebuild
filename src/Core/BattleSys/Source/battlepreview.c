@@ -1,4 +1,5 @@
 #include "battlepreview.h"
+#include "shield.h"
 
 #include "hardware.h"
 #include "oam.h"
@@ -50,12 +51,13 @@ struct BattlePreviewProc {
 	/* 35 */ i8 side; // -1 is left, +1 is right
 	/* 36 */ i8 slide_clock;
 	/* 38 */ struct Text unit_name_text_a;
-	/* 40 */ struct Text unit_name_text_b; // unused, presumably by mistake
+	/* 40 */ struct Text shield_notice;
 	/* 48 */ struct Text item_name_text;
 	/* 50 */ i8 hit_count_a;
 	/* 51 */ i8 hit_count_b;
 	/* 52 */ bool8 is_effective_a;
 	/* 53 */ bool8 is_effective_b;
+	bool8 warn_a, warn_b;
 };
 
 EWRAM_OVERLAY(0) struct Text gBattlePreviewLabels[BATTLEPREVIEW_LABEL_COUNT];
@@ -302,6 +304,105 @@ static void DrawBattlePreviewContentsLong(struct BattlePreviewProc *proc)
 	PutIcon(gUiTmScratchA + TM_OFFSET(1, 1), GetItemIcon(gBattleUnitA.weapon_before), TILEREF(0, BGPAL_BATTLEPREVIEW_ICONALT));
 }
 
+/*
+ * Only columns 0..9 of the 32-tile scratch map slide on screen. Stage two
+ * alternate name rows beside them. The original name and weapon stay intact.
+ */
+enum {
+	SHIELD_PREVIEW_RISK = 11,
+	SHIELD_PREVIEW_NEXT = 20,
+};
+
+static bool shield_break_risk(const struct BattleUnit *bu, const struct BattleUnit *foe)
+{
+	const struct ShieldInfo *info = &gShieldTable[bu->shield_iid];
+
+	if (!bu->result.shield_broke)
+		return false;
+	if (!info->consume_on_hitted)
+		return true;
+
+	/* Forecast rolls assume a hit. 0xff denotes no counterattack. */
+	return (info->consume_on_attack && bu->battle_effective_hit > 0 && bu->battle_effective_hit <= 100) ||
+	       (info->consume_on_defense && foe->battle_effective_hit > 0 && foe->battle_effective_hit <= 100);
+}
+
+static void prepare_shield_row(struct BattleUnit *bu, int y)
+{
+	int slot = GetUnitShieldSlot(&bu->unit);
+	int pal = bu == &gBattleUnitA ? BGPAL_BATTLEPREVIEW_ICONALT : BGPAL_ICONS;
+	u16 *risk = gUiTmScratchA + TM_OFFSET(SHIELD_PREVIEW_RISK, y);
+	u16 *next = gUiTmScratchA + TM_OFFSET(SHIELD_PREVIEW_NEXT, y);
+
+	/* The simulated copy already spent this shield. The snapshot keeps
+	 * its original IID even when the next shield has the same IID. */
+	PutIcon(risk, GetItemIcon(bu->shield_iid), TILEREF(0, pal));
+	TmCopyRect(gUiTmScratchA + TM_OFFSET(11, 5), risk + 2, 6, 2);
+
+	if (slot < 0) {
+		TmCopyRect(risk, next, 8, 2);
+		return;
+	}
+
+	TmCopyRect(gUiTmScratchA + TM_OFFSET(20, 5), next, 6, 2);
+	PutIcon(next + 6, GetItemIcon(bu->unit.items[slot]), TILEREF(0, pal));
+}
+
+static void prepare_shield_notices(struct BattlePreviewProc *proc)
+{
+	struct Text *text = &proc->shield_notice;
+
+	proc->warn_a = shield_break_risk(&gBattleUnitA, &gBattleUnitB);
+	proc->warn_b = shield_break_risk(&gBattleUnitB, &gBattleUnitA);
+	if (!proc->warn_a && !proc->warn_b)
+		return;
+
+	/* One double-buffered handle holds both captions. */
+	ClearText(text);
+	PutDrawText(text, gUiTmScratchA + TM_OFFSET(11, 5), TEXT_COLOR_SYSTEM_GOLD,
+		    GetStringTextCenteredPos(48, "Break?"), 0, "Break?");
+	ClearText(text);
+	PutDrawText(text, gUiTmScratchA + TM_OFFSET(20, 5), TEXT_COLOR_SYSTEM_GREEN,
+		    GetStringTextCenteredPos(48, "Next"), 0, "Next");
+
+	if (proc->warn_a)
+		prepare_shield_row(&gBattleUnitA, 1);
+	if (proc->warn_b)
+		prepare_shield_row(&gBattleUnitB, proc->frame_kind == BATTLEPREVIEW_FRAME_SHORT ? 11 : 15);
+}
+
+static void update_shield_notices(struct BattlePreviewProc *proc)
+{
+	int col, y;
+
+	if (!proc->warn_a && !proc->warn_b)
+		return;
+
+	switch (proc->clock & 127) {
+	case 16:
+		col = SHIELD_PREVIEW_RISK;
+		break;
+	case 56:
+		col = SHIELD_PREVIEW_NEXT;
+		break;
+	case 96:
+		col = 1;
+		break;
+	default:
+		return;
+	}
+
+	if (proc->warn_a)
+		TmCopyRect(gUiTmScratchA + TM_OFFSET(col, 1),
+			   gBg0Tm + TM_OFFSET(proc->x + 1, 1), 8, 2);
+	if (proc->warn_b) {
+		y = proc->frame_kind == BATTLEPREVIEW_FRAME_SHORT ? 11 : 15;
+		TmCopyRect(gUiTmScratchA + TM_OFFSET(col, y),
+			   gBg0Tm + TM_OFFSET(proc->x + 1, y), 8, 2);
+	}
+	EnableBgSync(BG0_SYNC_BIT);
+}
+
 static void DrawBattlePreviewContents(struct BattlePreviewProc *proc)
 {
 	proc->clock = 0;
@@ -318,6 +419,8 @@ static void DrawBattlePreviewContents(struct BattlePreviewProc *proc)
 		DrawBattlePreviewContentsLong(proc);
 		break;
 	}
+
+	prepare_shield_notices(proc);
 }
 
 static u16 const *GetFactionBattlePreviewFramePalette(int faction)
@@ -360,7 +463,7 @@ static void BattlePreview_Init(struct BattlePreviewProc *proc)
 	InitBattlePreviewLabels();
 
 	InitTextDb(&proc->unit_name_text_a, 6);
-	InitTextDb(&proc->unit_name_text_b, 6);
+	InitTextDb(&proc->shield_notice, 6);
 	InitTextDb(&proc->item_name_text, 7);
 
 	SetBgOffset(1, 0, -1);
@@ -390,6 +493,13 @@ static void PutBattlePreviewTilemaps(struct BattlePreviewProc *proc)
 	EnableBgSync(BG0_SYNC_BIT + BG1_SYNC_BIT);
 }
 
+static bool showing_shield_notice(const struct BattlePreviewProc *proc)
+{
+	int phase = proc->clock & 127;
+
+	return phase >= 16 && phase < 96;
+}
+
 static void PutBattlePreviewWtArrows(struct BattlePreviewProc *proc)
 {
 	enum { WT_ARROW_NONE, WT_ARROW_UP, WT_ARROW_DOWN };
@@ -409,12 +519,12 @@ static void PutBattlePreviewWtArrows(struct BattlePreviewProc *proc)
 	if (gBattleUnitB.advantage_bonus_hit < 0)
 		wtArrowB = WT_ARROW_DOWN;
 
-	if (wtArrowB != WT_ARROW_NONE) {
+	if (wtArrowB != WT_ARROW_NONE && !(proc->warn_b && showing_shield_notice(proc))) {
 		PutSysArrow((proc->x + 8) * 8 + 3, (proc->y + 11) * 8,
 			wtArrowB == WT_ARROW_DOWN ? TRUE : FALSE);
 	}
 
-	if (wtArrowA != WT_ARROW_NONE) {
+	if (wtArrowA != WT_ARROW_NONE && !(proc->warn_a && showing_shield_notice(proc))) {
 		PutSysArrow((proc->x + 2) * 8 + 3, (proc->y + 1) * 8,
 			wtArrowA == WT_ARROW_DOWN ? TRUE : FALSE);
 	}
@@ -456,14 +566,14 @@ static void UpdateBattlePreviewEffectivenessPalettes(struct BattlePreviewProc *p
 
 	int palAnim;
 
-	if (proc->is_effective_a)
+	if (proc->is_effective_a && !(proc->warn_a && showing_shield_notice(proc)))
 		palAnim = palAnimLut[proc->clock % sizeof(palAnimLut)];
 	else
 		palAnim = 0;
 
 	ApplyPalette(gBattlePreviewIconPalBuf[palAnim], BGPAL_BATTLEPREVIEW_ICONALT);
 
-	if (proc->is_effective_b)
+	if (proc->is_effective_b && !(proc->warn_b && showing_shield_notice(proc)))
 		palAnim = palAnimLut[proc->clock % sizeof(palAnimLut)];
 	else
 		palAnim = 0;
@@ -488,6 +598,7 @@ static void BattlePreview_LoopDisplay(struct BattlePreviewProc *proc)
 		InitBattlePreviewFramePalettes();
 	}
 
+	update_shield_notices(proc);
 	if (proc->frame_kind == BATTLEPREVIEW_FRAME_SHORT) {
 		PutBattlePreviewWtArrows(proc);
 		PutBattlePreviewMultipliers(proc);

@@ -63,7 +63,7 @@
 enum {
 	SKILLSCREEN_OBJ_CHR = 0x1C0, /* 0x1C0..0x23F under 2D mapping */
 	SKILLSCREEN_OBJ_PAL = 0x0A,
-	SKILLSCREEN_FIXED_PAL = 0x0B, /* dimmed copy, for the P/J skills */
+	SKILLSCREEN_FIXED_PAL = 0x0B, /* dimmed copy for skills that cannot be unequipped */
 	SKILLSCREEN_FACE_SLOT = 0,
 
 	/* the help box and its three sprite text fonts need 0xC0 tiles; keep them
@@ -578,6 +578,8 @@ static void PrepSkillScreen_HandleLeftInput(struct ProcPrepSkillProc *proc)
 			PlaySe(SONG_66);
 			proc->left_cursor--;
 		} else {
+			if (!UnitGetLearnedSkillList(proc->unit)->amt)
+				return;
 			PlaySe(SONG_67);
 			proc->cursor_col = 1;
 		}
@@ -590,6 +592,8 @@ static void PrepSkillScreen_HandleLeftInput(struct ProcPrepSkillProc *proc)
 			PlaySe(SONG_66);
 			proc->left_cursor++;
 		} else {
+			if (!UnitGetLearnedSkillList(proc->unit)->amt)
+				return;
 			PlaySe(SONG_67);
 			proc->cursor_col = 1;
 		}
@@ -615,7 +619,7 @@ static void PrepSkillScreen_HandleInput(struct ProcPrepSkillProc *proc)
 		return;
 	}
 
-	if (gKeySt->repeated & KEY_DPAD_LEFT) {
+	if ((gKeySt->repeated & KEY_DPAD_LEFT) && GetSkillList(proc->unit)->amt) {
 		PlaySe(SONG_67);
 		proc->cursor_col = 0;
 		return;
@@ -787,8 +791,8 @@ static void PrepSkillScreen_PutLeftIconSprites(struct ProcPrepSkillProc *proc)
 				SKILLSCREEN_LEFT_ICON_Y + row * SKILLSCREEN_LEFT_ICON_STEP,
 				Sprite_SkillIcon,
 				OAM2_CHR(PrepSkillScreen_IconChr(SKILLSCREEN_LEFT_SLOT_BASE + slot)) +
-				OAM2_PAL(IsUnitSkillFixed(proc->unit, list->sid[idx])
-					? SKILLSCREEN_FIXED_PAL : SKILLSCREEN_OBJ_PAL) +
+				OAM2_PAL(CanUnitUnequipSkill(proc->unit, list->sid[idx])
+					? SKILLSCREEN_OBJ_PAL : SKILLSCREEN_FIXED_PAL) +
 				OAM2_LAYER(1));
 		}
 	}
@@ -901,7 +905,7 @@ static void PrepSkillScreen_Init(struct ProcPrepSkillProc *proc)
 	proc->scroll_y = 0;
 	proc->cursor_row = 0;
 	proc->scroll_state = SKILLSCREEN_SCROLL_IDLE;
-	proc->cursor_col = 1;
+	proc->cursor_col = UnitGetLearnedSkillList(proc->unit)->amt ? 1 : 0;
 	proc->left_cursor = 0;
 	proc->left_first_row = 0;
 	proc->help = PREP_HELP_NONE;

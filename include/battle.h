@@ -67,6 +67,7 @@ struct BattleUnitResult {
 	u16 hit : 1;		/* this unit landed at least one hit */
 	u16 foe_hit : 1;	/* this unit took at least one hit */
 	u16 crit : 1;		/* this unit landed at least one critical */
+	u16 shield_broke : 1;
 };
 
 struct BattleUnit {
