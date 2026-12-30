@@ -1,6 +1,7 @@
 #pragma once
 
 #include "prelude.h"
+#include "game_runtime.h"
 
 #ifndef CHR_SIZE
 #define CHR_SIZE 0x20
@@ -199,8 +200,6 @@ void SetOnVBlank(Func func);
 void SetOnVMatch(Func func);
 void SetNextVCount(int vcount);
 void SetVCount(int vcount);
-void SetMainFunc(Func func);
-void RunMainFunc(void);
 void RefreshKeySt(struct KeySt * keySt);
 void ClearKeySt(struct KeySt * keySt);
 void InitKeySt(struct KeySt * keySt);

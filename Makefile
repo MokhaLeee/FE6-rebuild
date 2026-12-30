@@ -92,8 +92,9 @@ C_GENERATED_OBJ :=
 HACK_SRC  := src
 HACK_DIRS := $(HACK_SRC) gamedata gameinfo
 
-# find $(1) for name $(2), skip */unused/*
-find-src = $(shell find $(1) -name '$(2)' -not -path '*/unused/*')
+# Keep Native sources and assets out of the GBA build.
+find-gba = find $(1) -path '$(HACK_SRC)/platform/native' -prune -o
+find-src = $(shell $(call find-gba,$(1)) -name '$(2)' -not -path '*/unused/*' -print)
 
 C_SRCS   := $(call find-src,$(HACK_DIRS),*.c)
 S_SRCS   := $(call find-src,$(HACK_DIRS),*.S)
@@ -198,13 +199,13 @@ GBAGFX := tools/gbagfx/gbagfx$(EXE)
 
 CONTENTS_DIR := contents
 
-PNG_FILES := $(shell find $(SRC_DIRS) $(CONTENTS_DIR) -type f -name '*.png')
+PNG_FILES := $(shell $(call find-gba,$(SRC_DIRS) $(CONTENTS_DIR)) -type f -name '*.png' -print)
 CLEAN_FILES2 += $(PNG_FILES:%.png=%.4bpp) $(PNG_FILES:%.png=%.4bpp.lz) $(PNG_FILES:%.png=%.4bpp.lz.o)
 CLEAN_FILES2 += $(PNG_FILES:%.png=%.gbapal) $(PNG_FILES:%.png=%.gbapal.lz)
 CLEAN_FILES2 += $(PNG_FILES:%.png=%.img.bin) $(PNG_FILES:%.png=%.map.bin) $(PNG_FILES:%.png=%.pal.bin)
 CLEAN_FILES2 += $(PNG_FILES:%.png=%.p64img.bin) $(PNG_FILES:%.png=%.p64map.bin) $(PNG_FILES:%.png=%.p64pal.bin)
 
-TSA_FILES := $(shell find $(SRC_DIRS) $(CONTENTS_DIR) -type f -name '*.tsa')
+TSA_FILES := $(shell $(call find-gba,$(SRC_DIRS) $(CONTENTS_DIR)) -type f -name '*.tsa' -print)
 CLEAN_FILES2 += $(TSA_FILES:%.tsa=%.tsa.lz)
 
 GFX_TSA_ASM  := $(shell find $(CONTENTS_DIR) -type f -name '*.s')

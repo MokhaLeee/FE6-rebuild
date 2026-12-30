@@ -24,7 +24,7 @@
   直到 `EndMapMain()` 才回来（见 §7）。
 
 ```
-main() → StartGame() → ProcScr_GameController
+AgbMain() → StartGame() → ProcScr_GameController
                           │
    序章动画 ⇄ 标题 ⇄ 主菜单 ─┬→ 章节 → 章节后 → 下一章 …
                              ├→ 读中断存档 → 章节后 …
@@ -39,11 +39,16 @@ main() → StartGame() → ProcScr_GameController
 ### 1.1 开机到主状态机
 
 ```
-src/Common/crt0/main.c 的 main()
-    SetOnVBlank(OnVBlank);              // bm.c 的 OnVBlank()：每帧 VBlank 的固定动作
-    StartGame();                        // 本文件
+src/Common/crt0/main.c 的 AgbMain()
+    gba_init_hardware()
+    GameInit(&gba_init_ops)
+    gba_start_game()
+        SetOnVBlank(OnVBlank)
+        StartGame_TestMenu() 或 StartGame()
     while (TRUE) { RunMainFunc(); SoftResetIfKeyCombo(); }
 ```
+
+`GameInit` 和主函数调度位于 [game_runtime.c](../game_runtime.c)。开启 `CONFIG_TEST_MENU` 时先进入测试菜单。下文描述正常游戏入口。
 
 `StartGame()`：
 
@@ -59,7 +64,7 @@ proc->demo_counter = 0;
 
 - **tree 3** 是关键：`OnMain()` 里 tree 2（地图/章节/玩家阶段）只在 `GetGameLock() == 0`
   时运行，而 tree 3 永远运行。所以「游戏被菜单锁住」时，主状态机、菜单、事件、UI 照样跑。
-- `main()` 里 `RunMainFunc()` 每个主循环迭代调用一次 `OnMain()`；`SoftResetIfKeyCombo()`
+- `AgbMain()` 里 `RunMainFunc()` 每次迭代执行一次当前回调，正常地图流程使用 `OnMain()`；`SoftResetIfKeyCombo()`
   是 A+B+START+SELECT 软复位（与本模块无直接关系）。
 
 ### 1.2 proc 命令语义（读脚本前必须知道）

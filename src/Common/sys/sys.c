@@ -2,19 +2,8 @@
 #include "hardware.h"
 #include "irq.h"
 
-static Func MainFunc, gOnHBlankA, gOnHBlankB;
+static Func gOnHBlankA, gOnHBlankB;
 struct DispIo gDispIo;
-
-void SetMainFunc(Func func)
-{
-	MainFunc = func;
-}
-
-void RunMainFunc(void)
-{
-	if (MainFunc)
-		MainFunc();
-}
 
 void SoftResetIfKeyCombo(void)
 {

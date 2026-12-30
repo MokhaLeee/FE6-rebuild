@@ -10,8 +10,9 @@ if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
     message(FATAL_ERROR "The native target requires a 64-bit toolchain")
 endif()
 
-# Compile shared sources before the native entry point and devices are available.
-add_library(fe6_native_core OBJECT
+# Keep unreferenced chapter data in the archive until the event engine is ready.
+add_library(fe6_native_core STATIC
+    src/Common/gameflow/game_runtime.c
     src/Common/sys/proc.c
     src/Common/sys/input.c
     src/Common/sys/random.c
@@ -21,12 +22,15 @@ add_library(fe6_native_core OBJECT
     gameinfo/misc/support_info.c
 )
 
-target_compile_features(fe6_native_core PRIVATE c_std_11)
-target_compile_definitions(fe6_native_core PRIVATE CONFIG_PLATFORM_NATIVE=1)
-target_include_directories(fe6_native_core PRIVATE include include/hacks .)
+target_compile_features(fe6_native_core PUBLIC c_std_11)
+target_compile_definitions(fe6_native_core PUBLIC CONFIG_PLATFORM_NATIVE=1)
+target_include_directories(fe6_native_core PUBLIC include include/hacks .)
 
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(fe6_native_core PRIVATE
+    target_compile_options(fe6_native_core PUBLIC
         -Wall -Werror=pointer-to-int-cast -Werror=int-to-pointer-cast
     )
 endif()
+
+add_executable(fe6_native src/platform/native/main.c)
+target_link_libraries(fe6_native PRIVATE fe6_native_core)

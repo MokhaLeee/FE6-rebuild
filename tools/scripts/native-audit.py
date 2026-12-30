@@ -9,9 +9,9 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[2]
 BASE = "b2fe5ae1"
-DIRS = ("include", "src", "gameinfo", "gamedata", "contents", "platform")
+DIRS = ("include", "src", "gameinfo", "gamedata", "contents")
 BACKENDS = ("include/hal/", "include/gba", "include/attributes.h",
-            "include/defines.h", "include/macro.h", "platform/gba/",
+            "include/defines.h", "include/macro.h", "src/platform/gba/",
             "src/Common/crt0/", "src/Core/SaveData/hw-ops/")
 RULES = {
     "address": r"\b0[xX]0?[2-9a-eA-E][\da-fA-F]{6}\b",

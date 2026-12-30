@@ -1,11 +1,9 @@
 #include "prelude.h"
 
 #include "irq.h"
-#include "random.h"
+#include "game_runtime.h"
 #include "hardware.h"
-#include "proc.h"
 #include "spriteanim.h"
-#include "debugtext.h"
 #include "gamecontroller.h"
 #include "bm.h"
 #include "mu.h"
@@ -18,14 +16,10 @@
 #include "testmenu.h"
 #endif
 
-void InitGlobalSaveInfo(void);
-
 static const char build_version[] = CONFIG_VERSION;
 static const char build_time[] = __DATE__" "__TIME__;
 
-SECTION("ewram_scratch") u8 gBuf[0x2000] = { 0 };
-
-void AgbMain(void)
+static void gba_init_hardware(void)
 {
 	REG_WAITCNT = WAITCNT_SRAM_4
 		| WAITCNT_WS0_N_3 | WAITCNT_WS0_S_1
@@ -42,18 +36,21 @@ void AgbMain(void)
 
 	REG_DISPSTAT = 8;
 	REG_IME = 1;
+}
 
-	InitKeySt(gKeySt);
-	RefreshKeySt(gKeySt);
-
-	SaveHwInit();
-	InitProcs();
+static void init_sprites(void)
+{
 	InitSpriteAnims();
 	InitMus();
+}
 
-	RandInitB(0x42D690E9);
-	RandInit(RandNextB());
+static const struct GameInitOps gba_init_ops = {
+	.init_save = SaveHwInit,
+	.init_sprites = init_sprites,
+};
 
+static void gba_start_game(void)
+{
 	if (!ReadGlobalSaveInfo(NULL))
 		InitGlobalSaveInfo();
 
@@ -65,6 +62,13 @@ void AgbMain(void)
 #else
 	StartGame();
 #endif
+}
+
+void AgbMain(void)
+{
+	gba_init_hardware();
+	GameInit(&gba_init_ops);
+	gba_start_game();
 
 	while (TRUE) {
 		RunMainFunc();

@@ -4,6 +4,8 @@
 
 本文保留 A00 审计时的统计和行号。A01 已由 `e42df53b` 实现，A02、A03 已由 `b2fe5ae1` 实现。当前公共硬件入口为 [hal/platform.h](../../include/hal/platform.h)。后续任务见[开发路线图](roadmap.md)。
 
+C03 后，`RunMainFunc` 已从 `sys.c` 移到[共享运行环境](../../src/Common/gameflow/game_runtime.c)。同文件的 `SECTION("ewram_scratch")` 来自原 GBA 入口中的 `gBuf` 定义。按路径比较时会计为新增命中，GBA 链接结果为地址 `0x02034B00`、大小 `0x2000`。
+
 ## 1. 构建边界与 A01
 
 - `Makefile:328,370,434,448` 分别指定 ARM7TDMI、Thumb、GBA 链接脚本和设备库。这里决定 GBA 目标。不要根据构建主机的操作系统或 CPU 推断目标，ARM64 手机也走 Native 后端。
@@ -124,7 +126,7 @@ python3 tools/scripts/native-audit.py --base HEAD --summary
 
 默认列出新增候选的位置、类别和源码，随后给出计数。按文件路径、类别、去掉首尾空白的整行文本及重复次数比较，单纯移动行号不会产生新增。改写或跨文件搬迁可能重新计入。脚本不解析类型或宏，命中只供复查，不会因出现候选而返回失败。
 
-范围包括 include、src、gameinfo、gamedata、contents 和 platform 下的 C、头文件、汇编与 inc。默认排除脚本 `BACKENDS` 中列出的 HAL、底层硬件头、启动代码、GBA 平台目录和存档驱动。用 `--backend` 将这些路径也计入并标记来源。以下是默认范围的行数，和 A00 的全量扫描口径不同。
+范围包括 include、src（含 src/platform）、gameinfo、gamedata 和 contents 下的 C、头文件、汇编与 inc。默认排除脚本 `BACKENDS` 中列出的 HAL、底层硬件头、启动代码、GBA 平台目录和存档驱动。用 `--backend` 将这些路径也计入并标记来源。以下是默认范围的行数，和 A00 的全量扫描口径不同。
 
 | 规则 | A03 | B03 后 | 人工复核项 |
 | --- | ---: | ---: | --- |

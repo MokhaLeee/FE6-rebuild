@@ -2,23 +2,37 @@
 
 > [开发路线图与进度](roadmap.md) · [平台依赖审计](dependency-audit.md)
 >
-> M0 与 M1 并行推进。N01 已通过 Linux x64 对象编译，尚未链接或运行。
+> M0 与 M1 并行推进。N02 已在 Linux x64 上链接出无窗口入口，尚未运行。
 
-## Linux x64 编译（N01）
+## Linux x64 构建
 
 在仓库根目录使用 CMake 3.16 或更高版本和支持 C11 的 64 位编译器。GBA 仍使用原来的 Makefile。两个目标使用独立的输出目录，避免混用 ARM 与 x86-64 对象。
 
 ```sh
 cmake -S . -B build/native
-cmake --build build/native --target fe6_native_core -j4
+cmake --build build/native --target fe6_native -j4
 ```
 
-[fe6_native_core](../../CMakeLists.txt) 是 CMake OBJECT 库。当前编译 Proc、输入、随机数、klib 数学函数、第一章事件脚本、人物表和支援表，共七个对象文件。此目标不需要 SDL3、devkitARM 或原版 ROM。完整游戏构建仍有资源依赖。
+[CMake](../../CMakeLists.txt) 将八个共享源码文件编入静态库 `fe6_native_core`，再将[无窗口入口](../../src/platform/native/main.c)和所需对象链接为 `build/native/fe6_native`。这一步不需要 SDL3、devkitARM 或原版 ROM。完整游戏构建仍有资源依赖。
 
+[共享运行环境](../../src/Common/gameflow/game_runtime.c)提供 `GameInit`、`SetMainFunc` 和 `RunMainFunc`。每次调用 `RunMainFunc` 只执行当前回调一次，回调可为下一次调度更换主函数。外层不追加 VBlank 或等待。
+
+- GBA 入口先设置硬件和中断，再依次初始化按键、存档介质、Proc、精灵动画、移动单位和随机数。随后读取或初始化全局存档、启动音频、注册 VBlank 并进入 TestMenu 或正常游戏。软复位检查仍在主回调返回后。
+- Native 入口只启用按键、Proc 和随机数。输入暂时始终为松开，存档和精灵初始化回调未注册。入口安排一次按键刷新和 Proc 树 1 调度后退出。此时没有游戏场景或活动 Proc，尚未实现 VBlank、音频、图形和游戏时钟。
 - 目标显式选择 `CONFIG_PLATFORM_NATIVE=1`。GCC 和 Clang 将不同宽度的指针与整数互转诊断升级为错误。
 - Proc 树编号使用指针宽度，编号 0–7 与实际父指针采用同一判断规则。分配槽保留 16 个指针宽度的数据字。编译期检查基础 Proc 的大小和对齐，GBA 槽保持 0x6C 字节，Linux x64 槽为 0xD0 字节。派生 Proc 仍需逐个核对（D02）。
-- 对象集已包含 `PInfoTable` 和支援数据。对应的 Native 重定位单元 `pr_PInfoTable` 留给 D06。入口、设备和事件依赖尚未接齐，不生成可执行程序。
-- 对照 Linux x64 Release 对象的定义与引用，尚缺 `HwReadKeys`、`GetGold`、`SetGold`、`IsBorsBlue`、`ApplyAllHardModeBonusLevels` 和 `EventScr_GameOver`。栈保护符号由宿主工具链提供。
+- 静态库编译第一章脚本、`PInfoTable` 和支援表。当前入口没有引用这些对象，链接器不会将其拉入程序。`pr_PInfoTable` 留给 D06。接入第一章前仍需补齐 `GetGold`、`SetGold`、`IsBorsBlue`、`ApplyAllHardModeBonusLevels` 和 `EventScr_GameOver`。
+
+### 源码位置与构建边界
+
+| 路径 | 职责 |
+| --- | --- |
+| [src/platform/native/main.c](../../src/platform/native/main.c) | Native 入口及当前无设备输入实现，仅由 CMake 编译 |
+| [src/Common/crt0/main.c](../../src/Common/crt0/main.c) | GBA 入口、设备初始化和游戏启动 |
+| [include/game_runtime.h](../../include/game_runtime.h) | 两端共用的初始化和主函数调度接口 |
+| [src/Common/gameflow/game_runtime.c](../../src/Common/gameflow/game_runtime.c) | 共享实现及 8 KiB 的游戏临时缓冲区 |
+
+新增 Native 专用文件放在 `src/platform/native/` 下，并在 CMake 中显式列出。[GBA Makefile](../../Makefile) 在收集 C、汇编、PNG 和 TSA 文件时跳过该目录。共享实现放在 `src/Common/`，需要 Native 编译时加入 `fe6_native_core`。
 
 ## 1. 目标与范围
 
@@ -46,7 +60,7 @@ devkitARM       │                 ├─ core    虚拟内存、BIOS、DMA、I
 
 - **公共层**沿用已有接口。只为缺少边界的操作增加 `include/hal/` 声明。游戏逻辑不包含 SDL 头文件，也不判断操作系统。
 - **GBA 层**保留 Makefile、链接脚本、ARM 汇编和现有内存布局。优先在构建时选择实现，热点路径使用宏或内联函数。无需先批量搬动文件。
-- **Native 层**建议按 `platform/native/{core,ppu,audio,sdl}` 划分。核心只依赖 C 接口，可在无窗口环境推进逻辑。软件 PPU 用 CPU 合成像素，SDL3 负责呈现、采集输入和输出音频。
+- **Native 层**建议按 `src/platform/native/{core,ppu,audio,sdl}` 划分。核心只依赖 C 接口，可在无窗口环境推进逻辑。软件 PPU 用 CPU 合成像素，SDL3 负责呈现、采集输入和输出音频。
 - **构建层**保留 `make all`。新增独立 CMake 目标，显式区分共享源码、平台源码和生成资源，隔离构建产物。Android 用 NDK、Gradle 和 CMake，iOS 用 Xcode。先确认远程 Linux 主机的工具链和图形环境。
 
 ## 3. 从硬件接口到首次 Native 编译
@@ -55,10 +69,10 @@ devkitARM       │                 ├─ core    虚拟内存、BIOS、DMA、I
 
 | 任务 | 现有入口 | 建议改动 | 保持的行为 |
 | --- | --- | --- | --- |
-| B01 | [input.c](../../src/Common/sys/input.c) | 从 `RefreshKeySt()` 提取 `u16 HwReadKeys(void)`。GBA 返回 `(~REG_KEYINPUT) & KEY_ANY`，Native 合并键盘、手柄和触摸状态 | 按下为 1，沿用 `RefreshKeyStFromKeys()` 的边沿和连按算法 |
+| B01 | [input.c](../../src/Common/sys/input.c) | 从 `RefreshKeySt()` 提取 `u16 HwReadKeys(void)`。GBA 返回 `(~REG_KEYINPUT) & KEY_ANY`，Native 当前返回 0，后续合并键盘、手柄和触摸状态 | 按下为 1，沿用 `RefreshKeyStFromKeys()` 的边沿和连按算法 |
 | B02–B03 | [defines.h](../../include/defines.h)、[prep_utils.c](../../src/Common/prepscreen/prep_utils.c) | 分离显存基址和公共偏移，按 VRAM 或 OBJ 基址换算图块编号 | OBJ 显存偏移 0x6000 对应编号 0x300，按 32 字节为单位 |
 | N01 | [Proc](../../src/Common/sys/proc.c)、[事件定义](../../include/event.h)、[资源指针表](../../src/reloc/README.md) | 建立最小 Native 编译目标，纳入代表性 Proc、事件表和一个资源根表 | 检查指针截断、对齐、链接符号和结构容量，记录尚未支持的依赖 |
-| C01–C03 | [主入口](../../src/Common/crt0/main.c)、[调度入口](../../src/Common/sys/sys.c) | 拆开平台初始化、公共初始化和一次主函数调用。先保留 GBA 等待位置 | 启动顺序、软复位组合键、可替换的主函数和中断回调 |
+| C01–C03 | [主入口](../../src/Common/crt0/main.c)、[调度入口](../../src/Common/gameflow/game_runtime.c) | 拆开平台初始化、公共初始化和一次主函数调用。先保留 GBA 等待位置 | 启动顺序、软复位组合键、可替换的主函数和中断回调 |
 
 每次改动独立保持 GBA 可构建。M0 的其余任务与 M1 交叉推进。首批无需 SDL 窗口或完整 PPU。
 
