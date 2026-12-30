@@ -28,6 +28,7 @@ def report(m, out):
 		     metatiles=len(m.used), referenced=len(used), static=len(used-animated),
 		     animated=len(tracks), varying=sum(len(s) > 1 for s in tracks.values()),
 		     reserved=len(animated), free=len(m.tiles)-len(used | animated),
+		     free_a=len(set(range(512)) - used - animated) if m.split else None,
 		     free_b=len(set(range(512, len(m.tiles))) - used - animated) if m.split else None,
 		     palette_indices={i: sorted(p%16 for p in colors if p//16 == i) for i in range(5)},
 		     animated_colors=sorted(m.locked), image_frames=len(m.images), color_frames=len(m.colors),
@@ -91,7 +92,9 @@ def preview(m, out, ids, fog):
 def compare(a, b):
 	# Component equality covers any ordered composition of change rectangles,
 	# including overlapping changes, and every pairing of independent clocks.
-	require(a.meta == b.meta and a.frames == b.frames and a.pal == b.pal, "metadata or animation data changed")
+	# Private chapter symbols may differ from the shared source after relinking.
+	require({**a.meta, "symbols": None} == {**b.meta, "symbols": None} and
+		a.frames == b.frames and a.pal == b.pal, "metadata or animation data changed")
 	require(a.layers.keys() == b.layers.keys(), "missing layers")
 	pairs = {(i, i) for i in a.pinned}
 	for name, (w, h, cells) in a.layers.items():
@@ -139,7 +142,9 @@ def main():
 	ex.add_argument("chapter", type=lambda x: int(x, 0))
 	ex.add_argument("--rom", type=Path, default=ROOT / "fe6re", help="paired .elf/.gba stem")
 	build = sub.add_parser("build")
-	build.add_argument("--compact", action="store_true", help="reallocate static tiles and metatiles")
+	mode = build.add_mutually_exclusive_group()
+	mode.add_argument("--compact", action="store_true", help="repack static tiles across the entire atlas")
+	mode.add_argument("--repack-tiles", action="store_true", help="repack binary graphics but retain metatile IDs")
 	view = sub.add_parser("preview")
 	view.add_argument("--changes", type=int, nargs="+", default=[], help="ordered table indices")
 	view.add_argument("--fog", action="store_true")
@@ -164,7 +169,8 @@ def main():
 			m = Map(out)
 			export(m)
 		elif args.cmd == "build":
-			Allocator(Map(args.project), args.compact).save(out)
+			allocator = Allocator(Map(args.project), args.compact or args.repack_tiles)
+			allocator.save(out, args.repack_tiles)
 			m = Map(out)
 		else:
 			m = Map(args.project)

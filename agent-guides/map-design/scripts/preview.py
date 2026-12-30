@@ -59,10 +59,33 @@ def ch1_palette(atlas):
 	atlas.putpalette(pal)
 
 
+def ch1_atlas(folder):
+	# Expand the chapter's raw 4bpp indices with the per-reference banks.
+	raw = (folder / "TsaConf.dmp").read_bytes()
+	parts = [Image.open(folder / name) for name in ("Img1.png", "Img2.png")]
+	if any(img.mode != "P" or img.size != (256, 128) for img in parts) or len(raw) != 9216:
+		raise ValueError("需要两张 256×128 索引图和 0x2400 字节 TsaConf")
+	atlas = Image.new("P", (512, 512))
+	atlas.putpalette(bytes(768))
+	ch1_palette(atlas)
+	for i, (ref,) in enumerate(struct.iter_unpack("<H", raw[:8192])):
+		n, q = divmod(i, 4)
+		bank, slot = divmod(ref%1024, 512)
+		x, y = slot%32*8, slot//32*8
+		tile = parts[bank].crop((x, y, x+8, y+8))
+		if ref & 0x400:
+			tile = tile.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+		if ref & 0x800:
+			tile = tile.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+		data = bytes(p + (ref >> 12)*16 for p in tile.tobytes())
+		atlas.paste(Image.frombytes("P", (8, 8), data), (n%32*16 + q%2*8, n//32*16 + q//2*8))
+	return atlas
+
+
 def main():
 	p = argparse.ArgumentParser(description=__doc__)
 	p.add_argument("layout", type=Path)
-	p.add_argument("--tileset", type=Path, default=DEFAULT)
+	p.add_argument("--tileset", type=Path)
 	p.add_argument("--ch1-palette", action="store_true")
 	p.add_argument("--scale", type=int, default=3)
 	p.add_argument("--out", required=True, type=Path)
@@ -77,11 +100,17 @@ def main():
 			p.error(f"输出已存在，请换文件名：{path}")
 	rows = read_grid(args.layout)
 	w, h = len(rows[0]), len(rows)
+	ch1 = ROOT / "contents/maps/Chapter01"
+	if args.tileset is None:
+		args.tileset = ch1 if args.layout.resolve().parent == ch1 else DEFAULT
+	local = args.tileset.resolve() == ch1
+	if local and not (ch1 / "TsaConf.dmp").exists():
+		p.error("请先 make all 生成第一章 TsaConf.dmp")
 	lut = read_lut(args.tileset)
-	atlas = Image.open(args.tileset / "ConfImg.png")
+	atlas = ch1_atlas(ch1) if local else Image.open(args.tileset / "ConfImg.png")
 	if atlas.size != (512, 512) or atlas.mode != "P":
 		p.error("需 512×512 索引色 ConfImg.png")
-	if args.ch1_palette:
+	if args.ch1_palette and not local:
 		if args.tileset.resolve() != DEFAULT:
 			p.error("第一章配色仅适用 MapAsset01")
 		ch1_palette(atlas)

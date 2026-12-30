@@ -307,4 +307,7 @@ enum chapter_assets_index {
 	PLIST_TEST_MAP,
 #endif
 	PLIST_CH1_PAL,
+	PLIST_CH1_IMG1,
+	PLIST_CH1_IMG2,
+	PLIST_CH1_TSA_CONF,
 };

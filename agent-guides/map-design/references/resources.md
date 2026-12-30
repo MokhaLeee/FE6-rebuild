@@ -13,6 +13,8 @@ contents/
 │   └── Pal2_ConfImg.png      # 夜间调色板版本
 ├── maps/Test/MapTsa_Test.c   # 测试章节保留的旧布局
 └── maps/Chapter01/           # 第 1 章专属
+    ├── Img1.png、Img2.png    # 两张 256×128 图集
+    ├── TsaConf.c             # 本章独立的图块引用与地形
     ├── MapTsa_Ch1.c          # 18x21 地图布局
     └── design/README.md      # 地形、部署与事件
 
@@ -42,11 +44,13 @@ gamedata/
 
 | 符号 | 来源 | 说明 |
 |---|---|---|
+| `Img_Ch1_1`、`Img_Ch1_2` | `maps/Chapter01/Img1.png`、`Img2.png` | 各自转换为 4bpp 并压缩 |
+| `TsaConf_Ch1` | `maps/Chapter01/TsaConf.c` | 保留地图与事件使用的编号 |
 | `MapTsa_Ch1` | `maps/Chapter01/MapTsa_Ch1.c` | 18x21，每格 metatile 号 * 4 |
 | `Pal_Ch1` | `gamedata/maps/Chapter01.S` | 前 5 组为初秋配色，后 5 组沿用共享雾色 |
 | `MapChange_Ch1` | `maps/Chapter01_MapChange.c` | 4 条变更（村庄关闭、建筑变废墟） |
 
-第一章通过 `PLIST_CH1_PAL` 选择独立配色。构建读取 C 布局和汇编中的色值。详见[第一章设计](../../../contents/maps/Chapter01/design/README.md)。
+第一章共用 MapAsset01_Anims，图集 0x100–0x17F 受动画覆盖。第一章通过 `PLIST_CH1_PAL` 选择独立配色。构建读取 C 布局和汇编中的色值。详见[第一章设计](../../../contents/maps/Chapter01/design/README.md)。
 测试章节通过 `PLIST_TEST_MAP` 引用 `MapTsa_Test`，仍使用共享调色板。
 
 新章节优先复用已匹配的图集。在章节表和资源表注册布局、配色、事件及变更，详见下方的接入步骤。

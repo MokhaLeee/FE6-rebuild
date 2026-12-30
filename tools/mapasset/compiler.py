@@ -23,7 +23,18 @@ def grid(path, w, h):
 	return [v for row in rows for v in row]
 
 
+def write_atlas(m, tiles, out):
+	# Keep global IDs but emit one indexed PNG per existing graphics bank.
+	for part, bank in enumerate((tiles[:512], tiles[512:]) if m.split else (tiles,), 1):
+		img = Image.new("P", (256, ((len(bank)+31)//32)*8))
+		img.putpalette(m.palette()[:48])
+		for i, tile in enumerate(bank):
+			img.paste(Image.frombytes("P", (8, 8), tile), (i%32*8, i//32*8))
+		img.save(out / f"Img{part}.png", bits=4)
+
+
 def export(m):
+	write_atlas(m, m.tiles, m.path)
 	for name, (w, h, cells) in m.layers.items():
 		path = m.path
 		img = m.render(w, h, cells, skip=name != "map")
@@ -59,11 +70,9 @@ class Allocator:
 			self.banks.append(table)
 		self.index = {}
 		self.meta = {}
-		# Preserve shared A. Compact mode rebuilds B and the reachable definitions.
+		# Allocation uses global tile IDs. The ROM split only affects serialization.
 		keep = m.pinned if compact else m.used
 		reserved = {v%1024 for i in keep for v in m.refs[i]} | set(m.anim)
-		if m.split:
-			reserved.update(range(512))
 		for i in sorted(reserved):
 			if i not in m.anim:
 				self.register(i, self.tiles[i])
@@ -169,19 +178,39 @@ class Allocator:
 			layout += struct.pack("<H", i*4)
 		return layout
 
-	def save(self, out):
+	def repack_tiles(self):
+		# Preserve every reachable metatile ID, including event and script references.
+		for i in sorted(self.m.used - self.m.pinned):
+			refs = []
+			for v in self.m.refs[i]:
+				if v%1024 in self.m.anim:
+					refs.append(v)
+					continue
+				tile = flip(self.m.tiles[v%1024], v & 0xc00)
+				data = bytes((v >> 12)*16 + p for p in tile)
+				refs.append(self.assign(data, -1, v, f"metatile {i}"))
+			self.refs[i] = tuple(refs)
+			self.terrain[i] = self.m.terrain[i]
+
+	def save(self, out, repack=False):
 		m = self.m
 		dump(out / "chapter.json", m.meta)
 		for name in ["Pal.gbapal", *m.frames]:
 			shutil.copyfile(m.path / name, out / name)
+		if repack:
+			self.repack_tiles()
 		for name, (w, h, cells) in m.layers.items():
+			file = "MapTsa.dmp" if name == "map" else name + ".dmp"
+			if repack:
+				shutil.copyfile(m.path / file, out / file)
+				continue
 			raw = self.layer(name, w, h, cells)
 			if name == "map":
-				(out / "MapTsa.dmp").write_bytes(bytes([w, h]) + raw)
-			else:
-				(out / (name + ".dmp")).write_bytes(raw)
+				raw = bytes([w, h]) + raw
+			(out / file).write_bytes(raw)
 		conf = b"".join(struct.pack("<4H", *r) for r in self.refs)
 		(out / "TsaConf.dmp").write_bytes(conf + self.terrain)
+		write_atlas(m, self.tiles, out)
 		raw = b"".join(map(pack, self.tiles))
 		files = ["MapTsa.dmp", "TsaConf.dmp", "Img1.4bpp"]
 		if m.split:

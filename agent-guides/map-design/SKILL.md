@@ -43,7 +43,7 @@ python3 "$skill/scripts/preview.py" contents/maps/Chapter01/MapTsa_Ch1.dmp \
   --ch1-palette --out /tmp/ch1.png --terrain /tmp/ch1-terrain.csv
 ```
 
-[预览工具](scripts/preview.py) 默认用 MapAsset01 的展开图。它不模拟动画、事件和判定。其他图集需显式指定，并先确认编号与 LUT。更多用法见[绘制与评审](references/drawing.md)。
+[预览工具](scripts/preview.py) 自动识别 Chapter01 目录的专属图集，其他路径默认用 MapAsset01 的展开图。它不模拟动画、事件和判定。其他图集需显式指定，并先确认编号与 LUT。更多用法见[绘制与评审](references/drawing.md)。
 
 ## 4. 接入与收尾
 

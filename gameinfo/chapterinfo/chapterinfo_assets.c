@@ -23,6 +23,9 @@ GAMEINFO_DATA void const *const ChapterAssets[] = {
 
 	[PLIST_CH1_MAP] = MapTsa_Ch1,
 	[PLIST_CH1_PAL] = Pal_Ch1,
+	[PLIST_CH1_IMG1] = Img_Ch1_1,
+	[PLIST_CH1_IMG2] = Img_Ch1_2,
+	[PLIST_CH1_TSA_CONF] = TsaConf_Ch1,
 	[PLIST_CH1_MAPCHG] = MapChange_Ch1,
 
 #if CONFIG_DEBUG_CH0_EVENT

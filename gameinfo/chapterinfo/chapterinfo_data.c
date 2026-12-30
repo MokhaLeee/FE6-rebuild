@@ -47,10 +47,10 @@ GAMEINFO_DATA struct ChapterInfo const ChapterInfoTable[] = {
 	},
 	[CHAPTER_1] = {
 		.debug_name = "bmap01",
-		.asset_img_a = PLIST_MAPASSET1_IMG1,
-		.asset_img_b = PLIST_MAPASSET1_IMG2,
+		.asset_img_a = PLIST_CH1_IMG1,
+		.asset_img_b = PLIST_CH1_IMG2,
 		.asset_pal = PLIST_CH1_PAL,
-		.asset_tileset = PLIST_MAPASSET1_TSA_CONF,
+		.asset_tileset = PLIST_CH1_TSA_CONF,
 		.asset_map = PLIST_CH1_MAP,
 		.asset_img_anims = PLIST_MAPASSET1_IMGANIM,
 		.asset_map_changes = PLIST_CH1_MAPCHG,

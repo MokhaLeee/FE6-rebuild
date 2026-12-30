@@ -11,6 +11,21 @@
 MapTsa_Ch1:
 	.incbin "contents/maps/Chapter01/MapTsa_Ch1.dmp.lz"
 
+.align 2, 0
+.global Img_Ch1_1
+Img_Ch1_1:
+	.incbin "contents/maps/Chapter01/Img1.4bpp.lz"
+
+.align 2, 0
+.global Img_Ch1_2
+Img_Ch1_2:
+	.incbin "contents/maps/Chapter01/Img2.4bpp.lz"
+
+.align 2, 0
+.global TsaConf_Ch1
+TsaConf_Ch1:
+	.incbin "contents/maps/Chapter01/TsaConf.dmp.lz"
+
 @ 第一章独立的五组日间色，雾中沿用 MapAsset01 的后五组。
 .align 2, 0
 .global Pal_Ch1

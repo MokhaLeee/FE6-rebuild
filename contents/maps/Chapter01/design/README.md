@@ -99,6 +99,6 @@
 
 其他章节可沿用[章节地图绘制工作流](../../../../agent-guides/map-design/SKILL.md)。
 
-- [地图布局](../MapTsa_Ch1.c) 每行 18 格，每格存储地砖编号乘 4。地形由 [共享图集](../../../tileset/MapAsset01/TsaConf.c) 决定。
+- [地图布局](../MapTsa_Ch1.c) 每行 18 格，每格存储地砖编号乘 4。地形由[本章 TsaConf](../TsaConf.c) 决定。[Img1](../Img1.png) 保留水面动画区 0x100–0x17F，[Img2](../Img2.png) 从 0x200 起编号。原版图鉴中的编号仅适用于本章保留的定义。
 - [章节资源](../../../../gamedata/maps/Chapter01.S) 中的 Pal_Ch1 提供五组初秋日间色，后五组沿用共享雾色。
 - [单位与事件](../../../../gameinfo/chapterinfo/events/ch1.c) 和 [地图变更表](../../../../gamedata/maps/Chapter01_MapChange.c) 需要随建筑、事件坐标同步调整。
