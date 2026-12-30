@@ -1,7 +1,12 @@
 #ifndef FE6_CONFIG_PLATFORM_H
 #define FE6_CONFIG_PLATFORM_H
 
-/* The build target selects the platform. Shared code uses #if, not #ifdef. */
+/* Default to GBA when no target is specified, including editor parsing. */
+#if !defined(CONFIG_PLATFORM_GBA) && !defined(CONFIG_PLATFORM_NATIVE)
+#define CONFIG_PLATFORM_GBA 1
+#endif
+
+/* Both flags are numeric. Use #if to select the active platform. */
 #ifndef CONFIG_PLATFORM_GBA
 #define CONFIG_PLATFORM_GBA 0
 #endif
