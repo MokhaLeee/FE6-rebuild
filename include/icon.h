@@ -1,6 +1,6 @@
 #pragma once
 
-#include "gba.h"
+#include "types.h"
 
 enum icon_sheet_idx {
 	ICON_SHEET_VANILLA,

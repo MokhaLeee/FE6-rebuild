@@ -3,7 +3,19 @@
 
 #include <stddef.h>
 
+#include "configs/configs/platform.h"
+
+#if CONFIG_PLATFORM_GBA
 #define SECTION(name) __attribute__((section(name)))
+#define IWRAM_FUNC_STUB __attribute__((section(".text.iwram_code.stub"), long_call, noinline))
+#define NAKEDFUNC __attribute__((naked))
+#else
+/* Native objects use normal storage, with separate space for each overlay. */
+#define SECTION(name)
+#define IWRAM_FUNC_STUB
+/* ARM assembly bodies still need native implementations. */
+#define NAKEDFUNC
+#endif
 
 #define IWRAM_DATA        SECTION("iwram_data")
 #define EWRAM_DATA        SECTION("ewram_data")
@@ -12,7 +24,6 @@
 #define CONTENT_DATA      SECTION(".content_data")
 
 #define IWRAM_FUNC      SECTION(".iwram_code")
-#define IWRAM_FUNC_STUB __attribute__((section(".text.iwram_code.stub"), long_call, noinline))
 
 #define EWRAM_OVERLAY_BMAP EWRAM_OVERLAY(0)
 #define EWRAM_OVERLAY_ANIM EWRAM_OVERLAY(1)
@@ -22,7 +33,6 @@
 
 #define ALIGNED(n) __attribute__((aligned(n)))
 #define BITPACKED __attribute__((aligned(4), packed))
-#define NAKEDFUNC __attribute__((naked))
 
 #define _UNUSED __attribute__((unused))
 #define _WEAK __attribute__((weak))

@@ -4,7 +4,6 @@
 #include "battle.h"
 #include "face.h"
 #include "hardware.h"
-#include "macro.h"
 #include "efx-skill.h"
 
 #include "constants/videoalloc_banim.h"

@@ -1,9 +1,6 @@
 #pragma once
 
 #include "prelude.h"
-#include "gbaio.h"
-
-
 
 #ifndef CHR_SIZE
 #define CHR_SIZE 0x20

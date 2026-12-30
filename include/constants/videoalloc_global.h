@@ -1,6 +1,6 @@
 #pragma once
 
-#include "gba.h"
+#include "types.h"
 
 // TODO: move elsewhere
 #ifndef CHR_SIZE

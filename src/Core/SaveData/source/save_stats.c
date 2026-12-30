@@ -1,7 +1,6 @@
 #include "save_stats.h"
 
 #include "gbasram.h"
-#include "gbaio.h"
 #include "util.h"
 #include "eventinfo.h"
 #include "supply.h"

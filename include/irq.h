@@ -1,7 +1,5 @@
 #pragma once
 
-#include "gba.h"
-
 enum
 {
     // TODO: INT constants

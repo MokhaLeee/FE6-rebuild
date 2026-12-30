@@ -2,7 +2,6 @@
 
 #include "klib.h"
 
-#include "gbaio.h"
 #include "hardware.h"
 #include "oam.h"
 #include "sound.h"

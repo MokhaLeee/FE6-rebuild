@@ -32,7 +32,7 @@
 
 #include "configs/configs.h"
 
-#include "gba.h"
+#include "hal/platform.h"
 
 #include "attributes.h"
 #include "types.h"
@@ -82,5 +82,3 @@
 
 #define max(a, b) ((a) > (b)) ? (a) : (b)
 #define min(a, b) ((a) < (b)) ? (a) : (b)
-
-#define EMU_SRC_BREAK() asm("mov r11, r11")

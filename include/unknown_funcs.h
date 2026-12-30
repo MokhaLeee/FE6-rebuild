@@ -1,6 +1,5 @@
 #pragma once
 
-#include "gba.h"
 #include "types.h"
 
 #include "proc.h"

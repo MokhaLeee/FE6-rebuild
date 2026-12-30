@@ -1,7 +1,5 @@
 #pragma once
 
-#include "gba.h"
-
 #include "hardware.h"
 
 struct UnkSprite
