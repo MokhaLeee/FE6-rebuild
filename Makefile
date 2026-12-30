@@ -325,7 +325,7 @@ INC_FLAG := $(foreach dir, $(INC_DIRS), -I$(dir)) \
 			$(foreach dir, $(LIB_DIRS), -I$(dir)/include)
 
 ARCH := -mcpu=arm7tdmi
-CFLAGS := -g $(ARCH) -mtune=arm7tdmi \
+CFLAGS := -DCONFIG_PLATFORM_GBA=1 -g $(ARCH) -mtune=arm7tdmi \
 		  $(INC_FLAG) \
 		  -std=gnu99 -O2 -fno-builtin \
 		  -Wall -Wextra -Werror -Wno-unused-parameter
