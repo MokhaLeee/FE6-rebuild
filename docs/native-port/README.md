@@ -2,7 +2,23 @@
 
 > [开发路线图与进度](roadmap.md) · [平台依赖审计](dependency-audit.md)
 >
-> M0 进行中。A00–A04 和 B01–B03 已完成，下一项为 N01 最小编译目标。Native 尚未编译或运行。
+> M0 与 M1 并行推进。N01 已通过 Linux x64 对象编译，尚未链接或运行。
+
+## Linux x64 编译（N01）
+
+在仓库根目录使用 CMake 3.16 或更高版本和支持 C11 的 64 位编译器。GBA 仍使用原来的 Makefile。两个目标使用独立的输出目录，避免混用 ARM 与 x86-64 对象。
+
+```sh
+cmake -S . -B build/native
+cmake --build build/native --target fe6_native_core -j4
+```
+
+[fe6_native_core](../../CMakeLists.txt) 是 CMake OBJECT 库。当前编译 Proc、输入、随机数、klib 数学函数、第一章事件脚本、人物表和支援表，共七个对象文件。此目标不需要 SDL3、devkitARM 或原版 ROM。完整游戏构建仍有资源依赖。
+
+- 目标显式选择 `CONFIG_PLATFORM_NATIVE=1`。GCC 和 Clang 将不同宽度的指针与整数互转诊断升级为错误。
+- Proc 树编号使用指针宽度，编号 0–7 与实际父指针采用同一判断规则。分配槽保留 16 个指针宽度的数据字。编译期检查基础 Proc 的大小和对齐，GBA 槽保持 0x6C 字节，Linux x64 槽为 0xD0 字节。派生 Proc 仍需逐个核对（D02）。
+- 对象集已包含 `PInfoTable` 和支援数据。对应的 Native 重定位单元 `pr_PInfoTable` 留给 D06。入口、设备和事件依赖尚未接齐，不生成可执行程序。
+- 对照 Linux x64 Release 对象的定义与引用，尚缺 `HwReadKeys`、`GetGold`、`SetGold`、`IsBorsBlue`、`ApplyAllHardModeBonusLevels` 和 `EventScr_GameOver`。栈保护符号由宿主工具链提供。
 
 ## 1. 目标与范围
 
@@ -35,7 +51,7 @@ devkitARM       │                 ├─ core    虚拟内存、BIOS、DMA、I
 
 ## 3. 从硬件接口到首次 Native 编译
 
-[静态检查](dependency-audit.md#5-a04-持续检查)、按键读取和显存换算已接入，接下来引入最小 Linux x64 编译目标。按编译反馈逐步解决硬件、指针和链接依赖。
+[静态检查](dependency-audit.md#5-a04-持续检查)、按键读取和显存换算已接入，最小 Linux x64 编译目标已纳入共享源码。按编译反馈逐步解决硬件、指针和链接依赖。
 
 | 任务 | 现有入口 | 建议改动 | 保持的行为 |
 | --- | --- | --- | --- |

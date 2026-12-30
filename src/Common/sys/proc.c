@@ -1,6 +1,9 @@
 #include "proc.h"
 
-enum { PROC_COUNT = 64 };
+enum {
+	PROC_COUNT = 64,
+	PROC_TREE_COUNT = sizeof(gProcTreeRootArray) / sizeof(gProcTreeRootArray[0]),
+};
 
 enum
 {
@@ -12,9 +15,16 @@ enum
 
 struct ProcDummy
 {
-    /* 00 */ PROC_HEADER;
-    /* 2C */ u32 user[0x10];
+	/* 00 */ PROC_HEADER;
+	/* Reserve 16 pointer-sized words after the header. */
+	uptr user[0x10];
 };
+
+_Static_assert(sizeof(struct ProcDummy) >= sizeof(struct Proc), "Proc slot too small");
+_Static_assert(_Alignof(struct ProcDummy) >= _Alignof(struct Proc), "Proc slot misaligned");
+#if CONFIG_PLATFORM_GBA
+_Static_assert(sizeof(struct ProcDummy) == 0x6C, "GBA Proc slot layout changed");
+#endif
 
 static struct ProcDummy EWRAM_DATA sProcArray[PROC_COUNT];
 
@@ -25,7 +35,7 @@ ProcPtr EWRAM_DATA gProcTreeRootArray[8];
 
 static ProcPtr AllocProc(void);
 static void FreeProc(ProcPtr proc);
-static void InsertRootProc(struct ProcDummy * proc, int treenum);
+static void InsertRootProc(struct ProcDummy *proc, uptr treenum);
 static void InsertProc(struct ProcDummy *, struct ProcDummy *);
 static void UnlinkProc(struct ProcDummy * proc);
 static void StepProcScr(struct ProcDummy * proc);
@@ -59,7 +69,7 @@ void InitProcs(void)
     sProcAllocList[PROC_COUNT] = NULL;
     sProcAllocListHead = sProcAllocList;
 
-    for (i = 0; i < 8; i++)
+    for (i = 0; i < PROC_TREE_COUNT; i++)
         gProcTreeRootArray[i] = NULL;
 }
 
@@ -81,10 +91,11 @@ ProcPtr SpawnProc(struct ProcScr const * scr, ProcPtr parent)
 
     proc->proc_flags = PROC_FLAG_STARTING;
 
-    if ((int) parent < 8) // If this is an integer less than 8, then add a root proc
-        InsertRootProc(proc, (int) parent);
-    else
-        InsertProc(proc, parent);
+	/* Root parents encode a tree index instead of a Proc address. */
+	if ((uptr)parent < PROC_TREE_COUNT)
+		InsertRootProc(proc, (uptr)parent);
+	else
+		InsertProc(proc, parent);
 
     StepProcScr(proc);
 
@@ -157,20 +168,17 @@ static void FreeProc(ProcPtr proc)
     *sProcAllocListHead = proc;
 }
 
-static void InsertRootProc(struct ProcDummy * proc, int treenum)
+static void InsertRootProc(struct ProcDummy *proc, uptr treenum)
 {
-    struct ProcDummy ** root = NULL;
+	struct ProcDummy *root = gProcTreeRootArray[treenum];
 
-    root = (struct ProcDummy **) gProcTreeRootArray + treenum;
+	if (root) {
+		root->proc_next = proc;
+		proc->proc_prev = root;
+	}
 
-    if (*root)
-    {
-        (*root)->proc_next = proc;
-        proc->proc_prev = *root;
-    }
-
-    proc->proc_parent = (ProcPtr) treenum;
-    *root = proc;
+	proc->proc_parent = (ProcPtr)treenum;
+	gProcTreeRootArray[treenum] = proc;
 }
 
 static void InsertProc(struct ProcDummy * proc, struct ProcDummy * parent)
@@ -185,29 +193,28 @@ static void InsertProc(struct ProcDummy * proc, struct ProcDummy * parent)
     proc->proc_parent = parent;
 }
 
-static void UnlinkProc(struct ProcDummy * proc)
+static void UnlinkProc(struct ProcDummy *proc)
 {
-    if (proc->proc_next != NULL)
-        ((struct ProcDummy *) proc->proc_next)->proc_prev = proc->proc_prev;
+	uptr treenum = (uptr)proc->proc_parent;
 
-    if (proc->proc_prev != NULL)
-        ((struct ProcDummy *) proc->proc_prev)->proc_next = proc->proc_next;
+	if (proc->proc_next != NULL)
+		((struct ProcDummy *)proc->proc_next)->proc_prev = proc->proc_prev;
 
-    if ((int) proc->proc_parent > 8)
-    {
-        if (((struct ProcDummy *) proc->proc_parent)->proc_child == proc)
-            ((struct ProcDummy *) proc->proc_parent)->proc_child = proc->proc_prev;
-    }
-    else
-    {
-        struct ProcDummy ** root = (struct ProcDummy **) gProcTreeRootArray + (int) proc->proc_parent;
+	if (proc->proc_prev != NULL)
+		((struct ProcDummy *)proc->proc_prev)->proc_next = proc->proc_next;
 
-        if (*root == proc)
-            *root = proc->proc_prev;
-    }
+	if (treenum < PROC_TREE_COUNT) {
+		if (gProcTreeRootArray[treenum] == proc)
+			gProcTreeRootArray[treenum] = proc->proc_prev;
+	} else {
+		struct ProcDummy *parent = proc->proc_parent;
 
-    proc->proc_next = NULL;
-    proc->proc_prev = NULL;
+		if (parent->proc_child == proc)
+			parent->proc_child = proc->proc_prev;
+	}
+
+	proc->proc_next = NULL;
+	proc->proc_prev = NULL;
 }
 
 static void RunProcCore(struct ProcDummy * proc)
@@ -558,7 +565,7 @@ static bool ProcCmd_SpawnBugged(struct ProcDummy * proc)
     // As it uses the proc's sleep timer to choose the tree in which to put the new proc
     // Which makes no sense
 
-    SpawnProc(proc->proc_script_pc->ptr, (ProcPtr) (int) proc->proc_sleep_clock);
+    SpawnProc(proc->proc_script_pc->ptr, (ProcPtr)(iptr)proc->proc_sleep_clock);
     proc->proc_script_pc++;
 
     return TRUE;

@@ -53,6 +53,7 @@ Temporary Items
 # Build Outputs
 # =========================
 
+/build/native/
 *.gba
 *.elf
 *.map
