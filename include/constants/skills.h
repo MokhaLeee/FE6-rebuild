@@ -87,6 +87,8 @@ enum skills {
 	SID_ChillRes,
 
 	SID_MagicEye,
+	SID_RightfulKing,
+	SID_DriveStr,
 }; 
 
 #endif

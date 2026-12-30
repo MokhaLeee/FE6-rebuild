@@ -2143,4 +2143,45 @@ GAMEINFO_DATA struct IInfo const IInfoTable[] = {
 		.cost_per_use = 2000,
 		.icon = ICON_ITEM_REDGEM,
 	},
+
+	[IID_WISHRING] = {
+		.id = IID_WISHRING,
+		.msg_name = MSG_ITEM_WISHRING,
+		.msg_desc = MSG_ITEM_WISHRING_DESC,
+		.kind = ITEM_KIND_ITEM,
+		.uses = 1,
+		.cost_per_use = 2000,
+		.icon = ICON_ITEM_ENERGYRING,
+	},
+
+	[IID_MYSTICCHARM] = {
+		.id = IID_MYSTICCHARM,
+		.msg_name = MSG_ITEM_MYSTICCHARM,
+		.msg_desc = MSG_ITEM_MYSTICCHARM_DESC,
+		.kind = ITEM_KIND_ITEM,
+		.uses = 1,
+		.cost_per_use = 2000,
+		.icon = ICON_ITEM_GODDESSICON,
+	},
+
+	[IID_FEATHERRING] = {
+		.id = IID_FEATHERRING,
+		.msg_name = MSG_ITEM_FEATHERRING,
+		.msg_desc = MSG_ITEM_FEATHERRING_DESC,
+		.kind = ITEM_KIND_ITEM,
+		.uses = 1,
+		.cost_per_use = 1500,
+		.icon = ICON_ITEM_SPEEDWING,
+	},
+
+	[IID_ORDERBADGE] = {
+		.id = IID_ORDERBADGE,
+		.msg_name = MSG_ITEM_ORDERBADGE,
+		.msg_desc = MSG_ITEM_ORDERBADGE_DESC,
+		.kind = ITEM_KIND_ITEM,
+		.attributes = ITEM_ATTR_IMPORTANT,
+		.uses = 1,
+		.cost_per_use = 0,
+		.icon = ICON_ITEM_HEROCREST,
+	},
 };

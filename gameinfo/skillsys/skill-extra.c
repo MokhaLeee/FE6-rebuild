@@ -54,4 +54,6 @@ struct SkillExtraInfo const gSkillExtraInfo[MAX_SKILL_NUM] = {
 	[SID_ChillLck] = {{ 7 }},
 	[SID_ChillDef] = {{ 7 }},
 	[SID_ChillRes] = {{ 7 }},
+	[SID_RightfulKing] = {{ 10 }},
+	[SID_DriveStr] = {{ 4 }},
 };

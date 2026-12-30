@@ -1,6 +1,7 @@
 #include "prelude.h"
 #include "shield.h"
 #include "constants/iids.h"
+#include "constants/pids.h"
 #include "constants/skills.h"
 
 const struct ShieldInfo gShieldTable[0x100] = {
@@ -30,5 +31,22 @@ const struct ShieldInfo gShieldTable[0x100] = {
 	[IID_SIPHONCHARM] = {
 		.enabled = true,
 		.skills = { SID_MpSiphon },
+	},
+	[IID_WISHRING] = {
+		.enabled = true,
+		.skills = { SID_RightfulKing },
+	},
+	[IID_MYSTICCHARM] = {
+		.enabled = true,
+		.skills = { SID_MysticBoost },
+	},
+	[IID_FEATHERRING] = {
+		.enabled = true,
+		.battle = { [BATTLE_STATUS_AS] = 2 },
+	},
+	[IID_ORDERBADGE] = {
+		.enabled = true,
+		.pid = PID_ROY,
+		.skills = { SID_DriveStr },
 	},
 };

@@ -5,6 +5,9 @@
 
 #include "klib.h"
 #include "skill-effects.h"
+#include "skill-sys.h"
+#include "str-mag.h"
+#include "constants/skills.h"
 
 /*
  * Pre-battle aura scan, after the fe8u cskillsys PreBattleCalcAuraEffect().
@@ -14,9 +17,8 @@
  * distance (the gRange*_In3x3 luts tell, for each entry of gVecs_3x3, whether
  * that tile is 1 or 2 tiles away; every entry is within 3).
  *
- * The result is a handful of counts plus "a lord is within 2 tiles" — that is
- * what the per-skill blocks of the upstream function test.  The blocks
- * themselves are not ported yet; see the TODO notes at the bottom.
+ * Drive Str uses the two-tile ally scan. The other counts are reserved for
+ * the conditional effects listed below.
  *
  * The counts live in the stack frame only: no static, no bss, no eWRAM.  The
  * per-skill blocks will live in this same function and read them right here,
@@ -34,6 +36,7 @@ void PreBattleCalc_AuraEffect(struct BattleUnit *attacker, struct BattleUnit *de
 	struct BattleAuraSt aura;
 	struct Unit *unit;
 	int i, x, y;
+	bool physical;
 
 	memset(&aura, 0, sizeof(aura));
 
@@ -41,13 +44,14 @@ void PreBattleCalc_AuraEffect(struct BattleUnit *attacker, struct BattleUnit *de
 	if (gBattleSt.flags & BATTLE_FLAG_ARENA)
 		return;
 
+	physical = !IsMagicAttack(attacker);
 	for (i = 0; i < ARRAY_COUNT_RANGE3x3; i++) {
 		x = attacker->unit.x + gVecs_3x3[i].x;
 		y = attacker->unit.y + gVecs_3x3[i].y;
 
 		unit = GetUnitAtPosition(x, y);
 
-		if (!UNIT_IS_VALID(unit))
+		if (!UNIT_IS_VALID(unit) || unit->id == attacker->unit.id)
 			continue;
 
 		/* Same filter as the upstream scan: off-map, dead and carried
@@ -66,6 +70,9 @@ void PreBattleCalc_AuraEffect(struct BattleUnit *attacker, struct BattleUnit *de
 
 			if (gRange2_In3x3[i]) {
 				aura.ally_r2++;
+
+				if (physical && SkillTester(unit, SID_DriveStr))
+					attacker->battle_attack += SKILL_EFF0(SID_DriveStr);
 
 				if (UNIT_ATTRIBUTES(unit) & UNIT_ATTR_LORD)
 					aura.lord_r2 = true;

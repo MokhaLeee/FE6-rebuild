@@ -84,7 +84,10 @@ bool PostActionSkill_HealAfterAction(ProcPtr parent)
 			sid = SID_EndlessVitality;
 	}
 
-	if (SkillTester(unit, SID_MysticBoost)) {
+	/* A newly exposed backup charm must not heal for the last battle.
+	 * Outside combat preserve the original personal/class/slot recovery. */
+	if (gAction.id == ACTION_COMBAT ? BattleSkillTester(&gBattleUnitA, SID_MysticBoost)
+					: SkillFastTester(unit, SID_MysticBoost)) {
 		heal += SKILL_EFF0(SID_MysticBoost);
 
 		if (!sid)
@@ -127,7 +130,7 @@ bool PostActionSkill_HealAfterActionTarget(ProcPtr parent)
 		sid = SID_EndlessVitality;
 	}
 
-	if (SkillTester(unit, SID_MysticBoost)) {
+	if (BattleSkillTester(&gBattleUnitB, SID_MysticBoost)) {
 		heal += SKILL_EFF0(SID_MysticBoost);
 
 		if (!sid)

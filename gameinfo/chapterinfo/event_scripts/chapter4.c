@@ -54,6 +54,8 @@ EventScr CONST_DATA EventScr_Chapter4_Opening[] =
 	EvtSleep(16)
 	EvtCameraUnit(PID_ROY)
 	EvtFunc(ApplyAllHardModeBonusLevels)
+	EvtNoSkip
+	EvtGiveItemTo(IID_ORDERBADGE, PID_ROY)
 	EvtClearSkip
 	EvtEnd
 };

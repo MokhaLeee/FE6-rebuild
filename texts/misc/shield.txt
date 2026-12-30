@@ -41,3 +41,35 @@ Siphon[X]
 
 ## MSG_ITEM_SIPHONCHARM_DESC
 Grants MP Siphon.[LF]Gain MP on hit.[X]
+
+## MSG_ITEM_WISHRING
+Wish Ring[X]
+
+## MSG_ITEM_WISHRING_DESC
+Grants Rightful King.[LF]Skill activation +10.[X]
+
+## MSG_ITEM_MYSTICCHARM
+Mystic Charm[X]
+
+## MSG_ITEM_MYSTICCHARM_DESC
+Blocks Sorcery Blade.[LF]Heal 6 HP after combat.[X]
+
+## MSG_ITEM_FEATHERRING
+Feather Ring[X]
+
+## MSG_ITEM_FEATHERRING_DESC
+Attack speed +2.[LF]No bonus to Avoid.[X]
+
+## MSG_ITEM_ORDERBADGE
+Order Badge[X]
+
+## MSG_ITEM_ORDERBADGE_DESC
+Roy only. Allies within[LF]2 tiles get +4 physical Atk.[X]
+
+## MSG_SKILL_RightfulKing
+Rightful King:[NL]
+Adds 10 points to skill[NL]activation rates.[X]
+
+## MSG_SKILL_DriveStr
+Drive Str:[NL]
+Allies within 2 tiles get[NL]+4 physical attack.[X]

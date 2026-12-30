@@ -109,6 +109,7 @@ EventScr CONST_DATA EventScr_Chapter5_Village[] =
 	EvtRaiseBgmVolume
 	EvtNoSkip
 	EvtGiveItem(IID_GANTSLANCE)
+	EvtGiveItem(IID_WISHRING)
 	EvtClearSkip
 	EvtEnd
 };

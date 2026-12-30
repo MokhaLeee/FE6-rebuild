@@ -40,3 +40,5 @@ extern const unsigned char Gfx_SkillIcon_ChillDef[];
 extern const unsigned char Gfx_SkillIcon_ChillRes[];
 
 extern const unsigned char Gfx_SkillIcon_MagicEye[];
+extern const unsigned char Gfx_SkillIcon_RightfulKing[];
+extern const unsigned char Gfx_SkillIcon_DriveStr[];

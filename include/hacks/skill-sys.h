@@ -61,6 +61,10 @@ bool JudgeSkillViaList(struct Unit *unit, int sid);
 bool JudgeSkillFast(struct Unit *unit, int sid);
 bool JudgeSkillInBattle(struct BattleUnit *bu, int sid);
 
+/* Percentage points only. The caller checks eligibility and rolls separately. */
+int GetSkillActivationRate(struct Unit *unit, int base_rate);
+int GetBattleSkillActivationRate(struct BattleUnit *bu, int base_rate);
+
 // Always able to use, generate skill-list when check on new unit
 #define SkillTester(unit, sid)     unlikely(JudgeSkillViaList(unit, sid))
 // Quick but can only check on plist/jlist/dynamic-skills

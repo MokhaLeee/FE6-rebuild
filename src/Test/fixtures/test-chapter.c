@@ -919,6 +919,11 @@ void TestChapter_GiveRoySkills(void)
 		UnitLearnSkill(roy, learned[i]);
 }
 
+/*
+ * Both prep rosters carry the same shields for manual play. Keep Roy's
+ * badge in reserve until deployment (the prep preview already has 16
+ * skills). Wolt can swap the lens and ring against the same longbow target.
+ */
 struct UnitInfo const UnitInfo_TestPrep_Blue[] = {
 	{
 		.pid = PID_ROY,
@@ -930,7 +935,7 @@ struct UnitInfo const UnitInfo_TestPrep_Blue[] = {
 		.y_load = 6,
 		.x_move = 7,
 		.y_move = 6,
-		.items = { IID_IRONSWORD },
+		.items = { IID_IRONSWORD, IID_STUDYCHARM, IID_ORDERBADGE },
 		.ai = { 0 },
 	},
 	{
@@ -956,7 +961,7 @@ struct UnitInfo const UnitInfo_TestPrep_Blue[] = {
 		.y_load = 7,
 		.x_move = 9,
 		.y_move = 7,
-		.items = { IID_IRONSWORD },
+		.items = { IID_IRONSWORD, IID_MYSTICCHARM },
 		.ai = { 0 },
 	},
 	{
@@ -969,7 +974,7 @@ struct UnitInfo const UnitInfo_TestPrep_Blue[] = {
 		.y_load = 5,
 		.x_move = 9,
 		.y_move = 5,
-		.items = { IID_IRONLANCE },
+		.items = { IID_IRONLANCE, IID_FEATHERRING },
 		.ai = { 0 },
 	},
 	{
@@ -982,7 +987,7 @@ struct UnitInfo const UnitInfo_TestPrep_Blue[] = {
 		.y_load = 6,
 		.x_move = 10,
 		.y_move = 6,
-		.items = { IID_IRONLANCE },
+		.items = { IID_IRONLANCE, IID_IRONSHIELD },
 		.ai = { 0 },
 	},
 	{
@@ -995,7 +1000,7 @@ struct UnitInfo const UnitInfo_TestPrep_Blue[] = {
 		.y_load = 8,
 		.x_move = 6,
 		.y_move = 8,
-		.items = { IID_IRONBOW },
+		.items = { IID_IRONBOW, IID_LONGBOW, IID_MAGICLENS, IID_AIMRING },
 		.ai = { 0 },
 	},
 	{
@@ -1008,7 +1013,7 @@ struct UnitInfo const UnitInfo_TestPrep_Blue[] = {
 		.y_load = 8,
 		.x_move = 8,
 		.y_move = 8,
-		.items = { IID_FIRE },
+		.items = { IID_FIRE, IID_SIPHONCHARM },
 		.ai = { 0 },
 	},
 	{
@@ -1034,7 +1039,7 @@ struct UnitInfo const UnitInfo_TestPrep_Blue[] = {
 		.y_load = 10,
 		.x_move = 7,
 		.y_move = 10,
-		.items = { IID_FIRE },
+		.items = { IID_FIRE, IID_WISHRING },
 		.ai = { 0 },
 	},
 	/* Triangle-attack ring, due east of the starting area: three pegasus
@@ -1055,7 +1060,7 @@ struct UnitInfo const UnitInfo_TestPrep_Blue[] = {
 		.y_load = 6,
 		.x_move = 15,
 		.y_move = 6,
-		.items = { IID_IRONLANCE },
+		.items = { IID_IRONLANCE, IID_DELPHISHIELD },
 		.ai = { 0 },
 	},
 	{
@@ -1068,7 +1073,7 @@ struct UnitInfo const UnitInfo_TestPrep_Blue[] = {
 		.y_load = 8,
 		.x_move = 15,
 		.y_move = 8,
-		.items = { IID_IRONLANCE },
+		.items = { IID_IRONLANCE, IID_AVOIDRING },
 		.ai = { 0 },
 	},
 	{
@@ -1097,7 +1102,7 @@ struct UnitInfo const UnitInfo_TestPrepFull_Blue[] = {
 		.y_load = 6,
 		.x_move = 7,
 		.y_move = 6,
-		.items = { IID_IRONSWORD },
+		.items = { IID_IRONSWORD, IID_STUDYCHARM, IID_ORDERBADGE },
 		.ai = { 0 },
 	},
 	{
@@ -1123,7 +1128,7 @@ struct UnitInfo const UnitInfo_TestPrepFull_Blue[] = {
 		.y_load = 7,
 		.x_move = 9,
 		.y_move = 7,
-		.items = { IID_IRONSWORD },
+		.items = { IID_IRONSWORD, IID_MYSTICCHARM },
 		.ai = { 0 },
 	},
 	{
@@ -1136,7 +1141,7 @@ struct UnitInfo const UnitInfo_TestPrepFull_Blue[] = {
 		.y_load = 5,
 		.x_move = 9,
 		.y_move = 5,
-		.items = { IID_IRONLANCE },
+		.items = { IID_IRONLANCE, IID_FEATHERRING },
 		.ai = { 0 },
 	},
 	{
@@ -1149,7 +1154,7 @@ struct UnitInfo const UnitInfo_TestPrepFull_Blue[] = {
 		.y_load = 6,
 		.x_move = 10,
 		.y_move = 6,
-		.items = { IID_IRONLANCE },
+		.items = { IID_IRONLANCE, IID_IRONSHIELD },
 		.ai = { 0 },
 	},
 	{
@@ -1162,7 +1167,7 @@ struct UnitInfo const UnitInfo_TestPrepFull_Blue[] = {
 		.y_load = 8,
 		.x_move = 6,
 		.y_move = 8,
-		.items = { IID_IRONBOW },
+		.items = { IID_IRONBOW, IID_LONGBOW, IID_MAGICLENS, IID_AIMRING },
 		.ai = { 0 },
 	},
 	{
@@ -1175,7 +1180,7 @@ struct UnitInfo const UnitInfo_TestPrepFull_Blue[] = {
 		.y_load = 8,
 		.x_move = 8,
 		.y_move = 8,
-		.items = { IID_FIRE },
+		.items = { IID_FIRE, IID_SIPHONCHARM },
 		.ai = { 0 },
 	},
 	{
@@ -1201,7 +1206,7 @@ struct UnitInfo const UnitInfo_TestPrepFull_Blue[] = {
 		.y_load = 10,
 		.x_move = 7,
 		.y_move = 10,
-		.items = { IID_FIRE },
+		.items = { IID_FIRE, IID_WISHRING },
 		.ai = { 0 },
 	},
 	/* Triangle-attack ring, due east of the starting area: three pegasus
@@ -1222,7 +1227,7 @@ struct UnitInfo const UnitInfo_TestPrepFull_Blue[] = {
 		.y_load = 6,
 		.x_move = 15,
 		.y_move = 6,
-		.items = { IID_IRONLANCE },
+		.items = { IID_IRONLANCE, IID_DELPHISHIELD },
 		.ai = { 0 },
 	},
 	{
@@ -1235,7 +1240,7 @@ struct UnitInfo const UnitInfo_TestPrepFull_Blue[] = {
 		.y_load = 8,
 		.x_move = 15,
 		.y_move = 8,
-		.items = { IID_IRONLANCE },
+		.items = { IID_IRONLANCE, IID_AVOIDRING },
 		.ai = { 0 },
 	},
 	{
