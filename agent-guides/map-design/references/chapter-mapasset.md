@@ -108,6 +108,8 @@ terrain_id   = terrain[layout[y][x] >> 2]
 
 ## 4. Ch1 实例，给原有水面换一条岸线
 
+以下统计和编号是重绘前的历史基线。当前 [Ch1 实装](../../../contents/maps/Chapter01/design/README.md) 使用 553 个静态片、预留 128 个动画槽，剩余 343 片。复盘本章时，将城堡边缘和山坡连同相邻上下两排放大检查。连续重复的 715 容易露出横缝，屋顶的色组也未必能直接接上草地。扩湖后同步核对地形表和出生格。
+
 基线取 [Ch1 布局](../../../contents/maps/Chapter01/MapTsa_Ch1.c)、[四个地图变更](../../../gamedata/maps/Chapter01_MapChange.c)、MapAsset01 的 TsaConf 和 16 帧动画。坐标从左上 (0,0) 起。可对照[水岸图鉴](MapAsset01/images/shore.png)。
 
 | 核算项 | 结果 | 对设计的意义 |

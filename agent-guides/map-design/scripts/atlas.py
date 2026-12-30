@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """从 MapAsset01 渲染拼接图鉴。每条记录用 / 分行，数字是十进制 metatile。"""
-import re
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
+
+from preview import read_source_lut
 
 HERE = Path(__file__).resolve().parent
 IMAGES = HERE.parent / "references" / "MapAsset01" / "images"
@@ -93,10 +94,6 @@ def render(page, section, atlas, lut):
 if __name__ == "__main__":
 	IMAGES.mkdir(exist_ok=True)
 	atlas = Image.open(SOURCE / "ConfImg.png").convert("RGB")
-	source = (SOURCE / "TsaConf.c").read_text()
-	body = source.split(".terrain = {", 1)[1].split("}", 1)[0]
-	lut = list(map(int, re.findall(r"\d+", body)))
-	if len(lut) != 1024:
-		raise ValueError("Expected 1024 terrain entries")
+	lut = read_source_lut(SOURCE)
 	for page, section in enumerate(SAMPLES.strip().split("\n\n"), 1):
 		render(page, section, atlas, lut)

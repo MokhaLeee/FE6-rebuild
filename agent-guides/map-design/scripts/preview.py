@@ -39,12 +39,29 @@ def read_lut(folder):
 		if len(raw) != 9216:
 			raise ValueError("TsaConf.dmp 长度应为 9216")
 		return raw[8192:]
+	return read_source_lut(folder)
+
+
+def read_source_lut(folder):
+	header = (ROOT / "include/constants/terrains.h").read_text()
+	enums = {name: int(value, 0) for name, value in re.findall(
+		r"^\s*(TERRAIN_\w+)\s*=\s*(0x[\da-fA-F]+|\d+)", header, re.M)}
 	body = (folder / "TsaConf.c").read_text().split(".terrain = {", 1)[1].split("}", 1)[0]
 	body = re.sub(r"/\*.*?\*/|//[^\n]*", "", body, flags=re.S)
-	lut = bytes(int(s.strip(), 0) for s in body.split(",") if s.strip())
-	if len(lut) != 1024:
-		raise ValueError("请提供匹配的 TsaConf.dmp")
-	return lut
+	lut = bytearray(1024)
+	index = 0
+	for item in body.split(","):
+		if not item.strip():
+			continue
+		entry = re.fullmatch(r"(?:\[(\d+)\]\s*=\s*)?(.+)", item.strip())
+		if entry[1]:
+			index = int(entry[1])
+		if index >= len(lut):
+			raise ValueError(f"地砖编号越界：{index}")
+		value = re.sub(r"^TERRAIN\((.+)\)$", r"\1", entry[2])
+		lut[index] = enums[value] if value in enums else int(value, 0)
+		index += 1
+	return bytes(lut)
 
 
 def ch1_palette(atlas):

@@ -47,6 +47,7 @@ python3 "$skill/scripts/preview.py" contents/maps/Chapter01/MapTsa_Ch1.dmp \
 
 ## 4. 接入与收尾
 
+- 编写或生成 `TsaConf.c` 时包含 `#include "constants/terrains.h"`。`.terrain` 用 `[metatile ID] = TERRAIN_*`，例如 `[32] = TERRAIN_VILLAGE_CLOSED`。未指定项默认为零。原始数据缺少对应枚举时用 `TERRAIN(原值)` 并注释来源，不用 `TERRAIN_COUNT` 代替地形。核对地图变更引用的地砖，纯表示变更应保持编译产物逐字节一致。
 - 布局每格写 `metatile * 4`，地图变更同样编码。核对每行格数、总格数、容量、地形、共享者和章节资产索引。只改地形布局时保留共享图集。
 - 跟随[接入步骤](references/resources.md)核对建筑入口、破坏点、地图变更、回合增援、移动事件、镜头与胜利条件。尤其核对跳过过场后的最终坐标。
 - 影响 ROM 时执行 `make all`、`git diff --check`，按仓库约定查看 `arm-none-eabi-nm fe6re.elf | grep '__aeabi_.*div'`，预期无输出。未获明确要求不运行模拟器、GDB 或测试套件。受托测试时查 [模拟器工作流](../../tools/emu/SKILL.md)，优先使用 testmenu 路径。
