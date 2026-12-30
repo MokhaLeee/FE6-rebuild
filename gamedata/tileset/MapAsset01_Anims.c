@@ -1,42 +1,24 @@
 #include "prelude.h"
 #include "bmio.h"
 
-/* MapAsset01 的 tile 动画，数据指向 tilesetanim.s 里的帧图。 */
+extern const u8 Img_MapAsset01_Anims[];
 
-extern u8 const Img_TilesetAnim_085C788C_0[];
-extern u8 const Img_TilesetAnim_085C788C_1[];
-extern u8 const Img_TilesetAnim_085C788C_2[];
-extern u8 const Img_TilesetAnim_085C788C_3[];
-extern u8 const Img_TilesetAnim_085C788C_4[];
-extern u8 const Img_TilesetAnim_085C788C_5[];
-extern u8 const Img_TilesetAnim_085C788C_6[];
-extern u8 const Img_TilesetAnim_085C788C_7[];
-extern u8 const Img_TilesetAnim_085C788C_8[];
-extern u8 const Img_TilesetAnim_085C788C_9[];
-extern u8 const Img_TilesetAnim_085C788C_10[];
-extern u8 const Img_TilesetAnim_085C788C_11[];
-extern u8 const Img_TilesetAnim_085C788C_12[];
-extern u8 const Img_TilesetAnim_085C788C_13[];
-extern u8 const Img_TilesetAnim_085C788C_14[];
-extern u8 const Img_TilesetAnim_085C788C_15[];
-
-struct TsImgAnim CONST_DATA MapAsset01_Anims[] =
-{
-    { 28, 0x1000, Img_TilesetAnim_085C788C_0 },
-    { 28, 0x1000, Img_TilesetAnim_085C788C_1 },
-    { 28, 0x1000, Img_TilesetAnim_085C788C_2 },
-    { 28, 0x1000, Img_TilesetAnim_085C788C_3 },
-    { 28, 0x1000, Img_TilesetAnim_085C788C_4 },
-    { 28, 0x1000, Img_TilesetAnim_085C788C_5 },
-    { 28, 0x1000, Img_TilesetAnim_085C788C_6 },
-    { 28, 0x1000, Img_TilesetAnim_085C788C_7 },
-    { 28, 0x1000, Img_TilesetAnim_085C788C_8 },
-    { 28, 0x1000, Img_TilesetAnim_085C788C_9 },
-    { 28, 0x1000, Img_TilesetAnim_085C788C_10 },
-    { 28, 0x1000, Img_TilesetAnim_085C788C_11 },
-    { 28, 0x1000, Img_TilesetAnim_085C788C_12 },
-    { 28, 0x1000, Img_TilesetAnim_085C788C_13 },
-    { 28, 0x1000, Img_TilesetAnim_085C788C_14 },
-    { 28, 0x1000, Img_TilesetAnim_085C788C_15 },
-    {},
+struct TsImgAnim CONST_DATA MapAsset01_Anims[] = {
+	{ 28, 0x1000, &Img_MapAsset01_Anims[0x0] },
+	{ 28, 0x1000, &Img_MapAsset01_Anims[0x1000] },
+	{ 28, 0x1000, &Img_MapAsset01_Anims[0x2000] },
+	{ 28, 0x1000, &Img_MapAsset01_Anims[0x3000] },
+	{ 28, 0x1000, &Img_MapAsset01_Anims[0x4000] },
+	{ 28, 0x1000, &Img_MapAsset01_Anims[0x5000] },
+	{ 28, 0x1000, &Img_MapAsset01_Anims[0x6000] },
+	{ 28, 0x1000, &Img_MapAsset01_Anims[0x7000] },
+	{ 28, 0x1000, &Img_MapAsset01_Anims[0x8000] },
+	{ 28, 0x1000, &Img_MapAsset01_Anims[0x9000] },
+	{ 28, 0x1000, &Img_MapAsset01_Anims[0xA000] },
+	{ 28, 0x1000, &Img_MapAsset01_Anims[0xB000] },
+	{ 28, 0x1000, &Img_MapAsset01_Anims[0xC000] },
+	{ 28, 0x1000, &Img_MapAsset01_Anims[0xD000] },
+	{ 28, 0x1000, &Img_MapAsset01_Anims[0xE000] },
+	{ 28, 0x1000, &Img_MapAsset01_Anims[0xF000] },
+	{},
 };
