@@ -127,6 +127,10 @@ extern u16 MapTsa_Ch4[];
 extern u16 MapTsa_Ch3[];
 extern u16 MapTsa_Ch2[];
 extern u16 MapTsa_Ch1[];
+extern u16 const Pal_Ch1[];
+#if CONFIG_TEST_MENU
+extern u16 const MapTsa_Test[];
+#endif
 extern u16 MapTsa_Chapter0[];
 extern u16 MapAsset01_Img1[];
 extern u16 MapAsset01B_Img2[];

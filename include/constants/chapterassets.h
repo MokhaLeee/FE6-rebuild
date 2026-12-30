@@ -304,5 +304,7 @@ enum chapter_assets_index {
 #if CONFIG_TEST_MENU
 	PLIST_TEST_EVENT,
 	PLIST_TEST_MAPCHG,
+	PLIST_TEST_MAP,
 #endif
+	PLIST_CH1_PAL,
 };

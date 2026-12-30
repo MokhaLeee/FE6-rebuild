@@ -22,6 +22,7 @@ GAMEINFO_DATA void const *const ChapterAssets[] = {
 	[PLIST_CH0_EVENTWM] = EventScr_Wm_Tutorial,
 
 	[PLIST_CH1_MAP] = MapTsa_Ch1,
+	[PLIST_CH1_PAL] = Pal_Ch1,
 	[PLIST_CH1_MAPCHG] = MapChange_Ch1,
 
 #if CONFIG_DEBUG_CH0_EVENT
@@ -309,5 +310,6 @@ GAMEINFO_DATA void const *const ChapterAssets[] = {
 #if CONFIG_TEST_MENU
 	[PLIST_TEST_EVENT] = &ChapterEventInfo_Test,
 	[PLIST_TEST_MAPCHG] = MapChange_Test,
+	[PLIST_TEST_MAP] = MapTsa_Test,
 #endif
 };
