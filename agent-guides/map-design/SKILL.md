@@ -5,7 +5,7 @@ description: 在 fe6-rebuild 设计、绘制、评审和接入章节战术地图
 
 # 绘制 FE6 章节地图
 
-从仓库根目录执行命令。先读 [AGENTS.md](../../../AGENTS.md)，确认任务是研究、设计评审还是实装。只做研究时不改游戏数据。新方案默认先出图给人评审，定稿后再改 C、汇编和事件。用户已明确选定方案或直接要求实装时，沿用已有决定。
+从仓库根目录执行命令。先读 [AGENTS.md](../../AGENTS.md)，确认任务是研究、设计评审还是实装。只做研究时不改游戏数据。新方案默认先出图给人评审，定稿后再改 C、汇编和事件。用户已明确选定方案或直接要求实装时，沿用已有决定。
 
 ## 按任务取资料
 
@@ -15,7 +15,7 @@ description: 在 fe6-rebuild 设计、绘制、评审和接入章节战术地图
 | 地形、调色板、动画、地图变更或滚屏异常 | [运行时渲染管线](references/map-rendering.md) |
 | 看别人如何处理转角、林缘和路口 | [FE-Repo 分析与可复现取样](references/fe-repo.md) |
 | 查 MapAsset01 实际拼法和地形编号 | [六页图鉴与 24 个局部样例](references/MapAsset01/README.md) |
-| 从白模、试铺到交付 | [绘制与评审](references/drawing.md) · [第一章完整图文案例](../../../contents/maps/Chapter01/design/README.md) |
+| 从白模、试铺到交付 | [绘制与评审](references/drawing.md) · [第一章完整图文案例](../../contents/maps/Chapter01/design/README.md) |
 
 ## 1. 读现状，列锚点
 
@@ -36,7 +36,7 @@ description: 在 fe6-rebuild 设计、绘制、评审和接入章节战术地图
 在根目录可运行以下示例。需要 Python 3、Pillow 和对应的未压缩数据。缺构建产物时按资源说明准备，设计期也可直接传临时 CSV。
 
 ```bash
-skill=docs/skills/map-design
+skill=agent-guides/map-design
 python3 "$skill/scripts/preview.py" contents/maps/Chapter01/MapTsa_Ch1.dmp \
   --ch1-palette --out /tmp/ch1.png --terrain /tmp/ch1-terrain.csv
 ```
@@ -47,5 +47,5 @@ python3 "$skill/scripts/preview.py" contents/maps/Chapter01/MapTsa_Ch1.dmp \
 
 - 布局每格写 `metatile * 4`，地图变更同样编码。核对每行格数、总格数、容量、地形、共享者和章节资产索引。只改地形布局时保留共享图集。
 - 跟随[接入步骤](references/resources.md)核对建筑入口、破坏点、地图变更、回合增援、移动事件、镜头与胜利条件。尤其核对跳过过场后的最终坐标。
-- 影响 ROM 时执行 `make all`、`git diff --check`，按仓库约定查看 `arm-none-eabi-nm fe6re.elf | grep '__aeabi_.*div'`，预期无输出。未获明确要求不运行模拟器、GDB 或测试套件。受托测试时查 [模拟器工作流](../../../tools/emu/SKILL.md)，优先使用 testmenu 路径。
+- 影响 ROM 时执行 `make all`、`git diff --check`，按仓库约定查看 `arm-none-eabi-nm fe6re.elf | grep '__aeabi_.*div'`，预期无输出。未获明确要求不运行模拟器、GDB 或测试套件。受托测试时查 [模拟器工作流](../../tools/emu/SKILL.md)，优先使用 testmenu 路径。
 - 章节目录保留构建源，设计过程写在 `contents/maps/ChapterNN/design/README.md`，图片统一放 `design/images/`。保留能说明决策的图，临时取样放工作区外。汇报变更范围、实际验证与未验证项。提交遵循仓库约定。

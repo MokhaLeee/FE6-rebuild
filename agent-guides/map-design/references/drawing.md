@@ -1,6 +1,6 @@
 # 从白模到地图评审
 
-[第一章过程图](../../../../contents/maps/Chapter01/design/README.md) 展示了以下方法在一张 18×21 野外图上的应用。其他章节按实际目标取舍。
+[第一章过程图](../../../contents/maps/Chapter01/design/README.md) 展示了以下方法在一张 18×21 野外图上的应用。其他章节按实际目标取舍。
 
 ## 给白模标出两个层次
 
@@ -24,7 +24,7 @@
 
 ```bash
 work=$(mktemp -d)
-skill=docs/skills/map-design
+skill=agent-guides/map-design
 printf '%s\n' '131,162,99,132,783' '99,784,785,164,815' '67,130,164,132,100' > "$work/forest.csv"
 python3 "$skill/scripts/preview.py" "$work/forest.csv" --scale 6 --out "$work/forest.png"
 ```
@@ -42,7 +42,7 @@ python3 tools/maptools/render_chapter.py --map "$map" \
 
 - `preview.py` 接受未压缩的 dmp、同布局格式的 tsa 和 CSV。它直接读取索引色 ConfImg，地形优先用 TsaConf.dmp，缺失时读当前 C 初始化表。传 `--tileset 目录` 时要求同样的 32×32 图集结构。遇到地形 00 或越界调色板要回到图集查原始定义。
 - `--ch1-palette` 从 Chapter01.S 提取 Pal_Ch1 的日间色。其他章节先查相应资源表，不能只看文件名猜配色。
-- 现有 [render_chapter.py](../../../../tools/maptools/render_chapter.py) 用 Img1、Img2 和 TsaConf.dmp 重拼，默认取共享色。与上面的 shared 图对照有助于排查图集和 TSA 不一致。此工具未自动应用章节配色。
+- 现有 [render_chapter.py](../../../tools/maptools/render_chapter.py) 用 Img1、Img2 和 TsaConf.dmp 重拼，默认取共享色。与上面的 shared 图对照有助于排查图集和 TSA 不一致。此工具未自动应用章节配色。
 - 图片按 1× 检查轮廓和目标可读性，再以 3× 或 4× 最近邻检查断边。用 15×10 格窗口查看开场、交战和终点，防止只在全图尺度上好看。
 
 ## 交付给下一位作者

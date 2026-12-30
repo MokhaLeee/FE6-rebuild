@@ -3,6 +3,12 @@
 本文件对在本仓库（含任意子目录）启动的所有会话生效，与全局 `~/.dsh/AGENTS.md` 叠加；
 两者冲突时，以本文件更具体的约定为准。
 
+## 开始任务前查找指南
+
+- 从仓库根目录查找 `agent-guides/*/SKILL.md`，先读每份文件开头的 `name` 和 `description`，按任务目标判断哪些指南适用。用户无需指定指南名。
+- 动手前阅读匹配的 `SKILL.md` 并遵循其流程，按需查阅引用的资料和脚本。没有匹配项时按本文件及相关子目录的约定继续。
+- 新增指南放在 `agent-guides/<主题>/SKILL.md`，在文件头写明名称和适用场景。每次按目录发现，无需维护固定清单。
+
 ## 0. 宪法（最高优先级，覆盖本文件其余条款）
 
 - **除法/取模默认走 klib**：本仓库链接时只带 `libgba` / `libmm`
@@ -38,10 +44,10 @@
   - 字符串和代码里不要使用日文全角空格（U+3000）；需要空格时用
     ASCII 空格。
   - 范围：适用于新增代码和改动过的代码；不要求批量重排未触及的既有代码。
-  - **要做风格迁移时先看 `docs/skills/style/`**：用 `docs/skills/style/convert.py`
-    （配合 `docs/skills/style/.clang-format`）批量转换，它已经处理了初始化表、
+  - **要做风格迁移时先看 `agent-guides/style/`**：用 `agent-guides/style/convert.py`
+    （配合 `agent-guides/style/.clang-format`）批量转换，它已经处理了初始化表、
     事件脚本、多行调用、属性宏和 `a < b >> c` 被当模板等 clang-format 的坑；
-    规则清单与踩坑记录见 `docs/skills/style/SKILL.md`。**不要裸跑 clang-format**。
+    规则清单与踩坑记录见 `agent-guides/style/SKILL.md`。**不要裸跑 clang-format**。
   - **批量风格改完必须逐行确认**：clang-format / convert.py 都会误伤宏块
     （`FOR_UNITS(..., {` 被拆行）、初始化表、移位表达式、多语句宏等；
     跑完工具后要 `git diff` 逐 hunk 对照 `git show HEAD:<file>` 的原版确认，

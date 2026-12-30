@@ -1,6 +1,6 @@
 # 从 FE-Repo 学习地图设计
 
-参考库是可选的只读素材库。以下记录以远程 `~/FE-Repo/Maps`、提交 `982eebf9fb` 为准。在其他机器上通过参数指定路径。没有该库时，使用[本地图鉴](MapAsset01/README.md)和[第一章过程图](../../../../contents/maps/Chapter01/design/README.md)即可继续。
+参考库是可选的只读素材库。以下记录以远程 `~/FE-Repo/Maps`、提交 `982eebf9fb` 为准。在其他机器上通过参数指定路径。没有该库时，使用[本地图鉴](MapAsset01/README.md)和[第一章过程图](../../../contents/maps/Chapter01/design/README.md)即可继续。
 
 ## 先看构图，再查格子
 
@@ -21,7 +21,7 @@ Aura Wolf 的实例位于 `Crap a Snap Pack v3.1 {Aura Wolf} (76)/Tiled Maps/FE8
 ## 复算邻接关系
 
 ```bash
-sample=docs/skills/map-design/scripts/sample_tmx.py
+sample=agent-guides/map-design/scripts/sample_tmx.py
 maps="$HOME/FE-Repo/Maps"
 python3 "$sample" "$maps" --tile 784 --direction right
 python3 "$sample" "$maps" --tile 783 --direction down

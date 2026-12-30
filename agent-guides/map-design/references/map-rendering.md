@@ -1,6 +1,6 @@
 # 章节地图：数据组织与渲染管线
 
-本文跟踪 [map.c](../../../../src/Common/mapwork/map.c) 如何将布局和图集变为画面与地形。序章的 27×10 数据用于演算，其他章节需查实际的布局、图集、配色和事件。[资源接入](resources.md) 包含第一章的 C 布局与独立调色板示例。
+本文跟踪 [map.c](../../../src/Common/mapwork/map.c) 如何将布局和图集变为画面与地形。序章的 27×10 数据用于演算，其他章节需查实际的布局、图集、配色和事件。[资源接入](resources.md) 包含第一章的 C 布局与独立调色板示例。
 
 ## 0. 从章到格
 
@@ -358,9 +358,9 @@ struct TsImgAnim {
 };
 ```
 
-[bmio.c](../../../../src/Common/map/bmio.c) 的 `BmVSync_TsImgAnim` 在 BmVSyncProc 中维护帧指针和时钟。帧数据写入相对于 BGCHR_TILESET_A 的 0x100 号 tile 开始处，遇到 time=0 的结束项返回开头。
+[bmio.c](../../../src/Common/map/bmio.c) 的 `BmVSync_TsImgAnim` 在 BmVSyncProc 中维护帧指针和时钟。帧数据写入相对于 BGCHR_TILESET_A 的 0x100 号 tile 开始处，遇到 time=0 的结束项返回开头。
 
-[MapAsset01_Anims.c](../../../../gamedata/tileset/MapAsset01_Anims.c) 的动画帧设置 time=28、size=0x1000。每帧覆盖 4096 字节，即相对 tile 256..383。这里是 **8×8 tile 编号**，不要按 metatile 编号排除。若静态图正确、滚动或等待时图案变化，先查四个引用的低 10 位是否落在该范围，再查调色板动画。
+[MapAsset01_Anims.c](../../../gamedata/tileset/MapAsset01_Anims.c) 的动画帧设置 time=28、size=0x1000。每帧覆盖 4096 字节，即相对 tile 256..383。这里是 **8×8 tile 编号**，不要按 metatile 编号排除。若静态图正确、滚动或等待时图案变化，先查四个引用的低 10 位是否落在该范围，再查调色板动画。
 
 ## 7. 从问题定位修改层
 
