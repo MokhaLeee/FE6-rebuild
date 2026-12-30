@@ -2,7 +2,7 @@
 
 > [开发路线图与进度](roadmap.md) · [平台依赖审计](dependency-audit.md)
 >
-> M0 与 M1 并行推进。N02 已在 Linux x64 上链接出无窗口入口，尚未运行。
+> M0 与 M1 并行推进。B04 和 N03 已接入 Linux x64 无窗口入口，尚未运行。
 
 ## Linux x64 构建
 
@@ -13,15 +13,23 @@ cmake -S . -B build/native
 cmake --build build/native --target fe6_native -j4
 ```
 
-[CMake](../../CMakeLists.txt) 将八个共享源码文件编入静态库 `fe6_native_core`，再将[无窗口入口](../../src/platform/native/main.c)和所需对象链接为 `build/native/fe6_native`。这一步不需要 SDL3、devkitARM 或原版 ROM。完整游戏构建仍有资源依赖。
+[CMake](../../CMakeLists.txt) 将共享源码和 Native 视频后端编入静态库 `fe6_native_core`，再将[无窗口入口](../../src/platform/native/main.c)和所需对象链接为 `build/native/fe6_native`。这一步不需要 SDL3、devkitARM 或原版 ROM。完整游戏构建仍有资源依赖。
 
 [共享运行环境](../../src/Common/gameflow/game_runtime.c)提供 `GameInit`、`SetMainFunc` 和 `RunMainFunc`。每次调用 `RunMainFunc` 只执行当前回调一次，回调可为下一次调度更换主函数。外层不追加 VBlank 或等待。
 
 - GBA 入口先设置硬件和中断，再依次初始化按键、存档介质、Proc、精灵动画、移动单位和随机数。随后读取或初始化全局存档、启动音频、注册 VBlank 并进入 TestMenu 或正常游戏。软复位检查仍在主回调返回后。
-- Native 入口只启用按键、Proc 和随机数。输入暂时始终为松开，存档和精灵初始化回调未注册。入口安排一次按键刷新和 Proc 树 1 调度后退出。此时没有游戏场景或活动 Proc，尚未实现 VBlank、音频、图形和游戏时钟。
+- Native 入口先清零虚拟显存和显示寄存器，再初始化按键、Proc 和随机数。输入暂时始终为松开，存档和精灵初始化回调未注册。入口安排一次按键刷新和 Proc 树 1 调度，调用一次 SyncDispIo 后退出。此时没有游戏场景或活动 Proc，尚未实现 VBlank、音频、图形和游戏时钟。
 - 目标显式选择 `CONFIG_PLATFORM_NATIVE=1`。GCC 和 Clang 将不同宽度的指针与整数互转诊断升级为错误。
 - Proc 树编号使用指针宽度，编号 0–7 与实际父指针采用同一判断规则。分配槽保留 16 个指针宽度的数据字。编译期检查基础 Proc 的大小和对齐，GBA 槽保持 0x6C 字节，Linux x64 槽为 0xD0 字节。派生 Proc 仍需逐个核对（D02）。
 - 静态库编译第一章脚本、`PInfoTable` 和支援表。当前入口没有引用这些对象，链接器不会将其拉入程序。`pr_PInfoTable` 留给 D06。接入第一章前仍需补齐 `GetGold`、`SetGold`、`IsBorsBlue`、`ApplyAllHardModeBonusLevels` 和 `EventScr_GameOver`。
+
+### B04 / N03 显示存储
+
+[视频后端](../../src/platform/native/core/video.c) 提供 4 字节对齐的 VRAM、Palette、OAM。共享代码可用 `hw_is_video_range(ptr, length)` 检查完整字节范围，起点须位于区域内，范围不得跨区。直接数组访问仍由调用者负责检查。背景屏幕块使用 BG VRAM 基址加字节偏移，要求 0x800 对齐。
+
+[显示同步](../../src/Common/sys/display.c) 从 gDispIo 写入[寄存器](../../include/hal/registers.h)。Native 按传输宽度复制，保留滚动和窗口的成对写入以及混色字节别名，当前要求小端主机。VCOUNT 和 DISPSTAT 通过只读表达式访问，hw_write_dispstat 只更新中断使能及比较值。扫描线状态推进留给 N06，DMA、IRQ 和计时器尚未模拟。
+
+`hardware.c` 已编入静态库。入口尚未调用 SyncBgsAndPal 或 InitBgs，接入前须分别补齐 CpuSet / CpuFastSet 和 TmFill、InitBmBgLayers、InitOam 等依赖。
 
 ### 源码位置与构建边界
 

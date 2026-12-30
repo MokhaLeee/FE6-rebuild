@@ -6,6 +6,10 @@ endif()
 
 project(fe6re_native LANGUAGES C)
 
+# GCC 15 defaults to C23, where the project's bool typedef is a keyword.
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+
 if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
     message(FATAL_ERROR "The native target requires a 64-bit toolchain")
 endif()
@@ -14,6 +18,9 @@ endif()
 add_library(fe6_native_core STATIC
     src/Common/gameflow/game_runtime.c
     src/Common/sys/proc.c
+    src/Common/sys/hardware.c
+    src/Common/sys/display.c
+    src/platform/native/core/video.c
     src/Common/sys/input.c
     src/Common/sys/random.c
     src/Common/klib/math.c

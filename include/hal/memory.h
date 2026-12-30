@@ -2,6 +2,7 @@
 
 #include "configs/configs/platform.h"
 #include "types.h"
+#include <stddef.h>
 
 #define PLTT_SIZE 0x400
 #define VRAM_SIZE 0x18000
@@ -61,9 +62,25 @@ extern _Alignas(4) u8 gHwOam[OAM_SIZE];
 
 #define TOTAL_OBJ_TILE_COUNT 1024
 
+/* Validate the whole byte span without adding a possibly overflowing length. */
+static inline bool hw_region_contains(const void *ptr, size_t length,
+				     const void *base, size_t capacity)
+{
+	uptr offset = (uptr)ptr - (uptr)base;
+
+	return offset < capacity && length <= capacity - offset;
+}
+
 static inline bool hw_is_vram(const void *ptr)
 {
-	return (uptr)ptr - (uptr)VRAM < VRAM_SIZE;
+	return hw_region_contains(ptr, 1, (const void *)VRAM, VRAM_SIZE);
+}
+
+static inline bool hw_is_video_range(const void *ptr, size_t length)
+{
+	return hw_region_contains(ptr, length, (const void *)VRAM, VRAM_SIZE) ||
+		hw_region_contains(ptr, length, (const void *)PLTT, PLTT_SIZE) ||
+		hw_region_contains(ptr, length, (const void *)OAM, OAM_SIZE);
 }
 
 /* Callers pass addresses in the corresponding region. Tile IDs use 32-byte units. */

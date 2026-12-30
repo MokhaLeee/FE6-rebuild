@@ -2,6 +2,8 @@
 #include "hardware.h"
 #include "oam.h"
 #include "bm.h"
+#include "gbasvc.h"
+#include "macro.h"
 
 SECTION(".ewram.hardware") u16 gBg0Tm[0x400] = { 0 };
 SECTION(".ewram.hardware") u16 gBg1Tm[0x400] = { 0 };
@@ -89,11 +91,12 @@ void SetBgChrOffset(int bg, int offset)
 
 void SetBgTilemapOffset(int bg, int offset)
 {
-	if ((offset & 0x7FF) != 0)  // must be aligned
+	if ((unsigned int)bg >= 4 || (unsigned int)offset >= BG_VRAM_SIZE ||
+	    (offset & 0x7FF))
 		return;
 
 	GetBgCt(bg)->tm_block = offset >> 11;
-	gBgMapVramTable[bg] = (void *) (VRAM | offset);
+	gBgMapVramTable[bg] = (void *) (BG_VRAM + offset);
 }
 
 void SetBgScreenSize(int bg, int size)

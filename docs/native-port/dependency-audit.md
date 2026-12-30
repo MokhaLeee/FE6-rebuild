@@ -141,6 +141,6 @@ python3 tools/scripts/native-audit.py --base HEAD --summary
 ### B01–B03 的边界
 
 - 按键由 [HwReadKeys](../../include/hal/input.h) 返回按下为 1 的位图。Native 实现需合并输入来源并限制在 KEY_ANY 范围内。连按和边沿仍交给原输入逻辑。
-- [显存接口](../../include/hal/memory.h) 为 Native 声明按 4 字节对齐的字节数组，定义由 N03 提供。显存区域判定使用指针宽度的无符号差值。
+- [显存接口](../../include/hal/memory.h) 为 Native 声明按 4 字节对齐的字节数组，定义已由 N03 的 src/platform/native/core/video.c 提供。显存区域判定使用指针宽度的无符号差值。
 - 图块函数要求传入相应区域内的地址。准备菜单的 OBJ_VRAM0 + 0x6000 对应 OBJ 编号 0x300、VRAM 编号 0xB00。精灵字体和小地图使用 VRAM 基址，OAM 属性使用 OBJ 基址。
 - 存档菜单三个槽的标题直接使用图块编号 0xB40、0xB80、0xBC0。地形描述符的 vram_offset 始终是从 VRAM 起算的字节偏移。datamove.h 中的掩码处理数值偏移，保留原行为。
