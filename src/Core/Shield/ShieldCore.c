@@ -4,6 +4,11 @@
 #include "battle.h"
 #include "shield.h"
 
+bool IsItemShield(int item)
+{
+	return gShieldTable[ITEM_IID(item)].enabled;
+}
+
 bool CanUnitEquipShield(const struct Unit *unit, int item)
 {
 	const struct ShieldInfo *info = &gShieldTable[ITEM_IID(item)];

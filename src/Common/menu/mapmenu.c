@@ -987,6 +987,15 @@ fu8 UnitActionMenu_Item_Select(struct MenuProc *menu, struct MenuEntProc *ent)
 	return MENU_ACTION_NOCURSOR | MENU_ACTION_END | MENU_ACTION_SE_6A | MENU_ACTION_CLEAR;
 }
 
+/* The discard menu shares this renderer but has different entry rules. */
+static bool unit_item_menu_usable(struct Unit *unit, int item)
+{
+	if (IsItemShield(item))
+		return CanUnitEquipShield(unit, item);
+
+	return CanUnitUseItem(unit, item);
+}
+
 u32 UnitItemMenu_Entry_Display(struct MenuProc *menu, struct MenuEntProc *ent)
 {
 	int item = gActiveUnit->items[ent->id];
@@ -997,8 +1006,7 @@ u32 UnitItemMenu_Entry_Display(struct MenuProc *menu, struct MenuEntProc *ent)
 		return 0;
 	}
 
-	is_usable = gShieldTable[ITEM_IID(item)].enabled
-		? CanUnitEquipShield(gActiveUnit, item) : CanUnitUseItem(gActiveUnit, item);
+	is_usable = unit_item_menu_usable(gActiveUnit, item);
 
 	DrawItemMenuLine(&ent->text, item, is_usable, gBg0Tm + TM_OFFSET(ent->x, ent->y));
 	PutShieldItemMark(gBg0Tm + TM_OFFSET(ent->x + 9, ent->y), gActiveUnit, ent->id);
@@ -1013,13 +1021,10 @@ fu8 UnitItemMenu_Entry_Available(struct MenuEntInfo const *info, int id)
 	if (item == 0)
 		return MENU_ENTRY_HIDDEN;
 
-	if (CanUnitEquipShield(gActiveUnit, item))
-		return MENU_ENTRY_ENABLED;
-
 	if (GetItemAttributes(item) & ITEM_ATTR_WEAPON)
 		UnitAttackItemMenu_Entry_Available(info, id); // BUG?
 
-	return CanUnitUseItem(gActiveUnit, item)
+	return unit_item_menu_usable(gActiveUnit, item)
 		       ? MENU_ENTRY_ENABLED
 		       : MENU_ENTRY_DISABLED;
 }
@@ -1155,7 +1160,7 @@ fu8 UnitItemActionMenu_Equip_Available(struct MenuEntInfo const *info, int id)
 {
 	int item = gActiveUnit->items[gAction.item_slot];
 
-	if (gShieldTable[ITEM_IID(item)].enabled)
+	if (IsItemShield(item))
 		return CanUnitEquipShield(gActiveUnit, item)
 			? MENU_ENTRY_ENABLED : MENU_ENTRY_DISABLED;
 

@@ -132,32 +132,24 @@ bool UnitEquipSkill(struct Unit *unit, u16 sid)
 bool UnitUnequipSkill(struct Unit *unit, u16 sid)
 {
 	struct SkillDynStat *dyn;
-	bool done = false;
 	int i;
 
-	if (unit == NULL || unit->pinfo == NULL || sid == 0)
-		return false;
-
-	if (IsUnitSkillFixed(unit, sid))
+	if (!CanUnitUnequipSkill(unit, sid))
 		return false;
 
 	for (i = 0; i < UNIT_DYNAMIC_SKILLS_COUNT; i++) {
-		if (unit->skills[i] == sid) {
+		if (unit->skills[i] == sid)
 			unit->skills[i] = 0;
-			done = true;
-		}
 	}
 
 	dyn = GetDynSkillStats(UNIT_PID(unit));
 
 	if (dyn != NULL) {
 		for (i = 0; i < (int)ARRAY_COUNT(dyn->skills); i++) {
-			if (dyn->skills[i] == sid) {
+			if (dyn->skills[i] == sid)
 				dyn->skills[i] = 0;
-				done = true;
-			}
 		}
 	}
 
-	return done;
+	return true;
 }

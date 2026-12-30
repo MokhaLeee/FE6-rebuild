@@ -142,19 +142,9 @@ static u16 CONST_DATA Sprite_SkillIcon[] = {
 	OAM0_SHAPE_16x16, OAM1_SIZE_16x16, 0,
 };
 
-/*
- * Tile number of an icon slot.  Under 2D OBJ mapping an icon occupies the pair
- * (base + 2k, base + 2k + 1) and its lower half lands one 2D row lower, so a
- * slot crosses to the next row pair every sixteen entries.
- */
-static u32 PrepSkillScreen_IconChr(int slot)
-{
-	return SKILLSCREEN_OBJ_CHR + (slot / 16) * 0x40 + (slot % 16) * 2;
-}
-
 static u8 *PrepSkillScreen_IconDst(int slot)
 {
-	return OBJ_VRAM0 + PrepSkillScreen_IconChr(slot) * CHR_SIZE;
+	return OBJ_VRAM0 + prep_skill_icon_chr(SKILLSCREEN_OBJ_CHR, slot) * CHR_SIZE;
 }
 
 static EWRAM_OVERLAY(0) struct Text sSkillTexts[SKILLSCREEN_LIST_SLOT_COUNT];
@@ -347,6 +337,8 @@ static void PrepSkillScreen_ClampLeftCursor(struct ProcPrepSkillProc *proc)
 	int row;
 
 	if (total == 0) {
+		if (UnitGetLearnedSkillList(proc->unit)->amt)
+			proc->cursor_col = 1;
 		proc->left_cursor = 0;
 		proc->left_first_row = 0;
 		return;
@@ -400,7 +392,7 @@ static void PrepSkillScreen_ClampRightScroll(struct ProcPrepSkillProc *proc)
 
 /*
  * Reprogram the two caches after an equip / unequip and repaint what depends
- * on them: the left grid is the union of the P/J tables and the slots, and the
+ * on them: the left grid combines fixed, slotted and shield skills, and the
  * right list's green tint reads LearnedSkillList::equipped_mapping.
  */
 static void PrepSkillScreen_RefreshAfterSlotChange(struct ProcPrepSkillProc *proc)
@@ -422,7 +414,6 @@ static void PrepSkillScreen_UnequipCurrent(struct ProcPrepSkillProc *proc)
 	if (idx >= list->amt)
 		return;
 
-	/* fixed P/J skills live in no slot, so UnitUnequipSkill() refuses them */
 	if (!UnitUnequipSkill(proc->unit, list->sid[idx])) {
 		PlaySe(SONG_6C);
 		return;
@@ -790,7 +781,7 @@ static void PrepSkillScreen_PutLeftIconSprites(struct ProcPrepSkillProc *proc)
 				SKILLSCREEN_LEFT_ICON_X + col * SKILLSCREEN_LEFT_ICON_STEP,
 				SKILLSCREEN_LEFT_ICON_Y + row * SKILLSCREEN_LEFT_ICON_STEP,
 				Sprite_SkillIcon,
-				OAM2_CHR(PrepSkillScreen_IconChr(SKILLSCREEN_LEFT_SLOT_BASE + slot)) +
+				OAM2_CHR(prep_skill_icon_chr(SKILLSCREEN_OBJ_CHR, SKILLSCREEN_LEFT_SLOT_BASE + slot)) +
 				OAM2_PAL(CanUnitUnequipSkill(proc->unit, list->sid[idx])
 					? SKILLSCREEN_OBJ_PAL : SKILLSCREEN_FIXED_PAL) +
 				OAM2_LAYER(1));

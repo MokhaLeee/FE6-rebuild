@@ -9,7 +9,7 @@ void PutShieldItemMark(u16 *tm, const struct Unit *unit, int slot)
 {
 	int item = unit->items[slot];
 
-	if (!gShieldTable[ITEM_IID(item)].enabled)
+	if (!IsItemShield(item))
 		return;
 
 	if (!CanUnitEquipShield(unit, item))

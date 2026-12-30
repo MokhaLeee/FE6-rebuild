@@ -20,6 +20,7 @@ struct ShieldInfo {
 
 extern const struct ShieldInfo gShieldTable[0x100];
 
+bool IsItemShield(int item);
 bool CanUnitEquipShield(const struct Unit *unit, int item);
 int GetUnitShieldSlot(const struct Unit *unit);
 bool ShieldGrantsSkill(const struct ShieldInfo *shield, int sid);

@@ -575,7 +575,7 @@ const char *GetItemKindString(int kind)
 
 bool IsItemDisplayUsable(struct Unit *unit, int item)
 {
-	if (gShieldTable[ITEM_IID(item)].enabled)
+	if (IsItemShield(item))
 		return CanUnitEquipShield(unit, item);
 
 	if (GetItemAttributes(item) & ITEM_ATTR_WEAPON)

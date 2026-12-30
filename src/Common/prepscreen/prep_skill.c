@@ -52,16 +52,9 @@ bool PrepSkill_ShowsLeftPanel(struct PrepMenuProc *proc)
 	       GetPrepScreenMenuCurrentItemIndex(proc) == PREPMENUITEM_SKILL;
 }
 
-/*
- * Copy the picked unit's skill sheets into OBJ VRAM.  Icons are packed one per
- * 2x2 tile block, two tiles per row: under 2D OBJ mapping icon n lands on
- * 0x180+2n / 0x181+2n (upper row) and 0x1A0+2n / 0x1A1+2n (lower row), so the
- * block covers sixteen of them and a seventeenth wraps back onto the first.
- */
 void PrepSkill_DrawLeftPanel(struct PrepMenuProc *proc)
 {
 	struct SkillList *list = GetSkillList(gPrepUnitList[proc->unit_index]);
-	u8 *vram = OBJ_VRAM0 + OBCHR_PREPMENU_SKILL * CHR_SIZE;
 	int count = list->amt;
 	int x, y;
 
@@ -82,7 +75,7 @@ void PrepSkill_DrawLeftPanel(struct PrepMenuProc *proc)
 				return;
 
 			Copy2dChr(GetIconGfx(SKILL_ICON(list->sid[off])),
-				  vram + 0x40 * off, 2, 2);
+				  OBJ_VRAM0 + prep_skill_icon_chr(OBCHR_PREPMENU_SKILL, off) * CHR_SIZE, 2, 2);
 		}
 	}
 }
@@ -115,7 +108,7 @@ void PrepSkill_PutIconSprites(struct PrepMenuProc *proc)
 				PREP_SKILL_ICON_X + x * PREP_SKILL_ICON_STEP,
 				PREP_SKILL_ICON_Y + y * PREP_SKILL_ICON_STEP,
 				Sprite_SkillIcon,
-				OAM2_CHR(OBCHR_PREPMENU_SKILL + off * 2) +
+				OAM2_CHR(prep_skill_icon_chr(OBCHR_PREPMENU_SKILL, off)) +
 				OAM2_PAL(OBPAL_PREPMENU_SKILL) +
 				OAM2_LAYER(1));
 		}

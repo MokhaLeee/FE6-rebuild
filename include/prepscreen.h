@@ -58,11 +58,8 @@ enum prepscreen_videoalloc {
 	OBCHR_PREPMENU_280 = 0x280,
 	OBCHR_PREPMENU_380 = 0x380,
 	OBCHR_PREPMENU_390 = 0x390,
-	/* the skill icon block: under 2D OBJ mapping a row is 0x20 tiles wide and
-	 * an icon takes two of them, so the two rows 0x180/0x1A0 hold sixteen
-	 * 16x16 icons and the block ends at 0x1BF.  The address is shared with the
-	 * help box (OBCHR_HELPBOX_180), which is why PrepSkill_DrawLeftPanel() has
-	 * to be re-run when the box closes. */
+	/* The 20-icon preview uses 0x180..0x1BF and 0x1C0..0x1C7/0x1E0..0x1E7.
+	 * The help box borrows this area, so redraw the grid after closing it. */
 	OBCHR_PREPMENU_SKILL = 0x180,
 
 	BGPAL_PREPMENU_2 = 0x02,
@@ -179,6 +176,12 @@ enum {
 	PREP_SKILL_ICON_Y = 72,
 	PREP_SKILL_ICON_STEP = 16, /* 16x16 icon + no gap */
 };
+
+/* In 2D OBJ mapping each pair of 32-tile rows holds sixteen 16x16 icons. */
+static inline u32 prep_skill_icon_chr(u32 base, u32 slot)
+{
+	return base + (slot / 16) * 0x40 + (slot % 16) * 2;
+}
 
 struct ProcPrepItemListDraw;
 struct ProcPrepUpperDisp;
