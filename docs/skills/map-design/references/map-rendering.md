@@ -1,19 +1,10 @@
 # 章节地图：数据组织与渲染管线
 
-本文讲清楚三件事：地图数据是怎么组织进 ROM 的、运行时怎么变成屏幕上的
-一张图、以及想改地图时应该动哪一层。示例数值全部来自序章（Chapter 0），
-其余章节只是尺寸不同。
+本文跟踪 [map.c](../../../../src/Common/mapwork/map.c) 如何将布局和图集变为画面与地形。序章的 27×10 数据用于演算，其他章节需查实际的布局、图集、配色和事件。[资源接入](resources.md) 包含第一章的 C 布局与独立调色板示例。
 
-> 阅读前提：GBA BG 的基本概念——8x8 像素的 tile、256 色的 4bpp 图块、
-> BG 控制器（BGxCNT）决定字符基址、屏幕块和优先级。
+## 0. 从章到格
 
-## 0. 一句话总结
-
-一张章节地图 = **一张 1024 个 16x16 metatile 的 8bpp 大图**，被拆成
-*4bpp tile 图集*（32 KB）+ *TSA 定义*（8 KB）+ *地形 LUT*（1 KB）；
-章节数据本身只存"每一格用 1024 个 metatile 里的哪一个"。
-运行时把每一格展开成 2x2 个 8x8 tile 写进 BG3 的 tilemap，
-VBlank 时整块拷进 VRAM。
+章节布局每格引用一块 16×16 的 metatile。MapAsset01 用 32 KB 的 4bpp 图块、8 KB TSA 和 1 KB 地形表表示 1024 个 metatile。每个 8×8 图块从一组 16 色中取色。引擎将一格展开为四个 BG3 项，地形由同一编号查表得到。
 
 ## 1. 资源分层
 
@@ -54,7 +45,7 @@ GBA 内存放不下，所以必须拆。
 
 ### 1.3 metatile 定义：TsaConf（TSA + 地形 LUT）
 
-`MapAsset01_TsaConf.tsa`，固定 9216 字节：
+当前构建输入为 `contents/tileset/MapAsset01/TsaConf.dmp`，固定 9216 字节：
 
 | 偏移 | 大小 | 内容 |
 |---|---|---|
@@ -103,10 +94,7 @@ ApplyPalettes(gpChapterAssets[info->asset_pal], BGPAL_TILESET, 10);
 ```
 
 - 一次加载 **10 组 x 16 色**到 BG 调色板 6..15。
-- 约定：组 0..4 是正常配色，组 5..9 是雾/夜配色；
-  有雾时 `PutMapMetatile` 用 `BGPAL_TILESET + 5`（11），
-  于是 metatile 里的组号 0..4 变成 11..15。
-- 所以 TSA 里的调色板组号只能是 0..4，写 5 以上会越界。
+- `PutMapMetatile` 按每格的 `gMapFog[y][x]` 选择基址。非零用 6，零用 11。TSA 里的相对组号为 0..4，实际落在 6..10 或 11..15。切换整套夜间配色与格子处于雾中是两个不同选择。
 
 ### 1.6 章节表与资源复用
 
@@ -144,6 +132,7 @@ struct MapChangeInfo {
 - 一张变更表 = 一串 `MapChangeInfo`，每条描述"把 (x,y) 起 w x h 的区域
   的 metatile 换成 metatiles[] 里的值"（值同样是 `metatile * 4`）。
 - `ApplyEnabledMapChanges()` 在初始化时把已启用的变更写进 `gMapMetatiles`。
+- `ApplyMapChange` 逐格跳过值为 0 的项。这些格保留原值，不能借此覆盖为编号 0。
 - 因为 `RefreshTerrainMap()` 在它之后调用，**变更后的地形会自动跟着变**。
 - 城门打开、村庄被毁之类的地图变化都走这条路。
 
@@ -176,14 +165,14 @@ struct MapChangeInfo {
 (48+4)*4 + (32+2)*(48+4) = 208 + 1768 = 1976   /* 正好用满 */
 ```
 
-所以 **地图尺寸上限就是 32x48**（等价地，`(w+2)*(h+4) <= 1768`）。
-`MapInit` 里 `width += 2` 后 `*rowsOut = sInitializingMap + 2`，让
-`gMapTerrain[-2]` 之类的负下标也安全。
+化简得 `(w+6)*(h+4) <= MAP_POOL_SIZE`。32×48 是用满这组 u8 缓冲区的例子。宽高可按面积互换，例如原版第 13 章 46×25。还要检查坐标位宽、额外行、其他工作区和镜头。全图通常至少 15×10，避免相机上限为负。
+
+`MapInit` 将行指针向后移两行，另有每行两格额外空间。地图逻辑仍按 0 到 w−1 和 0 到 h−1 访问。
 
 ## 3. 初始化流程
 
 入口 `InitMapForChapter(chapter)`（`src/Common/mapwork/map.c:49`），
-由 `vanilla/chapter.c` 在进章时调用。
+由 `src/Common/chapter/chapter.c` 在进章时调用。
 
 ```
 InitMapForChapter(chapter)
@@ -196,10 +185,10 @@ InitMapForChapter(chapter)
 │     ├── Decompress(asset_img_a -> VRAM 0x8000)
 │     ├── Decompress(asset_img_b -> VRAM 0xC000)        /* 可空 */
 │     └── ApplyPalettes(asset_pal, 6, 10)
-├── MapInit(...) x7                                     /* 各层行指针 + 清空 */
+├── MapInit(...) x7                                     /* 设置行指针，另清单位、地形图 */
 ├── InitMetatilesMap()
 │     ├── 跳过 2 字节头
-│     ├── 把 gMapBuf 的 270 个 u16 拷进 gMapMetatiles
+│     ├── 复制布局，内部会多处理一行
 │     └── 最后一行清零（y 先 ++ 再 -- 的怪写法）
 ├── ApplyEnabledMapChanges()
 ├── RefreshTerrainMap()
@@ -238,8 +227,7 @@ it = (u16 *)(gMapMetatiles + gMapSize.y);  /* 行指针区之后才是格子数�
 gMapSize.y--;                 /* 再加回来 */
 ```
 
-- 第 0 行是"边界的边界"，写 tilemap 时会访问 `y-1`、`x-1` 这种负坐标。
-- 最后把"多出来的那一行"清零，防止相机贴地图下边缘时读到脏数据。
+- `InitMetatilesMap` 的第 0 行就是布局第 0 行。按 `h+1` 行初始化后清零末行、恢复 h。不要在文件尾额外写一行，也不要将其与 `MapInit` 的负下标边界混用。
 
 ## 4. 渲染
 
@@ -299,8 +287,8 @@ for (iy = 9; iy >= 0; --iy)
         PutMapMetatile(gBg3Tm, ix, iy, anchor.x + ix, anchor.y + iy);
 ```
 
-- 屏幕 240x160 = **15x10 个 metatile**（多出的 1 行/列是给滚动预留的）。
-- `SetBgOffset(3, camera.x - anchor.x*16, ...)` 用 0..15 的亚像素偏移做平滑滚动。
+- 屏幕 240x160 = **15x10 个 metatile**，每格 16×16 像素。
+- `SetBgOffset(3, camera.x - anchor.x*16, ...)` 用 0..15 像素的格内偏移做平滑滚动。
 - `camera_max = 地图像素尺寸 - 屏幕尺寸`，相机不会滚出地图。
 
 ### 4.4 增量渲染
@@ -337,7 +325,7 @@ tileset A，用于章节开始的黑屏淡入。
 - `RefreshTerrainMap` 把 metatile 号翻译成地形，游戏逻辑只看
   `gMapTerrain`：移动消耗、治疗、必杀回避、地形加成、AI 寻路都基于它。
 - 地形常量见 `include/constants/terrains.h`（1=平原、12=森林、
-  17=山地、34=城墙……）。
+  17=山地、26=墙、34=屋顶……）。
 - **关键约束**：地形不是地图数据里显式存的，而是由 metatile 决定的。
   所以只要复用已有 metatile，地形自动正确；如果新做 metatile，必须同时
   在 LUT 里给它一个正确的地形值，否则会出现"看着是草地、走起来是水"。
@@ -354,8 +342,8 @@ tileset A，用于章节开始的黑屏淡入。
 | 18 | 山顶 | 28 |
 | 21 | 海 | 9 |
 | 38 | 悬崖 | 16 |
-| 44 | 平地(2C) | 8 |
-| 46 | 平地(2E) | 8 |
+| 44 | 城堡外围(2C) | 8 |
+| 46 | 村庄外围(2E) | 8 |
 
 ## 6. 动画：为什么 tile 不能随便挪
 
@@ -370,89 +358,31 @@ struct TsImgAnim {
 };
 ```
 
-`struct BmSt` 里保存 `imgAnimStart/imgAnimCurrent/imgAnimClock`，
-VBlank 中按 `time` 轮流把 `data` 写进 **tileset 里固定的 tile 位置**。
-调色板动画 `TsPalAnim` 同理，按 `colorStart/colorCount` 改调色板。
+[bmio.c](../../../../src/Common/map/bmio.c) 的 `BmVSync_TsImgAnim` 在 BmVSyncProc 中维护帧指针和时钟。帧数据写入相对于 BGCHR_TILESET_A 的 0x100 号 tile 开始处，遇到 time=0 的结束项返回开头。
 
-对重绘的含义：
+[MapAsset01_Anims.c](../../../../gamedata/tileset/MapAsset01_Anims.c) 的动画帧设置 time=28、size=0x1000。每帧覆盖 4096 字节，即相对 tile 256..383。这里是 **8×8 tile 编号**，不要按 metatile 编号排除。若静态图正确、滚动或等待时图案变化，先查四个引用的低 10 位是否落在该范围，再查调色板动画。
 
-- 被动画覆盖的 tile（水面波纹、火炬、旗帜等）**位置是写死的**。
-  重画 tileset 时如果把这些 tile 挪到别处或覆盖掉，动画就会花屏。
-- 如果只是替换这些 tile 的像素、保持 tile 号不变，动画仍然正常。
-- 序章的动画表是 `MapAsset01_Anims`，实测每项 `time=28, size=16`，
-  `data` 指向 ROM 里一段段 32 字节的 tile 图形。
+## 7. 从问题定位修改层
 
-## 7. 想改地图，动哪一层
+| 现象 | 优先检查 |
+|---|---|
+| 一块地视觉正确，单位无法站立 | `cells >> 2`、地形 LUT、职业移动表、变更后地形 |
+| 局部错位或边缘翻转 | 四项顺序、8×8 翻转位、写入布局时是否重复乘 4 |
+| 颜色只在游戏里不同 | 章节独立色、雾色偏移、动画；共享色预览不会自动读取章节表 |
+| 村庄访问后恢复旧地形 | 变更区域原点、宽高、替换数组、事件 flag 及重复应用顺序 |
+| 改源后游戏不变 | 最终资源符号、incbin 输入和 make 依赖；见[资源与接入](resources.md) |
+| 相机贴边异常 | 宽高字节、缓冲区、开场镜头及脚本移动坐标 |
 
-### 7.1 三条路线
+## 尺寸数据的适用范围
 
-| 目标 | 改什么 | 影响范围 | 难度 |
-|---|---|---|---|
-| A. 只改某一章的布局 | `MapTsa_ChN.tsa` | 单章 | 低 |
-| B. 换某一套 tileset 的外观 | `MapAssetNN_Img1/Img2.png` | 共用该 tileset 的所有章 | 中 |
-| C. 新增/重画 metatile | `ConfImg` + `Img1/Img2` + `TsaConf` | 共用该 tileset 的所有章 | 高（要写工具） |
-
-**建议从 A 开始**：序章地图只有 27x10，数据 542 字节，改完直接看效果，
-不影响任何其它章节。
-
-### 7.2 构建规则
-
-```
-%.4bpp: %.png        -> tools/gbagfx          （PNG -> 4bpp）
-%.lz:   %            -> tools/gbagfx          （LZ77 压缩）
-```
-
-序章地图和 MapAsset01 图集分别在各自的汇编文件中引用源资源的构建产物：
-
-```asm
-@ gamedata/maps/rodata_chapterinfo1.s
-MapTsa_Chapter0:
-    .incbin "gamedata/maps/assets/MapTsa_Chapter0.tsa.lz"
-
-@ gamedata/tileset/MapAsset01.S
-MapAsset01_Img1:
-    .incbin "contents/tileset/MapAsset01/Img1.4bpp.lz"
-
-MapAsset01_Img2:
-    .incbin "contents/tileset/MapAsset01/Img2.4bpp.lz"
-```
-
-其余章节的地图仍然 `.incbin "roms/fe6.gba", <offset>, <len>`，
-也就是只有压缩数据、没有源文件。
-
-### 7.3 改地图布局的最小流程
-
-1. 用脚本/工具从 `MapTsa_Chapter0.tsa` 导出 `w x h` 的 metatile 号矩阵。
-2. 以 `MapAsset01_ConfImg.png` 为参考（每格 16x16，`metatile = y*32+x`）
-   在矩阵里改格子，每格只能填 0..1023 且必须是已存在且有地形定义的
-   metatile。
-3. 写回 .tsa（每格 `metatile * 4`，低 2 位保持 0）。
-4. `make all` 会自动生成 `.tsa.lz` 并链接。
-5. `./tools/emu/testmenu-tests.sh` 走 testmenu -> Start Game -> 章节，
-   截图或对比确认。
-
-### 7.4 坑清单
-
-1. **尺寸上限 32x48**（`MAP_POOL_SIZE`）。改大尺寸要同步改
-   `MAP_POOL_SIZE`、`ChapterInfo.coord_x/y`、相机上限和事件坐标。
-2. **metatile 值必须是 4 的倍数**。`RefreshTerrainMap` 用 `>>2`，
-   `PutMapMetatile` 直接拿值当 u16 索引；低 2 位非 0 会读错 TSA 条目。
-3. **调色板组只能 0..4**。写 5 以上，雾天加 11 会溢出到别的调色板。
-   （TSA 里个别未用到的 metatile 残留了 6，属于脏数据，不要照抄。）
-4. **地形 LUT 必须和图形一致**。换了 metatile 的图形却没换 LUT，
-   就会出现"看着是路、走过去消耗 5 点移动力"。
-5. **tileset 是共用的**。改 `MapAsset01_*` 前先确认哪些章节在用。
-6. **动画 tile 位置写死**。不要把动画用的 tile 挪走。
-7. **地图变更表**里的 metatile 也要一起改，否则事件触发后地形又变了。
-8. **压缩位序**：自写压缩器时 flag bit=0 是字面量、bit=1 是回引，
-   和 gbagfx `tools/gbagfx/lz.c` 保持一致，否则游戏解压会花屏。
+附录记录原版 ROM 的历史数据。当前第一章已改为 18×21（378 格），以当前布局头为准。
 
 ## 附录 A：章节地图尺寸（从 ROM 实测）
 
 | 章节 | 尺寸 | 格子数 |
 |---|---|---|
 | Chapter 0 | 27x10 | 270 |
-| Ch1 | 15x21 | 315 |
+| Ch1（原版） | 15x21 | 315 |
 | Ch2 | 19x19 | 361 |
 | Ch3 | 25x22 | 550 |
 | Ch4 | 30x17 | 510 |
@@ -501,6 +431,6 @@ MapAsset01_Img2:
 | 地形常量 | `include/constants/terrains.h` |
 | 章节资源表 | `gameinfo/chapterinfo/chapterinfo_assets.c` |
 | 章节参数表 | `gameinfo/chapterinfo/chapterinfo_data.c` |
-| 地图资源 incbin | `gamedata/maps/rodata_chapterinfo1.s` |
+| 地图资源 incbin | `gamedata/maps/Chapter01.S`、`gamedata/maps/rodata_chapterinfo1.s` |
 | LZ77 实现 | `tools/gbagfx/lz.c` |
 | 原版笔记 | `~/fe6/docs/map.md` |

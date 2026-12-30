@@ -6,8 +6,8 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = Path(__file__).resolve().parent
-IMAGES = HERE / "images"
-SOURCE = HERE.parents[1] / "tileset" / "MapAsset01"
+IMAGES = HERE.parent / "references" / "MapAsset01" / "images"
+SOURCE = HERE.parents[3] / "contents" / "tileset" / "MapAsset01"
 FONT = "/usr/share/fonts/opentype/noto/NotoSansCJK-{}.ttc"
 SAMPLES = """
 grass 草地 先确定色块轮廓，再铺边缘

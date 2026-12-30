@@ -50,7 +50,7 @@ A 适合散点。B 的横、纵组件各自闭合。C 和 D 示范转角与分�
 
 ## 取材与复用
 
-- 参考目录为 ~/FE-Repo/Maps 下的 Crap a Snap Pack v3.1 {Aura Wolf} (76)/Tiled Maps/FE8。统计选取文件名匹配 Overworld *01 00 02 03*.tmx 的地图，读取第一层、减去 firstgid 1，同一邻接按出现次数计数，不跨图边。林缘主要看 Overworld 3、8、9，草色看 3、11，路与建筑看 7、9、11，岸线看 8、19。另参考 Map Blitz 1 (FEU) 中 zmr 的 genericprologue 小径。
+- 选样范围和复算命令见 [FE-Repo 分析](../fe-repo.md)。18 份样本包含 FE7 目录下标注 FE8 图集的 Overworld 1R。
 - 样例根据局部组合重新选配周围地砖，山体主要参考第一章西路 v5 历史方案。FE8 编号不能整表照搬。例如 480、594、316 在本项目的地形是 00，图鉴排除了这类编号。
-- 在仓库根目录执行 `python3 contents/maps/MapAsset01/atlas.py` 重新生成六页图鉴，输出到同目录下的 `images/`。需要 Pillow 和脚本指定的 Noto Sans CJK 字体。只读取本项目的 ConfImg.png 和 TsaConf.c，无需参考图库、ROM 或构建产物。修改 SAMPLES 时用斜杠分行，空格分列。每页四个例子，每例最多 6×6。
-- 这里展示静态图集。实装前还需按 [地图工作流](../SKILL.md) 评审整图。另见 [渲染管线](../../../docs/develop-notes/map-rendering.md) 和 [地形定义](../../../include/constants/terrains.h)。
+- 在仓库根目录执行 `python3 docs/skills/map-design/scripts/atlas.py` 重新生成六页图鉴，输出到本图鉴下的 `images/`。需要 Pillow 和脚本指定的 Noto Sans CJK 字体。只读取本项目的 ConfImg.png 和 TsaConf.c，无需参考图库、ROM 或构建产物。修改 SAMPLES 时用斜杠分行，空格分列。每页四个例子，每例最多 6×6。
+- 这里展示静态图集。实装前还需按 [地图工作流](../../SKILL.md) 评审整图。另见 [渲染管线](../map-rendering.md) 和 [地形定义](../../../../../include/constants/terrains.h)。

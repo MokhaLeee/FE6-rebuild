@@ -20,14 +20,14 @@ description: 改 FE6 的图块资源（`contents/**/*.png`，预渲染标题字�
 ---
 
 本文件只讲"图怎么改、怎么验"；prep 菜单的逻辑、页面表和 proc 结构见
-`src/Common/prepscreen/SKILL.md`，地图走 `contents/maps/SKILL.md`。
+`src/Common/prepscreen/SKILL.md`，地图走 `docs/skills/map-design/SKILL.md`。
 
 相关专题（选调色板 / 改地图前先读）：
 
 | 文档 | 内容 |
 |---|---|
 | `docs/map-obj-palettes.md` | 地图场景 OBJ 0..15 的调色板槽位与写入者，改图选 bank 必看 |
-| `docs/develop-notes/map-rendering.md` | BG 侧地图渲染管线（ConfImg / TSA / metatile） |
+| `docs/skills/map-design/references/map-rendering.md` | BG 侧地图渲染管线（ConfImg / TSA / metatile） |
 | `docs/banim-palettes.md` | banim 侧调色板布局 |
 
 ## 0. 心智模型
