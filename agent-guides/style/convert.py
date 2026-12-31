@@ -254,6 +254,9 @@ def restore_call_grouping(original, current):
         return current
     edits = []
     for (oa, ob), (na, nb) in zip(old_pairs, new_pairs):
+        # paren_pairs 按左括号排序。外层替换已包含内层，重复修改会使结束偏移失效。
+        if edits and na < edits[-1][1]:
+            continue
         if (original.count('\n', oa, ob)
                 >= current.count('\n', na, nb)):
             continue
