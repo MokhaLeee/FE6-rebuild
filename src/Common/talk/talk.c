@@ -858,6 +858,32 @@ static int TalkInterpret(ProcPtr proc)
 			sTalkSt->str++;
 			return 3;
 
+		case 0x16 ... 0x1B: {
+			static const u8 blink[] = {
+				FACE_BLINK_DEFAULT, FACE_BLINK_NORMAL, FACE_BLINK_SLOW,
+				FACE_BLINK_FAST, FACE_BLINK_REPEAT, FACE_BLINK_OFF,
+			};
+			int face = sTalkSt->active_talk_face;
+			int cmd = *sTalkSt->str++;
+
+			if (face < TALK_FACE_COUNT)
+				SetFaceBlinkControl(sTalkSt->faces[face], blink[cmd - 0x16]);
+			return 3;
+		}
+
+		case 0x1C ... 0x1F: {
+			static const u8 state[] = {
+				FACE_EYE_INIT, FACE_EYE_FRAME0_DISP,
+				FACE_EYE_FRAME1_DISP, FACE_EYE_FRAME_FLIP_DISP,
+			};
+			int face = sTalkSt->active_talk_face;
+			int cmd = *sTalkSt->str++;
+
+			if (face < TALK_FACE_COUNT)
+				SetFaceEyeState(sTalkSt->faces[face], state[cmd - 0x1C]);
+			return 3;
+		}
+
 		case 10 ... 17:
 			MoveTalkFace(sTalkSt->active_talk_face, *sTalkSt->str - 10);
 			SetActiveTalkFace(*sTalkSt->str - 10);
@@ -1827,6 +1853,7 @@ int GetStrTalkLen(char const *str, bool isBubbleOpen)
 				break;
 
 			case 0x07 ... 0x08:
+			case 0x16 ... 0x1F:
 				str++;
 				break;
 

@@ -268,6 +268,8 @@ enum mss_rect
 	MSS_DUAL_HIGHT = 20,
 	MSS_DUAL_X = 0,
 	MSS_DUAL_Y = 0,
+	MSS_FACE_X = 2,
+	MSS_FACE_Y = 2,
 };
 
 extern EWRAM_OVERLAY(0) u16 TmBuff_MssU0[MSS_U_HIGHT * 0x20];

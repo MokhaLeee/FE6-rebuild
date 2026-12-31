@@ -748,7 +748,7 @@ static void put_dual_page(void)
 	Decompress(Tsa_Mss_FaceFrame, gBuf);
 	TmApplyTsa(TmBuff_MssD0 + TM_OFFSET(1, 1), gBuf, TILEREF(BGCHR_MSS_UI, BGPAL_MSS_UI));
 
-	PutFace80x72(TmBuff_MssD1 + TM_OFFSET(2, 2),
+	PutFace80x72_Core(TmBuff_MssD1 + TM_OFFSET(MSS_FACE_X, MSS_FACE_Y),
 		GetUnitFid(unit),
 		BGCHR_MSS_FACE_BIG, BGPAL_MSS_FACE);
 }

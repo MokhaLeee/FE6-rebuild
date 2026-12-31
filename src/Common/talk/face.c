@@ -76,6 +76,30 @@ u16 CONST_DATA Sprite_Face64x72_Flipped[] = {
 	OAM0_SHAPE_16x8  + OAM0_Y(64), OAM1_SIZE_16x8  + OAM1_HFLIP + OAM1_X(+16), OAM2_CHR(0x10),
 };
 
+u16 CONST_DATA Sprite_Face96x72[] = {
+	8,
+	OAM0_SHAPE_64x32,              OAM1_SIZE_64x32 + OAM1_X(-32), OAM2_CHR(0x00),
+	OAM0_SHAPE_64x32 + OAM0_Y(32), OAM1_SIZE_64x32 + OAM1_X(-32), OAM2_CHR(0x08),
+	OAM0_SHAPE_32x8  + OAM0_Y(64), OAM1_SIZE_32x8  + OAM1_X(-32), OAM2_CHR(0x10),
+	OAM0_SHAPE_32x8  + OAM0_Y(64), OAM1_SIZE_32x8,                OAM2_CHR(0x50),
+	OAM0_SHAPE_16x16 + OAM0_Y(48), OAM1_SIZE_16x16 + OAM1_X(-48), OAM2_CHR(0x14),
+	OAM0_SHAPE_16x16 + OAM0_Y(48), OAM1_SIZE_16x16 + OAM1_X(+32), OAM2_CHR(0x16),
+	OAM0_SHAPE_16x8  + OAM0_Y(64), OAM1_SIZE_16x8  + OAM1_X(-48), OAM2_CHR(0x54),
+	OAM0_SHAPE_16x8  + OAM0_Y(64), OAM1_SIZE_16x8  + OAM1_X(+32), OAM2_CHR(0x56),
+};
+
+u16 CONST_DATA Sprite_Face96x72_Flipped[] = {
+	8,
+	OAM0_SHAPE_64x32,              OAM1_SIZE_64x32 + OAM1_HFLIP + OAM1_X(-32), OAM2_CHR(0x00),
+	OAM0_SHAPE_64x32 + OAM0_Y(32), OAM1_SIZE_64x32 + OAM1_HFLIP + OAM1_X(-32), OAM2_CHR(0x08),
+	OAM0_SHAPE_32x8  + OAM0_Y(64), OAM1_SIZE_32x8  + OAM1_HFLIP + OAM1_X(-32), OAM2_CHR(0x50),
+	OAM0_SHAPE_32x8  + OAM0_Y(64), OAM1_SIZE_32x8  + OAM1_HFLIP,               OAM2_CHR(0x10),
+	OAM0_SHAPE_16x16 + OAM0_Y(48), OAM1_SIZE_16x16 + OAM1_HFLIP + OAM1_X(-48), OAM2_CHR(0x16),
+	OAM0_SHAPE_16x16 + OAM0_Y(48), OAM1_SIZE_16x16 + OAM1_HFLIP + OAM1_X(+32), OAM2_CHR(0x14),
+	OAM0_SHAPE_16x8  + OAM0_Y(64), OAM1_SIZE_16x8  + OAM1_HFLIP + OAM1_X(-48), OAM2_CHR(0x56),
+	OAM0_SHAPE_16x8  + OAM0_Y(64), OAM1_SIZE_16x8  + OAM1_HFLIP + OAM1_X(+32), OAM2_CHR(0x54),
+};
+
 u16 CONST_DATA Sprite_FaceTalkFrameB[] = {
 	1, OAM0_SHAPE_32x16, OAM1_SIZE_32x16 + OAM1_X(-16), 0,
 };
@@ -126,8 +150,9 @@ struct ProcScr CONST_DATA ProcScr_Face[] = {
 	PROC_19, // PROC_NAME("E_FACE")
 
 	PROC_WHILE_EXISTS(ProcScr_CamMove),
-	PROC_SLEEP(1),
-
+	PROC_YIELD,
+	PROC_CALL(Face_OnInit),
+	PROC_CALL(Face_OnIdle),
 	PROC_REPEAT(Face_OnIdle),
 
 	PROC_END,
@@ -226,31 +251,333 @@ int GetFreeFaceSlot(void)
 	return -1;
 }
 
-void UpdateFaceTalk(struct FaceProc *proc)
+static void put_face_part(struct FaceProc *face, int x, int y, int chr, bool wink)
 {
-	int sprite_num;
-	int oam0;
+	bool flipped = face->disp & FACE_DISP_FLIPPED;
+	int dx = (x - 4) * 8;
+	int oam1 = face->x_disp + (flipped ? -dx : dx) - 16;
+	int oam0 = OAM0_Y(face->y_disp + y * 8);
 
-	proc->talk_frame_clock--;
+	if (wink && !flipped)
+		oam1 += 16;
+	oam1 = OAM1_X(oam1);
+	if (flipped)
+		oam1 |= OAM1_HFLIP;
+	if (face->disp & FACE_DISP_BLEND)
+		oam0 |= OAM0_BLEND;
 
-	if (proc->talk_frame_clock < 0) {
-		proc->talk_frame_clock = 1 + ((RandNextB() >> 16) & 7); // 1 + rand(0..6)
-		proc->talk_frame = (proc->talk_frame + 1) & 3;
+	PutSpriteExt(face->sprite_layer, oam1, oam0,
+		     wink ? Sprite_16x16 : Sprite_32x16,
+		     face->oam2 + chr + (wink ? 2 : 0));
+}
+
+static void FaceMouth_Init(struct FaceMouthProc *proc)
+{
+	proc->face_proc = proc->proc_parent;
+	proc->timer = 0;
+	proc->frame = 0;
+}
+
+static void FaceMouth_Loop(struct FaceMouthProc *proc)
+{
+	struct FaceProc *face = proc->face_proc;
+	const struct FaceInfo *info = face->info;
+	bool talk = face->disp & (FACE_DISP_TALK_1 | FACE_DISP_TALK_2);
+	bool smile = face->disp & FACE_DISP_SMILE;
+	bool flipped = face->disp & FACE_DISP_FLIPPED;
+	int x = (info->x_mouth - 4) * 8;
+	int y = OAM0_Y(face->y_disp + info->y_mouth * 8);
+	int frame;
+	const struct FaceTalkSpriteEnt *ent;
+
+	if (face->proc_repeat_func != (ProcFunc)Face_OnIdle)
+		return;
+
+	if (info->img_mouth) {
+		/* FE7 stores two sets of three contiguous 32x16 frames. */
+		static const u8 offsets[] = { 0, 8, 16, 8 };
+
+		if (!talk || --proc->timer < 0) {
+			int chr = smile ? 0 : 24;
+
+			if (talk) {
+				proc->timer = 1 + ((RandNextB() >> 16) & 7);
+				proc->frame = (proc->frame + 1) & 3;
+				chr += offsets[proc->frame];
+			} else {
+				chr += 16;
+			}
+
+			Register2dChrMove((const u8 *)info->img_mouth + chr * CHR_SIZE,
+					  OBJ_VRAM0 + ((face->oam2 + 0x1c) & 0x3ff) * CHR_SIZE, 4, 2);
+		}
+		put_face_part(face, info->x_mouth, info->y_mouth, 0x1c, false);
+		return;
 	}
 
-	sprite_num = (GetFaceDisp(proc) & FACE_DISP_SMILE) != 0 ? 0 : 8;
-	sprite_num = (GetFaceDisp(proc) & FACE_DISP_FLIPPED) != 0 ? sprite_num + 4 : sprite_num;
+	/* Original FE6 portraits keep the mouth frames in the main image. */
+	if (--proc->timer < 0) {
+		proc->timer = 1 + ((RandNextB() >> 16) & 7);
+		proc->frame = (proc->frame + 1) & 3;
+	}
+	frame = talk ? proc->frame : 0;
+	ent = &FaceTalkFrameSpriteTable[(smile ? 0 : 8) + (flipped ? 4 : 0) + frame];
+	if (face->disp & FACE_DISP_BLEND)
+		y |= OAM0_BLEND;
+	PutSpriteExt(face->sprite_layer, OAM1_X(face->x_disp + (flipped ? -x : x)),
+		     y, ent->sprite, face->oam2 + ent->chr);
+}
 
-	if ((GetFaceDisp(proc) & (FACE_DISP_TALK_1 | FACE_DISP_TALK_2)) != 0)
-		sprite_num += proc->talk_frame;
+const struct ProcScr ProcScr_FaceMouth[] = {
+	PROC_CALL(FaceMouth_Init),
+	PROC_REPEAT(FaceMouth_Loop),
+	PROC_END,
+};
 
-	oam0 = (GetFaceDisp(proc) & FACE_DISP_BLEND) != 0 ? OAM0_BLEND : 0;
-	oam0 += OAM0_Y(proc->y_disp + proc->y_offset_mouth);
+void PutFaceEyeSprite(struct FaceEyeProc *proc, int frame)
+{
+	struct FaceProc *face = proc->face_proc;
+	bool wink = frame & 0x80;
 
-	PutSpriteExt(proc->sprite_layer,
-		OAM1_X(proc->x_disp + proc->x_offset_mouth), oam0,
-		FaceTalkFrameSpriteTable[sprite_num].sprite,
-		proc->oam2 + FaceTalkFrameSpriteTable[sprite_num].chr);
+	if (face->proc_repeat_func != (ProcFunc)Face_OnIdle)
+		return;
+
+	frame &= ~0x80;
+	if (frame != FACE_EYE_FRAME_0 && frame != FACE_EYE_FRAME_1)
+		return;
+
+	put_face_part(face, face->info->x_eyes, face->info->y_eyes,
+		      frame == FACE_EYE_FRAME_0 ? 0x58 : 0x18, wink);
+}
+
+int GetFaceBlinkInterval(struct FaceEyeProc *proc)
+{
+	u32 var;
+
+	/* Legacy FE6 portraits use the two eye tile ranges for mouths. */
+	if (!proc->blink)
+		return INT32_MAX;
+
+	var = RandNextB() >> 16;
+
+	switch (proc->blink) {
+	case FACE_BLINK_NORMAL:
+		return (var >> 7) + 30;
+	case FACE_BLINK_FAST:
+		return (var >> 9) + 30;
+	case FACE_BLINK_SLOW:
+		return (var >> 7) + 300;
+	case FACE_BLINK_REPEAT:
+		return 1;
+	default:
+		return INT32_MAX;
+	}
+}
+
+static void FaceEye_Init(struct FaceEyeProc *proc)
+{
+	proc->face_proc = proc->proc_parent;
+	proc->blink = proc->face_proc->info->blink_type;
+	proc->dealy = GetFaceBlinkInterval(proc);
+	proc->state = FACE_EYE_INIT;
+
+	if (proc->blink == FACE_BLINK_CLOSED) {
+		proc->blink = FACE_BLINK_OFF;
+		proc->dealy = INT32_MAX;
+		proc->state = FACE_EYE_FRAME0_DISP;
+		proc->timer = 6;
+
+		Proc_Goto(proc, FACE_EYE_END);
+	}
+}
+
+static void FaceEye_Delay(struct FaceEyeProc *proc)
+{
+	int state;
+
+	if (!proc->face_proc->info->img_mouth)
+		return;
+
+	proc->dealy--;
+
+	state = proc->state;
+
+	if (state != 0) {
+		Proc_Goto(proc, (i16)state);
+		return;
+	}
+
+	if (proc->dealy < 0) {
+		proc->dealy = GetFaceBlinkInterval(proc);
+		proc->timer = 0;
+
+		Proc_Goto(proc, FACE_EYE_PRE_SWITCH);
+	}
+}
+
+static void FaceEye_PreSwitch(struct FaceEyeProc *proc)
+{
+	int frame_idx = 2;
+
+	switch (proc->timer) {
+	case 3:
+	case 4:
+	case 5:
+		frame_idx = 0;
+		break;
+
+	case 0:
+	case 1:
+	case 2:
+	case 6:
+	case 7:
+	case 8:
+		frame_idx = 1;
+		break;
+
+	case 10:
+		Proc_Goto(proc, FACE_EYE_INIT);
+		break;
+	}
+
+	PutFaceEyeSprite(proc, frame_idx);
+	proc->timer++;
+}
+
+static void FaceEye_InitDisplayFrame0(struct FaceEyeProc *proc)
+{
+	proc->timer = 0;
+}
+
+static void FaceEye_DisplayFrame0(struct FaceEyeProc *proc)
+{
+	if (proc->timer < 6) {
+		FaceEye_PreSwitch(proc);
+		return;
+	}
+
+	PutFaceEyeSprite(proc, 0);
+
+	if (proc->state == FACE_EYE_INIT)
+		Proc_Goto(proc, FACE_EYE_PRE_SWITCH);
+}
+
+static void FaceEye_InitDisplayFrame1(struct FaceEyeProc *proc)
+{
+	proc->timer = 0;
+}
+
+static void FaceEye_DisplayFrame1(struct FaceEyeProc *proc)
+{
+	if (proc->timer < 3) {
+		FaceEye_PreSwitch(proc);
+		return;
+	}
+
+	PutFaceEyeSprite(proc, 1);
+
+	if (proc->state == FACE_EYE_INIT)
+		Proc_Goto(proc, FACE_EYE_PRE_SWITCH);
+}
+
+static void FaceEye_InitDisplayFrameFlip(struct FaceEyeProc *proc)
+{
+	proc->timer = 0;
+}
+
+static void FaceEye_DisplayFrameFlip(struct FaceEyeProc *proc)
+{
+	int frame = 2;
+
+	switch (proc->timer) {
+	case 3:
+	case 4:
+	case 5:
+		frame = 0;
+		break;
+
+	case 0:
+	case 1:
+	case 2:
+	case 6:
+	case 7:
+	case 8:
+		frame = 1;
+		break;
+
+	case 10:
+		Proc_Goto(proc, FACE_EYE_INIT);
+		proc->state = FACE_EYE_INIT;
+	}
+
+	PutFaceEyeSprite(proc, 0x80 + frame);
+	proc->timer++;
+}
+
+/* Both label 0 entries are intentional. Proc_Goto restarts FaceEye_Init. */
+const struct ProcScr ProcScr_FaceEye[] = {
+	PROC_LABEL(FACE_EYE_INIT),
+	PROC_CALL(FaceEye_Init),
+	PROC_LABEL(FACE_EYE_INIT),
+	PROC_REPEAT(FaceEye_Delay),
+	PROC_LABEL(FACE_EYE_PRE_SWITCH),
+	PROC_REPEAT(FaceEye_PreSwitch),
+
+	PROC_LABEL(FACE_EYE_FRAME0_DISP),
+	PROC_CALL(FaceEye_InitDisplayFrame0),
+	PROC_REPEAT(FaceEye_DisplayFrame0),
+	PROC_REPEAT(FaceEye_Delay),
+
+	PROC_LABEL(FACE_EYE_FRAME1_DISP),
+	PROC_CALL(FaceEye_InitDisplayFrame1),
+	PROC_REPEAT(FaceEye_DisplayFrame1),
+	PROC_REPEAT(FaceEye_Delay),
+
+	PROC_LABEL(FACE_EYE_FRAME_FLIP_DISP),
+	PROC_CALL(FaceEye_InitDisplayFrameFlip),
+	PROC_REPEAT(FaceEye_DisplayFrameFlip),
+
+	PROC_LABEL(FACE_EYE_END),
+	PROC_REPEAT(FaceEye_DisplayFrame0),
+	PROC_END,
+};
+
+void SetFaceBlinkControl(struct FaceProc *proc, int blink)
+{
+	struct FaceEyeProc *eye = proc ? proc->eye_proc : NULL;
+
+	if (!eye || !proc->info->img_mouth || (unsigned int)blink > FACE_BLINK_CLOSED)
+		return;
+
+	eye->blink = blink ? blink : proc->info->blink_type;
+	eye->dealy = GetFaceBlinkInterval(eye);
+}
+
+void SetFaceBlinkControlById(int slot, int blink)
+{
+	if ((unsigned int)slot < FACE_SLOT_COUNT)
+		SetFaceBlinkControl(gFaces[slot], blink);
+}
+
+void SetFaceEyeState(struct FaceProc *proc, int state)
+{
+	struct FaceEyeProc *eye = proc ? proc->eye_proc : NULL;
+
+	if (!eye || !proc->info->img_mouth || (unsigned int)state > FACE_EYE_FRAME_FLIP_DISP)
+		return;
+
+	eye->state = state;
+}
+
+void SetFaceEyeStateById(int slot, int state)
+{
+	if ((unsigned int)slot < FACE_SLOT_COUNT)
+		SetFaceEyeState(gFaces[slot], state);
+}
+
+void Face_OnInit(struct FaceProc *proc)
+{
+	Decompress(proc->info->img, OBJ_VRAM0 + gFaceConfig[proc->slot].chr_off);
 }
 
 void Face_OnIdle(struct FaceProc *proc)
@@ -261,7 +588,6 @@ void Face_OnIdle(struct FaceProc *proc)
 	oam0 += OAM0_Y(proc->y_disp);
 
 	PutSpriteExt(proc->sprite_layer, OAM1_X(proc->x_disp), oam0, proc->sprite, proc->oam2);
-	UpdateFaceTalk(proc);
 }
 
 struct FaceProc *StartFaceAuto(int fid, int x, int y, int disp)
@@ -276,73 +602,50 @@ struct FaceProc *StartFaceAuto(int fid, int x, int y, int disp)
 
 struct FaceProc *StartFace(int slot, int fid, int x, int y, int disp)
 {
-	int x_mouth_rel;
-	int oam2_layer;
-
-	struct FaceInfo const *info;
+	const struct FaceInfo *info;
 	struct FaceProc *proc;
 
-	if (gFaces[slot] != NULL)
+	if ((unsigned int)slot >= FACE_SLOT_COUNT || gFaces[slot])
 		return NULL;
 
-	info = GetFaceInfo(fid);
-
-	Decompress(info->img, OBJ_VRAM0 + gFaceConfig[slot].chr_off);
-	ApplyPalette(info->pal, 0x10 + gFaceConfig[slot].palid);
-
 	proc = SpawnProc(ProcScr_Face, PROC_TREE_5);
-
-	if (proc == NULL)
+	if (!proc)
 		return NULL;
 
 	gFaces[slot] = proc;
-
-	SetFaceDisp(proc, disp);
-	FaceRefreshSprite(proc);
-
-	switch (disp & FACE_DISP_HLAYER_MASK) {
-	case FACE_DISP_HLAYER(FACE_HLAYER_0):
-		oam2_layer = OAM2_LAYER(0);
-		break;
-
-	case FACE_DISP_HLAYER(FACE_HLAYER_1):
-		oam2_layer = OAM2_LAYER(1);
-		break;
-
-	case FACE_DISP_HLAYER(FACE_HLAYER_3):
-		oam2_layer = OAM2_LAYER(3);
-		break;
-
-	default:
-		oam2_layer = OAM2_LAYER(2);
-		// fallthrough
+	info = GetFaceInfo(fid);
+	if (disp & FACE_DISP_BIT_13) {
+		CpuFastFill(0, PAL_OBJ(gFaceConfig[slot].palid), 0x20);
+		EnablePalSync();
+	} else {
+		ApplyPalette(info->pal, 0x10 + gFaceConfig[slot].palid);
 	}
 
+	proc->info = info;
 	proc->slot = slot;
+	proc->fid = fid;
 	proc->sprite_layer = 5;
-
 	proc->x_disp = x;
 	proc->y_disp = y;
 
-	x_mouth_rel = 4 - info->x_mouth;
+	if (disp & FACE_DISP_BIT_12) {
+		proc->mouth_proc = NULL;
+		proc->eye_proc = NULL;
+	} else {
+		proc->mouth_proc = SpawnProc(ProcScr_FaceMouth, proc);
+		proc->eye_proc = SpawnProc(ProcScr_FaceEye, proc);
+	}
 
-	proc->x_offset_mouth = (GetFaceDisp(proc) & FACE_DISP_FLIPPED) != 0 ? x_mouth_rel : -x_mouth_rel;
-	proc->x_offset_mouth = proc->x_offset_mouth * 8;
-
-	proc->y_offset_mouth = info->y_mouth * 8;
-
-	proc->talk_frame_clock = 0;
-	proc->talk_frame = 0;
-
-	proc->oam2 = (gFaceConfig[slot].chr_off / CHR_SIZE) + OAM2_PAL(gFaceConfig[slot].palid) + oam2_layer;
-
-	proc->fid = fid;
-
+	proc->disp = ~disp;
+	SetFaceDisp(proc, disp);
 	return proc;
 }
 
 void EndFace(struct FaceProc *proc)
 {
+	if (!proc)
+		return;
+
 	gFaces[proc->slot] = NULL;
 	Proc_End(proc);
 }
@@ -354,7 +657,11 @@ void EndFaceById(int slot)
 
 u32 SetFaceDisp(struct FaceProc *proc, u32 disp)
 {
+	if (!proc)
+		return 0;
+
 	proc->disp = disp;
+	FaceRefreshSprite(proc);
 	return proc->disp;
 }
 
@@ -375,6 +682,8 @@ u32 GetFaceDispById(int slot)
 
 void FaceRefreshSprite(struct FaceProc *proc)
 {
+	int oam2_layer;
+
 	switch (proc->disp & FACE_DISP_KIND_MASK) {
 	case FACE_DISP_KIND(FACE_64x80):
 		proc->sprite = Sprite_Face64x80;
@@ -399,7 +708,36 @@ void FaceRefreshSprite(struct FaceProc *proc)
 	case FACE_DISP_KIND(FACE_64x72_FLIPPED):
 		proc->sprite = Sprite_Face64x72_Flipped;
 		break;
+
+	case FACE_96x72:
+		proc->sprite = Sprite_Face96x72;
+		break;
+
+	case FACE_96x72_FLIPPED:
+		proc->sprite = Sprite_Face96x72_Flipped;
+		break;
 	}
+
+	switch (proc->disp & FACE_DISP_HLAYER_MASK) {
+	case FACE_DISP_HLAYER(FACE_HLAYER_0):
+		oam2_layer = OAM2_LAYER(0);
+		break;
+
+	case FACE_DISP_HLAYER(FACE_HLAYER_1):
+		oam2_layer = OAM2_LAYER(1);
+		break;
+
+	case FACE_DISP_HLAYER(FACE_HLAYER_3):
+		oam2_layer = OAM2_LAYER(3);
+		break;
+
+	default:
+		oam2_layer = OAM2_LAYER(2);
+		break;
+	}
+
+	proc->oam2 = gFaceConfig[proc->slot].chr_off / CHR_SIZE +
+		OAM2_PAL(gFaceConfig[proc->slot].palid) + oam2_layer;
 }
 
 void UnpackFaceGraphics(int fid, int chr, int pal)
@@ -529,32 +867,123 @@ void EndFaceChibiSpr(void)
 	Proc_EndEach(ProcScr_FaceChibiSpr);
 }
 
-void PutFace80x72(u16 *tm, int fid, int chr, int pal)
+static void put_face_80x72_tm(u16 *tm, int fid, int tileref)
 {
-	struct FaceInfo const *info;
+	const struct FaceInfo *info = GetFaceInfo(fid);
+	int i;
 
-	if (fid == 0)
+	if (!info->x_mouth || !info->y_mouth) {
+		PutAppliedBitmap(tm, tileref, 10, 9);
+		return;
+	}
+
+	/* FE6 keeps the resting mouth in the base portrait. */
+	TmApplyTsa(tm, fid == FID_FAE ? Tsa_Unk_08101A2C : Tsa_Unk_08101974, tileref);
+	for (i = 0; i < 6; i++) {
+		tm[TM_OFFSET(0, i)] = 0;
+		tm[TM_OFFSET(9, i)] = 0;
+	}
+}
+
+void PutFace80x72_Core(u16 *tm, int fid, int chr, int pal)
+{
+	if (!fid)
+		return;
+
+	UnpackFaceGraphics(fid, chr, pal);
+	put_face_80x72_tm(tm, fid, TILEREF(chr & 0x3ff, pal));
+}
+
+void BgFaceEyeBlink_Init(struct FaceEyeProc *proc)
+{
+	proc->face_proc = NULL;
+	proc->dealy = 120;
+	proc->state = FACE_EYE_INIT;
+}
+
+void BgFaceEyeBlink_Delay(struct FaceEyeProc *proc)
+{
+	if (--proc->dealy >= 0)
+		return;
+
+	proc->dealy = GetFaceBlinkInterval(proc);
+	proc->timer = 0;
+	Proc_Break(proc);
+}
+
+void BgFaceEyeBlink_PutFace(struct FaceEyeProc *proc)
+{
+	const struct FaceInfo *info = GetFaceInfo(proc->faceId);
+	int tile = TILEREF(proc->tileId & 0x3ff, proc->palId);
+	u16 *eyes = proc->tm + TM_OFFSET(info->x_eyes - 1, info->y_eyes);
+	int i;
+
+	switch (proc->timer++) {
+	case 0:
+	case 6:
+		tile += 0x18;
+		break;
+	case 3:
+		tile += 0x58;
+		break;
+	case 9:
+		put_face_80x72_tm(proc->tm, proc->faceId, tile);
+		EnableBgSyncById(GetBgFromPtr(proc->tm));
+		Proc_Break(proc);
+		return;
+	default:
+		return;
+	}
+
+	for (i = 0; i < 4; i++) {
+		eyes[i] = tile + i;
+		eyes[0x20 + i] = tile + 0x20 + i;
+	}
+	EnableBgSyncById(GetBgFromPtr(proc->tm));
+}
+
+const struct ProcScr ProcScr_BgFaceEyeBlink[] = {
+	PROC_CALL(BgFaceEyeBlink_Init),
+	PROC_LABEL(0),
+	PROC_REPEAT(BgFaceEyeBlink_Delay),
+	PROC_REPEAT(BgFaceEyeBlink_PutFace),
+	PROC_GOTO(0),
+	PROC_END,
+};
+
+void EndBgFaceEyeBlink(void)
+{
+	Proc_EndEach(ProcScr_BgFaceEyeBlink);
+}
+
+/* A screen that stages its portrait off-screen can attach the blink Proc
+ * to the live tilemap once the transition finishes.
+ */
+void StartBgFaceEyeBlink(ProcPtr parent, u16 *tm, int fid, int chr, int pal)
+{
+	const struct FaceInfo *info;
+	struct FaceEyeProc *proc;
+
+	EndBgFaceEyeBlink();
+	if (!parent || !fid || GetBgFromPtr(tm) == BG_INVALID)
 		return;
 
 	info = GetFaceInfo(fid);
+	if (!info->img_mouth || !info->blink_type || info->blink_type >= FACE_BLINK_OFF)
+		return;
 
-	Decompress(info->img, (u8 *)VRAM + chr * CHR_SIZE);
-	ApplyPalette(info->pal, pal);
+	proc = SpawnProc(ProcScr_BgFaceEyeBlink, parent);
+	proc->tm = tm;
+	proc->faceId = fid;
+	proc->tileId = chr;
+	proc->palId = pal;
+	proc->blink = info->blink_type;
+}
 
-	if (info->x_mouth != 0 && info->y_mouth != 0) {
-		int i;
-
-		TmApplyTsa(tm,
-			   (fid == FID_FAE) ? Tsa_Unk_08101A2C : Tsa_Unk_08101974,
-			   (pal << 12) + (chr & 0x3FF));
-
-		for (i = 0; i < 6; ++i) {
-			tm[i * 0x20 + 0] = 0;
-			tm[i * 0x20 + 9] = 0;
-		}
-	} else {
-		PutAppliedBitmap(tm, (pal << 12) + (chr & 0x3FF), 10, 9);
-	}
+void PutFace80x72(ProcPtr parent, u16 *tm, int fid, int chr, int pal)
+{
+	PutFace80x72_Core(tm, fid, chr, pal);
+	StartBgFaceEyeBlink(parent, tm, fid, chr, pal);
 }
 
 void EndFacePtr(struct Proc *proc)

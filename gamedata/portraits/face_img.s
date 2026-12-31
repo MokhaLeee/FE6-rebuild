@@ -11,9 +11,15 @@ Img_Portrait_0860D474:	@ 0x60D474
 	.incbin "roms/fe6.gba", 0x60D474, 0x60D494 - 0x60D474
 
 .align 2,0
-.global Img_Portrait_0860D494
-Img_Portrait_0860D494:	@ 0x60D494
-	.incbin "roms/fe6.gba", 0x60D494, 0x60DBC0 - 0x60D494
+.global Img_Portrait_Roy
+Img_Portrait_Roy:
+	@ FE7 OBJ layout: half-open at 0x18, closed at 0x58, mouth at 0x1c.
+	.incbin "gamedata/portraits/roy.4bpp.lz"
+
+.align 2,0
+.global Img_Mouth_Roy
+Img_Mouth_Roy:
+	.incbin "gamedata/portraits/roy-mouth.4bpp"
 
 .align 2,0
 .global Img_Portrait_0860DBC0
@@ -491,9 +497,14 @@ Pal_Portrait_08621370:	@ 0x621370
 	.incbin "roms/fe6.gba", 0x621370, 0x621390 - 0x621370
 
 .align 2,0
-.global Img_Portrait_08621390
-Img_Portrait_08621390:	@ 0x621390
-	.incbin "roms/fe6.gba", 0x621390, 0x621B3C - 0x621390
+.global Img_Portrait_Lilina
+Img_Portrait_Lilina:
+	.incbin "gamedata/portraits/lilina.4bpp.lz"
+
+.align 2,0
+.global Img_Mouth_Lilina
+Img_Mouth_Lilina:
+	.incbin "gamedata/portraits/lilina-mouth.4bpp"
 
 .align 2,0
 .global Img_Portrait_08621B3C

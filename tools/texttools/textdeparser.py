@@ -125,6 +125,26 @@ def parse_string_core(data, cur_idx):
             output = "[MoveFarFarLeft]"
         elif ctrl == 0x11:
             output = "[MoveFarFarRight]"
+        elif ctrl == 0x16:
+            output = "[EnableBlinking]"
+        elif ctrl == 0x17:
+            output = "[Unknown8017]"
+        elif ctrl == 0x18:
+            output = "[DelayBlinking]"
+        elif ctrl == 0x19:
+            output = "[PauseBlinking]"
+        elif ctrl == 0x1A:
+            output = "[RepeatBlinking]"
+        elif ctrl == 0x1B:
+            output = "[DisableBlinking]"
+        elif ctrl == 0x1C:
+            output = "[OpenEyes]"
+        elif ctrl == 0x1D:
+            output = "[CloseEyes]"
+        elif ctrl == 0x1E:
+            output = "[HalfCloseEyes]"
+        elif ctrl == 0x1F:
+            output = "[Wink]"
         else:
             output = "f[!!ERROR:0x{ctrl:02X}]"
     elif u16_data == 0x4081:

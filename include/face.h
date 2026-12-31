@@ -10,8 +10,12 @@ struct FaceInfo
 	/* 00 */ void const *img;
 	/* 04 */ void const *img_chibi;
 	/* 08 */ u16 const *pal;
-	/* 0C */ u8 x_mouth, y_mouth;
-	/* 0E */ u8 unk_0E;
+	/* 0C */ void const *img_mouth;
+	/* 10 */ void const *img_card;
+	/* 14 */ u8 x_mouth, y_mouth;
+	/* 16 */ u8 x_eyes, y_eyes;
+	/* 18 */ u8 blink_type;
+	/* 19 */ u8 unk_0E; /* FE6 GetFace_Unk */
 };
 
 struct FaceVramEnt
@@ -30,21 +34,85 @@ struct FaceProc
 {
 	/* 00 */ PROC_HEADER;
 
-	/* 29 */ STRUCT_PAD(0x29, 0x2A);
-	/* 2A */ u16 disp;
-	/* 2C */ i8 slot;
-	/* 2D */ i8 sprite_layer;
-	/* 2E */ i16 x_disp;
-	/* 30 */ i16 y_disp;
-	/* 32 */ i16 x_offset_mouth;
-	/* 34 */ i16 y_offset_mouth;
-	/* 36 */ i8 talk_frame;
-	/* 37 */ i8 talk_frame_clock;
-	/* 38 */ u16 oam2;
-	/* 3A */ STRUCT_PAD(0x3A, 0x3C);
-	/* 3C */ u16 const *sprite;
-	/* 40 */ u8 fid;
+	/* 2C */ const struct FaceInfo *info;
+	/* 30 */ u32 disp;
+	/* 34 */ i16 x_disp;
+	/* 36 */ i16 y_disp;
+
+	/* 38 */ u16 const *sprite;
+
+	/* 3C */ u16 oam2;
+	/* 3E */ u16 fid;
+	/* 40 */ u8 slot;
+	/* 41 */ u8 sprite_layer;
+
+	/* 44 */ struct FaceMouthProc *mouth_proc;
+	/* 48 */ struct FaceEyeProc *eye_proc;
 };
+
+struct FaceMouthProc
+{
+	/* 00 */ PROC_HEADER;
+
+	/* 2C */ struct FaceProc *face_proc;
+	/* 30 */ i16 frame;
+	/* 32 */ i16 timer;
+};
+
+struct FaceEyeProc
+{
+	/* 00 */ PROC_HEADER;
+
+	/* 2C */ struct FaceProc *face_proc;
+
+	/* 30 */ i16 blink;
+	/* 32 */ i16 state; /* a finite state machine */
+	/* 34 */ i16 timer;
+
+	/* 38 */ int dealy;
+	/* 3C */ u16 *tm;
+
+	/* 40 */ u16 tileId;
+	/* 42 */ u16 palId;
+	/* 44 */ u16 faceId;
+};
+
+enum face_eye_proc_state_idx
+{
+	FACE_EYE_INIT = 0,
+	FACE_EYE_PRE_SWITCH = 1,
+
+	FACE_EYE_FRAME0_DISP = 2,
+	FACE_EYE_FRAME1_DISP = 3,
+	FACE_EYE_FRAME_FLIP_DISP = 4,
+
+	FACE_EYE_END = 97,
+};
+
+enum face_eye_frame_idx
+{
+	FACE_EYE_FRAME_0 = 0,
+	FACE_EYE_FRAME_1,
+};
+
+enum face_blink_control {
+	FACE_BLINK_DEFAULT,
+	FACE_BLINK_NORMAL,
+	FACE_BLINK_FAST,
+	FACE_BLINK_SLOW,
+	FACE_BLINK_REPEAT,
+	FACE_BLINK_OFF,
+	FACE_BLINK_CLOSED,
+};
+
+extern const struct ProcScr ProcScr_FaceEye[];
+extern const struct ProcScr ProcScr_FaceMouth[];
+void PutFaceEyeSprite(struct FaceEyeProc *proc, int frame);
+int GetFaceBlinkInterval(struct FaceEyeProc *proc);
+void SetFaceBlinkControl(struct FaceProc *proc, int blink);
+void SetFaceBlinkControlById(int slot, int blink);
+void SetFaceEyeState(struct FaceProc *proc, int state);
+void SetFaceEyeStateById(int slot, int state);
 
 enum
 {
@@ -54,6 +122,8 @@ enum
 	FACE_96x80_FLIPPED,
 	FACE_64x72,
 	FACE_64x72_FLIPPED,
+	FACE_96x72 = 0x800,
+	FACE_96x72_FLIPPED,
 };
 
 enum
@@ -68,7 +138,7 @@ enum
 };
 
 #define FACE_DISP_FLIPPED (1 << 0)
-#define FACE_DISP_KIND(kind) ((kind) & 7)
+#define FACE_DISP_KIND(kind) ((kind) & 0x807)
 #define FACE_DISP_KIND_MASK FACE_DISP_KIND(-1)
 #define FACE_DISP_SMILE (1 << 3)
 #define FACE_DISP_TALK_1 (1 << 4)
@@ -76,6 +146,8 @@ enum
 #define FACE_DISP_HLAYER(layer) (((layer) & 0xF) << 6)
 #define FACE_DISP_HLAYER_MASK FACE_DISP_HLAYER(-1)
 #define FACE_DISP_BLEND (1 << 10)
+#define FACE_DISP_BIT_12 (1 << 12)
+#define FACE_DISP_BIT_13 (1 << 13)
 
 enum
 {
@@ -86,6 +158,8 @@ extern struct FaceVramEnt CONST_DATA DefaultFaceConfig[FACE_SLOT_COUNT];
 
 extern u16 CONST_DATA Sprite_Face64x80[];
 extern u16 CONST_DATA Sprite_Face64x80_Flipped[];
+extern u16 CONST_DATA Sprite_Face96x72[];
+extern u16 CONST_DATA Sprite_Face96x72_Flipped[];
 extern u16 CONST_DATA Sprite_Face96x80[];
 extern u16 CONST_DATA Sprite_Face96x80_Flipped[];
 extern u16 CONST_DATA Sprite_Face64x72[];
@@ -121,7 +195,7 @@ int GetFace_Unk(int fid);
 void InitFaces(void);
 void SetFaceConfig(struct FaceVramEnt const *config);
 int GetFreeFaceSlot(void);
-void UpdateFaceTalk(struct FaceProc *proc);
+void Face_OnInit(struct FaceProc *proc);
 void Face_OnIdle(struct FaceProc *proc);
 struct FaceProc *StartFaceAuto(int fid, int x, int y, int disp);
 struct FaceProc *StartFace(int slot, int fid, int x, int y, int disp);
@@ -142,7 +216,15 @@ void UnpackFaceChibiSprGraphics(int fid, int chr, int pal);
 void FaceChibiSpr_OnIdle(struct FaceProc *proc);
 void StartFaceChibiStr(int x, int y, int fid, int chr, int pal, bool is_flipped, ProcPtr parent);
 void EndFaceChibiSpr(void);
-void PutFace80x72(u16 *tm, int fid, int chr, int pal);
+extern const struct ProcScr ProcScr_BgFaceEyeBlink[];
+void BgFaceEyeBlink_Init(struct FaceEyeProc *proc);
+void BgFaceEyeBlink_Delay(struct FaceEyeProc *proc);
+void BgFaceEyeBlink_PutFace(struct FaceEyeProc *proc);
+void StartBgFaceEyeBlink(ProcPtr parent, u16 *tm, int fid, int chr, int pal);
+void EndBgFaceEyeBlink(void);
+void PutFace80x72_Core(u16 *tm, int fid, int chr, int pal);
+/* Pass NULL for a static portrait. Animated portraits need a live BG tilemap. */
+void PutFace80x72(ProcPtr parent, u16 *tm, int fid, int chr, int pal);
 void EndFacePtr(struct Proc *proc);
 void EndFaceIn8Frames(struct FaceProc *proc);
 void StartFaceFadeIn(struct FaceProc *proc);
@@ -152,7 +234,8 @@ void ApplyFactionFacePal(int fid, int pal);
 
 extern const u16 Img_Portrait_0860D0D8[];
 extern const u16 Img_Portrait_0860D474[];
-extern const u16 Img_Portrait_0860D494[];
+extern const u16 Img_Portrait_Roy[];
+extern const u16 Img_Mouth_Roy[];
 extern const u16 Img_Portrait_0860DBC0[];
 extern const u16 Pal_Portrait_0860DDC0[];
 extern const u16 Img_Portrait_0860DDE0[];
@@ -248,7 +331,8 @@ extern const u16 Pal_Portrait_08620A68[];
 extern const u16 Img_Portrait_08620A88[];
 extern const u16 Img_Portrait_08621170[];
 extern const u16 Pal_Portrait_08621370[];
-extern const u16 Img_Portrait_08621390[];
+extern const u16 Img_Portrait_Lilina[];
+extern const u16 Img_Mouth_Lilina[];
 extern const u16 Img_Portrait_08621B3C[];
 extern const u16 Pal_Portrait_08621D3C[];
 extern const u16 Img_Portrait_08621D5C[];

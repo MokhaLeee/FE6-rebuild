@@ -60,8 +60,10 @@ contents/statscreen/Modern/
 | Left (Dual) | 20 x 20 | (0,0) | 80x72 立绘 + 12x11 相框 + 描述 |
 | Right | 10 x 20 | (20,0) | Str/Mag/... |
 
-立绘用 `PutFace80x72()`（和 vanilla statscreen 同一个函数，自带 `Decompress` 和
-`ApplyPalette`），画在 `(2,2)`，占 10x9 tile。
+`put_dual_page()` 用 `PutFace80x72_Core()` 把立绘画到 `TmBuff_MssD1` 的 `(2,2)`，占 10x9 tile。
+滑入完成后，`mss_slide_idle()` 调用 `StartBgFaceEyeBlink()`，将眨眼绑定到 BG1 的实际显示位置。
+切页、换人或退出时先调用 `EndBgFaceEyeBlink()`。离屏缓冲始终保留睁眼图，滑动时无需重新解压。
+直接画到 BG 的界面可用 `PutFace80x72(parent, tm, fid, chr, pal)`，传 `NULL` 保持静态。
 
 相框用 `Tsa_Mss_FaceFrame`，12x11，画在 `(1,1)`，**框在 BG0、立绘在 BG1**：BG0 优先级
 更高，框带盖住立绘边界外侧的像素，不会压到人物。

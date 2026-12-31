@@ -1,5 +1,6 @@
 #include "prelude.h"
 #include "hardware.h"
+#include "face.h"
 #include "unit.h"
 #include "battle.h"
 #include "item.h"
@@ -628,6 +629,11 @@ static void mss_init_slide_dual_in(struct ProcMss *proc)
 
 static void mss_slide_idle(struct ProcMss *proc)
 {
+	if (proc->page == 0)
+		StartBgFaceEyeBlink(proc,
+			gBg1Tm + TM_OFFSET(MSS_DUAL_X + MSS_FACE_X, MSS_DUAL_Y + MSS_FACE_Y),
+			GetUnitFid(gMssSt.unit), BGCHR_MSS_FACE_BIG, BGPAL_MSS_FACE);
+
 	s_mss_slide_mode = MSS_SLIDE_NONE;
 	s_mss_right_slides = 1;
 	s_mss_left_block = 0;
@@ -1116,11 +1122,13 @@ static void mss_spawn_page_slide_in(struct ProcMss *proc)
 
 static void mss_spawn_page_slide_out(struct ProcMss *proc)
 {
+	EndBgFaceEyeBlink();
 	SpawnProcLocking(ProcScr_mss_slide_page_out, proc);
 }
 
 static void mss_spawn_slide_out(struct ProcMss *proc)
 {
+	EndBgFaceEyeBlink();
 	if (proc->page == 0)
 		SpawnProcLocking(ProcScr_mss_slide_dual_out, proc);
 	else

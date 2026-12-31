@@ -4,7 +4,7 @@
 
 /*
  * Portrait table: one row per FID, giving the portrait and chibi images, the
- * palette, and the mouth anchor the talk animation uses.  It lives in the user
+ * palette, and the mouth and eye anchors.  It lives in the user
  * data area (gameinfo_data) so it can be moved/resized by a ROM mod; the kernel
  * reaches it through the gpFaceInfo cell in src/reloc/Reloc.S.
  *
@@ -21,12 +21,16 @@ struct FaceInfo const gFaceInfo[] = {
 		.y_mouth = 4,
 		.unk_0E = 1
 	},
-	[FID_02 - 1] = {
-		.img = Img_Portrait_0860D494,
+	[FID_ROY - 1] = {
+		.img = Img_Portrait_Roy,
 		.img_chibi = Img_Portrait_0860DBC0,
 		.pal = Pal_Portrait_0860DDC0,
+		.img_mouth = Img_Mouth_Roy,
 		.x_mouth = 2,
 		.y_mouth = 6,
+		.x_eyes = 3,
+		.y_eyes = 4,
+		.blink_type = FACE_BLINK_NORMAL,
 		.unk_0E = 1
 	},
 	[FID_03 - 1] = {
@@ -277,12 +281,16 @@ struct FaceInfo const gFaceInfo[] = {
 		.y_mouth = 6,
 		.unk_0E = 1
 	},
-	[FID_22 - 1] = {
-		.img = Img_Portrait_08621390,
+	[FID_LILINA - 1] = {
+		.img = Img_Portrait_Lilina,
 		.img_chibi = Img_Portrait_08621B3C,
 		.pal = Pal_Portrait_08621D3C,
+		.img_mouth = Img_Mouth_Lilina,
 		.x_mouth = 2,
 		.y_mouth = 6,
+		.x_eyes = 3,
+		.y_eyes = 4,
+		.blink_type = FACE_BLINK_NORMAL,
 		.unk_0E = 1
 	},
 	[FID_23 - 1] = {

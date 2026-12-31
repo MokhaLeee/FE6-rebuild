@@ -161,6 +161,7 @@ struct KeySt
 
 enum
 {
+	BG_INVALID = -1,
 	BG_0 = 0,
 	BG_1,
 	BG_2,
@@ -225,6 +226,7 @@ void ColFadeFromWhite(fi8 component_step);
 void ColFadeTick(void);
 void InitBgs(u16 const *config);
 u16 *GetBgTilemap(int bg);
+int GetBgFromPtr(u16 *ptr);
 void SoftResetIfKeyCombo(void);
 void SleepUntilKeyCombo(int keys);
 void SetOnHBlankA(Func func);

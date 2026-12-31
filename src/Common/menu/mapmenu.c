@@ -1712,7 +1712,8 @@ fu8 StealMapSelect_Select(struct MapSelectProc *proc, struct SelectTarget *targe
 	x = (56 - GetStringTextLen(DecodeMsg(GetUnit(gAction.target)->pinfo->msg_name))) / 2;
 	PutDrawText(NULL, gBg0Tm + TM_OFFSET(3, 3), TEXT_COLOR_SYSTEM_WHITE, x, 7, DecodeMsg(GetUnit(gAction.target)->pinfo->msg_name));
 
-	PutFace80x72(gBg0Tm + TM_OFFSET(3, 5), GetUnitFid(GetUnit(gAction.target)), BGCHR_STEALSELECT_FACE, BGPAL_STEALSELECT_FACE);
+	PutFace80x72(NULL, gBg0Tm + TM_OFFSET(3, 5), GetUnitFid(GetUnit(gAction.target)),
+		     BGCHR_STEALSELECT_FACE, BGPAL_STEALSELECT_FACE);
 
 	return 0;
 }

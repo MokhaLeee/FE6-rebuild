@@ -169,6 +169,18 @@ u16 *GetBgTilemap(int bg)
 	return lut[bg];
 }
 
+int GetBgFromPtr(u16 *ptr)
+{
+	int bg;
+
+	for (bg = BG_0; bg <= BG_3; bg++) {
+		if ((uptr)ptr - (uptr)GetBgTilemap(bg) < sizeof(gBg0Tm))
+			return bg;
+	}
+
+	return BG_INVALID;
+}
+
 void InitBgs(u16 const *config)
 {
 	static const u16 default_config[] = {
