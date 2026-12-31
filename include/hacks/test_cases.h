@@ -4,7 +4,8 @@
 
 #if CONFIG_TEST_MENU
 
-enum TestCategoryId {
+enum TestCategoryId
+{
 	TEST_CATEGORY_NONE,
 	TEST_CATEGORY_GAME,
 	TEST_CATEGORY_SAVE,
@@ -17,7 +18,8 @@ enum TestCategoryId {
 	TEST_CATEGORY_FREE_MOVE,
 };
 
-enum TestCaseId {
+enum TestCaseId
+{
 	TEST_CASE_NONE,
 	TEST_CASE_GAME_CHAPTER_1,
 	TEST_CASE_GAME_CHAPTER_2,

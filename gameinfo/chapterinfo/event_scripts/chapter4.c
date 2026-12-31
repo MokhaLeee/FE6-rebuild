@@ -18,8 +18,7 @@
 #include "constants/iids.h"
 #include "constants/chapters.h"
 
-EventScr CONST_DATA EventScr_Chapter4_Opening[] =
-{
+EventScr CONST_DATA EventScr_Chapter4_Opening[] = {
 	EvtSleep(16)
 	EvtCamera(3, 8)
 	EvtSleep(16)
@@ -60,8 +59,7 @@ EventScr CONST_DATA EventScr_Chapter4_Opening[] =
 	EvtEnd
 };
 
-EventScr CONST_DATA EventScr_Chapter4_IntroducePirates[] =
-{
+EventScr CONST_DATA EventScr_Chapter4_IntroducePirates[] = {
 	EvtSetBgm(SONG_02)
 	EvtSleep(16)
 	EvtLowerBgmVolume
@@ -74,8 +72,7 @@ EventScr CONST_DATA EventScr_Chapter4_IntroducePirates[] =
 	EvtEnd
 };
 
-EventScr CONST_DATA EventScr_Chapter4_ForeshadowClarine[] =
-{
+EventScr CONST_DATA EventScr_Chapter4_ForeshadowClarine[] = {
 	EvtCamera(4, 8)
 	EvtLowerBgmVolume
 	EvtSleep(16)
@@ -91,8 +88,7 @@ EventScr CONST_DATA EventScr_Chapter4_ForeshadowClarine[] =
 	EvtEnd
 };
 
-EventScr CONST_DATA EventScr_Chapter4_ClarineComes[] =
-{
+EventScr CONST_DATA EventScr_Chapter4_ClarineComes[] = {
 	EvtCamera(4, 8)
 	EvtLowerBgmVolume
 	EvtSleep(16)
@@ -112,8 +108,7 @@ EventScr CONST_DATA EventScr_Chapter4_ClarineComes[] =
 	EvtEnd
 };
 
-EventScr CONST_DATA EventScr_Chapter4_RutgerComes[] =
-{
+EventScr CONST_DATA EventScr_Chapter4_RutgerComes[] = {
 	EvtGotoIfFlag(9, FLAG_2)
 
 	EvtCamera(4, 9)
@@ -130,8 +125,7 @@ EvtLabel(9)
 	EvtEnd
 };
 
-EventScr CONST_DATA EventScr_Chapter4_ForeshadowRutger[] =
-{
+EventScr CONST_DATA EventScr_Chapter4_ForeshadowRutger[] = {
 	EvtGotoIfFlag(9, FLAG_2)
 
 	EvtCamera(3, 8)
@@ -151,8 +145,7 @@ EvtLabel(9)
 	EvtEnd
 };
 
-EventScr CONST_DATA EventScr_Chapter4_UnusedCavalierReinforcements[] =
-{
+EventScr CONST_DATA EventScr_Chapter4_UnusedCavalierReinforcements[] = {
 	EvtGotoIfFlag(9, FLAG_2)
 
 	EvtLoadUnits(UnitInfo_Chapter4_CavalierReinforcements)
@@ -163,8 +156,7 @@ EvtLabel(9)
 	EvtEnd
 };
 
-EventScr CONST_DATA EventScr_Chapter4_RecruitClarine[] =
-{
+EventScr CONST_DATA EventScr_Chapter4_RecruitClarine[] = {
 	EvtOverrideBgm(SONG_33)
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -179,15 +171,13 @@ EventScr CONST_DATA EventScr_Chapter4_RecruitClarine[] =
 	EvtEnd
 };
 
-EventScr CONST_DATA EventScr_Chapter4_RefreshClarine[] =
-{
+EventScr CONST_DATA EventScr_Chapter4_RefreshClarine[] = {
 	EvtFunc(RefreshClarine)
 	EvtClearSkip
 	EvtEnd
 };
 
-EventScr CONST_DATA EventScr_Chapter4_RecruitRutger[] =
-{
+EventScr CONST_DATA EventScr_Chapter4_RecruitRutger[] = {
 	EvtOverrideBgm(SONG_33)
 	EvtTalk(MSG_077)
 	EvtClearTalk
@@ -197,8 +187,7 @@ EventScr CONST_DATA EventScr_Chapter4_RecruitRutger[] =
 	EvtEnd
 };
 
-EventScr CONST_DATA EventScr_Chapter4_TopRightVillage[] =
-{
+EventScr CONST_DATA EventScr_Chapter4_TopRightVillage[] = {
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -214,8 +203,7 @@ EventScr CONST_DATA EventScr_Chapter4_TopRightVillage[] =
 	EvtEnd
 };
 
-EventScr CONST_DATA EventScr_Chapter4_NorthVillage[] =
-{
+EventScr CONST_DATA EventScr_Chapter4_NorthVillage[] = {
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -231,8 +219,7 @@ EventScr CONST_DATA EventScr_Chapter4_NorthVillage[] =
 	EvtEnd
 };
 
-EventScr CONST_DATA EventScr_Chapter4_SouthVillage[] =
-{
+EventScr CONST_DATA EventScr_Chapter4_SouthVillage[] = {
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -248,8 +235,7 @@ EventScr CONST_DATA EventScr_Chapter4_SouthVillage[] =
 	EvtEnd
 };
 
-EventScr CONST_DATA EventScr_Chapter4_HouseA[] =
-{
+EventScr CONST_DATA EventScr_Chapter4_HouseA[] = {
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -263,8 +249,7 @@ EventScr CONST_DATA EventScr_Chapter4_HouseA[] =
 	EvtEnd
 };
 
-EventScr CONST_DATA EventScr_Chapter4_HouseB[] =
-{
+EventScr CONST_DATA EventScr_Chapter4_HouseB[] = {
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -278,8 +263,7 @@ EventScr CONST_DATA EventScr_Chapter4_HouseB[] =
 	EvtEnd
 };
 
-EventScr CONST_DATA EventScr_Chapter4_HouseC[] =
-{
+EventScr CONST_DATA EventScr_Chapter4_HouseC[] = {
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -293,8 +277,7 @@ EventScr CONST_DATA EventScr_Chapter4_HouseC[] =
 	EvtEnd
 };
 
-EventScr CONST_DATA EventScr_Chapter4_Victory[] =
-{
+EventScr CONST_DATA EventScr_Chapter4_Victory[] = {
 	EvtSetBgm(SONG_27)
 	EvtFadeToBlack(16)
 	EvtExitMap

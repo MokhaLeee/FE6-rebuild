@@ -25,7 +25,8 @@
 #if CONFIG_TEST_MENU
 
 /* 进章节后最多等这么多帧，超过就判失败，避免 watchdog 永远挂着。 */
-enum {
+enum
+{
 	TEST_ENDING_START_TIMEOUT = 600,
 
 	/* 前这么多单位按"出击"进 gEndingUids2（角色卡），

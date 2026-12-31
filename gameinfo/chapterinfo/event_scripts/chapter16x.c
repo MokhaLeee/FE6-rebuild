@@ -19,8 +19,7 @@
 #include "constants/chapters.h"
 
 // EventScr @ 08675324
-EventScr CONST_DATA EventScr_Unk_08675324[] =
-{
+EventScr CONST_DATA EventScr_Unk_08675324[] = {
 	EvtFunc(AddChapter16xArrowTraps)
 	EvtCameraUnit(PID_UNKNOWN_C6)
 	EvtFlashCursorUnit(PID_UNKNOWN_C6)
@@ -54,8 +53,7 @@ EvtLabel(7)
 };
 
 // EventScr @ 086753E0
-EventScr CONST_DATA EventScr_Unk_086753E0[] =
-{
+EventScr CONST_DATA EventScr_Unk_086753E0[] = {
 	EvtGotoIfNotFunc(9, IsUnknownC6NonBlue)
 
 	EvtCameraUnit(PID_UNKNOWN_C6)
@@ -67,8 +65,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 08675410
-EventScr CONST_DATA EventScr_Unk_08675410[] =
-{
+EventScr CONST_DATA EventScr_Unk_08675410[] = {
 	EvtSetBgm(SONG_27)
 	EvtGotoIfNotFunc(1, IsDouglasBlue)
 

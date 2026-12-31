@@ -19,8 +19,7 @@
 #include "constants/iids.h"
 #include "constants/chapters.h"
 
-u8 CONST_DATA MoveScr_Unk_08674B10[] =
-{
+u8 CONST_DATA MoveScr_Unk_08674B10[] = {
 	MOVE_CMD_MOVE_DOWN,
 	MOVE_CMD_MOVE_DOWN,
 	MOVE_CMD_MOVE_DOWN,
@@ -41,8 +40,7 @@ u8 CONST_DATA MoveScr_Unk_08674B10[] =
 	MOVE_CMD_HALT,
 };
 
-u8 CONST_DATA MoveScr_Unk_08674B22[] =
-{
+u8 CONST_DATA MoveScr_Unk_08674B22[] = {
 	MOVE_CMD_SET_SPEED, 0x48,
 	MOVE_CMD_MOVE_LEFT,
 	MOVE_CMD_MOVE_LEFT,
@@ -55,8 +53,7 @@ u8 CONST_DATA MoveScr_Unk_08674B22[] =
 };
 
 // EventScr @ 08674B2C
-EventScr CONST_DATA EventScr_Unk_08674B2C[] =
-{
+EventScr CONST_DATA EventScr_Unk_08674B2C[] = {
 	EvtFunc(AddChapter8xFireTraps)
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -81,8 +78,7 @@ EventScr CONST_DATA EventScr_Unk_08674B2C[] =
 };
 
 // EventScr @ 08674BB0
-EventScr CONST_DATA EventScr_Unk_08674BB0[] =
-{
+EventScr CONST_DATA EventScr_Unk_08674BB0[] = {
 	EvtSetBgm(SONG_27)
 	EvtGotoIfNotFunc(3, IsLilinaBlue)
 

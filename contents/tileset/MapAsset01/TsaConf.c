@@ -12,7 +12,8 @@
  * 构建时：.c -> .o -> .dmp -> .dmp.lz，由 gamedata/maps/MapAsset01_TsaConf.s incbin。
  */
 
-struct MapAsset01_TsaConf {
+struct MapAsset01_TsaConf
+{
 	u16 tiles[1024][4];
 	u8 terrain[1024];
 };

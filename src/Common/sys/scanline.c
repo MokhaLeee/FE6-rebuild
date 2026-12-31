@@ -202,8 +202,7 @@ void InitScanlineBuf(u16 *buf)
 	int i;
 	u16 *it = buf;
 
-	for (i = 0; i < DISPLAY_HEIGHT; i++)
-	{
+	for (i = 0; i < DISPLAY_HEIGHT; i++) {
 		// TODO: WINH macro?
 		*it++ = DISPLAY_WIDTH | (DISPLAY_WIDTH << 8);
 	}

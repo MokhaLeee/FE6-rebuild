@@ -4,7 +4,8 @@
 #include "types.h"
 
 /* Native display storage. Keep paired 32-bit writes and byte aliases coherent. */
-struct HwDisplayRegs {
+struct HwDisplayRegs
+{
 	u16 dispcnt, reserved;
 	u16 dispstat, vcount;
 	u16 bg0cnt, bg1cnt, bg2cnt, bg3cnt;
@@ -18,13 +19,16 @@ struct HwDisplayRegs {
 	u16 winin, winout;
 	u16 mosaic, reserved_4e;
 	u16 bldcnt;
-	union {
+	union
+	{
 		u16 bldalpha;
-		struct {
+		struct
+		{
 			u8 bldca, bldcb;
 		};
 	};
-	union {
+	union
+	{
 		u16 bldy_16;
 		u8 bldy;
 	};

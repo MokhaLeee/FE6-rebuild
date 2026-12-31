@@ -20,13 +20,15 @@
  * actor and TAR for the target.  A mask (vantage / desperation / either
  * side doubling) selects the row.
  */
-enum {
+enum
+{
 	NOP_ATTACK = 0,
 	ACT_ATTACK = 1,
 	TAR_ATTACK = 2,
 };
 
-enum {
+enum
+{
 	UNWIND_VANTAGE = 1 << 0,
 	UNWIND_DESPERA = 1 << 1,
 	UNWIND_DOUBLE_ACT = 1 << 2,

@@ -6,7 +6,8 @@
 struct Unit;
 struct BattleUnit;
 
-struct ShieldInfo {
+struct ShieldInfo
+{
 	u8 enabled : 1;
 	u8 consume_on_attack : 1;
 	u8 consume_on_defense : 1;

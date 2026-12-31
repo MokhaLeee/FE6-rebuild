@@ -16,7 +16,8 @@
 #include "klib.h"
 #include "save-hw.h"
 
-struct MsaPackedUnit {
+struct MsaPackedUnit
+{
 	/* 00 */ u8 pid, jid;
 	/* 02 */ u8 level, exp;
 	/* 04 */ i8 x, y;
@@ -189,12 +190,12 @@ static void EMS_LoadPlaySt(u8 *buf, int size)
 
 static void EMS_SaveSupplyItem(u8 *buf, int size)
 {
-	memcpy(buf, GetSupplyItems(), SUPPLY_ITEM_COUNT *sizeof(u16));
+	memcpy(buf, GetSupplyItems(), SUPPLY_ITEM_COUNT * sizeof(u16));
 }
 
 static void EMS_LoadSupplyItem(u8 *buf, int size)
 {
-	memcpy(GetSupplyItems(), buf, SUPPLY_ITEM_COUNT *sizeof(u16));
+	memcpy(GetSupplyItems(), buf, SUPPLY_ITEM_COUNT * sizeof(u16));
 }
 
 static void EMS_SavePidStats(u8 *buf, int size)
@@ -240,7 +241,8 @@ static void EMS_LoadPermanentFlags(u8 *buf, int size)
 /**
  * MSU
  */
-struct MsuPackedUnitAlly {
+struct MsuPackedUnitAlly
+{
 	/* 00 */ u8 pid, jid;
 	/* 02 */ u8 level, exp;
 	/* 04 */ i8 x, y;
@@ -281,7 +283,8 @@ struct MsuPackedUnitAlly {
 _Static_assert(sizeof(struct MsuPackedUnitAlly) == 0x38, "size not match: MsuPackedUnitAlly");
 const int sizeof_MsuPackedUnitAlly = sizeof(struct MsuPackedUnitAlly);
 
-struct MsuPackedUnitAI {
+struct MsuPackedUnitAI
+{
 	/* 00 */ u8 pid, jid;
 	/* 02 */ u8 level, exp;
 	/* 04 */ i8 x, y;
@@ -731,7 +734,7 @@ const struct EmsChunk gMsaChunk[] = {
 	},
 
 	{
-		.size = SUPPLY_ITEM_COUNT *sizeof(u16),
+		.size = SUPPLY_ITEM_COUNT * sizeof(u16),
 		.save = EMS_SaveSupplyItem,
 		.load = EMS_LoadSupplyItem,
 	},
@@ -825,7 +828,7 @@ const struct EmsChunk gMsuChunk[] = {
 		.load = Msa_LoadTrap,
 	},
 	{
-		.size = SUPPLY_ITEM_COUNT *sizeof(u16),
+		.size = SUPPLY_ITEM_COUNT * sizeof(u16),
 		.save = EMS_SaveSupplyItem,
 		.load = EMS_LoadSupplyItem,
 	},

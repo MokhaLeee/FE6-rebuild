@@ -24,12 +24,14 @@
 #include "constants/videoalloc_global.h"
 #include "constants/msg.h"
 
-enum {
+enum
+{
 	BATTLEPREVIEW_FRAME_SHORT = 1,
 	BATTLEPREVIEW_FRAME_LARGE = 2,
 };
 
-enum {
+enum
+{
 	BATTLEPREVIEW_LABEL_DAMAGE,
 	BATTLEPREVIEW_LABEL_HIT,
 	BATTLEPREVIEW_LABEL_CRIT,
@@ -40,7 +42,8 @@ enum {
 	BATTLEPREVIEW_LABEL_COUNT,
 };
 
-struct BattlePreviewProc {
+struct BattlePreviewProc
+{
 	/* 00 */ PROC_HEADER;
 
 	/* 2C */ i32 clock;
@@ -118,13 +121,16 @@ static void InitBattlePreviewIconPalBuf(void)
 			gBattlePreviewIconPalBuf[j][i] = RGB(r, g, b);
 
 			r += 3;
-			if (r > 31) r = 31;
+			if (r > 31)
+				r = 31;
 
 			g += 3;
-			if (g > 31) g = 31;
+			if (g > 31)
+				g = 31;
 
 			b += 3;
-			if (b > 31) b = 31;
+			if (b > 31)
+				b = 31;
 		}
 	}
 }
@@ -146,7 +152,7 @@ static void InitBattlePreviewLabels(void)
 		InitText(gBattlePreviewLabels+i, 4);
 
 		Text_InsertDrawString(gBattlePreviewLabels+i,
-			GetStringTextCenteredPos(4*8, label_strings[i]),
+			GetStringTextCenteredPos(4 * 8, label_strings[i]),
 			TEXT_COLOR_SYSTEM_GOLD, label_strings[i]);
 	}
 }
@@ -154,7 +160,7 @@ static void InitBattlePreviewLabels(void)
 static void PutBattlePreviewUnitName(u16 *tm, struct Text *text, struct Unit *unit)
 {
 	char const *str = DecodeMsg(unit->pinfo->msg_name);
-	int pos = GetStringTextCenteredPos(6*8, str);
+	int pos = GetStringTextCenteredPos(6 * 8, str);
 
 	ClearText(text);
 	PutDrawText(text, tm, TEXT_COLOR_SYSTEM_WHITE, pos, 0, str);
@@ -163,7 +169,7 @@ static void PutBattlePreviewUnitName(u16 *tm, struct Text *text, struct Unit *un
 static void PutBattlePreviewItemName(u16 *tm, struct Text *text, int item)
 {
 	char const *str = GetItemName(item);
-	int pos = GetStringTextCenteredPos(7*8, str);
+	int pos = GetStringTextCenteredPos(7 * 8, str);
 
 	ClearText(text);
 	PutDrawText(text, tm, TEXT_COLOR_SYSTEM_WHITE, pos, 0, str);
@@ -258,7 +264,7 @@ static void DrawBattlePreviewContentsShort(struct BattlePreviewProc *proc)
 	PutText(gBattlePreviewLabels+BATTLEPREVIEW_LABEL_HIT, gUiTmScratchA + TM_OFFSET(3, 7));
 	PutText(gBattlePreviewLabels+BATTLEPREVIEW_LABEL_CRIT, gUiTmScratchA + TM_OFFSET(3, 9));
 
-	PutIcon(gUiTmScratchA + TM_OFFSET(7, 11), GetItemIcon(gBattleUnitB.weapon_before), TILEREF(0, BGPAL_ICONS+0));
+	PutIcon(gUiTmScratchA + TM_OFFSET(7, 11), GetItemIcon(gBattleUnitB.weapon_before), TILEREF(0, BGPAL_ICONS + 0));
 	PutIcon(gUiTmScratchA + TM_OFFSET(1, 1), GetItemIcon(gBattleUnitA.weapon_before), TILEREF(0, BGPAL_BATTLEPREVIEW_ICONALT));
 }
 
@@ -300,7 +306,7 @@ static void DrawBattlePreviewContentsLong(struct BattlePreviewProc *proc)
 	PutText(gBattlePreviewLabels+BATTLEPREVIEW_LABEL_CRIT, gUiTmScratchA + TM_OFFSET(3, 11));
 	PutText(gBattlePreviewLabels+BATTLEPREVIEW_LABEL_SPEED, gUiTmScratchA + TM_OFFSET(3, 13));
 
-	PutIcon(gUiTmScratchA + TM_OFFSET(7, 15), GetItemIcon(gBattleUnitB.weapon_before), TILEREF(0, BGPAL_ICONS+0));
+	PutIcon(gUiTmScratchA + TM_OFFSET(7, 15), GetItemIcon(gBattleUnitB.weapon_before), TILEREF(0, BGPAL_ICONS + 0));
 	PutIcon(gUiTmScratchA + TM_OFFSET(1, 1), GetItemIcon(gBattleUnitA.weapon_before), TILEREF(0, BGPAL_BATTLEPREVIEW_ICONALT));
 }
 
@@ -308,7 +314,8 @@ static void DrawBattlePreviewContentsLong(struct BattlePreviewProc *proc)
  * Only columns 0..9 of the 32-tile scratch map slide on screen. Stage two
  * alternate name rows beside them. The original name and weapon stay intact.
  */
-enum {
+enum
+{
 	SHIELD_PREVIEW_RISK = 11,
 	SHIELD_PREVIEW_NEXT = 20,
 };
@@ -440,12 +447,12 @@ static u16 const *GetFactionBattlePreviewFramePalette(int faction)
 
 static void InitBattlePreviewFramePalettes(void)
 {
-	ApplyPalette(GetFactionBattlePreviewFramePalette(UNIT_FACTION(&gBattleUnitA.unit)), BGPAL_BATTLEPREVIEW_FRAME+0);
+	ApplyPalette(GetFactionBattlePreviewFramePalette(UNIT_FACTION(&gBattleUnitA.unit)), BGPAL_BATTLEPREVIEW_FRAME + 0);
 
 	if (gBattleUnitB.unit.id != 0)
-		ApplyPalette(GetFactionBattlePreviewFramePalette(UNIT_FACTION(&gBattleUnitB.unit)), BGPAL_BATTLEPREVIEW_FRAME+1);
+		ApplyPalette(GetFactionBattlePreviewFramePalette(UNIT_FACTION(&gBattleUnitB.unit)), BGPAL_BATTLEPREVIEW_FRAME + 1);
 	else
-		ApplyPalette(GetFactionBattlePreviewFramePalette(FACTION_PURPLE), BGPAL_BATTLEPREVIEW_FRAME+1);
+		ApplyPalette(GetFactionBattlePreviewFramePalette(FACTION_PURPLE), BGPAL_BATTLEPREVIEW_FRAME + 1);
 }
 
 static void BattlePreview_Init(struct BattlePreviewProc *proc)
@@ -502,7 +509,10 @@ static bool showing_shield_notice(const struct BattlePreviewProc *proc)
 
 static void PutBattlePreviewWtArrows(struct BattlePreviewProc *proc)
 {
-	enum { WT_ARROW_NONE, WT_ARROW_UP, WT_ARROW_DOWN };
+	enum
+	{
+		WT_ARROW_NONE, WT_ARROW_UP, WT_ARROW_DOWN
+	};
 
 	int wtArrowA = WT_ARROW_NONE;
 	int wtArrowB = WT_ARROW_NONE;
@@ -544,14 +554,14 @@ static void PutBattlePreviewMultipliers(struct BattlePreviewProc *proc)
 		PutSprite(4, x + 72, y + 40, Sprite_16x16,
 			OAM2_CHR(OBCHR_BATTLEPREVIEW_MULTIPLIERS)
 				+ OAM2_PAL(OBPAL_BATTLEPREVIEW_MULTIPLIERS)
-				+ proc->hit_count_a-2);
+				+ proc->hit_count_a - 2);
 	}
 
 	if (proc->hit_count_b > 1) {
-		PutSprite(4, x+24, y+40, Sprite_16x16,
+		PutSprite(4, x + 24, y + 40, Sprite_16x16,
 			OAM2_CHR(OBCHR_BATTLEPREVIEW_MULTIPLIERS)
 				+ OAM2_PAL(OBPAL_BATTLEPREVIEW_MULTIPLIERS)
-				+ proc->hit_count_b-2);
+				+ proc->hit_count_b - 2);
 	}
 }
 
@@ -578,7 +588,7 @@ static void UpdateBattlePreviewEffectivenessPalettes(struct BattlePreviewProc *p
 	else
 		palAnim = 0;
 
-	ApplyPalette(gBattlePreviewIconPalBuf[palAnim], BGPAL_ICONS+0);
+	ApplyPalette(gBattlePreviewIconPalBuf[palAnim], BGPAL_ICONS + 0);
 }
 
 static void BattlePreview_LoopDisplay(struct BattlePreviewProc *proc)

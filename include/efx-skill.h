@@ -8,7 +8,8 @@
  * Compact FE6 version of the kernel's struct EfxAnimConf.  The 0x150-byte
  * FEB header in the kernel is not used by the runtime, so it is omitted.
  */
-struct EfxAnimConf {
+struct EfxAnimConf
+{
 	const s16 *frames;
 	u16 const *const *tsas;
 	u16 const *const *imgs;

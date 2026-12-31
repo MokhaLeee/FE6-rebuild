@@ -21,7 +21,8 @@
  * is the one entry other modules also use: the monologue-style backdrop (BG3,
  * four palettes) is shared with the unit list and the modern statscreen.
  */
-enum prepscreen_videoalloc {
+enum prepscreen_videoalloc
+{
 	/*
 	 * The unit list's 32x32 chibi face.  It used to live at 0x230, right after
 	 * the shared BG text pool: the pool starts at BGCHR_TEXT_DEFAULT (0x80) and
@@ -119,7 +120,8 @@ extern struct ProcScr ProcScr_BmSupplyScreen[];
  * ProcScr_AtMenu labels.  Values are the original numbers; keep them
  * explicit because the script layout must not shift.
  */
-enum prepscreen_menulabel {
+enum prepscreen_menulabel
+{
 	L_PREPMENU_IDLE = 1,
 	L_PREPMENU_SUBMENU_START = 3,
 	L_PREPMENU_SUBMENU_END = 4,
@@ -137,7 +139,8 @@ enum prepscreen_menulabel {
 };
 
 /* a_button_actions bits (PrepMenuProc) */
-enum prepscreen_abutton_flag {
+enum prepscreen_abutton_flag
+{
 	PREP_ABUTTON_UNIT_SELECTED = 1 << 0,
 	PREP_ABUTTON_START_BATTLE = 1 << 1,
 };
@@ -148,7 +151,8 @@ enum prepscreen_abutton_flag {
  * L_PREPMENU_* label, so prepmenuitem.c does not know the script layout.
  * NONE means "selection rejected", DONE means "callback ran, stay in the loop".
  */
-enum prep_menu_action {
+enum prep_menu_action
+{
 	PREP_MENU_ACTION_NONE = 0,
 	PREP_MENU_ACTION_DONE,
 	PREP_MENU_ACTION_FOLD_TO_UNITLIST,
@@ -159,7 +163,8 @@ enum prep_menu_action {
 	PREP_MENU_ACTION_SUBMENU_START,
 };
 
-enum {
+enum
+{
 	PREP_ICON_SLOT_COUNT = 20,
 	PREP_ICON_SLOT_EMPTY = 0xFF,
 
@@ -187,7 +192,8 @@ struct ProcPrepItemListDraw;
 struct ProcPrepUpperDisp;
 struct PrepSubItemProc;
 
-enum prepscreen_screen {
+enum prepscreen_screen
+{
 	PREP_SCREEN_MENU = 0,     /* prep menu (+ its item submenu) has input focus */
 	PREP_SCREEN_UNITLIST = 1, /* unit list has input focus */
 
@@ -216,7 +222,8 @@ enum prepscreen_screen {
  * the unit list, drawn over the item panel and returning to it on B.  It lists
  * the skill slots of the unit picked in the list.
  */
-enum prep_menu_page_id {
+enum prep_menu_page_id
+{
 	PREP_MENU_PAGE_MAIN = 0, /* prep main menu */
 	PREP_MENU_PAGE_ITEM,     /* item submenu, opened from the unit list */
 	PREP_MENU_PAGE_SKILL,    /* skill slots, opened from the unit list */
@@ -225,7 +232,8 @@ enum prep_menu_page_id {
 	PREP_MENU_PAGE_NONE = 0xFF,
 };
 
-struct prep_menu_page {
+struct prep_menu_page
+{
 	/* window */
 	u8 clear_x, clear_y;      /* tile area wiped before the window is drawn */
 	u8 clear_w, clear_h;
@@ -245,7 +253,8 @@ struct prep_menu_page {
 	enum prep_menu_action (*cancel)(struct PrepMenuProc *proc);
 };
 
-struct PrepMenuProc {
+struct PrepMenuProc
+{
 	/* 00 */ PROC_HEADER;
 	/* 29 */ u8 screen;                 /* enum prepscreen_screen */
 	/* 2A */ u8 unit_list_shown;        /* left panel shows the unit list */
@@ -286,7 +295,8 @@ struct PrepMenuProc {
 STATIC_ASSERT(sizeof(struct PrepMenuProc) == 0x68);
 
 /* PrepMenuProc.sub_action — which sub screen starts / just returned */
-enum prepscreen_sub_action {
+enum prepscreen_sub_action
+{
 	PREP_SUB_ACTION_NONE = 0,
 	PREP_SUB_ACTION_1 = 1,
 	PREP_SUB_ACTION_TRADE = 2,
@@ -300,13 +310,15 @@ enum prepscreen_sub_action {
 	PREP_SUB_ACTION_SKILL = 11, /* skill selection sub screen (prep_skillscreen.c) */
 };
 
-struct ProcPrepUnitPinfoAsync {
+struct ProcPrepUnitPinfoAsync
+{
 	/* 00 */ PROC_HEADER;
 	/* 29 */ STRUCT_PAD(0x29, 0x48);
 	/* 48 */ struct Unit *unit;
 };
 
-struct ProcPrepItemListDraw {
+struct ProcPrepItemListDraw
+{
 	/* 00 */ PROC_HEADER_EXT(struct PrepMenuProc);
 	/* 29 */ STRUCT_PAD(0x29, 0x2C);
 	/* 2C */ struct Unit *unit;
@@ -315,7 +327,8 @@ struct ProcPrepItemListDraw {
 	/* 35 */ u8 count;
 };
 
-struct ProcPrepUpperDisp {
+struct ProcPrepUpperDisp
+{
 	/* 00 */ PROC_HEADER_EXT(struct PrepMenuProc);
 	/* 29 */ u8 split_win;
 	/* 2A */ u8 start_blink_clock;
@@ -349,20 +362,25 @@ extern struct Unit *gPrepUnitList[];
 extern struct Text gPrepTexts1[2][10];
 extern struct Text gPrepTexts3[2];
 
-struct PrepItemListEnt {
+struct PrepItemListEnt
+{
 	u8 pid;
 	u8 slot;
 	u16 item;
 };
 
-enum { PREP_ITEM_LIST_MAX = 400 };
+enum
+{
+	PREP_ITEM_LIST_MAX = 400
+};
 
 /*
  * The item list model: every kind page points into the same table, and the
  * sort copies the selected page into page_table before ordering it, so the
  * global order survives a kind switch.
  */
-struct PrepItemList {
+struct PrepItemList
+{
 	struct PrepItemListEnt data[PREP_ITEM_LIST_MAX];
 	struct PrepItemListEnt page_table[PREP_ITEM_LIST_MAX];
 	u16 total_items;   /* every item in every kind page */
@@ -393,7 +411,8 @@ void StartPrepUnitListScreen(struct PrepMenuProc *parent, bool fold_in);
 void PrepScreen_ReloadLeftUnitInfoFromStatscreen(struct PrepMenuProc *proc);
 void StartPrepAtMenu(void);
 
-struct ProcPrepFade {
+struct ProcPrepFade
+{
 	PROC_HEADER;
 	STRUCT_PAD(0x29, 0x42);
 	u16 timer;
@@ -405,14 +424,16 @@ void StartPrepMenuFadeIn(ProcPtr proc);
 void PrepDisp_ChangeDesc(struct ProcPrepUpperDisp *proc, int idx);
 void PrepDisp_SetWorldMapInfo(struct ProcPrepUpperDisp *proc, fu8 x, fu8 y, int index_gaiden);
 
-enum {
+enum
+{
 	L_PREPUPPERDISP_INIT = 0,
 	L_PREPUPPERDISP_LOOP = 1,
 	L_PREPUPPERDISP_BLOCK = 2,
 	L_PREPUPPERDISP_END = 5,
 };
 
-enum {
+enum
+{
 	PREPDISP_ARROW_FRAMES = 6,
 	PREPDISP_CHAPTER_DIGIT_X = 10,
 	PREPDISP_CHAPTER_DIGIT_BLANK = 11,
@@ -420,7 +441,8 @@ enum {
 
 ProcPtr StartPrepUpperDisp(ProcPtr parent);
 
-struct PrepMenuItem {
+struct PrepMenuItem
+{
 	/* 00 */ enum prep_menu_action (*func)(struct PrepMenuProc *proc);
 	/* 04 */ int desc;
 	/* 08 */ u8 color;
@@ -433,7 +455,8 @@ struct PrepMenuItem {
 extern struct PrepMenuItem gPrepMenuItems[0x10];
 extern u8 gPrepMenuItemCnt;
 
-enum PrepMenuItemIndex {
+enum PrepMenuItemIndex
+{
 	/* PrepMenuItem::index */
 	PREPMENUITEM_UNITSEL,
 	PREPMENUITEM_ITEMSEL,
@@ -458,7 +481,8 @@ enum PrepMenuItemIndex {
  * A page maps item->index - page->desc_base onto these, so extending the table
  * past PREP_MENU_DESC_TRADE_PARTNER is how a new page gets title descriptions;
  * the trade partner prompt is the extra entry at the end. */
-enum prep_menu_desc_slot {
+enum prep_menu_desc_slot
+{
 	PREP_MENU_DESC_TRADE = 0,
 	PREP_MENU_DESC_DISCARD,
 	PREP_MENU_DESC_CONVOY,
@@ -503,7 +527,8 @@ void prep_menu_open_page(struct PrepMenuProc *proc, u8 page);
 int prep_menu_get_desc_slot(struct PrepMenuProc *proc);
 void prep_menu_refresh_desc(struct PrepMenuProc *proc);
 
-struct ProcPrepItemDesc {
+struct ProcPrepItemDesc
+{
 	PROC_HEADER;
 
 	STRUCT_PAD(0x29, 0x34);
@@ -511,7 +536,8 @@ struct ProcPrepItemDesc {
 	/* 34 */ struct Text texts[3];
 };
 
-struct ProcPrepSubItemfx {
+struct ProcPrepSubItemfx
+{
 	PROC_HEADER_EXT(struct PrepSubItemProc);
 
 	/* 2A */ u16 timer;
@@ -543,7 +569,8 @@ void PrepAllItems_Update(void);
 void PrepSupply_SwitchToItemKindPage(struct PrepSubItemProc *proc, u16 item);
 bool PrepAllItems_SwapItems(struct Unit *unit, u8 u_slot, u16 c_slot);
 
-enum proclabel_prep_subitem_screen {
+enum proclabel_prep_subitem_screen
+{
 	PL_PREP_SUBITEM_VIEWALL = 0,
 	PL_PREP_SUBITEM_VIEWALL_IDLE = 1,
 	PL_PREP_SUBITEM_TRADE = 2,
@@ -559,14 +586,16 @@ enum proclabel_prep_subitem_screen {
 };
 
 /* ProcScr_PrepDiscardItemScreen labels (separate proc script) */
-enum proclabel_prep_discard_screen {
+enum proclabel_prep_discard_screen
+{
 	PL_PREP_DISCARD_ITEM_LIST = 0,
 	PL_PREP_DISCARD_CONFIRM = 1,
 	PL_PREP_DISCARD_END = 2,
 };
 
 /* ProcScr_BmSupplyScreen labels (separate proc script, separate namespace) */
-enum proclabel_bm_supply_screen {
+enum proclabel_bm_supply_screen
+{
 	PL_BMSUPPLY_CONVOY = 4,
 	PL_BMSUPPLY_ACTION_MENU = 5,
 	PL_BMSUPPLY_EXIT = 6,
@@ -574,7 +603,8 @@ enum proclabel_bm_supply_screen {
 };
 
 /* PrepSubItemProc.screen_kind — which item screen the proc is showing */
-enum prepscreen_item_screen {
+enum prepscreen_item_screen
+{
 	PREP_ITEM_SCREEN_ENTRY = 0,     /* just spawned from the prep menu */
 	PREP_ITEM_SCREEN_TRADE = 1,
 	PREP_ITEM_SCREEN_SUPPLY = 2,
@@ -587,14 +617,16 @@ enum prepscreen_item_screen {
  * PrepSubItemProc.entry_screen — which item screen this proc was opened from.
  * PrepSubItemScreen_Init() maps it to the PL_PREP_SUBITEM_* label it starts at.
  */
-enum prepscreen_item_entry {
+enum prepscreen_item_entry
+{
 	PREP_ITEM_ENTRY_VIEWALL = 0,
 	PREP_ITEM_ENTRY_TRADE = 1,
 	PREP_ITEM_ENTRY_CONVOY = 2,
 };
 
 /* what the caller hands to StartPrepSubItemScreen() */
-struct PrepItemScreenArgs {
+struct PrepItemScreenArgs
+{
 	enum prepscreen_item_entry entry;
 	u8 kind_page;   /* kind page to open on */
 };
@@ -605,7 +637,8 @@ struct PrepItemScreenArgs {
  * as child procs now, so the loop is parked while any of them is up; the field
  * is left as the "dialog is open" marker the item fx procs draw against.
  */
-enum prepscreen_item_scroll {
+enum prepscreen_item_scroll
+{
 	PREP_ITEM_SCROLL_IDLE = 0,
 	PREP_ITEM_SCROLL_CONFIRM = 20,        /* 0x14: yes/no discard dialog open */
 	PREP_ITEM_SCROLL_PICK_UNIT_ITEM = 100, /* viewall: cursor moved to unit items */
@@ -617,12 +650,14 @@ enum prepscreen_item_scroll {
  * the four text handles and the choice field; the dialog only draws the frame
  * and turns dpad / A / B into PREP_CONFIRM_*.
  */
-enum prep_confirm_choice {
+enum prep_confirm_choice
+{
 	PREP_CONFIRM_YES = 0,
 	PREP_CONFIRM_NO = 1,
 };
 
-struct PrepConfirmDialog {
+struct PrepConfirmDialog
+{
 	u8 frame_x;                 /* PutUiWindowFrame x; y/w/h are shared */
 	struct Text *texts;         /* four text slots */
 	const char *const *lines;   /* question, question, yes, no */
@@ -634,13 +669,15 @@ struct PrepConfirmDialog {
  * the list is empty; ITEM means a description box is on screen.  The box
  * itself belongs to ui/helpbox.c, so only the state is recorded here.
  */
-enum prep_help_state {
+enum prep_help_state
+{
 	PREP_HELP_NONE = 0,
 	PREP_HELP_EMPTY_NOTE = 1,
 	PREP_HELP_ITEM = 2,
 };
 
-struct PrepSubItemProc {
+struct PrepSubItemProc
+{
 	PROC_HEADER_EXT(struct PrepMenuProc);
 
 	/* 29 */ u8 help;               /* enum prep_help_state */
@@ -687,7 +724,8 @@ void StartPrepSubItemScreen(struct PrepMenuProc *parent, const struct PrepItemSc
  * page (PREP_MENU_PAGE_SKILL).  It borrows the prep menu's header, so the unit
  * and the page that opened it stay on the parent (proc->proc_parent).
  */
-struct ProcPrepSkillProc {
+struct ProcPrepSkillProc
+{
 	/* 00 */ PROC_HEADER_EXT(struct PrepMenuProc);
 	/* 2C */ struct Unit *unit;        /* whose skills the screen lists */
 	/* 30 */ ProcPtr proc_menuscroll;  /* right list's scroll bar */
@@ -703,7 +741,8 @@ struct ProcPrepSkillProc {
 
 void StartPrepSkillScreen(struct PrepMenuProc *parent);
 
-struct ProcPrepDiscardScreen {
+struct ProcPrepDiscardScreen
+{
 	PROC_HEADER_EXT(struct PrepMenuProc);
 
 	/* 29 */ u8 in_helpbox;
@@ -731,7 +770,8 @@ struct ProcPrepDiscardScreen {
 
 void StartPrepDiscardItemScreen(ProcPtr parent);
 
-struct ProcPrepDiscardHand {
+struct ProcPrepDiscardHand
+{
 	PROC_HEADER_EXT(struct ProcPrepDiscardScreen);
 
 	STRUCT_PAD(0x29, 0x52);
@@ -739,7 +779,8 @@ struct ProcPrepDiscardHand {
 	u16 timer;
 };
 
-enum {
+enum
+{
 	MENUSCROLL_SEGMENT_FULL = 8,
 	MENUSCROLL_SEGMENT_FULL16,
 	MENUSCROLL_SEGMENT_FULL32,
@@ -747,7 +788,8 @@ enum {
 	MENUSCROLL_ARROW_FRAME_COUNT = 6,
 };
 
-struct MenuScrollBarProc {
+struct MenuScrollBarProc
+{
 	PROC_HEADER;
 
 	STRUCT_PAD(0x29, 0x2A);
@@ -769,7 +811,8 @@ void SetPrepMenuScrollBarOam2Info(struct MenuScrollBarProc *proc, int chr, u8 pa
 void PrepPutText(struct Text *text, u16 *tm, int color, int x, const char *str);
 void PrepItemList_ClampCursor(u8 *a, u16 *b);
 
-struct ProcPrepBgScrolling {
+struct ProcPrepBgScrolling
+{
 	PROC_HEADER;
 
 	/* 2A */ u16 pos;
@@ -780,7 +823,8 @@ u8 GetTotalSupplyItemCount(void);
 
 ProcPtr StartPrepErrorHelpbox(int x, int y, int msg, ProcPtr parent);
 
-struct ProcPrepDescText {
+struct ProcPrepDescText
+{
 	PROC_HEADER;
 
 	/* 2C */ u16 *vram;

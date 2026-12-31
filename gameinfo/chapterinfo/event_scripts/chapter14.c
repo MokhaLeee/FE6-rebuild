@@ -19,8 +19,7 @@
 #include "constants/chapters.h"
 
 // EventScr @ 0866FC0C
-EventScr CONST_DATA EventScr_Unk_0866FC0C[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866FC0C[] = {
 	EvtFlashCursor(27, 1)
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -54,8 +53,7 @@ EventScr CONST_DATA EventScr_Unk_0866FC0C[] =
 };
 
 // EventScr @ 0866FCD0
-EventScr CONST_DATA EventScr_Unk_0866FCD0[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866FCD0[] = {
 	EvtOverrideBgm(SONG_3B)
 	EvtLoadUnits(UnitInfo_Unk_0867E42C)
 	EvtMoveWait
@@ -74,8 +72,7 @@ EventScr CONST_DATA EventScr_Unk_0866FCD0[] =
 };
 
 // EventScr @ 0866FD28
-EventScr CONST_DATA EventScr_Unk_0866FD28[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866FD28[] = {
 	EvtFunc(RemoveFog)
 	EvtFunc(TrueEnding_SetNiceWeather)
 	EvtSleep(128)
@@ -100,8 +97,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 0866FDA4
-EventScr CONST_DATA EventScr_Unk_0866FDA4[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866FDA4[] = {
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -116,8 +112,7 @@ EventScr CONST_DATA EventScr_Unk_0866FDA4[] =
 };
 
 // EventScr @ 0866FDE0
-EventScr CONST_DATA EventScr_Unk_0866FDE0[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866FDE0[] = {
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -132,8 +127,7 @@ EventScr CONST_DATA EventScr_Unk_0866FDE0[] =
 };
 
 // EventScr @ 0866FE1C
-EventScr CONST_DATA EventScr_Unk_0866FE1C[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866FE1C[] = {
 	EvtGotoIfFunc(1, Chapter14_CheckFindHiddenItem)
 
 	EvtClearFlag(FLAG_CHAPTER14_9)
@@ -149,8 +143,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 0866FE5C
-EventScr CONST_DATA EventScr_Unk_0866FE5C[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866FE5C[] = {
 	EvtGotoIfFunc(1, Chapter14_CheckFindHiddenItem)
 
 	EvtClearFlag(FLAG_CHAPTER14_10)
@@ -166,8 +159,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 0866FE9C
-EventScr CONST_DATA EventScr_Unk_0866FE9C[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866FE9C[] = {
 	EvtGotoIfFunc(1, Chapter14_CheckFindHiddenItem)
 
 	EvtClearFlag(FLAG_CHAPTER14_11)
@@ -183,8 +175,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 0866FEDC
-EventScr CONST_DATA EventScr_Unk_0866FEDC[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866FEDC[] = {
 	EvtGotoIfFunc(1, Chapter14_CheckFindHiddenItem)
 
 	EvtClearFlag(FLAG_CHAPTER14_12)
@@ -200,8 +191,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 0866FF1C
-EventScr CONST_DATA EventScr_Unk_0866FF1C[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866FF1C[] = {
 	EvtGotoIfFunc(1, Chapter14_CheckFindHiddenItem)
 
 	EvtClearFlag(FLAG_CHAPTER14_13)
@@ -217,8 +207,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 0866FF5C
-EventScr CONST_DATA EventScr_Unk_0866FF5C[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866FF5C[] = {
 	EvtGotoIfFunc(1, Chapter14_CheckFindHiddenItem)
 
 	EvtClearFlag(FLAG_CHAPTER14_14)
@@ -234,8 +223,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 0866FF9C
-EventScr CONST_DATA EventScr_Unk_0866FF9C[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866FF9C[] = {
 	EvtGotoIfFunc(1, Chapter14_CheckFindHiddenItem)
 
 	EvtClearFlag(FLAG_CHAPTER14_15)
@@ -251,8 +239,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 0866FFDC
-EventScr CONST_DATA EventScr_Unk_0866FFDC[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866FFDC[] = {
 	EvtGotoIfActive(1, PID_SOPHIA)
 
 	EvtClearFlag(FLAG_CHAPTER14_16)
@@ -272,8 +259,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 08670030
-EventScr CONST_DATA EventScr_Unk_08670030[] =
-{
+EventScr CONST_DATA EventScr_Unk_08670030[] = {
 	EvtGotoIfFunc(7, IsPastTurn25)
 
 	EvtGotoIfNotFunc(7, IsSophiaBlue)

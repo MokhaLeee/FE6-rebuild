@@ -39,7 +39,8 @@ struct BattleUnit;
  */
 #define COMBART_LIST_MAX 8
 
-enum combat_art_double {
+enum combat_art_double
+{
 	/* The art never grants a follow-up. */
 	COMBART_DOUBLE_DISABLED = 0,
 
@@ -54,7 +55,8 @@ enum combat_art_double {
  * Code an art needs beyond its data row.  Both callbacks are optional and run
  * only while the art is in force on the battle unit.
  */
-struct CombatArtEffect {
+struct CombatArtEffect
+{
 	/* Once per battle direction, after the vanilla stat calc. */
 	void (*prebattle)(struct BattleUnit *bu, struct BattleUnit *foe);
 
@@ -75,7 +77,8 @@ struct CombatArtEffect {
  * debuff_val == 0 means "no debuff"; otherwise debuff_type is applied to the
  * struck unit with that (negative) value through SetDuraStatusVal().
  */
-struct CombatArtInfo {
+struct CombatArtInfo
+{
 	const u8 *icon;
 	const u8 *eff_list;
 	const struct CombatArtEffect *effect;
@@ -132,7 +135,8 @@ extern u8 const *const gpCombatArtWeaponTable;
  * "At this weapon rank, this weapon kind unlocks this art."  The table is far
  * bigger than the number of arts on purpose: designers fill sparse cells.
  */
-struct CombatArtRankTable {
+struct CombatArtRankTable
+{
 	u8 cid[UNIT_WEAPON_EXP_COUNT][COMBART_RANK_AMT];
 };
 
@@ -147,12 +151,14 @@ extern struct CombatArtRankTable const *const gpCombatArtRankDefaultTable;
  * Per-unit art roster.  Every entry remembers the inventory slot that grants
  * the art, so selecting it knows which weapon to equip.
  */
-struct CombatArtListEnt {
+struct CombatArtListEnt
+{
 	u8 cid;
 	u8 slot;
 };
 
-struct CombatArtList {
+struct CombatArtList
+{
 	u8 amt;
 	struct CombatArtListEnt ent[COMBART_LIST_MAX];
 };
@@ -249,9 +255,9 @@ void ListWeaponAndArtTargets(struct Unit *unit, int item);
 
 /* Battle integration. */
 bool IsCombatArtEffectiveAgainst(struct BattleUnit *attacker,
-				 struct BattleUnit *defender);
+					struct BattleUnit *defender);
 void PreBattleCalc_CombatArt(struct BattleUnit *attacker,
-			     struct BattleUnit *defender);
+				struct BattleUnit *defender);
 void CombatArt_OnHit(struct BattleUnit *attacker, struct BattleUnit *defender);
 int GetCombatArtWeaponCost(struct BattleUnit *bu);
 bool PostActionCombatArtDebuff(ProcPtr parent);

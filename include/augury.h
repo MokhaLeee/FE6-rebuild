@@ -5,21 +5,24 @@
 #include "proc.h"
 #include "playrank.h"
 
-enum video_augury {
-    BGPAL_AUGURY_MURAL = 4,
-    BGCHR_AUGURY_WINDOWFRAME = 0x180,
+enum video_augury
+{
+	BGPAL_AUGURY_MURAL = 4,
+	BGCHR_AUGURY_WINDOWFRAME = 0x180,
 
-    OBPAL_AUGURY_UI = 2,
-    OBCHR_AUGURY_UI = 0x80,
+	OBPAL_AUGURY_UI = 2,
+	OBCHR_AUGURY_UI = 0x80,
 };
 
-enum AUGURY_HAND_STATE {
+enum AUGURY_HAND_STATE
+{
 	AUGURY_HAND_HIDDEN,
 	AUGURY_HAND_ACTIVE,
 	AUGURY_HAND_FROZEN,
 };
 
-enum AUGURY_PROC_LABEL {
+enum AUGURY_PROC_LABEL
+{
 	PL_AUGURY_START,
 	PL_AUGURY_REPROMPT,
 	PL_AUGURY_SELECT,
@@ -27,13 +30,15 @@ enum AUGURY_PROC_LABEL {
 	PL_AUGURY_END,
 };
 
-struct AuguryDispConfig {
+struct AuguryDispConfig
+{
 	u8 x, y;
 
 	u8 _pad_[2];
 };
 
-struct AuguryConfig {
+struct AuguryConfig
+{
 	/* 00 */ u8 fid;
 	/* 01 */ u8 pid;
 	/* 04 */ int const * const script_msgs;
@@ -41,7 +46,8 @@ struct AuguryConfig {
 	/* 0C */ int const * const desc_msgs;
 };
 
-struct AuguryAnimProc {
+struct AuguryAnimProc
+{
 	PROC_HEADER;
 
 	i16 timer;
@@ -49,7 +55,8 @@ struct AuguryAnimProc {
 	int current_bgm;
 };
 
-struct ProcAugury {
+struct ProcAugury
+{
 	PROC_HEADER;
 };
 

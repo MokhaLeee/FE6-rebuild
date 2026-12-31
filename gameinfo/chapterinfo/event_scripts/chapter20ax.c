@@ -19,8 +19,7 @@
 #include "constants/chapters.h"
 
 // EventScr @ 0867557C
-EventScr CONST_DATA EventScr_Unk_0867557C[] =
-{
+EventScr CONST_DATA EventScr_Unk_0867557C[] = {
 	EvtCamera(16, 1)
 	EvtFlashCursor(16, 1)
 	EvtFadeToBlack(16)
@@ -73,8 +72,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 086756A8
-EventScr CONST_DATA EventScr_Unk_086756A8[] =
-{
+EventScr CONST_DATA EventScr_Unk_086756A8[] = {
 	EvtSetBgm(SONG_27)
 	EvtFadeToBlack(16)
 	EvtExitMap

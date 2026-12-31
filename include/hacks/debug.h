@@ -17,7 +17,8 @@
 
 struct io_handle;
 
-typedef struct FILE {
+typedef struct FILE
+{
 	const struct io_handle *io;
 } FILE;
 
@@ -45,7 +46,8 @@ void nocashgba_print(const char *buf);
 void io_init(void);
 void hang(void);
 
-struct io_handle {
+struct io_handle
+{
 	size_t (*write)(FILE *fp, const char *buf, size_t len);
 	size_t (*read)(FILE *fp, char *buf, size_t len);
 };

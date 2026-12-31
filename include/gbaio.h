@@ -161,141 +161,141 @@ static inline void hw_write_dispstat(u16 value)
 
 enum
 {
-    BG_MODE_REGULAR        = 0,
-    BG_MODE_MIXED          = 1,
-    BG_MODE_AFFINE         = 2,
-    BG_MODE_BITMAP         = 3,
-    BG_MODE_BITMAP_INDEXED = 4,
-    BG_MODE_BITMAP_SMALL   = 5,
+	BG_MODE_REGULAR        = 0,
+	BG_MODE_MIXED          = 1,
+	BG_MODE_AFFINE         = 2,
+	BG_MODE_BITMAP         = 3,
+	BG_MODE_BITMAP_INDEXED = 4,
+	BG_MODE_BITMAP_SMALL   = 5,
 };
 
 enum
 {
-    OBJ_MAPPING_2D = 0,
-    OBJ_MAPPING_1D = 1,
+	OBJ_MAPPING_2D = 0,
+	OBJ_MAPPING_1D = 1,
 };
 
 enum
 {
-    #define DISPCNT_BG_MODE(n) (((n) & 7) << 0)
-    #define DISPCNT_BITMAP_FRAME(n) (((n) & 1) << 4)
-    #define DISPCNT_OBJ_MAPPING(n) (((n) & 1) << 6)
+	#define DISPCNT_BG_MODE(n) (((n) & 7) << 0)
+	#define DISPCNT_BITMAP_FRAME(n) (((n) & 1) << 4)
+	#define DISPCNT_OBJ_MAPPING(n) (((n) & 1) << 6)
 
-    DISPCNT_BG_MODE_REGULAR        = DISPCNT_BG_MODE(BG_MODE_REGULAR),
-    DISPCNT_BG_MODE_MIXED          = DISPCNT_BG_MODE(BG_MODE_MIXED),
-    DISPCNT_BG_MODE_AFFINE         = DISPCNT_BG_MODE(BG_MODE_AFFINE),
-    DISPCNT_BG_MODE_BITMAP         = DISPCNT_BG_MODE(BG_MODE_BITMAP),
-    DISPCNT_BG_MODE_BITMAP_INDEXED = DISPCNT_BG_MODE(BG_MODE_BITMAP_INDEXED),
-    DISPCNT_BG_MODE_BITMAP_SMALL   = DISPCNT_BG_MODE(BG_MODE_BITMAP_SMALL),
-    DISPCNT_BITMAP_FRAME_0         = DISPCNT_BITMAP_FRAME(0),
-    DISPCNT_BITMAP_FRAME_1         = DISPCNT_BITMAP_FRAME(1),
-    DISPCNT_HBLANK_INTERVAL_FREE   = 1 << 5,
-    DISPCNT_OBJ_MAPPING_2D         = DISPCNT_OBJ_MAPPING(OBJ_MAPPING_2D),
-    DISPCNT_OBJ_MAPPING_1D         = DISPCNT_OBJ_MAPPING(OBJ_MAPPING_1D),
-    DISPCNT_FORCE_BLANK            = 1 << 7,
-    DISPCNT_BG0_ENABLE             = 1 << 8,
-    DISPCNT_BG1_ENABLE             = 1 << 9,
-    DISPCNT_BG2_ENABLE             = 1 << 10,
-    DISPCNT_BG3_ENABLE             = 1 << 11,
-    DISPCNT_OBJ_ENABLE             = 1 << 12,
-    DISPCNT_WIN0_ENABLE            = 1 << 13,
-    DISPCNT_WIN1_ENABLE            = 1 << 14,
-    DISPCNT_OBJWIN_ENABLE          = 1 << 15,
+	DISPCNT_BG_MODE_REGULAR        = DISPCNT_BG_MODE(BG_MODE_REGULAR),
+	DISPCNT_BG_MODE_MIXED          = DISPCNT_BG_MODE(BG_MODE_MIXED),
+	DISPCNT_BG_MODE_AFFINE         = DISPCNT_BG_MODE(BG_MODE_AFFINE),
+	DISPCNT_BG_MODE_BITMAP         = DISPCNT_BG_MODE(BG_MODE_BITMAP),
+	DISPCNT_BG_MODE_BITMAP_INDEXED = DISPCNT_BG_MODE(BG_MODE_BITMAP_INDEXED),
+	DISPCNT_BG_MODE_BITMAP_SMALL   = DISPCNT_BG_MODE(BG_MODE_BITMAP_SMALL),
+	DISPCNT_BITMAP_FRAME_0         = DISPCNT_BITMAP_FRAME(0),
+	DISPCNT_BITMAP_FRAME_1         = DISPCNT_BITMAP_FRAME(1),
+	DISPCNT_HBLANK_INTERVAL_FREE   = 1 << 5,
+	DISPCNT_OBJ_MAPPING_2D         = DISPCNT_OBJ_MAPPING(OBJ_MAPPING_2D),
+	DISPCNT_OBJ_MAPPING_1D         = DISPCNT_OBJ_MAPPING(OBJ_MAPPING_1D),
+	DISPCNT_FORCE_BLANK            = 1 << 7,
+	DISPCNT_BG0_ENABLE             = 1 << 8,
+	DISPCNT_BG1_ENABLE             = 1 << 9,
+	DISPCNT_BG2_ENABLE             = 1 << 10,
+	DISPCNT_BG3_ENABLE             = 1 << 11,
+	DISPCNT_OBJ_ENABLE             = 1 << 12,
+	DISPCNT_WIN0_ENABLE            = 1 << 13,
+	DISPCNT_WIN1_ENABLE            = 1 << 14,
+	DISPCNT_OBJWIN_ENABLE          = 1 << 15,
 };
 
 // DISPSTAT
 
 enum
 {
-    #define DISPSTAT_VCOUNT_COMPARE(n) (((n) & 0xFF) << 8)
+	#define DISPSTAT_VCOUNT_COMPARE(n) (((n) & 0xFF) << 8)
 
-    DISPSTAT_VBLANK            = 1 << 0,
-    DISPSTAT_HBLANK            = 1 << 1,
-    DISPSTAT_VCOUNT            = 1 << 2,
-    DISPSTAT_VBLANK_INT_ENABLE = 1 << 3,
-    DISPSTAT_HBLANK_INT_ENABLE = 1 << 4,
-    DISPSTAT_VCOUNT_INT_ENABLE = 1 << 5,
+	DISPSTAT_VBLANK            = 1 << 0,
+	DISPSTAT_HBLANK            = 1 << 1,
+	DISPSTAT_VCOUNT            = 1 << 2,
+	DISPSTAT_VBLANK_INT_ENABLE = 1 << 3,
+	DISPSTAT_HBLANK_INT_ENABLE = 1 << 4,
+	DISPSTAT_VCOUNT_INT_ENABLE = 1 << 5,
 };
 
 // BGCNT
 
 enum
 {
-    BG_COLORDEPTH_4BPP = 0,
-    BG_COLORDEPTH_8BPP = 1,
+	BG_COLORDEPTH_4BPP = 0,
+	BG_COLORDEPTH_8BPP = 1,
 };
 
 enum
 {
-    BG_SIZE_256x256 = 0,
-    BG_SIZE_512x256 = 1,
-    BG_SIZE_256x512 = 2,
-    BG_SIZE_512x512 = 3,
+	BG_SIZE_256x256 = 0,
+	BG_SIZE_512x256 = 1,
+	BG_SIZE_256x512 = 2,
+	BG_SIZE_512x512 = 3,
 };
 
 enum
 {
-    BG_AFFINE_SIZE_128x128   = 0,
-    BG_AFFINE_SIZE_256x256   = 1,
-    BG_AFFINE_SIZE_512x512   = 2,
-    BG_AFFINE_SIZE_1024x1024 = 3,
+	BG_AFFINE_SIZE_128x128   = 0,
+	BG_AFFINE_SIZE_256x256   = 1,
+	BG_AFFINE_SIZE_512x512   = 2,
+	BG_AFFINE_SIZE_1024x1024 = 3,
 };
 
 enum
 {
-    #define BGCNT_PRIORITY(n)    (((n) & 3)  << 0) // Values 0 - 3. Lower priority BGs will be drawn on top of higher priority BGs.
-    #define BGCNT_CHR_BLOCK(n)   (((n) & 3)  << 2) // Values 0 - 3. Base block for tile pixel data.
-    #define BGCNT_COLORDEPTH(n)  (((n) & 1)  << 7) // 4 or 8 bits per pixel
-    #define BGCNT_TM_BLOCK(n)    (((n) & 31) << 8) // Values 0 - 31. Base block for tile map.
-    #define BGCNT_SIZE(n)        (((n) & 3) << 14) // Internal screen size size of text mode BG.
-    #define BGCNT_AFFINE_SIZE(n) (((n) & 3) << 14) // Internal screen size size of affine mode BG.
+	#define BGCNT_PRIORITY(n)    (((n) & 3)  << 0) // Values 0 - 3. Lower priority BGs will be drawn on top of higher priority BGs.
+	#define BGCNT_CHR_BLOCK(n)   (((n) & 3)  << 2) // Values 0 - 3. Base block for tile pixel data.
+	#define BGCNT_COLORDEPTH(n)  (((n) & 1)  << 7) // 4 or 8 bits per pixel
+	#define BGCNT_TM_BLOCK(n)    (((n) & 31) << 8) // Values 0 - 31. Base block for tile map.
+	#define BGCNT_SIZE(n)        (((n) & 3) << 14) // Internal screen size size of text mode BG.
+	#define BGCNT_AFFINE_SIZE(n) (((n) & 3) << 14) // Internal screen size size of affine mode BG.
 
-    BGCNT_MOSAIC                = 1 << 6,
-    BGCNT_COLORDEPTH_4BPP       = BGCNT_COLORDEPTH(BG_COLORDEPTH_4BPP),
-    BGCNT_COLORDEPTH_8BPP       = BGCNT_COLORDEPTH(BG_COLORDEPTH_8BPP),
-    BGCNT_WRAP                  = 1 << 13,
-    BGCNT_SIZE_256x256          = BGCNT_SIZE(BG_SIZE_256x256),
-    BGCNT_SIZE_512x256          = BGCNT_SIZE(BG_SIZE_512x256),
-    BGCNT_SIZE_256x512          = BGCNT_SIZE(BG_SIZE_256x512),
-    BGCNT_SIZE_512x512          = BGCNT_SIZE(BG_SIZE_512x512),
-    BGCNT_AFFINE_SIZE_128x128   = BGCNT_AFFINE_SIZE(BG_AFFINE_SIZE_128x128),
-    BGCNT_AFFINE_SIZE_256x256   = BGCNT_AFFINE_SIZE(BG_AFFINE_SIZE_256x256),
-    BGCNT_AFFINE_SIZE_512x512   = BGCNT_AFFINE_SIZE(BG_AFFINE_SIZE_512x512),
-    BGCNT_AFFINE_SIZE_1024x1024 = BGCNT_AFFINE_SIZE(BG_AFFINE_SIZE_1024x1024),
+	BGCNT_MOSAIC                = 1 << 6,
+	BGCNT_COLORDEPTH_4BPP       = BGCNT_COLORDEPTH(BG_COLORDEPTH_4BPP),
+	BGCNT_COLORDEPTH_8BPP       = BGCNT_COLORDEPTH(BG_COLORDEPTH_8BPP),
+	BGCNT_WRAP                  = 1 << 13,
+	BGCNT_SIZE_256x256          = BGCNT_SIZE(BG_SIZE_256x256),
+	BGCNT_SIZE_512x256          = BGCNT_SIZE(BG_SIZE_512x256),
+	BGCNT_SIZE_256x512          = BGCNT_SIZE(BG_SIZE_256x512),
+	BGCNT_SIZE_512x512          = BGCNT_SIZE(BG_SIZE_512x512),
+	BGCNT_AFFINE_SIZE_128x128   = BGCNT_AFFINE_SIZE(BG_AFFINE_SIZE_128x128),
+	BGCNT_AFFINE_SIZE_256x256   = BGCNT_AFFINE_SIZE(BG_AFFINE_SIZE_256x256),
+	BGCNT_AFFINE_SIZE_512x512   = BGCNT_AFFINE_SIZE(BG_AFFINE_SIZE_512x512),
+	BGCNT_AFFINE_SIZE_1024x1024 = BGCNT_AFFINE_SIZE(BG_AFFINE_SIZE_1024x1024),
 };
 
 // BLDCNT
 
 enum
 {
-    BLEND_EFFECT_NONE = 0,
-    BLEND_EFFECT_ALPHA = 1,
-    BLEND_EFFECT_BRIGHTEN = 2,
-    BLEND_EFFECT_DARKEN = 3,
+	BLEND_EFFECT_NONE = 0,
+	BLEND_EFFECT_ALPHA = 1,
+	BLEND_EFFECT_BRIGHTEN = 2,
+	BLEND_EFFECT_DARKEN = 3,
 };
 
 enum
 {
-    #define BLDCNT_TARGETA(bg0, bg1, bg2, bg3, obj) ((bg0) + ((bg1) << 1) + ((bg2) << 2) + ((bg3) << 3) + ((obj) << 4))
-    #define BLDCNT_TARGETB(bg0, bg1, bg2, bg3, obj) (((bg0) << 8) + ((bg1) << 9) + ((bg2) << 10) + ((bg3) << 11) + ((obj) << 12))
-    #define BLDCNT_EFFECT(n) (((n) & 3) << 6)
+	#define BLDCNT_TARGETA(bg0, bg1, bg2, bg3, obj) ((bg0) + ((bg1) << 1) + ((bg2) << 2) + ((bg3) << 3) + ((obj) << 4))
+	#define BLDCNT_TARGETB(bg0, bg1, bg2, bg3, obj) (((bg0) << 8) + ((bg1) << 9) + ((bg2) << 10) + ((bg3) << 11) + ((obj) << 12))
+	#define BLDCNT_EFFECT(n) (((n) & 3) << 6)
 
-    BLDCNT_TARGETA_BG0    = 1 << 0,
-    BLDCNT_TARGETA_BG1    = 1 << 1,
-    BLDCNT_TARGETA_BG2    = 1 << 2,
-    BLDCNT_TARGETA_BG3    = 1 << 3,
-    BLDCNT_TARGETA_OBJ    = 1 << 4,
-    BLDCNT_TARGETA_BD     = 1 << 5,
-    BLDCNT_EFFECT_NONE    = BLDCNT_EFFECT(BLEND_EFFECT_NONE),
-    BLDCNT_EFFECT_ALPHA   = BLDCNT_EFFECT(BLEND_EFFECT_ALPHA),
-    BLDCNT_EFFECT_LIGHTEN = BLDCNT_EFFECT(BLEND_EFFECT_BRIGHTEN),
-    BLDCNT_EFFECT_DARKEN  = BLDCNT_EFFECT(BLEND_EFFECT_DARKEN),
-    BLDCNT_TARGETB_BG0    = 1 << 8,
-    BLDCNT_TARGETB_BG1    = 1 << 9,
-    BLDCNT_TARGETB_BG2    = 1 << 10,
-    BLDCNT_TARGETB_BG3    = 1 << 11,
-    BLDCNT_TARGETB_OBJ    = 1 << 12,
-    BLDCNT_TARGETB_BD     = 1 << 13,
+	BLDCNT_TARGETA_BG0    = 1 << 0,
+	BLDCNT_TARGETA_BG1    = 1 << 1,
+	BLDCNT_TARGETA_BG2    = 1 << 2,
+	BLDCNT_TARGETA_BG3    = 1 << 3,
+	BLDCNT_TARGETA_OBJ    = 1 << 4,
+	BLDCNT_TARGETA_BD     = 1 << 5,
+	BLDCNT_EFFECT_NONE    = BLDCNT_EFFECT(BLEND_EFFECT_NONE),
+	BLDCNT_EFFECT_ALPHA   = BLDCNT_EFFECT(BLEND_EFFECT_ALPHA),
+	BLDCNT_EFFECT_LIGHTEN = BLDCNT_EFFECT(BLEND_EFFECT_BRIGHTEN),
+	BLDCNT_EFFECT_DARKEN  = BLDCNT_EFFECT(BLEND_EFFECT_DARKEN),
+	BLDCNT_TARGETB_BG0    = 1 << 8,
+	BLDCNT_TARGETB_BG1    = 1 << 9,
+	BLDCNT_TARGETB_BG2    = 1 << 10,
+	BLDCNT_TARGETB_BG3    = 1 << 11,
+	BLDCNT_TARGETB_OBJ    = 1 << 12,
+	BLDCNT_TARGETB_BD     = 1 << 13,
 };
 
 // BLDALPHA
@@ -306,35 +306,35 @@ enum
 
 enum
 {
-    SOUND_CGB_MIX_QUARTER = 0x0000,
-    SOUND_CGB_MIX_HALF    = 0x0001,
-    SOUND_CGB_MIX_FULL    = 0x0002,
-    SOUND_A_MIX_HALF      = 0x0000,
-    SOUND_A_MIX_FULL      = 0x0004,
-    SOUND_B_MIX_HALF      = 0x0000,
-    SOUND_B_MIX_FULL      = 0x0008,
-    SOUND_ALL_MIX_FULL    = 0x000E,
-    SOUND_A_RIGHT_OUTPUT  = 0x0100,
-    SOUND_A_LEFT_OUTPUT   = 0x0200,
-    SOUND_A_TIMER_0       = 0x0000,
-    SOUND_A_TIMER_1       = 0x0400,
-    SOUND_A_FIFO_RESET    = 0x0800,
-    SOUND_B_RIGHT_OUTPUT  = 0x1000,
-    SOUND_B_LEFT_OUTPUT   = 0x2000,
-    SOUND_B_TIMER_0       = 0x0000,
-    SOUND_B_TIMER_1       = 0x4000,
-    SOUND_B_FIFO_RESET    = 0x8000,
+	SOUND_CGB_MIX_QUARTER = 0x0000,
+	SOUND_CGB_MIX_HALF    = 0x0001,
+	SOUND_CGB_MIX_FULL    = 0x0002,
+	SOUND_A_MIX_HALF      = 0x0000,
+	SOUND_A_MIX_FULL      = 0x0004,
+	SOUND_B_MIX_HALF      = 0x0000,
+	SOUND_B_MIX_FULL      = 0x0008,
+	SOUND_ALL_MIX_FULL    = 0x000E,
+	SOUND_A_RIGHT_OUTPUT  = 0x0100,
+	SOUND_A_LEFT_OUTPUT   = 0x0200,
+	SOUND_A_TIMER_0       = 0x0000,
+	SOUND_A_TIMER_1       = 0x0400,
+	SOUND_A_FIFO_RESET    = 0x0800,
+	SOUND_B_RIGHT_OUTPUT  = 0x1000,
+	SOUND_B_LEFT_OUTPUT   = 0x2000,
+	SOUND_B_TIMER_0       = 0x0000,
+	SOUND_B_TIMER_1       = 0x4000,
+	SOUND_B_FIFO_RESET    = 0x8000,
 };
 
 // SOUNDCNT_X
 
 enum
 {
-    SOUND_1_ON          = 0x0001,
-    SOUND_2_ON          = 0x0002,
-    SOUND_3_ON          = 0x0004,
-    SOUND_4_ON          = 0x0008,
-    SOUND_MASTER_ENABLE = 0x0080,
+	SOUND_1_ON          = 0x0001,
+	SOUND_2_ON          = 0x0002,
+	SOUND_3_ON          = 0x0004,
+	SOUND_4_ON          = 0x0008,
+	SOUND_MASTER_ENABLE = 0x0080,
 };
 
 // DMA

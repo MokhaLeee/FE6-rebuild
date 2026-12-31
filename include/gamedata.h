@@ -9,10 +9,11 @@
 #include "support.h"
 #include "banim_data.h"
 
-struct DebugPInfo {
-    int idx;
-    const char * pname;
-    const char * jname;
+struct DebugPInfo
+{
+	int idx;
+	const char *pname;
+	const char *jname;
 };
 
 // extern struct PInfo const PInfoTable[];

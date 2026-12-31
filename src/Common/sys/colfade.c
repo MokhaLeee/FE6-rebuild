@@ -136,11 +136,11 @@ void ColFadeTick(void)
 		for (j = 15; j >= 0; j--) {
 			int num = i * 0x10 + j;
 
-			gFadeComponents[num*3 + 0] += gFadeComponentStep[i];
-			gFadeComponents[num*3 + 1] += gFadeComponentStep[i];
-			gFadeComponents[num*3 + 2] += gFadeComponentStep[i];
+			gFadeComponents[num * 3 + 0] += gFadeComponentStep[i];
+			gFadeComponents[num * 3 + 1] += gFadeComponentStep[i];
+			gFadeComponents[num * 3 + 2] += gFadeComponentStep[i];
 
-			red = gFadeComponents[num*3 + 0] - 0x20;
+			red = gFadeComponents[num * 3 + 0] - 0x20;
 
 			if (red > 31)
 				red = 31;
@@ -148,7 +148,7 @@ void ColFadeTick(void)
 			if (red < 0)
 				red = 0;
 
-			green = gFadeComponents[num*3 + 1] - 0x20;
+			green = gFadeComponents[num * 3 + 1] - 0x20;
 
 			if (green > 31)
 				green = 31;
@@ -156,7 +156,7 @@ void ColFadeTick(void)
 			if (green < 0)
 				green = 0;
 
-			blue = gFadeComponents[num*3 + 2] - 0x20;
+			blue = gFadeComponents[num * 3 + 2] - 0x20;
 
 			if (blue > 31)
 				blue = 31;

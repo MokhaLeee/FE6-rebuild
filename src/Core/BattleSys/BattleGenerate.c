@@ -229,8 +229,7 @@ static void BattleGenerateRealInternal(struct Unit *instigator, struct Unit *tar
 	BattleUnitTargetCheckCanCounter(&gBattleUnitB);
 	BattleUnitTargetSetEquippedWeapon(&gBattleUnitB);
 
-	if (gBattleUnitB.unit.id != 0)
-	{
+	if (gBattleUnitB.unit.id != 0) {
 		BattleApplyExpGains();
 		PidStatsUpdateFromBattleOutcome();
 		PidStatsAddBattle(instigator);
@@ -300,7 +299,7 @@ void BattleGenerateArena(struct Unit *unit)
 	// WriteSuspendSave(SAVE_SUSPEND);
 
 	SetBattleUnitTerrainBonusesAuto(&gBattleUnitA);
-    SetBattleUnitTerrainBonuses(&gBattleUnitB, TERRAIN_ARENA_08);
+	SetBattleUnitTerrainBonuses(&gBattleUnitB, TERRAIN_ARENA_08);
 
 	BattleGenerate(unit, target);
 

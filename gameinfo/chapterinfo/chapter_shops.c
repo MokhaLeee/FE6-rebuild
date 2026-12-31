@@ -3,8 +3,7 @@
 #include "constants/iids.h"
 
 // ShopItems @ 0866A81C
-u16 CONST_DATA ShopItems_Chapter2_Vendor[] =
-{
+u16 CONST_DATA ShopItems_Chapter2_Vendor[] = {
 	IID_IRONSHIELD,
 	IID_AIMRING,
 	IID_VULNERARY,
@@ -12,8 +11,7 @@ u16 CONST_DATA ShopItems_Chapter2_Vendor[] =
 };
 
 // ShopItems @ 0866A820
-u16 CONST_DATA ShopItems_Chapter2_Armory[] =
-{
+u16 CONST_DATA ShopItems_Chapter2_Armory[] = {
 	IID_IRONSWORD,
 	IID_IRONLANCE,
 	IID_JAVELIN,
@@ -22,8 +20,7 @@ u16 CONST_DATA ShopItems_Chapter2_Armory[] =
 };
 
 // ShopItems @ 0866A82A
-u16 CONST_DATA ShopItems_Chapter4_Vendor[] =
-{
+u16 CONST_DATA ShopItems_Chapter4_Vendor[] = {
 	IID_IRONSHIELD,
 	IID_AVOIDRING,
 	IID_AIMRING,
@@ -35,8 +32,7 @@ u16 CONST_DATA ShopItems_Chapter4_Vendor[] =
 };
 
 // ShopItems @ 0866A832
-u16 CONST_DATA ShopItems_Chapter4_Armory[] =
-{
+u16 CONST_DATA ShopItems_Chapter4_Armory[] = {
 	IID_SLIMSWORD,
 	IID_IRONSWORD,
 	IID_SLIMLANCE,
@@ -49,8 +45,7 @@ u16 CONST_DATA ShopItems_Chapter4_Armory[] =
 };
 
 // ShopItems @ 0866A844
-u16 CONST_DATA ShopItems_Chapter5_Vendor[] =
-{
+u16 CONST_DATA ShopItems_Chapter5_Vendor[] = {
 	IID_IRONSHIELD,
 	IID_SIPHONCHARM,
 	IID_FIRE,
@@ -61,8 +56,7 @@ u16 CONST_DATA ShopItems_Chapter5_Vendor[] =
 };
 
 // ShopItems @ 0866A84E
-u16 CONST_DATA ShopItems_Unk_0866A84E[] =
-{
+u16 CONST_DATA ShopItems_Unk_0866A84E[] = {
 	IID_SLIMSWORD,
 	IID_IRONSWORD,
 	IID_STEELSWORD,
@@ -74,8 +68,7 @@ u16 CONST_DATA ShopItems_Unk_0866A84E[] =
 };
 
 // ShopItems @ 0866A85E
-u16 CONST_DATA ShopItems_Unk_0866A85E[] =
-{
+u16 CONST_DATA ShopItems_Unk_0866A85E[] = {
 	IID_SLIMLANCE,
 	IID_IRONLANCE,
 	IID_STEELLANCE,
@@ -86,8 +79,7 @@ u16 CONST_DATA ShopItems_Unk_0866A85E[] =
 };
 
 // ShopItems @ 0866A86C
-u16 CONST_DATA ShopItems_Unk_0866A86C[] =
-{
+u16 CONST_DATA ShopItems_Unk_0866A86C[] = {
 	IID_IRONSHIELD,
 	IID_STUDYCHARM,
 	IID_MYSTICCHARM,
@@ -102,8 +94,7 @@ u16 CONST_DATA ShopItems_Unk_0866A86C[] =
 };
 
 // ShopItems @ 0866A87C
-u16 CONST_DATA ShopItems_Unk_0866A87C[] =
-{
+u16 CONST_DATA ShopItems_Unk_0866A87C[] = {
 	IID_SLIMSWORD,
 	IID_IRONSWORD,
 	IID_STEELSWORD,
@@ -117,8 +108,7 @@ u16 CONST_DATA ShopItems_Unk_0866A87C[] =
 };
 
 // ShopItems @ 0866A890
-u16 CONST_DATA ShopItems_Unk_0866A890[] =
-{
+u16 CONST_DATA ShopItems_Unk_0866A890[] = {
 	IID_MYSTICCHARM,
 	IID_FEATHERRING,
 	IID_FIRE,
@@ -132,8 +122,7 @@ u16 CONST_DATA ShopItems_Unk_0866A890[] =
 };
 
 // ShopItems @ 0866A8A0
-u16 CONST_DATA ShopItems_Unk_0866A8A0[] =
-{
+u16 CONST_DATA ShopItems_Unk_0866A8A0[] = {
 	IID_SLIMLANCE,
 	IID_IRONLANCE,
 	IID_STEELLANCE,
@@ -149,8 +138,7 @@ u16 CONST_DATA ShopItems_Unk_0866A8A0[] =
 };
 
 // ShopItems @ 0866A8B8
-u16 CONST_DATA ShopItems_Unk_0866A8B8[] =
-{
+u16 CONST_DATA ShopItems_Unk_0866A8B8[] = {
 	IID_FIRE,
 	IID_THUNDER,
 	IID_LIGHTNING,
@@ -163,8 +151,7 @@ u16 CONST_DATA ShopItems_Unk_0866A8B8[] =
 };
 
 // ShopItems @ 0866A8CA
-u16 CONST_DATA ShopItems_Unk_0866A8CA[] =
-{
+u16 CONST_DATA ShopItems_Unk_0866A8CA[] = {
 	IID_IRONSWORD,
 	IID_STEELSWORD,
 	IID_KILLINGEDGE,
@@ -179,8 +166,7 @@ u16 CONST_DATA ShopItems_Unk_0866A8CA[] =
 };
 
 // ShopItems @ 0866A8E0
-u16 CONST_DATA ShopItems_Unk_0866A8E0[] =
-{
+u16 CONST_DATA ShopItems_Unk_0866A8E0[] = {
 	IID_FIRE,
 	IID_THUNDER,
 	IID_ELFIRE,
@@ -196,8 +182,7 @@ u16 CONST_DATA ShopItems_Unk_0866A8E0[] =
 };
 
 // ShopItems @ 0866A8F8
-u16 CONST_DATA ShopItems_Unk_0866A8F8[] =
-{
+u16 CONST_DATA ShopItems_Unk_0866A8F8[] = {
 	IID_STEELSWORD,
 	IID_STEELBLADE,
 	IID_STEELLANCE,
@@ -207,8 +192,7 @@ u16 CONST_DATA ShopItems_Unk_0866A8F8[] =
 };
 
 // ShopItems @ 0866A904
-u16 CONST_DATA ShopItems_Unk_0866A904[] =
-{
+u16 CONST_DATA ShopItems_Unk_0866A904[] = {
 	IID_ELFIRE,
 	IID_AIRCALIBUR,
 	IID_LIGHTNING,
@@ -222,8 +206,7 @@ u16 CONST_DATA ShopItems_Unk_0866A904[] =
 };
 
 // ShopItems @ 0866A918
-u16 CONST_DATA ShopItems_Unk_0866A918[] =
-{
+u16 CONST_DATA ShopItems_Unk_0866A918[] = {
 	IID_THUNDER,
 	IID_LIGHTNING,
 	IID_FLUX,
@@ -236,8 +219,7 @@ u16 CONST_DATA ShopItems_Unk_0866A918[] =
 };
 
 // ShopItems @ 0866A92A
-u16 CONST_DATA ShopItems_Unk_0866A92A[] =
-{
+u16 CONST_DATA ShopItems_Unk_0866A92A[] = {
 	IID_KNIGHTCREST,
 	IID_HEROCREST,
 	IID_ORIONSBOLT,
@@ -249,8 +231,7 @@ u16 CONST_DATA ShopItems_Unk_0866A92A[] =
 };
 
 // ShopItems @ 0866A93A
-u16 CONST_DATA ShopItems_Unk_0866A93A[] =
-{
+u16 CONST_DATA ShopItems_Unk_0866A93A[] = {
 	IID_SLIMSWORD,
 	IID_IRONSWORD,
 	IID_KILLINGEDGE,
@@ -268,8 +249,7 @@ u16 CONST_DATA ShopItems_Unk_0866A93A[] =
 };
 
 // ShopItems @ 0866A956
-u16 CONST_DATA ShopItems_Unk_0866A956[] =
-{
+u16 CONST_DATA ShopItems_Unk_0866A956[] = {
 	IID_THUNDER,
 	IID_LIGHTNING,
 	IID_FLUX,
@@ -283,8 +263,7 @@ u16 CONST_DATA ShopItems_Unk_0866A956[] =
 };
 
 // ShopItems @ 0866A96A
-u16 CONST_DATA ShopItems_Unk_0866A96A[] =
-{
+u16 CONST_DATA ShopItems_Unk_0866A96A[] = {
 	IID_IRONSWORD,
 	IID_STEELSWORD,
 	IID_SILVERSWORD,
@@ -304,8 +283,7 @@ u16 CONST_DATA ShopItems_Unk_0866A96A[] =
 };
 
 // ShopItems @ 0866A98A
-u16 CONST_DATA ShopItems_Unk_0866A98A[] =
-{
+u16 CONST_DATA ShopItems_Unk_0866A98A[] = {
 	IID_FIRE,
 	IID_THUNDER,
 	IID_ELFIRE,
@@ -319,8 +297,7 @@ u16 CONST_DATA ShopItems_Unk_0866A98A[] =
 };
 
 // ShopItems @ 0866A99E
-u16 CONST_DATA ShopItems_Unk_0866A99E[] =
-{
+u16 CONST_DATA ShopItems_Unk_0866A99E[] = {
 	IID_SILVERSWORD,
 	IID_SILVERBLADE,
 	IID_ARMORSLAYER,
@@ -333,8 +310,7 @@ u16 CONST_DATA ShopItems_Unk_0866A99E[] =
 };
 
 // ShopItems @ 0866A9B0
-u16 CONST_DATA ShopItems_Unk_0866A9B0[] =
-{
+u16 CONST_DATA ShopItems_Unk_0866A9B0[] = {
 	IID_THUNDER,
 	IID_ELFIRE,
 	IID_LIGHTNING,
@@ -350,8 +326,7 @@ u16 CONST_DATA ShopItems_Unk_0866A9B0[] =
 };
 
 // ShopItems @ 0866A9C8
-u16 CONST_DATA ShopItems_Unk_0866A9C8[] =
-{
+u16 CONST_DATA ShopItems_Unk_0866A9C8[] = {
 	IID_KNIGHTCREST,
 	IID_HEROCREST,
 	IID_ORIONSBOLT,
@@ -373,8 +348,7 @@ u16 CONST_DATA ShopItems_Unk_0866A9C8[] =
 };
 
 // ShopItems @ 0866A9EC
-u16 CONST_DATA ShopItems_Unk_0866A9EC[] =
-{
+u16 CONST_DATA ShopItems_Unk_0866A9EC[] = {
 	IID_SLIMSWORD,
 	IID_IRONSWORD,
 	IID_STEELSWORD,
@@ -397,8 +371,7 @@ u16 CONST_DATA ShopItems_Unk_0866A9EC[] =
 };
 
 // ShopItems @ 0866AA12
-u16 CONST_DATA ShopItems_Unk_0866AA12[] =
-{
+u16 CONST_DATA ShopItems_Unk_0866AA12[] = {
 	IID_KILLINGEDGE,
 	IID_LIGHTBRAND,
 	IID_ARMORSLAYER,
@@ -414,8 +387,7 @@ u16 CONST_DATA ShopItems_Unk_0866AA12[] =
 };
 
 // ShopItems @ 0866AA2A
-u16 CONST_DATA ShopItems_Unk_0866AA2A[] =
-{
+u16 CONST_DATA ShopItems_Unk_0866AA2A[] = {
 	IID_FIRE,
 	IID_THUNDER,
 	IID_ELFIRE,
@@ -428,8 +400,7 @@ u16 CONST_DATA ShopItems_Unk_0866AA2A[] =
 };
 
 // ShopItems @ 0866AA3C
-u16 CONST_DATA ShopItems_Unk_0866AA3C[] =
-{
+u16 CONST_DATA ShopItems_Unk_0866AA3C[] = {
 	IID_HEALSTAFF,
 	IID_MENDSTAFF,
 	IID_RECOVERSTAFF,
@@ -442,8 +413,7 @@ u16 CONST_DATA ShopItems_Unk_0866AA3C[] =
 };
 
 // ShopItems @ 0866AA4E
-u16 CONST_DATA ShopItems_Chapter10B_Armory[] =
-{
+u16 CONST_DATA ShopItems_Chapter10B_Armory[] = {
 	IID_SLIMLANCE,
 	IID_IRONLANCE,
 	IID_STEELLANCE,
@@ -458,8 +428,7 @@ u16 CONST_DATA ShopItems_Chapter10B_Armory[] =
 };
 
 // ShopItems @ 0866AA64
-u16 CONST_DATA ShopItems_Unk_0866AA64[] =
-{
+u16 CONST_DATA ShopItems_Unk_0866AA64[] = {
 	IID_FIRE,
 	IID_THUNDER,
 	IID_LIGHTNING,
@@ -472,8 +441,7 @@ u16 CONST_DATA ShopItems_Unk_0866AA64[] =
 };
 
 // ShopItems @ 0866AA76
-u16 CONST_DATA ShopItems_Unk_0866AA76[] =
-{
+u16 CONST_DATA ShopItems_Unk_0866AA76[] = {
 	IID_IRONSWORD,
 	IID_STEELSWORD,
 	IID_SILVERSWORD,
@@ -494,8 +462,7 @@ u16 CONST_DATA ShopItems_Unk_0866AA76[] =
 };
 
 // ShopItems @ 0866AA98
-u16 CONST_DATA ShopItems_Unk_0866AA98[] =
-{
+u16 CONST_DATA ShopItems_Unk_0866AA98[] = {
 	IID_IRONSWORD,
 	IID_KILLINGEDGE,
 	IID_IRONBLADE,
@@ -511,8 +478,7 @@ u16 CONST_DATA ShopItems_Unk_0866AA98[] =
 };
 
 // ShopItems @ 0866AAB0
-u16 CONST_DATA ShopItems_Unk_0866AAB0[] =
-{
+u16 CONST_DATA ShopItems_Unk_0866AAB0[] = {
 	IID_THUNDER,
 	IID_LIGHTNING,
 	IID_FLUX,
@@ -526,8 +492,7 @@ u16 CONST_DATA ShopItems_Unk_0866AAB0[] =
 };
 
 // ShopItems @ 0866AAC4
-u16 CONST_DATA ShopItems_Unk_0866AAC4[] =
-{
+u16 CONST_DATA ShopItems_Unk_0866AAC4[] = {
 	IID_IRONSWORD,
 	IID_STEELSWORD,
 	IID_SILVERSWORD,
@@ -547,8 +512,7 @@ u16 CONST_DATA ShopItems_Unk_0866AAC4[] =
 };
 
 // ShopItems @ 0866AAE4
-u16 CONST_DATA ShopItems_Unk_0866AAE4[] =
-{
+u16 CONST_DATA ShopItems_Unk_0866AAE4[] = {
 	IID_FIRE,
 	IID_THUNDER,
 	IID_ELFIRE,

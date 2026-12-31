@@ -69,7 +69,8 @@ struct UnkMapCursorProc
 };
 
 /* StartMapMain keeps the controller in struct Proc::ptr at 0x54. */
-struct bm_main_proc {
+struct bm_main_proc
+{
 	PROC_HEADER;
 	bool8 prep_requested;
 };

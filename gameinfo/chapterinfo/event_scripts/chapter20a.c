@@ -19,8 +19,7 @@
 #include "constants/chapters.h"
 
 // EventScr @ 08671690
-EventScr CONST_DATA EventScr_Unk_08671690[] =
-{
+EventScr CONST_DATA EventScr_Unk_08671690[] = {
 	EvtGotoIfNotFlag(0, FLAG_105)
 
 	EvtSetFlag(FLAG_CHAPTER20I_10)
@@ -66,8 +65,7 @@ EvtLabel(0)
 };
 
 // EventScr @ 086717A0
-EventScr CONST_DATA EventScr_Unk_086717A0[] =
-{
+EventScr CONST_DATA EventScr_Unk_086717A0[] = {
 	EvtGotoIfFlag(3, FLAG_105)
 
 	EvtGotoIfFlag(3, FLAG_112)
@@ -89,8 +87,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 08671800
-EventScr CONST_DATA EventScr_Unk_08671800[] =
-{
+EventScr CONST_DATA EventScr_Unk_08671800[] = {
 	EvtWeather(WEATHER_SNOWSTORM)
 	EvtCameraUnit(PID_ROY)
 	EvtFlashCursorUnit(PID_ROY)
@@ -103,8 +100,7 @@ EventScr CONST_DATA EventScr_Unk_08671800[] =
 };
 
 // EventScr @ 08671834
-EventScr CONST_DATA EventScr_Unk_08671834[] =
-{
+EventScr CONST_DATA EventScr_Unk_08671834[] = {
 	EvtGotoIfFunc(7, IsBluePhase)
 
 	EvtClearFlag(FLAG_CHAPTER20I_5)
@@ -124,8 +120,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 086718B0
-EventScr CONST_DATA EventScr_Unk_086718B0[] =
-{
+EventScr CONST_DATA EventScr_Unk_086718B0[] = {
 	EvtOverrideBgm(SONG_33)
 	EvtTalk(MSG_1A5)
 	EvtClearTalk
@@ -138,8 +133,7 @@ EventScr CONST_DATA EventScr_Unk_086718B0[] =
 };
 
 // EventScr @ 086718EC
-EventScr CONST_DATA EventScr_Unk_086718EC[] =
-{
+EventScr CONST_DATA EventScr_Unk_086718EC[] = {
 	EvtOverrideBgm(SONG_33)
 	EvtTalk(MSG_1A6)
 	EvtClearTalk
@@ -152,8 +146,7 @@ EventScr CONST_DATA EventScr_Unk_086718EC[] =
 };
 
 // EventScr @ 08671928
-EventScr CONST_DATA EventScr_Unk_08671928[] =
-{
+EventScr CONST_DATA EventScr_Unk_08671928[] = {
 	EvtOverrideBgm(SONG_33)
 	EvtTalk(MSG_1A7)
 	EvtClearTalk
@@ -166,8 +159,7 @@ EventScr CONST_DATA EventScr_Unk_08671928[] =
 };
 
 // EventScr @ 08671964
-EventScr CONST_DATA EventScr_Unk_08671964[] =
-{
+EventScr CONST_DATA EventScr_Unk_08671964[] = {
 	EvtLowerBgmVolume
 	EvtTalk(MSG_1A8)
 	EvtClearTalk
@@ -177,8 +169,7 @@ EventScr CONST_DATA EventScr_Unk_08671964[] =
 };
 
 // EventScr @ 08671980
-EventScr CONST_DATA EventScr_Unk_08671980[] =
-{
+EventScr CONST_DATA EventScr_Unk_08671980[] = {
 	EvtLowerBgmVolume
 	EvtTalk(MSG_1A9)
 	EvtClearTalk
@@ -188,8 +179,7 @@ EventScr CONST_DATA EventScr_Unk_08671980[] =
 };
 
 // EventScr @ 0867199C
-EventScr CONST_DATA EventScr_Unk_0867199C[] =
-{
+EventScr CONST_DATA EventScr_Unk_0867199C[] = {
 	EvtLowerBgmVolume
 	EvtTalk(MSG_1AA)
 	EvtClearTalk
@@ -199,8 +189,7 @@ EventScr CONST_DATA EventScr_Unk_0867199C[] =
 };
 
 // EventScr @ 086719B8
-EventScr CONST_DATA EventScr_Unk_086719B8[] =
-{
+EventScr CONST_DATA EventScr_Unk_086719B8[] = {
 	EvtGotoIfNotFunc(5, IsJunoBlue)
 
 	EvtGotoIfNotFunc(5, IsZelotBlue)

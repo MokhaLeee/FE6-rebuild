@@ -4,7 +4,8 @@
 #include "prelude.h"
 #include "unit.h"
 
-enum {
+enum
+{
 	DEFEAT_CAUSE_0,
 	DEFEAT_CAUSE_1,
 	DEFEAT_CAUSE_COMBAT,
@@ -14,7 +15,8 @@ enum {
 	DEFEAT_CAUSE_ARENA,
 };
 
-struct PidStats {
+struct PidStats
+{
 	/* 0x00 */ u32 win_count    : 9;
 	/*      */ u32 battle_count : 11;
 	/*      */ u32 exp_gained   : 12;

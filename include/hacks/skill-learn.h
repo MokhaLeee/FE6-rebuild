@@ -34,7 +34,8 @@ extern u16 const *const *const gpPidLearnPersonalSkillList;
  *   learned_skills_personal  32 per-character slots, bit i = that pid's list[i]
  *   skills                   8 extra equipped slots, beside Unit::skills[]
  */
-struct SkillDynStat {
+struct SkillDynStat
+{
 	/* 0x00 */ u8 learned_skills_common[0x40 / 8];
 	/* 0x08 */ u8 learned_skills_personal[0x20 / 8];
 
@@ -62,7 +63,8 @@ void ClearDynSkillStats(void);
  * built with the list; equipped_mapping only reflects the twelve equipped
  * slots and has to be refreshed after equipment changes.
  */
-struct LearnedSkillList {
+struct LearnedSkillList
+{
 	struct SkillListSign sign;
 
 	u8 amt;

@@ -23,6 +23,6 @@ void DoItemAntitoxinAction(ProcPtr proc);
 void DoItemKeyAction(void);
 void StartUnitPromotionAction(struct Unit *unit, int promo_jid, int weapon_handle);
 void DoItemPromoteAction(void);
-void DoUnitPromoteInEvent(struct Unit * unit, int item);
+void DoUnitPromoteInEvent(struct Unit *unit, int item);
 void DoItemStatBoostAction(ProcPtr proc);
 void DoItemAction(ProcPtr proc);

@@ -10,8 +10,8 @@
 // TODO: move (eventfunctions)
 struct Chapter14xTimedMapChangeInfo
 {
-    i32 delay;
-    i32 interval;
+	i32 delay;
+	i32 interval;
 };
 
 extern struct BattleTalkEnt CONST_DATA gBattleDefeatTalkList[];

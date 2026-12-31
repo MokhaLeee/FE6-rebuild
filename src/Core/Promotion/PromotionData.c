@@ -12,7 +12,8 @@
  * The promotion item only decides whether the item can be used at all
  * (see CanUnitUsePromotionItem); the actual choices live here.
  */
-struct PromoChoiceDef {
+struct PromoChoiceDef
+{
 	u8 base_jid;
 	u8 jids[PROMO_CHOICE_MAX];
 };

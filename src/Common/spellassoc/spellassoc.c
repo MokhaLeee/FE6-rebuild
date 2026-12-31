@@ -33,7 +33,7 @@ u16 GetSpellAssocEfxIndex(u16 item)
 	return GetSpellAssoc(item)->efx;
 }
 
-struct ProcScr const * GetSpellAssocManimSpecialScr(int item)
+struct ProcScr const *GetSpellAssocManimSpecialScr(int item)
 {
 	return GetSpellAssoc(item)->scr;
 }

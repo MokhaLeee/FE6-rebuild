@@ -21,8 +21,7 @@
 #include "constants/chapters.h"
 
 // EventScr @ 08672BE4
-EventScr CONST_DATA EventScr_Unk_08672BE4[] =
-{
+EventScr CONST_DATA EventScr_Unk_08672BE4[] = {
 	EvtFunc(InitPlayerDeployUnits)
 	EvtFunc(InitPlayerDeployUnitPositions)
 	EvtFunc(RefreshEntityMaps)
@@ -71,8 +70,7 @@ EvtLabel(6)
 };
 
 // EventScr @ 08672D10
-EventScr CONST_DATA EventScr_Unk_08672D10[] =
-{
+EventScr CONST_DATA EventScr_Unk_08672D10[] = {
 	EvtGotoIfFunc(0, IsThreeOrMoreNonBlueAlive)
 
 EvtLabel(1)
@@ -105,8 +103,7 @@ EvtLabel(0)
 };
 
 // EventScr @ 08672DB4
-EventScr CONST_DATA EventScr_Unk_08672DB4[] =
-{
+EventScr CONST_DATA EventScr_Unk_08672DB4[] = {
 	EvtFadeToBlack(16)
 	EvtExitMap
 	EvtBackground(BACKGROUND_7)
@@ -118,8 +115,7 @@ EventScr CONST_DATA EventScr_Unk_08672DB4[] =
 };
 
 // EventScr @ 08672DE0
-EventScr CONST_DATA EventScr_Unk_08672DE0[] =
-{
+EventScr CONST_DATA EventScr_Unk_08672DE0[] = {
 	EvtFadeToBlack(16)
 	EvtExitMap
 	EvtBackground(BACKGROUND_7)
@@ -131,8 +127,7 @@ EventScr CONST_DATA EventScr_Unk_08672DE0[] =
 };
 
 // EventScr @ 08672E0C
-EventScr CONST_DATA EventScr_FinalEnding[] =
-{
+EventScr CONST_DATA EventScr_FinalEnding[] = {
 	EvtFunc(SetFlagIfDefeatedByBindingBlade)
 	EvtFunc(UpdateEndingId)
 	EvtFadeBgmOut(4)

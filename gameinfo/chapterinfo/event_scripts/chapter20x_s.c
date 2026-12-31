@@ -18,8 +18,7 @@
 #include "constants/iids.h"
 #include "constants/chapters.h"
 
-u32 CONST_DATA Chapter20xS_RealSeizeTileFlags[] =
-{
+u32 CONST_DATA Chapter20xS_RealSeizeTileFlags[] = {
 	FLAG_CHAPTER20XS_10,
 	FLAG_CHAPTER20XS_11,
 	FLAG_CHAPTER20XS_12,
@@ -29,8 +28,7 @@ u32 CONST_DATA Chapter20xS_RealSeizeTileFlags[] =
 };
 
 // EventScr @ 08675768
-EventScr CONST_DATA EventScr_Unk_08675768[] =
-{
+EventScr CONST_DATA EventScr_Unk_08675768[] = {
 	EvtFunc(Chapter20xS_ChooseRealSeizeTile)
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -94,8 +92,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 086758D4
-EventScr CONST_DATA EventScr_Unk_086758D4[] =
-{
+EventScr CONST_DATA EventScr_Unk_086758D4[] = {
 	EvtGotoIfNotFlag(5, FLAG_CHAPTER20XS_10)
 
 	EvtSetFlag(FLAG_3)
@@ -115,8 +112,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 0867592C
-EventScr CONST_DATA EventScr_Unk_0867592C[] =
-{
+EventScr CONST_DATA EventScr_Unk_0867592C[] = {
 	EvtGotoIfNotFlag(5, FLAG_CHAPTER20XS_11)
 
 	EvtSetFlag(FLAG_3)
@@ -136,8 +132,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 08675984
-EventScr CONST_DATA EventScr_Unk_08675984[] =
-{
+EventScr CONST_DATA EventScr_Unk_08675984[] = {
 	EvtGotoIfNotFlag(5, FLAG_CHAPTER20XS_12)
 
 	EvtSetFlag(FLAG_3)
@@ -157,8 +152,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 086759DC
-EventScr CONST_DATA EventScr_Unk_086759DC[] =
-{
+EventScr CONST_DATA EventScr_Unk_086759DC[] = {
 	EvtGotoIfNotFlag(5, FLAG_CHAPTER20XS_13)
 
 	EvtSetFlag(FLAG_3)
@@ -178,8 +172,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 08675A34
-EventScr CONST_DATA EventScr_Unk_08675A34[] =
-{
+EventScr CONST_DATA EventScr_Unk_08675A34[] = {
 	EvtGotoIfNotFlag(5, FLAG_CHAPTER20XS_14)
 
 	EvtSetFlag(FLAG_3)
@@ -199,8 +192,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 08675A8C
-EventScr CONST_DATA EventScr_Unk_08675A8C[] =
-{
+EventScr CONST_DATA EventScr_Unk_08675A8C[] = {
 	EvtGotoIfNotFlag(5, FLAG_CHAPTER20XS_15)
 
 	EvtSetFlag(FLAG_3)
@@ -220,8 +212,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 08675AE4
-EventScr CONST_DATA EventScr_Unk_08675AE4[] =
-{
+EventScr CONST_DATA EventScr_Unk_08675AE4[] = {
 	EvtSetBgm(SONG_27)
 	EvtFadeToBlack(16)
 	EvtExitMap

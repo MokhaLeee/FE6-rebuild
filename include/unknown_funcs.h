@@ -47,7 +47,7 @@
 // StartSioBigSend
 // StartSioBigReceive
 // IsSioBigTransferActive
-u32 SioStrCpy(void const * src, void * dst);
+u32 SioStrCpy(void const *src, void *dst);
 // SIOCON_Init
 // SIOCON_Loop
 // SetBmStLinkArenaFlag

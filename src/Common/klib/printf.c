@@ -374,7 +374,8 @@ exit:
 /**
  * puts
  */
-struct puts_args {
+struct puts_args
+{
 	char *out;
 	size_t len;
 	size_t pos;

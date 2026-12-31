@@ -16,7 +16,8 @@
 
 #define LOOP_CNT_PER_MILLI_SECOND 1000
 
-enum FlashCmd {
+enum FlashCmd
+{
 	FLASH_CMD_ERASE_CHIP = 1,
 	FLASH_CMD_ERASE_SECTOR = 3,
 	FLASH_CMD_ERASE = 8,
@@ -35,7 +36,8 @@ const unsigned char erased_byte_value_vba = 0;
 extern void flash_memcpy(volatile unsigned char *dst, const volatile unsigned char *src, size_t size);
 extern unsigned int flash_absmemcmp(const volatile unsigned char *dst, const volatile unsigned char *src, size_t size);
 
-struct FlashInfo {
+struct FlashInfo
+{
 	u8 device;
 	u8 manufacturer;
 	u8 size;
@@ -52,7 +54,7 @@ const struct FlashInfo flash_chips[] = {
 
 #define FLASH_CHIP_NUM sizeof(flash_chips) / sizeof(flash_chips[0])
 
-// wait until timeout 
+// wait until timeout
 static void wait(int timeout)
 {
 	for (int i = 0; i < LOOP_CNT_PER_MILLI_SECOND * timeout; i++);
@@ -113,7 +115,7 @@ int flash_init(u8 size)
 
 	if (size)
 		gFlashInfo.size = size;
-	
+
 	if (!gFlashInfo.size)
 		return -1;
 
@@ -203,12 +205,13 @@ int flash_read(u32 addr, u8 *data, size_t size)
 		return -1;
 
 	flash_memcpy(data, &flash_mem[addr], size);
-	
+
 	return 0;
 }
 
 // Write Single Data Byte (all device types, except Atmel)
-static int flash_write_byte(u32 addr, u8 data) {
+static int flash_write_byte(u32 addr, u8 data)
+{
 	// write byte command
 	FLASH_CMD(FLASH_CMD_WRITE);
 
@@ -220,7 +223,8 @@ static int flash_write_byte(u32 addr, u8 data) {
 }
 
 // Erase-and-Write 128 Bytes Sector (only Atmel devices)
-static int flash_erase_and_write_atmel(u32 addr, u8 *data) {
+static int flash_erase_and_write_atmel(u32 addr, u8 *data)
+{
 	// disable interrupts
 	u32 i;
 	u16 REG_IME_old = REG_IME;
@@ -241,7 +245,8 @@ static int flash_erase_and_write_atmel(u32 addr, u8 *data) {
 	return wait_until(addr | (FLASH_SECTOR_SIZE_128B - 1), &data[(FLASH_SECTOR_SIZE_128B - 1) - (addr & (FLASH_SECTOR_SIZE_128B - 1))], 20);
 }
 
-static int flash_write_common(u32 addr, u8 *data, size_t size) {
+static int flash_write_common(u32 addr, u8 *data, size_t size)
+{
 	int err;
 	int sectors;
 
@@ -259,7 +264,7 @@ static int flash_write_common(u32 addr, u8 *data, size_t size) {
 			return err;
 	}
 
-	for(size_t i = 0; i < size; i++) {
+	for (size_t i = 0; i < size; i++) {
 		err = flash_write_byte(addr + i, data[i]);
 
 		if (err)
@@ -269,7 +274,8 @@ static int flash_write_common(u32 addr, u8 *data, size_t size) {
 	return 0;
 }
 
-static int flash_write_atmel(u32 addr, u8 *data, size_t size) {
+static int flash_write_atmel(u32 addr, u8 *data, size_t size)
+{
 	int err;
 	int sectors;
 
@@ -301,7 +307,8 @@ static int flash_write_atmel(u32 addr, u8 *data, size_t size) {
 	return 0;
 }
 
-int flash_write(u32 addr, u8 *data, size_t size) {
+int flash_write(u32 addr, u8 *data, size_t size)
+{
 	int err;
 
 	if (data == NULL)

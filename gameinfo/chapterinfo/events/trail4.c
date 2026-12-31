@@ -10,8 +10,7 @@
 #include "constants/iids.h"
 
 // EventListScr @ 0866A680
-EventListScr CONST_DATA EventListScr_Unk_0866A680[] =
-{
+EventListScr CONST_DATA EventListScr_Unk_0866A680[] = {
 	EvtListTurn(0, EventScr_Unk_086760FC, 1, 0, FACTION_BLUE)
 	EvtListTurn(0, EventScr_LoadUnits_Unk_08687184, 3, 0, FACTION_RED)
 	EvtListTurn(0, EventScr_LoadUnits_Unk_08687184, 6, 0, FACTION_RED)
@@ -29,20 +28,17 @@ EventListScr CONST_DATA EventListScr_Unk_0866A680[] =
 };
 
 // EventListScr @ 0866A720
-EventListScr CONST_DATA EventListScr_Unk_0866A720[] =
-{
+EventListScr CONST_DATA EventListScr_Unk_0866A720[] = {
 	EvtListEnd
 };
 
 // EventListScr @ 0866A724
-EventListScr CONST_DATA EventListScr_Unk_0866A724[] =
-{
+EventListScr CONST_DATA EventListScr_Unk_0866A724[] = {
 	EvtListEnd
 };
 
 // EventListScr @ 0866A728
-EventListScr CONST_DATA EventListScr_Unk_0866A728[] =
-{
+EventListScr CONST_DATA EventListScr_Unk_0866A728[] = {
 	EvtListFunc(FLAG_CHAPTER_BASE, EventScr_LoadUnits_Unk_086872E4, AreAllNonBlueUnitsDead)
 	EvtListFunc(FLAG_3, EventScr_Unk_08676104, TrialD_CheckBerserkerDefeated)
 	EvtListFlag(FLAG_3, EventScr_Unk_08676128, FLAG_101)
@@ -51,8 +47,7 @@ EventListScr CONST_DATA EventListScr_Unk_0866A728[] =
 };
 
 // ChapterEventInfo @ 0866A75C
-struct ChapterEventInfo CONST_DATA ChapterEventInfo_Xmap4 =
-{
+struct ChapterEventInfo CONST_DATA ChapterEventInfo_Xmap4 = {
 	.event_list_turn = EventListScr_Unk_0866A680,
 	.event_list_talk = EventListScr_Unk_0866A720,
 	.event_list_tile = EventListScr_Unk_0866A724,

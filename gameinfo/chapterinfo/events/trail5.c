@@ -10,8 +10,7 @@
 #include "constants/iids.h"
 
 // EventListScr @ 0866A778
-EventListScr CONST_DATA EventListScr_TrialE_Turn[] =
-{
+EventListScr CONST_DATA EventListScr_TrialE_Turn[] = {
 	EvtListTurn(0, EventScr_TrialE_Opening, 1, 0, FACTION_BLUE)
 	EvtListTurn(0, EventScr_LoadUnits_TrialE_Turn10Extra, 10, 22, FACTION_RED)
 	EvtListTurn(0, EventScr_LoadUnits_TrialE_Turn12Extra, 12, 24, FACTION_RED)
@@ -23,20 +22,17 @@ EventListScr CONST_DATA EventListScr_TrialE_Turn[] =
 };
 
 // EventListScr @ 0866A7D0
-EventListScr CONST_DATA EventListScr_TrialE_Talk[] =
-{
+EventListScr CONST_DATA EventListScr_TrialE_Talk[] = {
 	EvtListEnd
 };
 
 // EventListScr @ 0866A7D4
-EventListScr CONST_DATA EventListScr_TrialE_Tile[] =
-{
+EventListScr CONST_DATA EventListScr_TrialE_Tile[] = {
 	EvtListEnd
 };
 
 // EventListScr @ 0866A7D8
-EventListScr CONST_DATA EventListScr_TrialE_Move[] =
-{
+EventListScr CONST_DATA EventListScr_TrialE_Move[] = {
 	EvtListFunc(FLAG_3, EventScr_TrialE_Victory, AreAllNonBlueUnitsDead)
 	EvtListFlag(FLAG_3, EventScr_TrialE_Failure, FLAG_101)
 	EvtListFlag(0, EventScr_GameOver, FLAG_101)
@@ -44,8 +40,7 @@ EventListScr CONST_DATA EventListScr_TrialE_Move[] =
 };
 
 // ChapterEventInfo @ 0866A800
-struct ChapterEventInfo CONST_DATA ChapterEventInfo_Xmap5 =
-{
+struct ChapterEventInfo CONST_DATA ChapterEventInfo_Xmap5 = {
 	.event_list_turn = EventListScr_TrialE_Turn,
 	.event_list_talk = EventListScr_TrialE_Talk,
 	.event_list_tile = EventListScr_TrialE_Tile,

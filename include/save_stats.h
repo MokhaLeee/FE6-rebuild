@@ -10,9 +10,9 @@
 
 struct ChapterStats
 {
-    u16 chapter_id   : 6;
-    u16 chapter_turn : 10;
-    u16 chapter_time : 16; // in increments of 3 seconds
+	u16 chapter_id   : 6;
+	u16 chapter_turn : 10;
+	u16 chapter_time : 16; // in increments of 3 seconds
 };
 
 #define CHAPTER_STATS_COUNT 32
@@ -20,10 +20,10 @@ struct ChapterStats
 extern struct ChapterStats EWRAM_DATA gChapterStats[CHAPTER_STATS_COUNT];
 
 void ClearChapterStats(void);
-struct ChapterStats * GetChapterStats(int num);
-bool IsValidChapterStats(struct ChapterStats * chapter_stats);
+struct ChapterStats *GetChapterStats(int num);
+bool IsValidChapterStats(struct ChapterStats *chapter_stats);
 int GetNextChapterStatsSlot(void);
-void RegisterChapterStats(struct PlaySt * play_st);
+void RegisterChapterStats(struct PlaySt *play_st);
 int GetNewPlaythroughId(void);
 int GetGlobalCompletedPlaythroughCount(void);
 void WriteCompletedPlaythroughSaveData(void);

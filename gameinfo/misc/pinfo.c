@@ -108,7 +108,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.growth_res = 15,
 		.growth_lck = 25,
 		.banim_pal = { BANIM_PAL_24, BANIM_PAL_26 },
-		.attributes = 0, 
+		.attributes = 0,
 		.support_info = &SupportInfo_Sin,
 	},
 
@@ -156,8 +156,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_res = 9,
 		.base_lck = 12,
 		.bonus_con = 1,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_SWORD] = WEXP_C,
 			[ITEM_KIND_BOW] = WEXP_S,
 		},
@@ -189,8 +188,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_res = 9,
 		.base_lck = 12,
 		.bonus_con = 1,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_SWORD] = WEXP_C,
 			[ITEM_KIND_BOW] = WEXP_A,
 		},
@@ -222,8 +220,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_res = 1,
 		.base_lck = 2,
 		.bonus_con = 3,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_LANCE] = WEXP_C,
 		},
 		.growth_hp = 100,
@@ -254,8 +251,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_def = 2,
 		.base_lck = 4,
 		.bonus_con = 1,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_LANCE] = WEXP_C,
 		},
 		.growth_hp = 90,
@@ -311,8 +307,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_res = 2,
 		.base_lck = 11,
 		.bonus_con = 2,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_LANCE] = WEXP_A,
 			[ITEM_KIND_AXE] = WEXP_A,
 		},
@@ -344,8 +339,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_res = 2,
 		.base_lck = 11,
 		.bonus_con = 2,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_LANCE] = WEXP_A,
 			[ITEM_KIND_AXE] = WEXP_A,
 		},
@@ -431,8 +425,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_res = 4,
 		.base_lck = 10,
 		.bonus_con = -1,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_BOW] = WEXP_A,
 		},
 		.growth_hp = 60,
@@ -463,8 +456,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_def = 1,
 		.base_lck = 2,
 		.bonus_con = 1,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_STAFF] = WEXP_C,
 		},
 		.growth_hp = 60,
@@ -491,8 +483,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_skl = 4,
 		.base_spd = 6,
 		.base_lck = 8,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_STAFF] = WEXP_A,
 		},
 		.growth_hp = 45,
@@ -523,8 +514,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_def = 2,
 		.base_res = 22,
 		.base_lck = 11,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_STAFF] = WEXP_S,
 			[ITEM_KIND_LIGHT] = WEXP_A,
 		},
@@ -555,8 +545,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_def = 2,
 		.base_res = 22,
 		.base_lck = 11,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_STAFF] = WEXP_S,
 			[ITEM_KIND_LIGHT] = WEXP_A,
 		},
@@ -612,8 +601,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_def = 10,
 		.base_res = 11,
 		.base_lck = 18,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_SWORD] = WEXP_S,
 		},
 		.growth_hp = 210,
@@ -669,8 +657,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_def = 3,
 		.base_lck = 2,
 		.bonus_con = -1,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_SWORD] = WEXP_C,
 		},
 		.growth_hp = 80,
@@ -702,8 +689,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_res = 1,
 		.base_lck = 5,
 		.bonus_con = 4,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_SWORD] = WEXP_C,
 		},
 		.growth_hp = 90,
@@ -840,8 +826,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_res = 8,
 		.base_lck = 12,
 		.bonus_con = 1,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_SWORD] = WEXP_A,
 			[ITEM_KIND_LANCE] = WEXP_A,
 			[ITEM_KIND_AXE] = WEXP_C,
@@ -874,8 +859,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_def = 6,
 		.base_res = 7,
 		.base_lck = 9,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_BOW] = WEXP_B,
 		},
 		.growth_hp = 70,
@@ -906,8 +890,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_def = 1,
 		.base_res = 5,
 		.base_lck = 10,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_LANCE] = WEXP_A,
 		},
 		.growth_hp = 60,
@@ -939,8 +922,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_res = 3,
 		.base_lck = 11,
 		.bonus_con = 2,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_SWORD] = WEXP_C,
 		},
 		.growth_hp = 90,
@@ -971,8 +953,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_def = 1,
 		.base_lck = 4,
 		.bonus_con = 2,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_AXE] = WEXP_D,
 		},
 		.growth_hp = 75,
@@ -1033,8 +1014,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_res = 3,
 		.base_lck = 14,
 		.bonus_con = 1,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_AXE] = WEXP_A,
 			[ITEM_KIND_BOW] = WEXP_D,
 		},
@@ -1066,8 +1046,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_res = 3,
 		.base_lck = 14,
 		.bonus_con = 1,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_AXE] = WEXP_A,
 			[ITEM_KIND_BOW] = WEXP_D,
 		},
@@ -1131,8 +1110,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_spd = 2,
 		.base_res = 3,
 		.base_lck = 4,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_ANIMA] = WEXP_C,
 		},
 		.growth_hp = 45,
@@ -1163,8 +1141,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_res = 6,
 		.base_lck = 10,
 		.bonus_con = 1,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_ANIMA] = WEXP_C,
 		},
 		.growth_hp = 75,
@@ -1195,8 +1172,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_def = 2,
 		.base_res = 11,
 		.base_lck = 15,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_STAFF] = WEXP_A,
 			[ITEM_KIND_ELDER] = WEXP_A,
 		},
@@ -1227,8 +1203,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_def = 2,
 		.base_res = 12,
 		.base_lck = 16,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_STAFF] = WEXP_A,
 			[ITEM_KIND_ELDER] = WEXP_A,
 		},
@@ -1260,8 +1235,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_res = 6,
 		.base_lck = 6,
 		.bonus_con = -1,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_ELDER] = WEXP_C,
 		},
 		.growth_hp = 55,
@@ -1318,8 +1292,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_res = 8,
 		.base_lck = 14,
 		.bonus_con = 1,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_LANCE] = WEXP_A,
 		},
 		.growth_hp = 50,
@@ -1350,8 +1323,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_res = 8,
 		.base_lck = 14,
 		.bonus_con = 1,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_SWORD] = WEXP_E,
 			[ITEM_KIND_LANCE] = WEXP_S,
 		},
@@ -1409,8 +1381,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_def = 2,
 		.base_res = 4,
 		.base_lck = 3,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_LANCE] = WEXP_C,
 		},
 		.growth_hp = 60,
@@ -1439,8 +1410,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_def = 2,
 		.base_res = 4,
 		.base_lck = 3,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_LANCE] = WEXP_C,
 		},
 		.growth_hp = 60,
@@ -1527,8 +1497,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_res = 13,
 		.base_lck = 11,
 		.bonus_con = 1,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_SWORD] = WEXP_A,
 			[ITEM_KIND_LANCE] = WEXP_A,
 		},
@@ -1610,8 +1579,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_spd = 3,
 		.base_res = 3,
 		.base_lck = 3,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_ELDER] = WEXP_C,
 		},
 		.growth_hp = 60,
@@ -1642,8 +1610,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_def = 6,
 		.base_res = 3,
 		.base_lck = 5,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_LANCE] = WEXP_C,
 		},
 		.growth_hp = 75,
@@ -1674,8 +1641,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_def = 3,
 		.base_lck = 5,
 		.bonus_con = 3,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_AXE] = WEXP_C,
 		},
 		.growth_hp = 90,
@@ -1733,8 +1699,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_res = 1,
 		.base_lck = 6,
 		.bonus_con = 1,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_SWORD] = WEXP_C,
 		},
 		.growth_hp = 75,
@@ -1792,8 +1757,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_def = 3,
 		.base_res = 4,
 		.base_lck = 5,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_SWORD] = WEXP_C,
 			[ITEM_KIND_LANCE] = WEXP_A,
 			[ITEM_KIND_AXE] = WEXP_D,
@@ -1826,8 +1790,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_def = 2,
 		.base_res = 4,
 		.base_lck = 6,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_AXE] = WEXP_B,
 		},
 		.growth_hp = 75,
@@ -1857,8 +1820,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_def = 2,
 		.base_res = 4,
 		.base_lck = 6,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_AXE] = WEXP_B,
 		},
 		.growth_hp = 75,
@@ -1888,8 +1850,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_def = 3,
 		.base_res = 5,
 		.base_lck = 10,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_ANIMA] = WEXP_A,
 		},
 		.growth_hp = 60,
@@ -1920,8 +1881,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_def = 5,
 		.base_lck = 9,
 		.bonus_con = 1,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_AXE] = WEXP_B,
 		},
 		.growth_hp = 85,
@@ -1951,8 +1911,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_def = 5,
 		.base_lck = 9,
 		.bonus_con = 1,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_AXE] = WEXP_B,
 		},
 		.growth_hp = 85,
@@ -2002,8 +1961,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_def = 16,
 		.base_res = 12,
 		.base_lck = 14,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_SWORD] = WEXP_A,
 			[ITEM_KIND_LANCE] = WEXP_S,
 			[ITEM_KIND_AXE] = WEXP_C,
@@ -2035,8 +1993,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_def = 10,
 		.base_res = 20,
 		.base_lck = 24,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_STAFF] = WEXP_A,
 			[ITEM_KIND_ANIMA] = WEXP_B,
 			[ITEM_KIND_LIGHT] = WEXP_S,
@@ -2232,8 +2189,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_def = 2,
 		.base_res = 2,
 		.base_lck = 2,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_SWORD] = WEXP_C,
 		},
 		.growth_hp = 85,
@@ -2261,8 +2217,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_def = 4,
 		.base_res = 1,
 		.base_lck = 2,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_AXE] = WEXP_A,
 		},
 		.growth_hp = 85,
@@ -2290,8 +2245,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_def = 2,
 		.base_res = 4,
 		.base_lck = 3,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_ELDER] = WEXP_C,
 		},
 		.growth_hp = 85,
@@ -2319,8 +2273,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_res = 1,
 		.base_lck = 4,
 		.bonus_con = 1,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_LANCE] = WEXP_B,
 		},
 		.growth_hp = 85,
@@ -2349,8 +2302,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_res = 2,
 		.base_lck = 8,
 		.bonus_con = 1,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_LANCE] = WEXP_A,
 			[ITEM_KIND_AXE] = WEXP_A,
 		},
@@ -2380,8 +2332,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_res = 2,
 		.base_lck = 5,
 		.bonus_con = 2,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_AXE] = WEXP_A,
 		},
 		.growth_hp = 85,
@@ -2432,8 +2383,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_def = 1,
 		.base_res = 1,
 		.base_lck = 4,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_LANCE] = WEXP_A,
 		},
 		.growth_hp = 85,
@@ -2460,8 +2410,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_def = 6,
 		.base_res = 5,
 		.base_lck = 9,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_LANCE] = WEXP_A,
 		},
 		.growth_hp = 85,
@@ -2489,8 +2438,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_res = 9,
 		.base_lck = 10,
 		.bonus_con = 1,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_STAFF] = WEXP_A,
 			[ITEM_KIND_LIGHT] = WEXP_A,
 		},
@@ -2566,8 +2514,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_def = 10,
 		.base_res = 11,
 		.base_lck = 13,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_SWORD] = WEXP_A,
 			[ITEM_KIND_LANCE] = WEXP_A,
 		},
@@ -2597,8 +2544,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_res = 3,
 		.base_lck = 8,
 		.bonus_con = 2,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_SWORD] = WEXP_A,
 		},
 		.growth_hp = 85,
@@ -2674,8 +2620,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_def = 5,
 		.base_res = 6,
 		.base_lck = 10,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_LANCE] = WEXP_A,
 		},
 		.growth_hp = 85,
@@ -2702,8 +2647,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_def = 8,
 		.base_res = 7,
 		.base_lck = 13,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_LANCE] = WEXP_A,
 			[ITEM_KIND_AXE] = WEXP_A,
 		},
@@ -2732,8 +2676,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_res = 9,
 		.base_lck = 12,
 		.bonus_con = 1,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_STAFF] = WEXP_A,
 			[ITEM_KIND_LIGHT] = WEXP_A,
 		},
@@ -2762,8 +2705,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_res = 10,
 		.base_lck = 14,
 		.bonus_con = 1,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_LANCE] = WEXP_A,
 		},
 		.growth_hp = 85,
@@ -2791,8 +2733,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_res = 8,
 		.base_lck = 13,
 		.bonus_con = 1,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_LANCE] = WEXP_A,
 			[ITEM_KIND_AXE] = WEXP_A,
 		},
@@ -2823,8 +2764,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_res = 14,
 		.base_lck = 12,
 		.bonus_con = 5,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_LANCE] = WEXP_A,
 			[ITEM_KIND_AXE] = WEXP_A,
 		},
@@ -2855,8 +2795,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_res = 19,
 		.base_lck = 17,
 		.bonus_con = 1,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_STAFF] = WEXP_A,
 			[ITEM_KIND_ANIMA] = WEXP_A,
 		},
@@ -2886,8 +2825,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_def = 7,
 		.base_res = 14,
 		.base_lck = 15,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_SWORD] = WEXP_S,
 		},
 		.growth_hp = 85,
@@ -2986,8 +2924,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_def = 2,
 		.base_res = 3,
 		.base_lck = 4,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_LANCE] = WEXP_A,
 		},
 		.growth_hp = 85,
@@ -3015,8 +2952,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_def = 7,
 		.base_res = 10,
 		.base_lck = 12,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_SWORD] = WEXP_B,
 			[ITEM_KIND_BOW] = WEXP_B,
 		},
@@ -3044,8 +2980,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_def = 6,
 		.base_res = 12,
 		.base_lck = 11,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_SWORD] = WEXP_B,
 		},
 		.growth_hp = 85,
@@ -3092,8 +3027,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.jid_default = JID_SOLDIER,
 		.chibi_id = FID_FACTION_CHIBI_3 - FID_FACTION_CHIBI,
 		.base_level = 3,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_LANCE] = WEXP_D,
 		},
 		.attributes = 0,
@@ -3106,8 +3040,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.jid_default = JID_MERCENARY,
 		.chibi_id = FID_FACTION_CHIBI_3 - FID_FACTION_CHIBI,
 		.base_level = 3,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_SWORD] = WEXP_C,
 		},
 		.growth_hp = 85,
@@ -3137,8 +3070,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.jid_default = JID_ARCHER,
 		.chibi_id = FID_FACTION_CHIBI_3 - FID_FACTION_CHIBI,
 		.base_level = 1,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_LANCE] = WEXP_D,
 		},
 		.attributes = 0,
@@ -4324,8 +4256,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_spd = 6,
 		.base_def = 3,
 		.base_lck = 5,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_SWORD] = WEXP_S,
 			[ITEM_KIND_AXE] = WEXP_A,
 		},
@@ -4393,8 +4324,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_def = 5,
 		.base_res = 3,
 		.base_lck = 6,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_AXE] = WEXP_S,
 		},
 		.growth_hp = 85,
@@ -4421,8 +4351,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_def = 5,
 		.base_res = 9,
 		.base_lck = 7,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_STAFF] = WEXP_A,
 			[ITEM_KIND_ANIMA] = WEXP_S,
 		},
@@ -4450,8 +4379,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_def = 4,
 		.base_res = 12,
 		.base_lck = 10,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_SWORD] = WEXP_A,
 			[ITEM_KIND_LANCE] = WEXP_S,
 			[ITEM_KIND_AXE] = WEXP_A,
@@ -4531,8 +4459,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_def = 6,
 		.base_res = 7,
 		.base_lck = 14,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_SWORD] = WEXP_A,
 			[ITEM_KIND_BOW] = WEXP_A,
 		},
@@ -4560,8 +4487,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_def = 6,
 		.base_res = 7,
 		.base_lck = 14,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_STAFF] = WEXP_A,
 			[ITEM_KIND_ELDER] = WEXP_A,
 		},
@@ -4589,8 +4515,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_def = 6,
 		.base_res = 7,
 		.base_lck = 14,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_SWORD] = WEXP_A,
 			[ITEM_KIND_BOW] = WEXP_A,
 		},
@@ -4618,8 +4543,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_def = 6,
 		.base_res = 7,
 		.base_lck = 14,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_STAFF] = WEXP_A,
 			[ITEM_KIND_ELDER] = WEXP_A,
 		},
@@ -4647,8 +4571,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_def = 6,
 		.base_res = 7,
 		.base_lck = 14,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_SWORD] = WEXP_A,
 			[ITEM_KIND_BOW] = WEXP_A,
 		},
@@ -4676,8 +4599,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_def = 6,
 		.base_res = 7,
 		.base_lck = 14,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_STAFF] = WEXP_A,
 			[ITEM_KIND_ELDER] = WEXP_A,
 		},
@@ -4705,8 +4627,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_def = 11,
 		.base_res = 14,
 		.base_lck = 13,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_STAFF] = WEXP_A,
 			[ITEM_KIND_ELDER] = WEXP_S,
 		},
@@ -4751,8 +4672,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_def = 10,
 		.base_lck = 15,
 		.bonus_con = 2,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_STAFF] = WEXP_A,
 			[ITEM_KIND_LIGHT] = WEXP_S,
 		},
@@ -4798,8 +4718,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_res = 7,
 		.base_lck = 10,
 		.bonus_con = -1,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_LANCE] = WEXP_A,
 			[ITEM_KIND_AXE] = WEXP_A,
 		},
@@ -4934,8 +4853,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_res = 12,
 		.base_lck = 15,
 		.bonus_con = 5,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_LANCE] = WEXP_A,
 			[ITEM_KIND_AXE] = WEXP_A,
 		},
@@ -4963,8 +4881,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_spd = 2,
 		.base_def = 2,
 		.bonus_con = 1,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_LANCE] = WEXP_C,
 		},
 		.growth_hp = 80,
@@ -4987,8 +4904,7 @@ GAMEINFO_DATA struct PInfo const PInfoTable[] = {
 		.base_level = 3,
 		.base_hp = -2,
 		.base_spd = 1,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_LANCE] = WEXP_D,
 		},
 		.attributes = 0,

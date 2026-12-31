@@ -191,7 +191,8 @@ static void put_dual_card(void)
  * has no data source yet, so a label plus rows would always be empty. Add the
  * list (and rerun the split) when that port lands.
  */
-enum {
+enum
+{
 	MSS_LPAGE1_NAME_ROWS = 3,
 	MSS_LPAGE1_ICON_COLS = 9,
 	MSS_LPAGE1_ICON_ROWS = 5,
@@ -315,7 +316,8 @@ static void mss_put_stat(int num, int x, int y, int base, int total, int max)
  * rate so a stat that grows quickly stands out; Mov has no growth value and
  * keeps the gold every label used to have.
  */
-struct MssGrowthLabel {
+struct MssGrowthLabel
+{
 	u8 text; /* MSS_TEXT_* */
 	u8 x, y;
 	int (*growth)(struct Unit *unit);
@@ -392,7 +394,8 @@ static void put_rpage1()
 /**
  * page 1
  */
-enum {
+enum
+{
 	MSS_EQUIP_LINE = 25,
 	MSS_EQUIP_LINE_END = 26,
 	MSS_EQUIP_LINE_X = 1,
@@ -405,9 +408,8 @@ static void put_equip_line(int slot)
 	int i;
 
 	/* thin underline under the equipped item, fading out under the "E" */
-	for (i = 0; i < MSS_EQUIP_LINE_WIDTH - 1; i++) {
+	for (i = 0; i < MSS_EQUIP_LINE_WIDTH - 1; i++)
 		tm[i] = TILEREF(BGCHR_MSS_UI + MSS_EQUIP_LINE, BGPAL_MSS_UI);
-	}
 
 	tm[MSS_EQUIP_LINE_WIDTH - 1] = TILEREF(BGCHR_MSS_UI + MSS_EQUIP_LINE_END, BGPAL_MSS_UI);
 }
@@ -467,9 +469,8 @@ static void put_item_info(int y)
 
 	PutText(text, TmBuff_MssL0 + TM_OFFSET(1, y));
 
-	if (rank_special >= 0) {
+	if (rank_special >= 0)
 		PutSpecialChar(TmBuff_MssL0 + TM_OFFSET(5, y), rank_color, rank_special);
-	}
 }
 
 static void put_lpage2(void)
@@ -534,7 +535,10 @@ static void put_rpage2()
 /**
  * page 2 (SUPPORT / WEAPON)
  */
-enum { MSS_SUPPORT_MAX_SHOW = MAX_SIMULTANEOUS_SUPPORT_COUNT_PER_UNIT };
+enum
+{
+	MSS_SUPPORT_MAX_SHOW = MAX_SIMULTANEOUS_SUPPORT_COUNT_PER_UNIT
+};
 
 static void put_lpage3(void)
 {
@@ -681,7 +685,8 @@ static void put_rpage3(void)
  * and shows through the transparent parts of the portrait art; the rest of
  * the panel keeps the default dark fill painted by Tsa_Mss_Dual.
  */
-enum {
+enum
+{
 	MSS_MATTING_TILE = 21,
 	MSS_MATTING_X = 2,
 	MSS_MATTING_Y = 2,

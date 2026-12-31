@@ -3,7 +3,8 @@
 #include "prelude.h"
 #include "proc.h"
 
-enum {
+enum
+{
 	POPUP_CMD_END,
 	POPUP_CMD_SPACE,
 	POPUP_CMD_ITEM_NAME,
@@ -29,12 +30,14 @@ enum {
 #define POPUP_NUMBER { POPUP_CMD_NUMBER, 0 }
 #define POPUP_SONG(song) { POPUP_CMD_SONG, (song) }
 
-struct PopupInfo {
+struct PopupInfo
+{
 	/* 00 */ u8 cmd;
 	/* 04 */ int arg;
 };
 
-struct PopupProc {
+struct PopupProc
+{
 	/* 00 */ PROC_HEADER;
 
 	/* 2C */ struct PopupInfo const *info;

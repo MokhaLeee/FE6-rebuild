@@ -33,29 +33,25 @@ static void setup_status(void)
 	SetGold(GetGold() + 5000);
 }
 
-static struct UnitInfo const UnitInfo_Chapter1_BlueA[] =
-{
+static struct UnitInfo const UnitInfo_Chapter1_BlueA[] = {
 	{ PID_ROY, 0, 0, FALSE, FACTION_ID_BLUE, 1, 4, 20, 5, 18, { IID_RAPIER, IID_VULNERARY }, { 0 } },
 	{ PID_MARCUS, 0, PID_ROY, FALSE, FACTION_ID_BLUE, 1, 5, 20, 4, 17, { IID_IRONSWORD, IID_SILVERLANCE }, { 0 } },
 	{ 0 }, // end
 };
 
-static struct UnitInfo const UnitInfo_Chapter1_BlueB[] =
-{
+static struct UnitInfo const UnitInfo_Chapter1_BlueB[] = {
 	{ PID_ALEN, 0, PID_ROY, FALSE, FACTION_ID_BLUE, 1, 3, 20, 6, 17, { IID_IRONSWORD, IID_IRONLANCE }, { 0 } },
 	{ PID_BORS, 0, PID_ROY, FALSE, FACTION_ID_BLUE, 1, 4, 20, 6, 19, { IID_IRONLANCE, IID_VULNERARY, IID_IRONSHIELD }, { 0 } },
 	{ PID_WOLT, 0, PID_ROY, FALSE, FACTION_ID_BLUE, 1, 5, 20, 5, 16, { IID_IRONBOW, IID_VULNERARY, IID_BALLISTA }, { 0 } },
 	{ 0 }, // end
 };
 
-static struct UnitInfo const UnitInfo_Chapter1_Lance[] =
-{
+static struct UnitInfo const UnitInfo_Chapter1_Lance[] = {
 	{ PID_LANCE, 0, PID_ROY, FALSE, FACTION_ID_BLUE, 1, 13, 9, 5, 17, { IID_IRONSWORD, IID_JAVELIN, IID_VULNERARY }, { 0 } },
 	{ 0 }, // end
 };
 
-static struct UnitInfo const UnitInfo_Chapter1_RedA[] =
-{
+static struct UnitInfo const UnitInfo_Chapter1_RedA[] = {
 	{ PID_CHAPTER1_ARCHER, JID_ARCHER, PID_CHAPTER1_4A, FALSE, FACTION_ID_RED, 1, 4, 0, 4, 2, { IID_IRONBOW }, { AI_A_00, AI_B_06, 0x29, 0x00 } },
 	{ PID_CHAPTER1_4A, JID_FIGHTER, 0, FALSE, FACTION_ID_RED, 5, 8, 0, 8, 6, { IID_STEELAXE }, { AI_A_03, AI_B_03, 0x09, 0x20 } },
 	{ PID_CHAPTER1_BANDIT, JID_FIGHTER, PID_CHAPTER1_4A, FALSE, FACTION_ID_RED, 1, 5, 6, 4, 3, { IID_IRONAXE }, { AI_A_00, AI_B_06, 0x09, 0x00 } },
@@ -64,8 +60,7 @@ static struct UnitInfo const UnitInfo_Chapter1_RedA[] =
 	{ 0 }, // end
 };
 
-static struct UnitInfo const UnitInfo_Chapter1_RedB[] =
-{
+static struct UnitInfo const UnitInfo_Chapter1_RedB[] = {
 	{ PID_CHAPTER1_BANDIT, JID_FIGHTER, PID_CHAPTER1_4A, FALSE, FACTION_ID_RED, 1, 11, 4, 11, 9, { IID_IRONAXE }, { AI_A_00, AI_B_03, 0x09, 0x00 } },
 	{ PID_CHAPTER1_BANDIT, JID_FIGHTER, PID_CHAPTER1_4A, FALSE, FACTION_ID_RED, 1, 12, 4, 12, 9, { IID_IRONAXE }, { AI_A_00, AI_B_03, 0x09, 0x00 } },
 	{ PID_CHAPTER1_BANDIT, JID_FIGHTER, PID_CHAPTER1_4A, FALSE, FACTION_ID_RED, 1, 10, 2, 14, 7, { IID_IRONAXE }, { AI_A_00, AI_B_03, 0x09, 0x00 } },
@@ -73,8 +68,7 @@ static struct UnitInfo const UnitInfo_Chapter1_RedB[] =
 	{ 0 }, // end
 };
 
-static struct UnitInfo const UnitInfo_Chapter1_RedC[] =
-{
+static struct UnitInfo const UnitInfo_Chapter1_RedC[] = {
 	{ PID_CHAPTER1_BANDIT, JID_FIGHTER, PID_CHAPTER1_4A, FALSE, FACTION_ID_RED, 1, 15, 7, 10, 15, { IID_IRONAXE }, { AI_A_00, AI_B_00, 0x09, 0x00 } },
 	{ PID_CHAPTER1_BANDIT, JID_FIGHTER, PID_CHAPTER1_4A, FALSE, FACTION_ID_RED, 1, 15, 8, 11, 14, { IID_IRONAXE }, { AI_A_00, AI_B_00, 0x09, 0x00 } },
 	{ PID_CHAPTER1_BANDIT, JID_FIGHTER, PID_CHAPTER1_4A, FALSE, FACTION_ID_RED, 1, 14, 9, 15, 13, { IID_IRONAXE }, { AI_A_00, AI_B_00, 0x09, 0x00 } },
@@ -82,19 +76,16 @@ static struct UnitInfo const UnitInfo_Chapter1_RedC[] =
 	{ 0 }, // end
 };
 
-static struct UnitInfo const UnitInfo_Chapter1_RedDummy[] =
-{
+static struct UnitInfo const UnitInfo_Chapter1_RedDummy[] = {
 	{ 0 }, // end
 };
 
-static struct UnitInfo const UnitInfo_Chapter1_Pillager[] =
-{
+static struct UnitInfo const UnitInfo_Chapter1_Pillager[] = {
 	{ PID_CHAPTER1_PILLAGER, 0, PID_CHAPTER1_4A, FALSE, FACTION_ID_RED, 1, 10, 4, 10, 7, { IID_IRONAXE }, { AI_A_00, AI_B_04, 0x09, 0x00 } },
 	{ 0 }, // end
 };
 
-static EventScr const EventScr_Chapter1_Opening[] =
-{
+static EventScr const EventScr_Chapter1_Opening[] = {
 	EvtUnitCameraOff
 	EvtLoadUnits(UnitInfo_Chapter1_RedA)
 	EvtMoveWait
@@ -115,15 +106,13 @@ static EventScr const EventScr_Chapter1_Opening[] =
 	EvtEnd
 };
 
-static EventScr const EventScr_Chapter1_Thief[] =
-{
+static EventScr const EventScr_Chapter1_Thief[] = {
 	EvtLoadUnits(UnitInfo_Chapter1_Pillager)
 	EvtMoveWait
 	EvtEnd
 };
 
-static EventScr const EventScr_Chapter1_ReinforceB[] =
-{
+static EventScr const EventScr_Chapter1_ReinforceB[] = {
 	EvtCamera(11, 5)
 	EvtLoadUnits(UnitInfo_Chapter1_RedB)
 	EvtMoveWait
@@ -132,15 +121,13 @@ static EventScr const EventScr_Chapter1_ReinforceB[] =
 	EvtEnd
 };
 
-static EventScr const EventScr_Chapter1_ReinforceC[] =
-{
+static EventScr const EventScr_Chapter1_ReinforceC[] = {
 	EvtLoadUnits(UnitInfo_Chapter1_RedC)
 	EvtMoveWait
 	EvtEnd
 };
 
-static CONTENT_DATA EventScr const EventScr_Chapter1_FirstRedTurn[] =
-{
+static CONTENT_DATA EventScr const EventScr_Chapter1_FirstRedTurn[] = {
 	// EvtSetBgm(SONG_02)
 	EvtCamera(8, 3)
 	EvtMoveWait
@@ -151,8 +138,7 @@ static CONTENT_DATA EventScr const EventScr_Chapter1_FirstRedTurn[] =
 	EvtEnd
 };
 
-static EventScr const EventScr_Chapter1_Village[] =
-{
+static EventScr const EventScr_Chapter1_Village[] = {
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -169,16 +155,14 @@ static EventScr const EventScr_Chapter1_Village[] =
 	EvtEnd
 };
 
-static EventScr const EventScr_Chapter1_TopVillageDummy[] =
-{
+static EventScr const EventScr_Chapter1_TopVillageDummy[] = {
 	EvtNoSkip
 	EvtGiveItem(IID_IRONSWORD)
 	EvtClearSkip
 	EvtEnd
 };
 
-static EventScr const EventScr_Chapter1_HouseA[] =
-{
+static EventScr const EventScr_Chapter1_HouseA[] = {
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -192,8 +176,7 @@ static EventScr const EventScr_Chapter1_HouseA[] =
 	EvtEnd
 };
 
-static EventScr const EventScr_Chapter1_HouseB[] =
-{
+static EventScr const EventScr_Chapter1_HouseB[] = {
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -207,8 +190,7 @@ static EventScr const EventScr_Chapter1_HouseB[] =
 	EvtEnd
 };
 
-static EventScr const EventScr_Chapter1_HouseC[] =
-{
+static EventScr const EventScr_Chapter1_HouseC[] = {
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -222,8 +204,7 @@ static EventScr const EventScr_Chapter1_HouseC[] =
 	EvtEnd
 };
 
-static EventScr const EventScr_Chapter1_Victory[] =
-{
+static EventScr const EventScr_Chapter1_Victory[] = {
 	EvtSetBgm(SONG_27)
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -250,8 +231,7 @@ EvtLabel(0)
 /**
  * event info
  */
-static EventListScr const EventListScr_Chapter1_Turn[] =
-{
+static EventListScr const EventListScr_Chapter1_Turn[] = {
 	EvtListTurn(0, EventScr_Chapter1_Opening, 1, 0, FACTION_BLUE)
 	EvtListTurn(FLAG_CHAPTER1_TURN1, EventScr_Chapter1_FirstRedTurn, 1, 0, FACTION_RED)
 	EvtListTurn(0, EventScr_Chapter1_Thief, 2, 0, FACTION_RED)
@@ -260,13 +240,11 @@ static EventListScr const EventListScr_Chapter1_Turn[] =
 	EvtListEnd
 };
 
-static EventListScr const EventListScr_Chapter1_Talk[] =
-{
+static EventListScr const EventListScr_Chapter1_Talk[] = {
 	EvtListEnd
 };
 
-static EventListScr const EventListScr_Chapter1_Tile[] =
-{
+static EventListScr const EventListScr_Chapter1_Tile[] = {
 	EvtListTileMapChange(FLAG_CHAPTER1_VILLAGE, EventScr_Chapter1_Village, 15, 19, TILE_COMMAND_VISIT)
 	EvtListTile(FLAG_CHAPTER1_VILLAGE, EVENT_NOSCRIPT, 15, 18, TILE_COMMAND_PILLAGE)
 	EvtListTileMapChange(FLAG_CHAPTER1_TOPVILLAGE, EventScr_Chapter1_TopVillageDummy, 7, 9, TILE_COMMAND_VISIT)
@@ -278,14 +256,12 @@ static EventListScr const EventListScr_Chapter1_Tile[] =
 	EvtListEnd
 };
 
-static EventListScr const EventListScr_Chapter1_Move[] =
-{
+static EventListScr const EventListScr_Chapter1_Move[] = {
 	EvtListFlag(0, EventScr_GameOver, FLAG_101)
 	EvtListEnd
 };
 
-struct ChapterEventInfo const ChapterEventInfo_Chapter1 =
-{
+struct ChapterEventInfo const ChapterEventInfo_Chapter1 = {
 	.event_list_turn = EventListScr_Chapter1_Turn,
 	.event_list_talk = EventListScr_Chapter1_Talk,
 	.event_list_tile = EventListScr_Chapter1_Tile,

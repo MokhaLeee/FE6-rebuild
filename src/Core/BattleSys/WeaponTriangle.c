@@ -8,7 +8,8 @@
  * bonus; every skill-side triangle modifier belongs in PreBattleCalc.c.
  */
 
-struct WeaponTriangleRule {
+struct WeaponTriangleRule
+{
 	i8 attackerKind;
 	i8 defenderKind;
 	i8 hitBonus;
@@ -41,15 +42,15 @@ static void BattleApplyReaverEffect(struct BattleUnit *attacker, struct BattleUn
 {
 	// those <<1>>1 are useless but without them it doesn't match :/
 
-	attacker->advantage_bonus_hit = -attacker->advantage_bonus_hit <<1>>1;
-	attacker->advantage_bonus_damage = -attacker->advantage_bonus_damage <<1>>1;
-	defender->advantage_bonus_hit = -defender->advantage_bonus_hit <<1>>1;
-	defender->advantage_bonus_damage = -defender->advantage_bonus_damage <<1>>1;
+	attacker->advantage_bonus_hit = -attacker->advantage_bonus_hit <<1 >> 1;
+	attacker->advantage_bonus_damage = -attacker->advantage_bonus_damage <<1 >> 1;
+	defender->advantage_bonus_hit = -defender->advantage_bonus_hit <<1 >> 1;
+	defender->advantage_bonus_damage = -defender->advantage_bonus_damage <<1 >> 1;
 }
 
 void BattleApplyWeaponTriangleEffect(struct BattleUnit *attacker, struct BattleUnit *defender)
 {
-	struct WeaponTriangleRule const * it;
+	struct WeaponTriangleRule const *it;
 
 	for (it = sWeaponTriangleRules; it->attackerKind >= 0; ++it) {
 		if ((attacker->weapon_kind == it->attackerKind) && (defender->weapon_kind == it->defenderKind)) {

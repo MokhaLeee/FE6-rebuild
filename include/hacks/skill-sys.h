@@ -8,7 +8,8 @@
 #define MAX_SKILL_NUM 0x400
 #define SKILL_IS_VALID(sid) (sid != 0)
 
-struct SkillInfo {
+struct SkillInfo
+{
 	const u8 *icon;
 	u16 msg_name, msg_desc;
 };
@@ -19,14 +20,16 @@ char *GetSkillDescStr(const u16 sid);
 char *GetSkillNameStr(const u16 sid);
 char *GetMenuSkillNameStr(const u16 sid);
 
-struct SkillListSign {
+struct SkillListSign
+{
 	const struct PInfo *pinfo;
 	const struct JInfo *jinfo;
 	i8 level, uid;
 	u16 items[ITEMSLOT_INV_COUNT];
 };
 
-struct SkillList {
+struct SkillList
+{
 	struct SkillListSign sign;
 
 	u8 amt;
@@ -42,12 +45,16 @@ void ResetSkillList(void);
 bool PostAction_ResetSkillList(ProcPtr proc);
 
 /* skill table */
-struct SkillTable { u16 sid[2]; };
+struct SkillTable
+{
+	u16 sid[2];
+};
 extern struct SkillTable const *const gpSkillPTable;
 extern struct SkillTable const *const gpSkillJTable;
 
 /* skill eff */
-struct SkillExtraInfo {
+struct SkillExtraInfo
+{
 	i8 priv[4];
 };
 extern struct SkillExtraInfo const *const gpSkillExtraInfo;

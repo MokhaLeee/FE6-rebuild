@@ -7,7 +7,8 @@
 
 #define SHOP_ITEMS_MAX_AMT 20
 
-enum videoalloc_shop {
+enum videoalloc_shop
+{
 	BGCHR_SHOP_TALKTEXT = 0x200,
 	BGPAL_SHOP_ICON = 4,
 	BGPAL_SHOP_MAINBG1 = 12,
@@ -20,7 +21,8 @@ enum videoalloc_shop {
 	OBJPAL_SHOP_GOLDBOX = 4,
 };
 
-enum ShopProcLabel {
+enum ShopProcLabel
+{
 	PL_SHOP_ENTRY = 0,
 	PL_SHOP_BUY,
 	PL_SHOP_BUY_MAIN,
@@ -36,7 +38,8 @@ enum ShopProcLabel {
 	PL_SHOP_EXIT,
 };
 
-struct ProcShop {
+struct ProcShop
+{
 	/* 00 */ PROC_HEADER;
 
 	/* 2C */ struct Unit *unit;
@@ -57,7 +60,8 @@ struct ProcShop {
 	/* 64 */ i16 goldbox_x, goldbox_y, goldbox_oam2;
 };
 
-enum ShopType {
+enum ShopType
+{
 	/* ProcShop::shopType */
 	SHOP_TYPE_ARMORY	  = 0,
 	SHOP_TYPE_VENDOR	  = 1,
@@ -66,13 +70,15 @@ enum ShopType {
 	SHOP_TYPE_MAX
 };
 
-enum ShopStatus {
+enum ShopStatus
+{
 	/* ProcShop::buy_or_sel */
 	SHOP_ST_BUY,
 	SHOP_ST_SELL
 };
 
-struct ProcShopInit {
+struct ProcShopInit
+{
 	/* 00 */ PROC_HEADER;
 
 	STRUCT_PAD(0x29, 0x54);
@@ -80,9 +86,10 @@ struct ProcShopInit {
 	/* 54 */ struct ProcShop *shopproc;
 };
 
-typedef void (* ShopFunc)(struct ProcShop *, int);
+typedef void (*ShopFunc)(struct ProcShop *, int);
 
-struct ShopState {
+struct ShopState
+{
 	/* 00 */ u16 head_loc;
 	/* 02 */ u16 item_cnt;
 	/* 04 */ u16 lines;
@@ -164,7 +171,7 @@ int ShopTryMoveCursor(int pos, int pre, bool scroll);
 void ShopSt_SetHeadLocBak(int unk);
 int ShopTryScrollPage(int head_loc, int total, int lines, int hand_loc);
 int ShopUpdateBg2Offset(int off, int tar, int trig);
-void RegisterShopState(u16, u16 item_cnt, u16 lines, u16 cur_sel, int bg_off, void (* on_draw)(struct ProcShop *, int), struct ProcShop *proc);
+void RegisterShopState(u16, u16 item_cnt, u16 lines, u16 cur_sel, int bg_off, void (*on_draw)(struct ProcShop *, int), struct ProcShop *proc);
 void Shop_TryMoveHandPage(void);
 u16 ShopSt_GetHeadLoc(void);
 int ShopSt_GetBg2Offset(void);

@@ -8,32 +8,32 @@
 
 enum
 {
-    AI_ACTION_NONE, // move only
-    AI_ACTION_COMBAT,
-    AI_ACTION_ESCAPE,
-    AI_ACTION_STEAL,
-    AI_ACTION_PILLAGE,
-    AI_ACTION_STAFF,
-    AI_ACTION_USEITEM,
-    AI_ACTION_REFRESH,
-    AI_ACTION_TALK,
+	AI_ACTION_NONE, // move only
+	AI_ACTION_COMBAT,
+	AI_ACTION_ESCAPE,
+	AI_ACTION_STEAL,
+	AI_ACTION_PILLAGE,
+	AI_ACTION_STAFF,
+	AI_ACTION_USEITEM,
+	AI_ACTION_REFRESH,
+	AI_ACTION_TALK,
 };
 
 struct AiDecision
 {
-    /* 00 */ u8 action_id;
+	/* 00 */ u8 action_id;
 
-    /* 01 */ u8 unit_id;
-    /* 02 */ u8 x_move;
-    /* 03 */ u8 y_move;
-    /* 04 */ u8 unk_04;
-    /* 05 */ u8 unk_05;
-    /* 06 */ u8 target_id;
-    /* 07 */ u8 item_slot;
-    /* 08 */ u8 x_target;
-    /* 09 */ u8 y_target;
+	/* 01 */ u8 unit_id;
+	/* 02 */ u8 x_move;
+	/* 03 */ u8 y_move;
+	/* 04 */ u8 unk_04;
+	/* 05 */ u8 unk_05;
+	/* 06 */ u8 target_id;
+	/* 07 */ u8 item_slot;
+	/* 08 */ u8 x_target;
+	/* 09 */ u8 y_target;
 
-    /* 0A */ bool8 action_performed;
+	/* 0A */ bool8 action_performed;
 };
 
 void AiClearDecision(void);

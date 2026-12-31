@@ -24,634 +24,603 @@
 #include "constants/videoalloc_global.h"
 #include "constants/songs.h"
 
-void ApplyHazardHealing(ProcPtr proc, struct Unit * unit, int hp, int status)
+void ApplyHazardHealing(ProcPtr proc, struct Unit *unit, int hp, int status)
 {
-    if (status >= 0)
-        SetUnitStatus(unit, status);
+	if (status >= 0)
+		SetUnitStatus(unit, status);
 
-    AddUnitHp(unit, hp);
+	AddUnitHp(unit, hp);
 
-    if (GetUnitCurrentHp(unit) <= 0)
-        KillUnit(unit);
+	if (GetUnitCurrentHp(unit) <= 0)
+		KillUnit(unit);
 
-    DropRescueOnDeath(proc, unit);
+	DropRescueOnDeath(proc, unit);
 }
 
-static void RenderMapForFogFadeIfUnitDied(struct Unit * unit)
+static void RenderMapForFogFadeIfUnitDied(struct Unit *unit)
 {
-    if (GetUnitCurrentHp(unit) == 0 && gPlaySt.vision != 0)
-        RenderMapForFade();
+	if (GetUnitCurrentHp(unit) == 0 && gPlaySt.vision != 0)
+		RenderMapForFade();
 }
 
-static void BeginUnitHealAnim(struct Unit * unit, int hp)
+static void BeginUnitHealAnim(struct Unit *unit, int hp)
 {
-    BattleInitItemEffect(unit, -1);
+	BattleInitItemEffect(unit, -1);
 
-    gBattleUnitA.weapon = IID_VULNERARY;
-    gBattleUnitA.weapon_before = IID_VULNERARY;
+	gBattleUnitA.weapon = IID_VULNERARY;
+	gBattleUnitA.weapon_before = IID_VULNERARY;
 
-    AddUnitHp(&gBattleUnitA.unit, hp);
+	AddUnitHp(&gBattleUnitA.unit, hp);
 
-    gBattleHitIt->damage = gBattleUnitA.previous_hp - gBattleUnitA.unit.hp;
+	gBattleHitIt->damage = gBattleUnitA.previous_hp - gBattleUnitA.unit.hp;
 
-    BattleHitTerminate();
+	BattleHitTerminate();
 
-    BeginBattleAnimations();
+	BeginBattleAnimations();
 }
 
-static void BeginPoisonDamageAnim(struct Unit * unit, int damage)
+static void BeginPoisonDamageAnim(struct Unit *unit, int damage)
 {
-    BattleInitItemEffect(unit, -1);
+	BattleInitItemEffect(unit, -1);
 
-    AddUnitHp(&gBattleUnitA.unit, -damage);
+	AddUnitHp(&gBattleUnitA.unit, -damage);
 
-    if (gBattleUnitA.unit.hp < 0)
-        gBattleUnitA.unit.hp = 0;
+	if (gBattleUnitA.unit.hp < 0)
+		gBattleUnitA.unit.hp = 0;
 
-    gBattleHitIt->damage = gBattleUnitA.previous_hp - gBattleUnitA.unit.hp;
+	gBattleHitIt->damage = gBattleUnitA.previous_hp - gBattleUnitA.unit.hp;
 
-    if (gBattleUnitA.unit.hp == 0)
-        gBattleHitIt->info |= BATTLE_HIT_INFO_FINISHES;
+	if (gBattleUnitA.unit.hp == 0)
+		gBattleHitIt->info |= BATTLE_HIT_INFO_FINISHES;
 
-    BattleHitTerminate();
+	BattleHitTerminate();
 
-    StartPoisonDamageManim();
+	StartPoisonDamageManim();
 
-    RenderMapForFogFadeIfUnitDied(unit);
+	RenderMapForFogFadeIfUnitDied(unit);
 }
 
-void BeginUnitTrapDamageAnim(struct Unit * unit, int damage)
+void BeginUnitTrapDamageAnim(struct Unit *unit, int damage)
 {
-    BattleInitItemEffect(unit, -1);
+	BattleInitItemEffect(unit, -1);
 
-    AddUnitHp(&gBattleUnitA.unit, -damage);
+	AddUnitHp(&gBattleUnitA.unit, -damage);
 
-    if (gBattleUnitA.unit.hp < 0)
-        gBattleUnitA.unit.hp = 0;
+	if (gBattleUnitA.unit.hp < 0)
+		gBattleUnitA.unit.hp = 0;
 
-    gBattleHitIt->damage = gBattleUnitA.previous_hp - gBattleUnitA.unit.hp;
+	gBattleHitIt->damage = gBattleUnitA.previous_hp - gBattleUnitA.unit.hp;
 
-    if (gBattleUnitA.unit.hp == 0)
-    {
-        gBattleHitIt->attributes |= BATTLE_HIT_ATTR_CRIT;
-        gBattleHitIt->info |= BATTLE_HIT_INFO_FINISHES;
-    }
+	if (gBattleUnitA.unit.hp == 0) {
+		gBattleHitIt->attributes |= BATTLE_HIT_ATTR_CRIT;
+		gBattleHitIt->info |= BATTLE_HIT_INFO_FINISHES;
+	}
 
-    BattleHitTerminate();
+	BattleHitTerminate();
 
-    StartTrapDamageManim();
+	StartTrapDamageManim();
 
-    RenderMapForFogFadeIfUnitDied(unit);
+	RenderMapForFogFadeIfUnitDied(unit);
 }
 
 static void StatusHealEffect_OverlayBg_Init(void)
 {
-    int i;
+	int i;
 
-    ClearUi();
+	ClearUi();
 
-    Decompress(Img_StatusHealEffect, (void *) VRAM + BGCHR_STATUSHEAL*CHR_SIZE);
-    ApplyPalette(Pal_StatusHealEffect, BGPAL_STATUSHEAL);
-    TmApplyTsa(gBg0Tm, Tsa_StatusHealEffect, TILEREF(BGCHR_STATUSHEAL, BGPAL_STATUSHEAL));
+	Decompress(Img_StatusHealEffect, (void *)VRAM + BGCHR_STATUSHEAL * CHR_SIZE);
+	ApplyPalette(Pal_StatusHealEffect, BGPAL_STATUSHEAL);
+	TmApplyTsa(gBg0Tm, Tsa_StatusHealEffect, TILEREF(BGCHR_STATUSHEAL, BGPAL_STATUSHEAL));
 
-    for (i = 1; i < 8; ++i)
-        TmCopyRect(gBg0Tm, gBg0Tm + TM_OFFSET(0, i*4), 2, 4);
+	for (i = 1; i < 8; ++i)
+		TmCopyRect(gBg0Tm, gBg0Tm + TM_OFFSET(0, i * 4), 2, 4);
 
-    EnableBgSync(BG0_SYNC_BIT);
+	EnableBgSync(BG0_SYNC_BIT);
 }
 
 static void StatusHealEffect_OverlayBg_Loop(void)
 {
-    SetBgOffset(0,
-        -(gActiveUnit->x*16 - gBmSt.camera.x), GetGameTime());
+	SetBgOffset(0,
+		-(gActiveUnit->x * 16 - gBmSt.camera.x), GetGameTime());
 }
 
-static struct ProcScr CONST_DATA ProcScr_StatusHealEffect_OverlayBg[] =
-{
-    PROC_CALL(StatusHealEffect_OverlayBg_Init),
-    PROC_REPEAT(StatusHealEffect_OverlayBg_Loop),
+static struct ProcScr CONST_DATA ProcScr_StatusHealEffect_OverlayBg[] = {
+	PROC_CALL(StatusHealEffect_OverlayBg_Init),
+	PROC_REPEAT(StatusHealEffect_OverlayBg_Loop),
 
-    PROC_END,
+	PROC_END,
 };
 
-static void StatusHealEffect_BlendedSprite_Init(struct Proc * proc)
+static void StatusHealEffect_BlendedSprite_Init(struct Proc *proc)
 {
-    HideUnitSprite(gActiveUnit);
+	HideUnitSprite(gActiveUnit);
 
-    SetWinEnable(0, 0, 1);
+	SetWinEnable(0, 0, 1);
 
-    gDispIo.win_ct.wout_enable_blend = 0;
-    gDispIo.win_ct.wobj_enable_blend = 1;
+	gDispIo.win_ct.wout_enable_blend = 0;
+	gDispIo.win_ct.wobj_enable_blend = 1;
 
-    SetWOutLayers(0, 0, 0, 1, 1);
-    SetWObjLayers(1, 0, 0, 1, 1);
+	SetWOutLayers(0, 0, 0, 1, 1);
+	SetWObjLayers(1, 0, 0, 1, 1);
 
-    SetBlendTargetA(1, 0, 0, 0, 0);
-    SetBlendTargetB(0, 0, 0, 0, 1);
+	SetBlendTargetA(1, 0, 0, 0, 0);
+	SetBlendTargetB(0, 0, 0, 0, 1);
 
-    proc->unk4C = 0x40;
+	proc->unk4C = 0x40;
 }
 
-static void StatusHealEffect_BlendedSprite_Loop(struct Proc * proc)
+static void StatusHealEffect_BlendedSprite_Loop(struct Proc *proc)
 {
-    PutBlendWindowUnitSprite(4,
-        gActiveUnit->x*16 - gBmSt.camera.x,
-        gActiveUnit->y*16 - gBmSt.camera.y,
-        OAM2_LAYER(2) + OAM2_PAL(OBPAL_STATUSHEAL_UNITSPRITE), gActiveUnit);
+	PutBlendWindowUnitSprite(4,
+		gActiveUnit->x * 16 - gBmSt.camera.x,
+		gActiveUnit->y * 16 - gBmSt.camera.y,
+		OAM2_LAYER(2) + OAM2_PAL(OBPAL_STATUSHEAL_UNITSPRITE), gActiveUnit);
 
-    proc->unk4C--;
+	proc->unk4C--;
 
-    if (proc->unk4C < 0)
-        Proc_Break(proc);
+	if (proc->unk4C < 0)
+		Proc_Break(proc);
 }
 
-static void StatusHealEffect_BlendedSprite_Finish(struct Proc * proc)
+static void StatusHealEffect_BlendedSprite_Finish(struct Proc *proc)
 {
-    ShowUnitSprite(gActiveUnit);
+	ShowUnitSprite(gActiveUnit);
 }
 
-static struct ProcScr CONST_DATA ProcScr_StatusHealEffect_BlendedSprite[] =
-{
-    PROC_CALL(StatusHealEffect_BlendedSprite_Init),
-    PROC_REPEAT(StatusHealEffect_BlendedSprite_Loop),
+static struct ProcScr CONST_DATA ProcScr_StatusHealEffect_BlendedSprite[] = {
+	PROC_CALL(StatusHealEffect_BlendedSprite_Init),
+	PROC_REPEAT(StatusHealEffect_BlendedSprite_Loop),
 
-    PROC_CALL(StatusHealEffect_BlendedSprite_Finish),
+	PROC_CALL(StatusHealEffect_BlendedSprite_Finish),
 
-    PROC_END,
+	PROC_END,
 };
 
-static void StatusHealEffect_BlendSpriteAnim_InitIn(struct Proc * proc)
+static void StatusHealEffect_BlendSpriteAnim_InitIn(struct Proc *proc)
 {
-    proc->unk4C = 15;
-    proc->x = 0;
-    proc->unk34 = 1;
+	proc->unk4C = 15;
+	proc->x = 0;
+	proc->unk34 = 1;
 }
 
-static void StatusHealEffect_BlendSpriteAnim_InitOut(struct Proc * proc)
+static void StatusHealEffect_BlendSpriteAnim_InitOut(struct Proc *proc)
 {
-    proc->unk4C = 15;
-    proc->x = 0x10;
-    proc->unk34 = -1;
+	proc->unk4C = 15;
+	proc->x = 0x10;
+	proc->unk34 = -1;
 }
 
-static void StatusHealEffect_BlendSpriteAnim_Loop(struct Proc * proc)
+static void StatusHealEffect_BlendSpriteAnim_Loop(struct Proc *proc)
 {
-    proc->x += proc->unk34;
+	proc->x += proc->unk34;
 
-    SetBlendAlpha(proc->x, 0x10);
+	SetBlendAlpha(proc->x, 0x10);
 
-    proc->unk4C--;
+	proc->unk4C--;
 
-    if (proc->unk4C < 0)
-        Proc_Break(proc);
+	if (proc->unk4C < 0)
+		Proc_Break(proc);
 }
 
-static struct ProcScr CONST_DATA ProcScr_StatusHealEffect_BlendAnim[] =
-{
-    PROC_CALL(StatusHealEffect_BlendSpriteAnim_InitIn),
-    PROC_REPEAT(StatusHealEffect_BlendSpriteAnim_Loop),
+static struct ProcScr CONST_DATA ProcScr_StatusHealEffect_BlendAnim[] = {
+	PROC_CALL(StatusHealEffect_BlendSpriteAnim_InitIn),
+	PROC_REPEAT(StatusHealEffect_BlendSpriteAnim_Loop),
 
-    PROC_SLEEP(0x20),
+	PROC_SLEEP(0x20),
 
-    PROC_CALL(StatusHealEffect_BlendSpriteAnim_InitOut),
-    PROC_REPEAT(StatusHealEffect_BlendSpriteAnim_Loop),
+	PROC_CALL(StatusHealEffect_BlendSpriteAnim_InitOut),
+	PROC_REPEAT(StatusHealEffect_BlendSpriteAnim_Loop),
 
-    PROC_END,
+	PROC_END,
 };
 
-static void StatusHealEffect_PalSpriteAnim_Init(struct Proc * proc)
+static void StatusHealEffect_PalSpriteAnim_Init(struct Proc *proc)
 {
-    u16 const * pal = NULL;
+	u16 const *pal = NULL;
 
-    switch (UNIT_FACTION(gActiveUnit))
-    {
+	switch (UNIT_FACTION(gActiveUnit)) {
+	case FACTION_BLUE:
+		pal = &PAL_COLOR(0x10 + OBPAL_UNITSPRITE_BLUE, 0);
+		break;
 
-    case FACTION_BLUE:
-        pal = &PAL_COLOR(0x10 + OBPAL_UNITSPRITE_BLUE, 0);
-        break;
+	case FACTION_RED:
+		pal = &PAL_COLOR(0x10 + OBPAL_UNITSPRITE_RED, 0);
+		break;
 
-    case FACTION_RED:
-        pal = &PAL_COLOR(0x10 + OBPAL_UNITSPRITE_RED, 0);
-        break;
+	case FACTION_GREEN:
+		pal = &PAL_COLOR(0x10 + OBPAL_UNITSPRITE_GREEN, 0);
+		break;
+	}
 
-    case FACTION_GREEN:
-        pal = &PAL_COLOR(0x10 + OBPAL_UNITSPRITE_GREEN, 0);
-        break;
+	ApplyPalette(pal, 0x10 + OBPAL_STATUSHEAL_UNITSPRITE);
 
-    }
-
-    ApplyPalette(pal, 0x10 + OBPAL_STATUSHEAL_UNITSPRITE);
-
-    proc->unk4C = 0;
+	proc->unk4C = 0;
 }
 
-static void StatusHealEffect_PalSpriteAnim_SetOutlineIntensity(struct Proc * proc, int intensity)
+static void StatusHealEffect_PalSpriteAnim_SetOutlineIntensity(struct Proc *proc, int intensity)
 {
-    if (intensity > 31)
-        intensity = 31;
+	if (intensity > 31)
+		intensity = 31;
 
-    if (intensity < 0)
-        intensity = 0;
+	if (intensity < 0)
+		intensity = 0;
 
-    PAL_COLOR(0x10 + OBPAL_STATUSHEAL_UNITSPRITE, 15) = RGB(intensity, intensity, intensity);
-    EnablePalSync();
+	PAL_COLOR(0x10 + OBPAL_STATUSHEAL_UNITSPRITE, 15) = RGB(intensity, intensity, intensity);
+	EnablePalSync();
 }
 
-static void StatusHealEffect_PalSpriteAnim_LoopIn(struct Proc * proc)
+static void StatusHealEffect_PalSpriteAnim_LoopIn(struct Proc *proc)
 {
-    StatusHealEffect_PalSpriteAnim_SetOutlineIntensity(proc, proc->unk4C);
+	StatusHealEffect_PalSpriteAnim_SetOutlineIntensity(proc, proc->unk4C);
 
-    proc->unk4C++;
+	proc->unk4C++;
 
-    if (proc->unk4C == 0x20)
-        Proc_Break(proc);
+	if (proc->unk4C == 0x20)
+		Proc_Break(proc);
 }
 
-static void StatusHealEffect_PalSpriteAnim_LoopOut(struct Proc * proc)
+static void StatusHealEffect_PalSpriteAnim_LoopOut(struct Proc *proc)
 {
-    StatusHealEffect_PalSpriteAnim_SetOutlineIntensity(proc, proc->unk4C);
+	StatusHealEffect_PalSpriteAnim_SetOutlineIntensity(proc, proc->unk4C);
 
-    proc->unk4C--;
+	proc->unk4C--;
 
-    if (proc->unk4C < 0)
-        Proc_Break(proc);
+	if (proc->unk4C < 0)
+		Proc_Break(proc);
 }
 
-static struct ProcScr CONST_DATA ProcScr_StatusHealEffect_PalAnim[] =
-{
-    PROC_CALL(StatusHealEffect_PalSpriteAnim_Init),
-    PROC_REPEAT(StatusHealEffect_PalSpriteAnim_LoopIn),
-    PROC_REPEAT(StatusHealEffect_PalSpriteAnim_LoopOut),
+static struct ProcScr CONST_DATA ProcScr_StatusHealEffect_PalAnim[] = {
+	PROC_CALL(StatusHealEffect_PalSpriteAnim_Init),
+	PROC_REPEAT(StatusHealEffect_PalSpriteAnim_LoopIn),
+	PROC_REPEAT(StatusHealEffect_PalSpriteAnim_LoopOut),
 
-    PROC_END,
+	PROC_END,
 };
 
-static void StatusHealEffect_Finish(struct Proc * proc)
+static void StatusHealEffect_Finish(struct Proc *proc)
 {
-    ClearUi();
+	ClearUi();
 
-    SetWinEnable(0, 0, 0);
+	SetWinEnable(0, 0, 0);
 
-    SetBlendNone();
+	SetBlendNone();
 
-    gDispIo.win_ct.wout_enable_blend = 1;
-    gDispIo.win_ct.wobj_enable_blend = 1;
+	gDispIo.win_ct.wout_enable_blend = 1;
+	gDispIo.win_ct.wobj_enable_blend = 1;
 }
 
-static struct ProcScr CONST_DATA ProcScr_StatusHealEffect[] =
-{
-    PROC_START_CHILD(ProcScr_StatusHealEffect_OverlayBg),
-    PROC_START_CHILD(ProcScr_StatusHealEffect_BlendedSprite),
-    PROC_START_CHILD(ProcScr_StatusHealEffect_BlendAnim),
-    PROC_START_CHILD(ProcScr_StatusHealEffect_PalAnim),
+static struct ProcScr CONST_DATA ProcScr_StatusHealEffect[] = {
+	PROC_START_CHILD(ProcScr_StatusHealEffect_OverlayBg),
+	PROC_START_CHILD(ProcScr_StatusHealEffect_BlendedSprite),
+	PROC_START_CHILD(ProcScr_StatusHealEffect_BlendAnim),
+	PROC_START_CHILD(ProcScr_StatusHealEffect_PalAnim),
 
-    PROC_SLEEP(0x42),
+	PROC_SLEEP(0x42),
 
-    PROC_CALL(StatusHealEffect_Finish),
-    PROC_END,
+	PROC_CALL(StatusHealEffect_Finish),
+	PROC_END,
 };
 
-void StartStatusHealEffect(struct Unit * unit, ProcPtr parent)
+void StartStatusHealEffect(struct Unit *unit, ProcPtr parent)
 {
-    gActiveUnit = unit;
+	gActiveUnit = unit;
 
-    SpawnProcLocking(ProcScr_StatusHealEffect, parent);
+	SpawnProcLocking(ProcScr_StatusHealEffect, parent);
 
-    PlaySe(SONG_AA);
+	PlaySe(SONG_AA);
 }
 
-static void TerrainHealDisplay_Init(struct Proc * proc)
+static void TerrainHealDisplay_Init(struct Proc *proc)
 {
-    ListTerrainHealingTargets(gPlaySt.faction);
+	ListTerrainHealingTargets(gPlaySt.faction);
 
-    if (CountTargets() == 0)
-    {
-        Proc_End(proc);
-        return;
-    }
+	if (CountTargets() == 0) {
+		Proc_End(proc);
+		return;
+	}
 
-    proc->unk4C = 0;
+	proc->unk4C = 0;
 }
 
-static void MassEffectDisplay_Check(struct Proc * proc)
+static void MassEffectDisplay_Check(struct Proc *proc)
 {
-    struct SelectTarget * target = GetTarget(proc->unk4C);
-    struct Unit * unit = GetUnit(target->uid);
+	struct SelectTarget *target = GetTarget(proc->unk4C);
+	struct Unit *unit = GetUnit(target->uid);
 
-    gAction.instigator = target->uid;
+	gAction.instigator = target->uid;
 
-    if (proc->unk4C == CountTargets())
-    {
-        Proc_End(proc);
-        return;
-    }
+	if (proc->unk4C == CountTargets()) {
+		Proc_End(proc);
+		return;
+	}
 
-    if (gMapFog[unit->y][unit->x] == 0)
-        Proc_Goto(proc, 1);
+	if (gMapFog[unit->y][unit->x] == 0)
+		Proc_Goto(proc, 1);
 }
 
-static void MassEffectDisplay_Watch(struct Proc * proc)
+static void MassEffectDisplay_Watch(struct Proc *proc)
 {
-    struct SelectTarget * target = GetTarget(proc->unk4C);
+	struct SelectTarget *target = GetTarget(proc->unk4C);
 
-    CameraMoveWatchPosition(proc, target->x, target->y);
+	CameraMoveWatchPosition(proc, target->x, target->y);
 }
 
-static void TerrainHealDisplay_Display(struct Proc * proc)
+static void TerrainHealDisplay_Display(struct Proc *proc)
 {
-    struct SelectTarget * target = GetTarget(proc->unk4C);
-    struct Unit * unit = GetUnit(target->uid);
+	struct SelectTarget *target = GetTarget(proc->unk4C);
+	struct Unit *unit = GetUnit(target->uid);
 
-    if (target->extra < 0)
-    {
-        StartStatusHealEffect(unit, proc);
-    }
-    else
-    {
-        HideUnitSprite(unit);
-        BeginUnitHealAnim(unit, target->extra);
-    }
+	if (target->extra < 0) {
+		StartStatusHealEffect(unit, proc);
+	} else {
+		HideUnitSprite(unit);
+		BeginUnitHealAnim(unit, target->extra);
+	}
 }
 
 void FinishDamageDisplay(ProcPtr proc)
 {
-    EndAllMus();
+	EndAllMus();
 
-    if (gBattleUnitA.unit.hp != 0)
-    {
-        ShowUnitSprite(GetUnit(gAction.instigator));
-    }
-    else
-    {
-        gActiveUnit = GetUnit(gAction.instigator);
+	if (gBattleUnitA.unit.hp != 0) {
+		ShowUnitSprite(GetUnit(gAction.instigator));
+	} else {
+		gActiveUnit = GetUnit(gAction.instigator);
 
-        if (CheckAvailableMoveEvent())
-            StartAvailableMoveEvent();
-    }
+		if (CheckAvailableMoveEvent())
+			StartAvailableMoveEvent();
+	}
 }
 
-static void TerrainHealDisplay_Next(struct Proc * proc)
+static void TerrainHealDisplay_Next(struct Proc *proc)
 {
-    struct SelectTarget * target = GetTarget(proc->unk4C);
-    struct Unit * unit = GetUnit(target->uid);
+	struct SelectTarget *target = GetTarget(proc->unk4C);
+	struct Unit *unit = GetUnit(target->uid);
 
-    if (target->extra < 0)
-    {
-        ApplyHazardHealing(proc, unit, 0, UNIT_STATUS_NONE);
-    }
-    else
-    {
-        ApplyHazardHealing(proc, unit, target->extra, -1);
-    }
+	if (target->extra < 0) {
+		ApplyHazardHealing(proc, unit, 0, UNIT_STATUS_NONE);
+	} else {
+		ApplyHazardHealing(proc, unit, target->extra, -1);
+	}
 
-    proc->unk4C++;
+	proc->unk4C++;
 }
 
-struct ProcScr CONST_DATA ProcScr_TerrainHealDisplay[] =
-{
-    PROC_CALL(TerrainHealDisplay_Init),
+struct ProcScr CONST_DATA ProcScr_TerrainHealDisplay[] = {
+	PROC_CALL(TerrainHealDisplay_Init),
 
 PROC_LABEL(0),
-    PROC_CALL(MassEffectDisplay_Check),
-    PROC_CALL(MassEffectDisplay_Watch),
-    PROC_YIELD,
+	PROC_CALL(MassEffectDisplay_Check),
+	PROC_CALL(MassEffectDisplay_Watch),
+	PROC_YIELD,
 
-    PROC_CALL(TerrainHealDisplay_Display),
-    PROC_YIELD,
+	PROC_CALL(TerrainHealDisplay_Display),
+	PROC_YIELD,
 
-    PROC_CALL(FinishDamageDisplay),
+	PROC_CALL(FinishDamageDisplay),
 
 PROC_LABEL(1),
-    PROC_CALL(TerrainHealDisplay_Next),
+	PROC_CALL(TerrainHealDisplay_Next),
 
-    PROC_GOTO(0),
+	PROC_GOTO(0),
 
-    PROC_END,
+	PROC_END,
 };
 
-static void PoisonDamageDisplay_Init(struct Proc * proc)
+static void PoisonDamageDisplay_Init(struct Proc *proc)
 {
-    ListPoisonDamageTargets(gPlaySt.faction);
-    func_fe6_08021B30(DEFEAT_CAUSE_POISON);
+	ListPoisonDamageTargets(gPlaySt.faction);
+	func_fe6_08021B30(DEFEAT_CAUSE_POISON);
 
-    if (CountTargets() == 0)
-    {
-        Proc_End(proc);
-        return;
-    }
+	if (CountTargets() == 0) {
+		Proc_End(proc);
+		return;
+	}
 
-    proc->unk4C = 0;
+	proc->unk4C = 0;
 }
 
-static void PoisonDamageDisplay_Display(struct Proc * proc)
+static void PoisonDamageDisplay_Display(struct Proc *proc)
 {
-    struct SelectTarget * target = GetTarget(proc->unk4C);
-    struct Unit * unit = GetUnit(target->uid);
+	struct SelectTarget *target = GetTarget(proc->unk4C);
+	struct Unit *unit = GetUnit(target->uid);
 
-    HideUnitSprite(unit);
-    BeginPoisonDamageAnim(unit, target->extra);
+	HideUnitSprite(unit);
+	BeginPoisonDamageAnim(unit, target->extra);
 }
 
-static void PoisonDamageDisplay_Next(struct Proc * proc)
+static void PoisonDamageDisplay_Next(struct Proc *proc)
 {
-    struct SelectTarget * target = GetTarget(proc->unk4C);
-    struct Unit * unit = GetUnit(target->uid);
+	struct SelectTarget *target = GetTarget(proc->unk4C);
+	struct Unit *unit = GetUnit(target->uid);
 
-    ApplyHazardHealing(proc, unit, -target->extra, -1);
+	ApplyHazardHealing(proc, unit, -target->extra, -1);
 
-    proc->unk4C++;
+	proc->unk4C++;
 }
 
-struct ProcScr CONST_DATA ProcScr_PoisonDamageDisplay[] =
-{
-    PROC_CALL(PoisonDamageDisplay_Init),
+struct ProcScr CONST_DATA ProcScr_PoisonDamageDisplay[] = {
+	PROC_CALL(PoisonDamageDisplay_Init),
 
 PROC_LABEL(0),
-    PROC_CALL(MassEffectDisplay_Check),
-    PROC_CALL(MassEffectDisplay_Watch),
-    PROC_YIELD,
+	PROC_CALL(MassEffectDisplay_Check),
+	PROC_CALL(MassEffectDisplay_Watch),
+	PROC_YIELD,
 
-    PROC_CALL(PoisonDamageDisplay_Display),
-    PROC_YIELD,
+	PROC_CALL(PoisonDamageDisplay_Display),
+	PROC_YIELD,
 
-    PROC_CALL(FinishDamageDisplay),
+	PROC_CALL(FinishDamageDisplay),
 
 PROC_LABEL(1),
-    PROC_CALL(PoisonDamageDisplay_Next),
-    PROC_YIELD,
+	PROC_CALL(PoisonDamageDisplay_Next),
+	PROC_YIELD,
 
-    PROC_GOTO(0),
+	PROC_GOTO(0),
 
-    PROC_END,
+	PROC_END,
 };
 
-static void StatusDecayDisplay_Init(struct Proc * proc)
+static void StatusDecayDisplay_Init(struct Proc *proc)
 {
-    if (CountTargets() == 0)
-    {
-        Proc_End(proc);
-        return;
-    }
+	if (CountTargets() == 0) {
+		Proc_End(proc);
+		return;
+	}
 
-    proc->unk4C = 0;
+	proc->unk4C = 0;
 }
 
-static void StatusDecayDisplay_Display(struct Proc * proc)
+static void StatusDecayDisplay_Display(struct Proc *proc)
 {
-    struct SelectTarget * target = GetTarget(proc->unk4C);
+	struct SelectTarget *target = GetTarget(proc->unk4C);
 
-    SetUnitStatus(GetUnit(gAction.instigator), UNIT_STATUS_NONE);
-    StartStatusHealEffect(GetUnit(target->uid), proc);
+	SetUnitStatus(GetUnit(gAction.instigator), UNIT_STATUS_NONE);
+	StartStatusHealEffect(GetUnit(target->uid), proc);
 }
 
-static void StatusDecayDisplay_Next(struct Proc * proc)
+static void StatusDecayDisplay_Next(struct Proc *proc)
 {
-    SetUnitStatus(GetUnit(gAction.instigator), UNIT_STATUS_NONE);
+	SetUnitStatus(GetUnit(gAction.instigator), UNIT_STATUS_NONE);
 
-    proc->unk4C++;
+	proc->unk4C++;
 }
 
-struct ProcScr CONST_DATA ProcScr_StatusDecayDisplay[] =
-{
-    PROC_CALL(StatusDecayDisplay_Init),
+struct ProcScr CONST_DATA ProcScr_StatusDecayDisplay[] = {
+	PROC_CALL(StatusDecayDisplay_Init),
 
 PROC_LABEL(0),
-    PROC_CALL(MassEffectDisplay_Check),
-    PROC_CALL(MassEffectDisplay_Watch),
-    PROC_YIELD,
+	PROC_CALL(MassEffectDisplay_Check),
+	PROC_CALL(MassEffectDisplay_Watch),
+	PROC_YIELD,
 
-    PROC_CALL(StatusDecayDisplay_Display),
-    PROC_YIELD,
+	PROC_CALL(StatusDecayDisplay_Display),
+	PROC_YIELD,
 
 PROC_LABEL(1),
-    PROC_CALL(StatusDecayDisplay_Next),
+	PROC_CALL(StatusDecayDisplay_Next),
 
-    PROC_GOTO(0),
+	PROC_GOTO(0),
 
-    PROC_END,
+	PROC_END,
 };
 
-static void TrapDamageDisplay_Init(struct Proc * proc)
+static void TrapDamageDisplay_Init(struct Proc *proc)
 {
-    proc->unk4C = 0;
+	proc->unk4C = 0;
 }
 
-static void TrapDamageDisplay_Check(struct Proc * proc)
+static void TrapDamageDisplay_Check(struct Proc *proc)
 {
-    struct SelectTarget * target = GetTarget(proc->unk4C);
-    struct Unit * unit = GetUnit(target->uid);
+	struct SelectTarget *target = GetTarget(proc->unk4C);
+	struct Unit *unit = GetUnit(target->uid);
 
-    gAction.instigator = target->uid;
+	gAction.instigator = target->uid;
 
-    if (proc->unk4C == CountTargets())
-    {
-        Proc_End(proc);
-        return;
-    }
+	if (proc->unk4C == CountTargets()) {
+		Proc_End(proc);
+		return;
+	}
 
-    if (target->uid != 0 && gMapFog[unit->y][unit->x] == 0)
-        Proc_Goto(proc, 1);
+	if (target->uid != 0 && gMapFog[unit->y][unit->x] == 0)
+		Proc_Goto(proc, 1);
 }
 
-static void TrapDamageDisplay_Watch(struct Proc * proc)
+static void TrapDamageDisplay_Watch(struct Proc *proc)
 {
-    struct SelectTarget * target = GetTarget(proc->unk4C);
+	struct SelectTarget *target = GetTarget(proc->unk4C);
 
-    if (target->uid != 0 || target->extra != 8)
-        CameraMoveWatchPosition(proc, target->x, target->y);
+	if (target->uid != 0 || target->extra != 8)
+		CameraMoveWatchPosition(proc, target->x, target->y);
 }
 
-static void TrapDamageDisplay_Display(struct Proc * proc)
+static void TrapDamageDisplay_Display(struct Proc *proc)
 {
-    struct SelectTarget * target = GetTarget(proc->unk4C);
+	struct SelectTarget *target = GetTarget(proc->unk4C);
 
-    if (target->uid == 0)
-    {
-        switch (target->extra)
-        {
+	if (target->uid == 0) {
+		switch (target->extra) {
+		case TRAP_FIRE:
+			StartFireTrapAnim(proc, target->x, target->y);
+			break;
 
-        case TRAP_FIRE:
-            StartFireTrapAnim(proc, target->x, target->y);
-            break;
+		case 100:
+			StartGasTrapAnim(proc, target->x, target->y, FACING_UP);
+			break;
 
-        case 100:
-            StartGasTrapAnim(proc, target->x, target->y, FACING_UP);
-            break;
+		case 101:
+			StartGasTrapAnim(proc, target->x, target->y, FACING_DOWN);
+			break;
 
-        case 101:
-            StartGasTrapAnim(proc, target->x, target->y, FACING_DOWN);
-            break;
+		case 102:
+			StartGasTrapAnim(proc, target->x, target->y, FACING_LEFT);
+			break;
 
-        case 102:
-            StartGasTrapAnim(proc, target->x, target->y, FACING_LEFT);
-            break;
+		case 103:
+			StartGasTrapAnim(proc, target->x, target->y, FACING_RIGHT);
+			break;
 
-        case 103:
-            StartGasTrapAnim(proc, target->x, target->y, FACING_RIGHT);
-            break;
+		case TRAP_LIGHTARROW:
+			StartArrowTrapAnim(proc, target->x);
+			break;
 
-        case TRAP_LIGHTARROW:
-            StartArrowTrapAnim(proc, target->x);
-            break;
+		case TRAP_TIMEDMAPCHANGE:
+			StartTimedMapChangeAnim(proc, target->x, target->y);
+			break;
+		}
 
-        case TRAP_TIMEDMAPCHANGE:
-            StartTimedMapChangeAnim(proc, target->x, target->y);
-            break;
+		proc->unk4C++;
 
-        }
+		Proc_Goto(proc, 0);
+		return;
+	}
 
-        proc->unk4C++;
+	gAction.instigator = target->uid;
+	gAction.extra = target->extra;
 
-        Proc_Goto(proc, 0);
-        return;
-    }
+	HideUnitSprite(GetUnit(gAction.instigator));
 
-    gAction.instigator = target->uid;
-    gAction.extra = target->extra;
-
-    HideUnitSprite(GetUnit(gAction.instigator));
-
-    // this is just a strange way of checking for gas trap
-    if (gAction.extra < 6)
-        BeginPoisonDamageAnim(GetUnit(gAction.instigator), target->extra);
-    else
-        BeginUnitTrapDamageAnim(GetUnit(gAction.instigator), target->extra);
+	// this is just a strange way of checking for gas trap
+	if (gAction.extra < 6)
+		BeginPoisonDamageAnim(GetUnit(gAction.instigator), target->extra);
+	else
+		BeginUnitTrapDamageAnim(GetUnit(gAction.instigator), target->extra);
 }
 
-static void TrapDamageDisplay_Next(struct Proc * proc)
+static void TrapDamageDisplay_Next(struct Proc *proc)
 {
-    struct SelectTarget * target = GetTarget(proc->unk4C);
-    struct Unit * unit = GetUnit(target->uid);
+	struct SelectTarget *target = GetTarget(proc->unk4C);
+	struct Unit *unit = GetUnit(target->uid);
 
-    if (target->extra < 6)
-        ApplyHazardHealing(proc, unit, -target->extra, UNIT_STATUS_POISON);
-    else
-        ApplyHazardHealing(proc, unit, -target->extra, -1);
+	if (target->extra < 6)
+		ApplyHazardHealing(proc, unit, -target->extra, UNIT_STATUS_POISON);
+	else
+		ApplyHazardHealing(proc, unit, -target->extra, -1);
 
-    proc->unk4C++;
+	proc->unk4C++;
 }
 
-struct ProcScr CONST_DATA ProcScr_TrapDamageDisplay[] =
-{
-    PROC_CALL(TrapDamageDisplay_Init),
+struct ProcScr CONST_DATA ProcScr_TrapDamageDisplay[] = {
+	PROC_CALL(TrapDamageDisplay_Init),
 
 PROC_LABEL(0),
-    PROC_YIELD,
+	PROC_YIELD,
 
-    PROC_CALL(TrapDamageDisplay_Check),
+	PROC_CALL(TrapDamageDisplay_Check),
 
-    PROC_CALL(TrapDamageDisplay_Watch),
-    PROC_YIELD,
+	PROC_CALL(TrapDamageDisplay_Watch),
+	PROC_YIELD,
 
-    PROC_CALL(TrapDamageDisplay_Display),
-    PROC_YIELD,
+	PROC_CALL(TrapDamageDisplay_Display),
+	PROC_YIELD,
 
-    PROC_CALL(FinishDamageDisplay),
+	PROC_CALL(FinishDamageDisplay),
 
 PROC_LABEL(1),
-    PROC_CALL(TrapDamageDisplay_Next),
+	PROC_CALL(TrapDamageDisplay_Next),
 
-    PROC_GOTO(0),
+	PROC_GOTO(0),
 
-    PROC_END,
+	PROC_END,
 };

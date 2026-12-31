@@ -27,7 +27,8 @@ bool PrePhaseSkill_ChillRes(ProcPtr parent);
  * MP auras: the skills one unit radiates onto its neighbours.  The kind says
  * what the points are spent on, so the caller can floor / cap them its own way.
  */
-enum mp_aura_kind {
+enum mp_aura_kind
+{
 	MP_AURA_COST_DOWN = 0,	/* gaiden magic, per hit */
 	MP_AURA_RECOVER,	/* MP restored at the start of the turn */
 

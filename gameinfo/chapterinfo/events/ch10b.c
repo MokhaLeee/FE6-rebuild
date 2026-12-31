@@ -10,8 +10,7 @@
 #include "constants/iids.h"
 
 // EventListScr @ 086696E8
-EventListScr CONST_DATA EventListScr_Chapter10B_Turn[] =
-{
+EventListScr CONST_DATA EventListScr_Chapter10B_Turn[] = {
 	EvtListTurn(0, EventScr_Unk_08672E40, 1, 0, FACTION_BLUE)
 	EvtListTurn(0, EventScr_Unk_08672ED8, 1, 0, FACTION_RED)
 	EvtListTurn(0, EventScr_Unk_08672F64, 1, 0, FACTION_GREEN)
@@ -30,8 +29,7 @@ EventListScr CONST_DATA EventListScr_Chapter10B_Turn[] =
 };
 
 // EventListScr @ 08669794
-EventListScr CONST_DATA EventListScr_Chapter10B_Talk[] =
-{
+EventListScr CONST_DATA EventListScr_Chapter10B_Talk[] = {
 	EvtListTalk(FLAG_CHAPTER10B_4, EventScr_Chapter10B_LilinaRecruitsGonzalez, PID_LILINA, PID_GONZALEZ)
 	EvtListFunc(FLAG_CHAPTER10B_5, EventScr_Chapter10B_TalkTheaShanna, Chapter10B_CheckTalkShannaThea)
 	EvtListTalk(FLAG_CHAPTER10B_6, EventScr_Chapter10B_RoyRecruitsKlein, PID_ROY, PID_KLEIN)
@@ -45,8 +43,7 @@ EventListScr CONST_DATA EventListScr_Chapter10B_Talk[] =
 };
 
 // EventListScr @ 08669804
-EventListScr CONST_DATA EventListScr_Chapter10B_Tile[] =
-{
+EventListScr CONST_DATA EventListScr_Chapter10B_Tile[] = {
 	EvtListTileMapChange(FLAG_CHAPTER10B_12, EventScr_Chapter10B_VillageA, 18, 11, TILE_COMMAND_VISIT)
 	EvtListTile(FLAG_CHAPTER10B_12, EVENT_NOSCRIPT, 18, 10, TILE_COMMAND_PILLAGE)
 	EvtListTileMapChange(FLAG_CHAPTER10B_13, EventScr_Chapter10B_VillageB, 18, 16, TILE_COMMAND_VISIT)
@@ -67,15 +64,13 @@ EventListScr CONST_DATA EventListScr_Chapter10B_Tile[] =
 };
 
 // EventListScr @ 086698C8
-EventListScr CONST_DATA EventListScr_Chapter10B_Move[] =
-{
+EventListScr CONST_DATA EventListScr_Chapter10B_Move[] = {
 	EvtListFlag(0, EventScr_GameOver, FLAG_101)
 	EvtListEnd
 };
 
 // ChapterEventInfo @ 086698D8
-struct ChapterEventInfo CONST_DATA ChapterEventInfo_Ch10b =
-{
+struct ChapterEventInfo CONST_DATA ChapterEventInfo_Ch10b = {
 	.event_list_turn = EventListScr_Chapter10B_Turn,
 	.event_list_talk = EventListScr_Chapter10B_Talk,
 	.event_list_tile = EventListScr_Chapter10B_Tile,

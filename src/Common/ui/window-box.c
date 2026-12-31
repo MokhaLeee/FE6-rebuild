@@ -19,7 +19,8 @@
  * there a positive argument is what opens the screen.)
  */
 
-struct WindowBoxProc {
+struct WindowBoxProc
+{
 	PROC_HEADER;
 
 	/* 29 */ u8 timer;

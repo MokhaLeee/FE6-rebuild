@@ -4,7 +4,7 @@
 #include "item.h"
 #include "constants/jids.h"
 
-void UnitPromote(struct Unit * unit, int jid)
+void UnitPromote(struct Unit *unit, int jid)
 {
 	int i;
 

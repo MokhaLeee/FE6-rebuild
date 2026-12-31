@@ -54,7 +54,10 @@ void EWRAM_Free(void *ptr);
 /* unit-check */
 bool UnitAvailable(struct Unit *unit);
 bool UnitAvailableOnMap(struct Unit *unit);
-static inline bool UNIT_STONED(struct Unit *unit) { return false; } // todo
+static inline bool UNIT_STONED(struct Unit *unit)
+{
+	return false;
+} // todo
 
 /* hook-proc */
 typedef bool (*HookProcFunc_t)(ProcPtr proc);
@@ -88,7 +91,8 @@ extern const u8 gRange1_In3x3[ARRAY_COUNT_RANGE3x3];
 extern const u8 gRange2_In3x3[ARRAY_COUNT_RANGE3x3];
 
 /* misc */
-enum UnitStatusIdxRef {
+enum UnitStatusIdxRef
+{
 	UNIT_STATUS_POW,
 	UNIT_STATUS_MAG,
 	UNIT_STATUS_SKL,
@@ -102,7 +106,8 @@ enum UnitStatusIdxRef {
 	UNIT_STATUS_MAX
 };
 
-enum BattleStatusIdxRef {
+enum BattleStatusIdxRef
+{
 	BATTLE_STATUS_ATK,
 	BATTLE_STATUS_DEF,
 	BATTLE_STATUS_AS,

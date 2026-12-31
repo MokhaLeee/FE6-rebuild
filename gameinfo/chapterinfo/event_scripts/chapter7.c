@@ -18,8 +18,7 @@
 #include "constants/iids.h"
 #include "constants/chapters.h"
 
-u8 CONST_DATA MoveScr_Unk_0866CE60[] =
-{
+u8 CONST_DATA MoveScr_Unk_0866CE60[] = {
 	MOVE_CMD_MOVE_DOWN,
 	MOVE_CMD_MOVE_LEFT,
 	MOVE_CMD_MOVE_LEFT,
@@ -31,8 +30,7 @@ u8 CONST_DATA MoveScr_Unk_0866CE60[] =
 };
 
 // EventScr @ 0866CE68
-EventScr CONST_DATA EventScr_Unk_0866CE68[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866CE68[] = {
 	EvtSetFlag(FLAG_CHAPTER7_9)
 	EvtUnitCameraOff
 	EvtMoveUnit(PID_UNKNOWN_50, 4, 2)
@@ -75,8 +73,7 @@ EvtLabel(5)
 };
 
 // EventScr @ 0866CF6C
-EventScr CONST_DATA EventScr_Unk_0866CF6C[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866CF6C[] = {
 	EvtGotoIfFunc(9, IsBluePhase)
 
 	EvtClearFlag(FLAG_CHAPTER7_14)
@@ -87,8 +84,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 0866CF90
-EventScr CONST_DATA EventScr_Unk_0866CF90[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866CF90[] = {
 	EvtOverrideBgm(SONG_12)
 	EvtCamera(15, 15)
 	EvtSleep(16)
@@ -103,8 +99,7 @@ EventScr CONST_DATA EventScr_Unk_0866CF90[] =
 };
 
 // EventScr @ 0866CFD4
-EventScr CONST_DATA EventScr_Unk_0866CFD4[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866CFD4[] = {
 	EvtOverrideBgm(SONG_12)
 	EvtCamera(8, 16)
 	EvtUnitCameraOff
@@ -131,8 +126,7 @@ EventScr CONST_DATA EventScr_Unk_0866CFD4[] =
 };
 
 // EventScr @ 0866D068
-EventScr CONST_DATA EventScr_Unk_0866D068[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866D068[] = {
 	EvtGotoIfFlag(9, FLAG_2)
 
 	EvtCamera(5, 1)
@@ -147,8 +141,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 0866D0A8
-EventScr CONST_DATA EventScr_Unk_0866D0A8[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866D0A8[] = {
 	EvtGotoIfFlag(9, FLAG_2)
 
 	EvtLoadUnits(UnitInfo_Unk_0867BA10)
@@ -160,8 +153,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 0866D0D0
-EventScr CONST_DATA EventScr_Unk_0866D0D0[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866D0D0[] = {
 	EvtGotoIfFlag(9, FLAG_2)
 
 	EvtLoadUnits(UnitInfo_Unk_0867B980)
@@ -173,8 +165,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 0866D0F8
-EventScr CONST_DATA EventScr_Unk_0866D0F8[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866D0F8[] = {
 	EvtOverrideBgm(SONG_33)
 	EvtTalk(MSG_09F)
 	EvtClearTalk
@@ -185,8 +176,7 @@ EventScr CONST_DATA EventScr_Unk_0866D0F8[] =
 };
 
 // EventScr @ 0866D124
-EventScr CONST_DATA EventScr_Unk_0866D124[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866D124[] = {
 	EvtOverrideBgm(SONG_33)
 	EvtTalk(MSG_0A0)
 	EvtClearTalk
@@ -197,8 +187,7 @@ EventScr CONST_DATA EventScr_Unk_0866D124[] =
 };
 
 // EventScr @ 0866D150
-EventScr CONST_DATA EventScr_Unk_0866D150[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866D150[] = {
 	EvtOverrideBgm(SONG_33)
 	EvtTalk(MSG_0A1)
 	EvtClearTalk
@@ -209,8 +198,7 @@ EventScr CONST_DATA EventScr_Unk_0866D150[] =
 };
 
 // EventScr @ 0866D17C
-EventScr CONST_DATA EventScr_Unk_0866D17C[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866D17C[] = {
 	EvtOverrideBgm(SONG_33)
 	EvtTalk(MSG_0A2)
 	EvtClearTalk
@@ -221,8 +209,7 @@ EventScr CONST_DATA EventScr_Unk_0866D17C[] =
 };
 
 // EventScr @ 0866D1A8
-EventScr CONST_DATA EventScr_Unk_0866D1A8[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866D1A8[] = {
 	EvtOverrideBgm(SONG_33)
 	EvtTalk(MSG_0A3)
 	EvtClearTalk
@@ -233,8 +220,7 @@ EventScr CONST_DATA EventScr_Unk_0866D1A8[] =
 };
 
 // EventScr @ 0866D1D4
-EventScr CONST_DATA EventScr_Unk_0866D1D4[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866D1D4[] = {
 	EvtOverrideBgm(SONG_33)
 	EvtTalk(MSG_0A4)
 	EvtClearTalk
@@ -246,8 +232,7 @@ EventScr CONST_DATA EventScr_Unk_0866D1D4[] =
 };
 
 // EventScr @ 0866D208
-EventScr CONST_DATA EventScr_Unk_0866D208[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866D208[] = {
 	EvtOverrideBgm(SONG_33)
 	EvtTalk(MSG_0A5)
 	EvtClearTalk
@@ -259,8 +244,7 @@ EventScr CONST_DATA EventScr_Unk_0866D208[] =
 };
 
 // EventScr @ 0866D23C
-EventScr CONST_DATA EventScr_Unk_0866D23C[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866D23C[] = {
 	EvtLowerBgmVolume
 	EvtTalk(MSG_0A6)
 	EvtClearTalk
@@ -270,8 +254,7 @@ EventScr CONST_DATA EventScr_Unk_0866D23C[] =
 };
 
 // EventScr @ 0866D258
-EventScr CONST_DATA EventScr_Unk_0866D258[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866D258[] = {
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -289,8 +272,7 @@ EventScr CONST_DATA EventScr_Unk_0866D258[] =
 };
 
 // EventScr @ 0866D2A0
-EventScr CONST_DATA EventScr_Unk_0866D2A0[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866D2A0[] = {
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -307,8 +289,7 @@ EventScr CONST_DATA EventScr_Unk_0866D2A0[] =
 };
 
 // EventScr @ 0866D2E8
-EventScr CONST_DATA EventScr_Unk_0866D2E8[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866D2E8[] = {
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -325,8 +306,7 @@ EventScr CONST_DATA EventScr_Unk_0866D2E8[] =
 };
 
 // EventScr @ 0866D330
-EventScr CONST_DATA EventScr_Unk_0866D330[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866D330[] = {
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -343,8 +323,7 @@ EventScr CONST_DATA EventScr_Unk_0866D330[] =
 };
 
 // EventScr @ 0866D378
-EventScr CONST_DATA EventScr_Unk_0866D378[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866D378[] = {
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -361,8 +340,7 @@ EventScr CONST_DATA EventScr_Unk_0866D378[] =
 };
 
 // EventScr @ 0866D3C0
-EventScr CONST_DATA EventScr_Unk_0866D3C0[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866D3C0[] = {
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -379,8 +357,7 @@ EventScr CONST_DATA EventScr_Unk_0866D3C0[] =
 };
 
 // EventScr @ 0866D408
-EventScr CONST_DATA EventScr_Unk_0866D408[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866D408[] = {
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -397,8 +374,7 @@ EventScr CONST_DATA EventScr_Unk_0866D408[] =
 };
 
 // EventScr @ 0866D450
-EventScr CONST_DATA EventScr_Unk_0866D450[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866D450[] = {
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -415,8 +391,7 @@ EventScr CONST_DATA EventScr_Unk_0866D450[] =
 };
 
 // EventScr @ 0866D498
-EventScr CONST_DATA EventScr_Unk_0866D498[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866D498[] = {
 	EvtSetBgm(SONG_27)
 	EvtFadeToBlack(16)
 	EvtExitMap

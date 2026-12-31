@@ -156,7 +156,8 @@ static EventScr const EventScr_TestBattle_Victory[] = {
 };
 
 /* 测试章自己的章节旗标（不要用 FLAG_101：那是 Roy 阵亡的 Game Over 旗标） */
-enum {
+enum
+{
 	TEST_FLAG_FREE_MOVE_MOVE_EVENT = 0x50,
 	TEST_FLAG_FREE_MOVE_VISIT = 0x51,
 	TEST_FLAG_FREE_MOVE_CHEST = 0x52,

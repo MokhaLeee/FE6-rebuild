@@ -46,11 +46,17 @@ typedef i64 volatile vi64;
 typedef intptr_t  iptr;
 typedef uintptr_t uptr;
 
-enum { FALSE, TRUE };
+enum
+{
+	FALSE, TRUE
+};
 
 #if !defined(__cplusplus) && !defined(bool)
 typedef fi8 bool;
-enum { false, true };
+enum
+{
+	false, true
+};
 #define false false
 #define true  true
 #endif
@@ -58,20 +64,35 @@ typedef i8 bool8;
 
 // TODO: move types below
 
-typedef void (* Func)(void);
+typedef void (*Func)(void);
 
 enum glb_pos
 {
-    POS_L = 0,
-    POS_R = 1,
-    POS_INVALID = -1
+	POS_L = 0,
+	POS_R = 1,
+	POS_INVALID = -1
 };
 
-struct Vec1  { i8 x, y; };
-struct Vec1u { u8 x, y; };
-struct Vec2i { i16 x, y; };
-struct Vec2u { u16 x, y; };
-struct Vec4i { int x, y; };
+struct Vec1
+{
+	i8 x, y;
+};
+struct Vec1u
+{
+	u8 x, y;
+};
+struct Vec2i
+{
+	i16 x, y;
+};
+struct Vec2u
+{
+	u16 x, y;
+};
+struct Vec4i
+{
+	int x, y;
+};
 
 // Forward decls for common types
 // TODO: move

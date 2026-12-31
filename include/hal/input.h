@@ -3,7 +3,8 @@
 #include "configs/configs/platform.h"
 #include "types.h"
 
-enum {
+enum
+{
 	KEY_BUTTON_A      = (1 << 0),
 	KEY_BUTTON_B      = (1 << 1),
 	KEY_BUTTON_SELECT = (1 << 2),

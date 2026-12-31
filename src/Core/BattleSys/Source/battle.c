@@ -40,7 +40,7 @@ struct BattleUnit EWRAM_DATA gBattleUnitA;
 struct BattleUnit EWRAM_DATA gBattleUnitB;
 
 struct BattleHit EWRAM_DATA gBattleHits[BATTLE_HIT_MAX];
-struct BattleHit *EWRAM_DATA gBattleHitIt = NULL;
+struct BattleHit * EWRAM_DATA gBattleHitIt = NULL;
 
 void BattleApplyGameStateUpdates(void)
 {
@@ -168,7 +168,7 @@ int GetStatIncrease(int growth)
 
 int GetAutoleveledStatIncrease(int growth, int levels)
 {
-	return GetStatIncrease(growth*levels + (RandNext(growth*levels/4) - growth*levels/8));
+	return GetStatIncrease(growth*levels + (RandNext(growth*levels / 4) - growth*levels / 8));
 }
 
 static void BattleApplyUnitUpdates(void)
@@ -289,7 +289,7 @@ void InitObstacleBattleUnit(void)
 
 static void UpdateObstacleFromBattle(struct BattleUnit *bu)
 {
-	struct Trap * trap = GetTrapAt(bu->unit.x, bu->unit.y);
+	struct Trap *trap = GetTrapAt(bu->unit.x, bu->unit.y);
 
 	if (!trap)
 		trap = GetTrapAt(bu->unit.x, bu->unit.y-1);
@@ -352,7 +352,7 @@ int GetBattleAnimType(void)
 {
 	// If not solo anim, return global type
 
-    if (gPlaySt.config_battle_anim != PLAY_ANIMCONF_SOLO_ANIM)
+	if (gPlaySt.config_battle_anim != PLAY_ANIMCONF_SOLO_ANIM)
 		return gPlaySt.config_battle_anim;
 
 	// If both units are players, use actor solo anim type
@@ -361,11 +361,11 @@ int GetBattleAnimType(void)
 		if (UNIT_FACTION(&gBattleUnitB.unit) == FACTION_BLUE)
 			return GetUnitSoloBattleAnimType(&gBattleUnitA.unit);
 
-    // If neither are players, animations are off
+	// If neither are players, animations are off
 
 	if (UNIT_FACTION(&gBattleUnitA.unit) != FACTION_BLUE)
 		if (UNIT_FACTION(&gBattleUnitB.unit) != FACTION_BLUE)
-            return PLAY_ANIMCONF_OFF;
+			return PLAY_ANIMCONF_OFF;
 
 	// Return solo anim type for the one that is a player unit
 

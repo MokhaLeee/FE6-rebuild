@@ -8,27 +8,27 @@
 
 struct AiCombatScoreCoefficients
 {
-    /* 00 */ u8 coef_damage_dealt;
-    /* 01 */ u8 coef_low_hp_opponent;
-    /* 02 */ u8 coef_friend_zone;
-    /* 03 */ u8 coef_job_rank_bonus;
-    /* 04 */ u8 coef_turn_number;
-    /* 05 */ u8 coef_damage_taken;
-    /* 06 */ u8 coef_danger;
-    /* 07 */ u8 coef_low_hp_self;
-    /* 08 */ u8 job_rank_bonuses[9];
+	/* 00 */ u8 coef_damage_dealt;
+	/* 01 */ u8 coef_low_hp_opponent;
+	/* 02 */ u8 coef_friend_zone;
+	/* 03 */ u8 coef_job_rank_bonus;
+	/* 04 */ u8 coef_turn_number;
+	/* 05 */ u8 coef_damage_taken;
+	/* 06 */ u8 coef_danger;
+	/* 07 */ u8 coef_low_hp_self;
+	/* 08 */ u8 job_rank_bonuses[9];
 };
 
 struct AiEscapePt
 {
-    /* 00 */ u8 x, y;
-    /* 02 */ u8 facing;
+	/* 00 */ u8 x, y;
+	/* 02 */ u8 facing;
 };
 
 struct AiHealThreshold
 {
-    u8 exit_threshold;
-    u8 enter_threshold;
+	u8 exit_threshold;
+	u8 enter_threshold;
 };
 
 extern u8 CONST_DATA gAiPillageTerrainsNoLoot[];

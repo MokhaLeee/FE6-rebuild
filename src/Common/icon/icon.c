@@ -16,7 +16,7 @@ static EWRAM_DATA u16 IconReSts[MAX_SIMULTANEOUS_ICONS];
 /**
  * icon-getter
  */
-typedef const u8 *(* IconGetterFunc)(const u8 index);
+typedef const u8 *(*IconGetterFunc)(const u8 index);
 
 extern u8 const *const *const gpItemIcons;
 extern u16 const *const gpPal_Icons;
@@ -227,7 +227,7 @@ static int GetIconChr(int icon)
 	return tile;
 }
 
-void PutIcon(u16 * tm, int icon, int tileref)
+void PutIcon(u16 *tm, int icon, int tileref)
 {
 	if (icon < 0) {
 		tm[0x00] = 0;

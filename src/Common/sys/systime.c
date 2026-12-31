@@ -1,7 +1,8 @@
 #include "prelude.h"
 #include "klib.h"
 
-enum {
+enum
+{
 	FRAMES_PER_SECOND = 60,
 	FRAMES_PER_MINUTE = 60 * FRAMES_PER_SECOND,
 	FRAMES_PER_HOUR   = 60 * FRAMES_PER_MINUTE,
@@ -29,7 +30,7 @@ void IncGameTime(void)
 	}
 }
 
-bool FormatTime(u32 time, u16 * hours, u16 * minutes, u16 * seconds)
+bool FormatTime(u32 time, u16 *hours, u16 *minutes, u16 *seconds)
 {
 	*seconds = k_umod(k_udiv(time, FRAMES_PER_SECOND), 60);
 	*minutes = k_umod(k_udiv(time, FRAMES_PER_MINUTE), 60);

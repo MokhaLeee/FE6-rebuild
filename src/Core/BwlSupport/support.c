@@ -10,7 +10,8 @@
 
 extern struct SupportBonuses CONST_DATA AffinityBonuses[];
 
-enum {
+enum
+{
 	// config
 	MAX_SIMULTANEOUS_SUPPORT_COUNT = 5,
 	SUPPORT_BONUSES_MAX_DISTANCE = 3,

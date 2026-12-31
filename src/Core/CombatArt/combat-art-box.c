@@ -46,7 +46,8 @@
  * the cap is the little A hint the config screen shows next to its per-unit
  * animation setting (CfObj_DrawAButton), drawn with PutSysAButton().
  */
-enum {
+enum
+{
 	/*
 	 * BG chr area free during a battle; the promotion screen owns the same
 	 * slot and never runs at the same time.

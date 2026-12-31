@@ -43,7 +43,7 @@ struct ProcEndingMonologueText
 	/* 30 */ int delay_timer;
 	/* 34 */ int main_timer;
 	/* 38 */ int bg_x;
-	/* 3C */ i8 const * lines;
+	/* 3C */ i8 const *lines;
 	/* 40 */ int end_timer;
 };
 

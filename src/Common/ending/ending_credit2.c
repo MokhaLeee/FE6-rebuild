@@ -377,9 +377,8 @@ void PutEndingLinearTSA(u16 *tm, int oam2)
 	int x, y;
 
 	for (y = 0; y < 20; y++) {
-		for (x = 0; x < 32; x++) {
+		for (x = 0; x < 32; x++)
 			tm[TM_OFFSET(x, y)] = oam2 | (x + y * 0x20);
-		}
 	}
 }
 

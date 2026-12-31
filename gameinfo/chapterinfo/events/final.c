@@ -10,35 +10,30 @@
 #include "constants/iids.h"
 
 // EventListScr @ 08669698
-EventListScr CONST_DATA EventListScr_Unk_08669698[] =
-{
+EventListScr CONST_DATA EventListScr_Unk_08669698[] = {
 	EvtListTurn(0, EventScr_Unk_08672BE4, 1, 0, FACTION_BLUE)
 	EvtListTurn(0, EventScr_Unk_08672D10, 1, 255, FACTION_RED)
 	EvtListEnd
 };
 
 // EventListScr @ 086696B4
-EventListScr CONST_DATA EventListScr_Unk_086696B4[] =
-{
+EventListScr CONST_DATA EventListScr_Unk_086696B4[] = {
 	EvtListEnd
 };
 
 // EventListScr @ 086696B8
-EventListScr CONST_DATA EventListScr_Unk_086696B8[] =
-{
+EventListScr CONST_DATA EventListScr_Unk_086696B8[] = {
 	EvtListEnd
 };
 
 // EventListScr @ 086696BC
-EventListScr CONST_DATA EventListScr_Unk_086696BC[] =
-{
+EventListScr CONST_DATA EventListScr_Unk_086696BC[] = {
 	EvtListFlag(0, EventScr_GameOver, FLAG_101)
 	EvtListEnd
 };
 
 // ChapterEventInfo @ 086696CC
-struct ChapterEventInfo CONST_DATA ChapterEventInfo_Ch25 =
-{
+struct ChapterEventInfo CONST_DATA ChapterEventInfo_Ch25 = {
 	.event_list_turn = EventListScr_Unk_08669698,
 	.event_list_talk = EventListScr_Unk_086696B4,
 	.event_list_tile = EventListScr_Unk_086696B8,

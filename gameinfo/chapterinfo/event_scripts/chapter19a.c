@@ -19,8 +19,7 @@
 #include "constants/chapters.h"
 
 // EventScr @ 08671340
-EventScr CONST_DATA EventScr_Unk_08671340[] =
-{
+EventScr CONST_DATA EventScr_Unk_08671340[] = {
 	EvtFlashCursorUnit(PID_UNKNOWN_60)
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -47,8 +46,7 @@ EventScr CONST_DATA EventScr_Unk_08671340[] =
 };
 
 // EventScr @ 086713D4
-EventScr CONST_DATA EventScr_Unk_086713D4[] =
-{
+EventScr CONST_DATA EventScr_Unk_086713D4[] = {
 	EvtSetBgm(SONG_04)
 	EvtGotoIfFlag(1, FLAG_2)
 
@@ -68,8 +66,7 @@ EvtLabel(1)
 };
 
 // EventScr @ 08671434
-EventScr CONST_DATA EventScr_Unk_08671434[] =
-{
+EventScr CONST_DATA EventScr_Unk_08671434[] = {
 	EvtGotoIfFlag(1, FLAG_2)
 
 	EvtUnitCameraOff
@@ -82,8 +79,7 @@ EvtLabel(1)
 };
 
 // EventScr @ 08671460
-EventScr CONST_DATA EventScr_Unk_08671460[] =
-{
+EventScr CONST_DATA EventScr_Unk_08671460[] = {
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -100,8 +96,7 @@ EventScr CONST_DATA EventScr_Unk_08671460[] =
 };
 
 // EventScr @ 086714A8
-EventScr CONST_DATA EventScr_Unk_086714A8[] =
-{
+EventScr CONST_DATA EventScr_Unk_086714A8[] = {
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -118,8 +113,7 @@ EventScr CONST_DATA EventScr_Unk_086714A8[] =
 };
 
 // EventScr @ 086714F0
-EventScr CONST_DATA EventScr_Unk_086714F0[] =
-{
+EventScr CONST_DATA EventScr_Unk_086714F0[] = {
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -134,8 +128,7 @@ EventScr CONST_DATA EventScr_Unk_086714F0[] =
 };
 
 // EventScr @ 0867152C
-EventScr CONST_DATA EventScr_Unk_0867152C[] =
-{
+EventScr CONST_DATA EventScr_Unk_0867152C[] = {
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -150,8 +143,7 @@ EventScr CONST_DATA EventScr_Unk_0867152C[] =
 };
 
 // EventScr @ 08671568
-EventScr CONST_DATA EventScr_Unk_08671568[] =
-{
+EventScr CONST_DATA EventScr_Unk_08671568[] = {
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -166,8 +158,7 @@ EventScr CONST_DATA EventScr_Unk_08671568[] =
 };
 
 // EventScr @ 086715A4
-EventScr CONST_DATA EventScr_Unk_086715A4[] =
-{
+EventScr CONST_DATA EventScr_Unk_086715A4[] = {
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -182,8 +173,7 @@ EventScr CONST_DATA EventScr_Unk_086715A4[] =
 };
 
 // EventScr @ 086715E0
-EventScr CONST_DATA EventScr_Unk_086715E0[] =
-{
+EventScr CONST_DATA EventScr_Unk_086715E0[] = {
 	EvtSetBgm(SONG_27)
 	EvtFadeToBlack(16)
 	EvtExitMap

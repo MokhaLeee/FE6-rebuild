@@ -19,8 +19,7 @@
 #include "constants/chapters.h"
 
 // EventScr @ 08674F00
-EventScr CONST_DATA EventScr_Unk_08674F00[] =
-{
+EventScr CONST_DATA EventScr_Unk_08674F00[] = {
 	EvtFunc(AddChapter12xGasTraps)
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -45,8 +44,7 @@ EventScr CONST_DATA EventScr_Unk_08674F00[] =
 };
 
 // EventScr @ 08674F84
-EventScr CONST_DATA EventScr_Unk_08674F84[] =
-{
+EventScr CONST_DATA EventScr_Unk_08674F84[] = {
 	EvtSetBgm(SONG_28)
 	EvtGotoIfFunc(1, IsElffinBlue)
 

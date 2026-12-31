@@ -21,7 +21,8 @@
 #include "constants/skills.h"
 #endif
 
-enum mapanimskillfx_idx {
+enum mapanimskillfx_idx
+{
 	MAPANIMFX_CHR_L = 0x19C,
 	MAPANIMFX_CHR_R = 0x19E,
 
@@ -35,7 +36,8 @@ enum mapanimskillfx_idx {
  */
 #define MAPANIM_SKILL_SONG SONG_269
 
-struct ProcMapAnimSkillfx {
+struct ProcMapAnimSkillfx
+{
 	PROC_HEADER;
 
 	u8 pos;
@@ -277,7 +279,8 @@ void StartManimRoundSkillAnim(ProcPtr proc)
 /**
  * user API
  */
-struct ProcSkillMapAnimMini {
+struct ProcSkillMapAnimMini
+{
 	PROC_HEADER;
 
 	int timer;
@@ -359,7 +362,8 @@ static bool SkillMapAnimMiniExists(void)
 /**
  * mu anim
  */
-struct ProcMuSkillAnim {
+struct ProcMuSkillAnim
+{
 	PROC_HEADER;
 
 	struct Unit *unit;

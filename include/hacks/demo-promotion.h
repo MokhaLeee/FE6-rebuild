@@ -4,7 +4,8 @@
 #include "proc.h"
 #include "unit.h"
 
-enum videoalloc_promo_ui {
+enum videoalloc_promo_ui
+{
 	OBCHR_UIPROMO_,
 
 	BGCHR_UIPROMO_STATSBLOCK = 0x1F0,
@@ -33,7 +34,8 @@ enum videoalloc_promo_ui {
 #define PROMO_CLASSNAME_MAX_TILES 0x50
 #define PROMO_TITLE_MAX_GLYPHS 16
 
-struct PromoClassNameGlyph {
+struct PromoClassNameGlyph
+{
 	u8 ch;
 	u8 width, height;
 	u8 tiles_w, tiles_h;
@@ -41,7 +43,8 @@ struct PromoClassNameGlyph {
 	u16 tile_offset;
 };
 
-struct PromoTitleGlyph {
+struct PromoTitleGlyph
+{
 	u16 tile_base;
 	u8 x, y;
 	u8 tiles_w, tiles_h;
@@ -54,12 +57,14 @@ extern const int PromoClassNameGlyphCount;
 
 #define PROMO_CHOICE_MAX 24
 
-enum promotion_type {
+enum promotion_type
+{
 	PROMO_TYPE_BM,
 	PROMO_TYPE_PREP,
 };
 
-enum promotion_action {
+enum promotion_action
+{
 	PROMO_ACT_INIT,
 	PROMO_ACT_CANCEL,
 	PROMO_ACT_PROMO,
@@ -70,7 +75,8 @@ struct ProcPromoMain;
 struct ProcPromoEkrFx;
 struct ProcPromoSel;
 
-struct ProcPromoHandler {
+struct ProcPromoHandler
+{
 	PROC_HEADER;
 	int action_type;
 	struct Unit *unit;
@@ -81,13 +87,15 @@ struct ProcPromoHandler {
 	struct ProcPromoMain *child;
 };
 
-struct ProcPromoMain {
+struct ProcPromoMain
+{
 	PROC_HEADER_EXT(struct ProcPromoHandler);
 	struct ProcPromoEkrFx *proc_ekrfx;
 	struct ProcPromoSel *proc_sel;
 };
 
-struct ProcPromoEkrFx {
+struct ProcPromoEkrFx
+{
 	PROC_HEADER_EXT(struct ProcPromoMain);
 	u8 state;
 	u8 timer;
@@ -95,7 +103,8 @@ struct ProcPromoEkrFx {
 	int current_jid;
 };
 
-struct ProcPromoSel {
+struct ProcPromoSel
+{
 	PROC_HEADER_EXT(struct ProcPromoMain);
 	u8 choice_count;
 	u8 choice_idx;

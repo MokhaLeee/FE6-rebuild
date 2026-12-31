@@ -10,8 +10,7 @@
 #include "constants/iids.h"
 
 // EventListScr @ 086691F8
-EventListScr CONST_DATA EventListScr_Unk_086691F8[] =
-{
+EventListScr CONST_DATA EventListScr_Unk_086691F8[] = {
 	EvtListTurn(0, EventScr_Unk_08671B48, 1, 0, FACTION_BLUE)
 	EvtListTurn(0, EventScr_Unk_08671E6C, 31, 0, FACTION_BLUE)
 	EvtListFunc(FLAG_CHAPTER21_4, EventScr_Unk_08671C4C, Chapter21_CheckBlueEntersSouth)
@@ -23,8 +22,7 @@ EventListScr CONST_DATA EventListScr_Unk_086691F8[] =
 };
 
 // EventListScr @ 08669250
-EventListScr CONST_DATA EventListScr_Unk_08669250[] =
-{
+EventListScr CONST_DATA EventListScr_Unk_08669250[] = {
 	EvtListTalk(FLAG_CHAPTER21_17, EventScr_Unk_08671EE0, PID_SAUL, PID_YODER)
 	EvtListTalk(FLAG_CHAPTER21_17, EventScr_Unk_08671EE0, PID_YODER, PID_SAUL)
 	EvtListTalk(FLAG_CHAPTER21_18, EventScr_Unk_08671EF4, PID_DOROTHY, PID_YODER)
@@ -35,8 +33,7 @@ EventListScr CONST_DATA EventListScr_Unk_08669250[] =
 };
 
 // EventListScr @ 0866929C
-EventListScr CONST_DATA EventListScr_Unk_0866929C[] =
-{
+EventListScr CONST_DATA EventListScr_Unk_0866929C[] = {
 	EvtListShop(0, ShopItems_Unk_0866A99E, 5, 1, TILE_COMMAND_ARMORY)
 	EvtListShop(0, ShopItems_Unk_0866A9B0, 9, 1, TILE_COMMAND_VENDOR)
 	EvtListShop(0, ShopItems_Unk_0866A9C8, 30, 13, TILE_COMMAND_SECRET)
@@ -47,15 +44,13 @@ EventListScr CONST_DATA EventListScr_Unk_0866929C[] =
 };
 
 // EventListScr @ 086692E8
-EventListScr CONST_DATA EventListScr_Unk_086692E8[] =
-{
+EventListScr CONST_DATA EventListScr_Unk_086692E8[] = {
 	EvtListFlag(0, EventScr_GameOver, FLAG_101)
 	EvtListEnd
 };
 
 // ChapterEventInfo @ 086692F8
-struct ChapterEventInfo CONST_DATA ChapterEventInfo_Ch21 =
-{
+struct ChapterEventInfo CONST_DATA ChapterEventInfo_Ch21 = {
 	.event_list_turn = EventListScr_Unk_086691F8,
 	.event_list_talk = EventListScr_Unk_08669250,
 	.event_list_tile = EventListScr_Unk_0866929C,

@@ -19,8 +19,7 @@
 #include "constants/chapters.h"
 
 // EventScr @ 08673F24
-EventScr CONST_DATA EventScr_Unk_08673F24[] =
-{
+EventScr CONST_DATA EventScr_Unk_08673F24[] = {
 	EvtFlashCursor(17, 19)
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -46,8 +45,7 @@ EventScr CONST_DATA EventScr_Unk_08673F24[] =
 };
 
 // EventScr @ 08673FB0
-EventScr CONST_DATA EventScr_Unk_08673FB0[] =
-{
+EventScr CONST_DATA EventScr_Unk_08673FB0[] = {
 	EvtGotoIfFunc(9, IsBluePhase)
 
 	EvtClearFlag(FLAG_CHAPTER18S_5)
@@ -58,8 +56,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 08673FD4
-EventScr CONST_DATA EventScr_Unk_08673FD4[] =
-{
+EventScr CONST_DATA EventScr_Unk_08673FD4[] = {
 	EvtNoSkip
 	EvtClearFlag(FLAG_CHAPTER18S_5)
 	EvtFunc(Chapter18S_UpdateReinforcementState)
@@ -160,8 +157,7 @@ EvtLabel(0)
 };
 
 // EventScr @ 086741D8
-EventScr CONST_DATA EventScr_Unk_086741D8[] =
-{
+EventScr CONST_DATA EventScr_Unk_086741D8[] = {
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -176,8 +172,7 @@ EventScr CONST_DATA EventScr_Unk_086741D8[] =
 };
 
 // EventScr @ 08674214
-EventScr CONST_DATA EventScr_Unk_08674214[] =
-{
+EventScr CONST_DATA EventScr_Unk_08674214[] = {
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -192,8 +187,7 @@ EventScr CONST_DATA EventScr_Unk_08674214[] =
 };
 
 // EventScr @ 08674250
-EventScr CONST_DATA EventScr_Unk_08674250[] =
-{
+EventScr CONST_DATA EventScr_Unk_08674250[] = {
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -208,8 +202,7 @@ EventScr CONST_DATA EventScr_Unk_08674250[] =
 };
 
 // EventScr @ 0867428C
-EventScr CONST_DATA EventScr_Unk_0867428C[] =
-{
+EventScr CONST_DATA EventScr_Unk_0867428C[] = {
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -224,8 +217,7 @@ EventScr CONST_DATA EventScr_Unk_0867428C[] =
 };
 
 // EventScr @ 086742C8
-EventScr CONST_DATA EventScr_Unk_086742C8[] =
-{
+EventScr CONST_DATA EventScr_Unk_086742C8[] = {
 	EvtSetBgm(SONG_27)
 	EvtTalk(MSG_992)
 	EvtFunc(func_fe6_08012798)

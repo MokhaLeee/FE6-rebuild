@@ -13,7 +13,8 @@
  * increase and crit_correction are percentages (100 == x1.00).
  * decrease uses the 0x100 scale (0x100 == x1.00, DAMAGE_DECREASE(50) == 256).
  */
-struct Dmg {
+struct Dmg
+{
 	bool8 crit_atk;
 	int result;
 	int correction, real_damage, increase, decrease, crit_correction;
@@ -21,7 +22,8 @@ struct Dmg {
 extern struct Dmg gDmg;
 
 /* Non-RN dependent part, computed once per battle and per direction. */
-struct BaseDmg {
+struct BaseDmg
+{
 	int increase, decrease, real_damage;
 };
 extern struct BaseDmg gActorBaseDmg, gTargetBaseDmg;
@@ -35,8 +37,8 @@ extern const u16 _DmgDecreaseRef[100];
 #define DAMAGE_DECREASE(rate) (_DmgDecreaseRef[rate])
 
 void PreBattleCalcInit_BaseDamage(struct BattleUnit *attacker,
-				  struct BattleUnit *defender);
+					struct BattleUnit *defender);
 int BattleHit_CalcDamage(struct BattleUnit *attacker,
-			 struct BattleUnit *defender);
+				struct BattleUnit *defender);
 int BattleCalcSimulateDamage(struct BattleUnit *attacker,
-			     struct BattleUnit *defender);
+				struct BattleUnit *defender);

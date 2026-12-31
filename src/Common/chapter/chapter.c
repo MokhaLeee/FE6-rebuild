@@ -24,334 +24,332 @@
 #include "constants/chapters.h"
 #include "eventfunctions.h"
 
-struct ProcScr CONST_DATA ProcScr_DelayedUnlockBmDisplay[] =
-{
-    PROC_YIELD,
+struct ProcScr CONST_DATA ProcScr_DelayedUnlockBmDisplay[] = {
+	PROC_YIELD,
 
-    PROC_CALL(UnlockBmDisplay),
-    PROC_END,
+	PROC_CALL(UnlockBmDisplay),
+	PROC_END,
 };
 
 int GetTextPrintDelay(void)
 {
-    SHOULD_BE_STATIC u8 SHOULD_BE_CONST lut[4] = { 8, 4, 1, 0 };
+	SHOULD_BE_STATIC u8 SHOULD_BE_CONST lut[4] = { 8, 4, 1, 0 };
 
-    return lut[gPlaySt.config_talk_speed];
+	return lut[gPlaySt.config_talk_speed];
 }
 
 int IsFirstPlaythrough(void)
 {
-    if (!IsNotFirstPlaythrough())
-        return TRUE;
+	if (!IsNotFirstPlaythrough())
+		return TRUE;
 
-    if (gPlaySt.flags & PLAY_FLAG_COMPLETE)
-        return FALSE;
+	if (gPlaySt.flags & PLAY_FLAG_COMPLETE)
+		return FALSE;
 
-    return gPlaySt.first_playthrough_mode;
+	return gPlaySt.first_playthrough_mode;
 }
 
 void InitPlayConfig(int is_hard)
 {
-    CpuFill16(0, &gPlaySt, sizeof(gPlaySt));
+	CpuFill16(0, &gPlaySt, sizeof(gPlaySt));
 
-    gPlaySt.chapter = CHAPTER_1;
+	gPlaySt.chapter = CHAPTER_1;
 
-    if (is_hard)
-        gPlaySt.flags |= PLAY_FLAG_HARD;
+	if (is_hard)
+		gPlaySt.flags |= PLAY_FLAG_HARD;
 
-    gPlaySt.config_battle_anim = PLAY_ANIMCONF_ON;
-    gPlaySt.config_terrain_mapui = 0;
-    gPlaySt.config_unit_mapui = 0;
-    gPlaySt.config_no_auto_cursor = FALSE;
-    gPlaySt.config_talk_speed = PLAY_TALKSPEED_NORMAL;
-    gPlaySt.config_walk_speed = 0;
-    gPlaySt.config_bgm_disable = FALSE;
-    gPlaySt.config_se_disable = FALSE;
-    gPlaySt.config_window_theme = UI_WINDOW_THEME_BLUE;
-    gPlaySt.config_no_auto_end_turn = FALSE;
-    gPlaySt.config_no_subtitle_help = FALSE;
-    gPlaySt.config_battle_preview_kind = 0;
-    gPlaySt.debug_control_red = 0;
-    gPlaySt.debug_control_green = 0;
-    gPlaySt.config_unique_pal = 0;
-    gPlaySt.first_playthrough_mode = 0;
+	gPlaySt.config_battle_anim = PLAY_ANIMCONF_ON;
+	gPlaySt.config_terrain_mapui = 0;
+	gPlaySt.config_unit_mapui = 0;
+	gPlaySt.config_no_auto_cursor = FALSE;
+	gPlaySt.config_talk_speed = PLAY_TALKSPEED_NORMAL;
+	gPlaySt.config_walk_speed = 0;
+	gPlaySt.config_bgm_disable = FALSE;
+	gPlaySt.config_se_disable = FALSE;
+	gPlaySt.config_window_theme = UI_WINDOW_THEME_BLUE;
+	gPlaySt.config_no_auto_end_turn = FALSE;
+	gPlaySt.config_no_subtitle_help = FALSE;
+	gPlaySt.config_battle_preview_kind = 0;
+	gPlaySt.debug_control_red = 0;
+	gPlaySt.debug_control_green = 0;
+	gPlaySt.config_unique_pal = 0;
+	gPlaySt.first_playthrough_mode = 0;
 }
 
 void ResetBmSt(void)
 {
-    int lock = gBmSt.lock;
+	int lock = gBmSt.lock;
 
-    CpuFill16(0, &gBmSt, sizeof(gBmSt));
+	CpuFill16(0, &gBmSt, sizeof(gBmSt));
 
-    gBmSt.lock = lock;
+	gBmSt.lock = lock;
 }
 
-void StartChapter(struct Proc * parent)
+void StartChapter(struct Proc *parent)
 {
-    InitBgs(NULL);
+	InitBgs(NULL);
 
-    SetMainFunc(OnMain);
-    SetOnVBlank(OnVBlank);
+	SetMainFunc(OnMain);
+	SetOnVBlank(OnVBlank);
 
-    ResetBmSt();
+	ResetBmSt();
 
-    ApplySystemGraphics();
-    ApplyUnitSpritePalettes();
-    ResetChapterFlags();
-    gPlaySt.flags &= ~PLAY_FLAG_FREEMOVE;
-    ResetUnitSprites();
-    InitTraps();
+	ApplySystemGraphics();
+	ApplyUnitSpritePalettes();
+	ResetChapterFlags();
+	gPlaySt.flags &= ~PLAY_FLAG_FREEMOVE;
+	ResetUnitSprites();
+	InitTraps();
 
-    gPlaySt.faction = FACTION_GREEN;
-    gPlaySt.turn = 0;
-    gPlaySt.vision = GetChapterInfo(gPlaySt.chapter)->fog;
-    gPlaySt.weather = GetChapterInfo(gPlaySt.chapter)->weather;
+	gPlaySt.faction = FACTION_GREEN;
+	gPlaySt.turn = 0;
+	gPlaySt.vision = GetChapterInfo(gPlaySt.chapter)->fog;
+	gPlaySt.weather = GetChapterInfo(gPlaySt.chapter)->weather;
 
-    InitBmBgLayers();
+	InitBmBgLayers();
 
-    InitMapForChapter(gPlaySt.chapter);
-    InitMapTraps();
+	InitMapForChapter(gPlaySt.chapter);
+	InitMapTraps();
 
-    gPlaySt.time_chapter_started = GetGameTime();
-    gPlaySt.support_gain = 0;
+	gPlaySt.time_chapter_started = GetGameTime();
+	gPlaySt.support_gain = 0;
 
-    CreateInitialRedUnits();
+	CreateInitialRedUnits();
 
-    StartMapMain(parent);
+	StartMapMain(parent);
 
-    SetBackdropColor(0);
-    SetBlendTargetA(1, 1, 1, 1, 1); SetBlendBackdropA(1);
-    SetBlendDarken(0x10);
+	SetBackdropColor(0);
+	SetBlendTargetA(1, 1, 1, 1, 1);
+	SetBlendBackdropA(1);
+	SetBlendDarken(0x10);
 }
 
 void JumpToChapterDirectly(void)
 {
-    InitBgs(NULL);
+	InitBgs(NULL);
 
-    SetMainFunc(OnMain);
-    SetOnVBlank(OnVBlank);
+	SetMainFunc(OnMain);
+	SetOnVBlank(OnVBlank);
 
-    ApplySystemGraphics();
-    ApplyUnitSpritePalettes();
-    ResetUnitSprites();
+	ApplySystemGraphics();
+	ApplyUnitSpritePalettes();
+	ResetUnitSprites();
 
-    gBmSt.flags |= BM_FLAG_5;
+	gBmSt.flags |= BM_FLAG_5;
 
-    InitTraps();
+	InitTraps();
 
-    gPlaySt.weather = GetChapterInfo(gPlaySt.chapter)->weather;
+	gPlaySt.weather = GetChapterInfo(gPlaySt.chapter)->weather;
 
-    InitBmBgLayers();
+	InitBmBgLayers();
 
-    InitMapForChapter(gPlaySt.chapter);
-    InitMapTraps();
+	InitMapForChapter(gPlaySt.chapter);
+	InitMapTraps();
 
-    EndBmVSync();
-    StartBmVSync();
-    SpawnProc(ProcScr_MapTask, PROC_TREE_4);
+	EndBmVSync();
+	StartBmVSync();
+	SpawnProc(ProcScr_MapTask, PROC_TREE_4);
 
-    SetBackdropColor(0);
-    SetDispEnable(1, 1, 1, 0, 0);
+	SetBackdropColor(0);
+	SetDispEnable(1, 1, 1, 0, 0);
 }
 
-void ResumeChapterFromSuspend(struct Proc * parent)
+void ResumeChapterFromSuspend(struct Proc *parent)
 {
-    ProcPtr mapmain;
+	ProcPtr mapmain;
 
-    InitBgs(NULL);
+	InitBgs(NULL);
 
-    SetMainFunc(OnMain);
-    SetOnVBlank(OnVBlank);
+	SetMainFunc(OnMain);
+	SetOnVBlank(OnVBlank);
 
-    ResetBmSt();
+	ResetBmSt();
 
-    SetMapCursorPosition(gPlaySt.x_cursor, gPlaySt.y_cursor);
+	SetMapCursorPosition(gPlaySt.x_cursor, gPlaySt.y_cursor);
 
-    ApplySystemGraphics();
-    ApplyUnitSpritePalettes();
-    ResetUnitSprites();
+	ApplySystemGraphics();
+	ApplyUnitSpritePalettes();
+	ResetUnitSprites();
 
-    InitMapForChapter(gPlaySt.chapter);
+	InitMapForChapter(gPlaySt.chapter);
 
-    gBmSt.just_resumed = TRUE;
+	gBmSt.just_resumed = TRUE;
 
-    mapmain = StartMapMain(parent);
+	mapmain = StartMapMain(parent);
 
-    gBmSt.camera.x = GetCameraCenteredX(16*gBmSt.cursor.x);
-    gBmSt.camera.y = GetCameraCenteredY(16*gBmSt.cursor.y);
+	gBmSt.camera.x = GetCameraCenteredX(16 * gBmSt.cursor.x);
+	gBmSt.camera.y = GetCameraCenteredY(16 * gBmSt.cursor.y);
 
-    switch (gAction.suspend_point)
-    {
-        case SUSPEND_POINT_DURING_ACTION:
-            ResumeMapMainDuringAction(mapmain);
-            break;
+	switch (gAction.suspend_point) {
+	case SUSPEND_POINT_DURING_ACTION:
+		ResumeMapMainDuringAction(mapmain);
+		break;
 
-        case SUSPEND_POINT_PLAYER_PHASE:
-        case SUSPEND_POINT_AI_PHASE:
-            ResumeMapMainDuringPhase(mapmain);
-            break;
+	case SUSPEND_POINT_PLAYER_PHASE:
+	case SUSPEND_POINT_AI_PHASE:
+		ResumeMapMainDuringPhase(mapmain);
+		break;
 
-        case SUSPEND_POINT_BERSERK_PHASE:
-            ResumeMapMainDuringBerserk(mapmain);
-            break;
+	case SUSPEND_POINT_BERSERK_PHASE:
+		ResumeMapMainDuringBerserk(mapmain);
+		break;
 
-        case SUSPEND_POINT_DURING_ARENA:
-            ResumeMapMainDuringArena(mapmain);
-            break;
+	case SUSPEND_POINT_DURING_ARENA:
+		ResumeMapMainDuringArena(mapmain);
+		break;
 
-        case SUSPEND_POINT_CHANGE_PHASE:
-            ResumeMapMainDuringPhaseChange(mapmain);
-            break;
-    }
+	case SUSPEND_POINT_CHANGE_PHASE:
+		ResumeMapMainDuringPhaseChange(mapmain);
+		break;
+	}
 
-    SetBlendTargetA(1, 1, 1, 1, 1); SetBlendBackdropA(1);
-    SetBlendDarken(0x10);
+	SetBlendTargetA(1, 1, 1, 1, 1);
+	SetBlendBackdropA(1);
+	SetBlendDarken(0x10);
 }
 
 void func_fe6_08029240(void)
 {
-    SetMainFunc(OnMain);
-    SetOnVBlank(OnVBlank);
+	SetMainFunc(OnMain);
+	SetOnVBlank(OnVBlank);
 
-    ApplySystemGraphics();
-    ApplyUnitSpritePalettes();
-    ClearUi();
-    SetWinEnable(0, 0, 0);
-    SetBlendNone();
+	ApplySystemGraphics();
+	ApplyUnitSpritePalettes();
+	ClearUi();
+	SetWinEnable(0, 0, 0);
+	SetBlendNone();
 
-    SetBlankChr(0);
+	SetBlankChr(0);
 
-    TmFill(gBg2Tm, 0);
-    EnableBgSync(BG2_SYNC_BIT);
+	TmFill(gBg2Tm, 0);
+	EnableBgSync(BG2_SYNC_BIT);
 }
 
 void func_fe6_080292B8(void)
 {
-    ApplySystemObjectsGraphics();
+	ApplySystemObjectsGraphics();
 
-    StartMu(&gBattleUnitA.unit);
-    SetAutoMuDefaultFacing();
+	StartMu(&gBattleUnitA.unit);
+	SetAutoMuDefaultFacing();
 
-    SpawnProc(ProcScr_DelayedUnlockBmDisplay, PROC_TREE_3);
+	SpawnProc(ProcScr_DelayedUnlockBmDisplay, PROC_TREE_3);
 }
 
 void InitBmDisplay(void)
 {
-    InitBgs(NULL);
-    ApplySystemGraphics();
-    ApplyChapterMapGraphics(gPlaySt.chapter);
-    AllocWeatherParticles(gPlaySt.weather);
-    RenderMap();
-    RefreshUnitSprites();
-    ApplyUnitSpritePalettes();
-    ForceSyncUnitSpriteSheet();
-    InitSystemTextFont();
+	InitBgs(NULL);
+	ApplySystemGraphics();
+	ApplyChapterMapGraphics(gPlaySt.chapter);
+	AllocWeatherParticles(gPlaySt.weather);
+	RenderMap();
+	RefreshUnitSprites();
+	ApplyUnitSpritePalettes();
+	ForceSyncUnitSpriteSheet();
+	InitSystemTextFont();
 }
 
-ProcPtr StartMapMain(struct Proc * parent)
+ProcPtr StartMapMain(struct Proc *parent)
 {
-    struct Proc * proc = SpawnProc(ProcScr_BmMain, PROC_TREE_2);
+	struct Proc *proc = SpawnProc(ProcScr_BmMain, PROC_TREE_2);
 
-    proc->ptr = parent;
+	proc->ptr = parent;
 
-    parent->proc_lock_cnt++;
+	parent->proc_lock_cnt++;
 
-    StartBmVSync();
-    SpawnProc(ProcScr_MapTask, PROC_TREE_4);
+	StartBmVSync();
+	SpawnProc(ProcScr_MapTask, PROC_TREE_4);
 
-    return proc;
+	return proc;
 }
 
 void EndMapMain(void)
 {
-    struct Proc * mapmain;
-    struct Proc * parent;
+	struct Proc *mapmain;
+	struct Proc *parent;
 
-    Proc_EndEachMarked(PROC_MARK_1);
+	Proc_EndEachMarked(PROC_MARK_1);
 
-    mapmain = FindProc(ProcScr_BmMain);
-    parent = mapmain->ptr;
+	mapmain = FindProc(ProcScr_BmMain);
+	parent = mapmain->ptr;
 
-    parent->proc_lock_cnt--;
+	parent->proc_lock_cnt--;
 
-    Proc_End(mapmain);
+	Proc_End(mapmain);
 }
-
-
 
 void ResumeMapMainDuringPhase(ProcPtr mapmain)
 {
-    RefreshEntityMaps();
-    RefreshUnitSprites();
+	RefreshEntityMaps();
+	RefreshUnitSprites();
 
-    SetDispEnable(0, 0, 0, 0, 0);
+	SetDispEnable(0, 0, 0, 0, 0);
 
-    Proc_Goto(mapmain, L_BMMAIN_2);
+	Proc_Goto(mapmain, L_BMMAIN_2);
 }
 
 void ResumeMapMainDuringAction(ProcPtr mapmain)
 {
-    RefreshEntityMaps();
-    RefreshUnitSprites();
+	RefreshEntityMaps();
+	RefreshUnitSprites();
 
-    SetDispEnable(0, 0, 0, 0, 0);
+	SetDispEnable(0, 0, 0, 0, 0);
 
-    Proc_Goto(mapmain, L_BMMAIN_4);
+	Proc_Goto(mapmain, L_BMMAIN_4);
 
-    gActiveUnit = GetUnit(gAction.instigator);
+	gActiveUnit = GetUnit(gAction.instigator);
 
-    gMapUnit[gActiveUnit->y][gActiveUnit->x] = 0;
-    HideUnitSprite(GetUnit(gAction.instigator));
-    StartMu(gActiveUnit);
-    SetAutoMuDefaultFacing();
+	gMapUnit[gActiveUnit->y][gActiveUnit->x] = 0;
+	HideUnitSprite(GetUnit(gAction.instigator));
+	StartMu(gActiveUnit);
+	SetAutoMuDefaultFacing();
 }
 
 void ResumeMapMainDuringBerserk(ProcPtr mapmain)
 {
-    RefreshEntityMaps();
-    RefreshUnitSprites();
+	RefreshEntityMaps();
+	RefreshUnitSprites();
 
-    SetDispEnable(0, 0, 0, 0, 0);
+	SetDispEnable(0, 0, 0, 0, 0);
 
-    Proc_Goto(mapmain, L_BMMAIN_5);
+	Proc_Goto(mapmain, L_BMMAIN_5);
 }
 
 void ResumeMapMainDuringArena(ProcPtr mapmain)
 {
-    gActiveUnit = GetUnit(gAction.instigator);
+	gActiveUnit = GetUnit(gAction.instigator);
 
-    ArenaResume(gActiveUnit);
+	ArenaResume(gActiveUnit);
 
-    BattleGenerateArena(gActiveUnit);
-    BeginBattleAnimations();
+	BattleGenerateArena(gActiveUnit);
+	BeginBattleAnimations();
 
-    SetDispEnable(0, 0, 0, 0, 0);
+	SetDispEnable(0, 0, 0, 0, 0);
 
-    RefreshEntityMaps();
-    gMapUnit[gAction.y_move][gAction.x_move] = 0;
-    RefreshUnitSprites();
+	RefreshEntityMaps();
+	gMapUnit[gAction.y_move][gAction.x_move] = 0;
+	RefreshUnitSprites();
 
-    Proc_Goto(mapmain, L_BMMAIN_8);
+	Proc_Goto(mapmain, L_BMMAIN_8);
 
-    StartArenaResultsScreen();
+	StartArenaResultsScreen();
 }
 
 void ResumeMapMainDuringPhaseChange(ProcPtr mapmain)
 {
-    RefreshEntityMaps();
-    RefreshUnitSprites();
+	RefreshEntityMaps();
+	RefreshUnitSprites();
 
-    SetDispEnable(0, 0, 0, 0, 0);
+	SetDispEnable(0, 0, 0, 0, 0);
 
-    Proc_Goto(mapmain, L_BMMAIN_6);
+	Proc_Goto(mapmain, L_BMMAIN_6);
 }
 
 void GC_SaveDataPostChapter(void)
 {
-    SetNextGameAction(GAME_ACTION_2);
+	SetNextGameAction(GAME_ACTION_2);
 
-    gPlaySt.ending_id = GetEndingId();
+	gPlaySt.ending_id = GetEndingId();
 
-    RegisterChapterStats(&gPlaySt);
-    WriteCompletedPlaythroughSaveData();
+	RegisterChapterStats(&gPlaySt);
+	WriteCompletedPlaythroughSaveData();
 }

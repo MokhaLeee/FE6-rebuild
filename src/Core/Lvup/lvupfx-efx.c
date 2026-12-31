@@ -31,14 +31,14 @@ void EkrLvup_InitStatusText(struct ProcEkrlvup *proc)
 	const char *str;
 
 	if (proc->anim_this == NULL) {
-		struct BattleUnit ** test;
+		struct BattleUnit **test;
 
 		bunit2 = gpEkrBattleUnitLeft;
 		gpEkrLvupUnit = unit = &bunit2->unit;
 		test = &gpEkrBattleUnitRight;
 		gpEkrLvupBattleUnit = (bunit = *test);
 	} else {
-		struct BattleUnit ** test;
+		struct BattleUnit **test;
 
 		bunit2 = gpEkrBattleUnitRight;
 		gpEkrLvupUnit = unit = &bunit2->unit;

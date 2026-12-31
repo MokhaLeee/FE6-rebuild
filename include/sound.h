@@ -7,7 +7,8 @@
 
 #include "m4a.h"
 
-struct SoundSt {
+struct SoundSt
+{
 	/* 00 */ u16 unused_00;
 	/* 02 */ u16 overwritten_song;
 	/* 04 */ u16 song;
@@ -33,11 +34,11 @@ void SetSeVolume(int volume);
 void SetBgmVolume(int volume);
 void FadeBgmOut(int speed);
 void EarthQuakeSoundFadeOut(int speed);
-void StartBgmCore(int song, struct MusicPlayer * music_player);
-void StartOrChangeBgm(int song, int speed, struct MusicPlayer * music_player);
-void StartBgm(int song, struct MusicPlayer * music_player);
-void StartBgmExt(int song, int speed, struct MusicPlayer * music_player);
-void StartBgmFadeIn(int song, int b, struct MusicPlayer * music_player);
+void StartBgmCore(int song, struct MusicPlayer *music_player);
+void StartOrChangeBgm(int song, int speed, struct MusicPlayer *music_player);
+void StartBgm(int song, struct MusicPlayer *music_player);
+void StartBgmExt(int song, int speed, struct MusicPlayer *music_player);
+void StartBgmFadeIn(int song, int b, struct MusicPlayer *music_player);
 void OverrideBgm(int song);
 void RestoreBgm(void);
 void MakeBgmOverridePersist(void);

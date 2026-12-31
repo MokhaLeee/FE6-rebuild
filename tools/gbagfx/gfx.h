@@ -6,18 +6,21 @@
 #include <stdint.h>
 #include <stdbool.h>
 
-struct Color {
+struct Color
+{
 	unsigned char red;
 	unsigned char green;
 	unsigned char blue;
 };
 
-struct Palette {
+struct Palette
+{
 	struct Color colors[256];
 	int numColors;
 };
 
-struct Image {
+struct Image
+{
 	int width;
 	int height;
 	int bitDepth;

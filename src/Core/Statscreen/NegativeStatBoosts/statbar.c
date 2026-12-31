@@ -3,7 +3,8 @@
 #include "hardware.h"
 #include "util.h"
 
-enum statbar_palettes {
+enum statbar_palettes
+{
 	STATBAR_PAL_1 = 1,
 	STATBAR_PAL_3 = 3,
 	STATBAR_PAL_4 = 4,
@@ -85,7 +86,7 @@ static void DrawUiGauge(int chr, int dot_x, int chr_count, int dot_width, int do
 	ApplyBitmap(bitmap, ((u8 *) VRAM) + chr * CHR_SIZE, chr_count, 1);
 }
 
-void PutDrawUiGauge(int chr, int width, u16 * tm, int tileref, int dot_width, int dot_plain, int dot_bonus)
+void PutDrawUiGauge(int chr, int width, u16 *tm, int tileref, int dot_width, int dot_plain, int dot_bonus)
 {
 	DrawUiGauge(chr, 2, width, dot_width, dot_plain, dot_bonus);
 

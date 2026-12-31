@@ -18,8 +18,8 @@ struct StatScreenInfo
 
 struct StatScreenTextInfo
 {
-	/* 00 */ struct Text * text;
-	/* 04 */ u16 * tm;
+	/* 00 */ struct Text *text;
+	/* 04 */ u16 *tm;
 	/* 08 */ u8 color;
 	/* 09 */ u8 x_offset;
 	/* 0C */ char const *str;
@@ -32,20 +32,20 @@ struct MuralBackgroundProc
 	/* 4C */ i16 offset;
 };
 
-void PutDrawUiGauge(int chr, int width, u16 * tm, int tileref, int dot_width, int dot_plain, int dot_bonus);
+void PutDrawUiGauge(int chr, int width, u16 *tm, int tileref, int dot_width, int dot_plain, int dot_bonus);
 
-void BackgroundSlide_Init(struct MuralBackgroundProc * proc);
-ProcPtr StartMuralBackground(ProcPtr parent, void * vram, int pal);
+void BackgroundSlide_Init(struct MuralBackgroundProc *proc);
+ProcPtr StartMuralBackground(ProcPtr parent, void *vram, int pal);
 void EndMuralBackground(void);
 
 int GetLastStatScreenUnitId(void);
 void SetStatScreenLastUnitId(int unit_id);
 void SetStatScreenExcludedUnitFlags(int flags);
-void PutStatScreenText(struct StatScreenTextInfo const * list);
-void PutDrawTextInBank(struct Text * text, u16 * tm, int color, int bank, int x, int tile_width, char const * str);
+void PutStatScreenText(struct StatScreenTextInfo const *list);
+void PutDrawTextInBank(struct Text *text, u16 *tm, int color, int bank, int x, int tile_width, char const *str);
 void ResetActiveFontPal(void);
 int GetGrowthTextColor(int growth);
-struct Unit * FindNextStatScreenUnit(struct Unit * current_unit, int iter_step);
+struct Unit *FindNextStatScreenUnit(struct Unit *current_unit, int iter_step);
 
 extern struct ProcScr CONST_DATA ProcScr_BackgroundSlide[];
 
@@ -54,7 +54,8 @@ extern struct StatScreenInfo gStatScreenInfo;
 /**
  * modern statscreen
  */
-enum videoalloc_mss {
+enum videoalloc_mss
+{
 	BGCHR_MSS_TEXT = 2,
 	BGCHR_MSS_FACE = 0x3000 / 0x20,
 
@@ -106,7 +107,8 @@ enum videoalloc_mss {
  * label inside the running script, so shared code can jump around without
  * knowing which variant is driving it.
  */
-enum mss_proc_label {
+enum mss_proc_label
+{
 	PL_MSS_START,
 	PL_MSS_IDLE,
 	PL_MSS_SLIDE_UNIT_IN,
@@ -117,7 +119,8 @@ enum mss_proc_label {
 	PL_MSS_END,
 };
 
-struct ProcMssSprite {
+struct ProcMssSprite
+{
 	PROC_HEADER;
 
 	u16 clock_left;
@@ -126,14 +129,16 @@ struct ProcMssSprite {
 	i16 anim_speed_right;
 };
 
-struct MssSlideState {
+struct MssSlideState
+{
 	i16 step;    // current slide step in tiles
 	i16 delay;   // frames to wait before sliding (stagger)
 	i16 clock;   // frames elapsed since the slide started
 	i16 length;  // total slide duration in frames
 };
 
-struct ProcMss {
+struct ProcMss
+{
 	PROC_HEADER;
 	struct ProcMssSprite *proc_sprite;
 	struct Unit *unit_to_change;
@@ -161,7 +166,8 @@ void Mss_InitPageText(int page);
 void Mss_PreparePage(struct ProcMss *proc);
 void Mss_StartHelpBox(struct ProcMss *proc);
 
-enum mss_text_index {
+enum mss_text_index
+{
 	MSS_TEXT_PNAME,
 	MSS_TEXT_JNAME,
 	MSS_TEXT_POW,
@@ -232,14 +238,16 @@ enum mss_text_index {
 	MSS_TEXT_MAX,
 };
 
-struct ModStatScreenSt {
+struct ModStatScreenSt
+{
 	struct Unit *unit;
 	const struct HelpBoxInfo *help;
 	struct Text texts[MSS_TEXT_MAX];
 };
 extern struct ModStatScreenSt gMssSt;
 
-enum mss_rect {
+enum mss_rect
+{
 	MSS_U_WIDTH = 20,
 	MSS_U_HIGHT = 6,
 	MSS_U_X = 0,

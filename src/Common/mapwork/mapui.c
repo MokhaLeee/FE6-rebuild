@@ -22,20 +22,17 @@
 #include "constants/terrains.h"
 #include "constants/videoalloc_global.h"
 
-i8 CONST_DATA gUnitBurstMapUiTextXTable[] =
-{
+i8 CONST_DATA gUnitBurstMapUiTextXTable[] = {
 	+1, +1, +1,
 	+1, +1, +1,
 };
 
-i8 CONST_DATA gUnitBurstMapUiTextYTable[] =
-{
+i8 CONST_DATA gUnitBurstMapUiTextYTable[] = {
 	+1, +1, +1,
 	+1, +1, +1,
 };
 
-i8 CONST_DATA unused_08678134[] =
-{
+i8 CONST_DATA unused_08678134[] = {
 	+1, +1, +1,
 	+1, +1, +1,
 
@@ -43,20 +40,17 @@ i8 CONST_DATA unused_08678134[] =
 	+3, +3, +3,
 };
 
-i8 CONST_DATA gUnitBurstMapUiXOffsetTable[] =
-{
+i8 CONST_DATA gUnitBurstMapUiXOffsetTable[] = {
 	0, -1, -6,
 	0, -1, -6,
 };
 
-i8 CONST_DATA gUnitBurstMapUiYOffsetTable[] =
-{
+i8 CONST_DATA gUnitBurstMapUiYOffsetTable[] = {
 	-6, -6, -6,
 	+3, +3, +3,
 };
 
-u8 const * CONST_DATA gUnitBurstMapUiFrameTsaTable[] =
-{
+u8 const * CONST_DATA gUnitBurstMapUiFrameTsaTable[] = {
 	Tsa_UnitBurstMapUi_Frame0,
 	Tsa_UnitBurstMapUi_Frame1,
 	Tsa_UnitBurstMapUi_Frame2,
@@ -65,28 +59,23 @@ u8 const * CONST_DATA gUnitBurstMapUiFrameTsaTable[] =
 	Tsa_UnitBurstMapUi_Frame5,
 };
 
-i8 CONST_DATA gUnitMapUiShowOffsetTable[] =
-{
+i8 CONST_DATA gUnitMapUiShowOffsetTable[] = {
 	5, 9, 11, 12,
 };
 
-i8 CONST_DATA gUnitMapUiHideOffsetTable[] =
-{
+i8 CONST_DATA gUnitMapUiHideOffsetTable[] = {
 	11, 7, 0,
 };
 
-i8 CONST_DATA gTerrainMapUiShowOffsetTable[] =
-{
+i8 CONST_DATA gTerrainMapUiShowOffsetTable[] = {
 	4, 5, 6,
 };
 
-i8 CONST_DATA gTerrainMapUiHideOffsetTable[] =
-{
+i8 CONST_DATA gTerrainMapUiHideOffsetTable[] = {
 	5, 4, 0,
 };
 
-struct ProcScr CONST_DATA ProcScr_TerrainMapUi[] =
-{
+struct ProcScr CONST_DATA ProcScr_TerrainMapUi[] = {
 	PROC_19,
 	PROC_19,
 	PROC_YIELD,
@@ -107,8 +96,7 @@ PROC_LABEL(0),
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_UnitMapUi[] =
-{
+struct ProcScr CONST_DATA ProcScr_UnitMapUi[] = {
 	PROC_19,
 	PROC_19,
 	PROC_YIELD,
@@ -133,8 +121,7 @@ PROC_LABEL(1),
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_UnitBurstMapUi[] =
-{
+struct ProcScr CONST_DATA ProcScr_UnitBurstMapUi[] = {
 	PROC_19,
 	PROC_19,
 	PROC_YIELD,
@@ -145,14 +132,13 @@ struct ProcScr CONST_DATA ProcScr_UnitBurstMapUi[] =
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_StartMapUi[] =
-{
+struct ProcScr CONST_DATA ProcScr_StartMapUi[] = {
 	PROC_WHILE(IsMapFadeActive),
 	PROC_CALL(DoStartMapUi),
 	PROC_END,
 };
 
-void PutMapUiHpBarLeft(u16 * tm, fi16 fill, int tile)
+void PutMapUiHpBarLeft(u16 *tm, fi16 fill, int tile)
 {
 	if (fill > 5)
 		fill = 5;
@@ -160,15 +146,14 @@ void PutMapUiHpBarLeft(u16 * tm, fi16 fill, int tile)
 	*tm = fill + tile;
 }
 
-void PutMapUiHpBarMid(u16 * tm, fi16 fill, int tile)
+void PutMapUiHpBarMid(u16 *tm, fi16 fill, int tile)
 {
 	int i;
 
 	int div = fill >> 3; // divide by 8
 	int mod = fill & 7; // modulus 8
 
-	for (i = 0; i < 4; i++)
-	{
+	for (i = 0; i < 4; i++) {
 		if (i < div) // full
 			*tm = tile + 6 + 8;
 		else if (i == div) // partial
@@ -180,7 +165,7 @@ void PutMapUiHpBarMid(u16 * tm, fi16 fill, int tile)
 	}
 }
 
-void PutMapUiHpBarRight(u16 * tm, fi16 fill, int tile)
+void PutMapUiHpBarRight(u16 *tm, fi16 fill, int tile)
 {
 	if (fill > 4)
 		fill = 5;
@@ -191,7 +176,7 @@ void PutMapUiHpBarRight(u16 * tm, fi16 fill, int tile)
 	*tm = 15 + tile + fill;
 }
 
-void PutMapUiHpBar(u16 * tm, struct Unit * unit, int tile)
+void PutMapUiHpBar(u16 *tm, struct Unit *unit, int tile)
 {
 	fi16 hp_ratio;
 
@@ -203,7 +188,7 @@ void PutMapUiHpBar(u16 * tm, struct Unit * unit, int tile)
 	PutMapUiHpBarRight(tm + 5, hp_ratio - 37, tile);
 }
 
-void UnitMapUi_ShowLoop(struct MapUiProc * proc)
+void UnitMapUi_ShowLoop(struct MapUiProc *proc)
 {
 	int offset;
 
@@ -216,21 +201,17 @@ void UnitMapUi_ShowLoop(struct MapUiProc * proc)
 
 	offset = gUnitMapUiShowOffsetTable[proc->show_hide_clock];
 
-	if (proc->screen_side < 0)
-	{
+	if (proc->screen_side < 0) {
 		TmCopyRect(gUiTmScratchA + TM_OFFSET(12 - offset, 0), gBg0Tm + TM_OFFSET(0, 0), offset, 6);
 		TmCopyRect(gUiTmScratchB + TM_OFFSET(12 - offset, 0), gBg1Tm + TM_OFFSET(0, 0), offset, 6);
-	}
-	else
-	{
+	} else {
 		TmCopyRect(gUiTmScratchA + TM_OFFSET(0, 0), gBg0Tm + TM_OFFSET(30 - offset, 0), offset, 6);
 		TmCopyRect(gUiTmScratchB + TM_OFFSET(0, 0), gBg1Tm + TM_OFFSET(30 - offset, 0), offset, 6);
 	}
 
 	proc->show_hide_clock++;
 
-	if (proc->show_hide_clock == 4)
-	{
+	if (proc->show_hide_clock == 4) {
 		proc->hide_contents = FALSE;
 		proc->show_hide_clock = 0;
 
@@ -240,7 +221,7 @@ void UnitMapUi_ShowLoop(struct MapUiProc * proc)
 	}
 }
 
-void UnitMapUi_HideLoop(struct MapUiProc * proc)
+void UnitMapUi_HideLoop(struct MapUiProc *proc)
 {
 	int offset;
 
@@ -254,28 +235,24 @@ void UnitMapUi_HideLoop(struct MapUiProc * proc)
 
 	offset = gUnitMapUiHideOffsetTable[proc->show_hide_clock];
 
-	if (proc->screen_side < 0)
-	{
+	if (proc->screen_side < 0) {
 		TmCopyRect(gUiTmScratchA + TM_OFFSET(12 - offset, 0), gBg0Tm, offset, 6);
 		TmCopyRect(gUiTmScratchB + TM_OFFSET(12 - offset, 0), gBg1Tm, offset, 6);
-	}
-	else
-	{
+	} else {
 		TmCopyRect(gUiTmScratchA, gBg0Tm + TM_OFFSET(30 - offset, 0), offset, 6);
 		TmCopyRect(gUiTmScratchB, gBg1Tm + TM_OFFSET(30 - offset, 0), offset, 6);
 	}
 
 	proc->show_hide_clock++;
 
-	if (proc->show_hide_clock == 3)
-	{
+	if (proc->show_hide_clock == 3) {
 		proc->show_hide_clock = 0;
 
 		Proc_Break(proc);
 	}
 }
 
-void TerrainMapUi_ShowLoop(struct MapUiProc * proc)
+void TerrainMapUi_ShowLoop(struct MapUiProc *proc)
 {
 	int offset;
 
@@ -290,21 +267,17 @@ void TerrainMapUi_ShowLoop(struct MapUiProc * proc)
 
 	offset = gTerrainMapUiShowOffsetTable[proc->show_hide_clock];
 
-	if (proc->screen_side < 0)
-	{
+	if (proc->screen_side < 0) {
 		TmCopyRect(gUiTmScratchA + TM_OFFSET(6 - offset, 10), gBg0Tm + TM_OFFSET(0, 13), offset, 7);
 		TmCopyRect(gUiTmScratchB + TM_OFFSET(6 - offset, 10), gBg1Tm + TM_OFFSET(0, 13), offset, 7);
-	}
-	else
-	{
+	} else {
 		TmCopyRect(gUiTmScratchA + TM_OFFSET(0, 10), gBg0Tm + TM_OFFSET(30 - offset, 13), offset, 7);
 		TmCopyRect(gUiTmScratchB + TM_OFFSET(0, 10), gBg1Tm + TM_OFFSET(30 - offset, 13), offset, 7);
 	}
 
 	proc->show_hide_clock++;
 
-	if (proc->show_hide_clock == 3)
-	{
+	if (proc->show_hide_clock == 3) {
 		proc->show_hide_clock = 0;
 		proc->hide_contents = FALSE;
 
@@ -312,7 +285,7 @@ void TerrainMapUi_ShowLoop(struct MapUiProc * proc)
 	}
 }
 
-void TerrainMapUi_HideLoop(struct MapUiProc * proc)
+void TerrainMapUi_HideLoop(struct MapUiProc *proc)
 {
 	int offset;
 
@@ -326,21 +299,17 @@ void TerrainMapUi_HideLoop(struct MapUiProc * proc)
 
 	offset = gTerrainMapUiHideOffsetTable[proc->show_hide_clock];
 
-	if (proc->screen_side < 0)
-	{
+	if (proc->screen_side < 0) {
 		TmCopyRect(gUiTmScratchA + TM_OFFSET(6 - offset, 10), gBg0Tm + TM_OFFSET(0, 13), offset, 7);
 		TmCopyRect(gUiTmScratchB + TM_OFFSET(6 - offset, 10), gBg1Tm + TM_OFFSET(0, 13), offset, 7);
-	}
-	else
-	{
+	} else {
 		TmCopyRect(gUiTmScratchA + TM_OFFSET(0, 10), gBg0Tm + TM_OFFSET(30 - offset, 13), offset, 7);
 		TmCopyRect(gUiTmScratchB + TM_OFFSET(0, 10), gBg1Tm + TM_OFFSET(30 - offset, 13), offset, 7);
 	}
 
 	proc->show_hide_clock++;
 
-	if (proc->show_hide_clock == 3)
-	{
+	if (proc->show_hide_clock == 3) {
 		proc->show_hide_clock = 0;
 		proc->hide_contents = FALSE;
 
@@ -348,7 +317,7 @@ void TerrainMapUi_HideLoop(struct MapUiProc * proc)
 	}
 }
 
-void PutUnitMapUi(struct MapUiProc * proc)
+void PutUnitMapUi(struct MapUiProc *proc)
 {
 	int x;
 
@@ -361,7 +330,7 @@ void PutUnitMapUi(struct MapUiProc * proc)
 	EnableBgSync(BG0_SYNC_BIT | BG1_SYNC_BIT);
 }
 
-void PutTerrainMapUi(struct MapUiProc * proc)
+void PutTerrainMapUi(struct MapUiProc *proc)
 {
 	int x;
 
@@ -376,26 +345,24 @@ void PutTerrainMapUi(struct MapUiProc * proc)
 
 void ApplyUnitMapUiFramePal(int faction, int pal_id)
 {
-	u16 const * pal = NULL;
+	u16 const *pal = NULL;
 
-	switch (faction)
-	{
-		case FACTION_BLUE:
-			pal = Pal_UnitMapUiFrame_Blue;
-			break;
+	switch (faction) {
+	case FACTION_BLUE:
+		pal = Pal_UnitMapUiFrame_Blue;
+		break;
 
-		case FACTION_RED:
-			pal = Pal_UnitMapUiFrame_Red;
-			break;
+	case FACTION_RED:
+		pal = Pal_UnitMapUiFrame_Red;
+		break;
 
-		case FACTION_GREEN:
-			pal = Pal_UnitMapUiFrame_Green;
-			break;
+	case FACTION_GREEN:
+		pal = Pal_UnitMapUiFrame_Green;
+		break;
 
-		default:
-			func_fe6_08018CDC();
-			break;
-
+	default:
+		func_fe6_08018CDC();
+		break;
 	}
 
 	ApplyPalette(pal, pal_id);
@@ -434,7 +401,7 @@ int GetTerrainMapUiScreenSide(void)
 	return 0;
 }
 
-void ClearUnitMapUiStatus(u16 * tm, struct Unit * unit)
+void ClearUnitMapUiStatus(u16 *tm, struct Unit *unit)
 {
 	tm[0] = TILEREF(BGCHR_MAPUI_100 + 0x20, 0);
 	tm[1] = TILEREF(BGCHR_MAPUI_100 + 0x21, 0);
@@ -444,33 +411,32 @@ void ClearUnitMapUiStatus(u16 * tm, struct Unit * unit)
 	tm[5] = 0;
 }
 
-void PutUnitMapUiStatus(u16 * tm, struct Unit * unit)
+void PutUnitMapUiStatus(u16 *tm, struct Unit *unit)
 {
 	int tile = TILEREF(BGCHR_MAPUI_100, BGPAL_MAPUI_0);
 
 	if (unit == NULL)
 		return;
 
-	switch (unit->status)
-	{
-		case UNIT_STATUS_SLEEP:
-			tile = tile + 0x60;
-			break;
+	switch (unit->status) {
+	case UNIT_STATUS_SLEEP:
+		tile = tile + 0x60;
+		break;
 
-		case UNIT_STATUS_POISON:
-			tile = tile + 0x64;
-			break;
+	case UNIT_STATUS_POISON:
+		tile = tile + 0x64;
+		break;
 
-		case UNIT_STATUS_BERSERK:
-			tile = tile + 0x68;
-			break;
+	case UNIT_STATUS_BERSERK:
+		tile = tile + 0x68;
+		break;
 
-		case UNIT_STATUS_SILENCED:
-			tile = tile + 0x6C;
-			break;
+	case UNIT_STATUS_SILENCED:
+		tile = tile + 0x6C;
+		break;
 
-		case UNIT_STATUS_NONE:
-			return;
+	case UNIT_STATUS_NONE:
+		return;
 	}
 
 	tm[0] = tile++;
@@ -481,19 +447,15 @@ void PutUnitMapUiStatus(u16 * tm, struct Unit * unit)
 	tm[5] = TILEREF(BGCHR_MAPUI_128 + unit->status_duration, BGPAL_MAPUI_0);
 }
 
-void UnitMapUiUpdate(struct MapUiProc * proc, struct Unit * unit)
+void UnitMapUiUpdate(struct MapUiProc *proc, struct Unit *unit)
 {
 	int x_digits, y_digits, x_digit1;
 
-	if ((proc->unit_clock & 0x3F) == 0)
-	{
-		if ((proc->unit_clock & 0x40) != 0)
-		{
+	if ((proc->unit_clock & 0x3F) == 0) {
+		if ((proc->unit_clock & 0x40) != 0) {
 			PutUnitMapUiStatus(proc->status_tm, unit);
 			EnableBgSync(BG0_SYNC_BIT);
-		}
-		else
-		{
+		} else {
 			ClearUnitMapUiStatus(proc->status_tm, unit);
 			EnableBgSync(BG0_SYNC_BIT);
 
@@ -536,9 +498,9 @@ void UnitMapUiUpdate(struct MapUiProc * proc, struct Unit * unit)
 	PutOamHi(x_digits + 41, y_digits, Sprite_8x8, OAM2_CHR(OBCHR_MAPUI_NUMBERS) + OAM2_PAL(OBPAL_MAPUI_8) + proc->hp_max_lo);
 }
 
-void DrawUnitMapUi(struct MapUiProc * proc, struct Unit * unit)
+void DrawUnitMapUi(struct MapUiProc *proc, struct Unit *unit)
 {
-	char const * text_str;
+	char const *text_str;
 	int text_x;
 
 	CpuFastFill(0, gUiTmScratchA, 6 * 0x20 * sizeof(u16));
@@ -588,12 +550,12 @@ int GetUnitBurstMapUiOrientationAt(int x, int y)
 	return result;
 }
 
-void DrawUnitBurstMapUi(struct MapUiProc * proc, struct Unit * unit)
+void DrawUnitBurstMapUi(struct MapUiProc *proc, struct Unit *unit)
 {
 	int x, y;
 	int orientation;
 
-	char const * text_str;
+	char const *text_str;
 	int text_x;
 
 	x = (unit->x * 16 - gBmSt.camera.x) / 8;
@@ -633,10 +595,9 @@ void DrawUnitBurstMapUi(struct MapUiProc * proc, struct Unit * unit)
 	ApplyUnitMapUiFramePal(UNIT_FACTION(unit), BGPAL_MAPUI_3);
 }
 
-void ClearUnitBurstMapUi(struct MapUiProc * proc)
+void ClearUnitBurstMapUi(struct MapUiProc *proc)
 {
-	if (proc->w_burst == 8 && proc->h_burst == 5)
-	{
+	if (proc->w_burst == 8 && proc->h_burst == 5) {
 		TmFillRect(gBg0Tm + TM_OFFSET(proc->x_burst, proc->y_burst), proc->w_burst, proc->h_burst, 0);
 		TmFillRect(gBg1Tm + TM_OFFSET(proc->x_burst, proc->y_burst), proc->w_burst, proc->h_burst, 0);
 
@@ -647,9 +608,9 @@ void ClearUnitBurstMapUi(struct MapUiProc * proc)
 	}
 }
 
-void DrawTerrainMapUi(struct MapUiProc * proc)
+void DrawTerrainMapUi(struct MapUiProc *proc)
 {
-	char const * text_str;
+	char const *text_str;
 	int number;
 
 	int terrain = gMapTerrain[gBmSt.cursor.y][gBmSt.cursor.x];
@@ -666,8 +627,7 @@ void DrawTerrainMapUi(struct MapUiProc * proc)
 
 	TmApplyTsa(gUiTmScratchA + TM_OFFSET(1, 14), Tsa_TerrainMapUi_Labels, TILEREF(BGCHR_MAPUI_100, BGPAL_MAPUI_0));
 
-	if (MoveTable_Berserker[terrain] > 0)
-	{
+	if (MoveTable_Berserker[terrain] > 0) {
 		GenNumberStr(TerrainDefTable_Default[terrain]);
 		PutDigits(gUiTmScratchA + TM_OFFSET(4, 14), (u8 *)gNumberStr + 7, BGCHR_MAPUI_128, BGPAL_MAPUI_2);
 
@@ -675,39 +635,37 @@ void DrawTerrainMapUi(struct MapUiProc * proc)
 		PutDigits(gUiTmScratchA + TM_OFFSET(4, 15), (u8 *)gNumberStr + 7, BGCHR_MAPUI_128, BGPAL_MAPUI_2);
 	}
 
-	switch (terrain)
-	{
-		case TERRAIN_WALL_BREAKABLE:
-			TmApplyTsa(gUiTmScratchA + TM_OFFSET(1, 14), Tsa_TerrainMapUi_ObstacleLabels, TILEREF(BGCHR_MAPUI_100, BGPAL_MAPUI_2));
+	switch (terrain) {
+	case TERRAIN_WALL_BREAKABLE:
+		TmApplyTsa(gUiTmScratchA + TM_OFFSET(1, 14), Tsa_TerrainMapUi_ObstacleLabels, TILEREF(BGCHR_MAPUI_100, BGPAL_MAPUI_2));
 
-			number = GetObstacleHpAt(gBmSt.cursor.x, gBmSt.cursor.y);
+		number = GetObstacleHpAt(gBmSt.cursor.x, gBmSt.cursor.y);
 
-			if (number == 100)
-			{
-				TmApplyTsa(gUiTmScratchA + TM_OFFSET(3, 15), Tsa_TerrainMapUi_ObstacleFullHp, TILEREF(BGCHR_MAPUI_100, BGPAL_MAPUI_0));
-				break;
-			}
-
-			GenNumberStr(number);
-			PutDigits(gUiTmScratchA + TM_OFFSET(4, 15), (u8 *)gNumberStr + 7, BGCHR_MAPUI_128, BGPAL_MAPUI_2);
-
+		if (number == 100) {
+			TmApplyTsa(gUiTmScratchA + TM_OFFSET(3, 15), Tsa_TerrainMapUi_ObstacleFullHp, TILEREF(BGCHR_MAPUI_100, BGPAL_MAPUI_0));
 			break;
+		}
 
-		case TERRAIN_BALLISTA:
-		case TERRAIN_LONGBALLISTA:
-		case TERRAIN_KILLERBALLISTA:
-			TmApplyTsa(gUiTmScratchA + TM_OFFSET(1, 14), Tsa_TerrainMapUi_BallistaLabels, TILEREF(BGCHR_MAPUI_100, BGPAL_MAPUI_0));
+		GenNumberStr(number);
+		PutDigits(gUiTmScratchA + TM_OFFSET(4, 15), (u8 *)gNumberStr + 7, BGCHR_MAPUI_128, BGPAL_MAPUI_2);
 
-			GenNumberStr(GetBallistaUsesAt(gBmSt.cursor.x, gBmSt.cursor.y));
-			PutDigits(gUiTmScratchA + TM_OFFSET(4, 14), (u8 *)gNumberStr + 7, BGCHR_MAPUI_128, BGPAL_MAPUI_2);
+		break;
 
-			break;
+	case TERRAIN_BALLISTA:
+	case TERRAIN_LONGBALLISTA:
+	case TERRAIN_KILLERBALLISTA:
+		TmApplyTsa(gUiTmScratchA + TM_OFFSET(1, 14), Tsa_TerrainMapUi_BallistaLabels, TILEREF(BGCHR_MAPUI_100, BGPAL_MAPUI_0));
+
+		GenNumberStr(GetBallistaUsesAt(gBmSt.cursor.x, gBmSt.cursor.y));
+		PutDigits(gUiTmScratchA + TM_OFFSET(4, 14), (u8 *)gNumberStr + 7, BGCHR_MAPUI_128, BGPAL_MAPUI_2);
+
+		break;
 	}
 
 	TmApplyTsa(gUiTmScratchB + TM_OFFSET(0, 10), Tsa_TerrainMapUi_Frame, TILEREF(BGCHR_MAPUI_100, BGPAL_WINDOWFRAME));
 }
 
-void TerrainMapUi_Init(struct MapUiProc * proc)
+void TerrainMapUi_Init(struct MapUiProc *proc)
 {
 	proc->show_hide_clock = 0;
 	proc->screen_side = 1;
@@ -715,7 +673,7 @@ void TerrainMapUi_Init(struct MapUiProc * proc)
 	InitTextDb(&proc->text, 4);
 }
 
-void TerrainMapUi_TerrainChange(struct MapUiProc * proc)
+void TerrainMapUi_TerrainChange(struct MapUiProc *proc)
 {
 	proc->screen_side = GetTerrainMapUiScreenSide();
 
@@ -728,7 +686,7 @@ void TerrainMapUi_TerrainChange(struct MapUiProc * proc)
 	proc->y_cursor = gBmSt.cursor.y;
 }
 
-void TerrainMapUi_Loop(struct MapUiProc * proc)
+void TerrainMapUi_Loop(struct MapUiProc *proc)
 {
 	proc->x_cursor_prev = proc->x_cursor;
 	proc->y_cursor_prev = proc->y_cursor;
@@ -739,12 +697,10 @@ void TerrainMapUi_Loop(struct MapUiProc * proc)
 	if (proc->x_cursor == proc->x_cursor_prev && proc->y_cursor == proc->y_cursor_prev)
 		return;
 
-	if (FindProc(ProcScr_CamMove) == NULL)
-	{
+	if (FindProc(ProcScr_CamMove) == NULL) {
 		int side = GetTerrainMapUiScreenSide();
 
-		if (proc->screen_side == side || side == 0)
-		{
+		if (proc->screen_side == side || side == 0) {
 			DrawTerrainMapUi(proc);
 			PutTerrainMapUi(proc);
 			return;
@@ -754,15 +710,15 @@ void TerrainMapUi_Loop(struct MapUiProc * proc)
 	Proc_Break(proc);
 }
 
-void UnitMapUi_Init(struct MapUiProc * proc)
+void UnitMapUi_Init(struct MapUiProc *proc)
 {
 	InitTextDb(&proc->text, 6);
 	proc->show_hide_clock = 0;
 }
 
-void UnitMapUi_HiddenLoop(struct MapUiProc * proc)
+void UnitMapUi_HiddenLoop(struct MapUiProc *proc)
 {
-	struct Unit * unit;
+	struct Unit *unit;
 
 	proc->hide_contents = TRUE;
 
@@ -771,8 +727,7 @@ void UnitMapUi_HiddenLoop(struct MapUiProc * proc)
 	if (unit == NULL)
 		return;
 
-	if (FindProc(ProcScr_CamMove) == NULL)
-	{
+	if (FindProc(ProcScr_CamMove) == NULL) {
 		proc->screen_side = GetUnitMapUiScreenSide();
 
 		if (proc->screen_side == 0)
@@ -786,18 +741,16 @@ void UnitMapUi_HiddenLoop(struct MapUiProc * proc)
 	}
 }
 
-void UnitMapUi_Loop(struct MapUiProc * proc)
+void UnitMapUi_Loop(struct MapUiProc *proc)
 {
-	struct Unit * unit = GetUnit(gMapUnit[gBmSt.cursor.y][gBmSt.cursor.x]);
+	struct Unit *unit = GetUnit(gMapUnit[gBmSt.cursor.y][gBmSt.cursor.x]);
 
 	proc->unit_clock++;
 
 	UnitMapUiUpdate(proc, unit);
 
 	if ((proc->unit_clock & 0x3F) == 0)
-	{
 		PutUnitMapUi(proc);
-	}
 
 	proc->x_cursor_prev = proc->x_cursor;
 	proc->y_cursor_prev = proc->y_cursor;
@@ -808,12 +761,10 @@ void UnitMapUi_Loop(struct MapUiProc * proc)
 	if (proc->x_cursor == proc->x_cursor_prev && proc->y_cursor == proc->y_cursor_prev)
 		return;
 
-	if (unit != NULL && FindProc(ProcScr_CamMove) == NULL)
-	{
+	if (unit != NULL && FindProc(ProcScr_CamMove) == NULL) {
 		int side = GetUnitMapUiScreenSide();
 
-		if (proc->screen_side == side || side == 0)
-		{
+		if (proc->screen_side == side || side == 0) {
 			Proc_Goto(proc, 1);
 			return;
 		}
@@ -822,12 +773,11 @@ void UnitMapUi_Loop(struct MapUiProc * proc)
 	Proc_Break(proc);
 }
 
-void UnitMapUi_UnitChange(struct MapUiProc * proc)
+void UnitMapUi_UnitChange(struct MapUiProc *proc)
 {
-	struct Unit * unit = GetUnit(gMapUnit[gBmSt.cursor.y][gBmSt.cursor.x]);
+	struct Unit *unit = GetUnit(gMapUnit[gBmSt.cursor.y][gBmSt.cursor.x]);
 
-	if (unit == NULL)
-	{
+	if (unit == NULL) {
 		Proc_Goto(proc, 3);
 		return;
 	}
@@ -836,7 +786,7 @@ void UnitMapUi_UnitChange(struct MapUiProc * proc)
 	PutUnitMapUi(proc);
 }
 
-void UnitBurstMapUi_Init(struct MapUiProc * proc)
+void UnitBurstMapUi_Init(struct MapUiProc *proc)
 {
 	InitTextDb(&proc->text, 6);
 
@@ -847,26 +797,23 @@ void UnitBurstMapUi_Init(struct MapUiProc * proc)
 	proc->h_burst = 0;
 }
 
-void UnitBurstMapUi_Loop(struct MapUiProc * proc)
+void UnitBurstMapUi_Loop(struct MapUiProc *proc)
 {
-	struct MapUiProc * terrain_ui_proc;
+	struct MapUiProc *terrain_ui_proc;
 
 	proc->burst_unit_id_prev = proc->burst_unit_id;
 	proc->burst_unit_id = gMapUnit[gBmSt.cursor.y][gBmSt.cursor.x];
 
-	if (proc->burst_unit_id_prev != proc->burst_unit_id && proc->burst_unit_id_prev != 0)
-	{
+	if (proc->burst_unit_id_prev != proc->burst_unit_id && proc->burst_unit_id_prev != 0) {
 		ClearUnitBurstMapUi(proc);
 		proc->show_hide_clock = 0;
 		return;
 	}
 
-	if (proc->burst_unit_id != 0 && FindProc(ProcScr_CamMove) == NULL)
-	{
+	if (proc->burst_unit_id != 0 && FindProc(ProcScr_CamMove) == NULL) {
 		terrain_ui_proc = FindProc(ProcScr_TerrainMapUi);
 
-		if (terrain_ui_proc != NULL && terrain_ui_proc->hide_contents)
-		{
+		if (terrain_ui_proc != NULL && terrain_ui_proc->hide_contents) {
 			if (proc->show_hide_clock < 4)
 				proc->show_hide_clock++;
 
@@ -878,8 +825,7 @@ void UnitBurstMapUi_Loop(struct MapUiProc * proc)
 		if (proc->show_hide_clock < 5)
 			return;
 
-		if (proc->show_hide_clock == 5)
-		{
+		if (proc->show_hide_clock == 5) {
 			DrawUnitBurstMapUi(proc, GetUnit(proc->burst_unit_id));
 			return;
 		}
@@ -906,11 +852,12 @@ void DoStartMapUi(void)
 	SetBgOffset(2, 0, 0);
 
 	SetBlendAlpha(15, 4);
-	SetBlendTargetA(0, 1, 0, 0, 0); SetBlendBackdropA(0);
+	SetBlendTargetA(0, 1, 0, 0, 0);
+	SetBlendBackdropA(0);
 	SetBlendTargetB(0, 0, 1, 1, 1);
 
-	Decompress(Img_MapUiElements, (void *) VRAM + BGCHR_MAPUI_100 * CHR_SIZE);
-	CpuFastCopy((void *) VRAM + BGCHR_MAPUI_128 * CHR_SIZE, OBJ_VRAM0 + OBCHR_MAPUI_NUMBERS * CHR_SIZE, 10 * CHR_SIZE);
+	Decompress(Img_MapUiElements, (void *)VRAM + BGCHR_MAPUI_100 * CHR_SIZE);
+	CpuFastCopy((void *)VRAM + BGCHR_MAPUI_128 * CHR_SIZE, OBJ_VRAM0 + OBCHR_MAPUI_NUMBERS * CHR_SIZE, 10 * CHR_SIZE);
 	ApplyPalette(gPal + BGPAL_MAPUI_0 * 0x20, 0x10 + OBPAL_MAPUI_8);
 	ApplyIconPalette(1, BGPAL_MAPUI_2);
 

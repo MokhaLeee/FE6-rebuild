@@ -19,8 +19,7 @@
 #include "constants/chapters.h"
 
 // EventScr @ 08670BF0
-EventScr CONST_DATA EventScr_Unk_08670BF0[] =
-{
+EventScr CONST_DATA EventScr_Unk_08670BF0[] = {
 	EvtSetFlag(FLAG_107)
 	EvtUnitCameraOff
 	EvtRemoveUnit(PID_UNKNOWN_5E)
@@ -72,22 +71,19 @@ EventScr CONST_DATA EventScr_Unk_08670BF0[] =
 };
 
 // EventScr @ 08670D34
-EventScr CONST_DATA EventScr_Unk_08670D34[] =
-{
+EventScr CONST_DATA EventScr_Unk_08670D34[] = {
 	EvtClearSkip
 	EvtEnd
 };
 
 // EventScr @ 08670D3C
-EventScr CONST_DATA EventScr_Unk_08670D3C[] =
-{
+EventScr CONST_DATA EventScr_Unk_08670D3C[] = {
 	EvtClearSkip
 	EvtEnd
 };
 
 // EventScr @ 08670D44
-EventScr CONST_DATA EventScr_Unk_08670D44[] =
-{
+EventScr CONST_DATA EventScr_Unk_08670D44[] = {
 	EvtCamera(10, 8)
 	EvtPlaySe(SONG_BE)
 	EvtMapChangePosition(11, 8)
@@ -109,8 +105,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 08670DB4
-EventScr CONST_DATA EventScr_Unk_08670DB4[] =
-{
+EventScr CONST_DATA EventScr_Unk_08670DB4[] = {
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -127,8 +122,7 @@ EventScr CONST_DATA EventScr_Unk_08670DB4[] =
 };
 
 // EventScr @ 08670DFC
-EventScr CONST_DATA EventScr_Unk_08670DFC[] =
-{
+EventScr CONST_DATA EventScr_Unk_08670DFC[] = {
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -143,8 +137,7 @@ EventScr CONST_DATA EventScr_Unk_08670DFC[] =
 };
 
 // EventScr @ 08670E38
-EventScr CONST_DATA EventScr_Unk_08670E38[] =
-{
+EventScr CONST_DATA EventScr_Unk_08670E38[] = {
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -159,8 +152,7 @@ EventScr CONST_DATA EventScr_Unk_08670E38[] =
 };
 
 // EventScr @ 08670E74
-EventScr CONST_DATA EventScr_Unk_08670E74[] =
-{
+EventScr CONST_DATA EventScr_Unk_08670E74[] = {
 	EvtSetBgm(SONG_28)
 	EvtFadeToBlack(16)
 	EvtExitMap

@@ -19,7 +19,8 @@ struct MuProc;
 
 /* ProcScr_FreeMove labels (script-local, from 0x40 to stay clear of the
  * player phase / prep phase numbering). */
-enum {
+enum
+{
 	L_FREEMOVE_INIT = 0x40,
 	L_FREEMOVE_IDLE,
 	L_FREEMOVE_WALK,
@@ -32,7 +33,8 @@ enum {
 };
 
 /* FreeMoveProc::flags */
-enum {
+enum
+{
 	FREEMOVE_FLAG_PENDING_END = (1 << 0),
 	FREEMOVE_FLAG_WALKING = (1 << 1),	/* Mu 正显示，走完这一段再切回精灵 */
 	FREEMOVE_FLAG_NEEDS_SYNC = (1 << 2),	/* 事件/陷阱后回 IDLE 先 SyncFromWorld */
@@ -40,7 +42,8 @@ enum {
 	FREEMOVE_FLAG_CONFIRMING = (1 << 4),	/* 确认菜单开着，IDLE 先等它关掉 */
 };
 
-struct FreeMoveProc {
+struct FreeMoveProc
+{
 	/* 00 */ PROC_HEADER;
 
 	/* 2C */ struct Unit *unit;	/* 当前操控单位，通常等于 gActiveUnit */

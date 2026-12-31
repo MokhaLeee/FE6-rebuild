@@ -7,116 +7,116 @@
 
 enum
 {
-    MANIM_FACING_OPPONENT,
-    MANIM_FACING_DEFAULT,
-    MANIM_FACING_UNKNOWN,
+	MANIM_FACING_OPPONENT,
+	MANIM_FACING_DEFAULT,
+	MANIM_FACING_UNKNOWN,
 };
 
 enum
 {
-    MANIM_KIND_DAMAGE = 0,
-    MANIM_KIND_STEAL = 1,
-    MANIM_KIND_REFRESH = 2,
+	MANIM_KIND_DAMAGE = 0,
+	MANIM_KIND_STEAL = 1,
+	MANIM_KIND_REFRESH = 2,
 };
 
 struct MapAnimActor
 {
-    /* 00 */ struct Unit * unit;
-    /* 04 */ struct BattleUnit * bu;
-    /* 08 */ struct MuProc * mu;
-    /* 0C */ u8 hp_max;
-    /* 0D */ u8 hp_cur;
-    /* 0E */ u16 hp_displayed_q4;
-    /* 10 */ u8 hp_info_x;
-    /* 11 */ u8 hp_info_y;
-    /* 12 */ STRUCT_PAD(0x12, 0x14);
+	/* 00 */ struct Unit *unit;
+	/* 04 */ struct BattleUnit *bu;
+	/* 08 */ struct MuProc *mu;
+	/* 0C */ u8 hp_max;
+	/* 0D */ u8 hp_cur;
+	/* 0E */ u16 hp_displayed_q4;
+	/* 10 */ u8 hp_info_x;
+	/* 11 */ u8 hp_info_y;
+	/* 12 */ STRUCT_PAD(0x12, 0x14);
 };
 
 struct ManimSt
 {
-    /* 00 */ struct MapAnimActor actor[4];
-    /* 50 */ struct BattleHit * hit_it;
-    /* 54 */ struct ProcScr const * special_proc_scr;
-    /* 58 */ u8 attacker_actor;
-    /* 59 */ u8 defender_actor;
-    /* 5A */ u16 hit_attributes;
-    /* 5C */ u8 hit_info;
-    /* 5D */ i8 hit_damage;
-    /* 5E */ u8 main_actor_count;
-    /* 5F */ u8 hp_bar_busy;
-    /* 60 */ u8 target_x;
-    /* 61 */ u8 target_y;
-    /* 62 */ u8 manim_kind;
+	/* 00 */ struct MapAnimActor actor[4];
+	/* 50 */ struct BattleHit *hit_it;
+	/* 54 */ struct ProcScr const *special_proc_scr;
+	/* 58 */ u8 attacker_actor;
+	/* 59 */ u8 defender_actor;
+	/* 5A */ u16 hit_attributes;
+	/* 5C */ u8 hit_info;
+	/* 5D */ i8 hit_damage;
+	/* 5E */ u8 main_actor_count;
+	/* 5F */ u8 hp_bar_busy;
+	/* 60 */ u8 target_x;
+	/* 61 */ u8 target_y;
+	/* 62 */ u8 manim_kind;
 };
 
 struct ManimStarSt
 {
-    /* 00 */ u16 radius_q4;
-    /* 02 */ u16 angle_q4;
-    /* 04 */ STRUCT_PAD(0x04, 0x08);
+	/* 00 */ u16 radius_q4;
+	/* 02 */ u16 angle_q4;
+	/* 04 */ STRUCT_PAD(0x04, 0x08);
 };
 
 struct ManimFortifyFxProc
 {
-    /* 00 */ PROC_HEADER;
-    /* 2C */ struct Unit * unit;
-    /* 30 */ int x, y;
-    /* 38 */ STRUCT_PAD(0x38, 0x40);
-    /* 40 */ u16 unused_40;
-    /* 42 */ u16 shine_count;
+	/* 00 */ PROC_HEADER;
+	/* 2C */ struct Unit *unit;
+	/* 30 */ int x, y;
+	/* 38 */ STRUCT_PAD(0x38, 0x40);
+	/* 40 */ u16 unused_40;
+	/* 42 */ u16 shine_count;
 };
 
 struct ManimFortifyBlinkProc
 {
-    /* 00 */ PROC_HEADER;
-    /* 29 */ STRUCT_PAD(0x29, 0x64);
-    /* 64 */ i16 clock;
+	/* 00 */ PROC_HEADER;
+	/* 29 */ STRUCT_PAD(0x29, 0x64);
+	/* 64 */ i16 clock;
 };
 
 enum
 {
-    MANIM_EXPBAR_X = 6,
-    MANIM_EXPBAR_Y = 8,
+	MANIM_EXPBAR_X = 6,
+	MANIM_EXPBAR_Y = 8,
 
-    MANIM_EXPBAR_FRAME_TILES = 7,
+	MANIM_EXPBAR_FRAME_TILES = 7,
 
-    // a bar tile showing N segments has N + 1 fill states
-    MANIM_EXPBAR_END_SEGMENTS = 6,
-    MANIM_EXPBAR_MID_SEGMENTS = 9,
-    MANIM_EXPBAR_END_TILES = MANIM_EXPBAR_END_SEGMENTS + 1,
-    MANIM_EXPBAR_MID_TILES = MANIM_EXPBAR_MID_SEGMENTS + 1,
-    MANIM_EXPBAR_FILL_TILES = 2 * MANIM_EXPBAR_END_TILES + MANIM_EXPBAR_MID_TILES,
+	// a bar tile showing N segments has N + 1 fill states
+	MANIM_EXPBAR_END_SEGMENTS = 6,
+	MANIM_EXPBAR_MID_SEGMENTS = 9,
+	MANIM_EXPBAR_END_TILES = MANIM_EXPBAR_END_SEGMENTS + 1,
+	MANIM_EXPBAR_MID_TILES = MANIM_EXPBAR_MID_SEGMENTS + 1,
+	MANIM_EXPBAR_FILL_TILES = 2 * MANIM_EXPBAR_END_TILES + MANIM_EXPBAR_MID_TILES,
 
-    MANIM_EXPBAR_DIGIT_BLANK = 10,
-    MANIM_EXPBAR_DIGIT_TILES = MANIM_EXPBAR_DIGIT_BLANK + 1,
+	MANIM_EXPBAR_DIGIT_BLANK = 10,
+	MANIM_EXPBAR_DIGIT_TILES = MANIM_EXPBAR_DIGIT_BLANK + 1,
 };
 
 struct ManimExpBarProc
 {
-    /* 00 */ PROC_HEADER;
-    /* 29 */ STRUCT_PAD(0x29, 0x64);
-    /* 64 */ i16 exp_from;
-    /* 66 */ i16 exp_to;
-    /* 68 */ i16 actor_id;
-    /* 6A */ i16 open_transition_value;
+	/* 00 */ PROC_HEADER;
+	/* 29 */ STRUCT_PAD(0x29, 0x64);
+	/* 64 */ i16 exp_from;
+	/* 66 */ i16 exp_to;
+	/* 68 */ i16 actor_id;
+	/* 6A */ i16 open_transition_value;
 };
 
 struct ManimInfoWindowProc
 {
-    /* 00 */ PROC_HEADER;
-    /* 29 */ STRUCT_PAD(0x29, 0x2A);
-    /* 2A */ i16 open_transition_value;
-    /* 2C */ STRUCT_PAD(0x2C, 0x2E);
-    /* 2E */ u8 x_tile;
-    /* 2F */ u8 y_tile;
-    /* 30 */ ProcPtr main_proc;
+	/* 00 */ PROC_HEADER;
+	/* 29 */ STRUCT_PAD(0x29, 0x2A);
+	/* 2A */ i16 open_transition_value;
+	/* 2C */ STRUCT_PAD(0x2C, 0x2E);
+	/* 2E */ u8 x_tile;
+	/* 2F */ u8 y_tile;
+	/* 30 */ ProcPtr main_proc;
 };
 
 void Manim_StoleItemPopup(ProcPtr proc);
 void Manim_WeaponBrokePopup(ProcPtr proc);
-bool ManimShouldBuDisplayWeaponBroke(struct BattleUnit * bu);
+bool ManimShouldBuDisplayWeaponBroke(struct BattleUnit *bu);
 void Manim_WeaponLevelGainedPopup(ProcPtr proc);
-bool ManimShouldBuDisplayWeaponLevelGained(struct BattleUnit * bu);
+bool ManimShouldBuDisplayWeaponLevelGained(struct BattleUnit *bu);
 void Manim_PrepareBattleTalk(ProcPtr proc);
 void Manim_Finish(ProcPtr proc);
 void PrepareManimHit(void);
@@ -142,8 +142,8 @@ void StartTrapDamageManim(void);
 void StartStealManim(void);
 // StartRefreshManim
 void StartBattleManim(void);
-void InitManimHits(struct BattleUnit * bu_a, struct BattleUnit * bu_b, struct BattleHit * battle_hits);
-void InitManimActors(struct BattleUnit * bu_a, struct BattleUnit * bu_b, struct BattleHit * battle_hits);
+void InitManimHits(struct BattleUnit *bu_a, struct BattleUnit *bu_b, struct BattleHit *battle_hits);
+void InitManimActors(struct BattleUnit *bu_a, struct BattleUnit *bu_b, struct BattleHit *battle_hits);
 int GetFacingFromTo(int xa, int ya, int xb, int yb);
 // UnpackManimWindowDigits
 void PutManimWindowNumber(u16 *tm, int num, int tileref, int len, u16 blank_tileref);
@@ -180,14 +180,14 @@ bool ManimDebugInitBattleScr(void);
 // StartManimNoDamageTag
 // StartManimRubbleAnim
 // ManimRubbleAnim_Init
-void StartManimPoisonAnim(struct Unit * unit);
+void StartManimPoisonAnim(struct Unit *unit);
 // ManimPoisonAnim_Init
 // StartManimFortifyFx
-void ManimFortifyFx_Init(struct ManimFortifyFxProc * proc);
-void ManimFortifyFx_Loop(struct ManimFortifyFxProc * proc);
+void ManimFortifyFx_Init(struct ManimFortifyFxProc *proc);
+void ManimFortifyFx_Loop(struct ManimFortifyFxProc *proc);
 // ManimFortifyFx_ClearBg2
-void ManimFortifyBlink_Init(struct ManimFortifyBlinkProc * proc);
-void ManimFortifyBlink_Loop(struct ManimFortifyBlinkProc * proc);
+void ManimFortifyBlink_Init(struct ManimFortifyBlinkProc *proc);
+void ManimFortifyBlink_Loop(struct ManimFortifyBlinkProc *proc);
 void StartManimFortifyShine(int x, int y, int square_size, int freeze_duration, int fadeout_duration, ProcPtr parent);
 // ManimFortifyShine_End
 // ManimFortifyShine_Init
@@ -255,24 +255,26 @@ void StartManimBgScroll(int bg, int x_inc, int y_inc, ProcPtr parent);
 int GetManimLevelUpStatGain(int actor_id, int stat_num);
 int GetManimLevelUpBaseStat(int actor_id, int stat_num);
 
-struct ManimLevelUpStatGainLabelProc {
-    /* 00 */ PROC_HEADER;
-    /* 29 */ STRUCT_PAD(0x29, 0x2A);
-    /* 2A */ u16 chr;
-    /* 2C */ u16 pal;
-    /* 2E */ u16 sprite_layer;
+struct ManimLevelUpStatGainLabelProc
+{
+	/* 00 */ PROC_HEADER;
+	/* 29 */ STRUCT_PAD(0x29, 0x2A);
+	/* 2A */ u16 chr;
+	/* 2C */ u16 pal;
+	/* 2E */ u16 sprite_layer;
 };
 
-void ManimLevelUpStatGainLabel_Finish(struct ManimLevelUpStatGainLabelProc * proc);
+void ManimLevelUpStatGainLabel_Finish(struct ManimLevelUpStatGainLabelProc *proc);
 void StartManimLevelUpStatGainLabels(int chr, int pal, int sprite_layer, ProcPtr parent);
 
-struct ManimLevelUpProc {
-    /* 00 */ PROC_HEADER;
-    /* 29 */ STRUCT_PAD(0x29, 0x2E);
-    /* 2E */ i16 actor_id;
-    /* 30 */ u8 next_stat_num;
-    /* 31 */ u8 clock;
-    /* 32 */ i16 y_scroll_offset;
+struct ManimLevelUpProc
+{
+	/* 00 */ PROC_HEADER;
+	/* 29 */ STRUCT_PAD(0x29, 0x2E);
+	/* 2E */ i16 actor_id;
+	/* 30 */ u8 next_stat_num;
+	/* 31 */ u8 clock;
+	/* 32 */ i16 y_scroll_offset;
 };
 
 void EndManimLevelUpStatGainLabels(void);
@@ -280,26 +282,27 @@ void StartManimLevelUpStatGainLabelAnim(int x, int y, int stat_num, int stat_gai
 void StartManimLevelUp(int actor_id, ProcPtr parent);
 void InitManimLevelUpWindow(void);
 void ClearManimLevelUpWindow(void);
-void ManimLevelUp_InitMainScreen(struct ManimLevelUpProc * proc);
+void ManimLevelUp_InitMainScreen(struct ManimLevelUpProc *proc);
 
-struct ManimLevelUpLabelColorProc {
-    /* 00 */ PROC_HEADER;
-    /* 29 */ STRUCT_PAD(0x29, 0x54);
-    /* 54 */ i32 clock;
-    /* 58 */ STRUCT_PAD(0x58, 0x64);
-    /* 64 */ i16 pal;
+struct ManimLevelUpLabelColorProc
+{
+	/* 00 */ PROC_HEADER;
+	/* 29 */ STRUCT_PAD(0x29, 0x54);
+	/* 54 */ i32 clock;
+	/* 58 */ STRUCT_PAD(0x58, 0x64);
+	/* 64 */ i16 pal;
 };
 
-void ManimLevelUpLabelColor_Init(struct ManimLevelUpLabelColorProc * proc);
-void ManimLevelUpLabelColor_Loop(struct ManimLevelUpLabelColorProc * proc);
-void ManimLevelUp_ScrollIn(struct ManimLevelUpProc * proc);
-void ManimLevelUp_ScrollOut(struct ManimLevelUpProc * proc);
-void ManimLevelUp_PutStatGainLabels(struct ManimLevelUpProc * proc);
-void ManimLevelUp_DimBgm(struct ManimLevelUpProc * proc);
-void ManimLevelUp_StartLevelUpText(struct ManimLevelUpProc * proc);
-void ManimLevelUp_EndLevelUpText(struct ManimLevelUpProc * proc);
-void ManimLevelUp_RestoreBgm(struct ManimLevelUpProc * proc);
-void ManimLevelUp_Clear(struct ManimLevelUpProc * proc);
+void ManimLevelUpLabelColor_Init(struct ManimLevelUpLabelColorProc *proc);
+void ManimLevelUpLabelColor_Loop(struct ManimLevelUpLabelColorProc *proc);
+void ManimLevelUp_ScrollIn(struct ManimLevelUpProc *proc);
+void ManimLevelUp_ScrollOut(struct ManimLevelUpProc *proc);
+void ManimLevelUp_PutStatGainLabels(struct ManimLevelUpProc *proc);
+void ManimLevelUp_DimBgm(struct ManimLevelUpProc *proc);
+void ManimLevelUp_StartLevelUpText(struct ManimLevelUpProc *proc);
+void ManimLevelUp_EndLevelUpText(struct ManimLevelUpProc *proc);
+void ManimLevelUp_RestoreBgm(struct ManimLevelUpProc *proc);
+void ManimLevelUp_Clear(struct ManimLevelUpProc *proc);
 // NewManimFadeIn
 // ManimFadeIn_Loop
 // NewManimFadeOut
@@ -315,7 +318,7 @@ void SetupManimStarImage(void);
 // NewManimWarpStarDisp
 // PutManimStar1
 // PutManimStar2
-struct ProcScr const * GetManimRoundProcScr(void);
+struct ProcScr const *GetManimRoundProcScr(void);
 // Manim_AttackerActionAnim
 // Manim_AttackerFaceDefenderDelayed
 void Manim_AttackerRefreshAnim(ProcPtr proc);

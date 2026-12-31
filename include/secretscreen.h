@@ -5,13 +5,18 @@
 #include "unit.h"
 #include "text.h"
 
-enum videoalloc_secret_screen {
+enum videoalloc_secret_screen
+{
 	BGPAL_SECRETSCREEN_MURALBG = 10,
 };
 
-enum { SID_PID_POOL_SIZE = 5 };
+enum
+{
+	SID_PID_POOL_SIZE = 5
+};
 
-struct ProcSecretScreen {
+struct ProcSecretScreen
+{
 	PROC_HEADER;
 
 	/* 2A */ u16 unk_2A;
@@ -20,19 +25,22 @@ struct ProcSecretScreen {
 	/* 44 */ ProcPtr subproc;
 };
 
-struct SecretScreenData {
+struct SecretScreenData
+{
 	/* 00 */ u8 numbers[0x18];
 };
 
 extern struct SecretScreenData gSecretScreenData[];
 
-struct SecretScreenPasswordMeta {
+struct SecretScreenPasswordMeta
+{
 	STRUCT_PAD(0x0, 0x6);
 
 	u16 unk_06;
 };
 
-struct SecretScreenPlayRankStats {
+struct SecretScreenPlayRankStats
+{
 	/* 00 */ u16 total_turn;
 	/* 02 */ u16 winning_rate;
 	/* 04 */ u16 dead_allies;

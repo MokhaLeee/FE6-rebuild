@@ -19,8 +19,7 @@
 #include "constants/chapters.h"
 
 // EventScr @ 086720EC
-EventScr CONST_DATA EventScr_Unk_086720EC[] =
-{
+EventScr CONST_DATA EventScr_Unk_086720EC[] = {
 	EvtGotoIfNotFlag(0, FLAG_105)
 
 	EvtSetFlag(FLAG_CHAPTER22_10)
@@ -66,8 +65,7 @@ EvtLabel(1)
 };
 
 // EventScr @ 086721F4
-EventScr CONST_DATA EventScr_Unk_086721F4[] =
-{
+EventScr CONST_DATA EventScr_Unk_086721F4[] = {
 	EvtGotoIfFlag(3, FLAG_105)
 
 	EvtGotoIfFlag(3, FLAG_112)
@@ -91,8 +89,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 08672260
-EventScr CONST_DATA EventScr_Unk_08672260[] =
-{
+EventScr CONST_DATA EventScr_Unk_08672260[] = {
 	EvtGotoIfFunc(1, IsBluePhase)
 
 	EvtClearFlag(FLAG_CHAPTER22_5)
@@ -122,8 +119,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 086722EC
-EventScr CONST_DATA EventScr_Unk_086722EC[] =
-{
+EventScr CONST_DATA EventScr_Unk_086722EC[] = {
 	EvtGotoIfFunc(1, IsBluePhase)
 
 	EvtClearFlag(FLAG_CHAPTER22_6)
@@ -153,8 +149,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 08672378
-EventScr CONST_DATA EventScr_Unk_08672378[] =
-{
+EventScr CONST_DATA EventScr_Unk_08672378[] = {
 	EvtGotoIfNotFunc(1, IsBluePhase)
 
 	EvtGotoIfNotFlag(1, FLAG_CHAPTER22_5)
@@ -189,8 +184,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 08672430
-EventScr CONST_DATA EventScr_Unk_08672430[] =
-{
+EventScr CONST_DATA EventScr_Unk_08672430[] = {
 	EvtGotoIfNotFlag(9, FLAG_CHAPTER22_8)
 
 	EvtLoadUnits(UnitInfo_Unk_086810D0)
@@ -201,8 +195,7 @@ EvtLabel(9)
 	EvtEnd
 };
 
-u8 CONST_DATA LegendaryWeaponIids[] =
-{
+u8 CONST_DATA LegendaryWeaponIids[] = {
 	IID_BINDINGBLADE,
 	IID_DURANDAL,
 	IID_MALTET,
@@ -215,8 +208,7 @@ u8 CONST_DATA LegendaryWeaponIids[] =
 };
 
 // EventScr @ 08672464
-EventScr CONST_DATA EventScr_Unk_08672464[] =
-{
+EventScr CONST_DATA EventScr_Unk_08672464[] = {
 	EvtFadeBgmOut(1)
 	EvtGotoIfNotFunc(7, HaveAllLegendaryWeapons)
 

@@ -26,7 +26,8 @@
  * fe8u kernel needed six such calls and still went stale on ranks.
  */
 
-struct CombatArtListSign {
+struct CombatArtListSign
+{
 	const struct PInfo *pinfo;
 	const struct JInfo *jinfo;
 	i8 level, uid;
@@ -34,7 +35,8 @@ struct CombatArtListSign {
 	u8 wexp[UNIT_WEAPON_EXP_COUNT];
 };
 
-struct CombatArtListCache {
+struct CombatArtListCache
+{
 	struct CombatArtListSign sign;
 	struct CombatArtList list;
 };

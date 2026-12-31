@@ -8,13 +8,13 @@
 
 int BattlePreview_GetPanelSide(void);
 
-void StartBattlePreview(struct MapSelectProc * proc);
+void StartBattlePreview(struct MapSelectProc *proc);
 void UpdateBattlePreviewContents(void);
 void CloseBattlePreview(void);
-fu8 StartBattlePreviewHelpBox(struct MapSelectProc * proc, struct SelectTarget * target);
+fu8 StartBattlePreviewHelpBox(struct MapSelectProc *proc, struct SelectTarget *target);
 
-void HelpBoxPopulateBattlePreviewAdvantageA(struct HelpBoxProc * proc);
-void HelpBoxPopulateBattlePreviewAdvantageB(struct HelpBoxProc * proc);
+void HelpBoxPopulateBattlePreviewAdvantageA(struct HelpBoxProc *proc);
+void HelpBoxPopulateBattlePreviewAdvantageB(struct HelpBoxProc *proc);
 
 extern struct ProcScr CONST_DATA ProcScr_BattlePreview[];
 

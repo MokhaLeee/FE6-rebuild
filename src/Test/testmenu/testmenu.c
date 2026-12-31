@@ -19,7 +19,8 @@
 
 #if CONFIG_TEST_MENU
 
-enum {
+enum
+{
 	BGCHR_TESTMENU_MURAL = 0x580,
 };
 

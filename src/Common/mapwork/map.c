@@ -14,7 +14,7 @@
 #include "constants/chapters.h"
 #include "constants/terrains.h"
 
-static void UnpackRawMap(void * buf, int chapter);
+static void UnpackRawMap(void *buf, int chapter);
 static void InitMetatilesMap(void);
 static void RenderMapColumn(u16 x_offset);
 static void RenderMapLine(u16 y_offset);
@@ -23,15 +23,15 @@ EWRAM_OVERLAY(0) u16 gMapBuf[MAP_POOL_SIZE]; // ??
 
 struct Vec2i EWRAM_DATA gMapSize;
 
-u8 ** EWRAM_DATA gMapUnit     = NULL;
-u8 ** EWRAM_DATA gMapTerrain  = NULL;
+u8 ** EWRAM_DATA gMapUnit = NULL;
+u8 ** EWRAM_DATA gMapTerrain = NULL;
 u8 ** EWRAM_DATA gMapMovement = NULL;
-u8 ** EWRAM_DATA gMapRange    = NULL;
-u8 ** EWRAM_DATA gMapFog      = NULL;
-u8 ** EWRAM_DATA gMapHidden   = NULL;
-u8 ** EWRAM_DATA gMapOther    = NULL;
+u8 ** EWRAM_DATA gMapRange = NULL;
+u8 ** EWRAM_DATA gMapFog = NULL;
+u8 ** EWRAM_DATA gMapHidden = NULL;
+u8 ** EWRAM_DATA gMapOther = NULL;
 
-static u8 ** sInitializingMap;
+static u8 **sInitializingMap;
 
 static u8 sMapMovementData[MAP_POOL_SIZE];
 static u8 EWRAM_DATA sMapUnitData[MAP_POOL_SIZE];
@@ -40,24 +40,24 @@ static u8 EWRAM_DATA sMapRangeData[MAP_POOL_SIZE];
 static u8 EWRAM_DATA sMapFogData[MAP_POOL_SIZE];
 static u8 EWRAM_DATA sMapHiddenData[MAP_POOL_SIZE];
 static u8 EWRAM_DATA sMapOtherData[MAP_POOL_SIZE];
-static u16 EWRAM_DATA sTilesetInfo[TILESET_METATILES*4 + (TILESET_METATILES+1)/2];
+static u16 EWRAM_DATA sTilesetInfo[TILESET_METATILES * 4 + (TILESET_METATILES + 1) / 2];
 static u16 EWRAM_DATA sMapMetatiles[MAP_POOL_SIZE];
 
-u8 * CONST_DATA gMetatilesTerrainLut = (u8 *) &sTilesetInfo[TILESET_METATILES*4];
-u16 ** CONST_DATA gMapMetatiles = (u16 **) sMapMetatiles;
+u8 * CONST_DATA gMetatilesTerrainLut = (u8 *)&sTilesetInfo[TILESET_METATILES * 4];
+u16 ** CONST_DATA gMapMetatiles = (u16 **)sMapMetatiles;
 
 void InitMapForChapter(int chapter)
 {
 	UnpackRawMap(gMapBuf, chapter);
 	ApplyChapterMapGraphics(chapter);
 
-	MapInit(sMapUnitData,     &gMapUnit,     gMapSize.x, gMapSize.y);
-	MapInit(sMapTerrainData,  &gMapTerrain,  gMapSize.x, gMapSize.y);
+	MapInit(sMapUnitData, &gMapUnit, gMapSize.x, gMapSize.y);
+	MapInit(sMapTerrainData, &gMapTerrain, gMapSize.x, gMapSize.y);
 	MapInit(sMapMovementData, &gMapMovement, gMapSize.x, gMapSize.y);
-	MapInit(sMapRangeData,    &gMapRange,    gMapSize.x, gMapSize.y);
-	MapInit(sMapFogData,      &gMapFog,      gMapSize.x, gMapSize.y);
-	MapInit(sMapHiddenData,   &gMapHidden,   gMapSize.x, gMapSize.y);
-	MapInit(sMapOtherData,    &gMapOther,    gMapSize.x, gMapSize.y);
+	MapInit(sMapRangeData, &gMapRange, gMapSize.x, gMapSize.y);
+	MapInit(sMapFogData, &gMapFog, gMapSize.x, gMapSize.y);
+	MapInit(sMapHiddenData, &gMapHidden, gMapSize.x, gMapSize.y);
+	MapInit(sMapOtherData, &gMapOther, gMapSize.x, gMapSize.y);
 
 	MapFill(gMapUnit, 0);
 	MapFill(gMapTerrain, 0);
@@ -74,7 +74,7 @@ void InitMapForMinimap(int chapter)
 {
 	UnpackRawMap(gMapBuf, chapter);
 
-	MapInit(sMapUnitData,    &gMapUnit,    gMapSize.x, gMapSize.y);
+	MapInit(sMapUnitData, &gMapUnit, gMapSize.x, gMapSize.y);
 	MapInit(sMapTerrainData, &gMapTerrain, gMapSize.x, gMapSize.y);
 
 	MapFill(gMapUnit, 0);
@@ -103,9 +103,9 @@ void MapSpawnWaterTileChanges(void)
 			if (gMapTerrain[iy - 1][ix] == TERRAIN_FLOOR_17)
 				connect += 2;
 
-			if ((gMapTerrain[iy]    [ix - 1] == TERRAIN_FLOOR_17) &&
-				(gMapTerrain[iy + 1][ix - 1] == TERRAIN_LAKE) &&
-				(gMapTerrain[iy - 1][ix]     != TERRAIN_FLOOR_17))
+			if ((gMapTerrain[iy][ix - 1] == TERRAIN_FLOOR_17) &&
+			    (gMapTerrain[iy + 1][ix - 1] == TERRAIN_LAKE) &&
+			    (gMapTerrain[iy - 1][ix] != TERRAIN_FLOOR_17))
 				connect = 4;
 
 			switch (connect) {
@@ -145,7 +145,7 @@ void MapInit(u8 *data, u8 ***rowsOut, int width, int height)
 	u8 *it;
 	int i;
 
-	sInitializingMap = (u8 **) data;
+	sInitializingMap = (u8 **)data;
 
 	width += 2; // two squares on each edge (shared)
 	height += 4; // two squares on each edge
@@ -163,7 +163,7 @@ void MapInit(u8 *data, u8 ***rowsOut, int width, int height)
 	*rowsOut = sInitializingMap + 2;
 }
 
-void MapFill(u8 ** map, int value)
+void MapFill(u8 **map, int value)
 {
 	int size = (gMapSize.y + 4) * (gMapSize.x + 2);
 
@@ -178,40 +178,40 @@ void MapFill(u8 ** map, int value)
 	SetWorkingMap(map);
 }
 
-void MapSetEdges(u8 ** map, u8 value)
+void MapSetEdges(u8 **map, u8 value)
 {
 	int ix, iy;
 
-	u8 ** theMap = map;
+	u8 **theMap = map;
 
 	// Set tile values for horizontal edges
 	for (iy = 0; iy < gMapSize.y; ++iy) {
-		theMap[iy][0]            = value;
-		theMap[iy][gMapSize.x-1] = value;
+		theMap[iy][0] = value;
+		theMap[iy][gMapSize.x - 1] = value;
 	}
 
 	// Set tile values for vertical edges
 	for (ix = 0; ix < gMapSize.x; ++ix) {
-		theMap[0]           [ix] = value;
-		theMap[gMapSize.y-1][ix] = value;
+		theMap[0][ix] = value;
+		theMap[gMapSize.y - 1][ix] = value;
 	}
 }
 
-void UnpackRawMap(void * buf, int chapter)
+void UnpackRawMap(void *buf, int chapter)
 {
 	// Decompress map data
 	Decompress(GetChapterMap(chapter), buf);
 
 	// Setting map size
-	gMapSize.x = ((u8 *) buf)[0];
-	gMapSize.y = ((u8 *) buf)[1];
+	gMapSize.x = ((u8 *)buf)[0];
+	gMapSize.y = ((u8 *)buf)[1];
 
 	// Decompress tileset info
 	Decompress(gpChapterAssets[GetChapterInfo(chapter)->asset_tileset], sTilesetInfo);
 
 	// Setting max camera offsets
-	gBmSt.camera_max.x = gMapSize.x*16 - DISPLAY_WIDTH;
-	gBmSt.camera_max.y = gMapSize.y*16 - DISPLAY_HEIGHT;
+	gBmSt.camera_max.x = gMapSize.x * 16 - DISPLAY_WIDTH;
+	gBmSt.camera_max.y = gMapSize.y * 16 - DISPLAY_HEIGHT;
 }
 
 void ApplyChapterMapGraphics(int chapter)
@@ -219,13 +219,13 @@ void ApplyChapterMapGraphics(int chapter)
 	// Decompress tileset graphics (part 1)
 	Decompress(
 		gpChapterAssets[GetChapterInfo(chapter)->asset_img_a],
-		(void *) BG_VRAM + CHR_SIZE * BGCHR_TILESET_A);
+		(void *)BG_VRAM + CHR_SIZE * BGCHR_TILESET_A);
 
 	// Decompress tileset graphics (part 2, if it exists)
 	if (gpChapterAssets[GetChapterInfo(chapter)->asset_img_b])
 		Decompress(
 			gpChapterAssets[GetChapterInfo(chapter)->asset_img_b],
-			(void *) BG_VRAM + CHR_SIZE * BGCHR_TILESET_B);
+			(void *)BG_VRAM + CHR_SIZE * BGCHR_TILESET_B);
 
 	// Apply tileset palette
 	ApplyPalettes(gpChapterAssets[GetChapterInfo(chapter)->asset_pal], BGPAL_TILESET, 10);
@@ -240,11 +240,11 @@ void InitMetatilesMap(void)
 {
 	int ix, iy;
 
-	u16 ** rows;
-	u16 * tiles;
-	u16 * it;
+	u16 **rows;
+	u16 *tiles;
+	u16 *it;
 
-	rows  = gMapMetatiles;
+	rows = gMapMetatiles;
 	tiles = gMapBuf;
 
 	gMapSize.y++; // ?
@@ -253,10 +253,9 @@ void InitMetatilesMap(void)
 	tiles++;
 
 	// Tile buffer starts after the rows
-	it = (u16 *) (gMapMetatiles + gMapSize.y);
+	it = (u16 *)(gMapMetatiles + gMapSize.y);
 
-	for (iy = 0; iy < gMapSize.y; ++iy)
-	{
+	for (iy = 0; iy < gMapSize.y; ++iy) {
 		// Set row buffer
 		rows[iy] = it;
 		it += gMapSize.x;
@@ -286,10 +285,10 @@ void RefreshTerrainMap(void)
 			gMapTerrain[iy][ix] = gMetatilesTerrainLut[gMapMetatiles[iy][ix] >> 2];
 }
 
-void PutMapMetatile(u16 * tm, int x_tm, int y_tm, int x, int y)
+void PutMapMetatile(u16 *tm, int x_tm, int y_tm, int x, int y)
 {
-	u16 * out = tm + y_tm * 0x40 + x_tm * 2;
-	u16 * tiles = sTilesetInfo + gMapMetatiles[y][x];
+	u16 *out = tm + y_tm * 0x40 + x_tm * 2;
+	u16 *tiles = sTilesetInfo + gMapMetatiles[y][x];
 
 	u16 tileref = TILEREF(0, gMapFog[y][x] ? BGPAL_TILESET : BGPAL_TILESET + 5);
 
@@ -303,9 +302,9 @@ void func_fe6_08018CDC(void)
 {
 }
 
-void PutLimitViewSquare(u16 * tm, int x, int y, int x_tm, int y_tm)
+void PutLimitViewSquare(u16 *tm, int x, int y, int x_tm, int y_tm)
 {
-	tm = tm + 2*TM_OFFSET(x_tm, y_tm);
+	tm = tm + 2 * TM_OFFSET(x_tm, y_tm);
 
 	if (!tm)
 		func_fe6_08018CDC();
@@ -402,13 +401,13 @@ void UpdateRenderMap(void)
 	gBmSt.camera_previous = gBmSt.camera;
 
 	SetBgOffset(3,
-		gBmSt.camera.x - (u16) gBmSt.map_render_anchor.x*16,
-		gBmSt.camera.y - (u16) gBmSt.map_render_anchor.y*16);
+		    gBmSt.camera.x - (u16)gBmSt.map_render_anchor.x * 16,
+		    gBmSt.camera.y - (u16)gBmSt.map_render_anchor.y * 16);
 
 	if (gBmSt.flags & BM_FLAG_LIMITVIEW) {
 		SetBgOffset(2,
-			gBmSt.camera.x - (u16) gBmSt.map_render_anchor.x*16,
-			gBmSt.camera.y - (u16) gBmSt.map_render_anchor.y*16);
+			    gBmSt.camera.x - (u16)gBmSt.map_render_anchor.x * 16,
+			    gBmSt.camera.y - (u16)gBmSt.map_render_anchor.y * 16);
 	}
 }
 
@@ -417,8 +416,8 @@ void RenderMapColumn(u16 x_offset)
 	u16 x = (gBmSt.camera.x >> 4) + x_offset;
 	u16 y = (gBmSt.camera.y >> 4);
 
-	u16 x_tm = ((gBmSt.camera.x >> 4) - (u16) gBmSt.map_render_anchor.x + x_offset) & 0xF;
-	u16 y_tm = ((gBmSt.camera.y >> 4) - (u16) gBmSt.map_render_anchor.y);
+	u16 x_tm = ((gBmSt.camera.x >> 4) - (u16)gBmSt.map_render_anchor.x + x_offset) & 0xF;
+	u16 y_tm = ((gBmSt.camera.y >> 4) - (u16)gBmSt.map_render_anchor.y);
 
 	int iy;
 
@@ -447,8 +446,8 @@ void RenderMapLine(u16 y_offset)
 	u16 x = (gBmSt.camera.x >> 4);
 	u16 y = (gBmSt.camera.y >> 4) + y_offset;
 
-	u16 x_tm = ((gBmSt.camera.x >> 4) - (u16) gBmSt.map_render_anchor.x);
-	u16 y_tm = ((gBmSt.camera.y >> 4) - (u16) gBmSt.map_render_anchor.y + y_offset) & 0xF;
+	u16 x_tm = ((gBmSt.camera.x >> 4) - (u16)gBmSt.map_render_anchor.x);
+	u16 y_tm = ((gBmSt.camera.y >> 4) - (u16)gBmSt.map_render_anchor.y + y_offset) & 0xF;
 
 	int ix;
 
@@ -474,7 +473,7 @@ void RenderMapLine(u16 y_offset)
 
 void RefreshEntityMaps(void)
 {
-	struct Unit * unit;
+	struct Unit *unit;
 	int i;
 
 	MapFill(gMapUnit, 0);
@@ -532,24 +531,20 @@ void RefreshEntityMaps(void)
 
 				gMapUnit[unit->y][unit->x] = i;
 
-				if (unit->flags & UNIT_FLAG_CONCEALED)
-				{
+				if (unit->flags & UNIT_FLAG_CONCEALED) {
 					unit->flags &= ~UNIT_FLAG_CONCEALED;
 					unit->flags |= UNIT_FLAG_MAPFADE;
 				}
 			}
 		}
-	}
-	else
-	{
+	} else {
 		// 2.2. Yes red phase
 
 		// This does mostly the same as the "No red phase" loop, except:
 		// - It always puts the units on the unit map
 		// - It never sets the "spotted" unit flag (even if unit is seen)
 
-		for (i = FACTION_RED + 1; i < FACTION_PURPLE + 6; ++i)
-		{
+		for (i = FACTION_RED + 1; i < FACTION_PURPLE + 6; ++i) {
 			unit = GetUnit(i);
 
 			if (!unit)
@@ -561,8 +556,7 @@ void RefreshEntityMaps(void)
 			if (unit->flags & UNIT_FLAG_HIDDEN)
 				continue;
 
-			if (gPlaySt.vision)
-			{
+			if (gPlaySt.vision) {
 				// Update unit flags according to fog level
 
 				if (!gMapFog[unit->y][unit->x])
@@ -577,7 +571,7 @@ void RefreshEntityMaps(void)
 	}
 }
 
-char const * GetTerrainName(int terrain)
+char const *GetTerrainName(int terrain)
 {
 	return TerrainNameStringTable[terrain];
 }
@@ -594,7 +588,7 @@ bool DoesTerrainHealStatus(int terrain)
 
 void func_fe6_080192E4(void)
 {
-	u16 const * tile = sTilesetInfo;
+	u16 const *tile = sTilesetInfo;
 
 	SetBlankChr(BGCHR_TILESET_A + (*tile++ & 0x3FF));
 	SetBlankChr(BGCHR_TILESET_A + (*tile++ & 0x3FF));

@@ -3,44 +3,44 @@
 #include "types.h"
 #include "attributes.h"
 
-typedef void * ProcPtr;
-typedef void (* ProcFunc)(ProcPtr proc);
+typedef void *ProcPtr;
+typedef void (*ProcFunc)(ProcPtr proc);
 
 struct ProcScr
 {
-    i16 cmd;
-    i16 imm;
-    void const * ptr;
+	i16 cmd;
+	i16 imm;
+	void const *ptr;
 };
 
 enum
 {
-    PROC_CMD_END,
-    PROC_CMD_NAME,
-    PROC_CMD_CALL,
-    PROC_CMD_REPEAT,
-    PROC_CMD_ONEND,
-    PROC_CMD_START_CHILD,
-    PROC_CMD_START_CHILD_BLOCKING,
-    PROC_CMD_START_BUGGED,
-    PROC_CMD_WHILE_EXISTS,
-    PROC_CMD_END_EACH,
-    PROC_CMD_BREAK_EACH,
-    PROC_CMD_LABEL,
-    PROC_CMD_GOTO,
-    PROC_CMD_GOTO_SCR,
-    PROC_CMD_SLEEP,
-    PROC_CMD_MARK,
-    PROC_CMD_BLOCK,
-    PROC_CMD_END_IF_DUP,
-    PROC_CMD_SET_FLAG2,
-    PROC_CMD_13,
-    PROC_CMD_WHILE,
-    PROC_CMD_15,
-    PROC_CMD_CALL_2,
-    PROC_CMD_END_DUPS,
-    PROC_CMD_CALL_ARG,
-    PROC_CMD_19,
+	PROC_CMD_END,
+	PROC_CMD_NAME,
+	PROC_CMD_CALL,
+	PROC_CMD_REPEAT,
+	PROC_CMD_ONEND,
+	PROC_CMD_START_CHILD,
+	PROC_CMD_START_CHILD_BLOCKING,
+	PROC_CMD_START_BUGGED,
+	PROC_CMD_WHILE_EXISTS,
+	PROC_CMD_END_EACH,
+	PROC_CMD_BREAK_EACH,
+	PROC_CMD_LABEL,
+	PROC_CMD_GOTO,
+	PROC_CMD_GOTO_SCR,
+	PROC_CMD_SLEEP,
+	PROC_CMD_MARK,
+	PROC_CMD_BLOCK,
+	PROC_CMD_END_IF_DUP,
+	PROC_CMD_SET_FLAG2,
+	PROC_CMD_13,
+	PROC_CMD_WHILE,
+	PROC_CMD_15,
+	PROC_CMD_CALL_2,
+	PROC_CMD_END_DUPS,
+	PROC_CMD_CALL_ARG,
+	PROC_CMD_19,
 };
 
 #define PROC_END                          { PROC_CMD_END, 0, 0 }
@@ -73,23 +73,23 @@ enum
 #define PROC_YIELD                        PROC_SLEEP(0)
 #define PROC_NAME_DEBUG(name)             PROC_19
 
-#define PROC_HEADER_EXT(parent_type)                                                                    \
-    /* 00 */ struct ProcScr const * proc_script; /* pointer to proc script */                           \
-    /* 04 */ struct ProcScr const * proc_script_pc; /* pointer to currently executing script command */ \
-    /* 08 */ ProcFunc proc_end_func; /* callback to run upon delegint the process */                    \
-    /* 0C */ ProcFunc proc_repeat_func; /* callback to run once each frame. */                          \
-                                        /* disables script execution when not null */                   \
-    /* 10 */ char const * proc_name;                                                                    \
-    /* 14 */ parent_type * proc_parent; /* pointer to parent proc. If this proc is a root proc, */      \
-                                  /* this member is an integer which is the root index. */              \
-    /* 18 */ ProcPtr proc_child; /* pointer to most recently added child */                             \
-    /* 1C */ ProcPtr proc_next; /* next sibling */                                                      \
-    /* 20 */ ProcPtr proc_prev; /* previous sibling */                                                  \
-    /* 24 */ i16 proc_sleep_clock;                                                                      \
-    /* 26 */ u8 proc_mark;                                                                              \
-    /* 27 */ u8 proc_flags;                                                                             \
-    /* 28 */ u8 proc_lock_cnt; /* wait semaphore. Process execution */                                  \
-                               /* is blocked when this is nonzero. */                                   \
+#define PROC_HEADER_EXT(parent_type)                                                                       \
+	/* 00 */ struct ProcScr const *proc_script; /* pointer to proc script */                           \
+	/* 04 */ struct ProcScr const *proc_script_pc; /* pointer to currently executing script command */ \
+	/* 08 */ ProcFunc proc_end_func; /* callback to run upon delegint the process */                   \
+	/* 0C */ ProcFunc proc_repeat_func; /* callback to run once each frame. */                         \
+					/* disables script execution when not null */                      \
+	/* 10 */ char const *proc_name;                                                                    \
+	/* 14 */ parent_type *proc_parent; /* pointer to parent proc. If this proc is a root proc, */      \
+					/* this member is an integer which is the root index. */           \
+	/* 18 */ ProcPtr proc_child; /* pointer to most recently added child */                            \
+	/* 1C */ ProcPtr proc_next; /* next sibling */                                                     \
+	/* 20 */ ProcPtr proc_prev; /* previous sibling */                                                 \
+	/* 24 */ i16 proc_sleep_clock;                                                                     \
+	/* 26 */ u8 proc_mark;                                                                             \
+	/* 27 */ u8 proc_flags;                                                                            \
+	/* 28 */ u8 proc_lock_cnt; /* wait semaphore. Process execution */                                 \
+					/* is blocked when this is nonzero. */                             \
 
 #define PROC_HEADER PROC_HEADER_EXT(void)
 
@@ -97,34 +97,34 @@ enum
 // this is just lazy bad
 struct Proc
 {
-    /* 00 */ PROC_HEADER;
+	/* 00 */ PROC_HEADER;
 
-    /* 2C */ int x, y;
-    /* 34 */ int unk34;
-    /* 38 */ int unk38;
-    /* 3C */ int unk3C;
-    /* 40 */ int unk40;
+	/* 2C */ int x, y;
+	/* 34 */ int unk34;
+	/* 38 */ int unk38;
+	/* 3C */ int unk3C;
+	/* 40 */ int unk40;
 
-    /* 44 */ short unk44;
-    /* 44 */ short unk46;
-    /* 44 */ short unk48;
-    /* 4A */ short unk4A;
+	/* 44 */ short unk44;
+	/* 44 */ short unk46;
+	/* 44 */ short unk48;
+	/* 4A */ short unk4A;
 
-    // Is this part of that?
-    /* 4C */ short unk4C; 
-    /* 4E */ short unk4E;
-    /* 50 */ short unk50;
+	// Is this part of that?
+	/* 4C */ short unk4C;
+	/* 4E */ short unk4E;
+	/* 50 */ short unk50;
 
-    /* 52 */ u16 unk52;
+	/* 52 */ u16 unk52;
 
-    /* 54 */ void * ptr;
-    /* 58 */ int unk58;
-    /* 5C */ int unk5C;
-    /* 60 */ int unk60;
-    /* 64 */ short timer1;
-    /* 66 */ short timer2;
-    /* 68 */ short unk68;
-    /* 6A */ short unk6A;
+	/* 54 */ void *ptr;
+	/* 58 */ int unk58;
+	/* 5C */ int unk5C;
+	/* 60 */ int unk60;
+	/* 64 */ short timer1;
+	/* 66 */ short timer2;
+	/* 68 */ short unk68;
+	/* 6A */ short unk6A;
 };
 
 #define PROC_TREE_VSYNC ((ProcPtr) 0)
@@ -138,42 +138,42 @@ struct Proc
 
 enum
 {
-    PROC_MARK_1 = 1,
-    PROC_MARK_2 = 2,
-    PROC_MARK_MU = 4,
-    PROC_MARK_5 = 5,
-    PROC_MARK_6 = 6,
-    PROC_MARK_EVENT_ANIM = 7,
-    PROC_MARK_WMSTUFF = 8,
-    PROC_MARK_OPANIM = 9,
-    PROC_MARK_PAL_CHG = 10,
-    PROC_MARK_GAMECTRL = 11,
+	PROC_MARK_1 = 1,
+	PROC_MARK_2 = 2,
+	PROC_MARK_MU = 4,
+	PROC_MARK_5 = 5,
+	PROC_MARK_6 = 6,
+	PROC_MARK_EVENT_ANIM = 7,
+	PROC_MARK_WMSTUFF = 8,
+	PROC_MARK_OPANIM = 9,
+	PROC_MARK_PAL_CHG = 10,
+	PROC_MARK_GAMECTRL = 11,
 };
 
 extern ProcPtr gProcTreeRootArray[8];
 
 void InitProcs(void);
-ProcPtr SpawnProc(struct ProcScr const * scr, ProcPtr parent);
-ProcPtr SpawnProcLocking(struct ProcScr const * scr, ProcPtr parent);
+ProcPtr SpawnProc(struct ProcScr const *scr, ProcPtr parent);
+ProcPtr SpawnProcLocking(struct ProcScr const *scr, ProcPtr parent);
 void Proc_End(ProcPtr proc);
 void Proc_Run(ProcPtr proc);
 void Proc_Break(ProcPtr proc);
-ProcPtr FindProc(struct ProcScr const * script);
-ProcPtr FindProcAfter(struct ProcScr const * script, ProcPtr after);
-ProcPtr FindActiveProc(struct ProcScr const * script);
+ProcPtr FindProc(struct ProcScr const *script);
+ProcPtr FindProcAfter(struct ProcScr const *script, ProcPtr after);
+ProcPtr FindActiveProc(struct ProcScr const *script);
 ProcPtr FindMarkedProc(int mark);
 void Proc_Goto(ProcPtr proc, int label);
-void Proc_GotoScript(ProcPtr proc, struct ProcScr const * script);
+void Proc_GotoScript(ProcPtr proc, struct ProcScr const *script);
 void Proc_Mark(ProcPtr proc, int mark);
 void Proc_SetEndFunc(ProcPtr proc, ProcFunc func);
 void Proc_ForAll(ProcFunc func);
-void Proc_ForEach(struct ProcScr const * script, ProcFunc func);
+void Proc_ForEach(struct ProcScr const *script, ProcFunc func);
 void Proc_ForEachMarked(int mark, ProcFunc func);
 void Proc_LockEachMarked(int mark);
 void Proc_ReleaseEachMarked(int mark);
 void Proc_EndEachMarked(int mark);
-void Proc_EndEach(struct ProcScr const * script);
-void Proc_BreakEach(struct ProcScr const * script);
+void Proc_EndEach(struct ProcScr const *script);
+void Proc_BreakEach(struct ProcScr const *script);
 void Proc_ForSubtree(ProcPtr proc, ProcFunc func);
 void Proc_PrintSubtreeInfo(ProcPtr proc);
 void Proc_SetRepeatFunc(ProcPtr proc, ProcFunc func);

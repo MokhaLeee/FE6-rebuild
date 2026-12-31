@@ -5,7 +5,7 @@
 #include "save_xmap.h"
 #include "gbasram.h"
 
-struct ChapterInfo const * GetChapterInfo(int chapter)
+struct ChapterInfo const *GetChapterInfo(int chapter)
 {
 	if (chapter < 0)
 		return NULL;
@@ -13,7 +13,7 @@ struct ChapterInfo const * GetChapterInfo(int chapter)
 	return gpChapterInfoTable + chapter;
 }
 
-u8 const * GetChapterMap(int chapter)
+u8 const *GetChapterMap(int chapter)
 {
 	if (chapter >= 0)
 		return gpChapterAssets[GetChapterInfo(chapter)->asset_map];
@@ -21,7 +21,7 @@ u8 const * GetChapterMap(int chapter)
 	return NULL;
 }
 
-struct MapChangeInfo const * GetChapterMapChanges(int chapter)
+struct MapChangeInfo const *GetChapterMapChanges(int chapter)
 {
 	if (chapter >= 0)
 		return gpChapterAssets[GetChapterInfo(chapter)->asset_map_changes];
@@ -29,7 +29,7 @@ struct MapChangeInfo const * GetChapterMapChanges(int chapter)
 	return NULL;
 }
 
-struct ChapterEventInfo const * GetChapterEventInfo(int chapter)
+struct ChapterEventInfo const *GetChapterEventInfo(int chapter)
 {
 	if (chapter >= 0)
 		return gpChapterAssets[GetChapterInfo(chapter)->asset_event_info];
@@ -37,7 +37,7 @@ struct ChapterEventInfo const * GetChapterEventInfo(int chapter)
 	return NULL;
 }
 
-char const * GetChapterTitleMsg(int chapter)
+char const *GetChapterTitleMsg(int chapter)
 {
 	if (chapter >= 0)
 		return DecodeMsg(GetChapterInfo(chapter)->msg_chapter_title);

@@ -8,8 +8,7 @@
 #include "constants/pids.h"
 #include "constants/iids.h"
 
-EventListScr CONST_DATA EventListScr_Chapter3_Turn[] =
-{
+EventListScr CONST_DATA EventListScr_Chapter3_Turn[] = {
 	EvtListTurn(0, EventScr_Chapter3_Opening, 1, 0, FACTION_BLUE)
 	EvtListTurn(0, EventScr_Chapter3_ZephielScene, 3, 0, FACTION_RED)
 	EvtListFlag(FLAG_CHAPTER3_CAVALIERSPOSTLUGH, EventScr_LoadUnits_Chapter3_CavalierReinforcements, FLAG_CHAPTER3_GOTLUGH)
@@ -20,15 +19,13 @@ EventListScr CONST_DATA EventListScr_Chapter3_Turn[] =
 	EvtListEnd
 };
 
-EventListScr CONST_DATA EventListScr_Chapter3_Talk[] =
-{
+EventListScr CONST_DATA EventListScr_Chapter3_Talk[] = {
 	EvtListTalk(FLAG_CHAPTER3_CHADLUGHTALK, EventScr_Chapter3_ChadLughTalk, PID_CHAD, PID_LUGH)
 	EvtListTalk(FLAG_CHAPTER3_CHADLUGHTALK, EventScr_Chapter3_ChadLughTalk, PID_LUGH, PID_CHAD)
 	EvtListEnd
 };
 
-EventListScr CONST_DATA EventListScr_Chapter3_Tile[] =
-{
+EventListScr CONST_DATA EventListScr_Chapter3_Tile[] = {
 	EvtListTileMapChange(FLAG_CHAPTER3_GOTLUGH, EventScr_Chapter3_TopVillage, 3, 3, TILE_COMMAND_VISIT)
 	EvtListTile(FLAG_CHAPTER3_GOTLUGH, EVENT_NOSCRIPT, 3, 2, TILE_COMMAND_PILLAGE)
 	EvtListTileMapChange(0, EventScr_Chapter3_BottomVillage, 19, 19, TILE_COMMAND_VISIT)
@@ -39,14 +36,12 @@ EventListScr CONST_DATA EventListScr_Chapter3_Tile[] =
 	EvtListEnd
 };
 
-EventListScr CONST_DATA EventListScr_Chapter3_Move[] =
-{
+EventListScr CONST_DATA EventListScr_Chapter3_Move[] = {
 	EvtListFlag(0, EventScr_GameOver, FLAG_101)
 	EvtListEnd
 };
 
-struct ChapterEventInfo CONST_DATA ChapterEventInfo_Chapter3 =
-{
+struct ChapterEventInfo CONST_DATA ChapterEventInfo_Chapter3 = {
 	.event_list_turn = EventListScr_Chapter3_Turn,
 	.event_list_talk = EventListScr_Chapter3_Talk,
 	.event_list_tile = EventListScr_Chapter3_Tile,

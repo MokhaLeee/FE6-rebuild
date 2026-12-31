@@ -49,8 +49,7 @@ struct Chapter14xTimedMapChangeInfo CONST_DATA Chapter14xTimedMapChangeInfoList[
 };
 
 // EventScr @ 0867514C
-EventScr CONST_DATA EventScr_Chapter14X_Opening[] =
-{
+EventScr CONST_DATA EventScr_Chapter14X_Opening[] = {
 	EvtFunc(AddChapter14xTimedMapChanges)
 	EvtCameraUnit(PID_UNKNOWN_B9)
 	EvtFlashCursorUnit(PID_UNKNOWN_B9)
@@ -78,8 +77,7 @@ EventScr CONST_DATA EventScr_Chapter14X_Opening[] =
 };
 
 // EventScr @ 086751E8
-EventScr CONST_DATA EventScr_Chapter14X_Victory[] =
-{
+EventScr CONST_DATA EventScr_Chapter14X_Victory[] = {
 	EvtSetBgm(SONG_26)
 	EvtGotoIfNotFunc(5, IsSophiaBlue)
 

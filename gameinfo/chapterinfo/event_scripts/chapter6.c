@@ -19,8 +19,7 @@
 #include "constants/chapters.h"
 
 // EventScr @ 0866CB34
-EventScr CONST_DATA EventScr_Unk_0866CB34[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866CB34[] = {
 	EvtFadeToBlack(16)
 	EvtExitMap
 	EvtBackground(BACKGROUND_5)
@@ -65,8 +64,7 @@ EventScr CONST_DATA EventScr_Unk_0866CB34[] =
 };
 
 // EventScr @ 0866CC5C
-EventScr CONST_DATA EventScr_Unk_0866CC5C[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866CC5C[] = {
 	EvtGotoIfFunc(7, Chapter6_CheckWestDoorReinforcements)
 
 	EvtClearFlag(FLAG_CHAPTER6_7)
@@ -82,8 +80,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 0866CC9C
-EventScr CONST_DATA EventScr_Unk_0866CC9C[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866CC9C[] = {
 	EvtGotoIfFunc(7, Chapter6_CheckEastDoorReinforcements)
 
 	EvtClearFlag(FLAG_CHAPTER6_11)
@@ -99,8 +96,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 0866CCDC
-EventScr CONST_DATA EventScr_Unk_0866CCDC[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866CCDC[] = {
 	EvtOverrideBgm(SONG_32)
 	EvtLoadUnits(UnitInfo_Unk_0867B3D0)
 	EvtMoveWait
@@ -112,8 +108,7 @@ EventScr CONST_DATA EventScr_Unk_0866CCDC[] =
 };
 
 // EventScr @ 0866CD08
-EventScr CONST_DATA EventScr_Unk_0866CD08[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866CD08[] = {
 	EvtCamera(2, 8)
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
@@ -129,8 +124,7 @@ EventScr CONST_DATA EventScr_Unk_0866CD08[] =
 };
 
 // EventScr @ 0866CD4C
-EventScr CONST_DATA EventScr_Unk_0866CD4C[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866CD4C[] = {
 	EvtLoadUnits(UnitInfo_Unk_0867B4E0)
 	EvtMoveWait
 	EvtLoadUnits(UnitInfo_Unk_0867B520)
@@ -140,8 +134,7 @@ EventScr CONST_DATA EventScr_Unk_0866CD4C[] =
 };
 
 // EventScr @ 0866CD6C
-EventScr CONST_DATA EventScr_Unk_0866CD6C[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866CD6C[] = {
 	EvtOverrideBgm(SONG_33)
 	EvtTalk(MSG_092)
 	EvtClearTalk
@@ -152,8 +145,7 @@ EventScr CONST_DATA EventScr_Unk_0866CD6C[] =
 };
 
 // EventScr @ 0866CD98
-EventScr CONST_DATA EventScr_Unk_0866CD98[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866CD98[] = {
 	EvtMapChangePosition(6, 4)
 	EvtMapChangePosition(6, 6)
 	EvtClearSkip
@@ -161,8 +153,7 @@ EventScr CONST_DATA EventScr_Unk_0866CD98[] =
 };
 
 // EventScr @ 0866CDB0
-EventScr CONST_DATA EventScr_Unk_0866CDB0[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866CDB0[] = {
 	EvtMapChangePosition(19, 4)
 	EvtMapChangePosition(19, 6)
 	EvtClearSkip
@@ -170,8 +161,7 @@ EventScr CONST_DATA EventScr_Unk_0866CDB0[] =
 };
 
 // EventScr @ 0866CDC8
-EventScr CONST_DATA EventScr_Unk_0866CDC8[] =
-{
+EventScr CONST_DATA EventScr_Unk_0866CDC8[] = {
 	EvtSetBgm(SONG_28)
 	EvtGotoIfNotFunc(3, IsSueBlue)
 

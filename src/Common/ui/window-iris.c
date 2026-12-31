@@ -37,12 +37,14 @@
  *     transition only.
  */
 
-struct Win1H {
+struct Win1H
+{
 	/* 00 */ u8 left;
 	/* 01 */ u8 right;
 };
 
-struct WindowIrisProc {
+struct WindowIrisProc
+{
 	PROC_HEADER;
 
 	/* 29 */ u8 timer;

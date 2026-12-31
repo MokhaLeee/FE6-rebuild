@@ -3,21 +3,24 @@
 #include "prelude.h"
 #include "proc.h"
 
-enum videoalloc_opinfo {
+enum videoalloc_opinfo
+{
 	OBPAL_OFINFOVIEW_LETTER_REF = 0,
 	OBPAL_OFINFOVIEW_LETTER0 = 1,
 	OBPAL_OFINFOICON_LINE = 14,
 	OBPAL_OFINFOICON = 15,
 };
 
-enum OpInfoModeIndex {
+enum OpInfoModeIndex
+{
 	OPINFO_STATE_0,
 	OPINFO_STATE_IDLE,
 	OPINFO_STATE_2,
 	OPINFO_STATE_3,
 };
 
-enum class_demo_set {
+enum class_demo_set
+{
 	CLASSDEMO_SET0,
 	CLASSDEMO_SET1,
 	CLASSDEMO_SET2,
@@ -27,14 +30,16 @@ enum class_demo_set {
 	CLASSDEMO_SET6,
 };
 
-struct ClassDemoData {
+struct ClassDemoData
+{
 	STRUCT_PAD(0x00, 0x2C);
 
 	u8 jids_2C[5];
 	u8 jids_31[8];
 };
 
-enum OpInfoProcLabel {
+enum OpInfoProcLabel
+{
 	PL_OPINFO_BRANMCH = 1,
 	PL_OPINFO_IDLE = 2,
 	PL_OPINFO_NAME_INTRO = 4,
@@ -42,7 +47,8 @@ enum OpInfoProcLabel {
 	PL_OPINFO_END_EXT = 6,
 };
 
-struct ProcOpInfo {
+struct ProcOpInfo
+{
 	PROC_HEADER;
 
 	STRUCT_PAD(0x29, 0x2A);
@@ -70,7 +76,8 @@ void OpInfo_EndSubProcs(struct ProcOpInfo *proc);
 void OpInfo_End(struct ProcOpInfo *proc);
 void StartClassDemo(u8 arg_0, ProcPtr parent);
 
-struct ProcOpInfoFadeOut {
+struct ProcOpInfoFadeOut
+{
 	PROC_HEADER;
 
 	/* 2A */ u16 speed;
@@ -81,7 +88,8 @@ void OpInfo_FadeOut(u8 speed);
 
 void PutOpInfoViewLetter(u16 char_base, u8 char_index, int x, int y, u16 x_scale, u16 y_scale, u8 pal_off);
 
-struct ProcOpInfoEnter {
+struct ProcOpInfoEnter
+{
 	PROC_HEADER;
 
 	/* 2A */ u16 timer;
@@ -114,7 +122,8 @@ ProcPtr NewOpInfoEnter(struct ProcOpInfo *proc, int a);
 
 struct ProcClassDemoStatus;
 
-struct ProcClassDemoMain {
+struct ProcClassDemoMain
+{
 	PROC_HEADER;
 
 	/* 2A */ u16 frame_timer;
@@ -129,7 +138,8 @@ struct ProcClassDemoMain {
 	/* 44 */ u8 anim_x;
 };
 
-struct ProcClassDemoStatus {
+struct ProcClassDemoStatus
+{
 	PROC_HEADER;
 
 	/* 2A */ u16 timer;
@@ -172,7 +182,8 @@ extern EWRAM_OVERLAY(opinfo) struct EkrTerrainfxDesc OpEkrTerrainDesc;
 extern EWRAM_OVERLAY(opinfo) u8 OpEkrTerrain_ImgBuf[0x2000];
 extern EWRAM_OVERLAY(opinfo) struct Text OpClassDemoTexts[6];
 
-struct OpClassDemoCharPos {
+struct OpClassDemoCharPos
+{
 	/* 00 */ u8 x, y;
 	STRUCT_PAD(0x02, 0x04);
 };
@@ -197,7 +208,8 @@ extern CONST_DATA u8 gUnk_0869056C[][4];
 extern CONST_DATA u8 OpClassDemo_BIDs[];
 extern CONST_DATA u16 OpClassDemo_IntroMsgs[];
 
-struct OpClassDemoBanimCtrl {
+struct OpClassDemoBanimCtrl
+{
 	u8 round_type;
 	u8 duration;
 	u16 unk_02;
@@ -205,7 +217,8 @@ struct OpClassDemoBanimCtrl {
 
 extern struct OpClassDemoBanimCtrl gOpClassDemoBanimCtrl[];
 
-struct OpEkrMagiConf {
+struct OpEkrMagiConf
+{
 	i8 efxmagi_id;
 	i8 x_bg, y_bg;
 	i8 x_ob, y_ob;
@@ -216,7 +229,8 @@ extern CONST_DATA i8 OpClassDemo_MagiConfig[35 * 5];
 extern CONST_DATA u8 OpClassDemo_TerrainConfig[35][2];
 extern CONST_DATA u8 OpClassDemo_JidConfig[35];
 
-struct ClassDisplayFont {
+struct ClassDisplayFont
+{
 	u16 *sprite;
 	i8 ch;
 	i8 x_start, width, c;

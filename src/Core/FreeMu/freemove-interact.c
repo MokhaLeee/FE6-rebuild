@@ -29,15 +29,18 @@
  * during free movement (the move path only exists in the player phase).
  */
 
-enum {
+enum
+{
 	FREEMOVE_A_PAL = OBPAL_MOVEPATH,
 };
 
-enum {
+enum
+{
 	FREEMOVE_TARGET_TALK = 0xFF,
 };
 
-struct FreeMoveInteractTarget {
+struct FreeMoveInteractTarget
+{
 	u8 x;
 	u8 y;
 	u8 kind;

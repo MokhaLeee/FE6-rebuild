@@ -41,7 +41,7 @@ int GetManimLevelUpStatGain(int actor_id, int stat_num)
 int GetManimLevelUpBaseStat(int actor_id, int stat_num)
 {
 	// getting the original unit to ensure we get the base stats
-	struct Unit * unit = GetUnit(gManimSt.actor[actor_id].unit->id);
+	struct Unit *unit = GetUnit(gManimSt.actor[actor_id].unit->id);
 
 	switch (stat_num) {
 	case 0:

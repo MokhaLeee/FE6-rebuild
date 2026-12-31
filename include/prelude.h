@@ -68,17 +68,17 @@
 #  define STATIC_ASSERT(expr)
 #endif
 
-#define LIMIT_AREA(num, min, max)   \
-    if (num > max)                  \
-        num = max;                  \
-    if (num < min)                  \
-        num = min;
+#define LIMIT_AREA(num, min, max) \
+	if (num > max)            \
+		num = max;        \
+	if (num < min)            \
+		num = min;
 
-#define LIMIT_AREA2(num, min, max)  \
-    if (num < min)                  \
-        num = min;                  \
-    else if (num > max)             \
-        num = max;
+#define LIMIT_AREA2(num, min, max) \
+	if (num < min)             \
+		num = min;         \
+	else if (num > max)        \
+		num = max;
 
 #define max(a, b) ((a) > (b)) ? (a) : (b)
 #define min(a, b) ((a) < (b)) ? (a) : (b)

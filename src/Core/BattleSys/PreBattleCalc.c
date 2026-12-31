@@ -62,9 +62,8 @@ static void ComputeBattleUnitAttack(struct BattleUnit *attacker, struct BattleUn
 		effective_amplifier = 300;
 	}
 
-	if (effective) {
+	if (effective)
 		status = k_udiv(status * effective_amplifier * 0x100, 100 * effective_reduce);
-	}
 
 	/* todo for WTA */
 	status += attacker->advantage_bonus_damage;
@@ -99,7 +98,7 @@ static void ComputeBattleUnitHitRate(struct BattleUnit *attacker)
 
 static void ComputeBattleUnitAvoidRate(struct BattleUnit *attacker)
 {
-	attacker->battle_avoid = attacker->battle_speed*2 + attacker->terrain_avoid + attacker->unit.lck;
+	attacker->battle_avoid = attacker->battle_speed * 2 + attacker->terrain_avoid + attacker->unit.lck;
 
 	if (attacker->battle_avoid < 0)
 		attacker->battle_avoid = 0;

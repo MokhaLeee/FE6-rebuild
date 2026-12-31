@@ -32,7 +32,8 @@
  * only meet through the declarations in map-anim.h.
  */
 
-enum {
+enum
+{
 	MP_ANIM_POSE_FRAMES = 30,	/* the "use item" pose before the effect */
 	MP_ANIM_BAR_HOLD = 10,		/* full gauge, before it goes away */
 
@@ -86,7 +87,8 @@ static u32 const sMpLabelP[8] = {
 	0x00000090, 0x00000090, 0x00000090, 0x00000000,
 };
 
-struct ProcMapMpAnim {
+struct ProcMapMpAnim
+{
 	PROC_HEADER;
 
 	/* 2C */ struct Unit *unit;
@@ -341,7 +343,8 @@ void StartMapMpAnim(ProcPtr parent, struct Unit *unit, int amount)
  * Skill shell: the mp request rides in the shell proc, the effect runs from
  * the animation callback through proc_parent, exactly like the heal shell.
  */
-struct ProcMapSkillMpAnim {
+struct ProcMapSkillMpAnim
+{
 	PROC_HEADER;
 
 	/* 2C */ struct Unit *unit;
@@ -426,14 +429,16 @@ bool MapMpAnimExists(void)
  * Targets are unit ids: the caller's target list (gTargetList) does not
  * survive an animation, and a proc's user area is much smaller than 64 ids.
  */
-enum {
+enum
+{
 	MP_STAFF_ACT_MAX_TARGETS = MAPSELECT_MAX_TARGETS,
 	MP_STAFF_ACT_POSE_FRAMES = 30,	/* caster pose, same as the manim staffs */
 };
 
 static EWRAM_DATA u8 sMpStaffActTargets[MP_STAFF_ACT_MAX_TARGETS];
 
-struct ProcMapMpStaffAct {
+struct ProcMapMpStaffAct
+{
 	PROC_HEADER;
 
 	struct Unit *caster;

@@ -5,33 +5,36 @@
 /**
  * @brief Flash chip size.
  */
-enum FlashSize {
-    FLASH_SIZE_AUTO = 0, ///< Auto-detect
-    FLASH_SIZE_64KB, ///< 64KB(512Kb)
-    FLASH_SIZE_128KB, ///< 128KB(1Mb)
+enum FlashSize
+{
+	FLASH_SIZE_AUTO = 0, ///< Auto-detect
+	FLASH_SIZE_64KB, ///< 64KB(512Kb)
+	FLASH_SIZE_128KB, ///< 128KB(1Mb)
 };
 
 /**
  * @brief Flash chip manufacturer.
  */
-enum FlashManufacturer {
-    FLASH_MFR_ATMEL = 0x1F,
-    FLASH_MFR_PANASONIC = 0x32,
-    FLASH_MFR_SANYO = 0x62,
-    FLASH_MFR_SST = 0xBF,
-    FLASH_MFR_MACRONIX = 0xC2,
+enum FlashManufacturer
+{
+	FLASH_MFR_ATMEL = 0x1F,
+	FLASH_MFR_PANASONIC = 0x32,
+	FLASH_MFR_SANYO = 0x62,
+	FLASH_MFR_SST = 0xBF,
+	FLASH_MFR_MACRONIX = 0xC2,
 };
 
 /**
  * @brief Flash chip device code.
  */
-enum FlashDevice {
-    FLASH_DEV_MX29L010 = 0x09,
-    FLASH_DEV_LE26FV10N1TS = 0x13,
-    FLASH_DEV_MN63F805MNP = 0x1B,
-    FLASH_DEV_MX29L512 = 0x1C,
-    FLASH_DEV_AT29LV512 = 0x3D,
-    FLASH_DEV_LE39FW512 = 0xD4,
+enum FlashDevice
+{
+	FLASH_DEV_MX29L010 = 0x09,
+	FLASH_DEV_LE26FV10N1TS = 0x13,
+	FLASH_DEV_MN63F805MNP = 0x1B,
+	FLASH_DEV_MX29L512 = 0x1C,
+	FLASH_DEV_AT29LV512 = 0x3D,
+	FLASH_DEV_LE39FW512 = 0xD4,
 };
 
 /**
@@ -61,7 +64,7 @@ int flash_reset();
  * @param data buffer to hold data.
  * @param size data size (unit: byte).
  *
- * @return \c 0 for success, \c non-zero for error. 
+ * @return \c 0 for success, \c non-zero for error.
  */
 int flash_read(u32 addr, u8 *data, size_t size);
 

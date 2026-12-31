@@ -25,7 +25,8 @@
  * exactly like the upstream layout, so nothing has to outlive the call.
  */
 
-struct BattleAuraSt {
+struct BattleAuraSt
+{
 	u8 ally_r1, ally_r2, ally_r3;
 	u8 enemy_r1, enemy_r2, enemy_r3;
 	bool lord_r2;	/* a lord stands within 2 tiles */

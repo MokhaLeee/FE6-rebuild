@@ -6,94 +6,96 @@ static i32 sRandStB;
 
 static int NextRN(void)
 {
-    // This generates a pseudorandom string of 16 bits
-    // In other words, a pseudorandom integer that can range from 0 to 65535
+	// This generates a pseudorandom string of 16 bits
+	// In other words, a pseudorandom integer that can range from 0 to 65535
 
-    u16 rn = (sRandStA[1] << 11) + (sRandStA[0] >> 5);
+	u16 rn = (sRandStA[1] << 11) + (sRandStA[0] >> 5);
 
-    // Shift state[2] one bit
-    sRandStA[2] = sRandStA[2] << 1;
+	// Shift state[2] one bit
+	sRandStA[2] = sRandStA[2] << 1;
 
-    // "carry" the top bit of state[1] to state[2]
-    if (sRandStA[1] & 0x8000)
-        sRandStA[2]++;
+	// "carry" the top bit of state[1] to state[2]
+	if (sRandStA[1] & 0x8000)
+		sRandStA[2]++;
 
-    rn ^= sRandStA[2];
+	rn ^= sRandStA[2];
 
-    // Shifting the whole state 16 bits
-    sRandStA[2] = sRandStA[1];
-    sRandStA[1] = sRandStA[0];
-    sRandStA[0] = rn;
+	// Shifting the whole state 16 bits
+	sRandStA[2] = sRandStA[1];
+	sRandStA[1] = sRandStA[0];
+	sRandStA[0] = rn;
 
-    return rn;
+	return rn;
 }
 
 void RandInit(int seed)
 {
-    // This table is a collection of 8 possible initial rn state
-    // 3 entries will be picked based of which "seed" was given
+	// This table is a collection of 8 possible initial rn state
+	// 3 entries will be picked based of which "seed" was given
 
-    static u16 const init_table[] = {
-        0xA36E, 0x924E,
-        0xB784, 0x4F67,
-        0x8092, 0x592D,
-        0x8E70, 0xA794,
-    };
+	static u16 const init_table[] = {
+		0xA36E, 0x924E,
+		0xB784, 0x4F67,
+		0x8092, 0x592D,
+		0x8E70, 0xA794,
+	};
 
-    int i = k_umod(seed, 7), burn_amount;
+	int i = k_umod(seed, 7), burn_amount;
 
-    sRandStA[0] = init_table[i & 7]; i++;
-    sRandStA[1] = init_table[i & 7]; i++;
-    sRandStA[2] = init_table[i & 7];
+	sRandStA[0] = init_table[i & 7];
+	i++;
+	sRandStA[1] = init_table[i & 7];
+	i++;
+	sRandStA[2] = init_table[i & 7];
 
-    burn_amount = k_umod(seed, 23);
+	burn_amount = k_umod(seed, 23);
 
-    for (i = 0; i < burn_amount; i++)
-        NextRN();
+	for (i = 0; i < burn_amount; i++)
+		NextRN();
 }
 
-void RandSetSt(u16 const * st)
+void RandSetSt(u16 const *st)
 {
-    sRandStA[0] = *st++;
-    sRandStA[1] = *st++;
-    sRandStA[2] = *st;
+	sRandStA[0] = *st++;
+	sRandStA[1] = *st++;
+	sRandStA[2] = *st;
 }
 
-void RandGetSt(u16 * st)
+void RandGetSt(u16 *st)
 {
-    *st++ = sRandStA[0];
-    *st++ = sRandStA[1];
-    *st   = sRandStA[2];
+	*st++ = sRandStA[0];
+	*st++ = sRandStA[1];
+	*st = sRandStA[2];
 }
 
 int RandNext_100(void)
 {
-    // take the next rn (range 0-0xFFFF) and convert it to a range 0-99 value
-    // NOTE: bugged due to rounding
-    return k_udiv(NextRN() * 100, UINT16_MAX);
+	// take the next rn (range 0-0xFFFF) and convert it to a range 0-99 value
+	// NOTE: bugged due to rounding
+	return k_udiv(NextRN() * 100, UINT16_MAX);
 }
 
 int RandNext(int max)
 {
-    // take the next rn (range 0-0xFFFF) and convert it to a range 0-(max-1) value
-    // NOTE: bugged due to rounding
-    return k_udiv(NextRN() * max, UINT16_MAX);
+	// take the next rn (range 0-0xFFFF) and convert it to a range 0-(max-1) value
+	// NOTE: bugged due to rounding
+	return k_udiv(NextRN() * max, UINT16_MAX);
 }
 
 bool RandRoll(int threshold)
 {
-    return (threshold > RandNext_100());
+	return (threshold > RandNext_100());
 }
 
 bool RandRoll2Rn(int threshold)
 {
-    int rand;
+	int rand;
 
-    rand = RandNext_100();
-    rand = rand + RandNext_100();
-    rand = rand / 2;
+	rand = RandNext_100();
+	rand = rand + RandNext_100();
+	rand = rand / 2;
 
-    return (threshold > rand);
+	return (threshold > rand);
 }
 
 // the second implementation of RN is an LCG (Linear Congruental Generator),
@@ -101,18 +103,18 @@ bool RandRoll2Rn(int threshold)
 
 void RandInitB(int seed)
 {
-    sRandStB = seed;
+	sRandStB = seed;
 }
 
 // The LCGRN state is advanced and retrieved here.
 u32 RandNextB(void)
 {
-    u32 rand;
+	u32 rand;
 
-    rand = (sRandStB << 2) + 2;
-    rand = rand * (rand + 1);
-    rand = rand >> 2;
+	rand = (sRandStB << 2) + 2;
+	rand = rand * (rand + 1);
+	rand = rand >> 2;
 
-    sRandStB = rand;
-    return rand;
+	sRandStB = rand;
+	return rand;
 }

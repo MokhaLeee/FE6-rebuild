@@ -50,7 +50,7 @@ void ApplyPaletteExt(void const *data, int startOffset, int size)
 	EnablePalSync();
 }
 
-struct BgCnt * GetBgCt(u16 bgid)
+struct BgCnt *GetBgCt(u16 bgid)
 {
 	switch (bgid) {
 	case 0:
@@ -67,7 +67,7 @@ struct BgCnt * GetBgCt(u16 bgid)
 
 int GetBgChrOffset(int bg)
 {
-	struct BgCnt * bgCt = GetBgCt(bg);
+	struct BgCnt *bgCt = GetBgCt(bg);
 
 	return bgCt->chr_block * 0x4000;
 }

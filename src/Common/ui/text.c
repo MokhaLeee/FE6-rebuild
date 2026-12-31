@@ -6,37 +6,37 @@
 
 struct SpecialCharSt
 {
-    i8 color;
-    i8 id;
-    i16 chr_position;
+	i8 color;
+	i8 id;
+	i16 chr_position;
 };
 
 struct TextPrintProc
 {
-    /* 00 */ PROC_HEADER;
+	/* 00 */ PROC_HEADER;
 
-    /* 2C */ struct Text * text;
-    /* 30 */ char const * str;
-    /* 34 */ i8 interval;
-    /* 35 */ i8 clock;
-    /* 36 */ i8 char_per_tick;
+	/* 2C */ struct Text *text;
+	/* 30 */ char const *str;
+	/* 34 */ i8 interval;
+	/* 35 */ i8 clock;
+	/* 36 */ i8 char_per_tick;
 };
 
 extern IWRAM_FUNC void DrawGlyph(u16 const *cvtLut, void *chr, u32 const *glyph, int offset);
 
-static u8 * GetTextDrawDest(struct Text * text);
-static u16 const * GetColorLut(int color);
-static void DrawTextGlyph(struct Text * text, struct Glyph const * glyph);
-static void DrawTextGlyphNoClear(struct Text * text, struct Glyph const * glyph);
-static _UNUSED void Text_DrawStringAscii(struct Text * text, char const * str);
-static _UNUSED char const * Text_DrawCharacterAscii(struct Text * text, char const * str);
-static _UNUSED int GetStringTextLenAscii(char const * str);
-static u8 * GetSpriteTextDrawDest(struct Text * text);
-static void DrawSpriteTextGlyph(struct Text * text, struct Glyph const * glyph);
-static void TextPrint_OnLoop(struct TextPrintProc * proc);
+static u8 *GetTextDrawDest(struct Text *text);
+static u16 const *GetColorLut(int color);
+static void DrawTextGlyph(struct Text *text, struct Glyph const *glyph);
+static void DrawTextGlyphNoClear(struct Text *text, struct Glyph const *glyph);
+static _UNUSED void Text_DrawStringAscii(struct Text *text, char const *str);
+static _UNUSED char const *Text_DrawCharacterAscii(struct Text *text, char const *str);
+static _UNUSED int GetStringTextLenAscii(char const *str);
+static u8 *GetSpriteTextDrawDest(struct Text *text);
+static void DrawSpriteTextGlyph(struct Text *text, struct Glyph const *glyph);
+static void TextPrint_OnLoop(struct TextPrintProc *proc);
 static void GreenText_OnLoop(ProcPtr proc);
-static void DrawSpecialCharGlyph(int chr_position, int color, struct Glyph const * glyph);
-static int AddSpecialChar(struct SpecialCharSt * st, int color, int id);
+static void DrawSpecialCharGlyph(int chr_position, int color, struct Glyph const *glyph);
+static int AddSpecialChar(struct SpecialCharSt *st, int color, int id);
 static int GetSpecialCharChr(int color, int id);
 
 extern u16 CONST_DATA TextColorLut_0123[];
@@ -55,234 +55,224 @@ struct Font * EWRAM_DATA gActiveFont = 0;
 
 static struct SpecialCharSt EWRAM_DATA sSpecialCharStList[0x40];
 
-static u16 const * CONST_DATA s2bppTo4bppLutTable[] =
-{
-    TextColorLut_0123,
-    TextColorLut_0456,
-    TextColorLut_0789,
-    TextColorLut_0ABC,
-    TextColorLut_0DEF,
-    TextColorLut_0030,
-    TextColorLut_4DEF,
-    TextColorLut_456F,
-    TextColorLut_47CF,
-    TextColorLut_InverseMask,
+static u16 const * CONST_DATA s2bppTo4bppLutTable[] = {
+	TextColorLut_0123,
+	TextColorLut_0456,
+	TextColorLut_0789,
+	TextColorLut_0ABC,
+	TextColorLut_0DEF,
+	TextColorLut_0030,
+	TextColorLut_4DEF,
+	TextColorLut_456F,
+	TextColorLut_47CF,
+	TextColorLut_InverseMask,
 };
 
-struct ProcScr CONST_DATA ProcScr_TextPrint[] =
-{
-    PROC_REPEAT(TextPrint_OnLoop),
-    PROC_END,
+struct ProcScr CONST_DATA ProcScr_TextPrint[] = {
+	PROC_REPEAT(TextPrint_OnLoop),
+	PROC_END,
 };
 
-struct ProcScr ProcScr_GreenTextColor[] =
-{
-    PROC_END_IF_DUP,
-    PROC_REPEAT(GreenText_OnLoop),
-    PROC_END,
+struct ProcScr ProcScr_GreenTextColor[] = {
+	PROC_END_IF_DUP,
+	PROC_REPEAT(GreenText_OnLoop),
+	PROC_END,
 };
 
 int GetLang(void)
 {
-    return LANG_ENGLISH;
+	return LANG_ENGLISH;
 }
 
 void ResetText(void)
 {
-    InitTextFont(&gDefaultFont,
-        (u8 *)(VRAM + BGCHR_TEXT_DEFAULT * CHR_SIZE),
-        BGCHR_TEXT_DEFAULT, BGPAL_TEXT_DEFAULT);
+	InitTextFont(&gDefaultFont,
+		(u8 *)(VRAM + BGCHR_TEXT_DEFAULT * CHR_SIZE),
+		BGCHR_TEXT_DEFAULT, BGPAL_TEXT_DEFAULT);
 
-    sSpecialCharStList[0].color = -1;
+	sSpecialCharStList[0].color = -1;
 }
 
-void InitTextFont(struct Font * font, void * draw_dest, int chr, int palid)
+void InitTextFont(struct Font *font, void *draw_dest, int chr, int palid)
 {
-    if (font == NULL)
-        font = &gDefaultFont;
+	if (font == NULL)
+		font = &gDefaultFont;
 
-    font->draw_dest = draw_dest;
-    font->get_draw_dest = GetTextDrawDest;
-    font->palid = palid;
-    font->tileref = TILEREF(chr, palid);
-    font->chr_counter = 0;
-    font->lang = GetLang();
+	font->draw_dest = draw_dest;
+	font->get_draw_dest = GetTextDrawDest;
+	font->palid = palid;
+	font->tileref = TILEREF(chr, palid);
+	font->chr_counter = 0;
+	font->lang = GetLang();
 
-    SetTextFont(font);
-    InitSystemTextFont();
+	SetTextFont(font);
+	InitSystemTextFont();
 }
 
 void SetTextFontGlyphs(int glyphset)
 {
-    if (glyphset == TEXT_GLYPHS_SYSTEM)
-    {
-        gActiveFont->glyphs = TextGlyphs_System;
-    }
-    else
-    {
-        gActiveFont->glyphs = TextGlyphs_Talk;
-    }
+	if (glyphset == TEXT_GLYPHS_SYSTEM) {
+		gActiveFont->glyphs = TextGlyphs_System;
+	} else {
+		gActiveFont->glyphs = TextGlyphs_Talk;
+	}
 }
 
 void ResetTextFont(void)
 {
-    gActiveFont->chr_counter = 0;
-    sSpecialCharStList[0].color = -1;
+	gActiveFont->chr_counter = 0;
+	sSpecialCharStList[0].color = -1;
 }
 
-void SetTextFont(struct Font * font)
+void SetTextFont(struct Font *font)
 {
-    if (font == NULL)
-        gActiveFont = &gDefaultFont;
-    else
-        gActiveFont = font;
+	if (font == NULL)
+		gActiveFont = &gDefaultFont;
+	else
+		gActiveFont = font;
 }
 
-void InitText(struct Text * text, int width)
+void InitText(struct Text *text, int width)
 {
-    text->chr_position = gActiveFont->chr_counter;
-    text->tile_width = width;
-    text->db_id = 0;
-    text->db_enabled = FALSE;
-    text->is_printing = FALSE;
+	text->chr_position = gActiveFont->chr_counter;
+	text->tile_width = width;
+	text->db_id = 0;
+	text->db_enabled = FALSE;
+	text->is_printing = FALSE;
 
-    gActiveFont->chr_counter += width;
+	gActiveFont->chr_counter += width;
 
-    ClearText(text);
+	ClearText(text);
 }
 
-void InitTextDb(struct Text * text, int width)
+void InitTextDb(struct Text *text, int width)
 {
-    text->chr_position = gActiveFont->chr_counter;
-    text->tile_width = width;
-    text->db_id = 0;
-    text->db_enabled = TRUE;
-    text->is_printing = FALSE;
+	text->chr_position = gActiveFont->chr_counter;
+	text->tile_width = width;
+	text->db_id = 0;
+	text->db_enabled = TRUE;
+	text->is_printing = FALSE;
 
-    gActiveFont->chr_counter += width * 2;
+	gActiveFont->chr_counter += width * 2;
 }
 
-void InitTextList(struct TextInitInfo const * info)
+void InitTextList(struct TextInitInfo const *info)
 {
-    while (info->text != NULL)
-    {
-        InitText(info->text, info->width);
-        info++;
-    }
+	while (info->text != NULL) {
+		InitText(info->text, info->width);
+		info++;
+	}
 }
 
-void ClearText(struct Text * text)
+void ClearText(struct Text *text)
 {
-    text->x = 0;
-    text->color = 0;
+	text->x = 0;
+	text->color = 0;
 
-    CpuFastFill16(0, gActiveFont->get_draw_dest(text), text->tile_width * 2 * CHR_SIZE);
+	CpuFastFill16(0, gActiveFont->get_draw_dest(text), text->tile_width * 2 * CHR_SIZE);
 }
 
-void ClearTextPart(struct Text * text, int tile_off, int tile_width)
+void ClearTextPart(struct Text *text, int tile_off, int tile_width)
 {
-    u8 * dst = gActiveFont->draw_dest + (text->chr_position + text->db_id * text->tile_width + tile_off) * 2 * CHR_SIZE;
+	u8 *dst = gActiveFont->draw_dest + (text->chr_position + text->db_id * text->tile_width + tile_off) * 2 * CHR_SIZE;
 
-    CpuFastFill16(0, dst, tile_width * 2 * CHR_SIZE);
+	CpuFastFill16(0, dst, tile_width * 2 * CHR_SIZE);
 }
 
-int Text_GetChrOffset(struct Text * text)
+int Text_GetChrOffset(struct Text *text)
 {
-    return (text->chr_position + text->db_id * text->tile_width) * 2;
+	return (text->chr_position + text->db_id * text->tile_width) * 2;
 }
 
-int Text_GetCursor(struct Text * text)
+int Text_GetCursor(struct Text *text)
 {
-    return text->x;
+	return text->x;
 }
 
-void Text_SetCursor(struct Text * text, int x)
+void Text_SetCursor(struct Text *text, int x)
 {
-    text->x = x;
+	text->x = x;
 }
 
-void Text_Skip(struct Text * text, int x)
+void Text_Skip(struct Text *text, int x)
 {
-    text->x += x;
+	text->x += x;
 }
 
-void Text_SetColor(struct Text * text, int color)
+void Text_SetColor(struct Text *text, int color)
 {
-    text->color = color;
+	text->color = color;
 }
 
-int Text_GetColor(struct Text * text)
+int Text_GetColor(struct Text *text)
 {
-    return text->color;
+	return text->color;
 }
 
-void Text_SetParams(struct Text * text, int x, int color)
+void Text_SetParams(struct Text *text, int x, int color)
 {
-    text->x = x;
-    text->color = color;
+	text->x = x;
+	text->color = color;
 }
 
-void PutText(struct Text * text, u16 * tm)
+void PutText(struct Text *text, u16 *tm)
 {
-    int tileref = gActiveFont->tileref + (text->chr_position + text->db_id * text->tile_width) * 2;
-    int i;
+	int tileref = gActiveFont->tileref + (text->chr_position + text->db_id * text->tile_width) * 2;
+	int i;
 
-    for (i = 0; i < text->tile_width; i++)
-    {
-        tm[0x00] = tileref++;
-        tm[0x20] = tileref++;
+	for (i = 0; i < text->tile_width; i++) {
+		tm[0x00] = tileref++;
+		tm[0x20] = tileref++;
 
-        tm++;
-    }
+		tm++;
+	}
 
-    if (!text->db_enabled)
-        return;
+	if (!text->db_enabled)
+		return;
 
-    text->db_id = text->db_id ^ 1;
+	text->db_id = text->db_id ^ 1;
 }
 
-void PutBlankText(struct Text * text, u16 * tm)
+void PutBlankText(struct Text *text, u16 *tm)
 {
-    int i;
+	int i;
 
-    for (i = 0; i < text->tile_width; i++)
-    {
-        tm[0x00] = 0;
-        tm[0x20] = 0;
+	for (i = 0; i < text->tile_width; i++) {
+		tm[0x00] = 0;
+		tm[0x20] = 0;
 
-        tm++;
-    }
+		tm++;
+	}
 }
 
-int GetStringTextCenteredPos(int area_length, char const * str)
+int GetStringTextCenteredPos(int area_length, char const *str)
 {
-    return (area_length - GetStringTextLen(str)) / 2;
+	return (area_length - GetStringTextLen(str)) / 2;
 }
 
-void GetStringTextBox(char const * str, int * out_width, int * out_height)
+void GetStringTextBox(char const *str, int *out_width, int *out_height)
 {
-    *out_width = 0;
-    *out_height = 0;
+	*out_width = 0;
+	*out_height = 0;
 
-    while (*str > TEXT_CHAR_NEWLINE)
-    {
-        int width = GetStringTextLen(str);
+	while (*str > TEXT_CHAR_NEWLINE) {
+		int width = GetStringTextLen(str);
 
-        if (*out_width < width)
-            *out_width = width;
+		if (*out_width < width)
+			*out_width = width;
 
-        *out_height += 16;
+		*out_height += 16;
 
-        str = GetStringLineEnd(str);
+		str = GetStringLineEnd(str);
 
-        if (*str == TEXT_CHAR_END)
-            break;
+		if (*str == TEXT_CHAR_END)
+			break;
 
-        str++;
-    }
+		str++;
+	}
 }
 
-void Text_DrawNumber(struct Text * text, int number)
+void Text_DrawNumber(struct Text *text, int number)
 {
 	/* Negative values do not have a numeric glyph; keep them in one cell. */
 	if (number < 0) {
@@ -290,450 +280,434 @@ void Text_DrawNumber(struct Text * text, int number)
 		return;
 	}
 
-    if (number == 0)
-    {
-        Text_DrawCharacter(text, JTEXT("0"));
-        return;
-    }
+	if (number == 0) {
+		Text_DrawCharacter(text, JTEXT("0"));
+		return;
+	}
 
-    while (number != 0)
-    {
-        u16 c = '0' + k_umod10(number);
+	while (number != 0) {
+		u16 c = '0' + k_umod10(number);
 
-        number = k_udiv10(number);
+		number = k_udiv10(number);
 
-        Text_DrawCharacter(text, (char *)&c);
-        text->x -= 15;
-    }
+		Text_DrawCharacter(text, (char *)&c);
+		text->x -= 15;
+	}
 }
 
-void Text_DrawNumberOrBlank(struct Text * text, int number)
+void Text_DrawNumberOrBlank(struct Text *text, int number)
 {
-    if (number == 0xFF || number == -1)
-    {
-        Text_Skip(text, -8);
-        Text_DrawString(text, JTEXT("--"));
+	if (number == 0xFF || number == -1) {
+		Text_Skip(text, -8);
+		Text_DrawString(text, JTEXT("--"));
 
-        return;
-    }
+		return;
+	}
 
-    Text_DrawNumber(text, number);
+	Text_DrawNumber(text, number);
 }
 
-static u8 * GetTextDrawDest(struct Text * text)
+static u8 *GetTextDrawDest(struct Text *text)
 {
-    int chrNumber = (text->chr_position + text->db_id * text->tile_width + text->x / 8);
+	int chrNumber = (text->chr_position + text->db_id * text->tile_width + text->x / 8);
 
-    return gActiveFont->draw_dest + chrNumber * 2 * CHR_SIZE;
+	return gActiveFont->draw_dest + chrNumber * 2 * CHR_SIZE;
 }
 
-static u16 const * GetColorLut(int color)
+static u16 const *GetColorLut(int color)
 {
-    return s2bppTo4bppLutTable[color];
+	return s2bppTo4bppLutTable[color];
 }
 
-static void DrawTextGlyph(struct Text * text, struct Glyph const * glyph)
+static void DrawTextGlyph(struct Text *text, struct Glyph const *glyph)
 {
-    u8 * draw_dest = gActiveFont->get_draw_dest(text);
-    int subx = text->x & 7;
-    u32 const * bitmap = glyph->bitmap;
+	u8 *draw_dest = gActiveFont->get_draw_dest(text);
+	int subx = text->x & 7;
+	u32 const *bitmap = glyph->bitmap;
 
-    DrawGlyph(GetColorLut(text->color), draw_dest, bitmap, subx);
-    text->x += glyph->width;
+	DrawGlyph(GetColorLut(text->color), draw_dest, bitmap, subx);
+	text->x += glyph->width;
 }
 
-static void DrawTextGlyphNoClear(struct Text * text, struct Glyph const * glyph)
+static void DrawTextGlyphNoClear(struct Text *text, struct Glyph const *glyph)
 {
-    int i;
+	int i;
 
-    u32 * dst = (u32 *) gActiveFont->get_draw_dest(text);
-    int subx = text->x & 7;
-    u32 const * bitmap = glyph->bitmap;
+	u32 *dst = (u32 *)gActiveFont->get_draw_dest(text);
+	int subx = text->x & 7;
+	u32 const *bitmap = glyph->bitmap;
 
-    u64 bitmapRow;
+	u64 bitmapRow;
 
-    u16 const * maskLut = GetColorLut(TEXT_COLOR_MASK);
-    u16 const * colorLut = GetColorLut(text->color);
+	u16 const *maskLut = GetColorLut(TEXT_COLOR_MASK);
+	u16 const *colorLut = GetColorLut(text->color);
 
-    for (i = 0; i < 16; ++i)
-    {
-        // read one row of 32 bits from the bitmap
-        bitmapRow = (u64) *bitmap << subx * 2;
+	for (i = 0; i < 16; ++i) {
+		// read one row of 32 bits from the bitmap
+		bitmapRow = (u64)*bitmap << subx * 2;
 
-        dst[0x00] &= maskLut[bitmapRow & 0xFF] | (maskLut[(bitmapRow >> 8) & 0xFF] << 16);
-        dst[0x00] |= colorLut[bitmapRow & 0xFF] | (colorLut[(bitmapRow >> 8) & 0xFF] << 16);
+		dst[0x00] &= maskLut[bitmapRow & 0xFF] | (maskLut[(bitmapRow >> 8) & 0xFF] << 16);
+		dst[0x00] |= colorLut[bitmapRow & 0xFF] | (colorLut[(bitmapRow >> 8) & 0xFF] << 16);
 
-        dst[0x10] &= maskLut[(bitmapRow >> 16) & 0xFF] | (maskLut[(bitmapRow >> 24) & 0xFF] << 16);
-        dst[0x10] |= colorLut[(bitmapRow >> 16) & 0xFF] | (colorLut[(bitmapRow >> 24) & 0xFF] << 16);
+		dst[0x10] &= maskLut[(bitmapRow >> 16) & 0xFF] | (maskLut[(bitmapRow >> 24) & 0xFF] << 16);
+		dst[0x10] |= colorLut[(bitmapRow >> 16) & 0xFF] | (colorLut[(bitmapRow >> 24) & 0xFF] << 16);
 
-        dst[0x20] &= maskLut[(bitmapRow >> 32) & 0xFF] | (maskLut[(bitmapRow >> 40) & 0xFF] << 16);
-        dst[0x20] |= colorLut[(bitmapRow >> 32) & 0xFF] | (colorLut[(bitmapRow >> 40) & 0xFF] << 16);
+		dst[0x20] &= maskLut[(bitmapRow >> 32) & 0xFF] | (maskLut[(bitmapRow >> 40) & 0xFF] << 16);
+		dst[0x20] |= colorLut[(bitmapRow >> 32) & 0xFF] | (colorLut[(bitmapRow >> 40) & 0xFF] << 16);
 
-        dst++;
-        bitmap++;
-    }
+		dst++;
+		bitmap++;
+	}
 
-    text->x += glyph->width;
+	text->x += glyph->width;
 }
 
 void InitSystemTextFont(void)
 {
-    ApplyPalette(Pal_Text, gActiveFont->palid);
-    PAL_COLOR(gActiveFont->palid, 0) = 0;
+	ApplyPalette(Pal_Text, gActiveFont->palid);
+	PAL_COLOR(gActiveFont->palid, 0) = 0;
 
-    gActiveFont->draw_glyph = DrawTextGlyph;
-    SetTextFontGlyphs(TEXT_GLYPHS_SYSTEM);
+	gActiveFont->draw_glyph = DrawTextGlyph;
+	SetTextFontGlyphs(TEXT_GLYPHS_SYSTEM);
 }
 
 void InitTalkTextFont(void)
 {
-    ApplyPalette(Pal_Text+0x10, gActiveFont->palid);
-    PAL_COLOR(gActiveFont->palid, 0) = 0;
+	ApplyPalette(Pal_Text + 0x10, gActiveFont->palid);
+	PAL_COLOR(gActiveFont->palid, 0) = 0;
 
-    gActiveFont->draw_glyph = DrawTextGlyph;
-    SetTextFontGlyphs(TEXT_GLYPHS_TALK);
+	gActiveFont->draw_glyph = DrawTextGlyph;
+	SetTextFontGlyphs(TEXT_GLYPHS_TALK);
 }
 
 void SetTextDrawNoClear(void)
 {
-    gActiveFont->draw_glyph = DrawTextGlyphNoClear;
+	gActiveFont->draw_glyph = DrawTextGlyphNoClear;
 }
 
-void PutDrawText(struct Text * text, u16 * tm, int color, int x, int tile_width, char const * str)
+void PutDrawText(struct Text *text, u16 *tm, int color, int x, int tile_width, char const *str)
 {
-    struct Text tmpText;
+	struct Text tmpText;
 
-    if (text == NULL)
-    {
-        text = &tmpText;
-        InitText(text, tile_width);
-    }
+	if (text == NULL) {
+		text = &tmpText;
+		InitText(text, tile_width);
+	}
 
-    Text_SetCursor(text, x);
-    Text_SetColor(text, color);
-    Text_DrawString(text, str);
+	Text_SetCursor(text, x);
+	Text_SetColor(text, color);
+	Text_DrawString(text, str);
 
-    PutText(text, tm);
+	PutText(text, tm);
 }
 
-void Text_InsertDrawString(struct Text * text, int x, int color, char const * str)
+void Text_InsertDrawString(struct Text *text, int x, int color, char const *str)
 {
-    Text_SetCursor(text, x);
-    Text_SetColor(text, color);
-    Text_DrawString(text, str);
+	Text_SetCursor(text, x);
+	Text_SetColor(text, color);
+	Text_DrawString(text, str);
 }
 
-void Text_InsertDrawNumberOrBlank(struct Text * text, int x, int color, int number)
+void Text_InsertDrawNumberOrBlank(struct Text *text, int x, int color, int number)
 {
-    Text_SetCursor(text, x);
-    Text_SetColor(text, color);
-    Text_DrawNumberOrBlank(text, number);
+	Text_SetCursor(text, x);
+	Text_SetColor(text, color);
+	Text_DrawNumberOrBlank(text, number);
 }
 
-static _UNUSED void Text_DrawStringAscii(struct Text * text, char const * str)
+static _UNUSED void Text_DrawStringAscii(struct Text *text, char const *str)
 {
-    struct Glyph const * glyph;
+	struct Glyph const *glyph;
 
-    while (*str != 0)
-    {
-        glyph = gActiveFont->glyphs[(u8)*str++];
+	while (*str != 0) {
+		glyph = gActiveFont->glyphs[(u8)*str++];
 
-        if (glyph == NULL)
-            glyph = gActiveFont->glyphs['?'];
+		if (glyph == NULL)
+			glyph = gActiveFont->glyphs['?'];
 
-        gActiveFont->draw_glyph(text, glyph);
-    }
+		gActiveFont->draw_glyph(text, glyph);
+	}
 }
 
-static _UNUSED char const * Text_DrawCharacterAscii(struct Text * text, char const * str)
+static _UNUSED char const *Text_DrawCharacterAscii(struct Text *text, char const *str)
 {
-    struct Glyph const * glyph = gActiveFont->glyphs[(u8)*str++];
+	struct Glyph const *glyph = gActiveFont->glyphs[(u8)*str++];
 
-    if (glyph == NULL)
-        glyph = gActiveFont->glyphs['?'];
+	if (glyph == NULL)
+		glyph = gActiveFont->glyphs['?'];
 
-    gActiveFont->draw_glyph(text, glyph);
+	gActiveFont->draw_glyph(text, glyph);
 
-    return str;
+	return str;
 }
 
-static _UNUSED int GetStringTextLenAscii(char const * str)
+static _UNUSED int GetStringTextLenAscii(char const *str)
 {
-    struct Glyph const * glyph;
+	struct Glyph const *glyph;
 
-    int result = 0;
+	int result = 0;
 
-    while (*str != 0)
-    {
-        glyph = gActiveFont->glyphs[(u8)*str++];
-        result += glyph->width;
-    }
+	while (*str != 0) {
+		glyph = gActiveFont->glyphs[(u8)*str++];
+		result += glyph->width;
+	}
 
-    return result;
+	return result;
 }
 
 void func_fe6_080065BC(void)
 {
 }
 
-void InitSpriteTextFont(struct Font * font, u8 * draw_dest, int palid)
+void InitSpriteTextFont(struct Font *font, u8 *draw_dest, int palid)
 {
-    font->draw_dest = draw_dest;
-    font->get_draw_dest = GetSpriteTextDrawDest;
-    font->palid = (palid & 0xF) + 0x10;
-    font->tileref = hw_vram_tile_index(draw_dest);
-    font->chr_counter = 0;
-    font->lang = GetLang();
+	font->draw_dest = draw_dest;
+	font->get_draw_dest = GetSpriteTextDrawDest;
+	font->palid = (palid & 0xF) + 0x10;
+	font->tileref = hw_vram_tile_index(draw_dest);
+	font->chr_counter = 0;
+	font->lang = GetLang();
 
-    SetTextFont(font);
+	SetTextFont(font);
 
-    font->draw_glyph = DrawSpriteTextGlyph;
+	font->draw_glyph = DrawSpriteTextGlyph;
 }
 
-void InitSpriteText(struct Text * text)
+void InitSpriteText(struct Text *text)
 {
-    text->chr_position = gActiveFont->chr_counter;
-    text->tile_width = 0x20;
-    text->db_id = 0;
-    text->db_enabled = FALSE;
-    text->is_printing = FALSE;
+	text->chr_position = gActiveFont->chr_counter;
+	text->tile_width = 0x20;
+	text->db_id = 0;
+	text->db_enabled = FALSE;
+	text->is_printing = FALSE;
 
-    gActiveFont->chr_counter += 2 * 0x20;
+	gActiveFont->chr_counter += 2 * 0x20;
 
-    text->x = 0;
-    text->color = 0;
+	text->x = 0;
+	text->color = 0;
 }
 
-void SpriteText_DrawBackground(struct Text * text)
+void SpriteText_DrawBackground(struct Text *text)
 {
-    if (text->tile_width == 0)
-        return;
+	if (text->tile_width == 0)
+		return;
 
-    text->x = 0;
+	text->x = 0;
 
-    CpuFastFill(0x44444444, gActiveFont->get_draw_dest(text),                   0x1B * CHR_SIZE);
-    CpuFastFill(0x44444444, gActiveFont->get_draw_dest(text) + 0x20 * CHR_SIZE, 0x1B * CHR_SIZE);
+	CpuFastFill(0x44444444, gActiveFont->get_draw_dest(text), 0x1B * CHR_SIZE);
+	CpuFastFill(0x44444444, gActiveFont->get_draw_dest(text) + 0x20 * CHR_SIZE, 0x1B * CHR_SIZE);
 }
 
-void SpriteText_DrawBackgroundExt(struct Text * text, u32 line)
+void SpriteText_DrawBackgroundExt(struct Text *text, u32 line)
 {
-    text->x = 0;
+	text->x = 0;
 
-    CpuFastFill(line, gActiveFont->get_draw_dest(text), 2 * 0x20 * CHR_SIZE);
+	CpuFastFill(line, gActiveFont->get_draw_dest(text), 2 * 0x20 * CHR_SIZE);
 }
 
-static u8 * GetSpriteTextDrawDest(struct Text * text)
+static u8 *GetSpriteTextDrawDest(struct Text *text)
 {
-    int chr = (text->chr_position + text->db_id * text->tile_width + text->x / 8);
+	int chr = (text->chr_position + text->db_id * text->tile_width + text->x / 8);
 
-    return gActiveFont->draw_dest + chr * CHR_SIZE;
+	return gActiveFont->draw_dest + chr * CHR_SIZE;
 }
 
-static void DrawSpriteTextGlyph(struct Text * text, struct Glyph const * glyph)
+static void DrawSpriteTextGlyph(struct Text *text, struct Glyph const *glyph)
 {
-    int i;
+	int i;
 
-    u32 * dst = (u32 *) gActiveFont->get_draw_dest(text);
-    int subx = text->x & 7;
-    u32 const * bitmap = glyph->bitmap;
+	u32 *dst = (u32 *)gActiveFont->get_draw_dest(text);
+	int subx = text->x & 7;
+	u32 const *bitmap = glyph->bitmap;
 
-    u64 bitmapRow;
+	u64 bitmapRow;
 
-    u16 const * lut = GetColorLut(text->color);
+	u16 const *lut = GetColorLut(text->color);
 
-    for (i = 0; i < 8; ++i)
-    {
-        bitmapRow = (u64) *bitmap << subx * 2;
+	for (i = 0; i < 8; ++i) {
+		bitmapRow = (u64)*bitmap << subx * 2;
 
-        dst[0x00] |= lut[bitmapRow & 0xFF] | (lut[(bitmapRow >> 8) & 0xFF] << 16);
-        dst[0x08] |= lut[(bitmapRow >> 16) & 0xFF] | (lut[(bitmapRow >> 24) & 0xFF] << 16);
-        dst[0x10] |= lut[(bitmapRow >> 32) & 0xFF] | (lut[(bitmapRow >> 40) & 0xFF] << 16);
+		dst[0x00] |= lut[bitmapRow & 0xFF] | (lut[(bitmapRow >> 8) & 0xFF] << 16);
+		dst[0x08] |= lut[(bitmapRow >> 16) & 0xFF] | (lut[(bitmapRow >> 24) & 0xFF] << 16);
+		dst[0x10] |= lut[(bitmapRow >> 32) & 0xFF] | (lut[(bitmapRow >> 40) & 0xFF] << 16);
 
-        dst++;
-        bitmap++;
-    }
+		dst++;
+		bitmap++;
+	}
 
-    dst = (u32 *) (gActiveFont->get_draw_dest(text) + 0x20 * CHR_SIZE);
+	dst = (u32 *)(gActiveFont->get_draw_dest(text) + 0x20 * CHR_SIZE);
 
-    for (i = 0; i < 8; ++i)
-    {
-        bitmapRow = (u64) *bitmap << subx * 2;
+	for (i = 0; i < 8; ++i) {
+		bitmapRow = (u64)*bitmap << subx * 2;
 
-        dst[0x00] |= lut[bitmapRow & 0xFF] | (lut[(bitmapRow >> 8) & 0xFF] << 16);
-        dst[0x08] |= lut[(bitmapRow >> 16) & 0xFF] | (lut[(bitmapRow >> 24) & 0xFF] << 16);
-        dst[0x10] |= lut[(bitmapRow >> 32) & 0xFF] | (lut[(bitmapRow >> 40) & 0xFF] << 16);
+		dst[0x00] |= lut[bitmapRow & 0xFF] | (lut[(bitmapRow >> 8) & 0xFF] << 16);
+		dst[0x08] |= lut[(bitmapRow >> 16) & 0xFF] | (lut[(bitmapRow >> 24) & 0xFF] << 16);
+		dst[0x10] |= lut[(bitmapRow >> 32) & 0xFF] | (lut[(bitmapRow >> 40) & 0xFF] << 16);
 
-        dst++;
-        bitmap++;
-    }
+		dst++;
+		bitmap++;
+	}
 
-    text->x += glyph->width;
+	text->x += glyph->width;
 }
 
-static void TextPrint_OnLoop(struct TextPrintProc * proc)
+static void TextPrint_OnLoop(struct TextPrintProc *proc)
 {
-    int i;
+	int i;
 
-    proc->clock--;
+	proc->clock--;
 
-    if (proc->clock > 0)
-        return;
+	if (proc->clock > 0)
+		return;
 
-    proc->clock = proc->interval;
+	proc->clock = proc->interval;
 
-    for (i = 0; i < proc->char_per_tick; ++i)
-    {
-        switch (*proc->str)
-        {
+	for (i = 0; i < proc->char_per_tick; ++i) {
+		switch (*proc->str) {
+		case TEXT_CHAR_END: // end
+			// fallthrough
 
-        case TEXT_CHAR_END: // end
-            // fallthrough
+		case TEXT_CHAR_NEWLINE: // newline
+			proc->text->is_printing = FALSE;
+			Proc_Break(proc);
 
-        case TEXT_CHAR_NEWLINE: // newline
-            proc->text->is_printing = FALSE;
-            Proc_Break(proc);
+			return;
 
-            return;
+		case TEXT_CHAR_PAUSE_8: // space?
+			proc->str++;
+			Text_Skip(proc->text, 6);
 
-        case TEXT_CHAR_PAUSE_8: // space?
-            proc->str++;
-            Text_Skip(proc->text, 6);
+			break;
 
-            break;
-
-        default:
-            proc->str = Text_DrawCharacter(proc->text, proc->str);
-
-        }
-    }
+		default:
+			proc->str = Text_DrawCharacter(proc->text, proc->str);
+		}
+	}
 }
 
-char const * StartTextPrint(struct Text * text, char const * str, int interval, int char_per_tick)
+char const *StartTextPrint(struct Text *text, char const *str, int interval, int char_per_tick)
 {
-    struct TextPrintProc * proc;
+	struct TextPrintProc *proc;
 
-    if (interval == 0)
-        Text_DrawString(text, str);
+	if (interval == 0)
+		Text_DrawString(text, str);
 
-    if (char_per_tick == 0)
-        char_per_tick = 1;
+	if (char_per_tick == 0)
+		char_per_tick = 1;
 
-    proc = SpawnProc(ProcScr_TextPrint, PROC_TREE_3);
+	proc = SpawnProc(ProcScr_TextPrint, PROC_TREE_3);
 
-    proc->text = text;
-    proc->str = str;
+	proc->text = text;
+	proc->str = str;
 
-    proc->char_per_tick = char_per_tick;
-    proc->interval = interval;
-    proc->clock = 0;
+	proc->char_per_tick = char_per_tick;
+	proc->interval = interval;
+	proc->clock = 0;
 
-    text->is_printing = TRUE;
+	text->is_printing = TRUE;
 
-    return GetStringLineEnd(str);
+	return GetStringLineEnd(str);
 }
 
-i8 IsTextPrinting(struct Text * text)
+i8 IsTextPrinting(struct Text *text)
 {
-    return text->is_printing;
+	return text->is_printing;
 }
 
 void EndTextPrinting(void)
 {
-    Proc_EndEach(ProcScr_TextPrint);
+	Proc_EndEach(ProcScr_TextPrint);
 }
 
 static void GreenText_OnLoop(ProcPtr proc)
 {
-    int index = (GetGameTime() / 4) & 0xF;
+	int index = (GetGameTime() / 4) & 0xF;
 
-    PAL_BG_COLOR(BGPAL_TEXT_DEFAULT, 14) = *(Pal_GreenTextColors + index);
-    EnablePalSync();
+	PAL_BG_COLOR(BGPAL_TEXT_DEFAULT, 14) = *(Pal_GreenTextColors + index);
+	EnablePalSync();
 }
 
 void StartGreenText(ProcPtr parent)
 {
-    if (parent)
-        SpawnProc(ProcScr_GreenTextColor, parent);
-    else
-        SpawnProc(ProcScr_GreenTextColor, PROC_TREE_3);
+	if (parent)
+		SpawnProc(ProcScr_GreenTextColor, parent);
+	else
+		SpawnProc(ProcScr_GreenTextColor, PROC_TREE_3);
 }
 
 void EndGreenText(void)
 {
-    Proc_EndEach(ProcScr_GreenTextColor);
+	Proc_EndEach(ProcScr_GreenTextColor);
 }
 
-static void DrawSpecialCharGlyph(int chr_position, int color, struct Glyph const * glyph)
+static void DrawSpecialCharGlyph(int chr_position, int color, struct Glyph const *glyph)
 {
-    int i;
+	int i;
 
-    u32 * dst = (u32 *) (gActiveFont->draw_dest + chr_position * 2 * CHR_SIZE);
-    u32 const * bitmap = glyph->bitmap;
+	u32 *dst = (u32 *)(gActiveFont->draw_dest + chr_position * 2 * CHR_SIZE);
+	u32 const *bitmap = glyph->bitmap;
 
-    int lo, hi;
+	int lo, hi;
 
-    u16 const * lut = GetColorLut(color);
+	u16 const *lut = GetColorLut(color);
 
-    for (i = 0; i < 16; ++i)
-    {
-        lo = lut[(*bitmap) & 0xFF];
-        hi = lut[(*bitmap >> 8) & 0xFF];
+	for (i = 0; i < 16; ++i) {
+		lo = lut[(*bitmap) & 0xFF];
+		hi = lut[(*bitmap >> 8) & 0xFF];
 
-        *dst = lo + (hi << 16);
+		*dst = lo + (hi << 16);
 
-        dst++;
-        bitmap++;
-    }
+		dst++;
+		bitmap++;
+	}
 }
 
-static int AddSpecialChar(struct SpecialCharSt * st, int color, int id)
+static int AddSpecialChar(struct SpecialCharSt *st, int color, int id)
 {
-    st->color = color;
-    st->id = id;
-    st->chr_position = gActiveFont->chr_counter++;
+	st->color = color;
+	st->id = id;
+	st->chr_position = gActiveFont->chr_counter++;
 
-    (st + 1)->color = -1;
+	(st + 1)->color = -1;
 
-    DrawSpecialCharGlyph(st->chr_position, color, TextGlyphs_Special[id]);
+	DrawSpecialCharGlyph(st->chr_position, color, TextGlyphs_Special[id]);
 
-    return st->chr_position;
+	return st->chr_position;
 }
 
 static int GetSpecialCharChr(int color, int id)
 {
-    struct SpecialCharSt * it = sSpecialCharStList;
+	struct SpecialCharSt *it = sSpecialCharStList;
 
-    while (TRUE)
-    {
-        if (it->color < 0)
-            return AddSpecialChar(it, color, id);
+	while (TRUE) {
+		if (it->color < 0)
+			return AddSpecialChar(it, color, id);
 
-        if (it->color == color && it->id == id)
-            return it->chr_position;
+		if (it->color == color && it->id == id)
+			return it->chr_position;
 
-        it++;
-    }
+		it++;
+	}
 }
 
-void PutSpecialChar(u16 * tm, int color, int id)
+void PutSpecialChar(u16 *tm, int color, int id)
 {
-    int chr;
+	int chr;
 
-    if (id == TEXT_SPECIAL_NOTHING)
-    {
-        tm[0x00] = 0;
-        tm[0x20] = 0;
+	if (id == TEXT_SPECIAL_NOTHING) {
+		tm[0x00] = 0;
+		tm[0x20] = 0;
 
-        return;
-    }
+		return;
+	}
 
-    chr = GetSpecialCharChr(color, id) * 2 + gActiveFont->tileref;
+	chr = GetSpecialCharChr(color, id) * 2 + gActiveFont->tileref;
 
-    tm[0x00] = chr;
-    tm[0x20] = chr + 1;
+	tm[0x00] = chr;
+	tm[0x20] = chr + 1;
 }
 
-void PutNumberExt(u16 * tm, int color, int number, int id_zero)
+void PutNumberExt(u16 *tm, int color, int number, int id_zero)
 {
 	/* Match the one-cell fallback used by Text_DrawNumber. */
 	if (number < 0) {
@@ -741,103 +715,98 @@ void PutNumberExt(u16 * tm, int color, int number, int id_zero)
 		return;
 	}
 
-    if (number == 0)
-    {
-        PutSpecialChar(tm, color, id_zero);
-        return;
-    }
+	if (number == 0) {
+		PutSpecialChar(tm, color, id_zero);
+		return;
+	}
 
-    while (number != 0)
-    {
-        PutSpecialChar(tm, color, k_umod10(number) + id_zero);
-        number = k_udiv10(number);
+	while (number != 0) {
+		PutSpecialChar(tm, color, k_umod10(number) + id_zero);
+		number = k_udiv10(number);
 
-        tm--;
-    }
+		tm--;
+	}
 }
 
-void PutNumber(u16 * tm, int color, int number)
+void PutNumber(u16 *tm, int color, int number)
 {
-    PutNumberExt(tm, color, number, TEXT_SPECIAL_BIGNUM_0);
+	PutNumberExt(tm, color, number, TEXT_SPECIAL_BIGNUM_0);
 }
 
-void PutNumberOrBlank(u16 * tm, int color, int number)
+void PutNumberOrBlank(u16 *tm, int color, int number)
 {
-    if (number < 0 || number == 0xFF)
-        PutTwoSpecialChar(tm - 1, color, TEXT_SPECIAL_DASH, TEXT_SPECIAL_DASH);
-    else
-        PutNumber(tm, color, number);
+	if (number < 0 || number == 0xFF)
+		PutTwoSpecialChar(tm - 1, color, TEXT_SPECIAL_DASH, TEXT_SPECIAL_DASH);
+	else
+		PutNumber(tm, color, number);
 }
 
-void PutNumberTwoChr(u16 * tm, int color, int number)
+void PutNumberTwoChr(u16 *tm, int color, int number)
 {
-    if (number == 100)
-        PutTwoSpecialChar(tm - 1, color, TEXT_SPECIAL_100_A, TEXT_SPECIAL_100_B);
-    else if (number < 0 || number == 255)
-        PutTwoSpecialChar(tm - 1, color, TEXT_SPECIAL_DASH, TEXT_SPECIAL_DASH);
-    else
-        PutNumber(tm, color, number);
+	if (number == 100)
+		PutTwoSpecialChar(tm - 1, color, TEXT_SPECIAL_100_A, TEXT_SPECIAL_100_B);
+	else if (number < 0 || number == 255)
+		PutTwoSpecialChar(tm - 1, color, TEXT_SPECIAL_DASH, TEXT_SPECIAL_DASH);
+	else
+		PutNumber(tm, color, number);
 }
 
-void PutNumberSmall(u16 * tm, int color, int number)
+void PutNumberSmall(u16 *tm, int color, int number)
 {
-    PutNumberExt(tm, color, number, TEXT_SPECIAL_SMALLNUM_0);
+	PutNumberExt(tm, color, number, TEXT_SPECIAL_SMALLNUM_0);
 }
 
 void SpecialCharTest(void)
 {
-    int ix, iy;
+	int ix, iy;
 
-    int cnt = GetGameTime();
+	int cnt = GetGameTime();
 
-    for (iy = 0; iy < 10; ++iy)
-        for (ix = 0; ix < 30; ++ix)
-            PutSpecialChar(gBg0Tm + TM_OFFSET(ix, iy * 2), TEXT_COLOR_SYSTEM_WHITE, (cnt++) & 1);
+	for (iy = 0; iy < 10; ++iy)
+		for (ix = 0; ix < 30; ++ix)
+			PutSpecialChar(gBg0Tm + TM_OFFSET(ix, iy * 2), TEXT_COLOR_SYSTEM_WHITE, (cnt++) & 1);
 
-    EnableBgSync(BG0_SYNC_BIT);
+	EnableBgSync(BG0_SYNC_BIT);
 }
 
-inline void PutNumber2DigitExt(u16 * tm, int color, int number, int id_zero)
+inline void PutNumber2DigitExt(u16 *tm, int color, int number, int id_zero)
 {
-    PutSpecialChar(tm, color, k_umod10(number) + id_zero);
-    PutSpecialChar(tm - 1, color, k_umod10(k_udiv10(number)) + id_zero);
+	PutSpecialChar(tm, color, k_umod10(number) + id_zero);
+	PutSpecialChar(tm - 1, color, k_umod10(k_udiv10(number)) + id_zero);
 }
 
-inline void PutNumber2Digit(u16 * tm, int color, int number)
+inline void PutNumber2Digit(u16 *tm, int color, int number)
 {
-    PutNumber2DigitExt(tm, color, number, TEXT_SPECIAL_BIGNUM_0);
+	PutNumber2DigitExt(tm, color, number, TEXT_SPECIAL_BIGNUM_0);
 }
 
-inline void PutNumber2DigitSmall(u16 * tm, int color, int number)
+inline void PutNumber2DigitSmall(u16 *tm, int color, int number)
 {
-    PutNumber2DigitExt(tm, color, number, TEXT_SPECIAL_SMALLNUM_0);
+	PutNumber2DigitExt(tm, color, number, TEXT_SPECIAL_SMALLNUM_0);
 }
 
-void PutTime(u16 * tm, int color, int time, bool always_display_punctuation)
+void PutTime(u16 *tm, int color, int time, bool always_display_punctuation)
 {
-    u16 hours, minutes, seconds;
-    i8 hs = FormatTime(time, &hours, &minutes, &seconds);
+	u16 hours, minutes, seconds;
+	i8 hs = FormatTime(time, &hours, &minutes, &seconds);
 
-    PutNumber(tm + 2, color, hours);
-    PutNumber2Digit(tm + 5, color, minutes);
-    PutNumber2DigitSmall(tm + 8, color, seconds);
+	PutNumber(tm + 2, color, hours);
+	PutNumber2Digit(tm + 5, color, minutes);
+	PutNumber2DigitSmall(tm + 8, color, seconds);
 
-    if (hs == FALSE || always_display_punctuation)
-    {
-        PutSpecialChar(tm + 3, color, TEXT_SPECIAL_COLON);
-        PutSpecialChar(tm + 6, color, TEXT_SPECIAL_DOT);
-    }
-    else
-    {
-        PutSpecialChar(tm + 3, color, TEXT_SPECIAL_NOTHING);
-        PutSpecialChar(tm + 6, color, TEXT_SPECIAL_NOTHING);
-    }
+	if (hs == FALSE || always_display_punctuation) {
+		PutSpecialChar(tm + 3, color, TEXT_SPECIAL_COLON);
+		PutSpecialChar(tm + 6, color, TEXT_SPECIAL_DOT);
+	} else {
+		PutSpecialChar(tm + 3, color, TEXT_SPECIAL_NOTHING);
+		PutSpecialChar(tm + 6, color, TEXT_SPECIAL_NOTHING);
+	}
 }
 
-void PutTwoSpecialChar(u16 * tm, int color, int id_a, int id_b)
+void PutTwoSpecialChar(u16 *tm, int color, int id_a, int id_b)
 {
-    PutSpecialChar(tm++, color, id_a);
-    PutSpecialChar(tm,   color, id_b);
+	PutSpecialChar(tm++, color, id_a);
+	PutSpecialChar(tm, color, id_b);
 }
 
 #include "data/text/color-lut.h"

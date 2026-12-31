@@ -2,7 +2,8 @@
 
 #include "prelude.h"
 
-struct ChapterTitleFxSt {
+struct ChapterTitleFxSt
+{
 	u16 chr_bg;
 	u16 chr_text;
 };
@@ -13,18 +14,20 @@ struct ChapterTitleFxSt {
  * gamedata/chapter/chapter-title-img.S; the kernel reads this group through
  * gpChapterTitleAssets instead of taking the symbols' addresses directly.
  */
-struct ChapterTitleAssets {
-	u16 const * pal_bg1;
-	u16 const * pal_text;
-	u16 const * pal_bg2;
-	u8 const * img_bg1;
-	u8 const * img_bg2;
-	u8 const * tsa_fx_default;
+struct ChapterTitleAssets
+{
+	u16 const *pal_bg1;
+	u16 const *pal_text;
+	u16 const *pal_bg2;
+	u8 const *img_bg1;
+	u8 const *img_bg2;
+	u8 const *tsa_fx_default;
 };
 
 extern struct ChapterTitleFxSt EWRAM_DATA gChapterTitleFxSt;
 
-enum chapter_title_indx {
+enum chapter_title_indx
+{
 	CHAPTER_TITLE_1,
 	CHAPTER_TITLE_2,
 	CHAPTER_TITLE_3,
@@ -72,14 +75,16 @@ enum chapter_title_indx {
 	CHAPTER_TITLE_COUNT,
 };
 
-enum {
+enum
+{
 	CHAPTER_TITLE_PAL_BG1 = 1 << 0,
 	CHAPTER_TITLE_PAL_UNSELECTED = 1 << 1,
 	CHAPTER_TITLE_PAL_HARD = 1 << 2,
 	CHAPTER_TITLE_PAL_BG2 = 1 << 3,
 };
 
-enum {
+enum
+{
 	CHAPTER_TITLE_TEXT_TILES = 0x40,
 	CHAPTER_TITLE_BG_TILES = 0x80,
 };
@@ -88,10 +93,10 @@ void PutChapterTitlePalette(int flags, int pal);
 void PutChapterTitleGfx(int chr, int title_id);
 void PutChapterTitleBG1(int chr);
 void PutChapterTitleBG2(int chr);
-void PutChapterTitleTextTSA(u16 * tm, int pal);
-void PutChapterTitleBgTSA(u16 * tm, int pal);
-void PutChapterTitleBgDefaultTSA(u16 * tm, int pal);
-int GetChapterTitleExtra(struct PlaySt const * play_st);
+void PutChapterTitleTextTSA(u16 *tm, int pal);
+void PutChapterTitleBgTSA(u16 *tm, int pal);
+void PutChapterTitleBgDefaultTSA(u16 *tm, int pal);
+int GetChapterTitleExtra(struct PlaySt const *play_st);
 
 extern u8 const *const *const gpChapterTitleData;
 extern struct ChapterTitleAssets const *const gpChapterTitleAssets;

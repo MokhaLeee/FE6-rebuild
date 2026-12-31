@@ -19,15 +19,13 @@
 #include "constants/chapters.h"
 
 // EventScr @ 0867614C
-EventScr CONST_DATA EventScr_TrialE_Opening[] =
-{
+EventScr CONST_DATA EventScr_TrialE_Opening[] = {
 	EvtClearSkip
 	EvtEnd
 };
 
 // EventScr @ 08676154
-EventScr CONST_DATA EventScr_TrialE_Victory[] =
-{
+EventScr CONST_DATA EventScr_TrialE_Victory[] = {
 	EvtSleep(64)
 	EvtNextChapter(CHAPTER_TRIAL_E)
 	EvtSleep(1)
@@ -37,8 +35,7 @@ EventScr CONST_DATA EventScr_TrialE_Victory[] =
 };
 
 // EventScr @ 08676178
-EventScr CONST_DATA EventScr_TrialE_Failure[] =
-{
+EventScr CONST_DATA EventScr_TrialE_Failure[] = {
 	EvtSleep(64)
 	EvtNextChapter(0)
 	EvtSleep(1)

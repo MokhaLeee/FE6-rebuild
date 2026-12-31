@@ -3,7 +3,8 @@
 
 #include "klib.h"
 
-struct HookProc {
+struct HookProc
+{
 	PROC_HEADER;
 	HookProcFunc_t const *hook_list;
 	int index;

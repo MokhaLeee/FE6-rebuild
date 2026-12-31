@@ -53,7 +53,10 @@ void mgba_close(void)
 #else
 
 void mgba_print(const char *buf) {}
-bool mgba_open(void) { return true; }
+bool mgba_open(void)
+{
+	return true;
+}
 void mgba_close(void) {}
 
 #endif

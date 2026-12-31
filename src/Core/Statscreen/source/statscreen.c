@@ -53,7 +53,7 @@ void SetStatScreenExcludedUnitFlags(int flags)
 	gStatScreenInfo.excluded_unit_flags = flags;
 }
 
-void PutStatScreenText(struct StatScreenTextInfo const * list)
+void PutStatScreenText(struct StatScreenTextInfo const *list)
 {
 	while (list->text != NULL) {
 		if (list->str != NULL)
@@ -128,8 +128,7 @@ struct Unit *FindNextStatScreenUnit(struct Unit *current_unit, int iter_step)
 
 	struct Unit *unit;
 
-	while (TRUE)
-	{
+	while (TRUE) {
 		i = (i + iter_step) & 0x3F;
 
 		unit = GetUnit(faction + i);

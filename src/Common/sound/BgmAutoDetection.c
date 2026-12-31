@@ -66,7 +66,7 @@ void StartMapSongBgm(void)
 }
 
 /* bmfx */
-void PhaseIntroText_Init(struct Proc * proc)
+void PhaseIntroText_Init(struct Proc *proc)
 {
 	int song_id = GetActiveMapSong();
 

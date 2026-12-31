@@ -316,7 +316,7 @@ int EvtListCmd_AreaHard(struct EventInfo *info)
 
 int EvtListCmd_Func(struct EventInfo *info)
 {
-	bool (*func)(struct EventInfo * info) = (void const *)info->list_script[2];
+	bool (*func)(struct EventInfo *info) = (void const *)info->list_script[2];
 
 	if (func(info)) {
 		info->script = (void const *)info->list_script[1];

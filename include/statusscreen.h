@@ -10,51 +10,51 @@
 
 struct StatusScreenSt
 {
-    /* 00 */ i32 page;
-    /* 04 */ bool8 in_transition;
-    /* 05 */ bool8 put_playthrough_number;
-    /* 08 */ int extra_map_info_width;
-    /* 0C */ int extra_map_info_height;
-    /* 10 */ struct Text text[14];
+	/* 00 */ i32 page;
+	/* 04 */ bool8 in_transition;
+	/* 05 */ bool8 put_playthrough_number;
+	/* 08 */ int extra_map_info_width;
+	/* 0C */ int extra_map_info_height;
+	/* 10 */ struct Text text[14];
 };
 
 // shared layout (not that there's much to it)
 struct StatusScreenProc
 {
-    /* 00 */ PROC_HEADER;
-    /* 29 */ STRUCT_PAD(0x29, 0x2C);
-    /* 2C */ i32 slide_direction;
-    /* 30 */ STRUCT_PAD(0x30, 0x4A);
-    /* 4A */ i16 slide_target_page;
-    /* 4C */ i16 clock;
+	/* 00 */ PROC_HEADER;
+	/* 29 */ STRUCT_PAD(0x29, 0x2C);
+	/* 2C */ i32 slide_direction;
+	/* 30 */ STRUCT_PAD(0x30, 0x4A);
+	/* 4A */ i16 slide_target_page;
+	/* 4C */ i16 clock;
 };
 
-void StatusScreenFadeIn_Init(struct StatusScreenProc * proc);
-void StatusScreenFadeOut_Init(struct StatusScreenProc * proc);
-void StatusScreenFade_Loop(struct StatusScreenProc * proc);
-void StatusScreenFadeOut_Fini(struct StatusScreenProc * proc);
-void StatusScreenSprites_Loop(struct StatusScreenProc * proc);
-char const * GetRedLeaderName(void);
+void StatusScreenFadeIn_Init(struct StatusScreenProc *proc);
+void StatusScreenFadeOut_Init(struct StatusScreenProc *proc);
+void StatusScreenFade_Loop(struct StatusScreenProc *proc);
+void StatusScreenFadeOut_Fini(struct StatusScreenProc *proc);
+void StatusScreenSprites_Loop(struct StatusScreenProc *proc);
+char const *GetRedLeaderName(void);
 void PutStatusScreenChapterTitle(void);
-void PutStatusScreenObjective(struct StatusScreenProc * proc);
-void PutStatusScreenExtraMapObjective(struct StatusScreenProc * proc);
-void InitStatusScreenFactionText(struct StatusScreenProc * proc);
+void PutStatusScreenObjective(struct StatusScreenProc *proc);
+void PutStatusScreenExtraMapObjective(struct StatusScreenProc *proc);
+void InitStatusScreenFactionText(struct StatusScreenProc *proc);
 void DrawStatusScreenPageA(int unused);
-void InitStatusScreenExtraMapInfoText(struct StatusScreenProc * proc);
+void InitStatusScreenExtraMapInfoText(struct StatusScreenProc *proc);
 void DrawStatusScreenPageB(int unused);
-void DrawStatusScreenPage(struct StatusScreenProc * proc, int page);
-void StatusScreen_Init(struct StatusScreenProc * proc);
-void StatusScreenPageSlide_Loop(struct StatusScreenProc * proc);
-void StatusScreenPageSlide_Init(struct StatusScreenProc * proc);
-void StatusScreenPageSlide_Fini(struct StatusScreenProc * proc);
-void StartStatusScreenPageSlide(struct StatusScreenProc * parent, int direction, int page);
-void StartStatusScreenHelpBox(struct StatusScreenProc * proc);
+void DrawStatusScreenPage(struct StatusScreenProc *proc, int page);
+void StatusScreen_Init(struct StatusScreenProc *proc);
+void StatusScreenPageSlide_Loop(struct StatusScreenProc *proc);
+void StatusScreenPageSlide_Init(struct StatusScreenProc *proc);
+void StatusScreenPageSlide_Fini(struct StatusScreenProc *proc);
+void StartStatusScreenPageSlide(struct StatusScreenProc *parent, int direction, int page);
+void StartStatusScreenHelpBox(struct StatusScreenProc *proc);
 void PutStatusScreenPlaythroughNumber(int is_first_playthrough);
-void ToggleFirstPlaythroughMode(struct StatusScreenProc * proc);
+void ToggleFirstPlaythroughMode(struct StatusScreenProc *proc);
 void EndStatusScreenSprites(void);
 void InitStatusScreenTextList(void);
-void StatusScreen_Loop(struct StatusScreenProc * proc);
-void StatusScreen_InitPlaythroughCount(struct StatusScreenProc * proc);
+void StatusScreen_Loop(struct StatusScreenProc *proc);
+void StatusScreen_InitPlaythroughCount(struct StatusScreenProc *proc);
 void StartStatusScreen(ProcPtr parent);
 
 extern struct ProcScr CONST_DATA ProcScr_StatusScreenFadeIn[];

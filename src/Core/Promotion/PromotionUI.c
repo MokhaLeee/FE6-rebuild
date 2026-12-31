@@ -46,7 +46,8 @@ EWRAM_OVERLAY_PROMOTION static u8 PromoEkrTerrain_ImgBuf[0x2000];
 /**
  * promo-sel layout
  */
-enum {
+enum
+{
 	PROMO_LIST_X = 1,
 	PROMO_LIST_Y = 1,
 	PROMO_LIST_COLS = 3,
@@ -164,7 +165,7 @@ static int Promo_GetPreviewBid(struct Unit *unit, int jid)
 }
 
 static int Promo_DrawWrappedLine(const char *str, int len, u16 *tm, int x, int y,
-                                 int width_tiles, int color, int max_lines)
+								 int width_tiles, int color, int max_lines)
 {
 	char buf[128];
 	int line = 0;
@@ -219,7 +220,7 @@ static int Promo_DrawWrappedLine(const char *str, int len, u16 *tm, int x, int y
 }
 
 static void Promo_DrawWrappedText(const char *str, u16 *tm, int x, int y,
-                                  int width_tiles, int max_lines, int color)
+								  int width_tiles, int max_lines, int color)
 {
 	int line = 0;
 
@@ -1218,13 +1219,15 @@ static void PromoMain_StartFx(struct ProcPromoMain *proc)
  * instead lets the panels keep their translucency while the whole screen
  * fades in/out.
  */
-enum {
+enum
+{
 	PROMO_FADE_IN,
 	PROMO_FADE_OUT,
 	PROMO_FADE_FRAMES = 4,
 };
 
-struct ProcPromoFade {
+struct ProcPromoFade
+{
 	PROC_HEADER;
 	u8 mode;
 	u8 timer;

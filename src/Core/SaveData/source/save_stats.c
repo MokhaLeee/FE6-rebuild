@@ -129,14 +129,14 @@ static bool RegisterCompletedPlaythrough(struct GlobalSaveInfo *info, int playth
 			return FALSE;
 	}
 
-	for(i = 0; i < MAX_CLEARED_PLAYTHROUGHS; i++) {
+	for (i = 0; i < MAX_CLEARED_PLAYTHROUGHS; i++) {
 		if (info->cleared_playthroughs[i] == 0) {
 			info->cleared_playthroughs[i] = playthrough_id;
 			return TRUE;
 		}
 	}
 
-	return FALSE;  
+	return FALSE;
 }
 
 void WriteCompletedPlaythroughSaveData(void)

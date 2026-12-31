@@ -8,9 +8,9 @@
 #include "gfx.h"
 #include "util.h"
 
-#define GET_GBA_PAL_RED(x)   (((x) >>  0) & 0x1F)
-#define GET_GBA_PAL_GREEN(x) (((x) >>  5) & 0x1F)
-#define GET_GBA_PAL_BLUE(x)  (((x) >> 10) & 0x1F)
+#define GET_GBA_PAL_RED(x) (((x) >> 0) & 0x1F)
+#define GET_GBA_PAL_GREEN(x) (((x) >> 5) & 0x1F)
+#define GET_GBA_PAL_BLUE(x) (((x) >> 10) & 0x1F)
 
 #define SET_GBA_PAL(r, g, b) (((b) << 10) | ((g) << 5) | (r))
 
@@ -299,6 +299,7 @@ void ReadGbaPalette(char *path, struct Palette *palette)
 
 	for (int i = 0; i < palette->numColors; i++) {
 		uint16_t paletteEntry = (data[i * 2 + 1] << 8) | data[i * 2];
+
 		palette->colors[i].red = UPCONVERT_BIT_DEPTH(GET_GBA_PAL_RED(paletteEntry));
 		palette->colors[i].green = UPCONVERT_BIT_DEPTH(GET_GBA_PAL_GREEN(paletteEntry));
 		palette->colors[i].blue = UPCONVERT_BIT_DEPTH(GET_GBA_PAL_BLUE(paletteEntry));

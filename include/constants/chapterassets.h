@@ -4,7 +4,8 @@
 
 #define CHAPTER_ASSET(x) (x)
 
-enum chapter_assets_index {
+enum chapter_assets_index
+{
 	PLIST_0,
 
 	PLIST_MAPASSET1_IMG1,

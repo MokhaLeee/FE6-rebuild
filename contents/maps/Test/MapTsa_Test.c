@@ -2,7 +2,8 @@
 
 /* Preserve the 18x21 terrain used by the test fixtures. */
 
-struct MapTsa_Test_map {
+struct MapTsa_Test_map
+{
 	u8 width;
 	u8 height;
 	u16 cells[378];

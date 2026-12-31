@@ -20,9 +20,10 @@
 #include "constants/terrains.h"
 #include "constants/songs.h"
 
-struct DeathDropAnimProc {
+struct DeathDropAnimProc
+{
 	/* 00 */ PROC_HEADER;
-	/* 2C */ struct Unit * unit;
+	/* 2C */ struct Unit *unit;
 	/* 30 */ int x_drop, y_drop;
 	/* 38 */ i16 x_from, y_from;
 	/* 3C */ i16 x_to, y_to;
@@ -47,8 +48,8 @@ bool DoStealAction(ProcPtr proc);
 
 struct Action EWRAM_DATA gAction;
 
-void DeathDropSpriteAnim_Loop(struct DeathDropAnimProc * proc);
-void DeathDropSpriteAnim_End(struct DeathDropAnimProc * proc);
+void DeathDropSpriteAnim_Loop(struct DeathDropAnimProc *proc);
+void DeathDropSpriteAnim_End(struct DeathDropAnimProc *proc);
 
 struct ProcScr CONST_DATA ProcScr_DeathDropAnim[] = {
 	PROC_REPEAT(DeathDropSpriteAnim_Loop),
@@ -56,12 +57,12 @@ struct ProcScr CONST_DATA ProcScr_DeathDropAnim[] = {
 	PROC_END,
 };
 
-void CombatAction_MaybeSkipPostBanimDeathFades(struct Proc * proc);
-void CombatAction_PostBanimDeathFades(struct Proc * proc);
-void CombatAction_PostBanimDeathFadesEnd(struct Proc * proc);
-void CombatAction_DoHandleDeaths(struct Proc * proc);
-void ArenaAction_MaybeSkipDeathFades(struct Proc * proc);
-void ArenaAction_DoHandleDeaths(struct Proc * proc);
+void CombatAction_MaybeSkipPostBanimDeathFades(struct Proc *proc);
+void CombatAction_PostBanimDeathFades(struct Proc *proc);
+void CombatAction_PostBanimDeathFadesEnd(struct Proc *proc);
+void CombatAction_DoHandleDeaths(struct Proc *proc);
+void ArenaAction_MaybeSkipDeathFades(struct Proc *proc);
+void ArenaAction_DoHandleDeaths(struct Proc *proc);
 
 struct ProcScr CONST_DATA ProcScr_CombatAction[] = {
 	PROC_CALL(BeginBattleAnimations),
@@ -85,8 +86,7 @@ PROC_LABEL(1),
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_ArenaAction[] =
-{
+struct ProcScr CONST_DATA ProcScr_ArenaAction[] = {
 	PROC_YIELD,
 
 	PROC_CALL(ArenaAction_MaybeSkipDeathFades),
@@ -115,8 +115,8 @@ void RestoreActionRand(void)
 
 bool DoRescueAction(ProcPtr proc)
 {
-	struct Unit * instigator = GetUnit(gAction.instigator);
-	struct Unit * target = GetUnit(gAction.target);
+	struct Unit *instigator = GetUnit(gAction.instigator);
+	struct Unit *target = GetUnit(gAction.target);
 
 	StartRescueTransferAnim(target, GetRescueTransferFacing(instigator->x, instigator->y, target->x, target->y), FALSE, proc);
 	UnitRescue(instigator, target);
@@ -127,10 +127,9 @@ bool DoRescueAction(ProcPtr proc)
 
 bool DoRescueDropAction(ProcPtr proc)
 {
-	struct Unit * target = GetUnit(gAction.target);
+	struct Unit *target = GetUnit(gAction.target);
 
-	if (gMapHidden[gAction.y_target][gAction.x_target] != 0)
-	{
+	if (gMapHidden[gAction.y_target][gAction.x_target] != 0) {
 		gWorkingMoveScr[0] = MOVE_CMD_BUMP;
 		gWorkingMoveScr[1] = MOVE_CMD_HALT;
 
@@ -157,9 +156,9 @@ bool DoVisitAction(ProcPtr proc)
 	return FALSE;
 }
 
-void func_fe6_0802A234(ProcPtr proc, struct Unit * unit_a, struct Unit * unit_b)
+void func_fe6_0802A234(ProcPtr proc, struct Unit *unit_a, struct Unit *unit_b)
 {
-	struct Unit * rescue = GetUnit(unit_a->rescue);
+	struct Unit *rescue = GetUnit(unit_a->rescue);
 
 	StartRescueTransferAnim(rescue, GetRescueTransferFacing(unit_b->x, unit_b->y, unit_a->x, unit_a->y), FALSE, proc);
 }
@@ -186,7 +185,7 @@ bool func_fe6_0802A2C0(ProcPtr proc)
 
 bool DoCombatAction(ProcPtr proc)
 {
-	struct Unit * target = GetUnit(gAction.target);
+	struct Unit *target = GetUnit(gAction.target);
 
 	if (target == NULL)
 		InitObstacleBattleUnit();
@@ -251,7 +250,7 @@ bool DoStealAction(ProcPtr proc)
 	return FALSE;
 }
 
-void DeathDropSpriteAnim_Loop(struct DeathDropAnimProc * proc)
+void DeathDropSpriteAnim_Loop(struct DeathDropAnimProc *proc)
 {
 	int x = Interpolate(INTERPOLATE_LINEAR, proc->x_from, proc->x_to, proc->clock, proc->clock_end);
 	int y = Interpolate(INTERPOLATE_LINEAR, proc->y_from, proc->y_to, proc->clock, proc->clock_end);
@@ -269,28 +268,27 @@ void DeathDropSpriteAnim_Loop(struct DeathDropAnimProc * proc)
 		Proc_Break(proc);
 }
 
-void DeathDropSpriteAnim_End(struct DeathDropAnimProc * proc)
+void DeathDropSpriteAnim_End(struct DeathDropAnimProc *proc)
 {
 	RefreshEntityMaps();
 	RefreshUnitSprites();
 }
 
-void DropRescueOnDeath(ProcPtr parent, struct Unit * unit)
+void DropRescueOnDeath(ProcPtr parent, struct Unit *unit)
 {
-	if (GetUnitCurrentHp(unit) == 0 && (unit->flags & UNIT_FLAG_RESCUING))
-	{
-		struct DeathDropAnimProc * proc = SpawnProcLocking(ProcScr_DeathDropAnim, parent);
+	if (GetUnitCurrentHp(unit) == 0 && (unit->flags & UNIT_FLAG_RESCUING)) {
+		struct DeathDropAnimProc *proc = SpawnProcLocking(ProcScr_DeathDropAnim, parent);
 
 		proc->unit = GetUnit(unit->rescue);
 
 		UnitGetDropPositionOnDeath(unit, &proc->x_drop, &proc->y_drop);
 		UnitDropRescue(unit, proc->x_drop, proc->y_drop);
 
-		proc->x_from = unit->x*16;
-		proc->y_from = unit->y*16;
+		proc->x_from = unit->x * 16;
+		proc->y_from = unit->y * 16;
 
-		proc->x_to = proc->x_drop*16;
-		proc->y_to = proc->y_drop*16;
+		proc->x_to = proc->x_drop * 16;
+		proc->y_to = proc->y_drop * 16;
 
 		proc->y_offset = 0;
 		proc->y_speed = -5;
@@ -308,51 +306,46 @@ void DropRescueOnDeath(ProcPtr parent, struct Unit * unit)
 	}
 }
 
-void KillUnitOnCombatDeath(struct Unit * unit, struct Unit * opponent)
+void KillUnitOnCombatDeath(struct Unit *unit, struct Unit *opponent)
 {
-	if (GetUnitCurrentHp(unit) == 0)
-	{
+	if (GetUnitCurrentHp(unit) == 0) {
 		PidStatsSetDefeatInfo(unit->pinfo->id, opponent->pinfo->id, DEFEAT_CAUSE_COMBAT);
 		KillUnit(unit);
 	}
 }
 
-void KillUnitOnArenaDeath(struct Unit * unit)
+void KillUnitOnArenaDeath(struct Unit *unit)
 {
-	if (GetUnitCurrentHp(unit) == 0)
-	{
+	if (GetUnitCurrentHp(unit) == 0) {
 		KillUnit(unit);
 		PidStatsSetDefeatInfo(unit->pinfo->id, 0, DEFEAT_CAUSE_ARENA);
 	}
 }
 
-void CombatAction_MaybeSkipPostBanimDeathFades(struct Proc * proc)
+void CombatAction_MaybeSkipPostBanimDeathFades(struct Proc *proc)
 {
 	if ((gBattleSt.flags & BATTLE_FLAG_MAPANIMS) || (gBattleUnitA.unit.hp != 0 && gBattleUnitB.unit.hp != 0))
 		Proc_Goto(proc, 1);
 }
 
-void CombatAction_PostBanimDeathFades(struct Proc * proc)
+void CombatAction_PostBanimDeathFades(struct Proc *proc)
 {
-	struct MuProc * mu;
+	struct MuProc *mu;
 
-	if (gBattleUnitA.unit.hp == 0)
-	{
+	if (gBattleUnitA.unit.hp == 0) {
 		mu = FindProc(ProcScr_Mu);
 
 		StartMuDeathFade(mu);
 		proc->ptr = mu;
 	}
 
-	if (gBattleUnitB.unit.hp == 0)
-	{
+	if (gBattleUnitB.unit.hp == 0) {
 		RefreshUnitSprites();
 		HideUnitSprite(GetUnit(gBattleUnitB.unit.id));
 
 		mu = StartMu(&gBattleUnitB.unit);
 
-		gWorkingMoveScr[0] = MOVE_CMD_MOVE_BASE
-			+ GetFacingFromTo(gBattleUnitA.unit.x, gBattleUnitA.unit.y, gBattleUnitB.unit.x, gBattleUnitB.unit.y);
+		gWorkingMoveScr[0] = MOVE_CMD_MOVE_BASE + GetFacingFromTo(gBattleUnitA.unit.x, gBattleUnitA.unit.y, gBattleUnitB.unit.x, gBattleUnitB.unit.y);
 		gWorkingMoveScr[1] = MOVE_CMD_HALT;
 
 		SetMuMoveScript(mu, gWorkingMoveScr);
@@ -362,15 +355,15 @@ void CombatAction_PostBanimDeathFades(struct Proc * proc)
 	}
 }
 
-void CombatAction_PostBanimDeathFadesEnd(struct Proc * proc)
+void CombatAction_PostBanimDeathFadesEnd(struct Proc *proc)
 {
 	EndMu(proc->ptr);
 }
 
-void CombatAction_DoHandleDeaths(struct Proc * proc)
+void CombatAction_DoHandleDeaths(struct Proc *proc)
 {
-	struct Unit * unit_a = GetUnit(gBattleUnitA.unit.id);
-	struct Unit * unit_b = GetUnit(gBattleUnitB.unit.id);
+	struct Unit *unit_a = GetUnit(gBattleUnitA.unit.id);
+	struct Unit *unit_b = GetUnit(gBattleUnitB.unit.id);
 
 	DropRescueOnDeath(proc, unit_a);
 	DropRescueOnDeath(proc, unit_b);
@@ -379,7 +372,7 @@ void CombatAction_DoHandleDeaths(struct Proc * proc)
 	KillUnitOnCombatDeath(unit_b, unit_a);
 }
 
-void ArenaAction_MaybeSkipDeathFades(struct Proc * proc)
+void ArenaAction_MaybeSkipDeathFades(struct Proc *proc)
 {
 	// prevent playing any animations for battler B (which would be the arena opponent, not on the map)
 	gBattleUnitB.unit.hp = 1;
@@ -388,7 +381,7 @@ void ArenaAction_MaybeSkipDeathFades(struct Proc * proc)
 		Proc_Goto(proc, 1);
 }
 
-void ArenaAction_DoHandleDeaths(struct Proc * proc)
+void ArenaAction_DoHandleDeaths(struct Proc *proc)
 {
 	KillUnitOnArenaDeath(gActiveUnit);
 	DropRescueOnDeath(proc, gActiveUnit);

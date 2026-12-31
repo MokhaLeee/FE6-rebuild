@@ -8,8 +8,7 @@
 #include "constants/pids.h"
 #include "constants/iids.h"
 
-EventListScr CONST_DATA EventListScr_Chapter4_Turn[] =
-{
+EventListScr CONST_DATA EventListScr_Chapter4_Turn[] = {
 	EvtListTurn(0, EventScr_Chapter4_Opening, 1, 0, FACTION_BLUE)
 	EvtListTurn(0, EventScr_Chapter4_IntroducePirates, 4, 0, FACTION_RED)
 	EvtListTurn(0, EventScr_LoadUnits_Chapter4_Pirates, 6, 0, FACTION_RED)
@@ -26,15 +25,13 @@ EventListScr CONST_DATA EventListScr_Chapter4_Turn[] =
 	EvtListEnd
 };
 
-EventListScr CONST_DATA EventListScr_Chapter4_Talk[] =
-{
+EventListScr CONST_DATA EventListScr_Chapter4_Talk[] = {
 	EvtListTalk(FLAG_CHAPTER4_CLARINE, EventScr_Chapter4_RecruitClarine, PID_CLARINE, PID_ROY)
 	EvtListTalk(FLAG_CHAPTER4_RUTGER, EventScr_Chapter4_RecruitRutger, PID_CLARINE, PID_RUTGER)
 	EvtListEnd
 };
 
-EventListScr CONST_DATA EventListScr_Chapter4_Tile[] =
-{
+EventListScr CONST_DATA EventListScr_Chapter4_Tile[] = {
 	EvtListShop(0, ShopItems_Chapter4_Vendor, 13, 15, TILE_COMMAND_VENDOR)
 	EvtListShop(0, ShopItems_Chapter4_Armory, 11, 14, TILE_COMMAND_ARMORY)
 	EvtListTileMapChange(FLAG_CHAPTER4_VILLAGEC, EventScr_Chapter4_TopRightVillage, 27, 2, TILE_COMMAND_VISIT)
@@ -50,14 +47,12 @@ EventListScr CONST_DATA EventListScr_Chapter4_Tile[] =
 	EvtListEnd
 };
 
-EventListScr CONST_DATA EventListScr_Chapter4_Move[] =
-{
+EventListScr CONST_DATA EventListScr_Chapter4_Move[] = {
 	EvtListFlag(0, EventScr_GameOver, FLAG_101)
 	EvtListEnd
 };
 
-struct ChapterEventInfo CONST_DATA ChapterEventInfo_Chapter4 =
-{
+struct ChapterEventInfo CONST_DATA ChapterEventInfo_Chapter4 = {
 	.event_list_turn = EventListScr_Chapter4_Turn,
 	.event_list_talk = EventListScr_Chapter4_Talk,
 	.event_list_tile = EventListScr_Chapter4_Tile,

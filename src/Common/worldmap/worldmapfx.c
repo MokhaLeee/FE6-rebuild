@@ -213,8 +213,7 @@ int func_fe6_080932D8(const u16 *buf, int a)
 	return x;
 }
 
-struct ProcScr CONST_DATA ProcScr_WmSprite[] =
-	{
+struct ProcScr CONST_DATA ProcScr_WmSprite[] = {
 		PROC_CALL(StartWmSpriteDisp),
 		PROC_BLOCK,
 };
@@ -242,8 +241,7 @@ void StartWmSpriteDisp(struct ProcWmSprite *proc)
 	SpawnProc(ProcScr_WmSpriteDisp, proc);
 }
 
-struct ProcScr CONST_DATA ProcScr_WmSpriteDisp[] =
-	{
+struct ProcScr CONST_DATA ProcScr_WmSpriteDisp[] = {
 		PROC_CALL(WmSpriteDisp_Init),
 		PROC_REPEAT(WmSpriteDisp_Loop),
 };
@@ -341,8 +339,7 @@ void SetupWmTalkBoxGfx(void)
 	ApplyObPalette(Pal_WmDialogueBox, OBPAL_WM_TEXTBOX);
 }
 
-struct ProcScr CONST_DATA ProcScr_WmZoomIntro[] =
-	{
+struct ProcScr CONST_DATA ProcScr_WmZoomIntro[] = {
 		PROC_MARK(PROC_MARK_WMSTUFF),
 		PROC_CALL(WmZoomIntro_Init),
 		PROC_REPEAT(WmZoomIntro_Loop),
@@ -372,8 +369,7 @@ void WmZoomIntro_Loop(struct Proc *proc)
 		Proc_Break(proc);
 }
 
-struct ProcScr CONST_DATA ProcScr_WmRotIntro[] =
-	{
+struct ProcScr CONST_DATA ProcScr_WmRotIntro[] = {
 		PROC_MARK(PROC_MARK_WMSTUFF),
 		PROC_ONEND(WmRotIntro_End),
 		PROC_CALL(WmRotIntro_Init),
@@ -430,8 +426,7 @@ void StartWmHighlight(int nation, int id)
 	SetWmHighlight(id, proc);
 }
 
-struct WmHighlightConfig CONST_DATA Config_WmHighlight[7] =
-	{
+struct WmHighlightConfig CONST_DATA Config_WmHighlight[7] = {
 		[WM_HIGHLIGHT_NATION_0] = {
 			.img = Img_WmHighlight_Nation1,
 			.sprite = ApInfo_WmHighlight_Nation1,
@@ -482,8 +477,7 @@ struct WmHighlightConfig CONST_DATA Config_WmHighlight[7] =
 		},
 };
 
-struct ProcScr CONST_DATA ProcScr_WorldMapRmBorder[] =
-	{
+struct ProcScr CONST_DATA ProcScr_WorldMapRmBorder[] = {
 		PROC_MARK(PROC_MARK_WMSTUFF),
 		PROC_ONEND(WmHighlight_End),
 		PROC_YIELD,
@@ -672,8 +666,7 @@ CONST_DATA struct WmMapTextConfig Config_WmMapText[] = {
 	[WM_MAPTEXT_LOC_22] = {35, Img_WmMapTextDisp_082D7F2C, Img_DefaultMapText},
 };
 
-struct ProcScr CONST_DATA ProcScr_WmMapTextDisp[] =
-	{
+struct ProcScr CONST_DATA ProcScr_WmMapTextDisp[] = {
 		PROC_MARK(PROC_MARK_WMSTUFF),
 		PROC_ONEND(WmMapTextDisp_End),
 		PROC_CALL(WmMapTextDisp_Init),
@@ -791,32 +784,28 @@ void WmMapTextDisp_End(struct ProcWmMapText *proc)
 	EndSpriteAnim(proc->sprite_anim);
 }
 
-u16 CONST_DATA Sprite_0868C920[] =
-	{
+u16 CONST_DATA Sprite_0868C920[] = {
 		1,
 		OAM0_SHAPE_8x8 + OAM0_Y(248),
 		OAM1_SIZE_8x8 + OAM1_X(507) + OAM1_HFLIP,
 		0,
 };
 
-u16 CONST_DATA Sprite_0868C928[] =
-	{
+u16 CONST_DATA Sprite_0868C928[] = {
 		1,
 		OAM0_SHAPE_8x8 + OAM0_Y(248),
 		OAM1_SIZE_8x8 + OAM1_X(510),
 		0,
 };
 
-u16 CONST_DATA Sprite_0868C930[] =
-	{
+u16 CONST_DATA Sprite_0868C930[] = {
 		1,
 		OAM0_SHAPE_8x8,
 		OAM1_SIZE_8x8 + OAM1_X(510),
 		0,
 };
 
-u16 CONST_DATA Sprite_0868C938[] =
-	{
+u16 CONST_DATA Sprite_0868C938[] = {
 		1,
 		OAM0_SHAPE_8x8,
 		OAM1_SIZE_8x8 + OAM1_X(507) + OAM1_HFLIP,
@@ -908,8 +897,7 @@ void PlayWmIntroBGM(void)
 	StartBgm(GetChapterInfo(gPlaySt.chapter)->song_intro_bgm, NULL);
 }
 
-struct ProcScr CONST_DATA ProcScr_TalkAdvance[] =
-	{
+struct ProcScr CONST_DATA ProcScr_TalkAdvance[] = {
 		PROC_CALL(TalkAdvance_Init),
 		PROC_REPEAT(TalkAdvance_Loop),
 		PROC_END,
@@ -958,8 +946,7 @@ void TalkAdvance_Loop(struct ProcTalkAdvance *proc)
 		Proc_Break(proc);
 }
 
-struct ProcScr CONST_DATA ProcScr_WmDebug[] =
-	{
+struct ProcScr CONST_DATA ProcScr_WmDebug[] = {
 		PROC_CALL(LockGame),
 		PROC_YIELD,
 		PROC_CALL(WmDebug_Init),

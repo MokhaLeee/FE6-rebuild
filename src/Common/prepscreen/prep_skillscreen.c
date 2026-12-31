@@ -60,7 +60,8 @@
  *    and weather never coexists with the prep screen.
  * ---------------------------------------------------------------------------
  */
-enum {
+enum
+{
 	SKILLSCREEN_OBJ_CHR = 0x1C0, /* 0x1C0..0x23F under 2D mapping */
 	SKILLSCREEN_OBJ_PAL = 0x0A,
 	SKILLSCREEN_FIXED_PAL = 0x0B, /* dimmed copy for skills that cannot be unequipped */
@@ -71,7 +72,8 @@ enum {
 	SKILLSCREEN_HELPBOX_CHR = 0x100,
 };
 
-enum {
+enum
+{
 	SKILLSCREEN_FACE_X = 0x40,  /* the portrait is centred on x = 64 */
 	SKILLSCREEN_FACE_Y = -4,
 
@@ -131,7 +133,8 @@ enum {
 	SKILLSCREEN_LEFT_SLOT_BASE = 0,
 };
 
-enum {
+enum
+{
 	SKILLSCREEN_SCROLL_IDLE = 0,
 	SKILLSCREEN_SCROLL_FX,  /* a ProcScr_PrepSkillScroll child is running */
 };

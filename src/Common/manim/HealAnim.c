@@ -39,7 +39,8 @@
  * usable from a skill action and from a post-action hook alike.
  */
 
-enum {
+enum
+{
 	HEAL_ANIM_POSE_FRAMES = 30,	/* the "use item" pose before the glow */
 	HEAL_ANIM_BAR_HOLD = 10,	/* full gauge, before it goes away */
 	HEAL_ANIM_ALPHA_MAX = 16,
@@ -54,7 +55,8 @@ enum {
 	HEAL_BAR_PAL = BGPAL_MANIM_INFO,
 };
 
-struct ProcMapHealAnim {
+struct ProcMapHealAnim
+{
 	PROC_HEADER;
 
 	/* 2C */ struct Unit *unit;
@@ -286,7 +288,8 @@ void StartMapHealAnim(ProcPtr parent, struct Unit *unit, int amount)
  * also keeps the shell alive until the animation is over, so the shell has
  * nothing left to do afterwards but end.
  */
-struct ProcMapSkillHealAnim {
+struct ProcMapSkillHealAnim
+{
 	PROC_HEADER;
 
 	/* 2C */ struct Unit *unit;

@@ -18,8 +18,7 @@
 #include "constants/iids.h"
 #include "constants/chapters.h"
 
-EventScr CONST_DATA EventScr_Chapter3_Opening[] =
-{
+EventScr CONST_DATA EventScr_Chapter3_Opening[] = {
 	EvtCamera(19, 2)
 	EvtSleep(16)
 	EvtFadeToBlack(16)
@@ -53,8 +52,7 @@ EventScr CONST_DATA EventScr_Chapter3_Opening[] =
 	EvtEnd
 };
 
-EventScr CONST_DATA EventScr_Chapter3_OrphanageCutscene[] =
-{
+EventScr CONST_DATA EventScr_Chapter3_OrphanageCutscene[] = {
 	EvtSetBgm(SONG_0A)
 	EvtCamera(0, 0)
 	EvtUnitCameraOff
@@ -86,8 +84,7 @@ EventScr CONST_DATA EventScr_Chapter3_OrphanageCutscene[] =
 	EvtEnd
 };
 
-EventScr CONST_DATA EventScr_Chapter3_ZephielScene[] =
-{
+EventScr CONST_DATA EventScr_Chapter3_ZephielScene[] = {
 	EvtOverrideBgm(SONG_05)
 	EvtSleep(16)
 	EvtCamera(21, 3)
@@ -138,8 +135,7 @@ EventScr CONST_DATA EventScr_Chapter3_ZephielScene[] =
 	EvtEnd
 };
 
-EventScr CONST_DATA EventScr_Chapter3_ChadLughTalk[] =
-{
+EventScr CONST_DATA EventScr_Chapter3_ChadLughTalk[] = {
 	EvtFadeToBlack(16)
 	EvtExitMap
 	EvtBackground(BACKGROUND_7)
@@ -151,8 +147,7 @@ EventScr CONST_DATA EventScr_Chapter3_ChadLughTalk[] =
 	EvtEnd
 };
 
-EventScr CONST_DATA EventScr_Chapter3_TopVillage[] =
-{
+EventScr CONST_DATA EventScr_Chapter3_TopVillage[] = {
 	EvtFadeToBlack(16)
 	EvtExitMap
 	EvtBackground(BACKGROUND_1)
@@ -177,8 +172,7 @@ EvtLabel(9)
 	EvtEnd
 };
 
-EventScr CONST_DATA EventScr_Chapter3_BottomVillage[] =
-{
+EventScr CONST_DATA EventScr_Chapter3_BottomVillage[] = {
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -194,8 +188,7 @@ EventScr CONST_DATA EventScr_Chapter3_BottomVillage[] =
 	EvtEnd
 };
 
-EventScr CONST_DATA EventScr_Chapter3_Victory[] =
-{
+EventScr CONST_DATA EventScr_Chapter3_Victory[] = {
 	EvtSetBgm(SONG_28)
 	EvtFadeToBlack(16)
 	EvtExitMap

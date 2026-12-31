@@ -5,20 +5,22 @@ extern char __ewram_end[];
 extern char __ewram_top[];
 
 /* size is the whole block, including this header. Bit 0 set means free. */
-struct Block {
+struct Block
+{
 	u32 size;
 	u32 prev_size;
 };
 
-struct FreeLink {
+struct FreeLink
+{
 	struct Block *next;
 	struct Block *prev;
 };
 
 #define BLOCK_FREE 1u
 
-static char *IWRAM_DATA sBrk;
-static struct Block *IWRAM_DATA sFree;
+static char * IWRAM_DATA sBrk;
+static struct Block * IWRAM_DATA sFree;
 static u32 IWRAM_DATA sLastSize;
 
 static unsigned block_size(struct Block const *block)

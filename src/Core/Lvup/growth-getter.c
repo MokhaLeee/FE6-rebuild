@@ -68,29 +68,84 @@ static int GetUnitResGrowthBonus(int status, struct Unit *unit)
 }
 
 /* Person based growth */
-int GetUnitHpGrowth(struct Unit *unit)  { return GetUnitHpGrowthBonus(unit->pinfo->growth_hp, unit); }
-int GetUnitPowGrowth(struct Unit *unit) { return GetUnitPowGrowthBonus(unit->pinfo->growth_pow, unit); }
-int GetUnitMagGrowth(struct Unit *unit) { return GetUnitMagGrowthBonus(unit->pinfo->growth_mag, unit); }
-int GetUnitSklGrowth(struct Unit *unit) { return GetUnitSklGrowthBonus(unit->pinfo->growth_skl, unit); }
-int GetUnitSpdGrowth(struct Unit *unit) { return GetUnitSpdGrowthBonus(unit->pinfo->growth_spd, unit); }
-int GetUnitLckGrowth(struct Unit *unit) { return GetUnitLckGrowthBonus(unit->pinfo->growth_lck, unit); }
-int GetUnitDefGrowth(struct Unit *unit) { return GetUnitDefGrowthBonus(unit->pinfo->growth_def, unit); }
-int GetUnitResGrowth(struct Unit *unit) { return GetUnitResGrowthBonus(unit->pinfo->growth_res, unit); }
+int GetUnitHpGrowth(struct Unit *unit)
+{
+	return GetUnitHpGrowthBonus(unit->pinfo->growth_hp, unit);
+}
+
+int GetUnitPowGrowth(struct Unit *unit)
+{
+	return GetUnitPowGrowthBonus(unit->pinfo->growth_pow, unit);
+}
+
+int GetUnitMagGrowth(struct Unit *unit)
+{
+	return GetUnitMagGrowthBonus(unit->pinfo->growth_mag, unit);
+}
+
+int GetUnitSklGrowth(struct Unit *unit)
+{
+	return GetUnitSklGrowthBonus(unit->pinfo->growth_skl, unit);
+}
+
+int GetUnitSpdGrowth(struct Unit *unit)
+{
+	return GetUnitSpdGrowthBonus(unit->pinfo->growth_spd, unit);
+}
+
+int GetUnitLckGrowth(struct Unit *unit)
+{
+	return GetUnitLckGrowthBonus(unit->pinfo->growth_lck, unit);
+}
+
+int GetUnitDefGrowth(struct Unit *unit)
+{
+	return GetUnitDefGrowthBonus(unit->pinfo->growth_def, unit);
+}
+
+int GetUnitResGrowth(struct Unit *unit)
+{
+	return GetUnitResGrowthBonus(unit->pinfo->growth_res, unit);
+}
 
 /* Job based growth */
-static int GetUnitJobBasedHpGrowth(struct Unit *unit)  { return GetUnitHpGrowthBonus(unit->jinfo->growth_hp, unit); }
-static int GetUnitJobBasedPowGrowth(struct Unit *unit) { return GetUnitPowGrowthBonus(unit->jinfo->growth_pow, unit); }
-static int GetUnitJobBasedMagGrowth(struct Unit *unit) { return GetUnitMagGrowthBonus(unit->jinfo->growth_mag, unit); }
-static int GetUnitJobBasedSklGrowth(struct Unit *unit) { return GetUnitSklGrowthBonus(unit->jinfo->growth_skl, unit); }
-static int GetUnitJobBasedSpdGrowth(struct Unit *unit) { return GetUnitSpdGrowthBonus(unit->jinfo->growth_spd, unit); }
-static int GetUnitJobBasedLckGrowth(struct Unit *unit) { return GetUnitLckGrowthBonus(unit->jinfo->growth_lck, unit); }
-static int GetUnitJobBasedDefGrowth(struct Unit *unit) { return GetUnitDefGrowthBonus(unit->jinfo->growth_def, unit); }
-static int GetUnitJobBasedResGrowth(struct Unit *unit) { return GetUnitResGrowthBonus(unit->jinfo->growth_res, unit); }
+static int GetUnitJobBasedHpGrowth(struct Unit *unit)
+{
+	return GetUnitHpGrowthBonus(unit->jinfo->growth_hp, unit);
+}
+static int GetUnitJobBasedPowGrowth(struct Unit *unit)
+{
+	return GetUnitPowGrowthBonus(unit->jinfo->growth_pow, unit);
+}
+static int GetUnitJobBasedMagGrowth(struct Unit *unit)
+{
+	return GetUnitMagGrowthBonus(unit->jinfo->growth_mag, unit);
+}
+static int GetUnitJobBasedSklGrowth(struct Unit *unit)
+{
+	return GetUnitSklGrowthBonus(unit->jinfo->growth_skl, unit);
+}
+static int GetUnitJobBasedSpdGrowth(struct Unit *unit)
+{
+	return GetUnitSpdGrowthBonus(unit->jinfo->growth_spd, unit);
+}
+static int GetUnitJobBasedLckGrowth(struct Unit *unit)
+{
+	return GetUnitLckGrowthBonus(unit->jinfo->growth_lck, unit);
+}
+static int GetUnitJobBasedDefGrowth(struct Unit *unit)
+{
+	return GetUnitDefGrowthBonus(unit->jinfo->growth_def, unit);
+}
+static int GetUnitJobBasedResGrowth(struct Unit *unit)
+{
+	return GetUnitResGrowthBonus(unit->jinfo->growth_res, unit);
+}
 
 /**
  * hooks
  */
-void UnitAutolevelCore(struct Unit * unit, u8 jid, int levelCount)
+void UnitAutolevelCore(struct Unit *unit, u8 jid, int levelCount)
 {
 	if (levelCount) {
 		unit->max_hp += GetAutoleveledStatIncrease(GetUnitJobBasedHpGrowth(unit),  levelCount);
@@ -104,7 +159,7 @@ void UnitAutolevelCore(struct Unit * unit, u8 jid, int levelCount)
 	}
 }
 
-void UnitAutolevelPlayer(struct Unit * unit)
+void UnitAutolevelPlayer(struct Unit *unit)
 {
 	int i, levelCount = unit->level - unit->pinfo->base_level;
 

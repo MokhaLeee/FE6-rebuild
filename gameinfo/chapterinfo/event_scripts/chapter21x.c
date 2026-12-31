@@ -18,8 +18,7 @@
 #include "constants/iids.h"
 #include "constants/chapters.h"
 
-u32 CONST_DATA Chapter21x_TrappedChestFlags[6] =
-{
+u32 CONST_DATA Chapter21x_TrappedChestFlags[6] = {
 	FLAG_CHAPTER21X_8,
 	FLAG_CHAPTER21X_9,
 	FLAG_CHAPTER21X_10,
@@ -29,8 +28,7 @@ u32 CONST_DATA Chapter21x_TrappedChestFlags[6] =
 };
 
 // EventScr @ 08675B90
-EventScr CONST_DATA EventScr_Unk_08675BA8[] =
-{
+EventScr CONST_DATA EventScr_Unk_08675BA8[] = {
 	EvtFunc(AddChapter21xStepTraps)
 	EvtFunc(Chapter21x_ChooseTrappedChests)
 	EvtCamera(15, 1)
@@ -87,8 +85,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 08675CF4
-EventScr CONST_DATA EventScr_Unk_08675CF4[] =
-{
+EventScr CONST_DATA EventScr_Unk_08675CF4[] = {
 	EvtGotoIfFlag(3, FLAG_CHAPTER21X_8)
 
 	EvtNoSkip
@@ -105,8 +102,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 08675D38
-EventScr CONST_DATA EventScr_Unk_08675D38[] =
-{
+EventScr CONST_DATA EventScr_Unk_08675D38[] = {
 	EvtGotoIfFlag(3, FLAG_CHAPTER21X_9)
 
 	EvtNoSkip
@@ -123,8 +119,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 08675D7C
-EventScr CONST_DATA EventScr_Unk_08675D7C[] =
-{
+EventScr CONST_DATA EventScr_Unk_08675D7C[] = {
 	EvtGotoIfFlag(3, FLAG_CHAPTER21X_10)
 
 	EvtNoSkip
@@ -141,8 +136,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 08675DC0
-EventScr CONST_DATA EventScr_Unk_08675DC0[] =
-{
+EventScr CONST_DATA EventScr_Unk_08675DC0[] = {
 	EvtGotoIfFlag(3, FLAG_CHAPTER21X_11)
 
 	EvtNoSkip
@@ -159,8 +153,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 08675E04
-EventScr CONST_DATA EventScr_Unk_08675E04[] =
-{
+EventScr CONST_DATA EventScr_Unk_08675E04[] = {
 	EvtGotoIfFlag(3, FLAG_CHAPTER21X_12)
 
 	EvtNoSkip
@@ -177,8 +170,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 08675E48
-EventScr CONST_DATA EventScr_Unk_08675E48[] =
-{
+EventScr CONST_DATA EventScr_Unk_08675E48[] = {
 	EvtGotoIfFlag(3, FLAG_CHAPTER21X_13)
 
 	EvtNoSkip
@@ -195,8 +187,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 08675E8C
-EventScr CONST_DATA EventScr_Unk_08675E8C[] =
-{
+EventScr CONST_DATA EventScr_Unk_08675E8C[] = {
 	EvtNoSkipNoTextSkip
 	EvtSetBgm(SONG_27)
 	EvtFadeToBlack(16)

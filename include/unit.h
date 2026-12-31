@@ -16,7 +16,8 @@
 #define UNIT_TORCH_MAX 4
 #define UNIT_BARRIER_MAX 7
 
-enum {
+enum
+{
 	UNIT_AMOUNT_BLUE = 50,
 	UNIT_AMOUNT_RED = 50,
 	UNIT_AMOUNT_GREEN = 10,
@@ -24,7 +25,8 @@ enum {
 };
 
 // flags constants for PInfo::attributes and JInfo::attributes
-enum {
+enum
+{
 	UNIT_ATTR_MOUNTED = 1 << 0,
 	UNIT_ATTR_RE_MOVE = 1 << 1,
 	UNIT_ATTR_STEAL = 1 << 2,
@@ -57,7 +59,8 @@ enum {
 };
 
 // flag constants for Unit::flags
-enum {
+enum
+{
 	// this unit shouldn't be displayed
 	UNIT_FLAG_HIDDEN = 1 << 0,
 
@@ -104,7 +107,8 @@ enum {
 };
 
 // valid values for Unit::status
-enum {
+enum
+{
 	UNIT_STATUS_NONE,
 
 	UNIT_STATUS_POISON,
@@ -114,13 +118,15 @@ enum {
 };
 
 // bits of the result of GetUnitUseBits
-enum {
+enum
+{
 	UNIT_USEBIT_WEAPON = 1 << 0,
 	UNIT_USEBIT_STAFF = 1 << 1,
 };
 
 // item slot constants
-enum {
+enum
+{
 	// 0..4 are unit inventory
 
 	ITEMSLOT_INV0,
@@ -158,12 +164,14 @@ enum {
 };
 
 // valid constants for JInfo::walk_speed
-enum {
+enum
+{
 	UNIT_WALKSPEED_FAST,
 	UNIT_WALKSPEED_SLOW,
 };
 
-struct PInfo {
+struct PInfo
+{
 	/* 00 */ u16 msg_name;
 	/* 02 */ u16 msg_desc;
 	/* 04 */ u8 id;
@@ -205,7 +213,8 @@ struct PInfo {
 	/* 2C */ struct SupportInfo const *support_info;
 };
 
-struct JInfo {
+struct JInfo
+{
 	/* 00 */ u16 msg_name;
 	/* 02 */ u16 msg_desc;
 	/* 04 */ u8 id;
@@ -260,7 +269,8 @@ struct JInfo {
 	/* 44 */ void const *unk_44;
 };
 
-struct Unit {
+struct Unit
+{
 	/* 00 */ struct PInfo const *pinfo;
 	/* 04 */ struct JInfo const *jinfo;
 	/* 08 */ i8 level;
@@ -284,9 +294,9 @@ struct Unit {
 
 	/* CHAX */
 	/* 1B */ u8 debuff_pow_sign : 1;
-			 u8 debuff_pow : 3;
-			 u8 debuff_mag_sign : 1;
-			 u8 debuff_mag : 3;
+		u8 debuff_pow : 3;
+		u8 debuff_mag_sign : 1;
+		u8 debuff_mag : 3;
 
 	/* 1C */ u16 items[ITEMSLOT_INV_COUNT];
 	/* 26 */ u8 wexp[UNIT_WEAPON_EXP_COUNT];
@@ -295,22 +305,22 @@ struct Unit {
 
 	/* CHAX */
 	/* 2F */ u8 debuff_skl_sign : 1;
-			 u8 debuff_skl : 3;
-			 u8 debuff_spd_sign : 1;
-			 u8 debuff_spd : 3;
+		u8 debuff_skl : 3;
+		u8 debuff_spd_sign : 1;
+		u8 debuff_spd : 3;
 
 	/* 30 */ u8 debuff_lck_sign : 1;
-			 u8 debuff_lck : 3;
-			 u8 debuff_def_sign : 1;
-			 u8 debuff_def : 3;
+		u8 debuff_lck : 3;
+		u8 debuff_def_sign : 1;
+		u8 debuff_def : 3;
 
 	/* 31 */ u8 debuff_res_sign : 1;
-			 u8 debuff_res : 3;
-			 u8 debuff_mov_sign : 1;
-			 u8 debuff_mov : 3;
+		u8 debuff_res : 3;
+		u8 debuff_mov_sign : 1;
+		u8 debuff_mov : 3;
 
 	/* 32 */ u8 torch : 4;
-			 u8 _unused_32 : 4;
+		u8 _unused_32 : 4;
 
 	/* 33 */ u8 mp;
 
@@ -333,7 +343,8 @@ struct Unit {
 };
 
 // UnitInfo is used for constructing new units
-struct UnitInfo {
+struct UnitInfo
+{
 	/* 00 */ u8 pid;
 	/* 01 */ u8 jid;
 	/* 02 */ u8 pid_lead;
@@ -427,7 +438,8 @@ extern struct Unit EWRAM_DATA gUnitArrayPurple[UNIT_AMOUNT_PURPLE];
  * Per-class MP cap, kept outside JInfo so the vanilla job layout stays
  * untouched. Look it up through the reloc cell, never directly.
  */
-struct ClassMaxMpConfig {
+struct ClassMaxMpConfig
+{
 	i8 mp;	/* 0..UNIT_MP_MAX; i8 keeps it well inside one byte */
 };
 
@@ -439,7 +451,8 @@ extern struct ClassMaxMpConfig const *const gpClassMaxMpConfigTable;
  * outside JInfo, and the reloc cell is the only supported way to read it.
  * Unlisted jobs restore nothing.
  */
-struct ClassMpRecoveryConfig {
+struct ClassMpRecoveryConfig
+{
 	i8 mp;	/* 0..UNIT_MP_MAX; the getter is the only reader */
 };
 
@@ -475,19 +488,18 @@ extern struct ClassMpRecoveryConfig const *const gpClassMpRecoveryConfigTable;
 // The following macros are helpers for building loops that go through all units
 // whether or not those are necessary is debatable
 
-#define FOR_UNITS(begin, end, var_name, body) \
-{ \
-	int _uid; \
-	struct Unit *var_name; \
-	for (_uid = (begin); _uid < (end); ++_uid) \
-	{ \
-		var_name = GetUnit(_uid); \
-		if (!var_name) \
-			continue; \
-		if (!var_name->pinfo) \
-			continue; \
-		body \
-	} \
+#define FOR_UNITS(begin, end, var_name, body)        \
+{                                                    \
+	int _uid;                                    \
+	struct Unit *var_name;                       \
+	for (_uid = (begin); _uid < (end); ++_uid) { \
+		var_name = GetUnit(_uid);            \
+		if (!var_name)                       \
+			continue;                    \
+		if (!var_name->pinfo)                \
+			continue;                    \
+		body                                 \
+	}                                            \
 }
 
 #define FOR_UNITS_FACTION(faction, var_name, body) \
@@ -521,7 +533,8 @@ int GetUnitCon(struct Unit *unit);
  * max status
  * in replace of UNIT_HP_CAP
  */
-struct UnitMaxStatusConfig {
+struct UnitMaxStatusConfig
+{
 	i8 hp, mag, mp, pow, skl, spd, def, res, lck, con, mov;
 	u8 _pad_[2];
 };
@@ -542,7 +555,8 @@ int GetUnitMaxStatusMov(struct Unit *unit);
 int GetUnitMaxStatusCon(struct Unit *unit);
 
 /* dura status */
-enum dura_status_type {
+enum dura_status_type
+{
 	DURA_STATUS_POW = 0,
 	DURA_STATUS_MAG,
 	DURA_STATUS_SKL,

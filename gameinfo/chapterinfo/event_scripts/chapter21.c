@@ -19,8 +19,7 @@
 #include "constants/chapters.h"
 
 // EventScr @ 08671B48
-EventScr CONST_DATA EventScr_Unk_08671B48[] =
-{
+EventScr CONST_DATA EventScr_Unk_08671B48[] = {
 	EvtGotoIfNotFunc(1, IsHard)
 
 	EvtLoadUnits(UnitInfo_Unk_08680694)
@@ -67,8 +66,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 08671C4C
-EventScr CONST_DATA EventScr_Unk_08671C4C[] =
-{
+EventScr CONST_DATA EventScr_Unk_08671C4C[] = {
 	EvtLoadUnits(UnitInfo_Unk_08680784)
 	EvtMoveWait
 	EvtGotoIfNotFunc(9, IsGalleNonBlue)
@@ -88,8 +86,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 08671CA8
-EventScr CONST_DATA EventScr_Unk_08671CA8[] =
-{
+EventScr CONST_DATA EventScr_Unk_08671CA8[] = {
 	EvtGotoIfFlag(2, FLAG_CHAPTER21_5)
 
 	EvtSetFlag(FLAG_CHAPTER21_5)
@@ -118,8 +115,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 08671D34
-EventScr CONST_DATA EventScr_Unk_08671D34[] =
-{
+EventScr CONST_DATA EventScr_Unk_08671D34[] = {
 	EvtGotoIfFlag(2, FLAG_CHAPTER21_8)
 
 	EvtSetFlag(FLAG_CHAPTER21_8)
@@ -148,8 +144,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 08671DC0
-EventScr CONST_DATA EventScr_Unk_08671DC0[] =
-{
+EventScr CONST_DATA EventScr_Unk_08671DC0[] = {
 	EvtLoadUnits(UnitInfo_Unk_08680894)
 	EvtMoveWait
 	EvtClearSkip
@@ -157,8 +152,7 @@ EventScr CONST_DATA EventScr_Unk_08671DC0[] =
 };
 
 // EventScr @ 08671DD4
-EventScr CONST_DATA EventScr_Unk_08671DD4[] =
-{
+EventScr CONST_DATA EventScr_Unk_08671DD4[] = {
 	EvtGotoIfFlag(2, FLAG_CHAPTER21_12)
 
 	EvtSetFlag(FLAG_CHAPTER21_12)
@@ -189,8 +183,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 08671E6C
-EventScr CONST_DATA EventScr_Unk_08671E6C[] =
-{
+EventScr CONST_DATA EventScr_Unk_08671E6C[] = {
 	EvtLoadUnits(UnitInfo_Unk_08680AC4)
 	EvtMoveWait
 	EvtGotoIfNotFunc(9, IsUnknownC4NonBlue)
@@ -204,8 +197,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 08671EA0
-EventScr CONST_DATA EventScr_Unk_08671EA0[] =
-{
+EventScr CONST_DATA EventScr_Unk_08671EA0[] = {
 	EvtOverrideBgm(SONG_25)
 	EvtTalk(MSG_1B7)
 	EvtClearTalk
@@ -215,8 +207,7 @@ EventScr CONST_DATA EventScr_Unk_08671EA0[] =
 };
 
 // EventScr @ 08671EC0
-EventScr CONST_DATA EventScr_Unk_08671EC0[] =
-{
+EventScr CONST_DATA EventScr_Unk_08671EC0[] = {
 	EvtOverrideBgm(SONG_25)
 	EvtTalk(MSG_1B8)
 	EvtClearTalk
@@ -226,8 +217,7 @@ EventScr CONST_DATA EventScr_Unk_08671EC0[] =
 };
 
 // EventScr @ 08671EE0
-EventScr CONST_DATA EventScr_Unk_08671EE0[] =
-{
+EventScr CONST_DATA EventScr_Unk_08671EE0[] = {
 	EvtTalk(MSG_1B9)
 	EvtClearTalk
 	EvtClearSkip
@@ -235,8 +225,7 @@ EventScr CONST_DATA EventScr_Unk_08671EE0[] =
 };
 
 // EventScr @ 08671EF4
-EventScr CONST_DATA EventScr_Unk_08671EF4[] =
-{
+EventScr CONST_DATA EventScr_Unk_08671EF4[] = {
 	EvtTalk(MSG_1BA)
 	EvtClearTalk
 	EvtClearSkip
@@ -244,8 +233,7 @@ EventScr CONST_DATA EventScr_Unk_08671EF4[] =
 };
 
 // EventScr @ 08671F08
-EventScr CONST_DATA EventScr_Unk_08671F08[] =
-{
+EventScr CONST_DATA EventScr_Unk_08671F08[] = {
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -262,8 +250,7 @@ EventScr CONST_DATA EventScr_Unk_08671F08[] =
 };
 
 // EventScr @ 08671F50
-EventScr CONST_DATA EventScr_Unk_08671F50[] =
-{
+EventScr CONST_DATA EventScr_Unk_08671F50[] = {
 	EvtNoSkipNoTextSkip
 	EvtFadeBgmOut(4)
 	EvtGotoIfNotFunc(3, IsMeladyBlue)

@@ -19,8 +19,7 @@
 #include "constants/chapters.h"
 
 // EventScr @ 08672E40
-EventScr CONST_DATA EventScr_Unk_08672E40[] =
-{
+EventScr CONST_DATA EventScr_Unk_08672E40[] = {
 	EvtSetFlag(FLAG_CHAPTER10B_11)
 	EvtCamera(20, 2)
 	EvtFlashCursor(20, 2)
@@ -48,8 +47,7 @@ EventScr CONST_DATA EventScr_Unk_08672E40[] =
 };
 
 // EventScr @ 08672ED8
-EventScr CONST_DATA EventScr_Unk_08672ED8[] =
-{
+EventScr CONST_DATA EventScr_Unk_08672ED8[] = {
 	EvtOverrideBgm(SONG_05)
 	EvtCamera(20, 2)
 	EvtUnitCameraOff
@@ -74,8 +72,7 @@ EventScr CONST_DATA EventScr_Unk_08672ED8[] =
 };
 
 // EventScr @ 08672F64
-EventScr CONST_DATA EventScr_Unk_08672F64[] =
-{
+EventScr CONST_DATA EventScr_Unk_08672F64[] = {
 	EvtOverrideBgm(SONG_14)
 	EvtCamera(8, 8)
 	EvtFlashCursor(8, 8)
@@ -92,8 +89,7 @@ EventScr CONST_DATA EventScr_Unk_08672F64[] =
 };
 
 // EventScr @ 08672FB4
-EventScr CONST_DATA EventScr_Unk_08672FB4[] =
-{
+EventScr CONST_DATA EventScr_Unk_08672FB4[] = {
 	EvtCamera(20, 2)
 	EvtFlashCursor(20, 2)
 	EvtSetBgm(SONG_03)
@@ -109,8 +105,7 @@ EventScr CONST_DATA EventScr_Unk_08672FB4[] =
 };
 
 // EventScr @ 08673000
-EventScr CONST_DATA EventScr_Unk_08673000[] =
-{
+EventScr CONST_DATA EventScr_Unk_08673000[] = {
 	EvtLoadUnits(UnitInfo_Unk_0868220C)
 	EvtMoveWait
 	EvtLoadUnits(UnitInfo_Unk_086821DC)
@@ -124,8 +119,7 @@ EventScr CONST_DATA EventScr_Unk_08673000[] =
 };
 
 // EventScr @ 0867303C
-EventScr CONST_DATA EventScr_Chapter10B_KleinSquadArrives[] =
-{
+EventScr CONST_DATA EventScr_Chapter10B_KleinSquadArrives[] = {
 	EvtOverrideBgm(SONG_02)
 	EvtLoadUnits(UnitInfo_Chapter10B_KleinSquadA)
 	EvtMoveWait
@@ -148,8 +142,7 @@ EventScr CONST_DATA EventScr_Chapter10B_KleinSquadArrives[] =
 };
 
 // EventScr @ 086730B4
-EventScr CONST_DATA EventScr_Chapter10B_TheaSquadArrives[] =
-{
+EventScr CONST_DATA EventScr_Chapter10B_TheaSquadArrives[] = {
 	EvtOverrideBgm(SONG_04)
 	EvtLoadUnits(UnitInfo_Chapter10B_TheaSquadA)
 	EvtMoveWait
@@ -164,8 +157,7 @@ EventScr CONST_DATA EventScr_Chapter10B_TheaSquadArrives[] =
 };
 
 // EventScr @ 086730F4
-EventScr CONST_DATA EventScr_Unk_086730F4[] =
-{
+EventScr CONST_DATA EventScr_Unk_086730F4[] = {
 	EvtGotoIfFlag(9, FLAG_2)
 
 	EvtCamera(20, 2)
@@ -186,8 +178,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 0867315C
-EventScr CONST_DATA EventScr_Unk_0867315C[] =
-{
+EventScr CONST_DATA EventScr_Unk_0867315C[] = {
 	EvtGotoIfFlag(9, FLAG_2)
 
 	EvtLoadUnits(UnitInfo_Unk_0868238C)
@@ -201,8 +192,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 08673190
-EventScr CONST_DATA EventScr_Unk_08673190[] =
-{
+EventScr CONST_DATA EventScr_Unk_08673190[] = {
 	EvtGotoIfFlag(9, FLAG_2)
 
 	EvtCamera(20, 2)
@@ -223,8 +213,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 086731F8
-EventScr CONST_DATA EventScr_Unk_086731F8[] =
-{
+EventScr CONST_DATA EventScr_Unk_086731F8[] = {
 	EvtGotoIfFlag(9, FLAG_2)
 
 	EvtLoadUnits(UnitInfo_Unk_0868223C)
@@ -238,8 +227,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 0867322C
-EventScr CONST_DATA EventScr_Chapter10B_LilinaRecruitsGonzalez[] =
-{
+EventScr CONST_DATA EventScr_Chapter10B_LilinaRecruitsGonzalez[] = {
 	EvtOverrideBgm(SONG_33)
 	EvtTalk(MSG_953)
 	EvtClearTalk
@@ -250,8 +238,7 @@ EventScr CONST_DATA EventScr_Chapter10B_LilinaRecruitsGonzalez[] =
 };
 
 // EventScr @ 08673258
-EventScr CONST_DATA EventScr_Chapter10B_TalkTheaShanna[] =
-{
+EventScr CONST_DATA EventScr_Chapter10B_TalkTheaShanna[] = {
 	EvtLowerBgmVolume
 	EvtTalk(MSG_954)
 	EvtClearTalk
@@ -261,8 +248,7 @@ EventScr CONST_DATA EventScr_Chapter10B_TalkTheaShanna[] =
 };
 
 // EventScr @ 08673274
-EventScr CONST_DATA EventScr_Chapter10B_RoyRecruitsKlein[] =
-{
+EventScr CONST_DATA EventScr_Chapter10B_RoyRecruitsKlein[] = {
 	EvtOverrideBgm(SONG_33)
 	EvtTalk(MSG_957)
 	EvtClearTalk
@@ -276,8 +262,7 @@ EventScr CONST_DATA EventScr_Chapter10B_RoyRecruitsKlein[] =
 };
 
 // EventScr @ 086732C0
-EventScr CONST_DATA EventScr_Chapter10B_ClarineRecruitsKlein[] =
-{
+EventScr CONST_DATA EventScr_Chapter10B_ClarineRecruitsKlein[] = {
 	EvtOverrideBgm(SONG_33)
 	EvtTalk(MSG_958)
 	EvtClearTalk
@@ -290,8 +275,7 @@ EventScr CONST_DATA EventScr_Chapter10B_ClarineRecruitsKlein[] =
 };
 
 // EventScr @ 08673304
-EventScr CONST_DATA EventScr_Chapter10B_ShannaRecruitsThea[] =
-{
+EventScr CONST_DATA EventScr_Chapter10B_ShannaRecruitsThea[] = {
 	EvtOverrideBgm(SONG_33)
 	EvtTalk(MSG_955)
 	EvtClearTalk
@@ -305,8 +289,7 @@ EventScr CONST_DATA EventScr_Chapter10B_ShannaRecruitsThea[] =
 };
 
 // EventScr @ 08673350
-EventScr CONST_DATA EventScr_Chapter10B_KleinRecruitsThea[] =
-{
+EventScr CONST_DATA EventScr_Chapter10B_KleinRecruitsThea[] = {
 	EvtOverrideBgm(SONG_33)
 	EvtTalk(MSG_959)
 	EvtClearTalk
@@ -320,8 +303,7 @@ EventScr CONST_DATA EventScr_Chapter10B_KleinRecruitsThea[] =
 };
 
 // EventScr @ 0867339C
-EventScr CONST_DATA EventScr_Chapter10B_TalkTheaShannaAfterKlein[] =
-{
+EventScr CONST_DATA EventScr_Chapter10B_TalkTheaShannaAfterKlein[] = {
 	EvtOverrideBgm(SONG_12)
 	EvtTalk(MSG_956)
 	EvtClearTalk
@@ -333,8 +315,7 @@ EventScr CONST_DATA EventScr_Chapter10B_TalkTheaShannaAfterKlein[] =
 };
 
 // EventScr @ 086733D4
-EventScr CONST_DATA EventScr_TalkKleinClarine[] =
-{
+EventScr CONST_DATA EventScr_TalkKleinClarine[] = {
 	EvtTalk(MSG_95A)
 	EvtClearTalk
 	EvtClearSkip
@@ -342,8 +323,7 @@ EventScr CONST_DATA EventScr_TalkKleinClarine[] =
 };
 
 // EventScr @ 086733E8
-EventScr CONST_DATA EventScr_Chapter10B_VillageA[] =
-{
+EventScr CONST_DATA EventScr_Chapter10B_VillageA[] = {
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -360,8 +340,7 @@ EventScr CONST_DATA EventScr_Chapter10B_VillageA[] =
 };
 
 // EventScr @ 08673430
-EventScr CONST_DATA EventScr_Chapter10B_VillageB[] =
-{
+EventScr CONST_DATA EventScr_Chapter10B_VillageB[] = {
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -378,8 +357,7 @@ EventScr CONST_DATA EventScr_Chapter10B_VillageB[] =
 };
 
 // EventScr @ 08673478
-EventScr CONST_DATA EventScr_Chapter10B_VillageC[] =
-{
+EventScr CONST_DATA EventScr_Chapter10B_VillageC[] = {
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -396,8 +374,7 @@ EventScr CONST_DATA EventScr_Chapter10B_VillageC[] =
 };
 
 // EventScr @ 086734C0
-EventScr CONST_DATA EventScr_Chapter10B_VillageD[] =
-{
+EventScr CONST_DATA EventScr_Chapter10B_VillageD[] = {
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -433,8 +410,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 08673570
-EventScr CONST_DATA EventScr_Chapter10B_VillageE[] =
-{
+EventScr CONST_DATA EventScr_Chapter10B_VillageE[] = {
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -470,8 +446,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 08673620
-EventScr CONST_DATA EventScr_Chapter10B_VillageF[] =
-{
+EventScr CONST_DATA EventScr_Chapter10B_VillageF[] = {
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -488,8 +463,7 @@ EventScr CONST_DATA EventScr_Chapter10B_VillageF[] =
 };
 
 // EventScr @ 08673668
-EventScr CONST_DATA EventScr_Chapter10B_VillageG[] =
-{
+EventScr CONST_DATA EventScr_Chapter10B_VillageG[] = {
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -506,8 +480,7 @@ EventScr CONST_DATA EventScr_Chapter10B_VillageG[] =
 };
 
 // EventScr @ 086736B0
-EventScr CONST_DATA EventScr_Chapter10B_Victory[] =
-{
+EventScr CONST_DATA EventScr_Chapter10B_Victory[] = {
 	EvtSetBgm(SONG_27)
 	EvtFadeToBlack(4)
 	EvtExitMap

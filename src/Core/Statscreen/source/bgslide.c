@@ -18,17 +18,16 @@ static void BackgroundSlide_Loop(struct MuralBackgroundProc *proc)
 	REG_BG3HOFS = proc->offset / 4;
 }
 
-struct ProcScr CONST_DATA ProcScr_BackgroundSlide[] =
-{
+struct ProcScr CONST_DATA ProcScr_BackgroundSlide[] = {
 	PROC_CALL(BackgroundSlide_Init),
 	PROC_REPEAT(BackgroundSlide_Loop),
 	PROC_END,
 };
 
-ProcPtr StartMuralBackground(ProcPtr parent, void * vram, int pal)
+ProcPtr StartMuralBackground(ProcPtr parent, void *vram, int pal)
 {
 	int i, tileref;
-	u16 * tm = gBg3Tm;
+	u16 *tm = gBg3Tm;
 
 	if (vram == NULL)
 		vram = ((void*) VRAM) + GetBgChrOffset(3);

@@ -1,6 +1,7 @@
 #pragma once
 
-enum BanimIndex {
+enum BanimIndex
+{
 	BANIM_00,
 	BANIM_01,
 	BANIM_02,

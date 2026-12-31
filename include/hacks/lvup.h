@@ -25,7 +25,10 @@ int GetUnitJobBasedDefGrowth(struct Unit *unit);
 int GetUnitJobBasedResGrowth(struct Unit *unit);
 #endif
 
-struct JobGrowthEnt { i8 st[UNIT_STATUS_MAX - 1]; };
+struct JobGrowthEnt
+{
+	i8 st[UNIT_STATUS_MAX - 1];
+};
 // extern struct JobGrowthEnt const gJobGrowthList[0x100];
 extern struct JobGrowthEnt const *const gpJobGrowthList;
 

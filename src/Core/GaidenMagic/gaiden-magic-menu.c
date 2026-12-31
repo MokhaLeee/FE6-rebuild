@@ -71,8 +71,7 @@ static fu8 MenuHelpBoxActiveUnitGaidenBMag(struct MenuProc *menu, struct MenuEnt
  * Seven identical rows: the entry id is the B.Mag list index, and the
  * availability callback hides the slots the unit has not unlocked.
  */
-static struct MenuEntInfo CONST_DATA sGaidenBMagMenuEntries[] =
-{
+static struct MenuEntInfo CONST_DATA sGaidenBMagMenuEntries[] = {
 	{ .label = "", .available = UnitGaidenBMagMenu_Entry_Available, .display = UnitGaidenBMagMenu_Entry_Display, .on_select = UnitGaidenBMagMenu_Entry_Select, .on_switch_in = UnitGaidenBMagMenu_Entry_SwitchIn, .on_switch_out = UnitGaidenBMagMenu_Entry_SwitchOut },
 	{ .label = "", .available = UnitGaidenBMagMenu_Entry_Available, .display = UnitGaidenBMagMenu_Entry_Display, .on_select = UnitGaidenBMagMenu_Entry_Select, .on_switch_in = UnitGaidenBMagMenu_Entry_SwitchIn, .on_switch_out = UnitGaidenBMagMenu_Entry_SwitchOut },
 	{ .label = "", .available = UnitGaidenBMagMenu_Entry_Available, .display = UnitGaidenBMagMenu_Entry_Display, .on_select = UnitGaidenBMagMenu_Entry_Select, .on_switch_in = UnitGaidenBMagMenu_Entry_SwitchIn, .on_switch_out = UnitGaidenBMagMenu_Entry_SwitchOut },
@@ -84,8 +83,7 @@ static struct MenuEntInfo CONST_DATA sGaidenBMagMenuEntries[] =
 	{ 0 }, // end
 };
 
-static struct MenuInfo CONST_DATA sGaidenBMagMenuInfo =
-{
+static struct MenuInfo CONST_DATA sGaidenBMagMenuInfo = {
 	.rect = { 1, 1, 14, 0 },
 	.entries = sGaidenBMagMenuEntries,
 	.on_b_press = MenuActionReturnToUnitActionMenu,
@@ -266,8 +264,7 @@ static void reopen_gaiden_bmag_menu(ProcPtr proc)
 	StartEquipInfoWindow(menu, gActiveUnit, 15, 11);
 }
 
-static struct ProcScr CONST_DATA sProcScr_ReturnToGaidenBMagMenu[] =
-{
+static struct ProcScr CONST_DATA sProcScr_ReturnToGaidenBMagMenu[] = {
 	PROC_CALL(LockGame),
 
 	PROC_CALL(gaiden_bmag_camera_watch),

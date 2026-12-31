@@ -41,7 +41,8 @@
  * runner log alone.
  */
 
-struct CombatArtTestResult {
+struct CombatArtTestResult
+{
 	u16 fails;
 	u16 first_fail;
 };

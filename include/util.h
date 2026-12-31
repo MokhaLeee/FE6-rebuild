@@ -5,7 +5,8 @@
 #include "proc.h"
 #include "text.h"
 
-enum {
+enum
+{
 	INTERPOLATE_LINEAR,
 	INTERPOLATE_SQUARE,
 	INTERPOLATE_CUBIC,
@@ -14,7 +15,8 @@ enum {
 	INTERPOLATE_RCUBIC,
 };
 
-struct PalFadeSt {
+struct PalFadeSt
+{
 	/* 00 */ u16 from_colors[0x10];
 	/* 20 */ u16 const *to_colors;
 	/* 24 */ u16 *pal;

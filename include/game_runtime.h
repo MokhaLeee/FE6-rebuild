@@ -3,7 +3,8 @@
 #include "types.h"
 
 /* Optional startup stages run in their original order around InitProcs. */
-struct GameInitOps {
+struct GameInitOps
+{
 	Func init_save;
 	Func init_sprites;
 };

@@ -47,7 +47,7 @@ static bool BattleCheckTriangleAttack(struct BattleUnit *attacker, struct Battle
 	for (i = 0; i < 4; ++i) {
 		struct Unit *unit;
 
-		int uid = gMapUnit[adjacentLut[i*2+1] + y][adjacentLut[i*2+0] + x];
+		int uid = gMapUnit[adjacentLut[i * 2 + 1] + y][adjacentLut[i * 2 + 0] + x];
 
 		if (!uid)
 			continue;

@@ -6,7 +6,8 @@
 #include "unit.h"
 
 // Flag values for BattleSt::flags
-enum {
+enum
+{
 	BATTLE_FLAG_REAL = (1 << 0),
 	BATTLE_FLAG_SIMULATE = (1 << 1),
 	BATTLE_FLAG_STATSONLY = (1 << 2),
@@ -18,7 +19,8 @@ enum {
 };
 
 // BattleHit::attributes
-enum {
+enum
+{
 	BATTLE_HIT_ATTR_CRIT	  = (1 << 0),
 	BATTLE_HIT_ATTR_MISS	  = (1 << 1),
 	BATTLE_HIT_ATTR_FOLLOWUP  = (1 << 2),
@@ -34,7 +36,8 @@ enum {
 };
 
 // BattleHit::info
-enum {
+enum
+{
 	#define BATTLE_HIT_INFO_ACTOR(n) ((n) << 3)
 
 	BATTLE_HIT_INFO_BEGIN		= (1 << 0),
@@ -44,7 +47,8 @@ enum {
 	BATTLE_HIT_INFO_END		  = (1 << 7),
 };
 
-struct BattleSt {
+struct BattleSt
+{
 	/* 00 */ u8 range;
 	/* 01 */ u8 flags;
 	/* 02 */ i16 damage;
@@ -62,7 +66,8 @@ struct BattleSt {
  * post-action hook).  Keep it to neutral battle facts: per-skill
  * bookkeeping belongs with that skill, not in here.
  */
-struct BattleUnitResult {
+struct BattleUnitResult
+{
 	u16 foe_defeated : 1;	/* the opposing unit died in this battle */
 	u16 hit : 1;		/* this unit landed at least one hit */
 	u16 foe_hit : 1;	/* this unit took at least one hit */
@@ -70,7 +75,8 @@ struct BattleUnitResult {
 	u16 shield_broke : 1;
 };
 
-struct BattleUnit {
+struct BattleUnit
+{
 	/* 00 */ struct Unit unit;
 
 	/* 48 */ u16 weapon;
@@ -164,7 +170,7 @@ void BattleApplyWeaponTriangleEffect(struct BattleUnit *attacker, struct BattleU
 void ComputeBattleUnitSupportBonuses(struct BattleUnit *attacker, struct BattleUnit *defender);
 void ClearBattleHits(void);
 void BattleUnwind(void);
-bool BattleGetFollowUpOrder(struct BattleUnit ** attacker, struct BattleUnit ** defender);
+bool BattleGetFollowUpOrder(struct BattleUnit **attacker, struct BattleUnit **defender);
 bool BattleGenerateHit(struct BattleUnit *attacker, struct BattleUnit *defender);
 void BattleApplyExpGains(void);
 void BattleApplyItemExpGains(void);
@@ -183,7 +189,8 @@ void ClearBattleGlobalState(void);
 void InitObstacleBattleUnit(void);
 void BeginBattleAnimations(void);
 
-enum AnimConfType {
+enum AnimConfType
+{
 	PLAY_ANIMCONF_ON = 0,
 	PLAY_ANIMCONF_OFF = 1,
 	PLAY_ANIMCONF_SOLO_ANIM = 2,
@@ -224,7 +231,8 @@ static inline bool IsBattleActor(const struct BattleUnit *bu)
  *   mp_recover     MP this hit's attacker gained (MpSiphon)
  *   target_mp_cost MP this hit's defender lost (ManaBurn)
  */
-struct BattleHit {
+struct BattleHit
+{
 	u16 attributes;
 	u8 info;
 	i8 damage;

@@ -5,8 +5,8 @@
 
 extern u16 EWRAM_DATA gManimScanlineBufA[DISPLAY_HEIGHT * 2];
 extern u16 EWRAM_DATA gManimScanlineBufB[DISPLAY_HEIGHT * 2];
-extern u16 *EWRAM_DATA gManimScanlineBufs[2];
-extern u16 *EWRAM_DATA gManimActiveScanlineBuf;
+extern u16 * EWRAM_DATA gManimScanlineBufs[2];
+extern u16 * EWRAM_DATA gManimActiveScanlineBuf;
 
 void InitScanlineEffect(void);
 void StartScanlineWindowEffect(void);
@@ -30,7 +30,8 @@ void SetScanlineBufWinR(u16 *buf, int x, int y);
 void MapAnimScanlineCore(u16 *buf, int x, int y, int arg_0C);
 void PrepareGradientScanlineBuf(u16 *buf, u16 arg_02, u16 arg_04, u16 arg_06, u16 arg_30);
 
-struct ManimShiftingSineWaveScanlineBufProc {
+struct ManimShiftingSineWaveScanlineBufProc
+{
 	/* 00 */ PROC_HEADER;
 	/* 29 */ STRUCT_PAD(0x29, 0x64);
 	/* 64 */ i16 phase;

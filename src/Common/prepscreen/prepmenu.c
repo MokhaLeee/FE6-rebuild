@@ -39,7 +39,10 @@ EWRAM_OVERLAY(0) u8 gPrepUnitCount = 0;
 /* the left window: one handle per entry of a menu page, or per item of the
  * picked unit's list.  The two never show at the same time (a menu page is
  * drawn over the item list), so both share the same six slots. */
-enum { PREP_MENU_TEXT_MAX = 6 };
+enum
+{
+	PREP_MENU_TEXT_MAX = 6
+};
 static EWRAM_OVERLAY(0) struct Text gPrepMenuTexts[PREP_MENU_TEXT_MAX];
 static EWRAM_OVERLAY(0) struct Text gPrepScreenTexts_Units[16];
 static EWRAM_OVERLAY(0) struct Text gPrepScreenText_PickLeftBar;

@@ -35,7 +35,8 @@ EWRAM_OVERLAY(0) u16 TmBuff_MssD1[MSS_DUAL_HIGHT * 0x20]; // 20 * 32
 EWRAM_OVERLAY(0) u16 TmBuff_MssD2[MSS_DUAL_HIGHT * 0x20]; // 20 * 32
 EWRAM_OVERLAY(0) struct ModStatScreenSt gMssSt;
 
-enum mss_slide_ops {
+enum mss_slide_ops
+{
 	MSS_SLIDE_IN,
 	MSS_SLIDE_OUT,
 	MSS_SLIDE_NONE,
@@ -52,7 +53,8 @@ enum mss_slide_ops {
  * ever have to be exact, use a pair that sums to 16 (e.g. 14/2 or 13/3); summing
  * to less than 16 makes the whole screen darker instead.
  */
-enum {
+enum
+{
 	MSS_BLEND_EVA = 15, /* BG2: panels */
 	MSS_BLEND_EVB = 4,  /* BG3: backdrop */
 };
@@ -92,7 +94,10 @@ static const struct ProcScr ProcScr_mss_sprites[];
  * the static upper panel (1 <-> 2/3) and right panel (0 <-> 1) would show the
  * other page's glyphs while their page is being prepared.
  */
-enum { MSS_TEXT_PAGE_SLOTS = 90 };
+enum
+{
+	MSS_TEXT_PAGE_SLOTS = 90
+};
 
 static const struct TextInitInfo mss_text_init_info_upper[] = {
 	{ &gMssSt.texts[MSS_TEXT_PNAME], 7 },
@@ -403,7 +408,8 @@ static void mss_sprites_init(struct ProcMssSprite *proc)
 
 #if CONFIG_MSS_TITLE_WHOLE_WORD
 
-enum {
+enum
+{
 	MSS_TITLE_CHUNK_TILES = 2, /* 16x8 OAM = 2x1 tiles */
 	MSS_TITLE_CHUNKS = 8,      /* 4 columns x 2 rows per 64x16 word */
 };
@@ -522,7 +528,10 @@ static const struct ProcScr ProcScr_mss_sprites[] = {
 /**
  * slide
  */
-enum { MSS_SLIDE_EASE_MAX = 16 };
+enum
+{
+	MSS_SLIDE_EASE_MAX = 16
+};
 
 /* ease-out: fast start, slow settle */
 static const u8 s_mss_ease_out[MSS_SLIDE_EASE_MAX + 1] = {

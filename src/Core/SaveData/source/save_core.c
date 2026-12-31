@@ -16,7 +16,8 @@
 #include "trap.h"
 #include "save-hw.h"
 
-u16 Checksum16(void const *data, int size) {
+u16 Checksum16(void const *data, int size)
+{
 	u16 const *data_u16 = data;
 	int i;
 	u32 add_acc = 0;

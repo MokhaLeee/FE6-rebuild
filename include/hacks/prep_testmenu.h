@@ -26,7 +26,8 @@ struct PrepMenuProc;
 struct PrepSubItemProc;
 struct ProcPrepDiscardScreen;
 
-enum prep_probe_screen {
+enum prep_probe_screen
+{
 	PREP_PROBE_SCREEN_NONE = 0,
 	PREP_PROBE_SCREEN_MENU = 1,     /* prep 主菜单 + 二级菜单 */
 	PREP_PROBE_SCREEN_UNITLIST = 2, /* 人物选择 */
@@ -34,7 +35,8 @@ enum prep_probe_screen {
 	PREP_PROBE_SCREEN_DISCARD = 4,  /* 舍弃 */
 };
 
-struct PrepProbe {
+struct PrepProbe
+{
 	/* 0x00 */ u8 screen;       /* enum prep_probe_screen */
 	/* 0x01 */ u8 cursor;       /* 菜单 page_cursor / 列表 cursor_row / 舍弃 sel_slot */
 	/* 0x02 */ u8 submenu;      /* 主菜单 menu_page；物品界面 = action_menu_open；舍弃 = sub_sel */

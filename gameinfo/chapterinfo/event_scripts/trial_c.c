@@ -19,15 +19,13 @@
 #include "constants/chapters.h"
 
 // EventScr @ 08676080
-EventScr CONST_DATA EventScr_Unk_08676080[] =
-{
+EventScr CONST_DATA EventScr_Unk_08676080[] = {
 	EvtClearSkip
 	EvtEnd
 };
 
 // EventScr @ 08676088
-EventScr CONST_DATA EventScr_Unk_08676088[] =
-{
+EventScr CONST_DATA EventScr_Unk_08676088[] = {
 	EvtSleep(64)
 	EvtNextChapter(CHAPTER_TRIAL_C)
 	EvtSleep(1)
@@ -37,8 +35,7 @@ EventScr CONST_DATA EventScr_Unk_08676088[] =
 };
 
 // EventScr @ 086760AC
-EventScr CONST_DATA EventScr_Unk_086760AC[] =
-{
+EventScr CONST_DATA EventScr_Unk_086760AC[] = {
 	EvtGotoIfFunc(3, IsRedPhase)
 
 	EvtClearFlag(FLAG_3)

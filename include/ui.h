@@ -5,25 +5,25 @@
 
 enum
 {
-    // window_theme (including PlaySt::config_window_theme)
+	// window_theme (including PlaySt::config_window_theme)
 
-    UI_WINDOW_THEME_BLUE,
-    UI_WINDOW_THEME_RED,
-    UI_WINDOW_THEME_GRAY,
-    UI_WINDOW_THEME_GREEN,
+	UI_WINDOW_THEME_BLUE,
+	UI_WINDOW_THEME_RED,
+	UI_WINDOW_THEME_GRAY,
+	UI_WINDOW_THEME_GREEN,
 };
 
 enum
 {
-    // PutUiWindowFrame param window_kind
+	// PutUiWindowFrame param window_kind
 
-    UI_WINDOW_REGULAR,
-    UI_WINDOW_FILL,
-    UI_WINDOW_SABLE,
+	UI_WINDOW_REGULAR,
+	UI_WINDOW_FILL,
+	UI_WINDOW_SABLE,
 };
 
 void ApplyUiWindowFramePal(int palid);
-void UnpackUiWindowFrameImg(void * vram);
+void UnpackUiWindowFrameImg(void *vram);
 void ApplyUiStatBarPal(int palid);
 void UnpackUiWindowFrameGraphics2(int window_theme);
 void PutUiWindowFrame(int x, int y, int width, int height, int window_kind);
@@ -34,7 +34,7 @@ int GetUiHandPrevY(void);
 void ClearUi(void);
 void PutUiEntryHover(int x, int y, int width);
 void RemoveUiEntryHover(int x, int y, int width);
-void UnpackUiUnitNameFrameGraphics(void * vram, int palid, int palcount);
+void UnpackUiUnitNameFrameGraphics(void *vram, int palid, int palcount);
 void UnpackUiWindowFrameGraphics(void);
 
 /*

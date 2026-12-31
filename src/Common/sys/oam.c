@@ -3,7 +3,8 @@
 
 #include "armfunc.h"
 
-struct OamSection {
+struct OamSection
+{
 	u16 *buf;
 	void *oam;
 	u16 offset;
@@ -20,9 +21,9 @@ void InitOam(int loSz)
 	sOamLo.offset = 0;
 	sOamLo.count = loSz;
 
-	sOamHi.buf = gOam + loSz*4;
-	sOamHi.oam = (void *) OAM + loSz*8;
-	sOamHi.offset = loSz*8;
+	sOamHi.buf = gOam + loSz * 4;
+	sOamHi.oam = (void *) OAM + loSz * 8;
+	sOamHi.offset = loSz * 8;
 	sOamHi.count = 0x80 - loSz;
 }
 
@@ -61,7 +62,7 @@ void SetObjAffine(int id, fi16 pa, fi16 pb, fi16 pc, fi16 pd)
 	gOam[id*0x10 + 15] = pd;
 }
 
-void PutUnkSprite(struct UnkSprite * sprites, int xBase, int yBase)
+void PutUnkSprite(struct UnkSprite *sprites, int xBase, int yBase)
 {
 	int x, y;
 

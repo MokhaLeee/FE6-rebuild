@@ -8,7 +8,7 @@ extern IWRAM_FUNC u32 VerifySramFast(void const *_src, void *_dest, int size);
 
 const char AgbLibSramVersion[] = "SRAM_F_V102";
 
-static void WriteSramFast(u8 const * src, u8 * dest, int size)
+static void WriteSramFast(u8 const *src, u8 *dest, int size)
 {
 
 	REG_WAITCNT = (REG_WAITCNT & ~3) | 3;
@@ -16,7 +16,7 @@ static void WriteSramFast(u8 const * src, u8 * dest, int size)
 		*dest++ = *src++;
 }
 
-u32 WriteAndVerifySramFast(void const * src, void * dest, int size)
+u32 WriteAndVerifySramFast(void const *src, void *dest, int size)
 {
 	u8 i;
 	u32 errorAddr = 0;
@@ -48,7 +48,7 @@ void WipeSram(void)
 		buf[i] = 0xFFFFFFFF;
 
 	for (i = 0; i < CART_SRAM_SIZE / (int) sizeof(buf); i++)
-		WriteAndVerifySramFast(buf, CART_SRAM + i *sizeof(buf), sizeof(buf));
+		WriteAndVerifySramFast(buf, CART_SRAM + i * sizeof(buf), sizeof(buf));
 
 	STATIC_ASSERT(CART_SRAM_SIZE % sizeof(buf) == 0);
 }

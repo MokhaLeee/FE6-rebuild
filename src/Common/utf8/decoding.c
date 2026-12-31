@@ -80,15 +80,24 @@ void Text_DrawString(struct Text *text, const char *str)
 
 static u32 local_log10(u32 number)
 {
-	if (number >= 100000000) return 9;
-	if (number >= 10000000) return 8;
-	if (number >= 1000000) return 7;
-	if (number >= 100000) return 6;
-	if (number >= 10000) return 5;
-	if (number >= 1000) return 4;
-	if (number >= 100) return 3;
-	if (number >= 10) return 2;
-	if (number >= 1) return 1;
+	if (number >= 100000000)
+		return 9;
+	if (number >= 10000000)
+		return 8;
+	if (number >= 1000000)
+		return 7;
+	if (number >= 100000)
+		return 6;
+	if (number >= 10000)
+		return 5;
+	if (number >= 1000)
+		return 4;
+	if (number >= 100)
+		return 3;
+	if (number >= 10)
+		return 2;
+	if (number >= 1)
+		return 1;
 	return 0;
 }
 

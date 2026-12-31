@@ -6,11 +6,23 @@
 
 #include "constants/flags.h"
 
-enum { EVENT_NOSCRIPT = 1 };
-enum { EVENT_MONEY_MAPCHANGE = 3 };
+enum
+{
+	EVENT_NOSCRIPT = 1
+};
+enum
+{
+	EVENT_MONEY_MAPCHANGE = 3
+};
 
-enum { MAX_CHAPTER_FLAGS = 32 };
-enum { MAX_PERMANENT_FLAGS = 40 };
+enum
+{
+	MAX_CHAPTER_FLAGS = 32
+};
+enum
+{
+	MAX_PERMANENT_FLAGS = 40
+};
 
 enum
 {
@@ -210,7 +222,7 @@ extern struct Text EWRAM_DATA Texts_DemoMonologue[];
 extern struct ProcScr CONST_DATA ProcScr_EndingTimeFlowMonologue[];
 extern struct ProcScr CONST_DATA ProcScr_TrueEnding_SortAllies[];
 extern u8 EWRAM_DATA gEndingSceneKind; // ending related value
-extern EventScr const *CONST_DATA EventScrs_DemoScene[];
+extern EventScr const * CONST_DATA EventScrs_DemoScene[];
 extern struct ProcScr CONST_DATA ProcScr_Epilogue_BgmFadeIn[];
 extern struct ProcScr CONST_DATA ProcScr_Epilogue_BgmFadeOut[];
 

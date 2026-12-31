@@ -9,8 +9,7 @@
 #include "constants/iids.h"
 
 // EventListScr @ 08667FC0
-EventListScr CONST_DATA EventListScr_Unk_08667FC0[] =
-{
+EventListScr CONST_DATA EventListScr_Unk_08667FC0[] = {
 	EvtListTurn(0, EventScr_Unk_0866D528, 1, 0, FACTION_BLUE)
 	EvtListTurn(0, EventScr_Unk_0866D62C, 1, 0, FACTION_RED)
 	EvtListTurn(0, EventScr_Unk_0866D658, 6, 0, FACTION_BLUE)
@@ -23,8 +22,7 @@ EventListScr CONST_DATA EventListScr_Unk_08667FC0[] =
 };
 
 // EventListScr @ 08668024
-EventListScr CONST_DATA EventListScr_Unk_08668024[] =
-{
+EventListScr CONST_DATA EventListScr_Unk_08668024[] = {
 	EvtListTalk(FLAG_CHAPTER8_5, EventScr_Unk_0866D6C0, PID_LILINA, PID_ROY)
 	EvtListTalk(FLAG_CHAPTER8_6, EventScr_Unk_0866D6EC, PID_BORS, PID_GWENDOLYN)
 	EvtListTalk(FLAG_CHAPTER8_6, EventScr_Unk_0866D6EC, PID_GWENDOLYN, PID_BORS)
@@ -35,8 +33,7 @@ EventListScr CONST_DATA EventListScr_Unk_08668024[] =
 };
 
 // EventListScr @ 08668070
-EventListScr CONST_DATA EventListScr_Unk_08668070[] =
-{
+EventListScr CONST_DATA EventListScr_Unk_08668070[] = {
 	EvtListChest(0, IID_ELYSIANWHIP, 0, 0, 9, TILE_COMMAND_CHEST)
 	EvtListChest(0, IID_SILVERAXE, 0, 1, 10, TILE_COMMAND_CHEST)
 	EvtListChest(0, IID_SECRETBOOK, 0, 0, 11, TILE_COMMAND_CHEST)
@@ -54,16 +51,14 @@ EventListScr CONST_DATA EventListScr_Unk_08668070[] =
 };
 
 // EventListScr @ 08668110
-EventListScr CONST_DATA EventListScr_Unk_08668110[] =
-{
+EventListScr CONST_DATA EventListScr_Unk_08668110[] = {
 	EvtListFlag(0, EventScr_GameOver, FLAG_101)
 	EvtListFlag(FLAG_CHAPTER8_15, EventScr_Unk_0866D6AC, FLAG_CHAPTER8_14)
 	EvtListEnd
 };
 
 // ChapterEventInfo @ 0866812C
-struct ChapterEventInfo CONST_DATA ChapterEventInfo_Ch8 =
-{
+struct ChapterEventInfo CONST_DATA ChapterEventInfo_Ch8 = {
 	.event_list_turn = EventListScr_Unk_08667FC0,
 	.event_list_talk = EventListScr_Unk_08668024,
 	.event_list_tile = EventListScr_Unk_08668070,

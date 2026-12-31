@@ -10,8 +10,7 @@
 #include "constants/iids.h"
 
 // EventListScr @ 08669FE4
-EventListScr CONST_DATA EventListScr_Unk_08669FE4[] =
-{
+EventListScr CONST_DATA EventListScr_Unk_08669FE4[] = {
 	EvtListChest(0, IID_ELIXIR, 0, 12, 24, TILE_COMMAND_CHEST)
 	EvtListChest(0, IID_ANTITOXIN, 0, 3, 17, TILE_COMMAND_CHEST)
 	EvtListChest(0, IID_TORCH, 0, 7, 8, TILE_COMMAND_CHEST)
@@ -29,28 +28,24 @@ EventListScr CONST_DATA EventListScr_Unk_08669FE4[] =
 };
 
 // EventListScr @ 0866A084
-EventListScr CONST_DATA EventListScr_Unk_0866A084[] =
-{
+EventListScr CONST_DATA EventListScr_Unk_0866A084[] = {
 	EvtListTurn(0, EventScr_Unk_08674F00, 1, 0, FACTION_BLUE)
 	EvtListEnd
 };
 
 // EventListScr @ 0866A094
-EventListScr CONST_DATA EventListScr_Unk_0866A094[] =
-{
+EventListScr CONST_DATA EventListScr_Unk_0866A094[] = {
 	EvtListEnd
 };
 
 // EventListScr @ 0866A098
-EventListScr CONST_DATA EventListScr_Unk_0866A098[] =
-{
+EventListScr CONST_DATA EventListScr_Unk_0866A098[] = {
 	EvtListFlag(0, EventScr_GameOver, FLAG_101)
 	EvtListEnd
 };
 
 // ChapterEventInfo @ 0866A0A8
-struct ChapterEventInfo CONST_DATA ChapterEventInfo_Ch12x =
-{
+struct ChapterEventInfo CONST_DATA ChapterEventInfo_Ch12x = {
 	.event_list_turn = EventListScr_Unk_0866A084,
 	.event_list_talk = EventListScr_Unk_0866A094,
 	.event_list_tile = EventListScr_Unk_08669FE4,

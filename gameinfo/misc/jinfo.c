@@ -40,8 +40,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 12,
 		.growth_lck = 40,
 		.attributes = UNIT_ATTR_LORD | UNIT_ATTR_LOCK_ROY,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_SWORD] = WEXP_D,
 		},
 		.banim_info = BanimInfo_Roy,
@@ -83,8 +82,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 15,
 		.growth_lck = 30,
 		.attributes = 0,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_SWORD] = WEXP_D,
 		},
 		.banim_info = BanimInfo_Mercenary,
@@ -125,8 +123,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 15,
 		.growth_lck = 30,
 		.attributes = 0,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_SWORD] = WEXP_D,
 		},
 		.mov_table = MoveTable_Footie,
@@ -168,8 +165,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 10,
 		.growth_lck = 25,
 		.attributes = UNIT_ATTR_PROMOTED,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_SWORD] = WEXP_C,
 			[ITEM_KIND_AXE] = WEXP_E,
 		},
@@ -213,8 +209,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 10,
 		.growth_lck = 25,
 		.attributes = UNIT_ATTR_PROMOTED,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_SWORD] = WEXP_C,
 			[ITEM_KIND_AXE] = WEXP_E,
 		},
@@ -257,8 +252,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 17,
 		.growth_lck = 30,
 		.attributes = UNIT_ATTR_LOCK_MYRM,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_SWORD] = WEXP_D,
 		},
 		.banim_info = BanimInfo_Myrmidon,
@@ -301,8 +295,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 17,
 		.growth_lck = 30,
 		.attributes = UNIT_ATTR_LOCK_MYRM,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_SWORD] = WEXP_D,
 		},
 		.banim_info = BanimInfo_Myrmidon_F,
@@ -345,8 +338,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 12,
 		.growth_lck = 25,
 		.attributes = UNIT_ATTR_CRITBONUS | UNIT_ATTR_PROMOTED | UNIT_ATTR_LOCK_MYRM,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_SWORD] = WEXP_C,
 		},
 		.banim_info = BanimInfo_Swordmaster,
@@ -389,8 +381,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 12,
 		.growth_lck = 25,
 		.attributes = UNIT_ATTR_CRITBONUS | UNIT_ATTR_PROMOTED | UNIT_ATTR_LOCK_MYRM,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_SWORD] = WEXP_C,
 		},
 		.banim_info = BanimInfo_Swordmaster_F,
@@ -432,8 +423,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 10,
 		.growth_lck = 15,
 		.attributes = 0,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_AXE] = WEXP_D,
 		},
 		.banim_info = BanimInfo_Fighter,
@@ -475,8 +465,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 7,
 		.growth_lck = 15,
 		.attributes = UNIT_ATTR_PROMOTED,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_AXE] = WEXP_C,
 			[ITEM_KIND_BOW] = WEXP_E,
 		},
@@ -518,8 +507,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 5,
 		.growth_lck = 25,
 		.attributes = 0,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_LANCE] = WEXP_D,
 		},
 		.banim_info = BanimInfo_Armor,
@@ -562,8 +550,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 5,
 		.growth_lck = 25,
 		.attributes = 0,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_LANCE] = WEXP_D,
 		},
 		.banim_info = BanimInfo_Armor_F,
@@ -606,8 +593,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 15,
 		.growth_lck = 20,
 		.attributes = UNIT_ATTR_PROMOTED,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_LANCE] = WEXP_C,
 			[ITEM_KIND_AXE] = WEXP_E,
 		},
@@ -651,8 +637,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 15,
 		.growth_lck = 20,
 		.attributes = UNIT_ATTR_PROMOTED,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_LANCE] = WEXP_C,
 			[ITEM_KIND_AXE] = WEXP_E,
 		},
@@ -695,8 +680,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 10,
 		.growth_lck = 35,
 		.attributes = UNIT_ATTR_BALLISTA,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_BOW] = WEXP_D,
 		},
 		.banim_info = BanimInfo_Archer,
@@ -738,8 +722,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 10,
 		.growth_lck = 35,
 		.attributes = UNIT_ATTR_BALLISTA,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_BOW] = WEXP_D,
 		},
 		.banim_info = BanimInfo_Archer_F,
@@ -782,8 +765,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 15,
 		.growth_lck = 30,
 		.attributes = UNIT_ATTR_BALLISTA | UNIT_ATTR_PROMOTED,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_BOW] = WEXP_C,
 		},
 		.banim_info = BanimInfo_Sniper,
@@ -826,8 +808,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 15,
 		.growth_lck = 30,
 		.attributes = UNIT_ATTR_BALLISTA | UNIT_ATTR_PROMOTED,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_BOW] = WEXP_C,
 		},
 		.banim_info = BanimInfo_Sniper_F,
@@ -872,8 +853,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 50,
 		.growth_lck = 45,
 		.attributes = 0,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_STAFF] = WEXP_D,
 		},
 		.banim_info = BanimInfo_Priest,
@@ -918,8 +898,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 50,
 		.growth_lck = 45,
 		.attributes = 0,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_STAFF] = WEXP_D,
 		},
 		.banim_info = BanimInfo_Cleric,
@@ -965,8 +944,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 40,
 		.growth_lck = 40,
 		.attributes = UNIT_ATTR_PROMOTED,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_STAFF] = WEXP_C,
 			[ITEM_KIND_LIGHT] = WEXP_D,
 		},
@@ -1013,8 +991,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 40,
 		.growth_lck = 40,
 		.attributes = UNIT_ATTR_PROMOTED,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_STAFF] = WEXP_C,
 			[ITEM_KIND_LIGHT] = WEXP_D,
 		},
@@ -1061,8 +1038,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 35,
 		.growth_lck = 20,
 		.attributes = 0,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_ANIMA] = WEXP_D,
 		},
 		.banim_info = BanimInfo_Mage,
@@ -1107,8 +1083,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 35,
 		.growth_lck = 20,
 		.attributes = 0,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_ANIMA] = WEXP_D,
 		},
 		.banim_info = BanimInfo_Mage_F,
@@ -1151,8 +1126,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 25,
 		.growth_lck = 15,
 		.attributes = UNIT_ATTR_PROMOTED,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_STAFF] = WEXP_E,
 			[ITEM_KIND_ANIMA] = WEXP_C,
 		},
@@ -1196,8 +1170,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 25,
 		.growth_lck = 15,
 		.attributes = UNIT_ATTR_PROMOTED,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_STAFF] = WEXP_E,
 			[ITEM_KIND_ANIMA] = WEXP_C,
 		},
@@ -1241,8 +1214,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 37,
 		.growth_lck = 20,
 		.attributes = 0,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_ELDER] = WEXP_D,
 		},
 		.banim_info = BanimInfo_Shaman,
@@ -1285,8 +1257,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 37,
 		.growth_lck = 20,
 		.attributes = 0,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_ELDER] = WEXP_D,
 		},
 		.banim_info = BanimInfo_Shaman_F,
@@ -1329,8 +1300,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 27,
 		.growth_lck = 20,
 		.attributes = UNIT_ATTR_PROMOTED,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_STAFF] = WEXP_E,
 			[ITEM_KIND_ELDER] = WEXP_C,
 		},
@@ -1374,8 +1344,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 27,
 		.growth_lck = 20,
 		.attributes = UNIT_ATTR_PROMOTED,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_STAFF] = WEXP_E,
 			[ITEM_KIND_ELDER] = WEXP_C,
 		},
@@ -1418,8 +1387,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 12,
 		.growth_lck = 30,
 		.attributes = UNIT_ATTR_MOUNTED | UNIT_ATTR_RE_MOVE | UNIT_ATTR_MOUNT_ICON,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_SWORD] = WEXP_E,
 			[ITEM_KIND_LANCE] = WEXP_D,
 		},
@@ -1461,8 +1429,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 12,
 		.growth_lck = 30,
 		.attributes = UNIT_ATTR_MOUNTED | UNIT_ATTR_RE_MOVE | UNIT_ATTR_MOUNT_ICON,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_SWORD] = WEXP_D,
 			[ITEM_KIND_LANCE] = WEXP_E,
 		},
@@ -1505,8 +1472,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 17,
 		.growth_lck = 25,
 		.attributes = UNIT_ATTR_MOUNTED | UNIT_ATTR_RE_MOVE | UNIT_ATTR_PROMOTED | UNIT_ATTR_MOUNT_ICON,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_SWORD] = WEXP_D,
 			[ITEM_KIND_LANCE] = WEXP_C,
 			[ITEM_KIND_AXE] = WEXP_E,
@@ -1550,8 +1516,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 17,
 		.growth_lck = 25,
 		.attributes = UNIT_ATTR_MOUNTED | UNIT_ATTR_RE_MOVE | UNIT_ATTR_PROMOTED | UNIT_ATTR_MOUNT_ICON,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_SWORD] = WEXP_C,
 			[ITEM_KIND_LANCE] = WEXP_D,
 			[ITEM_KIND_AXE] = WEXP_E,
@@ -1595,8 +1560,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 30,
 		.growth_lck = 45,
 		.attributes = UNIT_ATTR_MOUNTED | UNIT_ATTR_RE_MOVE | UNIT_ATTR_MOUNT_ICON,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_STAFF] = WEXP_D,
 		},
 		.banim_info = BanimInfo_Troubadour,
@@ -1639,8 +1603,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 20,
 		.growth_lck = 40,
 		.attributes = UNIT_ATTR_MOUNTED | UNIT_ATTR_RE_MOVE | UNIT_ATTR_PROMOTED | UNIT_ATTR_MOUNT_ICON,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_STAFF] = WEXP_C,
 			[ITEM_KIND_ANIMA] = WEXP_E,
 		},
@@ -1683,8 +1646,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 15,
 		.growth_lck = 30,
 		.attributes = UNIT_ATTR_MOUNTED | UNIT_ATTR_RE_MOVE | UNIT_ATTR_MOUNT_ICON,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_BOW] = WEXP_D,
 		},
 		.banim_info = BanimInfo_Nomad,
@@ -1726,8 +1688,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 15,
 		.growth_lck = 30,
 		.attributes = UNIT_ATTR_MOUNTED | UNIT_ATTR_RE_MOVE | UNIT_ATTR_MOUNT_ICON,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_BOW] = WEXP_D,
 		},
 		.banim_info = BanimInfo_Nomad_F,
@@ -1770,8 +1731,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 10,
 		.growth_lck = 25,
 		.attributes = UNIT_ATTR_MOUNTED | UNIT_ATTR_RE_MOVE | UNIT_ATTR_PROMOTED | UNIT_ATTR_MOUNT_ICON,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_SWORD] = WEXP_E,
 			[ITEM_KIND_BOW] = WEXP_C,
 		},
@@ -1815,8 +1775,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 10,
 		.growth_lck = 25,
 		.attributes = UNIT_ATTR_MOUNTED | UNIT_ATTR_RE_MOVE | UNIT_ATTR_PROMOTED | UNIT_ATTR_MOUNT_ICON,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_SWORD] = WEXP_E,
 			[ITEM_KIND_BOW] = WEXP_C,
 		},
@@ -1860,8 +1819,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 25,
 		.growth_lck = 35,
 		.attributes = UNIT_ATTR_MOUNTED | UNIT_ATTR_RE_MOVE | UNIT_ATTR_PEGASUS_ICON,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_LANCE] = WEXP_D,
 		},
 		.banim_info = BanimInfo_Pegasusknight,
@@ -1904,8 +1862,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 20,
 		.growth_lck = 30,
 		.attributes = UNIT_ATTR_MOUNTED | UNIT_ATTR_RE_MOVE | UNIT_ATTR_PROMOTED | UNIT_ATTR_PEGASUS_ICON,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_SWORD] = WEXP_E,
 			[ITEM_KIND_LANCE] = WEXP_C,
 		},
@@ -1948,8 +1905,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 10,
 		.growth_lck = 25,
 		.attributes = UNIT_ATTR_MOUNTED | UNIT_ATTR_RE_MOVE | UNIT_ATTR_WYVERN_ICON,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_LANCE] = WEXP_D,
 		},
 		.banim_info = BanimInfo_Wyvernrider,
@@ -1991,8 +1947,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 10,
 		.growth_lck = 25,
 		.attributes = UNIT_ATTR_MOUNTED | UNIT_ATTR_RE_MOVE | UNIT_ATTR_WYVERN_ICON,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_LANCE] = WEXP_D,
 		},
 		.banim_info = BanimInfo_Wyvernrider_F,
@@ -2035,8 +1990,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 7,
 		.growth_lck = 20,
 		.attributes = UNIT_ATTR_MOUNTED | UNIT_ATTR_RE_MOVE | UNIT_ATTR_PROMOTED | UNIT_ATTR_WYVERN_ICON,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_SWORD] = WEXP_E,
 			[ITEM_KIND_LANCE] = WEXP_C,
 		},
@@ -2080,8 +2034,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 7,
 		.growth_lck = 20,
 		.attributes = UNIT_ATTR_MOUNTED | UNIT_ATTR_RE_MOVE | UNIT_ATTR_PROMOTED | UNIT_ATTR_WYVERN_ICON,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_SWORD] = WEXP_E,
 			[ITEM_KIND_LANCE] = WEXP_C,
 		},
@@ -2120,8 +2073,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 10,
 		.growth_lck = 25,
 		.attributes = 0,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_LANCE] = WEXP_E,
 		},
 		.banim_info = BanimInfo_Soldier,
@@ -2163,8 +2115,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 10,
 		.growth_lck = 15,
 		.attributes = 0,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_AXE] = WEXP_D,
 		},
 		.banim_info = BanimInfo_Brigand,
@@ -2207,8 +2158,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 10,
 		.growth_lck = 15,
 		.attributes = 0,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_AXE] = WEXP_D,
 		},
 		.banim_info = BanimInfo_Pirate,
@@ -2251,8 +2201,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 10,
 		.growth_lck = 15,
 		.attributes = UNIT_ATTR_CRITBONUS | UNIT_ATTR_PROMOTED,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_AXE] = WEXP_C,
 		},
 		.banim_info = BanimInfo_Berserker,
@@ -2294,8 +2243,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 20,
 		.growth_lck = 40,
 		.attributes = UNIT_ATTR_STEAL | UNIT_ATTR_THIEF,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_SWORD] = WEXP_E,
 		},
 		.banim_info = BanimInfo_Thief,
@@ -2337,8 +2285,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 20,
 		.growth_lck = 40,
 		.attributes = UNIT_ATTR_STEAL | UNIT_ATTR_THIEF,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_SWORD] = WEXP_E,
 		},
 		.banim_info = BanimInfo_Thief_F,
@@ -2643,8 +2590,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 0,
 		.growth_lck = 0,
 		.attributes = UNIT_ATTR_PROMOTED,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_SWORD] = WEXP_A,
 		},
 		.banim_info = BanimInfo_King,
@@ -2850,8 +2796,7 @@ GAMEINFO_DATA struct JInfo const JInfoTable[] = {
 		.growth_res = 10,
 		.growth_lck = 15,
 		.attributes = UNIT_ATTR_PROMOTED | UNIT_ATTR_LORD | UNIT_ATTR_LOCK_ROY,
-		.wexp =
-		{
+		.wexp = {
 			[ITEM_KIND_SWORD] = WEXP_A,
 		},
 		.banim_info = BanimInfo_Roy_Promoted,

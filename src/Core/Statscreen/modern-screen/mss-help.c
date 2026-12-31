@@ -34,7 +34,8 @@
 
 /* ---------------------------------------------------------------- page 0 */
 
-enum mss_help_page0_id {
+enum mss_help_page0_id
+{
 	MH0_COND,
 	MH0_AFFIN,
 	MH0_SUP,
@@ -72,7 +73,8 @@ enum mss_help_page0_id {
 
 /* ---------------------------------------------------------------- page 2 */
 
-enum mss_help_page2_id {
+enum mss_help_page2_id
+{
 	MH2_LV,
 	MH2_EXP,
 	MH2_HP,
@@ -101,7 +103,8 @@ enum mss_help_page2_id {
 
 /* ---------------------------------------------------------------- page 3 */
 
-enum mss_help_page3_id {
+enum mss_help_page3_id
+{
 	MH3_LV,
 	MH3_EXP,
 	MH3_HP,

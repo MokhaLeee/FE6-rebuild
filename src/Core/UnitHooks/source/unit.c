@@ -276,8 +276,7 @@ void SetUnitStatus(struct Unit *unit, int status)
 	}
 }
 
-static char const *CONST_DATA sStatusNameStringLut[] =
-{
+static char const * CONST_DATA sStatusNameStringLut[] = {
 	[UNIT_STATUS_BERSERK]  = TEXT("バサーク", "Berserk"),
 	[UNIT_STATUS_SILENCED] = TEXT("サイレス", "Silence"),
 	[UNIT_STATUS_SLEEP]	= TEXT("スリープ", "Sleep"),
@@ -631,8 +630,7 @@ inline bool CanUnitCrossTerrain(struct Unit *unit, int terrain)
 
 void UnitSyncMovement(struct Unit *unit)
 {
-	if (unit->flags & UNIT_FLAG_RESCUING)
-	{
+	if (unit->flags & UNIT_FLAG_RESCUING) {
 		struct Unit *rescue = GetUnit(unit->rescue);
 
 		rescue->x = unit->x;
@@ -802,7 +800,7 @@ int GetUnitMagRange(struct Unit *unit)
 
 bool UnitKnowsMagic(struct Unit *unit)
 {
-	u8 combinedWeaponExp = 0; 
+	u8 combinedWeaponExp = 0;
 
 	combinedWeaponExp |= unit->wexp[ITEM_KIND_STAFF];
 	combinedWeaponExp |= unit->wexp[ITEM_KIND_ANIMA];
@@ -904,8 +902,8 @@ bool CanActiveUnitStillMove(void)
 	int i;
 
 	for (i = 0; i < 4; ++i) {
-		int xLocal = xUnit + adjLut[i*2+0];
-		int yLocal = yUnit + adjLut[i*2+1];
+		int xLocal = xUnit + adjLut[i * 2 + 0];
+		int yLocal = yUnit + adjLut[i * 2 + 1];
 
 		int cost;
 

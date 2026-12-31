@@ -18,8 +18,7 @@
 #include "constants/iids.h"
 #include "constants/chapters.h"
 
-EventScr CONST_DATA EventScr_Chapter5_Opening[] =
-{
+EventScr CONST_DATA EventScr_Chapter5_Opening[] = {
 	EvtCamera(2, 14)
 	EvtSleep(16)
 	EvtTalk(MSG_081)
@@ -42,8 +41,7 @@ EventScr CONST_DATA EventScr_Chapter5_Opening[] =
 	EvtEnd
 };
 
-EventScr CONST_DATA EventScr_Chapter5_SaulDorothyScene[] =
-{
+EventScr CONST_DATA EventScr_Chapter5_SaulDorothyScene[] = {
 	EvtOverrideBgm(SONG_32)
 	EvtCamera(10, 0)
 	EvtUnitCameraOff
@@ -66,8 +64,7 @@ EventScr CONST_DATA EventScr_Chapter5_SaulDorothyScene[] =
 	EvtEnd
 };
 
-EventScr CONST_DATA EventScr_Chapter5_OpenBarrier[] =
-{
+EventScr CONST_DATA EventScr_Chapter5_OpenBarrier[] = {
 	EvtGotoIfFunc(1, IsBluePhase)
 
 	EvtClearFlag(FLAG_CHAPTER5_BARRIER)
@@ -96,8 +93,7 @@ EvtLabel(9)
 	EvtEnd
 };
 
-EventScr CONST_DATA EventScr_Chapter5_Village[] =
-{
+EventScr CONST_DATA EventScr_Chapter5_Village[] = {
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -114,8 +110,7 @@ EventScr CONST_DATA EventScr_Chapter5_Village[] =
 	EvtEnd
 };
 
-EventScr CONST_DATA EventScr_Chapter5_HouseA[] =
-{
+EventScr CONST_DATA EventScr_Chapter5_HouseA[] = {
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -129,8 +124,7 @@ EventScr CONST_DATA EventScr_Chapter5_HouseA[] =
 	EvtEnd
 };
 
-EventScr CONST_DATA EventScr_Chapter5_HouseB[] =
-{
+EventScr CONST_DATA EventScr_Chapter5_HouseB[] = {
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -144,8 +138,7 @@ EventScr CONST_DATA EventScr_Chapter5_HouseB[] =
 	EvtEnd
 };
 
-EventScr CONST_DATA EventScr_Chapter5_HouseC[] =
-{
+EventScr CONST_DATA EventScr_Chapter5_HouseC[] = {
 	EvtLowerBgmVolume
 	EvtFadeToBlack(16)
 	EvtExitMap
@@ -159,8 +152,7 @@ EventScr CONST_DATA EventScr_Chapter5_HouseC[] =
 	EvtEnd
 };
 
-EventScr CONST_DATA EventScr_Chapter5_Victory[] =
-{
+EventScr CONST_DATA EventScr_Chapter5_Victory[] = {
 	EvtFadeToBlack(16)
 	EvtExitMap
 	EvtBackground(BACKGROUND_5)

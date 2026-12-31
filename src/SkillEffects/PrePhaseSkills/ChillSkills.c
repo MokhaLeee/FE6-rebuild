@@ -32,7 +32,8 @@
  * once the camera settles.
  */
 
-struct chill_def {
+struct chill_def
+{
 	u16 sid;
 	u8 dura;
 	int (*getter)(struct Unit *unit);
@@ -48,7 +49,8 @@ static const struct chill_def s_chill_defs[] = {
 	{ SID_ChillRes, DURA_STATUS_RES, GetUnitResistance },
 };
 
-struct ProcPrePhaseChill {
+struct ProcPrePhaseChill
+{
 	PROC_HEADER;
 
 	const struct chill_def *def;

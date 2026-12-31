@@ -2,7 +2,8 @@
 
 #include "types.h"
 
-enum icon_sheet_idx {
+enum icon_sheet_idx
+{
 	ICON_SHEET_VANILLA,
 	ICON_SHEET_AFFIN,
 	ICON_SHEET_MOUNT,
@@ -29,7 +30,7 @@ void InitIcons(void);
 void ClearIcons(void);
 void ApplyIconPalettes(int palid);
 void ApplyIconPalette(int num, int palid);
-void PutIcon(u16 * tm, int icon, int tileref);
+void PutIcon(u16 *tm, int icon, int tileref);
 void ClearIcon(int icon);
 void PutIconObjImg(int icon, int chr);
 

@@ -4,25 +4,28 @@
 
 struct UnkSprite
 {
-    /* 00 */ int oam01;
-    /* 02 */ u16 oam2;
-    /* 04 */ short x;
-    /* 06 */ short y;
+	/* 00 */ int oam01;
+	/* 02 */ u16 oam2;
+	/* 04 */ short x;
+	/* 06 */ short y;
 };
 
-struct OamView { u16 oam0, oam1, oam2, aff; };
+struct OamView
+{
+	u16 oam0, oam1, oam2, aff;
+};
 
 void InitOam(int loSz);
 int GetOamSplice(void);
 void SyncHiOam(void);
 void SyncLoOam(void);
 void SetObjAffine(int id, fi16 pa, fi16 pb, fi16 pc, fi16 pd);
-void PutUnkSprite(struct UnkSprite * sprites, int xBase, int yBase);
+void PutUnkSprite(struct UnkSprite *sprites, int xBase, int yBase);
 
 extern u16 gOam[0x200];
-extern u16 * gOamHiPutIt;
-extern u16 * gOamLoPutIt;
-extern struct OamView * gOamAffinePutIt;
+extern u16 *gOamHiPutIt;
+extern u16 *gOamLoPutIt;
+extern struct OamView *gOamAffinePutIt;
 extern u16 gOamAffinePutId;
 
 #define OAM0_Y(ay)          ((ay) & 0x00FF)
@@ -74,8 +77,8 @@ extern u16 gOamAffinePutId;
 #define OAM2_PAL_MASK       0xF000
 
 #define SetObjAffineAuto(id, angle, x_scale, y_scale) \
-    SetObjAffine((id), \
-        Div(+COS_Q12((angle)) << 4, (x_scale)), \
-        Div(-SIN_Q12((angle)) << 4, (y_scale)), \
-        Div(+SIN_Q12((angle)) << 4, (x_scale)), \
-        Div(+COS_Q12((angle)) << 4, (y_scale)))
+	SetObjAffine((id), \
+		Div(+COS_Q12((angle)) << 4, (x_scale)), \
+		Div(-SIN_Q12((angle)) << 4, (y_scale)), \
+		Div(+SIN_Q12((angle)) << 4, (x_scale)), \
+		Div(+COS_Q12((angle)) << 4, (y_scale)))

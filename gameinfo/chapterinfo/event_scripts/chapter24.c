@@ -19,8 +19,7 @@
 #include "constants/chapters.h"
 
 // EventScr @ 08672818
-EventScr CONST_DATA EventScr_Unk_08672818[] =
-{
+EventScr CONST_DATA EventScr_Unk_08672818[] = {
 	EvtLoadUnitsParty(UnitInfo_Unk_086818F8)
 	EvtMoveWait
 	EvtCameraUnit(PID_ROY)
@@ -39,8 +38,7 @@ EventScr CONST_DATA EventScr_Unk_08672818[] =
 };
 
 // EventScr @ 08672874
-EventScr CONST_DATA EventScr_Unk_08672874[] =
-{
+EventScr CONST_DATA EventScr_Unk_08672874[] = {
 	EvtLoadUnits(UnitInfo_Unk_08681B68)
 	EvtMoveWait
 	EvtFunc(Chapter24_CountReinforcementWave)
@@ -49,8 +47,7 @@ EventScr CONST_DATA EventScr_Unk_08672874[] =
 };
 
 // EventScr @ 08672890
-EventScr CONST_DATA EventScr_Unk_08672890[] =
-{
+EventScr CONST_DATA EventScr_Unk_08672890[] = {
 	EvtLoadUnits(UnitInfo_Unk_08681B88)
 	EvtMoveWait
 	EvtFunc(Chapter24_CountReinforcementWave)
@@ -59,8 +56,7 @@ EventScr CONST_DATA EventScr_Unk_08672890[] =
 };
 
 // EventScr @ 086728AC
-EventScr CONST_DATA EventScr_Unk_086728AC[] =
-{
+EventScr CONST_DATA EventScr_Unk_086728AC[] = {
 	EvtLoadUnits(UnitInfo_Unk_08681BA8)
 	EvtMoveWait
 	EvtFunc(Chapter24_CountReinforcementWave)
@@ -69,8 +65,7 @@ EventScr CONST_DATA EventScr_Unk_086728AC[] =
 };
 
 // EventScr @ 086728C8
-EventScr CONST_DATA EventScr_Unk_086728C8[] =
-{
+EventScr CONST_DATA EventScr_Unk_086728C8[] = {
 	EvtLoadUnits(UnitInfo_Unk_08681BC8)
 	EvtMoveWait
 	EvtFunc(Chapter24_CountReinforcementWave)
@@ -79,8 +74,7 @@ EventScr CONST_DATA EventScr_Unk_086728C8[] =
 };
 
 // EventScr @ 086728E4
-EventScr CONST_DATA EventScr_Unk_086728E4[] =
-{
+EventScr CONST_DATA EventScr_Unk_086728E4[] = {
 	EvtLoadUnits(UnitInfo_Unk_08681BE8)
 	EvtMoveWait
 	EvtFunc(Chapter24_CountReinforcementWave)
@@ -89,8 +83,7 @@ EventScr CONST_DATA EventScr_Unk_086728E4[] =
 };
 
 // EventScr @ 08672900
-EventScr CONST_DATA EventScr_Unk_08672900[] =
-{
+EventScr CONST_DATA EventScr_Unk_08672900[] = {
 	EvtLoadUnits(UnitInfo_Unk_08681C08)
 	EvtMoveWait
 	EvtFunc(Chapter24_CountReinforcementWave)
@@ -99,8 +92,7 @@ EventScr CONST_DATA EventScr_Unk_08672900[] =
 };
 
 // EventScr @ 0867291C
-EventScr CONST_DATA EventScr_Unk_0867291C[] =
-{
+EventScr CONST_DATA EventScr_Unk_0867291C[] = {
 	EvtFunc(Chapter24_ResetReinforcementCount)
 	EvtOverrideBgm(SONG_3D)
 	EvtFadeToBlack(16)
@@ -117,8 +109,7 @@ EventScr CONST_DATA EventScr_Unk_0867291C[] =
 };
 
 // EventScr @ 0867296C
-EventScr CONST_DATA EventScr_Unk_0867296C[] =
-{
+EventScr CONST_DATA EventScr_Unk_0867296C[] = {
 	EvtFunc(Chapter24_ResetReinforcementCount)
 	EvtOverrideBgm(SONG_3D)
 	EvtFadeToBlack(16)
@@ -135,8 +126,7 @@ EventScr CONST_DATA EventScr_Unk_0867296C[] =
 };
 
 // EventScr @ 086729BC
-EventScr CONST_DATA EventScr_Unk_086729BC[] =
-{
+EventScr CONST_DATA EventScr_Unk_086729BC[] = {
 	EvtFunc(Chapter24_ResetReinforcementCount)
 	EvtOverrideBgm(SONG_3D)
 	EvtFadeToBlack(16)
@@ -153,8 +143,7 @@ EventScr CONST_DATA EventScr_Unk_086729BC[] =
 };
 
 // EventScr @ 08672A0C
-EventScr CONST_DATA EventScr_Unk_08672A0C[] =
-{
+EventScr CONST_DATA EventScr_Unk_08672A0C[] = {
 	EvtFunc(Chapter24_ResetReinforcementCount)
 	EvtOverrideBgm(SONG_3D)
 	EvtFadeToBlack(16)
@@ -171,8 +160,7 @@ EventScr CONST_DATA EventScr_Unk_08672A0C[] =
 };
 
 // EventScr @ 08672A5C
-EventScr CONST_DATA EventScr_Unk_08672A5C[] =
-{
+EventScr CONST_DATA EventScr_Unk_08672A5C[] = {
 	EvtFunc(Chapter24_ResetReinforcementCount)
 	EvtOverrideBgm(SONG_3D)
 	EvtFadeToBlack(16)
@@ -189,8 +177,7 @@ EventScr CONST_DATA EventScr_Unk_08672A5C[] =
 };
 
 // EventScr @ 08672AAC
-EventScr CONST_DATA EventScr_Unk_08672AAC[] =
-{
+EventScr CONST_DATA EventScr_Unk_08672AAC[] = {
 	EvtFunc(Chapter24_ResetReinforcementCount)
 	EvtOverrideBgm(SONG_3E)
 	EvtFadeToBlack(16)
@@ -207,8 +194,7 @@ EventScr CONST_DATA EventScr_Unk_08672AAC[] =
 };
 
 // EventScr @ 08672AFC
-EventScr CONST_DATA EventScr_Unk_08672AFC[] =
-{
+EventScr CONST_DATA EventScr_Unk_08672AFC[] = {
 	EvtFadeToBlack(16)
 	EvtExitMap
 	EvtBackground(BACKGROUND_7)
@@ -220,8 +206,7 @@ EventScr CONST_DATA EventScr_Unk_08672AFC[] =
 };
 
 // EventScr @ 08672B28
-EventScr CONST_DATA EventScr_Unk_08672B28[] =
-{
+EventScr CONST_DATA EventScr_Unk_08672B28[] = {
 	EvtGotoIfFlag(5, FLAG_108)
 
 	EvtFadeBgmOut(1)

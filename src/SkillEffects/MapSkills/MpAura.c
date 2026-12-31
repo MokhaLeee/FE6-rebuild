@@ -27,7 +27,8 @@
 
 #define MP_AURA_RANGE_MAX 3
 
-struct MpAuraSkill {
+struct MpAuraSkill
+{
 	u16 sid;
 	u8 kind;
 	u8 eff_amount;

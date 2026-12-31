@@ -129,7 +129,7 @@ void *GetSaveWriteAddr(int save_id)
 		return CART_SRAM + gpEmsBlockInfo[EMS_BLOCK_SAV2].offset;
 
 	case SAVE_SUSPEND:
-    case SAVE_SUSPEND_ALT:
+	case SAVE_SUSPEND_ALT:
 		return CART_SRAM + gpEmsBlockInfo[EMS_BLOCK_SUS].offset;
 
 	default:

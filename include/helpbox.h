@@ -7,135 +7,135 @@
 
 enum
 {
-    HELPBOX_INFO_NONE,
-    HELPBOX_INFO_WEAPON,
-    HELPBOX_INFO_STAFF,
+	HELPBOX_INFO_NONE,
+	HELPBOX_INFO_WEAPON,
+	HELPBOX_INFO_STAFF,
 };
 
 struct HelpBoxProc
 {
-    /* 00 */ PROC_HEADER;
+	/* 00 */ PROC_HEADER;
 
-    /* 2C */ struct HelpBoxInfo const * info;
+	/* 2C */ struct HelpBoxInfo const *info;
 
-    /* 30 */ i16 x_box;
-    /* 32 */ i16 y_box;
-    /* 34 */ i16 w_box;
-    /* 36 */ i16 h_box;
-    /* 38 */ i16 x_box_init;
-    /* 3A */ i16 y_box_init;
-    /* 3C */ i16 x_box_fini;
-    /* 3E */ i16 y_box_fini;
-    /* 40 */ i16 w_box_init;
-    /* 42 */ i16 h_box_init;
-    /* 44 */ i16 w_box_fini;
-    /* 46 */ i16 h_box_fini;
-    /* 48 */ i16 timer;
-    /* 4A */ i16 timer_end;
+	/* 30 */ i16 x_box;
+	/* 32 */ i16 y_box;
+	/* 34 */ i16 w_box;
+	/* 36 */ i16 h_box;
+	/* 38 */ i16 x_box_init;
+	/* 3A */ i16 y_box_init;
+	/* 3C */ i16 x_box_fini;
+	/* 3E */ i16 y_box_fini;
+	/* 40 */ i16 w_box_init;
+	/* 42 */ i16 h_box_init;
+	/* 44 */ i16 w_box_fini;
+	/* 46 */ i16 h_box_fini;
+	/* 48 */ i16 timer;
+	/* 4A */ i16 timer_end;
 
-    /* 4C */ u16 msg;
-    /* 4E */ u16 item;
+	/* 4C */ u16 msg;
+	/* 4E */ u16 item;
 
-    /* 50 */ u16 move_key_bit; // move ctrl proc only
+	/* 50 */ u16 move_key_bit; // move ctrl proc only
 
-    /* 52 */ u8 plain;
+	/* 52 */ u8 plain;
 
-    // NOTE: there's likely more, need to decompile more files
+	// NOTE: there's likely more, need to decompile more files
 };
 
 struct ProcTypeWriter
 {
-    /* 00 */ PROC_HEADER;
+	/* 00 */ PROC_HEADER;
 
-    /* 2C */ char const * str_it;
-    /* 30 */ struct Font * font;
-    /* 34 */ struct Text * text[6];
-    /* 4C */ STRUCT_PAD(0x4C, 0x5C);
-    /* 5C */ i16 line;
-    /* 5E */ i16 clock;
-    /* 60 */ i16 clock_interval;
-    /* 62 */ i16 chars_per_print;
+	/* 2C */ char const *str_it;
+	/* 30 */ struct Font *font;
+	/* 34 */ struct Text *text[6];
+	/* 4C */ STRUCT_PAD(0x4C, 0x5C);
+	/* 5C */ i16 line;
+	/* 5E */ i16 clock;
+	/* 60 */ i16 clock_interval;
+	/* 62 */ i16 chars_per_print;
 };
 
 struct HelpBoxInfo
 {
-    /* 00 */ struct HelpBoxInfo const * adjacent_up;
-    /* 04 */ struct HelpBoxInfo const * adjacent_down;
-    /* 08 */ struct HelpBoxInfo const * adjacent_left;
-    /* 0C */ struct HelpBoxInfo const * adjacent_right;
-    /* 10 */ u8 x, y;
-    /* 12 */ u16 msg;
-    /* 14 */ void (* redirect)(struct HelpBoxProc * proc);
-    /* 18 */ void (* populate)(struct HelpBoxProc * proc);
+	/* 00 */ struct HelpBoxInfo const *adjacent_up;
+	/* 04 */ struct HelpBoxInfo const *adjacent_down;
+	/* 08 */ struct HelpBoxInfo const *adjacent_left;
+	/* 0C */ struct HelpBoxInfo const *adjacent_right;
+	/* 10 */ u8 x, y;
+	/* 12 */ u16 msg;
+	/* 14 */ void (*redirect)(struct HelpBoxProc *proc);
+	/* 18 */ void (*populate)(struct HelpBoxProc *proc);
 };
 
 enum
 {
-    TALKBOX_CHR_EDGE_H = 0x1B,
-    TALKBOX_CHR_EDGE_V = 0x1F,
-    TALKBOX_CHR_CORNER = 0x3E,
+	TALKBOX_CHR_EDGE_H = 0x1B,
+	TALKBOX_CHR_EDGE_V = 0x1F,
+	TALKBOX_CHR_CORNER = 0x3E,
 
-    TALKBOX_MIN_W = 0x20,
-    TALKBOX_MAX_W = 0xC0,
-    TALKBOX_MIN_H = 0x10,
-    TALKBOX_MAX_H = 0x30,
+	TALKBOX_MIN_W = 0x20,
+	TALKBOX_MAX_W = 0xC0,
+	TALKBOX_MIN_H = 0x10,
+	TALKBOX_MAX_H = 0x30,
 };
 
 struct HelpBoxSt
 {
-    /* 00 */ struct Font font;
-    /* 18 */ struct Text text[3];
-    /* 30 */ u16 oam2_base;
+	/* 00 */ struct Font font;
+	/* 18 */ struct Text text[3];
+	/* 30 */ u16 oam2_base;
 };
 
 struct HelpBoxPrintProc
 {
-    /* 00 */ PROC_HEADER;
+	/* 00 */ PROC_HEADER;
 
-    /* 29 */ u8 pad_29[0x58 - 0x29];
-    /* 58 */ i32 item;
-    /* 5C */ i32 msg;
-    /* 60 */ u8 pad_60[0x64 - 0x60];
-    /* 64 */ i16 line; // NOTE: might not be same proc
+	/* 29 */ u8 pad_29[0x58 - 0x29];
+	/* 58 */ i32 item;
+	/* 5C */ i32 msg;
+	/* 60 */ u8 pad_60[0x64 - 0x60];
+	/* 64 */ i16 line; // NOTE: might not be same proc
 };
 
-void UpdateHelpBoxDisplay(struct HelpBoxProc * proc, int interpolate_method);
-void HelpBox_OnOpen(struct HelpBoxProc * proc);
-void HelpBox_OnLoop(struct HelpBoxProc * proc);
-void HelpBox_OnClose(struct HelpBoxProc * proc);
-void HelpBox_WaitClose(struct HelpBoxProc * proc);
+void UpdateHelpBoxDisplay(struct HelpBoxProc *proc, int interpolate_method);
+void HelpBox_OnOpen(struct HelpBoxProc *proc);
+void HelpBox_OnLoop(struct HelpBoxProc *proc);
+void HelpBox_OnClose(struct HelpBoxProc *proc);
+void HelpBox_WaitClose(struct HelpBoxProc *proc);
 void StartHelpBox(int x, int y, int msg);
 void StartItemHelpBox(int x, int y, int item);
-void StartHelpBoxExt(struct HelpBoxInfo const * info, int plain);
+void StartHelpBoxExt(struct HelpBoxInfo const *info, int plain);
 void StartSimpleHelpBox(int x, int y, int msg);
 void CloseHelpBox(void);
 void KillHelpBox(void);
 // HelpBoxMoveControl_OnInitBox
 // HelpBoxMoveControl_OnIdle
 // HelpBoxMoveControl_OnEnd
-void StartMovingHelpBox(struct HelpBoxInfo const * info, ProcPtr parent);
-void StartMovingHelpBoxExt(struct HelpBoxInfo const * info, ProcPtr parent, int x, int y);
-void ApplyHelpBoxContentSize(struct HelpBoxProc * proc, int w_inner, int h_inner);
-void ApplyHelpBoxPosition(struct HelpBoxProc * proc, int x, int y);
-void SetHelpBoxInitPosition(struct HelpBoxProc * proc, int x, int y);
-void ResetHelpBoxInitSize(struct HelpBoxProc * proc);
+void StartMovingHelpBox(struct HelpBoxInfo const *info, ProcPtr parent);
+void StartMovingHelpBoxExt(struct HelpBoxInfo const *info, ProcPtr parent, int x, int y);
+void ApplyHelpBoxContentSize(struct HelpBoxProc *proc, int w_inner, int h_inner);
+void ApplyHelpBoxPosition(struct HelpBoxProc *proc, int x, int y);
+void SetHelpBoxInitPosition(struct HelpBoxProc *proc, int x, int y);
+void ResetHelpBoxInitSize(struct HelpBoxProc *proc);
 int GetHelpBoxItemInfoKind(int item);
-void HelpBoxPopulateAutoItem(struct HelpBoxProc * proc);
-int HelpBoxTryRelocateUp(struct HelpBoxProc * proc);
-int HelpBoxTryRelocateDown(struct HelpBoxProc * proc);
-int HelpBoxTryRelocateLeft(struct HelpBoxProc * proc);
-int HelpBoxTryRelocateRight(struct HelpBoxProc * proc);
+void HelpBoxPopulateAutoItem(struct HelpBoxProc *proc);
+int HelpBoxTryRelocateUp(struct HelpBoxProc *proc);
+int HelpBoxTryRelocateDown(struct HelpBoxProc *proc);
+int HelpBoxTryRelocateLeft(struct HelpBoxProc *proc);
+int HelpBoxTryRelocateRight(struct HelpBoxProc *proc);
 // HelpBoxLockHelper_Loop
 // StartLockingHelpBox
-struct HelpBoxInfo const * GetLastHelpBoxInfo(void);
-void LoadHelpBoxGfx(void * vram, int pal);
+struct HelpBoxInfo const *GetLastHelpBoxInfo(void);
+void LoadHelpBoxGfx(void *vram, int pal);
 // LoadHelpBoxGfxTwoLines
 void PutSpriteTalkBox(int x_box, int y_box, int w_box, int h_box);
 // DrawHelpBoxWeaponLabels
 // DrawHelpBoxWeaponStats
 // DrawHelpBoxStaffLabels
-void TypeWriter_Loop(struct ProcTypeWriter * proc);
-void DemoMonologueDisp_Main(struct ProcTypeWriter * proc);
+void TypeWriter_Loop(struct ProcTypeWriter *proc);
+void DemoMonologueDisp_Main(struct ProcTypeWriter *proc);
 // HelpBoxPrint_DrawLabels
 // HelpBoxPrint_DrawStats
 // HelpBoxPrint_StartText
@@ -150,12 +150,12 @@ void ClearHelpBoxText(void);
 // HelpBoxAltControl_OnInitBox
 // HelpBoxAltControl_WaitA
 // EndHelpBoxAltControl
-void StartHelpBoxAltControl(struct HelpBoxInfo const * info);
+void StartHelpBoxAltControl(struct HelpBoxInfo const *info);
 // IsHelpBoxAltControlActive
-void ApplyHelpBoxAltContentSize(struct HelpBoxProc * proc, int w_inner, int h_inner);
-void ApplyHelpBoxAltPosition(struct HelpBoxProc * proc, int x, int y);
-void SetHelpBoxAltInitPosition(struct HelpBoxProc * proc, int x, int y);
-void ResetHelpBoxAltInitSize(struct HelpBoxProc * proc);
+void ApplyHelpBoxAltContentSize(struct HelpBoxProc *proc, int w_inner, int h_inner);
+void ApplyHelpBoxAltPosition(struct HelpBoxProc *proc, int x, int y);
+void SetHelpBoxAltInitPosition(struct HelpBoxProc *proc, int x, int y);
+void ResetHelpBoxAltInitSize(struct HelpBoxProc *proc);
 int GetHelpBoxAltItemInfoKind(int item);
 // HelpBoxAltLockHelper_Loop
 // StartLockingHelpBoxAlt
@@ -173,7 +173,7 @@ bool IsHelpDialogueActive(void);
 void CloseHelpDialogueBox(void);
 void StartHelpDialogue(int x, int y, int msg, ProcPtr parent);
 // StartHelpDialogueExt
-void GetPagedStringTextBox(char const * str, int * out_w, int * out_h);
+void GetPagedStringTextBox(char const *str, int *out_w, int *out_h);
 // GetStringPageEndPos
 void StartHelpDialogueBox(int x, int y, int msg);
 void PutSpriteHelpDialogueBox(int x, int y, int w, int h);

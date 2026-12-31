@@ -3,19 +3,22 @@
 #include "prelude.h"
 #include "proc.h"
 
-enum videoalloc_xmap {
-    OBCHR_XMAP = 0x80,
+enum videoalloc_xmap
+{
+	OBCHR_XMAP = 0x80,
 	OBPAL_XMAP = 4,
 };
 
-enum proc_label_xmap {
+enum proc_label_xmap
+{
 	PL_XMAP_0,
 	PL_XMAP_1,
 	PL_XMAP_2,
 	PL_XMAP_3
 };
 
-struct ProcXmap {
+struct ProcXmap
+{
 	PROC_HEADER;
 
 	/* 29 */ u8 unk_29;

@@ -17,5 +17,5 @@ static const HookProcFunc_t PrePhaseFuncs[] = {
 
 void BMapMain_PrePhaseHook(ProcPtr proc)
 {
-    SpawnHookProc(PrePhaseFuncs, proc);
+	SpawnHookProc(PrePhaseFuncs, proc);
 }

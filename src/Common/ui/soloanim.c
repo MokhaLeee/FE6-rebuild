@@ -30,7 +30,8 @@ extern u32 const Img_UnitList_Title[];
 extern u16 const Pal_UnitList_Title[];
 extern u32 const Img_HorizontalSpinningArrow[];
 
-enum {
+enum
+{
 	BGPAL_SOLOANIM_10 = 10, /* mural background, ..13 */
 	BGPAL_SOLOANIM_15 = 15, /* horizontal spinning arrow */
 };
@@ -43,28 +44,32 @@ enum {
  * to edit the two UNIT_FLAG_SOLOANIM bits of each deployed unit.
  */
 
-enum {
+enum
+{
 	SOLOANIM_VISIBLE_ROWS = 6,
 	SOLOANIM_SCROLL_TOP = 0x38,  /* screen y of the first roster row */
 	SOLOANIM_CURSOR_X = 4,
 	SOLOANIM_CURSOR_Y = 0x40,
 };
 
-enum {
+enum
+{
 	PL_SOLOANIM_ROWS = 0,
 	PL_SOLOANIM_SCROLL_DOWN = 1,
 	PL_SOLOANIM_SCROLL_UP = 2,
 	PL_SOLOANIM_EXIT = 3,
 };
 
-enum {
+enum
+{
 	SOLOANIM_COL_NAME = 0x14,
 	SOLOANIM_COL_CLASS = 0x48,
 	SOLOANIM_COL_WEAPON = 0x88,
 	SOLOANIM_COL_ANIM = 0xC0,
 };
 
-struct ProcSoloAnim {
+struct ProcSoloAnim
+{
 	PROC_HEADER;
 
 	/* 29 */ u8 state;
@@ -87,7 +92,8 @@ static u8 sUnitCount;
 
 #if CONFIG_TEST_MENU
 /* observation point for tools/emu/testmenu/cases/22-solo-anim.sh */
-struct SoloAnimProbe {
+struct SoloAnimProbe
+{
 	/* 00 */ u8 count;
 	/* 01 */ u8 cursor_unit;
 	/* 02 */ u8 cursor_row;

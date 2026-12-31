@@ -28,8 +28,7 @@ u16 const *const gMuFlashPalLut[] = {
 	[MU_FLASH_YELLOW]	 = Pal_AllYellow,
 };
 
-struct ProcScr const ProcScr_MuStepSe[] =
-{
+struct ProcScr const ProcScr_MuStepSe[] = {
 	PROC_CALL(MuStepSe_Init),
 	PROC_YIELD,
 
@@ -582,8 +581,7 @@ void Mu_OnState_08060460(struct MuProc *mu)
 
 void Mu_OnStateSleeping(struct MuProc *mu)
 {
-	if (mu->move_clock_q4 == 0)
-	{
+	if (mu->move_clock_q4 == 0) {
 		mu->state = MU_STATE_MOVEMENT;
 		return;
 	}
@@ -605,14 +603,14 @@ void Mu_OnStateMovement(struct MuProc *mu)
 
 	mu->move_clock_q4 += q4_moveSpeed;
 
-	mu->x_q4 += q4_moveSpeed * sMoveOffsetLut[mu->facing*2+0];
-	mu->y_q4 += q4_moveSpeed * sMoveOffsetLut[mu->facing*2+1];
+	mu->x_q4 += q4_moveSpeed * sMoveOffsetLut[mu->facing * 2 + 0];
+	mu->y_q4 += q4_moveSpeed * sMoveOffsetLut[mu->facing * 2 + 1];
 
 	if ((mu->move_clock_q4 >> 4) >= 16) {
 		mu->move_clock_q4 -= 16 << 4;
 
-		mu->x_q4 -= mu->move_clock_q4 * sMoveOffsetLut[mu->facing*2+0];
-		mu->y_q4 -= mu->move_clock_q4 * sMoveOffsetLut[mu->facing*2+1];
+		mu->x_q4 -= mu->move_clock_q4 * sMoveOffsetLut[mu->facing * 2 + 0];
+		mu->y_q4 -= mu->move_clock_q4 * sMoveOffsetLut[mu->facing * 2 + 1];
 
 		mu->move_clock_q4 = 0;
 

@@ -15,12 +15,14 @@
  * unit, so it needs no room in the save data.
  */
 
-struct GaidenPinfoConfigEnt {
+struct GaidenPinfoConfigEnt
+{
 	u8 level;
 	u8 iid;
 };
 
-struct GaidenPinfoConfig {
+struct GaidenPinfoConfig
+{
 	const struct GaidenPinfoConfigEnt *ent;
 };
 
@@ -49,8 +51,10 @@ extern u8 const *const gpGaidenWeaponCostList;
  * i8, so the signature keeps the same signed type; storing it unsigned
  * would make the comparison fail for every unit whose id has bit 7 set.
  */
-struct GaidenMagicList {
-	struct {
+struct GaidenMagicList
+{
+	struct
+	{
 		const struct PInfo *pinfo;
 		const struct JInfo *jinfo;
 		i8 level;

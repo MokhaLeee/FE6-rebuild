@@ -3,7 +3,8 @@
 
 /* Autumn lakeside. Rows run west to east. */
 
-struct MapTsa_Ch1_map {
+struct MapTsa_Ch1_map
+{
 	u8 width;
 	u8 height;
 	u16 cells[378];

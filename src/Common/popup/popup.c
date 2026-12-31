@@ -32,7 +32,7 @@ int PreparePopup(struct PopupProc *proc)
 			break;
 
 		case POPUP_CMD_NUMBER:
-			result += NumberToString(sPopupNumber, buf)*8;
+			result += NumberToString(sPopupNumber, buf) * 8;
 			break;
 
 		case POPUP_CMD_ICON_ITEM:
@@ -202,7 +202,7 @@ void Popup_Display(struct PopupProc *proc)
 	if (proc->widthPx & 7)
 		width++;
 
-	textoff = (width*8 - proc->widthPx) >> 1;
+	textoff = (width * 8 - proc->widthPx) >> 1;
 
 	if (proc->xParam == -1)
 		x = ((30 - width) >> 1) - 1;
@@ -241,8 +241,8 @@ void Popup_Display(struct PopupProc *proc)
 	if (proc->icon != UINT16_MAX) {
 		gproc = SpawnProc(ProcScr_PopupIconSprite, proc);
 
-		gproc->x = (proc->frameX+1)*8 + proc->iconX;
-		gproc->y = (proc->frameY+1)*8;
+		gproc->x = (proc->frameX + 1) * 8 + proc->iconX;
+		gproc->y = (proc->frameY + 1) * 8;
 
 		gproc->unk4A = proc->iconChr | OAM2_PAL(proc->iconPalid);
 	}

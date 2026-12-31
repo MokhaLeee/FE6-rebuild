@@ -8,7 +8,7 @@
 
 #include "constants/combat-arts.h"
 
-static void unit_to_battle_hook(struct BattleUnit * bu, struct Unit * unit)
+static void unit_to_battle_hook(struct BattleUnit *bu, struct Unit *unit)
 {
 	/* str-mag */
 	bu->unit.mag = GetUnitMagic(unit);
@@ -79,7 +79,7 @@ static void InitBattleUnitVanilla(struct BattleUnit *bu, struct Unit *unit)
 	memset(&bu->result, 0, sizeof(bu->result));
 }
 
-void InitBattleUnit(struct BattleUnit * bu, struct Unit * unit)
+void InitBattleUnit(struct BattleUnit *bu, struct Unit *unit)
 {
 	/*
 	 * Clear the combat art before the null check: the obstacle battle unit is
@@ -95,7 +95,7 @@ void InitBattleUnit(struct BattleUnit * bu, struct Unit * unit)
 	SetupBattleUnitShield(bu, unit);
 }
 
-void InitBattleUnitWithoutBonuses(struct BattleUnit * bu, struct Unit * unit)
+void InitBattleUnitWithoutBonuses(struct BattleUnit *bu, struct Unit *unit)
 {
 	InitBattleUnit(bu, unit);
 

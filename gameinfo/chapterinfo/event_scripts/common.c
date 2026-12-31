@@ -15,8 +15,7 @@
 #include "constants/songs.h"
 
 // EventScr @ 0866AAF8
-EventScr CONST_DATA EventScr_RoyDefeated[] =
-{
+EventScr CONST_DATA EventScr_RoyDefeated[] = {
 	EvtNoSkip
 	EvtTalk(MSG_26B)
 	EvtClearTalk
@@ -52,8 +51,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 0866ABA8
-EventScr CONST_DATA EventScr_CathTalk[] =
-{
+EventScr CONST_DATA EventScr_CathTalk[] = {
 	EvtGotoIfFlag(2, FLAG_103)
 
 	EvtOverrideBgm(SONG_32)
@@ -87,8 +85,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 0866AC6C
-EventScr CONST_DATA EventScr_GameOver[] =
-{
+EventScr CONST_DATA EventScr_GameOver[] = {
 	EvtNoSkipNoTextSkip
 	EvtSleep(30)
 	EvtFunc(GameOver_FadeOutBgm)
@@ -106,8 +103,7 @@ EvtLabel(1)
 	EvtEnd
 };
 
-u16 CONST_DATA Sprite_TutorialHighlight[] =
-{
+u16 CONST_DATA Sprite_TutorialHighlight[] = {
 	4,
 	OAM0_SHAPE_8x8 + OAM0_Y(-1), OAM1_SIZE_8x8 + OAM1_X(-2), 0,
 	OAM0_SHAPE_8x8 + OAM0_Y(-1), OAM1_SIZE_8x8 + OAM1_X(9) + OAM1_HFLIP, 0,
@@ -115,15 +111,13 @@ u16 CONST_DATA Sprite_TutorialHighlight[] =
 	OAM0_SHAPE_8x8 + OAM0_Y(10), OAM1_SIZE_8x8 + OAM1_X(9) + OAM1_HFLIP + OAM1_VFLIP, 0,
 };
 
-struct ProcScr CONST_DATA ProcScr_TutorialHighlight[] =
-{
+struct ProcScr CONST_DATA ProcScr_TutorialHighlight[] = {
 	PROC_CALL(TutorialHighlight_Init),
 	PROC_REPEAT(TutorialHighlight_Loop),
 	PROC_END,
 };
 
-struct ProcScr CONST_DATA ProcScr_TutorialHighlightEnd[] =
-{
+struct ProcScr CONST_DATA ProcScr_TutorialHighlightEnd[] = {
 	PROC_CALL(TutorialHighlightEnd_Init),
 	PROC_REPEAT(TutorialHighlightEnd_Loop),
 	PROC_END,

@@ -8,7 +8,8 @@
  * one byte wide, so 0x01..0xFE are usable and 0xFF stays the invalid sentinel
  * (see COMBART_VALID in hacks/combat-art.h).
  */
-enum combat_art_index {
+enum combat_art_index
+{
 	CID_NONE = 0,
 
 	/* Sword */

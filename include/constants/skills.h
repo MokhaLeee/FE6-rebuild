@@ -1,7 +1,8 @@
 #ifndef CHAX_SKILLS_H
 #define CHAX_SKILLS_H
 
-enum skills {
+enum skills
+{
 	SID_NONE = 0,
 
 	// Status-getter skills
@@ -89,6 +90,6 @@ enum skills {
 	SID_MagicEye,
 	SID_RightfulKing,
 	SID_DriveStr,
-}; 
+};
 
 #endif

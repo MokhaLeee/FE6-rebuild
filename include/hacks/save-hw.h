@@ -2,12 +2,13 @@
 
 #include "prelude.h"
 
-struct SaveHwOps {
-    bool ops_4k;
-    void (*init)(void);
-    void (*wipe)(void);
-    u32 (*write)(void const * src, void * dest, int size);
-    void (*read)(void const *_src, void *_dest, int size);
+struct SaveHwOps
+{
+	bool ops_4k;
+	void (*init)(void);
+	void (*wipe)(void);
+	u32 (*write)(void const *src, void *dest, int size);
+	void (*read)(void const *_src, void *_dest, int size);
 };
 
 extern const struct SaveHwOps SaveHwOps_Sram;

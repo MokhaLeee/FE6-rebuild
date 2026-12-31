@@ -19,8 +19,7 @@
 #include "constants/chapters.h"
 
 // EventScr @ 086747D0
-EventScr CONST_DATA EventScr_Unk_086747D0[] =
-{
+EventScr CONST_DATA EventScr_Unk_086747D0[] = {
 	EvtGotoIfNotFlag(0, FLAG_105)
 
 	EvtSetFlag(FLAG_CHAPTER20S_10)
@@ -52,8 +51,7 @@ EvtLabel(0)
 };
 
 // EventScr @ 08674880
-EventScr CONST_DATA EventScr_Unk_08674880[] =
-{
+EventScr CONST_DATA EventScr_Unk_08674880[] = {
 	EvtSetBgm(SONG_12)
 	EvtLoadUnits(UnitInfo_Unk_08683ED4)
 	EvtMoveWait
@@ -69,8 +67,7 @@ EventScr CONST_DATA EventScr_Unk_08674880[] =
 };
 
 // EventScr @ 086748C8
-EventScr CONST_DATA EventScr_Unk_086748C8[] =
-{
+EventScr CONST_DATA EventScr_Unk_086748C8[] = {
 	EvtLoadUnits(UnitInfo_Unk_08684154)
 	EvtMoveWait
 	EvtTalk(MSG_9A3)
@@ -80,8 +77,7 @@ EventScr CONST_DATA EventScr_Unk_086748C8[] =
 };
 
 // EventScr @ 086748E8
-EventScr CONST_DATA EventScr_Unk_086748E8[] =
-{
+EventScr CONST_DATA EventScr_Unk_086748E8[] = {
 	EvtGotoIfFlag(9, FLAG_105)
 
 	EvtGotoIfFlag(9, FLAG_112)
@@ -99,8 +95,7 @@ EvtLabel(9)
 };
 
 // EventScr @ 08674934
-EventScr CONST_DATA EventScr_Unk_08674934[] =
-{
+EventScr CONST_DATA EventScr_Unk_08674934[] = {
 	EvtOverrideBgm(SONG_33)
 	EvtTalk(MSG_9A6)
 	EvtClearTalk
@@ -113,8 +108,7 @@ EventScr CONST_DATA EventScr_Unk_08674934[] =
 };
 
 // EventScr @ 08674970
-EventScr CONST_DATA EventScr_Unk_08674970[] =
-{
+EventScr CONST_DATA EventScr_Unk_08674970[] = {
 	EvtOverrideBgm(SONG_33)
 	EvtTalk(MSG_9A7)
 	EvtClearTalk
@@ -126,8 +120,7 @@ EventScr CONST_DATA EventScr_Unk_08674970[] =
 };
 
 // EventScr @ 086749A4
-EventScr CONST_DATA EventScr_Unk_086749A4[] =
-{
+EventScr CONST_DATA EventScr_Unk_086749A4[] = {
 	EvtOverrideBgm(SONG_33)
 	EvtTalk(MSG_9A8)
 	EvtClearTalk
@@ -139,8 +132,7 @@ EventScr CONST_DATA EventScr_Unk_086749A4[] =
 };
 
 // EventScr @ 086749D8
-EventScr CONST_DATA EventScr_Unk_086749D8[] =
-{
+EventScr CONST_DATA EventScr_Unk_086749D8[] = {
 	EvtLowerBgmVolume
 	EvtTalk(MSG_9A9)
 	EvtClearTalk
@@ -150,8 +142,7 @@ EventScr CONST_DATA EventScr_Unk_086749D8[] =
 };
 
 // EventScr @ 086749F4
-EventScr CONST_DATA EventScr_Unk_086749F4[] =
-{
+EventScr CONST_DATA EventScr_Unk_086749F4[] = {
 	EvtLowerBgmVolume
 	EvtTalk(MSG_9AA)
 	EvtClearTalk
@@ -161,8 +152,7 @@ EventScr CONST_DATA EventScr_Unk_086749F4[] =
 };
 
 // EventScr @ 08674A10
-EventScr CONST_DATA EventScr_Unk_08674A10[] =
-{
+EventScr CONST_DATA EventScr_Unk_08674A10[] = {
 	EvtSetBgm(SONG_27)
 	EvtGotoIfNotFunc(5, IsSueBlue)
 

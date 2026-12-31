@@ -319,7 +319,7 @@ void DarkenThenFunc_OnInit(struct DarkenFuncProc *proc)
 
 void DarkenThenFunc_OnLoop(struct DarkenFuncProc *proc)
 {
-	void (*func)(struct EventProc * proc) = proc->func;
+	void (*func)(struct EventProc *proc) = proc->func;
 
 	DarkenThenFunc_StepDarken(proc);
 
@@ -1153,7 +1153,7 @@ int EvtCmd_Func(struct EventProc *proc)
 {
 	// script[0]: address of function
 
-	typedef void (*FuncType)(struct EventProc * proc);
+	typedef void (*FuncType)(struct EventProc *proc);
 	FuncType func;
 
 	EventScr const *script = proc->script;
@@ -1173,7 +1173,7 @@ int EvtCmd_FuncUntil(struct EventProc *proc)
 
 	i8 result;
 
-	typedef bool (*FuncType)(struct EventProc * proc);
+	typedef bool (*FuncType)(struct EventProc *proc);
 	FuncType func;
 
 	EventScr const *script = proc->script;
@@ -1196,7 +1196,7 @@ int EvtCmd_FuncWhile(struct EventProc *proc)
 
 	i8 result;
 
-	typedef bool (*FuncType)(struct EventProc * proc);
+	typedef bool (*FuncType)(struct EventProc *proc);
 	FuncType func;
 
 	EventScr const *script = proc->script;

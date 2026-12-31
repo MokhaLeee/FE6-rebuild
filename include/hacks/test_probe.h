@@ -6,7 +6,8 @@
 
 #define TEST_MENU_PROBE_MAGIC 0x54535450u /* "TSTP"；按 u32 比较，不看内存字节序 */
 
-enum TestMenuId {
+enum TestMenuId
+{
 	TEST_MENU_ID_NONE,
 	TEST_MENU_ID_TOP,
 	TEST_MENU_ID_TEST_ROOT,
@@ -14,7 +15,8 @@ enum TestMenuId {
 	TEST_MENU_ID_CASE,
 };
 
-enum TestMenuState {
+enum TestMenuState
+{
 	TEST_MENU_STATE_NONE,
 	TEST_MENU_STATE_MENU,
 	TEST_MENU_STATE_CASE_RUNNING,
@@ -22,7 +24,8 @@ enum TestMenuState {
 	TEST_MENU_STATE_CASE_FAILED,
 };
 
-struct TestMenuProbe {
+struct TestMenuProbe
+{
 	/* 0x00 */ u32 magic;
 	/* 0x04 */ u8 menu;      /* enum TestMenuId */
 	/* 0x05 */ u8 state;     /* enum TestMenuState */

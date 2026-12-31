@@ -1031,7 +1031,7 @@ static void update_equip_info_window(int item_slot, u8 cid)
 		PutText(proc->text + 1, gBg0Tm + TM_OFFSET(proc->x + 1, proc->y + 3));
 		PutText(proc->text + 2, gBg0Tm + TM_OFFSET(proc->x + 1, proc->y + 5));
 
-		PutIcon(gBg0Tm + TM_OFFSET(proc->x+7, proc->y+1),
+		PutIcon(gBg0Tm + TM_OFFSET(proc->x + 7, proc->y + 1),
 			WTYPE_ICON(GetItemKind(gBattleUnitA.weapon)), TILEREF(0, BGPAL_EQUIP_INFO_ICON));
 
 		break;

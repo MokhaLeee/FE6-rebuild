@@ -3,7 +3,8 @@
 #include "prelude.h"
 #include "proc.h"
 
-enum video_alloc_credit {
+enum video_alloc_credit
+{
 	BGPAL_CREDIT_GLYPH = 4,
 	OBPAL_CREDIT_GLYPH = 4,
 
@@ -18,14 +19,16 @@ enum video_alloc_credit {
 	BGPAL_ENDING_CG = 6,
 };
 
-enum ending_disp_type {
+enum ending_disp_type
+{
 	ENDING_DISP_0 = 0,
 	ENDING_DISP_1,
 	ENDING_DISP_2,
 	ENDING_DISP_3,
 };
 
-struct ProcGameCredit {
+struct ProcGameCredit
+{
 	PROC_HEADER;
 
 	STRUCT_PAD(0x29, 0x4C);
@@ -37,7 +40,8 @@ struct ProcGameCredit {
 	i16 timer;
 };
 
-struct ProcGameEnding {
+struct ProcGameEnding
+{
 	PROC_HEADER;
 
 	STRUCT_PAD(0x29, 0x64);
@@ -46,7 +50,8 @@ struct ProcGameEnding {
 	u16 step;
 };
 
-struct CreditInfo {
+struct CreditInfo
+{
 	const char *job;
 	const char *staff;
 	u8 x, y;
@@ -55,7 +60,8 @@ struct CreditInfo {
 
 extern CONST_DATA struct CreditInfo gCreditInfo[];
 
-struct PidEndingInfo {
+struct PidEndingInfo
+{
 	/* 00 */ u16 msg_00;
 	/* 02 */ u16 msg_02;
 	/* 04 */ u16 msg_04;
@@ -67,7 +73,8 @@ extern CONST_DATA struct PidEndingInfo gPersonEndingInfo[];
 extern EWRAM_OVERLAY(0) u8 gCreditInfoDispStep;
 extern EWRAM_OVERLAY(0) u8 gEndingCgIndex;
 
-enum game_ending_flags {
+enum game_ending_flags
+{
 	GAME_ENDING_FLAG0 = 1 << 0,
 	GAME_ENDING_FLAG1 = 1 << 1,
 	GAME_ENDING_FLAG2 = 1 << 2,
@@ -121,7 +128,8 @@ void EndingCredit_Init(struct ProcGameEnding *proc);
 void EndingCredit_Loop(struct ProcGameEnding *proc);
 void EndingCredit_End(struct ProcGameEnding *proc);
 
-struct ProcEndingCopyRight {
+struct ProcEndingCopyRight
+{
 	PROC_HEADER;
 
 	STRUCT_PAD(0x29, 0x4E);
@@ -159,14 +167,16 @@ void SetupTrueEndingUids(void);
 void SetupFakeEndingUids(void);
 void SetupEndingPInfo2Uids(void);
 
-struct ProcEndingPInfo1 {
+struct ProcEndingPInfo1
+{
 	PROC_HEADER;
 
 	/* 2C */ int timer;
 	/* 30 */ int duration;
 };
 
-struct ProcEndingPInfoDisp {
+struct ProcEndingPInfoDisp
+{
 	PROC_HEADER;
 
 	STRUCT_PAD(0x29, 0x2C);
@@ -174,7 +184,8 @@ struct ProcEndingPInfoDisp {
 	/* 2C */ int timer;
 };
 
-struct ProcEndingPinfoText {
+struct ProcEndingPinfoText
+{
 	PROC_HEADER;
 
 	STRUCT_PAD(0x29, 0x54);
@@ -211,7 +222,8 @@ void Ending_DrawPInfoTitle(u8 x, u8 y, struct Unit *unit, u8 type);
 
 extern CONST_DATA u16 BgConf_Ending[];
 
-struct EndingCreditFontObjConf {
+struct EndingCreditFontObjConf
+{
 	u8 unk_00;
 	u8 unk_01;
 	u8 unk_02;
@@ -223,7 +235,8 @@ struct EndingCreditFontObjConf {
 };
 extern CONST_DATA struct EndingCreditFontObjConf gEndingCredit_FontObjConf[];
 
-struct EndingCreditWordLenConf {
+struct EndingCreditWordLenConf
+{
 	u8 unk_0;
 	u8 unk_1;
 	u8 unk_2;
@@ -239,7 +252,8 @@ extern CONST_DATA struct ProcScr ProcScr_EndingCopyRight[];
 extern CONST_DATA struct ProcScr ProcScr_EndingStep1_PutFighterMonologue[];
 extern CONST_DATA struct ProcScr ProcScr_Fin[];
 
-struct EndingCgConf {
+struct EndingCgConf
+{
 	const u8 *img1;
 	const u16 *pal1;
 	const u8 *img2;
