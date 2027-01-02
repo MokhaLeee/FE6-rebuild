@@ -1,6 +1,5 @@
 #pragma once
 
-#include "configs/configs/platform.h"
 #include "types.h"
 #include <stddef.h>
 
@@ -8,7 +7,6 @@
 #define VRAM_SIZE 0x18000
 #define OAM_SIZE  0x400
 
-#if CONFIG_PLATFORM_GBA
 #define SOUND_INFO_PTR (*(struct SoundInfo **)0x3007FF0)
 #define INTR_CHECK     (*(u16 *)0x3007FF8)
 #define INTR_VECTOR    (*(void **)0x3007FFC)
@@ -19,16 +17,6 @@
 #define PLTT 0x05000000
 #define VRAM 0x06000000
 #define OAM  0x07000000
-#else
-/* Native video storage is supplied by the backend. All offsets are bytes. */
-extern _Alignas(4) u8 gHwPalette[PLTT_SIZE];
-extern _Alignas(4) u8 gHwVram[VRAM_SIZE];
-extern _Alignas(4) u8 gHwOam[OAM_SIZE];
-
-#define PLTT gHwPalette
-#define VRAM gHwVram
-#define OAM  gHwOam
-#endif
 
 #define BG_PLTT      PLTT
 #define BG_PLTT_SIZE 0x200

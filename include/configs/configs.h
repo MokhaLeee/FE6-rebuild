@@ -1,8 +1,6 @@
 #ifndef CONFIG_H
 #define CONFIG_H
 
-#include "configs/platform.h"
-
 #define CONFIG_VERSION "v0.1.0"
 
 /* remove io print */

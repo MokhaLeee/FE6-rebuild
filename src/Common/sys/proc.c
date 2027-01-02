@@ -23,9 +23,7 @@ struct ProcDummy
 
 _Static_assert(sizeof(struct ProcDummy) >= sizeof(struct Proc), "Proc slot too small");
 _Static_assert(_Alignof(struct ProcDummy) >= _Alignof(struct Proc), "Proc slot misaligned");
-#if CONFIG_PLATFORM_GBA
 _Static_assert(sizeof(struct ProcDummy) == 0x6C, "GBA Proc slot layout changed");
-#endif
 
 static struct ProcDummy EWRAM_DATA sProcArray[PROC_COUNT];
 

@@ -1,9 +1,6 @@
 #pragma once
 
 #include "types.h"
-#include "configs/configs/platform.h"
-
-#if CONFIG_PLATFORM_GBA
 
 #define REG(type, addr) (*((type volatile *) (addr)))
 
@@ -153,9 +150,6 @@ static inline void hw_write_dispstat(u16 value)
 {
 	REG_DISPSTAT = value;
 }
-#else
-#include "hal/registers.h"
-#endif
 
 // DISPCNT
 

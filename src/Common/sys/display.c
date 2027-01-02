@@ -2,25 +2,12 @@
 
 struct DispIo gDispIo;
 
-#if CONFIG_PLATFORM_GBA
 #define SET_REG(type, reg, src) *((typeof((src)) volatile *)&REG_##reg) = (src)
 
 static inline void sync_dispstat(void)
 {
 	SET_REG(u16, DISPSTAT, gDispIo.disp_stat);
 }
-#else
-/* Some shadow bitfields have trailing alignment padding. Copy only the bus width. */
-#define SET_REG(type, reg, src) hw_store_display(&REG_##reg, &(src), sizeof(type))
-
-static inline void sync_dispstat(void)
-{
-	u16 status;
-
-	memcpy(&status, &gDispIo.disp_stat, sizeof(status));
-	hw_write_dispstat(status);
-}
-#endif
 
 void SyncDispIo(void)
 {

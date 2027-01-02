@@ -1,6 +1,5 @@
 #pragma once
 
-#include "configs/configs/platform.h"
 #include "types.h"
 
 enum
@@ -21,14 +20,10 @@ enum
 	KEY_BUTTON_ANY    = KEY_ANY & ~KEY_DPAD_ANY,
 };
 
-/* One bit per held key, active high on every platform. */
-#if CONFIG_PLATFORM_GBA
+/* One bit per held key, active high. */
 #include "gbaio.h"
 
 static inline u16 HwReadKeys(void)
 {
 	return (~REG_KEYINPUT) & KEY_ANY;
 }
-#else
-u16 HwReadKeys(void);
-#endif
