@@ -2,6 +2,7 @@
 
 #include "prelude.h"
 #include "game_runtime.h"
+#include "key_state.h"
 
 #ifndef CHR_SIZE
 #define CHR_SIZE 0x20
@@ -144,21 +145,6 @@ struct DispIo
 	/* 69 */ STRUCT_PAD(0x69, 0x70);
 };
 
-struct KeySt
-{
-	/* 00 */ u8 repeat_delay;    // initial delay before generating auto-repeat presses
-	/* 01 */ u8 repeat_interval; // time between auto-repeat presses
-	/* 02 */ u8 repeat_clock;    // (decreased by one each frame, reset to repeat_delay when Presses change and repeat_interval when reaches 0)
-	/* 04 */ u16 held;           // keys that are currently held down
-	/* 06 */ u16 repeated;       // auto-repeated keys
-	/* 08 */ u16 pressed;        // keys that went down this frame
-	/* 0A */ u16 previous;       // keys that were held down last frame
-	/* 0C */ u16 last;
-	/* 0E */ u16 ablr_pressed; // 1 for Release (A B L R Only), 0 Otherwise
-	/* 10 */ u16 pressed2;
-	/* 12 */ u16 time_since_start_select; // Time since last Non-Start Non-Select Button was pressed
-};
-
 enum
 {
 	BG_INVALID = -1,
@@ -202,8 +188,6 @@ void SetOnVMatch(Func func);
 void SetNextVCount(int vcount);
 void SetVCount(int vcount);
 void RefreshKeySt(struct KeySt *keySt);
-void ClearKeySt(struct KeySt *keySt);
-void InitKeySt(struct KeySt *keySt);
 void SetBgOffset(u16 bgid, u16 x_offset, u16 y_offset);
 
 /* tm API */

@@ -148,9 +148,7 @@ void InBattleMainRoutine(void)
 		break;
 	}
 
-	gBmSt.main_loop_ended = TRUE;
-	gBmSt.main_loop_end_scanline = REG_VCOUNT;
-	VBlankIntrWait();
+	EndMainFrame();
 }
 
 void MainUpdateEkrBattle(void)

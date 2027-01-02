@@ -12,3 +12,4 @@ struct GameInitOps
 void GameInit(const struct GameInitOps *ops);
 void SetMainFunc(Func func);
 void RunMainFunc(void);
+void EndMainFrame(void);

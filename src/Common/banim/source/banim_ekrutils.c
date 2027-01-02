@@ -539,8 +539,5 @@ void OnMainBas(void)
 
 	PutSpriteLayerOam(13);
 
-	gBmSt.main_loop_ended = TRUE;
-	gBmSt.main_loop_end_scanline = REG_VCOUNT;
-
-	VBlankIntrWait();
+	EndMainFrame();
 }

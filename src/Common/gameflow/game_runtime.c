@@ -1,5 +1,6 @@
 #include "game_runtime.h"
 #include "hardware.h"
+#include "bm.h"
 #include "proc.h"
 #include "random.h"
 
@@ -33,4 +34,13 @@ void RunMainFunc(void)
 {
 	if (main_func)
 		main_func();
+}
+
+/* Publish the completed frame before waiting for the VBlank handler. */
+void EndMainFrame(void)
+{
+	gBmSt.main_loop_ended = TRUE;
+	gBmSt.main_loop_end_scanline = REG_VCOUNT;
+
+	VBlankIntrWait();
 }

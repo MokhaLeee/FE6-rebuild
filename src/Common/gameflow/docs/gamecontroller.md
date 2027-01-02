@@ -67,6 +67,17 @@ proc->demo_counter = 0;
 - `AgbMain()` 里 `RunMainFunc()` 每次迭代执行一次当前回调，正常地图流程使用 `OnMain()`；`SoftResetIfKeyCombo()`
   是 A+B+START+SELECT 软复位（与本模块无直接关系）。
 
+#### 输入采样与帧结束
+
+地图 `OnMain()`、战斗 `InBattleMainRoutine()` 和战斗过渡 `OnMainBas()` 各自在帧首调用
+`RefreshKeySt(gKeySt)`。硬件读取在 `sys/input_hw.c`，按键状态计算在 `sys/input.c`。
+给定已初始化的 `KeySt`，也可直接用 `RefreshKeyStFromKeys(state, keys)` 处理一份
+按下为 1 的按键掩码。每份输入只推进一次，否则连按计时也会多走一次。
+
+三条路径在帧尾调用 `EndMainFrame()`，依次标记主循环完成、记录扫描线、等待 VBlank。
+等待仍由当前回调负责，不能再在 `RunMainFunc()` 里等一次。通信错误画面有独立的
+`OnVBlank_SioError()`，不提交普通游戏帧。
+
 ### 1.2 proc 命令语义（读脚本前必须知道）
 
 | 命令 | 语义 | 备注 |

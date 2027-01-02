@@ -1,11 +1,9 @@
-#include "prelude.h"
-#include "hardware.h"
+#include "key_state.h"
 
-static struct KeySt EWRAM_DATA gKeyStObj;
-struct KeySt * CONST_DATA gKeySt = &gKeyStObj;
-
-static void RefreshKeyStFromKeys(struct KeySt *keySt, short keys)
+void RefreshKeyStFromKeys(struct KeySt *keySt, u16 keys)
 {
+	keys &= KEY_ANY;
+
 	keySt->previous = keySt->held;
 	keySt->held = keys;
 
@@ -41,11 +39,6 @@ static void RefreshKeyStFromKeys(struct KeySt *keySt, short keys)
 		keySt->time_since_start_select = 0;
 	else if (keySt->time_since_start_select < UINT16_MAX)
 		keySt->time_since_start_select++;
-}
-
-void RefreshKeySt(struct KeySt *keySt)
-{
-	RefreshKeyStFromKeys(keySt, HwReadKeys());
 }
 
 void ClearKeySt(struct KeySt *keySt)
